@@ -68,6 +68,12 @@ describe('board export', () => {
     ]);
   });
 
+  it('carries the font and text colour of the page, which the image cannot look up', async () => {
+    host.style.cssText = 'color: rgb(1, 2, 3); --board-font: Kalam';
+    const svg = await exportedSvg(createBoard());
+    expect(svg.querySelector('style')?.textContent).toContain(':root{color:rgb(1, 2, 3);--board-font:Kalam}');
+  });
+
   it('exports a horizontal line, which has no height of its own', async () => {
     vi.mocked(toSvgData).mockResolvedValue(boardSvg(200, 0));
     await exportAsPng(createBoard(), true);

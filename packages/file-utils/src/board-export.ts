@@ -86,9 +86,11 @@ async function renderBoardSvg(board: PlaitBoard, includeBackground: boolean) {
   svg.insertAdjacentHTML('afterbegin', backdrop + renderGridMarkup(config, theme, frame));
 
   if (!isEmpty) {
-    // An image cannot reach the fonts of the page.
+    // An image cannot reach the fonts, the variables or the text colour of the page.
+    const page = getComputedStyle(PlaitBoard.getHost(board));
+    const inherited = `color:${page.color};--board-font:${page.getPropertyValue('--board-font')}`;
     const style = document.createElementNS(SVG_NAMESPACE, 'style');
-    style.textContent = await embedFonts(svg);
+    style.textContent = `:root{${inherited}}${await embedFonts(svg)}`;
     svg.prepend(style);
   }
 
