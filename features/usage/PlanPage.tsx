@@ -98,11 +98,11 @@ export function PlanPage({ account }: { account?: ReactNode }) {
         </div>
         <SupportButton />
       </section>
-      <section aria-label="AI this month" className="flex min-h-24 flex-col gap-2.5">
+      <section aria-label="AI this month" className="flex min-h-30 flex-col sm:min-h-24 gap-2.5">
         <MonthlyUsage />
       </section>
       <BoardCopy />
-      {account}
+      <div className="flex flex-wrap gap-2">{account}</div>
     </div>
   );
 }
