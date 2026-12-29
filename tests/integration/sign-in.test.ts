@@ -61,13 +61,13 @@ const post = (path: string, body: object, cookie = '') =>
     }),
   );
 
-async function signIn(provider: 'github' | 'google', profile: Profile) {
+async function signIn(provider: 'github' | 'google', profile: Profile, { path = 'sign-in/social', cookie = '' } = {}) {
   answerAsProvider(profile);
-  const started = await post('sign-in/social', { provider, callbackURL: '/?room=r', errorCallbackURL: '/?room=r' });
+  const started = await post(path, { provider, callbackURL: '/?room=r', errorCallbackURL: '/?room=r' }, cookie);
   const state = new URL((await started.json()).url).searchParams.get('state');
   const back = await GET(
     new Request(`${ORIGIN}/api/auth/callback/${provider}?code=code&state=${state}`, {
-      headers: { cookie: readCookies(started) },
+      headers: { cookie: [readCookies(started), cookie].filter(Boolean).join('; ') },
     }),
   );
   return { cookie: readCookies(back), landedOn: back.headers.get('location') };
@@ -104,7 +104,7 @@ describe.skipIf(!SETTINGS.DATABASE_URL)('sign-in', () => {
     const [{ id, createdAt }] = await findUsers(profile.email);
 
     expect(landedOn).toBe('/?room=r');
-    expect(await read(cookie)).toEqual({ plan: 'free', id, since: createdAt });
+    expect(await read(cookie)).toEqual({ plan: 'free', id, userId: id, since: createdAt });
     expect(await read('')).toEqual({ plan: 'guest', id: 'visitor' });
 
     await connectDatabase().update(session).set({ expiresAt: new Date(0) }).where(eq(session.userId, id));
@@ -176,6 +176,20 @@ describe.skipIf(!SETTINGS.DATABASE_URL)('sign-in', () => {
     expect(early.landedOn).toMatch(/^\/\?room=r&error=email_not_verified/);
     for (const { cookie } of [stranger, early]) expect(await read(cookie)).toMatchObject({ plan: 'guest' });
     expect(await findUsers(newcomer.email)).toEqual([]);
+  });
+
+  it('connects a GitHub account with another email, but never one that belongs to someone else', async () => {
+    const [mine, theirs] = [createProfile(), createProfile()];
+    const google = await signIn('google', createProfile());
+    const { cookie: other } = await signIn('github', theirs);
+    const connect = (profile: Profile) => signIn('github', profile, { path: 'link-social', cookie: google.cookie });
+
+    expect((await connect(createProfile({ isVerified: false }))).landedOn).toMatch(/error=email_not_verified/);
+    expect((await connect(theirs)).landedOn).toMatch(/error=account_already_linked_to_different_user/);
+    expect((await connect(mine)).landedOn).toBe('/?room=r');
+    const again = await signIn('github', mine);
+    expect(await read(again.cookie)).toEqual(await read(google.cookie));
+    expect(await read(other)).not.toEqual(await read(google.cookie));
   });
 
   it('deletes the user, sessions and accounts together, or nothing when the allowance cannot be cleared', async () => {

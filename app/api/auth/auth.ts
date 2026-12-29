@@ -4,6 +4,7 @@ import { clearPerson, type Person } from '../allowance';
 import * as schema from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
 import { hideValues } from '../db/hide-values';
+import { findPro } from '../plan';
 
 const SETTINGS = [
   'DATABASE_URL',
@@ -33,6 +34,7 @@ const createAuth = () =>
     secret: process.env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(connectDatabase(), { provider: 'pg', schema, transaction: true }),
     socialProviders: { github: readProvider('GITHUB'), google: readProvider('GOOGLE') },
+    account: { accountLinking: { allowDifferentEmails: true } },
     databaseHooks: { account: { create: dropTokens, update: dropTokens } },
     user: {
       // An unverified address could hold the account its real owner needs.
@@ -52,7 +54,11 @@ export async function readPerson({ headers }: Request, visitorId: string): Promi
   // Refreshing here would extend the session but never its cookie.
   const query = { disableRefresh: true };
   const session = isSignInReady() ? await getAuth().api.getSession({ headers, query }) : null;
-  return session
-    ? { plan: 'free', id: session.user.id, since: session.user.createdAt }
-    : { plan: 'guest', id: visitorId };
+  if (!session) return { plan: 'guest', id: visitorId };
+
+  const { id: userId, createdAt } = session.user;
+  const pro = await findPro(userId);
+  return pro
+    ? { plan: 'pro', id: pro.payer, userId, since: pro.since }
+    : { plan: 'free', id: userId, userId, since: createdAt };
 }

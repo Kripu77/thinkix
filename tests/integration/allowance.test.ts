@@ -19,7 +19,7 @@ function createId() {
 async function createMember(): Promise<Person> {
   const id = createId();
   await connectDatabase().insert(user).values({ id, name: 'Sam', email: `${id}@example.com` });
-  return { plan: 'free', id, since: new Date('2027-01-31T15:00Z') };
+  return { plan: 'free', id, userId: id, since: new Date('2027-01-31T15:00Z') };
 }
 const createGuest = async (): Promise<Person> => ({ plan: 'guest', id: createId() });
 
@@ -222,6 +222,20 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
     const [usage] = await database.select().from(aiUsage).where(eq(aiUsage.id, usageId));
     expect(usage).toMatchObject({ personId: null, used: cents(3) });
     expect(await database.select().from(aiHolds).where(eq(aiHolds.usageId, usageId))).toEqual([]);
+  });
+
+  it('counts Pro against whoever pays, so neither a new account nor a pause buys a second month', async () => {
+    const payer = createId();
+    const createPro = async (since: string): Promise<Person> => {
+      const { id } = await createMember();
+      return { plan: 'pro', id: payer, userId: id, since: new Date(since) };
+    };
+    await spend(await createPro('2027-02-05'), cents(200));
+    const returned = await createPro('2027-02-10');
+    expect(await readAllowance(returned)).toMatchObject({ used: cents(200), resetsAt: new Date('2027-03-05') });
+
+    vi.setSystemTime(new Date('2027-03-05'));
+    expect((await spend(returned, cents(1))).resetsAt).toEqual(new Date('2027-03-10'));
   });
 
   it('opens nothing for an account that was deleted after it was read', async () => {
