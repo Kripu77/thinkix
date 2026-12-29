@@ -91,7 +91,8 @@ cp .env.example .env.local
 | Variable | Purpose |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Turns on the assistant. |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis, which counts assistant requests and stores a running reply, so that it continues after a page reload. The Upstash integration on the Vercel Marketplace sets both. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis, which counts assistant requests and today's cost, and stores a running reply, so that it continues after a page reload. The Upstash integration on the Vercel Marketplace sets both. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. |
+| `DAILY_AI_LIMIT_USD` | The most the assistant may cost the whole site in a day, in US dollars, such as `3`. |
 | `VISITOR_SECRET` | Signs the cookie that identifies a visitor. In production, the assistant and shared boards both need one of at least 32 characters (`openssl rand -base64 32`). If you change it, every visitor counts as a new one. |
 | `LIVEBLOCKS_SECRET_KEY` | Turns on shared boards. |
 | `EXA_API_KEY` | Lets the assistant search the web. |
@@ -109,9 +110,10 @@ The assistant usually takes 2 to 5 steps to answer a request. Steps have their o
 | --- | --- |
 | One visitor | 60 every 10 minutes, 200 a day |
 | One network address | 180 every 10 minutes |
-| The whole site | 1,000 a day |
 
-In a production build, the assistant refuses every request when `VISITOR_SECRET` or Redis is missing, or when Redis does not answer. `bun dev` runs without either, and sets no limits until you add Redis.
+The whole site also has a daily limit in money. The app adds up what each model call and web search costs. Once today's total reaches `DAILY_AI_LIMIT_USD`, the assistant rests until midnight UTC. Replies that are already running can go a little over.
+
+In a production build, the assistant refuses every request when `VISITOR_SECRET`, `DAILY_AI_LIMIT_USD` or Redis is missing, or when Redis does not answer. `bun dev` runs without either, and sets no limits until you add Redis.
 
 The network address comes from the `x-forwarded-for` header, which Vercel sets itself. On another host, make sure your proxy overwrites it.
 
@@ -129,9 +131,10 @@ Then set these in `.env.local`:
 ```bash
 KV_REST_API_URL=http://localhost:8079
 KV_REST_API_TOKEN=local-only
+DAILY_AI_LIMIT_USD=3
 ```
 
-Once they are set, the assistant needs Redis running. Remove them to work without it.
+Once Redis is set, the assistant needs it running and a daily limit. Remove the two Redis settings to work without limits.
 
 ## Development
 

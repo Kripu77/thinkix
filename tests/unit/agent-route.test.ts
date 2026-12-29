@@ -4,6 +4,11 @@ import { USAGE_HEADER } from '@thinkix/ai';
 import { GET, POST } from '@/app/api/agent/route';
 import { dropSummarised } from '@/features/agent/compaction';
 
+vi.mock('next/server', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('next/server')>()),
+  after: () => {},
+}));
+
 const KEY = 'test-key';
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -205,7 +210,11 @@ describe('/api/agent usage limit', () => {
   const answerStore = async (init?: RequestInit) => {
     const commands: string[][] = JSON.parse(String(init?.body));
     return Response.json(
-      commands.map(([, , , key, limit, , amount]) => {
+      commands.map(([name, ...args]) => {
+        if (name === 'get') return { result: used.get(args[0]) ?? null };
+        if (name === 'incrby') used.set(args[0], (used.get(args[0]) ?? 0) + Number(args[1]));
+        if (name === 'incrby' || name === 'expire') return { result: 1 };
+        const [, , key, limit, , amount] = args;
         const count = (used.get(key) ?? 0) + Number(amount ?? 0);
         if (amount === undefined) return { result: [Number(limit) - count, Number(limit)] };
         used.set(key, count);
@@ -226,13 +235,13 @@ describe('/api/agent usage limit', () => {
   const postAs = (visitor: { cookie?: string; address?: string }, body = STEP) => send('POST', visitor, body);
   const visit = async () => ({ cookie: String((await send('GET', {})).headers.get('set-cookie')).split(';')[0] });
   const readRemaining = async (visitor: { cookie: string }) => (await (await send('GET', visitor)).json()).usage.remaining;
-  const usedBy = (kind: string) => [...used].filter(([key]) => key.includes(`:${kind}:`)).map(([, count]) => count);
   const validBody = JSON.stringify({ messages: [userMessage('Hi')] });
   const expectNoModelCall = () =>
     expect(fetchMock.mock.calls.filter(([url]) => !String(url).startsWith(STORE_URL))).toEqual([]);
 
   beforeEach(async () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 0, 1, 1) });
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2027, 0, 1, 1) });
+    vi.stubEnv('DAILY_AI_LIMIT_USD', '0.0025');
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('ANTHROPIC_API_KEY', KEY);
     vi.stubEnv('KV_REST_API_URL', STORE_URL);
@@ -254,7 +263,7 @@ describe('/api/agent usage limit', () => {
     fetchMock.mockReset();
   });
 
-  it('stops one fast visitor, but neither the rest of their office nor the day for everyone', async () => {
+  it('stops one fast visitor, but not the rest of their office', async () => {
     const visitor = await visit();
     for (let count = 0; count < 60; count++) expect((await postAs(visitor)).status).toBe(400);
     const refused = await postAs(visitor, validBody);
@@ -263,7 +272,6 @@ describe('/api/agent usage limit', () => {
     expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
     expect(Number(refused.headers.get('retry-after'))).toBeLessThanOrEqual(600);
     expect(await refused.text()).toContain('too fast');
-    expect(usedBy('site-steps')).toEqual([60]);
     expect(await readRemaining(visitor)).toBe(40);
     expect([...used.keys()].join()).not.toContain('203.0.113.1');
     expect((await postAs({})).status).toBe(400);
@@ -282,7 +290,7 @@ describe('/api/agent usage limit', () => {
     for (let sent = 1; sent <= 40; sent++) {
       vi.setSystemTime(Date.now() + 60_000);
       const { headers } = await postAs(visitor, MESSAGE);
-      const usage = { remaining: 40 - sent, limit: 40, resetsAt: Date.UTC(2026, 0, 2) };
+      const usage = { remaining: 40 - sent, limit: 40, resetsAt: Date.UTC(2027, 0, 2) };
       expect(JSON.parse(String(headers.get(USAGE_HEADER)))).toEqual(usage);
       expect((await postAs(visitor)).status).toBe(400);
       expect(await readRemaining(visitor)).toBe(40 - sent);
@@ -292,7 +300,7 @@ describe('/api/agent usage limit', () => {
     expect(refused.status).toBe(429);
     expect(await refused.text()).toContain('today’s requests are used up');
     expect((await postAs(visitor)).status).toBe(400);
-    vi.setSystemTime(Date.UTC(2026, 0, 2));
+    vi.setSystemTime(Date.UTC(2027, 0, 2));
     expect(await readRemaining(visitor)).toBe(40);
     expectNoModelCall();
   });
@@ -307,17 +315,37 @@ describe('/api/agent usage limit', () => {
     expect(await readRemaining(visitor)).toBe(0);
   });
 
-  it('stops everyone once the whole site has used up the day', async () => {
-    for (let count = 0; count < 1000; count++) {
-      expect((await postAs({ address: `visitor-${count}` })).status).toBe(400);
+  it('stops everyone once the day has cost its limit, until midnight UTC', async () => {
+    const usage = { input_tokens: 10_000, output_tokens: 1000 };
+    const message = { id: 'msg', type: 'message', role: 'assistant', model: 'any', content: [], stop_reason: null, stop_sequence: null, usage };
+    const events = [
+      { type: 'message_start', message },
+      { type: 'message_delta', delta: { stop_reason: 'end_turn', stop_sequence: null }, usage: { output_tokens: 1000 } },
+      { type: 'message_stop' },
+    ];
+    const reply = events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join('');
+    fetchMock.mockImplementation(async (url, init) =>
+      String(url).startsWith(STORE_URL)
+        ? answerStore(init)
+        : new Response(reply, { headers: { 'content-type': 'text/event-stream' } }),
+    );
+
+    for (const address of ['first', 'second']) {
+      const response = await postAs({ address }, validBody);
+      expect(response.status).toBe(200);
+      await response.text();
     }
+    expect([...used].filter(([key]) => key.includes(':cost:'))).toEqual([['thinkix:local:cost:2027-01-01', 3_000_000]]);
+
     const newcomer = { ...(await visit()), address: 'newcomer' };
     const refused = await postAs(newcomer, validBody);
-
     expect(refused.status).toBe(429);
-    expect(await readRemaining(newcomer)).toBe(40);
+    expect(refused.headers.get('retry-after')).toBe(String(23 * 3600));
     expect(await refused.text()).toContain('limit for everyone');
-    expectNoModelCall();
+    expect(await readRemaining(newcomer)).toBe(40);
+
+    vi.setSystemTime(Date.UTC(2027, 0, 2));
+    expect((await postAs(newcomer, validBody)).status).toBe(200);
   });
 
   it('gives a new visitor their cookie with a streamed reply', async () => {
@@ -343,10 +371,15 @@ describe('/api/agent usage limit', () => {
     expectNoModelCall();
   });
 
-  it.each(['KV_REST_API_URL', 'VISITOR_SECRET'])('stays closed in production until %s is set', async (name) => {
+  it.each([
+    ['KV_REST_API_URL', ''],
+    ['VISITOR_SECRET', ''],
+    ['DAILY_AI_LIMIT_USD', ''],
+    ['DAILY_AI_LIMIT_USD', '$3'],
+  ])('stays closed in production while %s is "%s"', async (name, value) => {
     const isConfigured = async () => (await (await send('GET', {})).json()).isConfigured;
     expect(await isConfigured()).toBe(true);
-    vi.stubEnv(name, '');
+    vi.stubEnv(name, value);
     expect(await isConfigured()).toBe(false);
     expect((await postAs({}, validBody)).status).toBe(503);
     expectNoModelCall();
