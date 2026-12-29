@@ -20,10 +20,10 @@ const FOCUS_PADDING = 96;
 const MIN_FOCUS_ZOOM = 0.18;
 const VIEWPORT_ANIMATION_DURATION = 360;
 
-const viewportAnimationFrames = new WeakMap<PlaitBoard, number>();
+const viewportAnimations = new WeakMap<PlaitBoard, AbortController>();
 const revealScheduleFrames = new WeakMap<PlaitBoard, number>();
 
-interface ViewportFocusTarget {
+interface ViewportTarget {
   origination: [number, number];
   zoom: number;
 }
@@ -77,7 +77,7 @@ export function calculateFocusedViewport(
   container: Pick<DOMRect, 'width' | 'height'>,
   currentZoom: number,
   padding: number = FOCUS_PADDING
-): ViewportFocusTarget | null {
+): ViewportTarget | null {
   if (
     !Number.isFinite(bounds.width) ||
     !Number.isFinite(bounds.height) ||
@@ -114,12 +114,13 @@ export function calculateFocusedViewport(
   };
 }
 
-function animateViewport(
+/** Glides to `target` until the person moves the board themselves. */
+export function animateViewport(
   board: PlaitBoard,
-  target: ViewportFocusTarget,
+  target: ViewportTarget,
   duration = VIEWPORT_ANIMATION_DURATION,
 ): void {
-  cancelFrame(viewportAnimationFrames, board);
+  viewportAnimations.get(board)?.abort();
 
   const startOrigination = getViewportOrigination(board) ?? [0, 0];
   const startZoom = board.viewport.zoom;
@@ -128,16 +129,21 @@ function animateViewport(
   const deltaZoom = target.zoom - startZoom;
   const startTime = performance.now();
 
-  if (
-    Math.abs(deltaX) < 1 &&
-    Math.abs(deltaY) < 1 &&
-    Math.abs(deltaZoom) < 0.01
-  ) {
+  const isThere = Math.abs(deltaX) < 1 && Math.abs(deltaY) < 1 && Math.abs(deltaZoom) < 0.01;
+  if (isThere || prefersStill()) {
     BoardTransforms.updateViewport(board, target.origination, target.zoom);
     return;
   }
 
+  const animation = new AbortController();
+  const { signal } = animation;
+  viewportAnimations.set(board, animation);
+  const container = PlaitBoardStatic.getBoardContainer(board);
+  container.addEventListener('wheel', () => animation.abort(), { passive: true, signal });
+  container.addEventListener('pointerdown', () => animation.abort(), { signal });
+
   const tick = (now: number) => {
+    if (signal.aborted) return;
     const progress = Math.min(
       1,
       (now - startTime) / duration
@@ -153,15 +159,11 @@ function animateViewport(
       startZoom + deltaZoom * eased
     );
 
-    if (progress < 1) {
-      viewportAnimationFrames.set(board, requestAnimationFrame(tick));
-      return;
-    }
-
-    viewportAnimationFrames.delete(board);
+    if (progress < 1) requestAnimationFrame(tick);
+    else animation.abort();
   };
 
-  viewportAnimationFrames.set(board, requestAnimationFrame(tick));
+  requestAnimationFrame(tick);
 }
 
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
