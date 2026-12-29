@@ -99,7 +99,7 @@ Usage: mkdir <name>`,
 };
 
 export const rmdir: CommandSpec = {
-  help: `rmdir — delete a board
+  help: `rmdir — delete a board, once the person agrees
 Usage: rmdir <board-name>`,
   minArgs: 1,
   async run(args, ctx) {
@@ -108,10 +108,17 @@ Usage: rmdir <board-name>`,
     if (ctx.boards.length <= 1) {
       return fail('rmdir: cannot delete the last board', 'The only board can’t be deleted');
     }
-    if (!ctx.onBoardDelete) return fail('rmdir: board deletion not available');
+    if (!ctx.onBoardDelete || !ctx.confirmBoardDelete) return fail('rmdir: board deletion not available');
 
-    const deletion = await ctx.onBoardDelete(resolution.board.id);
-    if (!deletion) return fail(`rmdir: ${resolution.board.name}: No such board`);
+    const { id, name } = resolution.board;
+    if (!(await ctx.confirmBoardDelete(resolution.board))) {
+      return succeed(`Not deleted. The person chose to keep ${formatBoardPath(name)}, so do not ask again.`, {
+        summary: `Kept the board “${name}”`,
+      });
+    }
+
+    const deletion = await ctx.onBoardDelete(id);
+    if (!deletion) return fail(`rmdir: ${name}: No such board`);
 
     const { deletedBoardId, deletedBoardName, nextBoard } = deletion;
     const removed = `Removed ${formatBoardPath(deletedBoardName)}`;

@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import type { AskInput } from '@thinkix/ai';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
-import { elementCount, openBoard } from './utils';
+import { elementCount, openBoard, savedBoards } from './utils';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
 
@@ -34,6 +34,16 @@ const ask = (input: AskInput): UIMessageChunk[] => [
   { type: 'start' },
   { type: 'start-step' },
   { type: 'tool-input-available', input, toolCallId: 'ask', toolName: 'ask' },
+  { type: 'finish-step' },
+  { type: 'finish', finishReason: 'tool-calls' },
+];
+
+const run = (...commands: string[]): UIMessageChunk[] => [
+  { type: 'start' },
+  { type: 'start-step' },
+  ...commands.map((command): UIMessageChunk => (
+    { type: 'tool-input-available', input: { command }, toolCallId: crypto.randomUUID(), toolName: 'run' }
+  )),
   { type: 'finish-step' },
   { type: 'finish', finishReason: 'tool-calls' },
 ];
@@ -213,6 +223,85 @@ test('never fetches an outside image named in a reply or a thought, and still sh
     await page.keyboard.press('Escape');
   }
   expect(leaks).toEqual([]);
+});
+
+test('deletes a board only when the person clicks Delete, one board for each click', async ({ page }) => {
+  const outputs: string[] = [];
+  const turns = [
+    run('mkdir Plan', 'mkdir Ideas'),
+    say('Made them.'),
+    run('pwd && rmdir Plan'),
+    run('rmdir Plan', 'rmdir Ideas'),
+    say('Finished.'),
+  ];
+  await openPane(page, async (route, turn) => {
+    outputs.push(JSON.stringify(route.request().postDataJSON().messages.at(-1)));
+    await fulfillUIMessageStream(route, turns[turn - 1]);
+  });
+  const boardNames = async () => (await savedBoards(page)).map(({ name }) => name);
+  const card = page.getByTestId('delete-board-card');
+  await send(page, 'Make two boards');
+  await expect(page.getByTestId('agent-message-list')).toContainText('Made them.');
+
+  await page.getByTestId('agent-prompt-textarea').fill('Delete them');
+  await page.keyboard.press('Enter');
+  await expect(card).toContainText('Delete the board “Plan”?');
+  await expect(card).toContainText('cannot be undone');
+  expect(outputs).toHaveLength(4);
+  expect(outputs[3]).toContain('Nothing in this command was run');
+
+  await expect(card.getByRole('button', { name: 'Keep' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  expect(await boardNames()).toEqual(expect.arrayContaining(['Plan', 'Ideas']));
+
+  await card.getByRole('button', { name: 'Delete' }).click();
+  await expect(card).toContainText('Delete the board “Ideas”?');
+  await expect.poll(boardNames).not.toContain('Plan');
+  expect(await boardNames()).toContain('Ideas');
+
+  await card.getByRole('button', { name: 'Keep' }).click();
+  await expect(page.getByTestId('agent-message-list')).toContainText('Finished.');
+  expect(await boardNames()).toContain('Ideas');
+  expect(outputs[4]).toContain('Removed /Plan/');
+  expect(outputs[4]).toContain('The person chose to keep /Ideas/');
+});
+
+test('keeps the board when the person stops, reloads or starts another chat instead of answering', async ({ page }) => {
+  let requests = 0;
+  await openPane(page, async (route, turn) => {
+    requests = turn;
+    await fulfillUIMessageStream(route, turn === 1 ? run('mkdir Plan', 'rmdir Plan') : run('rmdir Plan', 'rmdir Plan'));
+  });
+  const card = page.getByTestId('delete-board-card');
+  const list = page.getByTestId('agent-message-list');
+  const expectKept = async (requestCount: number) => {
+    await expect(card).toHaveCount(0);
+    expect((await savedBoards(page)).map(({ name }) => name)).toContain('Plan');
+    expect(requests).toBe(requestCount);
+  };
+
+  await send(page, 'Tidy up');
+  await expect(card).toBeVisible();
+  await page.getByTestId('agent-stop-button').click();
+  await expect(page.getByTestId('agent-send-button')).toBeVisible();
+  await expect(list).toContainText('Stopped');
+  await expectKept(1);
+
+  await send(page, 'Again');
+  await expect(card).toBeVisible();
+  await page.getByRole('button', { name: 'Close' }).click();
+  await page.getByTestId('agent-toggle').click();
+  await expect(card).toBeVisible();
+  await page.reload();
+  await page.getByTestId('agent-toggle').click();
+  await expect(list).toContainText('Stopped');
+  await expectKept(2);
+
+  await send(page, 'Once more');
+  await expect(card).toBeVisible();
+  await page.getByRole('button', { name: 'New chat' }).click();
+  await expect(list).toBeEmpty();
+  await expectKept(3);
 });
 
 test('asks about what is selected, with everything inside a selected group', async ({ page }) => {

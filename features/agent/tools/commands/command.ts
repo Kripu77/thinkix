@@ -27,6 +27,8 @@ export interface CommandContext {
   boards: BoardDirectory[];
   onBoardSwitch?: (boardId: string) => Promise<BoardHandle | null> | BoardHandle | null;
   onBoardCreate?: (name: string) => Promise<BoardHandle> | BoardHandle;
+  /** Resolves to true only when the person agrees to delete this one board. */
+  confirmBoardDelete?: (board: BoardDirectory) => Promise<boolean>;
   onBoardDelete?: (boardId: string) => Promise<BoardDeleteResult | null> | BoardDeleteResult | null;
 }
 

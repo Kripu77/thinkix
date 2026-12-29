@@ -20,6 +20,7 @@ export interface RunOptions {
   boards?: BoardDirectory[];
   onBoardSwitch?: CommandContext['onBoardSwitch'];
   onBoardCreate?: CommandContext['onBoardCreate'];
+  confirmBoardDelete?: CommandContext['confirmBoardDelete'];
   onBoardDelete?: CommandContext['onBoardDelete'];
   /** Resolves to false when the board could not be saved. */
   onBoardPersist?: (board: BoardHandle) => Promise<boolean | void> | boolean | void;
@@ -72,6 +73,15 @@ export async function executeRun(
   options: RunOptions,
 ): Promise<RunToolOutput> {
   const chain = parseChain(command);
+  // The person can take minutes to agree, and the rest of a chain would run on a board that has moved on.
+  if (chain.length > 1 && chain.some((step) => parseCommand(step.command).name === 'rmdir')) {
+    const { output, ...refusal } = fail(
+      'rmdir: run it on its own, one board at a time. Nothing in this command was run.',
+      'A board can only be deleted on its own',
+    );
+    return { type: 'run-result', text: output, ...refusal };
+  }
+
   const outputs: string[] = [];
 
   let board = options.board;
@@ -108,6 +118,7 @@ export async function executeRun(
       boards,
       onBoardSwitch: options.onBoardSwitch,
       onBoardCreate: options.onBoardCreate,
+      confirmBoardDelete: options.confirmBoardDelete,
       onBoardDelete: options.onBoardDelete,
     });
 

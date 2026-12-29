@@ -14,7 +14,7 @@ Board commands:
 - run(command="ls /")
 - run(command="cd board-id-or-name")
 - run(command="mkdir hello")
-- run(command="rmdir hello")
+- run(command="rmdir hello") waits until the person agrees or keeps the board. One board per call, never in a chain.
 - run(command="pwd")
 
 Element inspection and editing:

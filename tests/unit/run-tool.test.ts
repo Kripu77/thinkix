@@ -324,61 +324,45 @@ describe('run-tool mind map flow', () => {
     expect(changeBoard).not.toHaveBeenCalled();
   });
 
-  it('removes a board with rmdir', async () => {
-    const currentBoard = createTestBoard();
-    const onBoardDelete = vi.fn(async () => ({
-      deletedBoardId: 'board-hello',
-      deletedBoardName: 'hello',
-    }));
+  describe('rmdir', () => {
+    const removeBoard = async (command: string, isAgreed: boolean) => {
+      const confirmBoardDelete = vi.fn(async () => isAgreed);
+      const onBoardDelete = vi.fn(async () => ({ deletedBoardId: 'board-hello', deletedBoardName: 'hello' }));
+      const output = await run(command, createTestBoard(), {
+        boards: [
+          { id: 'board-1', name: 'My Board', elementCount: 250 },
+          { id: 'board-hello', name: 'hello', elementCount: 1 },
+        ],
+        confirmBoardDelete,
+        onBoardDelete,
+      });
+      return { output, confirmBoardDelete, onBoardDelete };
+    };
 
-    const output = await executeRun('rmdir hello', {
-      board: currentBoard,
-      currentBoardId: 'board-1',
-      currentBoardName: 'My Board',
-      currentBoardCreatedAt: 1,
-      currentBoardUpdatedAt: 1,
-      boards: [
-        { id: 'board-1', name: 'My Board', elementCount: 250 },
-        { id: 'board-hello', name: 'hello', elementCount: 1 },
-      ],
-      onBoardDelete,
+    it('removes the one board the person agreed to', async () => {
+      const { output, confirmBoardDelete, onBoardDelete } = await removeBoard('rmdir hello', true);
+      expect(confirmBoardDelete).toHaveBeenCalledWith({ id: 'board-hello', name: 'hello', elementCount: 1 });
+      expect(onBoardDelete).toHaveBeenCalledWith('board-hello');
+      expect(output.text).toBe('Removed /hello/');
     });
 
-    expectSuccess(output);
-    expect(onBoardDelete).toHaveBeenCalledWith('board-hello');
-    expect(output.text).toContain('Removed /hello/');
-  });
-
-  it('continues on the fallback board after deleting the active board', async () => {
-    const activeBoard = createTestBoard();
-    const fallbackBoard = createTestBoard();
-    const onBoardDelete = vi.fn(async () => ({
-      deletedBoardId: 'board-hello',
-      deletedBoardName: 'hello',
-      nextBoard: {
-        board: fallbackBoard,
-        id: 'board-1',
-        name: 'My Board',
-        createdAt: 1,
-        updatedAt: 1,
-      },
-    }));
-
-    const output = await executeRun('rmdir hello && pwd', {
-      board: activeBoard,
-      currentBoardId: 'board-hello',
-      currentBoardName: 'hello',
-      currentBoardCreatedAt: 1,
-      currentBoardUpdatedAt: 1,
-      boards: [
-        { id: 'board-hello', name: 'hello', elementCount: 1 },
-        { id: 'board-1', name: 'My Board', elementCount: 250 },
-      ],
-      onBoardDelete,
+    it('keeps the board and tells the assistant when the person does not agree', async () => {
+      const { output, onBoardDelete } = await removeBoard('rmdir hello', false);
+      expect(onBoardDelete).not.toHaveBeenCalled();
+      expect(output.text).toContain('Not deleted. The person chose to keep /hello/');
     });
 
-    expectSuccess(output);
-    expect(output.text).toContain('/My Board/');
+    it.each([
+      'pwd && rmdir hello',
+      'rmdir hello; rmdir board-1',
+      "touch sticky Don't;rmdir 'hello'",
+      'rmdir "hello" | pwd',
+    ])('refuses the chain %s before running any of it', async (command) => {
+      const { output, confirmBoardDelete, onBoardDelete } = await removeBoard(command, true);
+      expect(output).toMatchObject({ exitCode: 1, text: expect.stringContaining('Nothing in this command was run') });
+      expect(confirmBoardDelete).not.toHaveBeenCalled();
+      expect(onBoardDelete).not.toHaveBeenCalled();
+    });
   });
 
   it('writes to the board created earlier in the same command chain', async () => {

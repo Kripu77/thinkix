@@ -29,7 +29,7 @@ Navigation:
 
 Board operations:
   mkdir <name>    create a new board and switch into it
-  rmdir <name>    delete a board by unique name or id, except the last remaining board
+  rmdir <name>    delete a board by unique name or id, except the last remaining board. The person is asked to agree each time, so run it alone and do not ask first
 
 Element operations:
   cat <id>        read element details
@@ -56,7 +56,7 @@ Preferred usage:
 - use mkdir when you need a fresh board
 
 Chaining:
-- &&, ||, and ; are supported when useful
+- &&, ||, and ; are supported when useful, but never with rmdir
 - do not use pipes, shell comments, env vars or subshells, and use echo and >> only to reply to a comment`,
   parameters: z.object({
     command: z.string().describe('Canvas workspace command to execute'),

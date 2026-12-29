@@ -19,6 +19,7 @@ import { focusAndRevealElements } from '@/features/board/utils';
 import type { BoardContext, AskOutput } from '@thinkix/ai';
 import { useAgentStore } from '../agent-store';
 import { describeSelection } from '../selection';
+import type { BoardDirectory } from '../tools/commands';
 import type { RunToolOutput } from '../tools/result-types';
 
 const TRANSPORT = new DefaultChatTransport({ api: '/api/agent' });
@@ -38,12 +39,20 @@ interface OpenChat {
   messages: UIMessage[];
 }
 
+export interface PendingDeletion {
+  toolCallId: string;
+  board: BoardDirectory;
+  answer: (isAgreed: boolean) => void;
+}
+
 const createChat = (): OpenChat => ({ id: crypto.randomUUID(), messages: [] });
 
 export function useAgentChat() {
   const [chat, setChat] = useState(createChat);
   const chatRef = useRef(chat);
   const [notice, setNotice] = useState<string | null>(null);
+  const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion | null>(null);
+  const replyRef = useRef(new AbortController());
   const { board } = useBoardState();
   const { boards, currentBoard } = useBoardStore();
 
@@ -209,6 +218,19 @@ export function useAgentChat() {
     [getDrawing],
   );
 
+  const confirmBoardDelete = useCallback(
+    (toolCallId: string, board: BoardDirectory, signal: AbortSignal) =>
+      new Promise<boolean>((resolve) => {
+        const answer = (isAgreed: boolean) => {
+          setPendingDeletion(null);
+          resolve(isAgreed);
+        };
+        signal.addEventListener('abort', () => answer(false), { once: true });
+        setPendingDeletion({ toolCallId, board, answer });
+      }),
+    [],
+  );
+
   const { messages, sendMessage, status, error, stop, addToolOutput } = useChat({
     id: chat.id,
     messages: chat.messages,
@@ -222,6 +244,8 @@ export function useAgentChat() {
       const toolCallId = (toolCall as { toolCallId: string }).toolCallId;
       const input = ((toolCall as { input?: Record<string, unknown> }).input ?? {}) as Record<string, unknown>;
 
+      const { signal } = replyRef.current;
+
       if (!toolName) return;
       
       const answeredElsewhere = ['web_search', 'ask'];
@@ -233,7 +257,6 @@ export function useAgentChat() {
       try {
         if (toolName === 'draw') {
           output = await finishDrawing(toolCallId, String(input.drawing ?? ''));
-          // Reporting back would start the reply again after someone stopped it.
           if (!output) return;
         } else if (toolName === 'run') {
           const command = input.command as string;
@@ -256,6 +279,7 @@ export function useAgentChat() {
             })),
             onBoardSwitch: handleBoardSwitch,
             onBoardCreate: handleBoardCreate,
+            confirmBoardDelete: (target) => confirmBoardDelete(toolCallId, target, signal),
             onBoardDelete: handleBoardDelete,
             onBoardPersist: handleBoardPersist,
           };
@@ -264,7 +288,7 @@ export function useAgentChat() {
           output = `[error] Unknown tool: ${toolName}`;
         }
       } catch (err) {
-        if (chatRef.current.id !== chat.id) return;
+        if (signal.aborted) return;
         const errorText = err instanceof Error ? err.message : 'Unknown error';
         addToolOutput({
           tool: toolName as never,
@@ -275,8 +299,8 @@ export function useAgentChat() {
         return;
       }
 
-      // Reporting back to a chat that was closed would carry it on out of sight.
-      if (chatRef.current.id !== chat.id) return;
+      // Reporting back would start the reply again after someone stopped it or left the chat.
+      if (signal.aborted) return;
       addToolOutput({
         tool: toolName as never,
         toolCallId,
@@ -350,13 +374,20 @@ export function useAgentChat() {
     focusAndRevealElements(liveBoard, liveBoard.children.filter(({ id }) => text.includes(`:${id} `)));
   }, []);
 
+  const stopReply = useCallback(() => {
+    replyRef.current.abort();
+    replyRef.current = new AbortController();
+    void stop();
+  }, [stop]);
+
   const switchChat = useCallback((next: OpenChat) => {
+    stopReply();
     drawingsRef.current.forEach((drawing) => drawing.stop());
     drawingsRef.current.clear();
     sessionStorage.setItem(OPEN_CHAT_KEY, next.id);
     setNotice(null);
     setChat(next);
-  }, []);
+  }, [stopReply]);
 
   const startChat = useCallback(() => switchChat(createChat()), [switchChat]);
 
@@ -411,7 +442,8 @@ export function useAgentChat() {
     answerQuestions,
     status,
     problem: error?.message ?? notice,
-    stop,
+    stop: stopReply,
+    pendingDeletion,
     startChat,
     openChat,
     showDrawing,

@@ -20,11 +20,12 @@ import {
 } from '@phosphor-icons/react';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useAgentStore } from '../agent-store';
-import { useAgentChat } from '../hooks/use-agent-chat';
+import { useAgentChat, type PendingDeletion } from '../hooks/use-agent-chat';
 import { usePaneMorph } from '../hooks/use-pane-morph';
 import { AgentQuestions } from './AgentQuestions';
 import { AgentToolRenderer } from './AgentToolRenderer';
 import { ChatHistory } from './ChatHistory';
+import { DeleteBoardCard } from './DeleteBoardCard';
 import {
   Conversation,
   ConversationContent,
@@ -90,6 +91,7 @@ function isBetweenSteps(part: MessagePartData | undefined): boolean {
 interface MessagePartProps {
   part: MessagePartData;
   isActive: boolean;
+  pendingDeletion: PendingDeletion | null;
   onShowDrawing: (toolCallId: string) => void;
   onAnswer?: (toolCallId: string, answers: string[][]) => void;
 }
@@ -113,7 +115,7 @@ function SelectionNote({ count, onClear }: { count: number; onClear?: () => void
   );
 }
 
-function MessagePart({ part, isActive, onShowDrawing, onAnswer }: MessagePartProps) {
+function MessagePart({ part, isActive, pendingDeletion, onShowDrawing, onAnswer }: MessagePartProps) {
   if (isTextUIPart(part)) {
     return (
       <MessageContent>
@@ -130,6 +132,9 @@ function MessagePart({ part, isActive, onShowDrawing, onAnswer }: MessagePartPro
   }
   if (!isToolUIPart(part)) return null;
   if (part.type === 'tool-ask') return <AgentQuestions isActive={isActive} onAnswer={onAnswer} part={part} />;
+  if (part.toolCallId === pendingDeletion?.toolCallId) {
+    return <DeleteBoardCard answer={pendingDeletion.answer} board={pendingDeletion.board} />;
+  }
   return <AgentToolRenderer isActive={isActive} onShowDrawing={onShowDrawing} part={part} />;
 }
 
@@ -143,14 +148,25 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
   const [isConfigured, setIsConfigured] = useState(true);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = usePaneMorph(open);
-  const { chatId, messages, sendPrompt, answerQuestions, status, problem, stop, startChat, openChat, showDrawing } =
-    useAgentChat();
+  const {
+    chatId,
+    messages,
+    sendPrompt,
+    answerQuestions,
+    pendingDeletion,
+    status,
+    problem,
+    stop,
+    startChat,
+    openChat,
+    showDrawing,
+  } = useAgentChat();
 
   const isGenerating = status === 'submitted' || status === 'streaming';
   const lastMessage = messages.at(-1);
   const reply = lastMessage?.role === 'assistant' ? lastMessage : undefined;
   const openQuestions = findOpenQuestions(reply);
-  const openQuestionId = openQuestions[0]?.toolCallId;
+  const waitingCardId = pendingDeletion?.toolCallId ?? openQuestions[0]?.toolCallId;
   const isWaiting = isGenerating && isBetweenSteps(reply?.parts.at(-1));
 
   useEffect(() => {
@@ -175,14 +191,28 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
 
   useEffect(() => {
     const prompt = promptRef.current;
-    if (!openQuestionId || !prompt || prompt.value || document.activeElement !== prompt) return;
-    paneRef.current?.querySelector<HTMLElement>('[data-testid="agent-questions"] input')?.focus();
-  }, [openQuestionId, paneRef]);
+    if (!waitingCardId || !prompt || prompt.value || document.activeElement !== prompt) return;
+    paneRef.current
+      ?.querySelector<HTMLElement>('[data-testid="delete-board-card"] button, [data-testid="agent-questions"] input')
+      ?.focus();
+  }, [waitingCardId, paneRef]);
 
-  const submitAnswer = (toolCallId: string, answers: string[][]) => {
+  const returnToPrompt = () => {
     // Going back to the prompt after a tap would open the phone keyboard.
     if (document.activeElement?.matches(':focus-visible')) promptRef.current?.focus();
+  };
+
+  const submitAnswer = (toolCallId: string, answers: string[][]) => {
+    returnToPrompt();
     answerQuestions(toolCallId, answers);
+  };
+
+  const deletionToConfirm = pendingDeletion && {
+    ...pendingDeletion,
+    answer: (isAgreed: boolean) => {
+      returnToPrompt();
+      pendingDeletion.answer(isAgreed);
+    },
   };
 
   const submitPrompt = (rawText: string) => {
@@ -268,6 +298,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
                   key={index}
                   onAnswer={openQuestions.some((question) => question === part) ? submitAnswer : undefined}
                   onShowDrawing={showDrawing}
+                  pendingDeletion={deletionToConfirm}
                   part={part}
                 />
               ))}

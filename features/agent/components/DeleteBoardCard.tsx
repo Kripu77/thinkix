@@ -1,0 +1,38 @@
+'use client';
+
+import { Button } from '@thinkix/ui';
+import { useId } from 'react';
+import type { PendingDeletion } from '../hooks/use-agent-chat';
+import { pluralize } from '../tools/commands/command';
+
+type DeleteBoardCardProps = Pick<PendingDeletion, 'board' | 'answer'>;
+
+export function DeleteBoardCard({ board, answer }: DeleteBoardCardProps) {
+  const titleId = useId();
+  const detailId = useId();
+
+  return (
+    <div
+      aria-describedby={detailId}
+      aria-labelledby={titleId}
+      className="w-full min-w-0 animate-in rounded-lg bg-card text-card-foreground shadow-float duration-200 ease-settle fade-in-0 slide-in-from-bottom-1"
+      data-testid="delete-board-card"
+      role="group"
+    >
+      <p className="px-4 pt-3 text-sm font-semibold text-pretty wrap-anywhere" id={titleId}>
+        Delete the board “{board.name}”?
+      </p>
+      <p className="px-4 pt-1 pb-3 text-sm text-muted-foreground" id={detailId}>
+        It has {pluralize(board.elementCount, 'item')}. This cannot be undone.
+      </p>
+      <div className="flex justify-end gap-2 border-t p-2">
+        <Button className="max-sm:h-9" onClick={() => answer(false)} size="sm" variant="outline">
+          Keep
+        </Button>
+        <Button className="max-sm:h-9" onClick={() => answer(true)} size="sm" variant="destructive">
+          Delete
+        </Button>
+      </div>
+    </div>
+  );
+}
