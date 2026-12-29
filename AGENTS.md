@@ -39,7 +39,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 
 ## Rules that are easy to break
 
-- **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY` and `LIVEBLOCKS_SECRET_KEY` are read only in route handlers. Never accept one from the client or prefix one with `NEXT_PUBLIC_`.
+- **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY` and `VISITOR_SECRET` are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`.
 - **Conversation history is append-only.** Claude's thinking blocks stop working when earlier turns change, and the prompt cache misses. Board context travels as a data part on each user message, not in the system prompt.
 - **Screen and board positions** convert through Plait (`toHostPoint`, `toViewBoxPoint` and their inverses). They read the DOM; the stored viewport lags behind panning.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.

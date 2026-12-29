@@ -82,6 +82,7 @@ Visitors are told apart by the `x-forwarded-for` header, which Vercel sets itsel
 | Variable | Purpose |
 | --- | --- |
 | `LIVEBLOCKS_SECRET_KEY` | Required for collaboration auth |
+| `VISITOR_SECRET` | Signs the cookie that remembers a visitor. Production needs one of at least 32 characters (`openssl rand -base64 32`); changing it gives everyone a new identity |
 
 ### Search
 
