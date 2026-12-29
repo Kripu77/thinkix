@@ -66,7 +66,7 @@
   --card-foreground: var(--foreground);
   --popover: oklch(1 0 0);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.5 0.22 268);
+  --primary: oklch(0.23 0.008 268);
   --primary-foreground: oklch(1 0 0);
   --secondary: oklch(0.958 0.005 268);
   --secondary-foreground: var(--foreground);
@@ -92,7 +92,8 @@
   --foreground: oklch(0.95 0.004 268);
   --card: oklch(0.255 0.01 268);
   --popover: oklch(0.265 0.011 268);
-  --primary: oklch(0.57 0.2 268);
+  --primary: oklch(0.94 0.004 268);
+  --primary-foreground: oklch(0.2 0.008 268);
   --secondary: oklch(0.285 0.012 268);
   --muted: oklch(0.255 0.01 268);
   --muted-foreground: oklch(0.76 0.014 268);
@@ -210,6 +211,17 @@
   line-height: 27px;
 }
 
+/* Plait measures text to the pixel, and glyphs grow slightly at some zooms, so leave room or the last word wraps. */
+.plait-text-container {
+  width: calc(100% + 4px) !important;
+  max-width: none !important;
+  margin-left: -2px;
+}
+
+.plait-board-container foreignObject {
+  overflow: visible;
+}
+
 .plait-text-container:not([contenteditable='true']) {
   user-select: none;
 }
@@ -253,6 +265,16 @@
   animation: agent-reveal 200ms ease-out;
   transform-box: fill-box;
   transform-origin: center;
+}
+
+.drawing-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: var(--foreground);
+  transition: opacity 450ms ease-out;
 }
 
 @keyframes shimmer {

@@ -18,9 +18,12 @@ for (const name of DIAGRAMS) {
     expect(await elementCount(page)).toBeGreaterThan(4);
     const overflowing = await page.locator('.board-host-svg foreignObject').evaluateAll((boxes) =>
       boxes
+        .filter((box) => box.textContent?.trim())
         .filter((box) => {
-          const text = box.querySelector('[data-slate-editor], .slate-editable-container') ?? box.firstElementChild;
-          return text && text.scrollWidth > box.clientWidth + 2;
+          const text = document.createRange();
+          text.selectNodeContents(box);
+          const { width, height } = box.getBoundingClientRect();
+          return text.getBoundingClientRect().width > width + 6 || text.getBoundingClientRect().height > height + 2;
         })
         .map((box) => box.textContent),
     );
