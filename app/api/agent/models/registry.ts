@@ -62,6 +62,6 @@ export const MODEL: AgentModel = {
   instructionOptions: { anthropic: { cacheControl: { type: 'ephemeral', ttl: '1h' } } },
   summariseAtTokens: COMPACT_AT_TOKENS,
   maxOutputTokens: 32_000,
-  typicalMessageCost: 3_700_000n,
+  typicalMessageCost: 1_150_000n,
   plans: ['guest', 'free', 'pro'],
 };
