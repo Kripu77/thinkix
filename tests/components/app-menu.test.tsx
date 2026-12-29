@@ -79,6 +79,13 @@ describe('AppMenu', () => {
     expect(screen.getByTestId('app-menu-button')).toBeEnabled();
   });
 
+  it('opens the sponsors page in a new tab, leaving the board open', async () => {
+    await userEvent.setup().click(screen.getByTestId('app-menu-button'));
+    const link = await screen.findByRole('menuitem', { name: 'Support Thinkix' });
+    expect(link).toHaveAttribute('href', 'https://github.com/sponsors/Kripu77');
+    expect(link).toHaveAttribute('target', '_blank');
+  });
+
   it('clears the board only after confirmation', async () => {
     const user = userEvent.setup();
     await user.click(screen.getByTestId('app-menu-button'));

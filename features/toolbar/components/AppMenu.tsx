@@ -10,6 +10,7 @@ import {
   FileImageIcon,
   FloppyDiskIcon,
   FolderOpenIcon,
+  HeartIcon,
   LinkSimpleIcon,
   ListIcon,
   MagnifyingGlassIcon,
@@ -67,7 +68,7 @@ import {
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
-import { ALL_TOOLS, THEME } from '@/shared/constants';
+import { ALL_TOOLS, SPONSORS_URL, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteGroup } from './CommandPalette';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
 import { redrawBoard, syncElementsForBoardTheme } from '@/features/board/utils';
@@ -457,6 +458,15 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               </DropdownMenuItem>
             </>
           )}
+
+          <DropdownMenuSeparator />
+
+          <DropdownMenuItem asChild>
+            <a href={SPONSORS_URL} target="_blank" rel="noreferrer">
+              <HeartIcon />
+              Support Thinkix
+            </a>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
 
