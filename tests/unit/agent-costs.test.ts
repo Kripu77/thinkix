@@ -235,15 +235,12 @@ describe('a call that did not end by itself', () => {
     expect(onStep.mock.calls.flat(2)).toMatchObject([{ tokens: { ...PROMPT_TOKENS, output: SPOKEN } }]);
   });
 
-  it.each([
-    ['at the full price in a new chat', NEW_CHAT, 'input', 100n],
-    ['as cached in a longer one', [...NEW_CHAT, { role: 'assistant', content: 'Done' }, ...NEW_CHAT], 'cacheRead', 10n],
-  ] as const)('is charged for its prompt %s when it was stopped before any answer', async (_name, messages, kind, price) => {
+  it('is charged the full price for its prompt when it was stopped before any answer, whatever turns the browser sent', async () => {
     fetchMock.mockImplementation(
       (_url, init) =>
         new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))),
     );
-    const { result, stop, records } = ask({ messages: [...messages] });
+    const { result, stop, records } = ask({ messages: [...NEW_CHAT, { role: 'assistant', content: 'Done' }, ...NEW_CHAT] });
     const reading = result.consumeStream();
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     stop.abort();
@@ -251,8 +248,8 @@ describe('a call that did not end by itself', () => {
     await vi.waitFor(() => expect(records()).toHaveLength(1));
     const [{ tokens, outcome, cost }] = records();
     expect(outcome).toBe('stopped');
-    expect(tokens[kind]).toBeGreaterThan(PROMPT.length / 3);
-    expect(cost).toBe(BigInt(tokens[kind]) * price);
+    expect(tokens.input).toBeGreaterThan(PROMPT.length / 3);
+    expect(cost).toBe(BigInt(tokens.input) * 100n);
   });
 
   it('is free when it was stopped before it was sent', async () => {

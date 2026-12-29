@@ -48,10 +48,8 @@ export function createMeter(model: AgentModel, onStep: OnStep) {
     let isReported = false;
 
     const estimate = () => {
-      const size = Math.min(estimateTokens(countBytes([params.prompt, params.tools])), model.summariseAtTokens);
-      const isCached = params.prompt.some(({ role }) => role === 'assistant');
-      const prompt = { ...NO_TOKENS, [isCached ? 'cacheRead' : 'input']: size };
-      return estimateUsage(started, prompt, estimateTokens(outputBytes));
+      const prompt = estimateTokens(countBytes([params.prompt, params.tools]));
+      return estimateUsage(started, Math.min(prompt, model.summariseAtTokens), estimateTokens(outputBytes));
     };
 
     const report = async (outcome: StepRecord['outcome'], usage?: CallUsage[]) => {
