@@ -81,15 +81,11 @@ test('draws the diagram the assistant asks for, reports back what is on the boar
   expect(JSON.stringify(bodies[1].messages.slice(0, 1))).toBe(JSON.stringify(bodies[0].messages));
 });
 
-test('puts templates beside the work, changes the words of one, takes each step back with one undo, and fills a new board', async ({ page }) => {
-  let copied = '';
+test('puts templates beside the work, one with new words, takes each step back with one undo, and fills a new board', async ({ page }) => {
   await openPane(page, async (route, turn) => {
-    const parts = JSON.stringify(route.request().postDataJSON().messages.at(-1).parts);
-    if (turn === 3) copied = /text:([\w-]+) \\"Essay plan/.exec(parts)![1];
     await fulfillUIMessageStream(route, [
       run('cp /templates/team/project-kickoff'),
-      run('cp /templates/study/essay-plan'),
-      run(`patch ${copied} text="Should school start later, and who would gain?"`),
+      run('cp /templates/study/essay-plan essay-1="Should school start later, and who would gain?"'),
       say('Ready.'),
       run('mkdir Essay && cp /templates/study/essay-plan'),
       say('Made a board.'),
@@ -113,8 +109,6 @@ test('puts templates beside the work, changes the words of one, takes each step 
   const undo = page.getByRole('button', { name: 'Undo' });
   await undo.click();
   await expect(title).toHaveCount(0);
-  expect(await elementCount(page)).toBe(26);
-  await undo.click();
   await expect.poll(() => elementCount(page)).toBe(2);
   await undo.click();
   await expect.poll(() => elementCount(page)).toBe(1);
