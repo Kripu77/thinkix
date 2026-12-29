@@ -3,7 +3,7 @@
 import { useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
 import { HintButton, LogoMark, Toaster, cn } from '@thinkix/ui';
-import { useAccountStore, useSession } from '@/features/account';
+import { useAccountStore, useSession } from '@/features/account/account-store';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
 import {
