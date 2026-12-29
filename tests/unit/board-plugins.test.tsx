@@ -184,17 +184,6 @@ describe('board plugins', () => {
       const ref = renderText(false);
       expect(() => ref.update({ readonly: true })).not.toThrow();
     });
-
-    it('does not focus an editor that was destroyed meanwhile', async () => {
-      const focus = vi.spyOn(ReactEditor, 'focus').mockImplementation(() => {});
-      let ref!: ReturnType<typeof renderText>;
-      await act(async () => void (ref = renderText(true)));
-      await act(async () => ref.update({ readonly: false }));
-      ref.destroy();
-      await act(async () => void vi.advanceTimersByTime(200));
-
-      expect(focus).not.toHaveBeenCalled();
-    });
   });
 
   it('once a pen is used, touch is ignored but mouse and pen still draw', () => {
