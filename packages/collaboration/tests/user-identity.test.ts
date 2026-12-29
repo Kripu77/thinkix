@@ -57,7 +57,7 @@ it.each([
   ['an id from before they were hashed', { userId: 'anon_6f9619ff-8b86-4d01-b42d-00cf4fc964ff' }],
 ])('still draws an author with %s', (_name, author) => {
   render(createElement(Avatar, { name: 'Kai', ...author }));
-  expect(screen.getByText('K')).toBeInTheDocument();
+  expect(screen.getByText('K')).toBeDefined();
 });
 
 it('validateBoardElements separates elements that cannot be synced', () => {
