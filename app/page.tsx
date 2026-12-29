@@ -99,13 +99,13 @@ function BoardApp() {
         topRight={
           <>
             <Button
-              aria-label="Assistant"
+              aria-label="Ask Thinkix"
               aria-pressed={isAgentOpen}
               className={cn(THEME.surface.floating, 'size-11 hover:bg-accent')}
               data-testid="agent-toggle"
               onClick={() => setIsAgentOpen((open) => !open)}
               size="icon"
-              title="Assistant (⌘J)"
+              title="Ask Thinkix (⌘J)"
               variant="ghost"
             >
               <SparkleIcon />

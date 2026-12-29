@@ -1,0 +1,54 @@
+'use client';
+
+import { CaretRightIcon, type Icon as PhosphorIcon } from '@phosphor-icons/react';
+import { cn } from '@thinkix/ui';
+import type { ReactNode } from 'react';
+import { Shimmer } from './shimmer';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
+
+const ROW = 'flex min-h-6 max-w-full items-center gap-2 text-left text-xs text-muted-foreground';
+const INTERACTIVE =
+  'group rounded-sm outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
+
+interface TraceProps {
+  Icon: PhosphorIcon;
+  title: string;
+  isRunning?: boolean;
+  isError?: boolean;
+  /** Shown when the row is opened. */
+  children?: ReactNode;
+  action?: { label: string; Icon: PhosphorIcon; onClick: () => void };
+}
+
+/** One line for each thing the assistant does: an icon, what happened, and more on request. */
+export function Trace({ Icon, title, isRunning, isError, children, action }: TraceProps) {
+  const line = (
+    <>
+      <Icon className="size-4 shrink-0" />
+      {isRunning ? <Shimmer>{title}</Shimmer> : <span className="line-clamp-2 min-w-0">{title}</span>}
+    </>
+  );
+  const rowClass = cn(ROW, isError && 'text-destructive');
+
+  if (action) {
+    return (
+      <button className={cn(rowClass, INTERACTIVE)} onClick={action.onClick} title={action.label} type="button">
+        {line}
+        <action.Icon aria-label={action.label} className="size-3.5 shrink-0" />
+      </button>
+    );
+  }
+  if (!children) return <div className={rowClass}>{line}</div>;
+
+  return (
+    <Collapsible className="w-full">
+      <CollapsibleTrigger className={cn(rowClass, INTERACTIVE)}>
+        {line}
+        <CaretRightIcon className="size-3 shrink-0 transition-transform duration-150 group-data-[state=open]:rotate-90" />
+      </CollapsibleTrigger>
+      <CollapsibleContent className="mt-1.5 ml-2 border-l pl-4 text-xs text-muted-foreground">
+        {children}
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}

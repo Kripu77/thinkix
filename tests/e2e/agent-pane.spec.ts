@@ -13,9 +13,17 @@ const say = (text: string): UIMessageChunk[] => [
   { type: 'finish', finishReason: 'stop' },
 ];
 
-const run = (command: string): UIMessageChunk[] => [
+const DRAWING = `flow
+  group app: App
+    a: Start
+    b: Done
+  a -> b`;
+
+const draw = (drawing: string): UIMessageChunk[] => [
   { type: 'start' },
-  { type: 'tool-input-available', input: { command }, toolCallId: command, toolName: 'run' },
+  { type: 'start-step' },
+  { type: 'tool-input-available', input: { drawing }, toolCallId: 'draw', toolName: 'draw' },
+  { type: 'finish-step' },
   { type: 'finish', finishReason: 'tool-calls' },
 ];
 
@@ -38,16 +46,53 @@ test('draws the diagram the assistant asks for, and reports back what is on the 
   const bodies: { model: string; messages: unknown[] }[] = [];
   await openPane(page, async (route, turn) => {
     bodies.push(route.request().postDataJSON());
-    await fulfillUIMessageStream(route, turn === 1 ? run('write mermaid "graph TD\\nA[Start]-->B[Done]"') : say('Drawn.'));
+    await fulfillUIMessageStream(route, turn === 1 ? draw(DRAWING) : say('Drawn.'));
   });
   await send(page, 'Draw a flow');
 
   await expect(page.getByTestId('agent-message-list')).toContainText('Drawn.');
-  await expect.poll(() => elementCount(page)).toBe(3);
-  await expect(page.getByTestId('agent-tool-row')).toHaveCount(1);
+  await expect.poll(() => elementCount(page)).toBe(5);
+  await expect(page.getByRole('button', { name: 'Drew 5 elements Show on the board' })).toBeVisible();
   expect(bodies[0].model).toBe('claude-haiku-5-5');
   expect(JSON.stringify(bodies[0])).not.toMatch(/apiKey/i);
   expect(JSON.stringify(bodies[1].messages.slice(0, 1))).toBe(JSON.stringify(bodies[0].messages));
+});
+
+test('draws while the reply is still arriving, keeps it when stopped, and undoes it in one go', async ({ page }) => {
+  const chunks: UIMessageChunk[] = [
+    { type: 'start' },
+    { type: 'start-step' },
+    { type: 'tool-input-start', toolCallId: 'draw', toolName: 'draw' },
+    ...JSON.stringify({ drawing: DRAWING }).slice(0, -8).match(/.{1,6}/g)!.map(
+      (inputTextDelta): UIMessageChunk => ({ type: 'tool-input-delta', toolCallId: 'draw', inputTextDelta }),
+    ),
+  ];
+  await page.addInitScript((body) => {
+    const { fetch } = window;
+    window.fetch = async (input, init) => {
+      if (init?.method !== 'POST' || !String(input).includes('/api/agent')) return fetch(input, init);
+      const stream = new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode(body));
+          init.signal?.addEventListener('abort', () => controller.error(init.signal?.reason));
+        },
+      });
+      return new Response(stream, { headers: { 'content-type': 'text/event-stream' } });
+    };
+  }, chunks.map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`).join(''));
+  await openPane(page, (route) => route.abort());
+  await send(page, 'Draw a flow');
+
+  const drawn = page.locator('.element-host > g');
+  await expect(drawn).toHaveText(['', 'App', 'Start', 'Done']);
+  await expect(page.getByTestId('drawing-field')).toBeVisible();
+
+  await page.getByTestId('agent-stop-button').click();
+  await expect(page.getByText('Stopped')).toBeVisible();
+  await expect(page.getByTestId('drawing-field')).toHaveCount(0);
+  await expect(drawn).toHaveCount(4);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(drawn).toHaveCount(0);
 });
 
 test('remembers the chosen model and forgets keys that older versions kept in the browser', async ({ page }) => {

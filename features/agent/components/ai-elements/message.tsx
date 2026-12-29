@@ -19,7 +19,7 @@ const MessageRoleContext = createContext<UIMessage['role'] | null>(null);
 export const Message = ({ className, from, children, ...props }: MessageProps) => (
   <div
     className={cn(
-      'mb-4 flex w-full max-w-[95%] flex-col gap-2 last:mb-0',
+      'flex w-full max-w-[95%] flex-col gap-2',
       from === 'user' ? 'ml-auto items-end' : 'items-start',
       className,
     )}

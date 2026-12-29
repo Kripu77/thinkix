@@ -2,6 +2,7 @@
 
 import {
   Button,
+  LogoMark,
   Select,
   SelectContent,
   SelectItem,
@@ -38,8 +39,7 @@ import {
   PromptInputSubmit,
   PromptInputTextarea,
 } from './ai-elements/prompt-input';
-import { Reasoning, ReasoningContent, ReasoningTrigger } from './ai-elements/reasoning';
-import { Shimmer } from './ai-elements/shimmer';
+import { Reasoning } from './ai-elements/reasoning';
 
 const MIN_WIDTH = 320;
 const MAX_WIDTH = 600;
@@ -52,25 +52,25 @@ const LEGACY_SETTINGS_KEY = 'thinkix-agent-settings';
 const SUGGESTIONS = [
   {
     Icon: TreeStructureIcon,
-    label: 'Map a ride-sharing architecture',
+    label: 'Ride-sharing architecture',
     prompt:
       'Draw the system architecture for a ride-sharing app: rider and driver apps, matching, live tracking, payments, notifications and the services behind them. Show how data flows between them.',
   },
   {
     Icon: GitForkIcon,
-    label: 'Decide between renting and buying',
+    label: 'Rent or buy a home',
     prompt:
       'Draw a decision flowchart for renting versus buying a home, with decision nodes for finances, lifestyle, location and timeline.',
   },
   {
     Icon: FlowArrowIcon,
-    label: 'Plan a product launch',
+    label: 'Product launch',
     prompt:
       'Draw a product launch flow from research through development, testing, marketing and release, with decision points and the work that runs in parallel.',
   },
   {
     Icon: TrendUpIcon,
-    label: 'Research this year’s tech trends',
+    label: 'This year’s tech trends',
     prompt:
       'Search the web for the most important technology trends this year, then draw a mind map of each trend, why it matters and how they relate.',
   },
@@ -81,23 +81,33 @@ function readStoredModel(): ModelId {
   return isModelId(stored) ? stored : DEFAULT_MODEL;
 }
 
-function MessagePart({ part, isStreaming }: { part: UIMessage['parts'][number]; isStreaming: boolean }) {
+type MessagePartData = UIMessage['parts'][number];
+
+function isBetweenSteps(part: MessagePartData | undefined): boolean {
+  if (!part || part.type === 'step-start') return true;
+  if (isToolUIPart(part)) return part.state.startsWith('output');
+  return isReasoningUIPart(part) && part.state === 'done';
+}
+
+interface MessagePartProps {
+  part: MessagePartData;
+  isActive: boolean;
+  onShowDrawing: (toolCallId: string) => void;
+}
+
+function MessagePart({ part, isActive, onShowDrawing }: MessagePartProps) {
   if (isTextUIPart(part)) {
     return (
       <MessageContent>
-        <MessageResponse isAnimating={isStreaming}>{part.text}</MessageResponse>
+        <MessageResponse isAnimating={isActive}>{part.text}</MessageResponse>
       </MessageContent>
     );
   }
-  if (isReasoningUIPart(part) && part.text) {
-    return (
-      <Reasoning isStreaming={part.state === 'streaming'}>
-        <ReasoningTrigger />
-        <ReasoningContent>{part.text}</ReasoningContent>
-      </Reasoning>
-    );
+  if (isReasoningUIPart(part)) {
+    return <Reasoning isStreaming={isActive && part.state === 'streaming'}>{part.text}</Reasoning>;
   }
-  return isToolUIPart(part) ? <AgentToolRenderer part={part} /> : null;
+  if (!isToolUIPart(part)) return null;
+  return <AgentToolRenderer isActive={isActive} onShowDrawing={onShowDrawing} part={part} />;
 }
 
 interface AgentPaneProps {
@@ -111,14 +121,12 @@ export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthC
   const [model, setModel] = useState(readStoredModel);
   const [isConfigured, setIsConfigured] = useState(true);
   const promptRef = useRef<HTMLTextAreaElement>(null);
-  const { messages, sendPrompt, status, problem, stop, resetChat } = useAgentChat(model);
+  const { messages, sendPrompt, status, problem, stop, resetChat, showDrawing } = useAgentChat(model);
 
   const isGenerating = status === 'submitted' || status === 'streaming';
   const lastMessage = messages.at(-1);
-  const isWaiting =
-    isGenerating &&
-    (lastMessage?.role !== 'assistant' ||
-      !lastMessage.parts.some((part) => isTextUIPart(part) || isToolUIPart(part) || (isReasoningUIPart(part) && part.text)));
+  const reply = lastMessage?.role === 'assistant' ? lastMessage : undefined;
+  const isWaiting = isGenerating && isBetweenSteps(reply?.parts.at(-1));
 
   useEffect(() => {
     // Older versions kept the API key in the browser.
@@ -161,7 +169,7 @@ export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthC
 
   return (
     <aside
-      aria-label="Assistant"
+      aria-label="Thinkix"
       className={cn(
         'fixed inset-y-0 right-0 z-40 flex max-w-full flex-col border-l bg-card text-card-foreground transition-transform duration-200 ease-out max-sm:!w-full',
         !open && 'translate-x-full',
@@ -171,7 +179,7 @@ export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthC
       style={{ width }}
     >
       <div
-        aria-label="Resize assistant"
+        aria-label="Resize the chat"
         aria-orientation="vertical"
         aria-valuemax={MAX_WIDTH}
         aria-valuemin={MIN_WIDTH}
@@ -185,7 +193,7 @@ export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthC
       />
 
       <header className="flex h-12 shrink-0 items-center gap-1 border-b pr-2 pl-4">
-        <h2 className="mr-auto text-sm font-semibold">Assistant</h2>
+        <h2 className="mr-auto text-sm font-semibold">Thinkix</h2>
         <Button
           aria-label="New chat"
           disabled={messages.length === 0}
@@ -201,40 +209,35 @@ export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthC
         </Button>
       </header>
 
+      {messages.length === 0 && (
+        <div className="absolute inset-x-0 top-1/3 flex flex-col items-center gap-3 px-8 text-center">
+          <LogoMark className="size-9" />
+          <p className="max-w-60 text-sm text-balance text-muted-foreground">
+            Describe what you want to see and watch it appear on the board.
+          </p>
+        </div>
+      )}
+
       <Conversation className="min-h-0 flex-1">
         <ConversationContent data-testid="agent-message-list">
-          {messages.length === 0 && (
-            <div className="flex flex-col gap-4 pt-2">
-              <p className="px-2 text-sm text-muted-foreground">
-                Describe what you want to see and Claude draws it on this board.
-              </p>
-              <ul className="flex flex-col">
-                {SUGGESTIONS.map(({ Icon, label, prompt }) => (
-                  <li key={label}>
-                    <button
-                      className="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45"
-                      disabled={!isConfigured}
-                      onClick={() => submitPrompt(prompt)}
-                      type="button"
-                    >
-                      <Icon className="size-4 shrink-0 text-muted-foreground" />
-                      {label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
           {messages.map((message) => (
             <Message from={message.role} key={message.id}>
               {message.parts.map((part, index) => (
-                <MessagePart isStreaming={isGenerating && message === lastMessage} key={index} part={part} />
+                <MessagePart
+                  isActive={isGenerating && message === reply}
+                  key={index}
+                  onShowDrawing={showDrawing}
+                  part={part}
+                />
               ))}
+              {isWaiting && message === reply && <Reasoning isStreaming />}
             </Message>
           ))}
-
-          {isWaiting && <Shimmer className="text-xs">Thinking</Shimmer>}
+          {isWaiting && !reply && (
+            <Message from="assistant">
+              <Reasoning isStreaming />
+            </Message>
+          )}
         </ConversationContent>
         <ConversationScrollButton />
       </Conversation>
@@ -251,14 +254,31 @@ export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthC
             {problem}
           </p>
         )}
+        {messages.length === 0 && isConfigured && (
+          <ul aria-label="Suggestions" className="flex flex-wrap gap-1.5 pb-1">
+            {SUGGESTIONS.map(({ Icon, label, prompt }) => (
+              <li key={label}>
+                <Button
+                  className="rounded-full px-3 text-xs font-normal"
+                  onClick={() => submitPrompt(prompt)}
+                  size="sm"
+                  variant="outline"
+                >
+                  <Icon className="size-3.5 text-muted-foreground" />
+                  {label}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
         <PromptInput
-          className="space-y-0 rounded-lg border border-input transition-shadow duration-150 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring"
+          className="space-y-0 rounded-lg border border-input transition-colors duration-150 focus-within:border-ring"
           data-testid="agent-prompt-form"
           onSubmit={({ text }) => submitPrompt(text)}
         >
           <PromptInputTextarea
             ref={promptRef}
-            aria-label="Message the assistant"
+            aria-label="Message Thinkix"
             className="max-h-48 min-h-16 [field-sizing:content]"
             data-testid="agent-prompt-textarea"
             placeholder="Ask for a diagram, or a change to this one"
