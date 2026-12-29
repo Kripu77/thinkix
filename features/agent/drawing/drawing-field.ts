@@ -54,6 +54,7 @@ export class DrawingField {
   private targets = new Map<string, RectangleClient>();
   private shapes = new Map<string, RectangleClient>();
   private landed = new Set<string>();
+  private labels: RectangleClient[] = [];
   private ripple: { at: Point; startedAt: number } | null = null;
   private frame = 0;
   private colors: { ochre: string; gold: string; gum: string };
@@ -75,15 +76,17 @@ export class DrawingField {
     this.frame = requestAnimationFrame(this.draw);
   }
 
-  follow(area: RectangleClient, targets: Map<string, RectangleClient>, landed: Set<string>) {
+  follow(area: RectangleClient, targets: Map<string, RectangleClient>, landed: Set<string>, labels: RectangleClient[]) {
     this.area = area;
+    this.labels = labels;
     this.targets = targets;
     this.landed = landed;
     this.shapes = new Map([...targets].map(([key, rect]) => [key, this.shapes.get(key) ?? rect]));
   }
 
-  land(key: string) {
+  land(key: string, labels: RectangleClient[]) {
     this.landed.add(key);
+    this.labels = labels;
     const rect = this.targets.get(key);
     if (!rect || this.isStill) return;
     this.ripple = { at: [rect.x + rect.width / 2, rect.y + rect.height / 2], startedAt: performance.now() };
@@ -135,7 +138,8 @@ export class DrawingField {
     const endX = Math.min(x + width + REACH, view.x + view.width);
     const endY = Math.min(y + height + REACH, view.y + view.height) + spacing;
     const seconds = this.isStill ? 0 : now / 1000;
-    const shapes = [...this.shapes].filter(([key]) => !key.endsWith('/frame')).map(([, rect]) => rect);
+    const boxes = [...this.shapes].filter(([key]) => !key.endsWith('/frame')).map(([, rect]) => rect);
+    const shapes = [...boxes, ...this.labels];
 
     for (let ridgeY = startY; ridgeY <= endY; ridgeY += spacing) {
       let from: Point = [startX, ridgeY + getDrift(startX, ridgeY, seconds)];

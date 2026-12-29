@@ -8,6 +8,7 @@ import {
   type PlaitElement,
   type Point,
 } from '@plait/core';
+import { PlaitDrawElement, getArrowLineTextRectangle, type PlaitArrowLine } from '@plait/draw';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { DrawingParser, MAX_LINES } from 'thinkix-dsl';
 import {
@@ -271,7 +272,7 @@ export class BoardDrawing {
       if (!this.insert(item, item.element) || !PlaitBoard.getHost(this.board)) return;
       requestAnimationFrame(() => {
         animateElements([item.element], []);
-        this.field?.land(item.key);
+        this.field?.land(item.key, this.getArrowLabels());
         if (!getRect(item)) this.followTopic(item.element);
       });
     });
@@ -314,6 +315,12 @@ export class BoardDrawing {
     return true;
   }
 
+  private getArrowLabels(): RectangleClient[] {
+    return this.getElements()
+      .filter((element): element is PlaitArrowLine => PlaitDrawElement.isArrowLine(element) && element.texts.length > 0)
+      .map((arrow) => getArrowLineTextRectangle(this.board, arrow, 0));
+  }
+
   private showLayout(moved: { element: PlaitElement; from?: Point[] }[]) {
     const shapes = this.placed.filter(({ element }) => element.type !== 'arrow-line' && element.points?.length === 2);
     const rects = new Map(shapes.map(({ key, element }) => [key, RectangleClient.getRectangleByPoints(element.points!)]));
@@ -330,7 +337,7 @@ export class BoardDrawing {
       const bounds = mounted.length > 0
         ? RectangleClient.getBoundingRectangle([area, getRectangleByElements(this.board, mounted, true)])
         : area;
-      this.field?.follow(bounds, rects, landed);
+      this.field?.follow(bounds, rects, landed, this.getArrowLabels());
       if (this.isFollowing && this.isReadable(bounds)) this.view = focusBounds(this.board, bounds, FOLLOW_MS, 1);
     });
   }
