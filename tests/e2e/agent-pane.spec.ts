@@ -207,6 +207,7 @@ test('says when it summarises a long chat, never shows the summary, and sends on
   const divider = chat.getByText('Earlier messages summarised');
 
   await send(page, 'Plan the launch');
+  await expect.poll(readSent).toContain('Plan the launch');
   await stream([
     { type: 'start' },
     { type: 'start-step' },
