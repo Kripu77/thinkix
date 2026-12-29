@@ -300,7 +300,7 @@ test('hand-drawn style redraws what is already there, and turns back off', async
 
   await page.mouse.click(600, 350);
   await page.getByRole('button', { name: 'Font', exact: true }).click();
-  await page.getByRole('button', { name: 'Code', exact: true }).click();
+  await page.getByRole('radio', { name: 'Code', exact: true }).click();
   await expect(text.locator('[data-slate-leaf]')).toHaveCSS('font-family', /^"JetBrains Mono"/);
   await toggle.click();
   await expect(outline).toHaveAttribute('d', crisp);
