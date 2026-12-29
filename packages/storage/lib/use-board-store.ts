@@ -14,7 +14,7 @@ import {
   type Board,
 } from './board-rows';
 import { db, type BoardDto } from './db';
-import { readSyncAccount, recordSave } from './synced-boards';
+import { markSaved, readSyncAccount, recordSave } from './synced-boards';
 
 export { getRoomDatabaseName };
 export type { Board };
@@ -67,18 +67,20 @@ async function saveContent(
   { id, ...content }: BoardContent & { updatedAt: number },
   roomId: string | undefined,
 ): Promise<void> {
-  await db.transaction('rw', BOARD_TABLES, async () => {
+  const isSaved = await db.transaction('rw', BOARD_TABLES, async () => {
     const [stored, rooms] = await Promise.all([db.boards.get(id), findRooms(id)]);
     if (!stored) throw new Error('The board no longer exists');
 
     const openKey = roomId && roomKey(roomId);
-    if (openKey && !rooms.some(({ key, isDetached }) => key === openKey && !isDetached)) return;
+    if (openKey && !rooms.some(({ key, isDetached }) => key === openKey && !isDetached)) return false;
 
     await recordSave(stored, content);
     await db.boards.put({ ...stored, ...content });
-    if (rooms.length === 0 || !content.elements) return;
-    if (JSON.stringify(stored.elements) !== JSON.stringify(content.elements)) await detachRooms(id, openKey);
+    const isEdited = rooms.length > 0 && content.elements && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
+    if (isEdited) await detachRooms(id, openKey);
+    return true;
   });
+  if (isSaved && content.elements) markSaved(id, content.elements, content.theme);
 }
 
 const updateRow = (id: string, changes: Partial<BoardDto> & { updatedAt: number }) =>

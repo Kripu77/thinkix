@@ -1,6 +1,6 @@
 'use client';
 
-import { ThemeColorMode, type PlaitElement } from '@plait/core';
+import { ThemeColorMode, type PlaitElement, type PlaitTheme } from '@plait/core';
 import { BoardDoc, isSameElement } from '@thinkix/collaboration/board-doc';
 import { liveQuery } from 'dexie';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -19,6 +19,11 @@ export function rememberCanvas(boardId: string, { elements, theme }: BoardDoc['s
   const doc = new BoardDoc();
   doc.markShown(elements, theme);
   canvases.set(boardId, { doc });
+}
+
+export function markSaved(boardId: string, elements: PlaitElement[], theme?: PlaitTheme): void {
+  const canvas = canvases.get(boardId);
+  if (canvas && !canvas.docId) canvas.doc.markShown(elements, theme);
 }
 
 const isSameContent = (a: unknown[], b: unknown[]) =>
@@ -45,10 +50,7 @@ export async function recordSave(
   { elements, theme, name, updatedAt }: Partial<BoardDto> & { updatedAt: number },
 ): Promise<void> {
   const mark = await db.syncMarks.get(row.id);
-  if (!mark) {
-    if (elements) canvases.get(row.id)?.doc.markShown(elements as PlaitElement[], theme);
-    return;
-  }
+  if (!mark) return;
   if (!elements && name === undefined && mark.rowUpdatedAt === row.updatedAt) {
     await db.syncMarks.put({ ...mark, rowUpdatedAt: updatedAt });
     return;
