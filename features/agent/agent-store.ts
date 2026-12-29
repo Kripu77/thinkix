@@ -5,6 +5,7 @@ interface AgentStore {
   isOpen: boolean;
   isConfigured: boolean;
   askedIds: string[];
+  speech: 'off' | 'listening' | 'unheard';
   usage?: AssistantUsage;
   toggle: () => void;
   close: () => void;
@@ -16,8 +17,9 @@ export const useAgentStore = create<AgentStore>((set) => ({
   isOpen: false,
   isConfigured: true,
   askedIds: [],
-  toggle: () => set(({ isOpen }) => ({ isOpen: !isOpen })),
-  close: () => set({ isOpen: false }),
+  speech: 'off',
+  toggle: () => set(({ isOpen }) => ({ isOpen: !isOpen, speech: 'off' })),
+  close: () => set({ isOpen: false, speech: 'off' }),
   askAbout: (askedIds) => set({ isOpen: true, askedIds }),
   clearAsked: () => set({ askedIds: [] }),
 }));

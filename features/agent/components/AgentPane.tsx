@@ -28,6 +28,7 @@ import { AgentToolRenderer } from './AgentToolRenderer';
 import { ChatHistory } from './ChatHistory';
 import { CompactionPart } from './CompactionPart';
 import { DeleteBoardCard } from './DeleteBoardCard';
+import { SpeechInput } from './SpeechInput';
 import { UsageNotice, formatResetTime } from './UsageNotice';
 import {
   Conversation,
@@ -75,6 +76,17 @@ const SUGGESTIONS = [
       'Search the web for the most important technology trends this year, then draw a mind map of each trend, why it matters and how they relate.',
   },
 ];
+
+const SPEECH_CAPTIONS = {
+  off: null,
+  listening: (
+    <span className="flex items-center gap-1.5 text-foreground">
+      <span className="size-1.5 rounded-full bg-spark motion-safe:animate-pulse" />
+      Listening
+    </span>
+  ),
+  unheard: 'Stopped after hearing nothing',
+};
 
 type MessagePartData = UIMessage['parts'][number];
 
@@ -147,7 +159,7 @@ interface AgentPaneProps {
 }
 
 export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentPaneProps) {
-  const { isOpen: open, isConfigured, askedIds, usage, close, clearAsked } = useAgentStore();
+  const { isOpen: open, isConfigured, askedIds, speech, usage, close, clearAsked } = useAgentStore();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = usePaneMorph(open);
   const {
@@ -158,6 +170,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
     pendingDeletion,
     status,
     problem,
+    showNotice,
     stop,
     startChat,
     openChat,
@@ -227,6 +240,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
   };
 
   const submitPrompt = async (rawText: string) => {
+    useAgentStore.setState({ speech: 'off' });
     const text = rawText.trim();
     if (!text || !isConfigured || isGenerating || isOutOfRequests) return false;
     return sendPrompt(text);
@@ -373,16 +387,20 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
           />
           <div className="flex items-center justify-between p-1.5">
             <span className="px-1.5 text-xs text-muted-foreground tabular-nums">
-              {MODEL.name}
-              {usage && ` · ${usage.remaining} left today`}
+              <span role="status">{SPEECH_CAPTIONS[speech]}</span>
+              {speech === 'off' && MODEL.name}
+              {speech === 'off' && usage && ` · ${usage.remaining} left today`}
             </span>
-            <PromptInputSubmit
-              disabled={isOutOfRequests}
-              onStop={stop}
-              sendTestId="agent-send-button"
-              status={status}
-              stopTestId="agent-stop-button"
-            />
+            <div className="flex gap-1">
+              <SpeechInput onProblem={showNotice} promptRef={promptRef} />
+              <PromptInputSubmit
+                disabled={isOutOfRequests}
+                onStop={stop}
+                sendTestId="agent-send-button"
+                status={status}
+                stopTestId="agent-stop-button"
+              />
+            </div>
           </div>
         </PromptInput>
       </div>

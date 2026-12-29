@@ -520,6 +520,7 @@ export function useAgentChat() {
   }, []);
 
   const stopReply = useCallback(() => {
+    useAgentStore.setState({ speech: 'off' });
     replyRef.current.abort();
     replyRef.current = new AbortController();
     openReplyIdRef.current = undefined;
@@ -597,6 +598,7 @@ export function useAgentChat() {
     sendPrompt,
     answerQuestions,
     status: isResuming ? 'submitted' : status,
+    showNotice: setNotice,
     problem: isResuming ? null : notice ?? error?.message ?? (isPaused ? PAUSED : null),
     stop: stopReply,
     pendingDeletion,

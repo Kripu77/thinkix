@@ -594,3 +594,139 @@ test.describe('daily requests', () => {
     await expect(notice).toBeHidden();
   });
 });
+
+test.describe('speaking a message', () => {
+  test.use({ locale: 'en-AU' });
+
+  interface FakeRecognizer extends EventTarget {
+    lang: string;
+    isStopped: boolean;
+  }
+
+  const fakeRecognizer = (page: Page) =>
+    page.addInitScript(() => {
+      class Recognizer extends EventTarget {
+        isStopped = false;
+        start() {
+          Object.assign(window, { recognizer: this });
+        }
+        stop() {}
+        abort() {
+          this.isStopped = true;
+        }
+      }
+      Object.assign(window, { SpeechRecognition: undefined, webkitSpeechRecognition: Recognizer });
+    });
+
+  const emit = (page: Page, type: string, detail: object = {}) =>
+    page.evaluate(
+      ([name, fields]) => {
+        const { recognizer } = window as unknown as { recognizer: EventTarget };
+        recognizer.dispatchEvent(Object.assign(new Event(name), fields));
+      },
+      [type, detail] as const,
+    );
+
+  const hear = (page: Page, transcript: string) =>
+    emit(page, 'result', { resultIndex: 0, results: [{ isFinal: true, 0: { transcript } }] });
+
+  const readRecognizer = (page: Page) =>
+    page.evaluate(() => {
+      const { lang, isStopped } = (window as unknown as { recognizer: FakeRecognizer }).recognizer;
+      return { lang, isStopped };
+    });
+
+  const speak = (page: Page) => page.getByRole('button', { name: 'Dictate' });
+  const stopListening = (page: Page) => page.getByRole('button', { name: 'Stop listening' });
+
+  test('adds what it hears after what is typed, leaves the caret alone, and never sends by itself', async ({ page }) => {
+    await fakeRecognizer(page);
+    let requests = 0;
+    await openPane(page, async () => void requests++);
+    const prompt = page.getByTestId('agent-prompt-textarea');
+    await prompt.fill('Draw a');
+    await speak(page).click();
+    await hear(page, 'login flow');
+    await expect(prompt).toHaveValue('Draw a login flow');
+    expect((await readRecognizer(page)).lang).toBe('en-AU');
+
+    await prompt.press('Home');
+    await prompt.pressSequentially('Please ');
+    await hear(page, ' with a reset');
+    await prompt.pressSequentially('now ');
+    await expect(prompt).toHaveValue('Please now Draw a login flow with a reset');
+
+    await prompt.fill('描画');
+    await hear(page, 'してください');
+    await expect(prompt).toHaveValue('描画してください');
+
+    await stopListening(page).click();
+    await hear(page, '。');
+    await emit(page, 'end');
+    await expect(speak(page)).toBeVisible();
+    await expect(prompt).toHaveValue('描画してください。');
+    expect(requests).toBe(0);
+  });
+
+  test('stops listening when the message is sent or left, and drops words that arrive late', async ({ page }) => {
+    await fakeRecognizer(page);
+    await openPane(page, (route, turn) => (turn === 2 ? new Promise(() => {}) : fulfillUIMessageStream(route, say('Done.'))));
+    const prompt = page.getByTestId('agent-prompt-textarea');
+    const list = page.getByTestId('agent-message-list');
+    const expectStoppedAfter = async (leave: () => Promise<unknown>) => {
+      await speak(page).click();
+      await expect(stopListening(page)).toBeVisible();
+      await leave();
+      await expect.poll(async () => (await readRecognizer(page)).isStopped).toBe(true);
+      await hear(page, 'too late');
+      await emit(page, 'end');
+      await expect(prompt).toHaveValue('');
+    };
+
+    await expectStoppedAfter(() => send(page, 'First'));
+    await expect(list).toContainText('Done.');
+    await send(page, 'Second');
+    await expectStoppedAfter(() => page.getByTestId('agent-stop-button').click());
+    await expectStoppedAfter(() => page.getByRole('button', { name: 'New chat' }).click());
+    await expectStoppedAfter(async () => {
+      await page.getByRole('button', { name: 'Past chats' }).click();
+      await page.getByTestId('chat-history').getByRole('option').first().click();
+    });
+    await expect(list).toContainText('First');
+    await expectStoppedAfter(() => page.getByRole('button', { name: 'Close' }).click());
+    await page.getByTestId('agent-toggle').click();
+    await expectStoppedAfter(() => page.keyboard.press(SHORTCUT));
+    await page.keyboard.press(SHORTCUT);
+    await expect(speak(page)).toBeVisible();
+  });
+
+  test('says why it could not listen, stays calm over silence, and hides where speech is unsupported', async ({ page }) => {
+    await fakeRecognizer(page);
+    await openPane(page, (route) => route.abort());
+    const alert = page.getByTestId('agent-pane').getByRole('alert');
+
+    for (const [error, reason] of [
+      ['not-allowed', 'cannot use the microphone'],
+      ['audio-capture', 'No microphone'],
+      ['network', 'Check your connection'],
+    ]) {
+      await speak(page).click();
+      await expect(alert).toHaveCount(0);
+      await emit(page, 'error', { error });
+      await expect(alert).toContainText(reason);
+      await expect(speak(page)).toBeVisible();
+    }
+
+    await speak(page).click();
+    await emit(page, 'error', { error: 'no-speech' });
+    await emit(page, 'end');
+    await expect(page.getByText('Stopped after hearing nothing')).toBeVisible();
+    await expect(alert).toHaveCount(0);
+
+    await page.addInitScript(() => Object.assign(window, { webkitSpeechRecognition: undefined }));
+    await page.reload();
+    await page.getByTestId('agent-toggle').click();
+    await expect(page.getByTestId('agent-send-button')).toBeVisible();
+    await expect(speak(page)).toHaveCount(0);
+  });
+});
