@@ -10,6 +10,7 @@ import {
   RetryError,
   safeValidateUIMessages,
   streamText,
+  type TextStreamPart,
   tool,
   toUIMessageStream,
   type UIMessage,
@@ -186,7 +187,15 @@ async function streamReply(history: unknown[], apiKey: string, abortSignal: Abor
     onError: () => undefined,
   });
 
+  // Chats keep every part, and version 6 of the AI SDK refuses this one, so it would break a rollback and open tabs.
+  const stream = result.stream.pipeThrough(
+    new TransformStream<TextStreamPart<typeof TOOLS>, TextStreamPart<typeof TOOLS>>({
+      transform(part, controller) {
+        if (part.type !== 'custom') controller.enqueue(part);
+      },
+    }),
+  );
   return createUIMessageStreamResponse({
-    stream: toUIMessageStream({ stream: result.stream, tools: TOOLS, onError: describeError }),
+    stream: toUIMessageStream({ stream, tools: TOOLS, onError: describeError }),
   });
 }

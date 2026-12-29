@@ -114,6 +114,18 @@ describe('/api/agent', () => {
     expect(messages.at(-1).content[0].content).toBe(JSON.stringify(output));
   });
 
+  it('streams only parts that a chat opened or saved by the previous version can read', async () => {
+    const usage = { input_tokens: 1, output_tokens: 1 };
+    const message = { id: 'msg', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', content: [], stop_reason: null, stop_sequence: null, usage };
+    const start = { type: 'message_start', message };
+    fetchMock.mockImplementation(
+      async () => new Response(`data: ${JSON.stringify(start)}\n\n`, { headers: { 'content-type': 'text/event-stream' } }),
+    );
+    const stream = await (await post({ messages: [userMessage('Draw')] })).text();
+    expect(stream).toContain('"start-step"');
+    expect(stream).not.toContain('"custom"');
+  });
+
   it.each([
     ['broken JSON', '{', 400],
     ['no messages', { messages: [] }, 400],
