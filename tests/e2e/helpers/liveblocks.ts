@@ -7,6 +7,9 @@ const COMMENT_CREATED = 402;
 const COMMENT_EDITED = 403;
 const THREAD_DELETED = 407;
 const THREAD_UPDATED = 408;
+const UPDATE_PRESENCE = 100;
+const USER_JOINED = 101;
+const USER_LEFT = 102;
 const ROOM_STATE = 104;
 const YDOC = 300;
 const EMPTY_YDOC = { update: 'AAA=', stateVector: 'AA==' };
@@ -27,20 +30,31 @@ export const texts = ({ comments }: Thread) =>
 
 export async function fakeLiveblocks(page: Page | BrowserContext) {
   const threads: Thread[] = [];
-  const room = { threads, isRefusing: false, isLosingAnswers: false, isNextPageFailing: false, addThread, removeThread, setOffline };
+  const room = { threads, isRefusing: false, isLosingAnswers: false, isNextPageFailing: false, addThread, removeThread, setOffline, addPeer, removePeer };
   const sockets = new Set<WebSocketRoute>();
   const usedIds = new Set<string>();
   let isOffline = false;
 
-  const announce = (type: number, threadId: string) => {
-    for (const socket of sockets) socket.send(JSON.stringify({ type, threadId }));
+  const send = (message: object) => {
+    for (const socket of sockets) socket.send(JSON.stringify(message));
   };
+  const announce = (type: number, threadId: string) => send({ type, threadId });
 
   function setOffline(offline: boolean) {
     isOffline = offline;
     if (!offline) return;
     for (const socket of sockets) void socket.close();
     sockets.clear();
+  }
+
+  /** Someone else in the room. Call again with the same `actor` to change what they show. */
+  function addPeer(actor: number, presence: object) {
+    send({ type: USER_JOINED, actor, id: `anon_${actor}`, info: {}, scopes: SCOPES });
+    send({ type: UPDATE_PRESENCE, actor, data: presence, targetActor: 1 });
+  }
+
+  function removePeer(actor: number) {
+    send({ type: USER_LEFT, actor });
   }
 
   function addThread(id: string, authorName: string, text: string, metadata: object, extra: Partial<Thread> = {}) {
