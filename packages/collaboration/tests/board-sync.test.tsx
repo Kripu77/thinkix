@@ -4,7 +4,7 @@ import { act, render, within } from '@testing-library/react';
 import * as Y from 'yjs';
 import { ThemeColorMode } from '@plait/core';
 import { useSyncBus, type BoardElement } from '@thinkix/collaboration';
-import { CollaborativeBoard } from '@/features/collaboration';
+import { CollaborativeBoard, RoomContent } from '@/features/collaboration';
 import { BoardDoc } from '../src/board-doc';
 import * as boardState from '@/features/board/hooks/use-board-state';
 
@@ -172,10 +172,15 @@ async function join(initial: BoardElement[] = [], { room = roomId, isUnfilled = 
 
   function Peer({ session }: { session: typeof openRoom }) {
     const [mounted, setMounted] = useState<typeof board | null>(null);
+    const [area, setArea] = useState<HTMLElement | null>(null);
     return (
       <BoardContext.Provider value={{ board: mounted, openRoom: session }}>
-        <CollaborativeBoard onLeave={() => {}} roomId={session.roomId}>
-          <BoardHost onMount={setMounted} />
+        <CollaborativeBoard area={area} roomId={session.roomId}>
+          <main ref={setArea}>
+            <RoomContent onLeave={() => {}} roomId={session.roomId}>
+              <BoardHost onMount={setMounted} />
+            </RoomContent>
+          </main>
         </CollaborativeBoard>
       </BoardContext.Provider>
     );

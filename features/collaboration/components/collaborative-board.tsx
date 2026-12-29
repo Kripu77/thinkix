@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import {
   CollaborationErrorBoundary,
   CollaborationProvider,
@@ -133,7 +134,14 @@ function JoiningRoom({ onLeave }: { onLeave: () => void }) {
   );
 }
 
-function RoomContent({ roomId, onLeave, children }: CollaborativeBoardProps) {
+interface RoomContentProps {
+  roomId: string | null;
+  onLeave: () => void;
+  children: ReactNode;
+}
+
+/** Drawing before the room's content is here would be replaced by it. */
+export function RoomContent({ roomId, onLeave, children }: RoomContentProps) {
   const { board } = useBoardState();
   const session = useOptionalYjsCollaboration();
   const isUnfilled = useBoardStore((state) => state.openRoom?.isUnfilled);
@@ -145,18 +153,20 @@ function RoomContent({ roomId, onLeave, children }: CollaborativeBoardProps) {
 
 interface CollaborativeBoardProps {
   roomId: string | null;
-  onLeave: () => void;
+  /** The part of the page the board fills. What the room shows over the board is drawn there. */
+  area: HTMLElement | null;
   children: ReactNode;
 }
 
-export function CollaborativeBoard({ roomId, onLeave, children }: CollaborativeBoardProps) {
-  const room = (
+export function CollaborativeBoard({ roomId, area, children }: CollaborativeBoardProps) {
+  const room = area && createPortal(
     <CollaborationErrorBoundary>
       <BoardSync />
       <RemoteCursors />
       <OfflineWarning />
       <CommentRoom />
-    </CollaborationErrorBoundary>
+    </CollaborationErrorBoundary>,
+    area,
   );
   return (
     <SyncBusProvider>
@@ -166,7 +176,7 @@ export function CollaborativeBoard({ roomId, onLeave, children }: CollaborativeB
         roomId={roomId}
         databaseName={getRoomDatabaseName(roomId ?? '')}
       >
-        <RoomContent onLeave={onLeave} roomId={roomId}>{children}</RoomContent>
+        {children}
       </CollaborationProvider>
     </SyncBusProvider>
   );
