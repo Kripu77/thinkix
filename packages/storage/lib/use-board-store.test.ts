@@ -11,6 +11,7 @@ const { mockDb } = vi.hoisted(() => {
       get: async (id: unknown) => rows.get(id),
       add: async (row: T) => void rows.set(row[key], row),
       put: async (row: T) => void rows.set(row[key], row),
+      bulkPut: async (added: T[]) => added.forEach((row) => rows.set(row[key], row)),
       delete: async (id: unknown) => void rows.delete(id),
       bulkDelete: async (ids: unknown[]) => ids.forEach((id) => rows.delete(id)),
       update: async (id: unknown, changes: Partial<T>) => {
@@ -230,6 +231,21 @@ describe('rooms', () => {
     await store().deleteBoard(boardId);
     expect(deleteDatabase).toHaveBeenCalledExactlyOnceWith(getRoomDatabaseName('room-c'));
     expect((await store().openRoomBoard('room-c')).boardId).not.toBe(boardId);
+  });
+
+  it('removes the copy of a room the board has since left, unless that room has a new board', async () => {
+    const deleteDatabase = vi.spyOn(Dexie, 'delete').mockResolvedValue();
+    deleteDatabase.mockClear();
+    await store().initialize();
+    const first = await shareAsHost();
+    await store().saveBoard({ ...store().currentBoard!, elements: solo });
+    const { boardId: second } = await store().openRoomBoard('room-c');
+    await store().saveBoard({ ...store().currentBoard!, elements: solo });
+
+    await store().deleteBoard(first);
+    expect(deleteDatabase).not.toHaveBeenCalled();
+    await store().deleteBoard(second);
+    expect(deleteDatabase).toHaveBeenCalledExactlyOnceWith(getRoomDatabaseName('room-c'));
   });
 
   it('numbers the copies of shared boards', async () => {

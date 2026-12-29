@@ -17,6 +17,8 @@ export interface MetadataDto {
   value: string;
   /** On a room link, until the host's board has reached the room. */
   isUnfilled?: true;
+  /** On a room link, once the board was edited alone. It only says whose copy of the room this is. */
+  isDetached?: true;
 }
 
 export interface ChatDto {

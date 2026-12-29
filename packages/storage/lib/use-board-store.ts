@@ -81,7 +81,9 @@ async function saveContent(
     const [stored, metadata] = await Promise.all([db.boards.get(id), db.metadata.toArray()]);
     if (!stored) throw new Error('The board no longer exists');
 
-    const rooms = metadata.filter(({ key, value }) => value === id && key.startsWith(ROOM_KEY_PREFIX));
+    const rooms = metadata.filter(
+      ({ key, value, isDetached }) => value === id && key.startsWith(ROOM_KEY_PREFIX) && !isDetached,
+    );
     const openKey = roomId && roomKey(roomId);
     // Another tab took the board out of this room. The room keeps its own copy.
     if (openKey && !rooms.some(({ key }) => key === openKey)) return;
@@ -93,7 +95,7 @@ async function saveContent(
       JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
     await Promise.all([
       db.boards.put({ ...stored, ...content }),
-      isDetached && db.metadata.bulkDelete(closedRooms.map(({ key }) => key)),
+      isDetached && db.metadata.bulkPut(closedRooms.map((room) => ({ ...room, isDetached }))),
     ]);
   });
 }
@@ -217,7 +219,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     // Each room keeps its own board, so joining one never saves over the visitor's work.
     const { roomBoard, isUnfilled } = await db.transaction('rw', db.boards, db.metadata, async () => {
       const link = await db.metadata.get(roomKey(roomId));
-      const linked = link && (await db.boards.get(link.value));
+      const linked = link && !link.isDetached && (await db.boards.get(link.value));
       if (linked) return { roomBoard: linked, isUnfilled: link.isUnfilled === true };
 
       const newBoard = createEmptyBoard(createSharedBoardName(await db.boards.toArray()));
