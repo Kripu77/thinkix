@@ -57,6 +57,16 @@ describe('serializeElement', () => {
       'mind:m1\n  root: "Root"\n  children: 1\n    - mind:m2 "Branch"\n      - mind:m3 "Leaf"',
     ],
     [branch, 'mind:m2 "Branch" children:1', 'mind:m2\n  root: "Branch"\n  children: 1\n    - mind:m3 "Leaf"'],
+    [
+      element('f', 'frame', { name: 'Kick off', order: 'a0', points: POINTS }),
+      'frame:f "Kick off"',
+      'frame:f "Kick off" at 100,200 size 200x200',
+    ],
+    [
+      shape('s', 'In', { points: POINTS, frameId: 'f' }),
+      'shape:s rect "In" frame:f',
+      'shape:s rect "In" at 100,200 size 200x200 frame:f',
+    ],
     [line('l', 'a', 'b'), 'line:l id:a -> id:b', 'line:l id:a -> id:b'],
     [line('l'), 'line:l (unconnected)', 'line:l (unconnected)'],
   ])('serializes %j', (target, summary, full) => {

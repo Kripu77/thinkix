@@ -1,4 +1,5 @@
 import { RectangleClient, type PlaitElement } from '@plait/core';
+import { isFrame } from '@thinkix/frames';
 import { pluralize } from './commands/command';
 import { getElementCategory, getElementText } from './serializer';
 
@@ -12,6 +13,7 @@ const NOUNS: Record<string, string> = {
   shape: 'shape',
   line: 'line',
   image: 'image',
+  frame: 'frame',
 };
 
 const listWords = new Intl.ListFormat('en');
@@ -59,11 +61,13 @@ function clusterByDistance(elements: PlaitElement[]): Cluster[] {
 
 export function describeBoard(elements: PlaitElement[]): string {
   const minds = elements.filter((element) => getElementCategory(element) === 'mind');
-  const clusters = clusterByDistance(elements.filter((element) => !minds.includes(element)));
+  // A frame reaches over everything in it, which would make one cluster of it all.
+  const frames = elements.filter(isFrame);
+  const clusters = clusterByDistance(elements.filter((element) => !minds.includes(element) && !isFrame(element)));
   const [diagrams, loose] = [true, false].map((isDiagram) =>
     clusters.filter((cluster) => cluster.elements.some((element) => getElementCategory(element) === 'line') === isDiagram),
   );
-  const others = [...minds, ...loose.flatMap((cluster) => cluster.elements)];
+  const others = [...frames, ...minds, ...loose.flatMap((cluster) => cluster.elements)];
   const parts = [];
   if (diagrams.length > 0) parts.push(pluralize(diagrams.length, 'diagram'));
   if (others.length > 0) parts.push(describeElements(others));
