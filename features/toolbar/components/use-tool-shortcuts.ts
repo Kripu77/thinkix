@@ -14,7 +14,7 @@ export function useToolShortcuts(): void {
     if (!board) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.isComposing) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.isComposing) return;
       if (event.target instanceof Element && event.target.closest(KEEPS_ITS_KEYS)) return;
       if (PlaitBoard.hasBeenTextEditing(board)) return;
 

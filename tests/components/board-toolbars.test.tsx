@@ -58,6 +58,7 @@ beforeEach(() => {
   vi.spyOn(PlaitBoard, 'hasBeenTextEditing').mockReturnValue(false);
   vi.mocked(useBoard).mockReturnValue(board);
   vi.mocked(useBoardState).mockReturnValue({
+    board,
     state: { isMobile: false, activeTool: 'select', handdrawn: false },
     setActiveTool,
     toggleHanddrawn,
@@ -91,6 +92,14 @@ describe('BoardToolbar', () => {
     expect(screen.getByRole('button', { name: 'Select' })).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(screen.getByRole('button', { name: 'Arrow' }));
     expect(setActiveTool).toHaveBeenCalledWith('arrow');
+  });
+
+  it('picks a tool by its letter, with Caps Lock on but not with Shift', () => {
+    render(<BoardToolbar />, { wrapper: TooltipProvider });
+    fireEvent.keyDown(window, { key: 'R', shiftKey: true });
+    expect(setActiveTool).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: 'R' });
+    expect(setActiveTool).toHaveBeenCalledWith('rectangle');
   });
 });
 
