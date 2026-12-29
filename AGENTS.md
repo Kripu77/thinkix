@@ -24,6 +24,9 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | --- | --- |
 | `app/api/agent` | The only place that talks to Anthropic. `GET` says whether a key is set, `POST` streams a reply. `replies/[id]` reads a running reply again or stops it. |
 | `app/api/agent/models` | The model registry and dated price lists, server only. Nothing else names a model. The meter turns every call and search into a cost in whole nano-dollars. |
+| `app/api/db` | The Drizzle schema, SQL migrations and the only database connection. A production build on Vercel runs the migrations, so each must also work with the version that is live. |
+| `app/api/allowance` | Each person's monthly AI allowance. Ledger rows are never edited: a correction is a new row. |
+| `app/api/auth` | Sign-in with Better Auth. `readPerson` says who a request belongs to: an account, or the visitor cookie. |
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
 | `features/board` | `BoardCanvas`, the Plait plugins, grid, insertion helpers. |
 | `features/agent` | Assistant pane and the board commands Claude calls (`tools/commands`). |
@@ -34,6 +37,8 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/templates` | The gallery. `templates.json` lists the templates and `boards/` holds one file per version. |
 | `features/toolbar` | Board, zoom and selection toolbars, and the main menu. |
 | `features/dialogs` | Mermaid and Markdown import. |
+| `features/account` | Sign-in dialog, the account's menu items and account deletion. |
+| `features/usage` | The usage meter, and the plan and pricing pages. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | System prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
@@ -48,7 +53,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 
 ## Rules that are easy to break
 
-- **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY` and `VISITOR_SECRET` are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`.
+- **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY`, `VISITOR_SECRET`, the database addresses and the sign-in secrets are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`.
 - **Conversation history is append-only.** Claude's thinking blocks stop working when earlier turns change, and the prompt cache misses. Board context travels as a data part on each user message, not in the system prompt. The system prompt and tools are one cache shared by everyone, so nothing personal or dated goes in them. At about 270,000 tokens Claude writes a summary into its own reply. From then on the browser keeps the whole chat but sends only from the summary on. The summary can repeat the system prompt, so never show it.
 - **A tool call acts once.** A reply is read again from its start after a reload, so `onToolCall` claims each call in the saved chat before it acts. A drawing is the exception: its ids come from the call, so it finds the shapes it already put down.
 - **Screen and board positions** convert through `toBoardPoint` and `toClientPoint` in `packages/plait-utils`. They read the DOM; the stored viewport lags behind panning.

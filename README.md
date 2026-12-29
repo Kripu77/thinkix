@@ -93,6 +93,9 @@ cp .env.example .env.local
 | `ANTHROPIC_API_KEY` | Turns on the assistant. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis, which counts assistant requests and today's cost, and stores a running reply, so that it continues after a page reload. The Upstash integration on the Vercel Marketplace sets both. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. |
 | `DAILY_AI_LIMIT_USD` | The most the assistant may cost the whole site in a day, in US dollars, such as `3`. |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Postgres, which holds accounts and the monthly AI allowance. Migrations use the unpooled address. |
+| `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Sign-in. The URL is the address people open, such as `http://localhost:3000`. |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The two ways to sign in. Sign-in stays off until all four and the settings above are set. |
 | `VISITOR_SECRET` | Signs the cookie that identifies a visitor. In production, the assistant and shared boards both need one of at least 32 characters (`openssl rand -base64 32`). If you change it, every visitor counts as a new one. |
 | `LIVEBLOCKS_SECRET_KEY` | Turns on shared boards. |
 | `EXA_API_KEY` | Lets the assistant search the web. |
@@ -102,24 +105,26 @@ The server reads every key except the PostHog one, and never sends them to the b
 
 ### Assistant limits
 
-Each visitor gets 40 requests a day. A request is one message. The count starts again at midnight UTC.
+Each person has a monthly allowance in US dollars. Model calls and web searches come out of it.
 
-The assistant usually takes 2 to 5 steps to answer a request. Steps have their own limits:
+| Who | Allowance | The month starts |
+| --- | --- | --- |
+| Guest | $0.10 a month | With their first message |
+| Signed in | $0.35 a month | On the day they signed up |
 
-| Who | Steps |
-| --- | --- |
-| One visitor | 60 every 10 minutes, 200 a day |
-| One network address | 180 every 10 minutes |
+Guests at one network address share $0.40 a day. The limits are in `app/api/allowance/limits.ts`.
+
+The assistant usually takes 2 to 5 steps to answer a message. A visitor can take 60 steps every 10 minutes, and a network address 180.
 
 The whole site also has a daily limit in money. The app adds up what each model call and web search costs. Once today's total reaches `DAILY_AI_LIMIT_USD`, the assistant rests until midnight UTC. Replies that are already running can go a little over.
 
-In a production build, the assistant refuses every request when `VISITOR_SECRET`, `DAILY_AI_LIMIT_USD` or Redis is missing, or when Redis does not answer. `bun dev` runs without either, and sets no limits until you add Redis.
+In a production build, the assistant refuses every request when `VISITOR_SECRET`, `DAILY_AI_LIMIT_USD`, Redis or the database is missing, or when Redis or the database does not answer. `bun dev` runs without them, and sets no limits until you add them.
 
 The network address comes from the `x-forwarded-for` header, which Vercel sets itself. On another host, make sure your proxy overwrites it.
 
 ### Run Redis locally (optional)
 
-You need Redis to test the request limits, and replies that continue after a page reload. Docker can run it:
+You need Redis to test the daily and 10 minute limits, and replies that continue after a page reload. Docker can run it:
 
 ```bash
 docker compose up -d   # start
