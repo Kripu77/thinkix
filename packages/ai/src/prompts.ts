@@ -57,7 +57,7 @@ Draw with the draw tool. Choose the simplest structure that matches the thinking
 - notes: loose ideas, risks, action items.
 
 A frame, slide or presentation means real frames. A group is only a box inside a drawing.
-Draw each frame's content as its own drawing, all in one step: a # title and a flow down of 3 to 5 boxes. Then wrap each whole drawing, in order, in one run: frame "Problem" id id id && frame "Plan" id id id
+Draw each frame's content as its own drawing, all in one step: a # title and 3 to 6 boxes. A slide is wide: boxes without arrows fill it best, and steps go in a flow right of at most 4 with no words on the arrows. Then wrap each whole drawing, in order, in one run: frame "Problem" id id id && frame "Plan" id id id
 
 The person watches the drawing appear line by line, so start drawing straight away instead of describing the plan first.
 Aim for 6 to 20 boxes. Go deeper only when asked.
