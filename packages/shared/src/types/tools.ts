@@ -26,4 +26,5 @@ export interface ToolConfig {
   id: DrawingTool;
   icon: React.ReactNode;
   label: string;
+  shortcut?: string;
 }

@@ -77,24 +77,24 @@ export const DRAWING_TOOLS: Set<DrawingTool> = new Set([
 export const DEFAULT_TOOL: DrawingTool = 'select';
 
 export const BASIC_TOOLS: ToolConfig[] = [
-  { id: 'select', icon: <CursorIcon />, label: 'Select' },
-  { id: 'hand', icon: <HandIcon />, label: 'Pan' },
-  { id: 'laser', icon: <LaserBeamIcon />, label: 'Laser' },
-  { id: 'eraser', icon: <EraserIcon />, label: 'Eraser' },
+  { id: 'select', icon: <CursorIcon />, label: 'Select', shortcut: 'V' },
+  { id: 'hand', icon: <HandIcon />, label: 'Pan', shortcut: 'H' },
+  { id: 'laser', icon: <LaserBeamIcon />, label: 'Laser', shortcut: 'K' },
+  { id: 'eraser', icon: <EraserIcon />, label: 'Eraser', shortcut: 'E' },
 ];
 
 export const DRAWING_SECTION_TOOLS: ToolConfig[] = [
-  { id: 'draw', icon: <PencilSimpleIcon />, label: 'Freehand' },
+  { id: 'draw', icon: <PencilSimpleIcon />, label: 'Freehand', shortcut: 'P' },
 ];
 
-export const ARROW_TOOL: ToolConfig = { id: 'arrow', icon: <ArrowRightIcon />, label: 'Arrow' };
+export const ARROW_TOOL: ToolConfig = { id: 'arrow', icon: <ArrowRightIcon />, label: 'Arrow', shortcut: 'A' };
 
 export const SHAPE_DROPDOWN_ICON = <ShapesIcon />;
 
 export const SHAPE_TOOL_CONFIGS: ToolConfig[] = [
-  { id: 'rectangle', icon: <SquareIcon />, label: 'Rectangle' },
-  { id: 'ellipse', icon: <CircleIcon />, label: 'Ellipse' },
-  { id: 'diamond', icon: <DiamondIcon />, label: 'Diamond' },
+  { id: 'rectangle', icon: <SquareIcon />, label: 'Rectangle', shortcut: 'R' },
+  { id: 'ellipse', icon: <CircleIcon />, label: 'Ellipse', shortcut: 'O' },
+  { id: 'diamond', icon: <DiamondIcon />, label: 'Diamond', shortcut: 'D' },
   { id: 'triangle', icon: <TriangleIcon />, label: 'Triangle' },
   { id: 'roundRectangle', icon: <RoundedRectangleIcon />, label: 'Rounded rectangle' },
   { id: 'parallelogram', icon: <ParallelogramIcon />, label: 'Parallelogram' },
@@ -107,8 +107,14 @@ export const SHAPE_TOOL_CONFIGS: ToolConfig[] = [
 ];
 
 export const OTHER_TOOL_CONFIGS: ToolConfig[] = [
-  { id: 'mind', icon: <TreeStructureIcon />, label: 'Mind map' },
-  { id: 'stickyNote', icon: <NoteIcon />, label: 'Sticky note' },
-  { id: 'text', icon: <TextTIcon />, label: 'Text' },
-  { id: 'image', icon: <ImageIcon />, label: 'Image' },
+  { id: 'mind', icon: <TreeStructureIcon />, label: 'Mind map', shortcut: 'M' },
+  { id: 'stickyNote', icon: <NoteIcon />, label: 'Sticky note', shortcut: 'N' },
+  { id: 'text', icon: <TextTIcon />, label: 'Text', shortcut: 'T' },
+  { id: 'image', icon: <ImageIcon />, label: 'Image', shortcut: 'I' },
 ];
+
+export const TOOL_SHORTCUTS = new Map(
+  [...BASIC_TOOLS, ...DRAWING_SECTION_TOOLS, ARROW_TOOL, ...SHAPE_TOOL_CONFIGS, ...OTHER_TOOL_CONFIGS].flatMap(
+    ({ id, shortcut }) => (shortcut ? [[shortcut.toLowerCase(), id] as const] : []),
+  ),
+);

@@ -173,6 +173,68 @@ test('mind map text fills its node at any size', async ({ page }) => {
   await expect.poll(misalignment).toBeLessThan(5);
 });
 
+test('a mind node moves and resizes on its own, in one undo step each', async ({ page }) => {
+  const node = (text: string) => page.locator('.element-host foreignObject').filter({ hasText: text });
+  const frame = async (text: string) => (await node(text).boundingBox())!;
+  const dragBy = async (from: [number, number], by: [number, number]) => drag(page, from, [from[0] + by[0], from[1] + by[1]]);
+
+  await pickTool(page, 'Mind map');
+  await page.mouse.click(600, 350);
+  await pickTool(page, 'Select');
+  for (const text of ['First', 'Second']) {
+    await page.mouse.click(580, 350);
+    await page.keyboard.press('Tab');
+    await expect(page.locator('[contenteditable="true"]')).toBeFocused();
+    await page.keyboard.type(text);
+    await page.mouse.click(300, 600);
+    await expect(page.locator('[contenteditable="true"]')).toHaveCount(0);
+  }
+
+  const [root, first, second] = [await frame('Core'), await frame('First'), await frame('Second')];
+  await dragBy([second.x + 10, second.y + 10], [-420, 120]);
+  await expect.poll(async () => Math.round((await frame('Second')).x - second.x)).toBe(-420);
+  expect(Math.round((await frame('Second')).y - second.y)).toBe(120);
+  expect(await frame('First')).toEqual(first);
+  expect(await frame('Core')).toEqual(root);
+
+  await expect.poll(async () => JSON.stringify((await savedBoards(page))[0].elements)).toContain('"offset"');
+  await page.reload();
+  await expect
+    .poll(async () => Math.round((await frame('Second')).x - (await frame('Core')).x))
+    .toBe(Math.round(second.x - root.x - 420));
+
+  const placed = await frame('Second');
+  await page.mouse.click(placed.x + 10, placed.y + 10);
+  const outline = (await page.locator('.selection-rectangle').first().boundingBox())!;
+  const corner: [number, number] = [outline.x + outline.width - 5, outline.y + outline.height - 5];
+  await dragBy(corner, [60, 40]);
+  await expect.poll(async () => Math.round((await frame('Second')).width - placed.width)).toBe(60);
+  await page.keyboard.press(`${MOD}+z`);
+  await expect.poll(async () => Math.round((await frame('Second')).width - placed.width)).toBe(0);
+  expect(Math.round((await frame('Second')).x)).toBe(Math.round(placed.x));
+});
+
+test('keys pick tools, Escape leaves them, and a double-click writes text', async ({ page }) => {
+  const isPicked = (name: string) => expect(page.getByRole('button', { name, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('p');
+  await isPicked('Freehand');
+  await page.keyboard.press('Escape');
+  await isPicked('Select');
+
+  await page.keyboard.press('r');
+  await drag(page, [300, 300], [420, 380]);
+  await page.keyboard.press('h');
+  await isPicked('Pan');
+  await page.keyboard.press('v');
+
+  await page.mouse.dblclick(700, 450);
+  await expect(page.locator('[contenteditable="true"]')).toBeFocused();
+  await page.keyboard.type('hop');
+  await isPicked('Select');
+  await page.mouse.click(900, 650);
+  await expect.poll(async () => JSON.stringify((await savedBoards(page))[0].elements)).toContain('hop');
+});
+
 test('typed text is kept', async ({ page }) => {
   await pickTool(page, 'Text');
   await page.mouse.click(600, 350);

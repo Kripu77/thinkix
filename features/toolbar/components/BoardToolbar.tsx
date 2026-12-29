@@ -34,9 +34,11 @@ import {
   THEME,
 } from '@/shared/constants';
 import { keepBoardFocus } from './keep-board-focus';
+import { useToolShortcuts } from './use-tool-shortcuts';
 
 interface ToolbarButtonProps {
   label: string;
+  shortcut?: string;
   isMobile: boolean;
   isActive?: boolean;
   className?: string;
@@ -46,6 +48,7 @@ interface ToolbarButtonProps {
 
 function ToolbarButton({
   label,
+  shortcut,
   isMobile,
   isActive,
   className,
@@ -69,7 +72,8 @@ function ToolbarButton({
       </TooltipTrigger>
       {!isMobile && (
         <TooltipContent side="bottom">
-          <p>{label}</p>
+          {label}
+          {shortcut && <kbd className="ml-2 font-sans opacity-60">{shortcut}</kbd>}
         </TooltipContent>
       )}
     </Tooltip>
@@ -80,6 +84,7 @@ export function BoardToolbar() {
   const board = useBoard();
   const { state, setActiveTool, toggleHanddrawn } = useBoardState();
   const { activeTool, handdrawn, isMobile } = state;
+  useToolShortcuts();
 
   const selectedElements = getSelectedElements(board);
   const activeShapeTool = SHAPE_TOOL_CONFIGS.find((tool) => tool.id === activeTool);
@@ -89,6 +94,7 @@ export function BoardToolbar() {
     <ToolbarButton
       key={tool.id}
       label={tool.label}
+      shortcut={tool.shortcut}
       isMobile={isMobile}
       isActive={activeTool === tool.id}
       onClick={() => setActiveTool(tool.id)}
@@ -132,6 +138,9 @@ export function BoardToolbar() {
                 >
                   {tool.icon}
                   <span>{tool.label}</span>
+                  {tool.shortcut && (
+                    <kbd className="ml-auto pl-4 font-sans text-xs text-muted-foreground">{tool.shortcut}</kbd>
+                  )}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
