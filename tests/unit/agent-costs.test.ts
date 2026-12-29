@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { createAnthropic } from '@ai-sdk/anthropic';
-import { isStepCount, streamText, tool, wrapLanguageModel } from 'ai';
+import { isStepCount, streamText, tool, wrapLanguageModel, type ModelMessage } from 'ai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { createMeter, MODEL, type OnStep } from '@/app/api/agent/models';
@@ -47,12 +47,14 @@ const stream = (events: object[], finish: (controller: ReadableStreamDefaultCont
 const refuseWith = (status: number) =>
   Response.json({ type: 'error', error: { type: 'error', message: 'no' } }, { status, headers: { 'retry-after-ms': '1' } });
 
-function ask({ model = MODEL, onStep = vi.fn<OnStep>(async () => {}), search = vi.fn(async () => ({})) } = {}) {
+const NEW_CHAT: ModelMessage[] = [{ role: 'user', content: PROMPT }];
+
+function ask({ model = MODEL, messages = NEW_CHAT, onStep = vi.fn<OnStep>(async () => {}), search = vi.fn(async () => ({})) } = {}) {
   const meter = createMeter(model, onStep);
   const stop = new AbortController();
   const result = streamText({
     model: wrapLanguageModel({ model: createAnthropic({ apiKey: 'key' })(model.id), middleware: meter.middleware }),
-    prompt: PROMPT,
+    messages,
     tools: { look: tool({ inputSchema: z.object({}), execute: () => meter.search(search) }) },
     stopWhen: isStepCount(3),
     abortSignal: stop.signal,
@@ -233,12 +235,15 @@ describe('a call that did not end by itself', () => {
     expect(onStep.mock.calls.flat(2)).toMatchObject([{ tokens: { ...PROMPT_TOKENS, output: SPOKEN } }]);
   });
 
-  it('is charged for its prompt when it was stopped before any answer', async () => {
+  it.each([
+    ['at the full price in a new chat', NEW_CHAT, 'input', 100n],
+    ['as cached in a longer one', [...NEW_CHAT, { role: 'assistant', content: 'Done' }, ...NEW_CHAT], 'cacheRead', 10n],
+  ] as const)('is charged for its prompt %s when it was stopped before any answer', async (_name, messages, kind, price) => {
     fetchMock.mockImplementation(
       (_url, init) =>
         new Promise((_resolve, reject) => init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))),
     );
-    const { result, stop, records } = ask();
+    const { result, stop, records } = ask({ messages: [...messages] });
     const reading = result.consumeStream();
     await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
     stop.abort();
@@ -246,7 +251,17 @@ describe('a call that did not end by itself', () => {
     await vi.waitFor(() => expect(records()).toHaveLength(1));
     const [{ tokens, outcome, cost }] = records();
     expect(outcome).toBe('stopped');
-    expect(tokens.input).toBeGreaterThan(PROMPT.length / 3);
-    expect(cost).toBe(BigInt(tokens.input) * 100n);
+    expect(tokens[kind]).toBeGreaterThan(PROMPT.length / 3);
+    expect(cost).toBe(BigInt(tokens[kind]) * price);
+  });
+
+  it('is free when it was stopped before it was sent', async () => {
+    const onStep = vi.fn<OnStep>(async () => {});
+    const doStream = vi.fn();
+    const params = { prompt: [], abortSignal: AbortSignal.abort() };
+    const call = createMeter(MODEL, onStep).middleware.wrapStream?.({ doStream, doGenerate: vi.fn(), params, model: {} as never });
+    await expect(call).rejects.toThrow();
+    expect(doStream).not.toHaveBeenCalled();
+    expect(onStep).not.toHaveBeenCalled();
   });
 });

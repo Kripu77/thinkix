@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { countPrompt, NO_TOKENS, type TokenCounts } from './prices';
+import { countPrompt, type TokenCounts } from './prices';
 
 const tokenCount = z.number().int().nonnegative();
 const count = tokenCount.nullish().transform((value) => value ?? 0);
@@ -47,7 +47,7 @@ const BYTES_PER_TOKEN = 3;
 
 export const estimateTokens = (bytes: number) => Math.ceil(bytes / BYTES_PER_TOKEN);
 
-export function estimateUsage(reported: TokenCounts | undefined, prompt: number, output: number): CallUsage[] {
-  const known = reported && countPrompt(reported) > 0 ? reported : { ...NO_TOKENS, input: prompt };
+export function estimateUsage(reported: TokenCounts | undefined, prompt: TokenCounts, output: number): CallUsage[] {
+  const known = reported && countPrompt(reported) > 0 ? reported : prompt;
   return [{ kind: 'model', tokens: { ...known, output: Math.max(known.output, output) } }];
 }
