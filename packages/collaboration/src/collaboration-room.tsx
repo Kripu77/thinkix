@@ -4,11 +4,13 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import {
   LiveblocksProvider,
   RoomProvider,
+  useErrorListener,
   useOthers,
   useRoom,
   useStatus,
   useUpdateMyPresence,
 } from '@liveblocks/react';
+import type { Status } from '@liveblocks/client';
 import { LiveblocksYjsProvider } from '@liveblocks/yjs';
 import type { PlaitTheme } from '@plait/core';
 import { BoardDoc } from './board-doc';
@@ -24,7 +26,7 @@ interface CollaborationContextValue {
   user: CollaborationUser;
   userCount: number;
   isConnected: boolean;
-  isReconnecting: boolean;
+  status: Status;
   undoStackSize: number;
   redoStackSize: number;
   setBoardState: (elements: BoardElement[], theme: PlaitTheme) => void;
@@ -41,7 +43,7 @@ export function useOptionalYjsCollaboration(): CollaborationContextValue | null 
 export function useYjsCollaboration(): CollaborationContextValue {
   const context = useContext(CollaborationContext);
   if (!context) {
-    throw new Error('useYjsCollaboration must be used within CollaborationRoom');
+    throw new Error('useYjsCollaboration must be used inside a room');
   }
   return context;
 }
@@ -61,7 +63,42 @@ async function authenticate(user: CollaborationUser, room?: string) {
   return { error: 'forbidden', reason: error };
 }
 
-export function CollaborationRoom({ roomId, children }: { roomId: string; children: ReactNode }) {
+type Session = CollaborationContextValue | null;
+
+interface CollaborationProviderProps {
+  /** Null while the board is not shared. */
+  roomId: string | null;
+  /** Rendered inside the room, beside the children. */
+  room: ReactNode;
+  /** The room refused the connection and will not retry. */
+  onError: (message: string) => void;
+  children: ReactNode;
+}
+
+/** The room runs beside its children, so opening or leaving one never remounts them. */
+export function CollaborationProvider({ roomId, room, onError, children }: CollaborationProviderProps) {
+  const [session, setSession] = useState<Session>(null);
+
+  return (
+    <>
+      <CollaborationContext.Provider value={session}>{children}</CollaborationContext.Provider>
+      {roomId && (
+        <LiveRoom key={roomId} roomId={roomId} onError={onError} onSession={setSession}>
+          {room}
+        </LiveRoom>
+      )}
+    </>
+  );
+}
+
+interface LiveRoomProps {
+  roomId: string;
+  onSession: (session: Session) => void;
+  onError: (message: string) => void;
+  children: ReactNode;
+}
+
+function LiveRoom({ roomId, onSession, onError, children }: LiveRoomProps) {
   const [user, setUser] = useState(getOrCreateUser);
 
   const renameUser = useCallback((name: string) => {
@@ -73,7 +110,9 @@ export function CollaborationRoom({ roomId, children }: { roomId: string; childr
   return (
     <LiveblocksProvider authEndpoint={(room) => authenticate(user, room)} throttle={PRESENCE_THROTTLE_MS}>
       <RoomProvider id={roomId} initialPresence={{ user }}>
-        <RoomSession user={user} renameUser={renameUser}>{children}</RoomSession>
+        <RoomSession user={user} renameUser={renameUser} onError={onError} onSession={onSession}>
+          {children}
+        </RoomSession>
       </RoomProvider>
     </LiveblocksProvider>
   );
@@ -82,10 +121,12 @@ export function CollaborationRoom({ roomId, children }: { roomId: string; childr
 interface RoomSessionProps {
   user: CollaborationUser;
   renameUser: (name: string) => void;
+  onSession: (session: Session) => void;
+  onError: (message: string) => void;
   children: ReactNode;
 }
 
-function RoomSession({ user, renameUser, children }: RoomSessionProps) {
+function RoomSession({ user, renameUser, onSession, onError, children }: RoomSessionProps) {
   const room = useRoom();
   const status = useStatus();
   const userCount = useOthers((others) => others.length) + 1;
@@ -93,6 +134,8 @@ function RoomSession({ user, renameUser, children }: RoomSessionProps) {
   const [doc, setDoc] = useState<BoardDoc | null>(null);
   const [undoStackSize, setUndoStackSize] = useState(0);
   const [redoStackSize, setRedoStackSize] = useState(0);
+
+  useErrorListener(({ message }) => onError(message.replace('Authentication failed: ', '')));
 
   useEffect(() => {
     updateMyPresence({ user });
@@ -126,13 +169,18 @@ function RoomSession({ user, renameUser, children }: RoomSessionProps) {
     user,
     userCount,
     isConnected: status === 'connected',
-    isReconnecting: status === 'connecting' || status === 'reconnecting',
+    status,
     undoStackSize,
     redoStackSize,
     setBoardState: (elements: BoardElement[], theme: PlaitTheme) => doc?.write(elements, theme),
     renameUser,
     reconnect: () => room.reconnect(),
   }), [doc, user, userCount, status, undoStackSize, redoStackSize, renameUser, room]);
+
+  useEffect(() => {
+    onSession(value);
+    return () => onSession(null);
+  }, [onSession, value]);
 
   return <CollaborationContext.Provider value={value}>{children}</CollaborationContext.Provider>;
 }

@@ -8,6 +8,7 @@ export * from './components/ui/input';
 export * from './components/ui/slider';
 export * from './components/ui/collapsible';
 export * from './components/ui/popover';
+export * from './components/ui/sonner';
 export * from './components/ui/switch';
 export * from './components/ui/textarea';
 export * from './components/ui/toggle-group';

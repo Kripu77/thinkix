@@ -1,7 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { copyShareLink, useYjsCollaboration } from '@thinkix/collaboration';
+import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
+import { shareLink } from '../share-link';
 
 const AppMenu = dynamic(
   () => import('@/features/toolbar').then((mod) => mod.AppMenu),
@@ -15,8 +16,10 @@ interface CollaborativeAppMenuProps {
 }
 
 export function CollaborativeAppMenu({ boardName, onDisableCollaboration, roomId }: CollaborativeAppMenuProps) {
-  const { user, userCount, renameUser } = useYjsCollaboration();
+  const session = useOptionalYjsCollaboration();
+  if (!session) return <AppMenu boardName={boardName} />;
 
+  const { user, userCount, renameUser } = session;
   return (
     <AppMenu
       boardName={boardName}
@@ -25,7 +28,7 @@ export function CollaborativeAppMenu({ boardName, onDisableCollaboration, roomId
         user,
         userCount,
         roomId,
-        onShare: () => void copyShareLink(roomId),
+        onShare: () => void shareLink(roomId),
         onChangeNickname: renameUser,
         onLeave: onDisableCollaboration,
       }}

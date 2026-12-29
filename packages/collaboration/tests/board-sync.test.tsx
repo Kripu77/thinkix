@@ -4,7 +4,7 @@ import { act, render } from '@testing-library/react';
 import * as Y from 'yjs';
 import type { PlaitBoard } from '@plait/core';
 import { useSyncBus, type BoardElement } from '@thinkix/collaboration';
-import { CollaborativeBoard, Room } from '@/features/collaboration';
+import { CollaborativeBoard } from '@/features/collaboration';
 import { BoardDoc } from '../src/board-doc';
 import * as boardState from '@/features/board/hooks/use-board-state';
 
@@ -39,6 +39,7 @@ async function liveblocksReact() {
     },
     useStatus: () => 'connected',
     useUpdateMyPresence: () => noop,
+    useErrorListener: noop,
     useOthers: (select: (others: never[]) => unknown = (others) => others) => select(nobody),
   };
 }
@@ -113,11 +114,9 @@ async function join(initial: BoardElement[] = [], room = roomId) {
 
   const tree = (id: string) => (
     <BoardContext.Provider value={board as unknown as PlaitBoard}>
-      <Room roomId={id}>
-        <CollaborativeBoard>
-          <BoardHost />
-        </CollaborativeBoard>
-      </Room>
+      <CollaborativeBoard roomId={id}>
+        <BoardHost />
+      </CollaborativeBoard>
     </BoardContext.Provider>
   );
   const view = render(tree(room));

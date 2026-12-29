@@ -3,7 +3,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
   CollaborationErrorBoundary,
+  CollaborationProvider,
   CursorOverlay,
+  SyncBusProvider,
   useCursorTracking,
   useSyncBus,
   useYjsCollaboration,
@@ -15,6 +17,7 @@ import type { PlaitBoard, PlaitTheme } from '@plait/core';
 import { WarningIcon } from '@phosphor-icons/react';
 import { refreshGrid } from '@/features/board/grid';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { showShareProblem } from '../share-link';
 
 const OFFLINE_WARNING_DELAY_MS = 2000;
 
@@ -92,13 +95,24 @@ function DelayedOfflineWarning() {
   );
 }
 
-export function CollaborativeBoard({ children }: { children: ReactNode }) {
-  return (
+interface CollaborativeBoardProps {
+  roomId: string | null;
+  children: ReactNode;
+}
+
+export function CollaborativeBoard({ roomId, children }: CollaborativeBoardProps) {
+  const room = (
     <CollaborationErrorBoundary>
-      {children}
       <BoardSync />
       <RemoteCursors />
       <OfflineWarning />
     </CollaborationErrorBoundary>
+  );
+  return (
+    <SyncBusProvider>
+      <CollaborationProvider onError={showShareProblem} room={room} roomId={roomId}>
+        {children}
+      </CollaborationProvider>
+    </SyncBusProvider>
   );
 }

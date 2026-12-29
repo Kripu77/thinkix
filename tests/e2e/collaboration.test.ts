@@ -14,3 +14,21 @@ test('mobile offers collaboration in the app menu instead', async ({ page }) => 
   await openAppMenu(page);
   await expect(page.getByTestId('app-menu-start-collaboration')).toBeVisible();
 });
+
+test('starting to share keeps the canvas, copies the link and says so', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  // The room never answers, so this runs without a Liveblocks account.
+  await page.route('**/api/collaboration/auth', () => {});
+  await openBoard(page);
+  const canvas = await page.locator('.board-host-svg').elementHandle();
+
+  await page.getByTestId('collaborate-button').click();
+  await expect(page.getByText('Link copied')).toBeVisible();
+  await expect(page).toHaveURL(/\?room=/);
+  await expect(page.getByTestId('collaboration-status-text')).toHaveText('Connecting…');
+  expect(new URL(await page.evaluate(() => navigator.clipboard.readText())).search).toBe(new URL(page.url()).search);
+
+  await page.getByTestId('collaboration-leave-button').click();
+  await expect(page.getByTestId('collaborate-button')).toBeVisible();
+  expect(await canvas!.evaluate((node) => node.isConnected)).toBe(true);
+});

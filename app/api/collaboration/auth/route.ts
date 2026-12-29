@@ -22,7 +22,7 @@ function isAuthRequest(body: unknown): body is AuthRequest {
 export async function POST(request: NextRequest) {
   const secret = process.env.LIVEBLOCKS_SECRET_KEY;
   if (!secret) {
-    return NextResponse.json({ error: 'Collaboration is not configured' }, { status: 501 });
+    return NextResponse.json({ error: 'Add LIVEBLOCKS_SECRET_KEY to the server’s .env.local, then restart it.' }, { status: 501 });
   }
 
   const body: unknown = await request.json().catch(() => null);

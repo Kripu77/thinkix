@@ -80,6 +80,7 @@ export class BoardDoc {
     const { undo, redo } = board;
     board.undo = () => void this.undoManager.undo();
     board.redo = () => void this.undoManager.redo();
-    return () => Object.assign(board, { undo, redo });
+    // The board's own steps do not know what others changed meanwhile.
+    return () => Object.assign(board, { undo, redo, history: { undos: [], redos: [] } });
   }
 }

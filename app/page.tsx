@@ -4,17 +4,15 @@ import { Suspense, useEffect, useLayoutEffect, useState, type CSSProperties } fr
 import dynamic from 'next/dynamic';
 import { SparkleIcon } from '@phosphor-icons/react';
 import { getBoardThemeMode } from '@thinkix/shared';
-import { Button, LoadingLogo, TooltipProvider, cn } from '@thinkix/ui';
+import { Button, LoadingLogo, Toaster, TooltipProvider, cn } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
-import { BoardProvider } from '@/features/board/hooks/use-board-state';
+import { BoardProvider, useBoardState } from '@/features/board/hooks/use-board-state';
 import {
   CollaborateButton,
-  CollaborationStartDialog,
   CollaborationStatusBar,
   CollaborativeAppMenu,
   CollaborativeBoard,
-  Room,
   useRoomSession,
 } from '@/features/collaboration';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
@@ -46,7 +44,8 @@ function BoardApp() {
   const [agentWidth, setAgentWidth] = useState(DEFAULT_AGENT_WIDTH);
   const { initialize, boards, currentBoard, isLoading, createBoard, switchBoard, deleteBoard, renameBoard } =
     useBoardStore();
-  const { roomId, isOpening, isInviteOpen, closeInvite, startRoom, leaveRoom } = useRoomSession();
+  const { roomId, openRoomId, startRoom, leaveRoom } = useRoomSession();
+  const { board } = useBoardState();
   const themeMode = getBoardThemeMode(currentBoard?.theme);
 
   useEffect(() => {
@@ -68,7 +67,8 @@ function BoardApp() {
     if (!isLoading) setPageTheme(themeMode);
   }, [isLoading, themeMode]);
 
-  if (isLoading || isOpening) return <LoadingScreen />;
+  const isJoining = roomId !== null && !openRoomId && !board;
+  if (isLoading || isJoining) return <LoadingScreen />;
 
   const canvas = (
     <BoardCanvas boardData={currentBoard}>
@@ -128,16 +128,10 @@ function BoardApp() {
       style={{ '--agent-width': `${agentWidth}px` } as CSSProperties}
     >
       <main className="@container relative isolate h-full">
-        {roomId ? (
-          <Room key={roomId} roomId={roomId}>
-            <CollaborativeBoard>{canvas}</CollaborativeBoard>
-          </Room>
-        ) : (
-          canvas
-        )}
+        <CollaborativeBoard roomId={openRoomId}>{canvas}</CollaborativeBoard>
       </main>
       <AgentPane width={agentWidth} onWidthChange={setAgentWidth} />
-      <CollaborationStartDialog open={isInviteOpen} onOpenChange={closeInvite} roomId={roomId ?? ''} />
+      <Toaster />
     </div>
   );
 }
