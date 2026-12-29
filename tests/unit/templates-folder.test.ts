@@ -69,6 +69,12 @@ describe('templates folder', () => {
     expect(onBoardPersist).toHaveBeenCalledTimes(2);
   });
 
+  it('finds a template by its name when the group is a guess', async () => {
+    const { exitCode, text } = await run('ls /templates/retro');
+    expect(exitCode).toBe(0);
+    expect(text.split('\n').map((line) => line.split(' | ')[0])).toEqual(['/templates/team/team-retro', '/templates/team/team-retro-full']);
+  });
+
   it('leaves out the arrows of a box that was left out', async () => {
     const board = createTestBoard();
     const parts = (await run('cat /templates/study/essay-plan')).text;

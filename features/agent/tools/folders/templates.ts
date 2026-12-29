@@ -58,6 +58,9 @@ async function findFiles(path: string[]): Promise<TemplateFile[]> {
   };
   const found = findIn(path);
   if (found.length > 0) return found;
+  const [guess] = path;
+  const named = path.length === 1 ? files.filter(({ file }) => file.includes(guess.toLowerCase())) : [];
+  if (named.length > 0) return named;
 
   const group = findIn(path.slice(0, 1));
   throw new Error(`No such template. Choose from:\n${describeFiles(group.length > 0 ? group : files)}`);
