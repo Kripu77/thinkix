@@ -24,7 +24,7 @@ import type { BoardState, BoardContextValue, DrawingTool } from '@thinkix/shared
 import type { SaveStatus } from '@thinkix/storage';
 import { readFileAsURL } from '../plugins/add-image-interactions';
 import { LaserPointer } from '../utils';
-import { getStoredHanddrawn, isHanddrawn, setHanddrawn, storeHanddrawn } from '../plugins/handdrawn-mode';
+import { getStoredHanddrawn, storeHanddrawn } from '../plugins/handdrawn-mode';
 import { setIsPenMode } from '../plugins/add-pen-mode';
 import posthog from 'posthog-js';
  
@@ -129,16 +129,12 @@ export function BoardProvider({ children }: BoardProviderProps) {
   }, []);
  
   const toggleHanddrawn = useCallback(() => {
-    const currentBoard = boardRef.current;
-    const newMode = currentBoard ? !isHanddrawn(currentBoard) : true;
-    if (currentBoard) {
-      setHanddrawn(currentBoard, newMode);
-      storeHanddrawn(newMode);
-    }
-    posthog.capture('handdrawn_mode_toggled', { enabled: newMode });
-    setState((prev) => ({ ...prev, handdrawn: newMode }));
+    const handdrawn = !getStoredHanddrawn();
+    storeHanddrawn(handdrawn);
+    setState((prev) => ({ ...prev, handdrawn }));
+    posthog.capture('handdrawn_mode_toggled', { enabled: handdrawn });
   }, []);
- 
+
   const setPencilMode = useCallback((enabled: boolean) => {
     const currentBoard = boardRef.current;
     if (currentBoard) {

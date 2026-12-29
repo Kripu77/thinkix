@@ -1,5 +1,5 @@
 import type { PlaitBoard } from '@plait/core';
-import { STORAGE_KEYS } from '@/shared/constants';
+import { HANDDRAWN_FONT, STORAGE_KEYS } from '@/shared/constants';
 
 const HANDDRAWN_BOARDS = new WeakSet<PlaitBoard>();
 
@@ -10,6 +10,8 @@ export function isHanddrawn(board: PlaitBoard): boolean {
 export function markHanddrawn(board: PlaitBoard, enabled: boolean): void {
   if (enabled) HANDDRAWN_BOARDS.add(board);
   else HANDDRAWN_BOARDS.delete(board);
+  // Read when text is measured, see patches/@plait%2Fcommon.
+  (board as PlaitBoard & { fontFamily?: string }).fontFamily = enabled ? HANDDRAWN_FONT : undefined;
 }
 
 export function getStoredHanddrawn(): boolean {

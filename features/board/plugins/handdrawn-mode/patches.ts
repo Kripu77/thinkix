@@ -5,9 +5,8 @@ import type { RoughSVG } from 'roughjs/bin/svg';
 import { getStoredHanddrawn, isHanddrawn, markHanddrawn } from './state';
 import {
   createRoughSVGProxy,
-  refreshBoardElements,
-  replaceCleanPathsWithRough,
   setCurrentDrawingElement,
+  sketchPlainPaths,
 } from './helpers';
 
 const ROUGH_PROXIES = new WeakMap<RoughSVG, RoughSVG>();
@@ -36,19 +35,12 @@ function patchPlaitDrawing(): void {
     const previousElement = setCurrentDrawingElement(element);
     try {
       processDrawing.call(this, element, parentG, data);
+      const isLine = PlaitDrawElement.isArrowLine(element) || PlaitDrawElement.isVectorLine(element);
+      if (this.g && isLine && isHanddrawn(this.board)) sketchPlainPaths(this.g, PlaitBoard.getRoughSVG(this.board));
     } finally {
       setCurrentDrawingElement(previousElement);
     }
-
-    if (!isHanddrawn(this.board) || !this.g) return;
-    if (!PlaitDrawElement.isArrowLine(element) && !PlaitDrawElement.isVectorLine(element)) return;
-    replaceCleanPathsWithRough(this.g, PlaitBoard.getRoughSVG(this.board), element);
   };
-}
-
-export function setHanddrawn(board: PlaitBoard, enabled: boolean): void {
-  markHanddrawn(board, enabled);
-  refreshBoardElements(board);
 }
 
 export function withHanddrawn(board: PlaitBoard): PlaitBoard {

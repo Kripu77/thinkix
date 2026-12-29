@@ -26,7 +26,7 @@ function getColors(board: PlaitBoard, element: PlaitElement): ElementColors {
   const hasDefaultStroke =
     PlaitDrawElement.isDrawElement(element) || ScribbleElement.isScribble(element);
   const arrowLine = PlaitDrawElement.isArrowLine(element) ? element : undefined;
-  const { color, fontSize, bold, italic, underlined, strike } = getTextMarks(element, board);
+  const { color, fontFamily, fontSize, bold, italic, underlined, strike } = getTextMarks(element, board);
 
   return {
     fill: fill || (isMind && getFillByMindElement(board, element)) || '',
@@ -47,6 +47,7 @@ function getColors(board: PlaitBoard, element: PlaitElement): ElementColors {
       italic,
       underlined,
       strike,
+      fontFamily,
       fontSize: String(fontSize || (isMind ? getDefaultFontSizeForMindElement(element) : DEFAULT_FONT_SIZE)),
     },
   };
@@ -77,6 +78,7 @@ export function getElementColors(
       italic: shared((colors) => colors.textMarks.italic, undefined),
       underlined: shared((colors) => colors.textMarks.underlined, undefined),
       strike: shared((colors) => colors.textMarks.strike, undefined),
+      fontFamily: shared((colors) => colors.textMarks.fontFamily, undefined),
       fontSize: shared((colors) => colors.textMarks.fontSize, undefined),
     },
   };

@@ -16,6 +16,7 @@ export interface ElementColors {
     italic?: boolean;
     underlined?: boolean;
     strike?: boolean;
+    fontFamily?: string;
     fontSize?: string;
   };
 }

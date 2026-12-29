@@ -6,6 +6,7 @@ import {
   DARK_BOARD_INK,
   LIGHT_BOARD_FILLS,
   DARK_BOARD_FILLS,
+  LEGACY_DARK_BOARD_FILLS,
   STARRY_BOARD_FILLS,
   type BoardThemeMode,
 } from '@thinkix/shared';
@@ -41,6 +42,11 @@ type ThemeSyncElement = PlaitElement & {
     [key: string]: unknown;
   };
 };
+
+const KNOWN_FILLS = [LIGHT_BOARD_FILLS, DARK_BOARD_FILLS, LEGACY_DARK_BOARD_FILLS, STARRY_BOARD_FILLS];
+const FILL_NAMES = ['surface', 'mutedSurface', 'accentSurface', 'noteSurface'] as const;
+// A lighter tint than this shows the board through, so text on it follows the board.
+const MIN_OPAQUE_ALPHA = 0.5;
 
 function parseRgb(color: string): { r: number; g: number; b: number; a: number } | null {
   const value = color.trim().toLowerCase();
@@ -106,7 +112,7 @@ function hasOpaqueFill(fill: string | undefined): fill is string {
     return false;
   }
   const rgb = parseRgb(fill);
-  return !!rgb && rgb.a > 0;
+  return !!rgb && rgb.a >= MIN_OPAQUE_ALPHA;
 }
 
 function resolveTextInkForFill(
@@ -136,26 +142,12 @@ function remapDefaultFill(fill: string, theme: BoardThemeMode) {
   const normalized = normalizeColorToken(fill);
   const target = getBoardFillColors(theme);
 
-  switch (normalized) {
-    case LIGHT_BOARD_FILLS.surface:
-    case DARK_BOARD_FILLS.surface:
-    case STARRY_BOARD_FILLS.surface:
-      return target.surface;
-    case LIGHT_BOARD_FILLS.mutedSurface:
-    case DARK_BOARD_FILLS.mutedSurface:
-    case STARRY_BOARD_FILLS.mutedSurface:
-      return target.mutedSurface;
-    case LIGHT_BOARD_FILLS.accentSurface:
-    case DARK_BOARD_FILLS.accentSurface:
-    case STARRY_BOARD_FILLS.accentSurface:
-      return target.accentSurface;
-    case LIGHT_BOARD_FILLS.noteSurface:
-    case DARK_BOARD_FILLS.noteSurface:
-    case STARRY_BOARD_FILLS.noteSurface:
-      return target.noteSurface;
-    default:
-      return fill;
+  for (const fills of KNOWN_FILLS) {
+    for (const name of FILL_NAMES) {
+      if (fills[name] === normalized) return target[name];
+    }
   }
+  return fill;
 }
 
 function isRootMindElement(element: ThemeSyncElement): boolean {

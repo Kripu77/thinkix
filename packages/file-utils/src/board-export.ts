@@ -1,4 +1,5 @@
 import { PlaitBoard, PlaitElement, getSelectedElements, getViewBox, toSvgData } from '@plait/core';
+import { getFontEmbedCSS } from 'html-to-image';
 import {
   DEFAULT_BOARD_BACKGROUND,
   getBoardThemeMode,
@@ -10,6 +11,7 @@ import {
 import { sanitizeFileName } from './board-file';
 import { download } from './filesystem';
 
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const EXPORT_PADDING = 20;
 const EXPORT_SCALE = 4;
 const MAX_CANVAS_SIDE = 16_384;
@@ -57,6 +59,13 @@ function getEmptyBoardFrame(board: PlaitBoard): GridFrame {
   return width > 0 && height > 0 ? { x, y, width, height } : EMPTY_BOARD_FRAME;
 }
 
+// getFontEmbedCSS does not look inside an SVG, so it gets the texts on their own.
+function embedFonts(svg: Element): Promise<string> {
+  const texts = document.createElement('div');
+  texts.append(...[...svg.querySelectorAll('.plait-text-container')].map((text) => document.importNode(text, true)));
+  return getFontEmbedCSS(texts);
+}
+
 async function renderBoardSvg(board: PlaitBoard, includeBackground: boolean) {
   const isEmpty = board.children.length === 0;
   const source = isEmpty ? '<svg xmlns="http://www.w3.org/2000/svg"/>' : await renderElements(board);
@@ -75,6 +84,13 @@ async function renderBoardSvg(board: PlaitBoard, includeBackground: boolean) {
     ? `<rect x="${frame.x}" y="${frame.y}" width="${frame.width}" height="${frame.height}" fill="${color}"/>`
     : '';
   svg.insertAdjacentHTML('afterbegin', backdrop + renderGridMarkup(config, theme, frame));
+
+  if (!isEmpty) {
+    // An image cannot reach the fonts of the page.
+    const style = document.createElementNS(SVG_NAMESPACE, 'style');
+    style.textContent = await embedFonts(svg);
+    svg.prepend(style);
+  }
 
   return { markup: new XMLSerializer().serializeToString(svg), frame };
 }

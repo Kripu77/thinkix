@@ -121,7 +121,7 @@ describe('board export', () => {
 
   it.each([
     ['blank', 'default', null],
-    ['blank', 'dark', '#1a1a1a'],
+    ['blank', 'dark', '#090a0f'],
     ['ruled', 'default', '#f8f8f5'],
     ['blueprint', 'dark', '#1a2a3a'],
   ] as const)('draws the %s %s background behind the content', async (type, theme, fill) => {

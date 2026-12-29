@@ -7,9 +7,6 @@ import {
   type PlaitBoardOptions,
   type PlaitPlugin,
   PlaitBoard,
-  cacheSelectedElements,
-  getElementById,
-  getSelectedElements,
   type PlaitTheme,
   ThemeColorMode,
 } from '@plait/core';
@@ -29,11 +26,11 @@ import { withScribble } from '../plugins/scribble';
 import { withEraser } from '../plugins/with-eraser';
 import { withMindResize } from '../plugins/with-mind-resize';
 import { withStickyNote } from '../plugins/with-sticky-note';
-import { withHanddrawn } from '../plugins/handdrawn-mode';
+import { isHanddrawn, markHanddrawn, withHanddrawn } from '../plugins/handdrawn-mode';
 import { withToolSync } from '../plugins/with-tool-sync';
 import { withGrid } from '../grid';
 import { useBoardState } from '../hooks/use-board-state';
-import { DRAWING_TOOLS } from '@/shared/constants';
+import { BOARD_FONTS, DRAWING_TOOLS } from '@/shared/constants';
 import { ReleaseElements } from './ReleaseElements';
 import { SelectionToolbar } from '@/features/toolbar';
 import { GridToolbar } from '../grid/components';
@@ -43,7 +40,7 @@ import type { Board as StorageBoard } from '@thinkix/storage';
 import { useOptionalSyncBus, type BoardElement, validateBoardElements, logger } from '@thinkix/collaboration';
 import { canDraw } from '@thinkix/file-utils';
 import { getBoardThemeMode } from '@thinkix/shared';
-import { syncElementsForBoardTheme, THINKIX_MIND_THEME_COLORS } from '../utils';
+import { redrawBoard, syncElementsForBoardTheme, THINKIX_MIND_THEME_COLORS } from '../utils';
 
 import '@/app/styles/plait-react-board.css';
 
@@ -103,16 +100,33 @@ function RemoteSyncHandler({
       const drawable = elements.filter((element) => canDraw(board, element));
       const normalized = syncElementsForBoardTheme(detachMissingShapes(drawable), getBoardThemeMode(board.theme));
       onElementsChange(normalized);
-      board.children = normalized;
-      const selected = getSelectedElements(board).map(({ id }) => getElementById(board, id));
-      cacheSelectedElements(board, selected.filter((element) => element !== undefined));
-      listRender.update(normalized, {
-        board: board,
-        parent: board,
-        parentG: PlaitBoard.getElementHost(board),
-      });
+      redrawBoard(board, listRender, normalized);
     });
   }, [board, listRender, onElementsChange, syncBusContext]);
+
+  return null;
+}
+
+function HanddrawnSync({ enabled }: { enabled: boolean }) {
+  const board = useBoard();
+  const listRender = useListRender();
+
+  useEffect(() => {
+    let isCurrent = true;
+    const areLoaded = BOARD_FONTS.every(({ family }) => document.fonts.check(`16px "${family}"`));
+    if (isHanddrawn(board) === enabled && areLoaded) return;
+
+    // Text is measured on a canvas, which falls back to another font until these have loaded.
+    void Promise.allSettled(BOARD_FONTS.map(({ family }) => document.fonts.load(`16px "${family}"`))).then(() => {
+      if (!isCurrent) return;
+      markHanddrawn(board, enabled);
+      // Plait only redraws an element, and measures its text again, when it is a new object.
+      redrawBoard(board, listRender, structuredClone(board.children));
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [board, enabled, listRender]);
 
   return null;
 }
@@ -184,7 +198,10 @@ function BoardCanvasInner({
   const boardCursorClass = getCursorClass();
 
   return (
-    <div className={`relative w-full h-full board-wrapper ${className || ''} ${boardCursorClass}`}>
+    <div
+      className={`relative w-full h-full board-wrapper ${className || ''} ${boardCursorClass}`}
+      data-handdrawn={state.handdrawn}
+    >
       <Wrapper
         value={value}
         options={DEFAULT_BOARD_OPTIONS}
@@ -207,6 +224,7 @@ function BoardCanvasInner({
         </div>
         <ReleaseElements />
         <RemoteSyncHandler onElementsChange={setValue} />
+        <HanddrawnSync enabled={state.handdrawn} />
         <PencilModeIndicator />
         <SelectionToolbar />
         <GridToolbar />

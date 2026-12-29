@@ -1,2 +1,2 @@
-export { withHanddrawn, setHanddrawn } from './patches';
-export { getStoredHanddrawn, isHanddrawn, storeHanddrawn } from './state';
+export { withHanddrawn } from './patches';
+export { getStoredHanddrawn, isHanddrawn, markHanddrawn, storeHanddrawn } from './state';

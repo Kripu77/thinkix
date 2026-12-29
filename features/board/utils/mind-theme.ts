@@ -5,6 +5,8 @@ import {
 import {
   LIGHT_BOARD_INK,
   DARK_BOARD_INK,
+  DARK_BOARD_FILLS,
+  LEGACY_DARK_BOARD_FILLS,
   type BoardThemeMode,
 } from '@thinkix/shared';
 
@@ -14,7 +16,7 @@ const ROOT_THEME_OVERRIDES: Record<BoardThemeMode, { fill: string; text: string 
     text: LIGHT_BOARD_INK.text,
   },
   dark: {
-    fill: '#1f2937',
+    fill: DARK_BOARD_FILLS.surface,
     text: DARK_BOARD_INK.text,
   },
   soft: {
@@ -35,9 +37,10 @@ const ROOT_THEME_OVERRIDES: Record<BoardThemeMode, { fill: string; text: string 
   },
 };
 
-const KNOWN_ROOT_FILLS = new Set(
-  Object.values(ROOT_THEME_OVERRIDES).map((theme) => theme.fill.toLowerCase()),
-);
+const KNOWN_ROOT_FILLS = new Set([
+  LEGACY_DARK_BOARD_FILLS.surface,
+  ...Object.values(ROOT_THEME_OVERRIDES).map((theme) => theme.fill.toLowerCase()),
+]);
 
 export function getThinkixMindRootFill(theme: BoardThemeMode): string {
   return ROOT_THEME_OVERRIDES[theme].fill;

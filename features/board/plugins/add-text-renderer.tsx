@@ -39,7 +39,7 @@ const renderLeaf = (props: RenderLeafProps) => <Leaf {...props} />;
 const renderElement = (props: RenderElementProps) => <Element {...props} />;
 
 const Leaf: React.FC<RenderLeafProps> = ({ children, leaf, attributes }) => {
-  const customLeaf = leaf as CustomText;
+  const customLeaf = leaf as CustomText & { 'font-family'?: string };
   
   if (customLeaf.bold) {
     children = <strong>{children}</strong>;
@@ -60,6 +60,10 @@ const Leaf: React.FC<RenderLeafProps> = ({ children, leaf, attributes }) => {
   const style: CSSProperties = {};
   if (customLeaf.color) {
     style.color = customLeaf.color;
+  }
+  const fontFamily = customLeaf['font-family'];
+  if (fontFamily) {
+    style.fontFamily = `${fontFamily}, var(--board-font)`;
   }
   const fontSize = customLeaf['font-size'];
   if (fontSize) {
