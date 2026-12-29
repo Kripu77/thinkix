@@ -65,16 +65,17 @@ async function send(page: Page, prompt: string) {
   await page.getByTestId('agent-send-button').click();
 }
 
-test('draws the diagram the assistant asks for, and reports back what is on the board', async ({ page }) => {
+test('draws the diagram the assistant asks for, reports back what is on the board, and copies a shape of it', async ({ page }) => {
   const bodies: { messages: unknown[] }[] = [];
   await openPane(page, async (route, turn) => {
     bodies.push(route.request().postDataJSON());
-    await fulfillUIMessageStream(route, turn === 1 ? draw(DRAWING) : say('Drawn.'));
+    const [shapeId] = /shape:[\w-]+/.exec(JSON.stringify(bodies.at(-1))) ?? [];
+    await fulfillUIMessageStream(route, [draw(DRAWING), run(`cp ${shapeId}`), say('Drawn.')][turn - 1]);
   });
   await send(page, 'Draw a flow');
 
   await expect(page.getByTestId('agent-message-list')).toContainText('Drawn.');
-  await expect.poll(() => elementCount(page)).toBe(5);
+  await expect.poll(() => elementCount(page)).toBe(6);
   await expect(page.getByRole('button', { name: 'Drew on the board Show on the board' })).toBeVisible();
   expect(JSON.stringify(bodies[0])).not.toMatch(/apiKey/i);
   expect(JSON.stringify(bodies[1].messages.slice(0, 1))).toBe(JSON.stringify(bodies[0].messages));
@@ -137,6 +138,10 @@ test('keeps the chat after a reload, and carries on an old one without drawing i
 
   await page.getByRole('button', { name: 'Past chats' }).click();
   const chats = page.getByTestId('chat-history').getByRole('option');
+  await expect(chats).toContainText(['Something else', 'Draw a flow']);
+  await page.getByRole('button', { name: 'Delete Draw a flow' }).click();
+  await expect(chats).toHaveCount(1);
+  await page.getByRole('button', { name: 'Undo' }).last().click();
   await expect(chats).toContainText(['Something else', 'Draw a flow']);
   await chats.nth(1).click();
   await expect(list).toContainText('Reply 2.');
@@ -326,6 +331,32 @@ test('cannot name the other boards while this one is shared', async ({ page }) =
   expect(lastRequest).toContain('[current]');
   expect(lastRequest).toContain('This board is shared');
   expect(lastRequest).not.toContain('/Salaries/');
+});
+
+test('lists every page of a shared board’s comments', async ({ page }) => {
+  await fakeLiveblocks(page).then(({ addThread, threads }) => {
+    addThread('th_first', 'Ann', 'On the first page', { x: 0, y: 0 });
+    addThread('th_second', 'Ann', 'On the second page', { x: 0, y: 0 });
+    return page.route(/liveblocks\.io\/.*\/threads(\?|$)/, (route) => {
+      const isSecond = new URL(route.request().url()).searchParams.has('cursor');
+      const meta = { nextCursor: isSecond ? null : 'second', requestedAt: new Date().toISOString(), permissionHints: {} };
+      return route.fulfill({
+        json: { data: [threads[isSecond ? 1 : 0]], inboxNotifications: [], subscriptions: [], meta },
+        headers: { 'access-control-allow-origin': '*' },
+      });
+    });
+  });
+  let lastRequest = '';
+  await openPane(page, async (route, turn) => {
+    lastRequest = JSON.stringify(route.request().postDataJSON().messages.at(-1));
+    await fulfillUIMessageStream(route, turn === 1 ? run('ls comments') : say('Read them.'));
+  });
+  await page.goto(`/?room=${FAKE_ROOM}`);
+  await page.getByTestId('agent-toggle').click();
+  await send(page, 'What do people say?');
+  await expect(page.getByTestId('agent-message-list')).toContainText('Read them.');
+  expect(lastRequest).toContain('On the first page');
+  expect(lastRequest).toContain('On the second page');
 });
 
 test('pauses a reply that never ends, counting again once the person answers or writes', async ({ page }) => {
