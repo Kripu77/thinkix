@@ -17,14 +17,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuPortal,
   Input,
   LogoMark,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Separator,
 } from '@thinkix/ui';
 import { useBoardStore, type BoardMetadata } from '@thinkix/storage';
 import { THEME } from '@/shared/constants';
@@ -91,8 +89,6 @@ export function BoardSwitcher({
   };
 
   const handleRenameKeyDown = (e: React.KeyboardEvent, board: BoardMetadata) => {
-    // The menu would treat typed letters as typeahead and move focus out of the input.
-    e.stopPropagation();
     if (e.key === 'Enter') commitRename(board);
     else if (e.key === 'Escape') cancelRename();
   };
@@ -104,17 +100,15 @@ export function BoardSwitcher({
     setBoardToDelete(null);
   };
 
-  const handleRenameStart = (id: string, name: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    setRenamingId(id);
-    setNewName(name);
+  const handleRenameStart = (board: BoardMetadata) => {
+    setRenamingId(board.id);
+    setNewName(board.name);
   };
 
   return (
     <>
-      <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
-        <DropdownMenuTrigger asChild>
+      <Popover modal open={isOpen} onOpenChange={setIsOpen}>
+        <PopoverTrigger asChild>
           <Button variant="ghost" size="default" className={cn(THEME.surface.floating, 'h-11 w-44 justify-start px-3 hover:bg-accent @max-[1100px]:w-36')}>
             <LogoMark className="size-5" />
             <span className="truncate">
@@ -127,88 +121,94 @@ export function BoardSwitcher({
             )}
             <CaretDownIcon className="ml-auto shrink-0 text-muted-foreground" />
           </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuPortal>
-          <DropdownMenuContent align="start" side="bottom" className="w-64" data-no-autosave>
-            {loading ? (
-              <div className="px-3 py-2 text-sm text-muted-foreground">
-                Loading boards…
-              </div>
-            ) : (
-              <>
-                {boards.map((board) => (
-                  <div
-                    key={board.id}
-                    className="group flex items-center gap-1"
-                  >
-                    {renamingId === board.id ? (
-                      <Input
-                        value={newName}
-                        onChange={(e) => setNewName(e.target.value)}
-                        onKeyDown={(e) => handleRenameKeyDown(e, board)}
-                        onBlur={() => commitRename(board)}
+        </PopoverTrigger>
+        <PopoverContent
+          aria-label="Boards"
+          className="max-h-(--radix-popover-content-available-height) w-64 overflow-y-auto p-1"
+          onEscapeKeyDown={(e) => renamingId && e.preventDefault()}
+        >
+          {loading ? (
+            <div className="px-3 py-2 text-sm text-muted-foreground">
+              Loading boards…
+            </div>
+          ) : (
+            <>
+              {boards.map((board) => (
+                <div
+                  key={board.id}
+                  className="group flex items-center gap-1"
+                >
+                  {renamingId === board.id ? (
+                    <Input
+                      value={newName}
+                      onChange={(e) => setNewName(e.target.value)}
+                      onKeyDown={(e) => handleRenameKeyDown(e, board)}
+                      onBlur={() => commitRename(board)}
+                      aria-label={`Rename ${board.name}`}
+                      autoFocus
+                      className="min-w-0 flex-1"
+                    />
+                  ) : (
+                    <>
+                      <Button
+                        variant="ghost"
+                        className="min-w-0 flex-1 justify-start px-2 font-normal max-sm:h-9"
+                        aria-current={board.id === currentBoardId}
+                        onClick={() => {
+                          onSelectBoard(board.id);
+                          posthog.capture('board_switched', { board_id: board.id });
+                          setIsOpen(false);
+                        }}
+                      >
+                        <span className="truncate">{board.name}</span>
+                        {board.id === currentBoardId && (
+                          <CheckIcon className="ml-auto" />
+                        )}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-sm:size-9 pointer-coarse:opacity-100"
+                        onClick={() => handleRenameStart(board)}
                         aria-label={`Rename ${board.name}`}
-                        autoFocus
-                        className="min-w-0 flex-1"
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    ) : (
-                      <>
-                        <DropdownMenuItem
-                          className="min-w-0 flex-1"
-                          onClick={() => {
-                            onSelectBoard(board.id);
-                            posthog.capture('board_switched', { board_id: board.id });
-                            setIsOpen(false);
-                          }}
-                        >
-                          <span className="truncate">{board.name}</span>
-                          {board.id === currentBoardId && (
-                            <CheckIcon className="ml-auto" />
-                          )}
-                        </DropdownMenuItem>
+                      >
+                        <PencilSimpleIcon className="size-3.5" />
+                      </Button>
+                      {boards.length > 1 && (
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="size-7 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 shrink-0"
-                          onClick={(e: React.MouseEvent) => handleRenameStart(board.id, board.name, e)}
-                          aria-label={`Rename ${board.name}`}
-                        >
-                          <PencilSimpleIcon className="size-3.5" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="size-7 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 shrink-0 hover:text-destructive disabled:opacity-0"
+                          className="size-7 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-sm:size-9 pointer-coarse:opacity-100 hover:text-destructive"
                           onClick={() => {
                             setIsOpen(false);
                             setBoardToDelete(board);
                           }}
                           aria-label={`Delete ${board.name}`}
-                          disabled={boards.length === 1}
                         >
                           <TrashIcon className="size-3.5" />
                         </Button>
-                      </>
-                    )}
-                  </div>
-                ))}
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => {
-                    setIsOpen(false);
-                    setBoardName(`Board ${boards.length + 1}`);
-                    setIsCreateDialogOpen(true);
-                  }}
-                >
-                  <PlusIcon />
-                  New board
-                </DropdownMenuItem>
-              </>
-            )}
-          </DropdownMenuContent>
-        </DropdownMenuPortal>
-      </DropdownMenu>
+                      )}
+                    </>
+                  )}
+                </div>
+              ))}
+              <Separator className="my-1" />
+              <Button
+                variant="ghost"
+                className="w-full justify-start px-2 font-normal max-sm:h-9"
+                onClick={() => {
+                  setIsOpen(false);
+                  setBoardName(`Board ${boards.length + 1}`);
+                  setIsCreateDialogOpen(true);
+                }}
+              >
+                <PlusIcon />
+                New board
+              </Button>
+            </>
+          )}
+        </PopoverContent>
+      </Popover>
 
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
         <DialogContent className="max-w-sm">

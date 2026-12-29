@@ -443,3 +443,35 @@ test('sharing moves into the menu when the assistant leaves no room for its butt
   await openAppMenu(page);
   await expect(page.getByTestId('app-menu-start-collaboration')).toBeVisible();
 });
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('a board can be renamed and deleted, by tap or from the keyboard', async ({ page }) => {
+    const names = async () => (await savedBoards(page)).map(({ name }) => name).sort();
+    const openSwitcher = () => page.getByRole('button', { name: /My Board|Trip/ }).tap();
+
+    await openSwitcher();
+    await page.getByText('New board').tap();
+    await page.getByRole('dialog').getByRole('textbox').fill('Trip');
+    await page.keyboard.press('Enter');
+    await expect.poll(names).toEqual(['My Board', 'Trip']);
+
+    await openSwitcher();
+    const rename = page.getByRole('button', { name: 'Rename Trip' });
+    await expect(rename).toHaveCSS('opacity', '1');
+    await expect(async () => {
+      await page.keyboard.press('Tab');
+      await expect(rename).toBeFocused({ timeout: 100 });
+    }).toPass({ timeout: 5000 });
+    await page.keyboard.press('Enter');
+    await page.keyboard.press(`${MOD}+a`);
+    await page.keyboard.type('Rome');
+    await page.keyboard.press('Enter');
+    await expect.poll(names).toEqual(['My Board', 'Rome']);
+
+    await page.getByRole('button', { name: 'Delete Rome' }).tap();
+    await page.getByRole('button', { name: 'Delete board' }).tap();
+    await expect.poll(names).toEqual(['My Board']);
+  });
+});
