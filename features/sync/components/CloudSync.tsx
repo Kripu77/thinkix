@@ -32,15 +32,15 @@ function keepBoardListFresh(): () => void {
 function startSending(): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let isStopped = false;
-  const sync = async (isFull: boolean) => {
+  const sync = async (pass: Parameters<typeof syncBoards>[0]) => {
     clearTimeout(timer);
-    const { hasSentTooMany } = await syncBoards({ isFull });
+    const { hasSentTooMany } = await syncBoards(pass);
     if (!hasSentTooMany || isStopped) return;
     clearTimeout(timer);
-    timer = setTimeout(syncAll, LIMIT_RESET);
+    timer = setTimeout(() => void sync({ isFull: true, isRetry: true }), LIMIT_RESET);
   };
-  const send = () => void sync(false);
-  const syncAll = () => void sync(true);
+  const send = () => void sync({ isFull: false });
+  const syncAll = () => void sync({ isFull: true });
   const isHidden = () => document.visibilityState === 'hidden';
 
   const stopWatching = useBoardStore.subscribe(({ boards }, before) => {

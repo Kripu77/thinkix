@@ -52,15 +52,16 @@ function openCanvasDoc(row: BoardDto, { docId }: SyncMark, stored: Uint8Array): 
 // A tab with older code saves the row and leaves the document behind.
 async function keepStrayRow(row: BoardDto, mark: SyncMark, doc: BoardDoc): Promise<void> {
   if (mark.rowUpdatedAt === row.updatedAt || isSameContent(row.elements, doc.read())) return;
-  await addSecondCopy((await isOfThisAccount(mark)) ? row : { ...row, isLocalOnly: true });
+  await addSecondCopy({ ...row, ownerId: mark.accountId });
 }
 
-async function stopSyncingBoard(mark: SyncMark): Promise<void> {
-  await Promise.all([db.syncMarks.delete(mark.boardId), db.syncDocs.delete(mark.boardId)]);
-  if (!(await isOfThisAccount(mark))) await db.boards.update(mark.boardId, { isLocalOnly: true });
+async function stopSyncingBoard({ boardId, accountId }: SyncMark): Promise<void> {
+  await Promise.all([
+    db.syncMarks.delete(boardId),
+    db.syncDocs.delete(boardId),
+    db.boards.update(boardId, { ownerId: accountId }),
+  ]);
 }
-
-const isOfThisAccount = async ({ accountId }: SyncMark) => accountId === (await readSyncAccount());
 
 export async function recordSave(
   row: BoardDto,
@@ -150,9 +151,18 @@ export const stopSyncing = () => db.metadata.delete(ACCOUNT_KEY);
 
 export const declineSyncing = (accountId: string) => db.metadata.put({ key: DECLINED_KEY, value: accountId });
 
+async function bringRowUpToDate(boardId: string): Promise<void> {
+  const [row, mark, stored] = await Promise.all([db.boards.get(boardId), db.syncMarks.get(boardId), db.syncDocs.get(boardId)]);
+  const doc = stored && readStored(stored.doc);
+  if (!row || !mark || !doc) return;
+  await keepStrayRow(row, mark, doc);
+  await db.boards.update(boardId, { elements: doc.read(), theme: doc.theme ?? row.theme });
+}
+
 export const forgetAccount = (accountId: string) =>
   db.transaction('rw', TABLES, async () => {
     const boardIds = await db.syncMarks.where({ accountId }).primaryKeys();
+    for (const boardId of boardIds) await bringRowUpToDate(boardId);
     await Promise.all([db.syncMarks.bulkDelete(boardIds), db.syncDocs.bulkDelete(boardIds), stopSyncing()]);
   });
 
@@ -183,7 +193,7 @@ export const useLocalSync = () => useLiveQuery(readLocalSync);
 export const useSyncDocId = (boardId?: string) =>
   useLiveQuery(async () => (boardId ? (await db.syncMarks.get(boardId).catch(() => undefined))?.docId : undefined), [boardId]);
 
-export async function listUnsyncedBoards(): Promise<BoardDto[]> {
+export async function listUnsyncedBoards(accountId: string): Promise<BoardDto[]> {
   const [ids, marked, metadata] = await Promise.all([
     db.boards.toCollection().primaryKeys(),
     db.syncMarks.toCollection().primaryKeys(),
@@ -192,7 +202,9 @@ export async function listUnsyncedBoards(): Promise<BoardDto[]> {
   const joined = metadata.filter(({ key, isJoined, isDetached }) => key.startsWith(ROOM_KEY_PREFIX) && isJoined && !isDetached);
   const skipped = new Set([...marked, ...joined.map(({ value }) => value)]);
   const rows = await db.boards.bulkGet(ids.filter((id) => !skipped.has(id)));
-  return rows.filter((row) => row !== undefined).filter(({ elements, isLocalOnly }) => elements.length > 0 && !isLocalOnly);
+  return rows
+    .filter((row) => row !== undefined)
+    .filter(({ elements, isLocalOnly, ownerId = accountId }) => elements.length > 0 && !isLocalOnly && ownerId === accountId);
 }
 
 export const createSyncedDoc = (accountId: string, boardId: string) =>

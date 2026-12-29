@@ -4,7 +4,7 @@ import type { Offer } from './sync-store';
 
 export async function prepareOffer(accountId: string): Promise<Offer> {
   const [unsynced, unsentNames, cloudBoards] = await Promise.all([
-    listUnsyncedBoards(),
+    listUnsyncedBoards(accountId),
     listUnsentNames(accountId),
     listCloudBoards(accountId).catch(() => []),
   ]);

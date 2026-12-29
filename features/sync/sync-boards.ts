@@ -81,16 +81,21 @@ async function sendDeletion(accountId: string, boardId: string): Promise<void> {
   await forgetDeletion(boardId);
 }
 
-async function runPass(accountId: string, isFull: boolean): Promise<void> {
+interface Pass {
+  isFull: boolean;
+  isRetry?: boolean;
+}
+
+async function runPass(accountId: string, { isFull, isRetry }: Pass): Promise<void> {
   const isPro = useAccountStore.getState().support?.pro !== undefined;
   const cloudBoards = isFull ? await listCloudBoards(accountId) : [];
   const cloud = new Map(cloudBoards.map((board) => [board.id, board]));
-  if (isPro) for (const { id } of await listUnsyncedBoards()) await carryOnAfter(createSyncedDoc(accountId, id));
+  if (isPro) for (const { id } of await listUnsyncedBoards(accountId)) await carryOnAfter(createSyncedDoc(accountId, id));
 
   const marks = await readMarks(accountId);
   if (isFull) showCloudBoards(cloudBoards, marks);
   const isBehind = ({ boardId, unsentId, version, problem }: SyncMark) => {
-    if (problem && !isFull) return false;
+    if (problem && (!isFull || isRetry)) return false;
     const found = cloud.get(boardId);
     return unsentId !== undefined || (found !== undefined && found.version !== version);
   };
@@ -115,13 +120,13 @@ function explainStop(error: unknown): void {
   if (!reason) console.error('Sync stopped:', error);
 }
 
-export async function syncBoards({ isFull }: { isFull: boolean }): Promise<{ hasSentTooMany: boolean }> {
+export async function syncBoards(pass: Pass): Promise<{ hasSentTooMany: boolean }> {
   const { session } = useAccountStore.getState();
   let hasSentTooMany = false;
   if (!canSync() || session.status !== 'signed-in' || (await readSyncAccount()) !== session.id) return { hasSentTooMany };
   try {
     // Each pass sees what the last one sent, from any tab.
-    await navigator.locks.request('thinkix-sync', () => runPass(session.id, isFull));
+    await navigator.locks.request('thinkix-sync', () => runPass(session.id, pass));
   } catch (error) {
     explainStop(error);
     hasSentTooMany = error instanceof SyncRefusal && error.reason === 'too-many';

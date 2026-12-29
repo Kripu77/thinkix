@@ -10,6 +10,7 @@ export interface BoardDto {
   viewport: Viewport;
   theme?: PlaitTheme;
   isLocalOnly?: true;
+  ownerId?: string;
   createdAt: number;
   updatedAt: number;
 }
