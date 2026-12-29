@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from 'react';
 import {
+  ArrowClockwiseIcon,
   CheckIcon,
   FileImageIcon,
   FloppyDiskIcon,
@@ -392,9 +393,8 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
 
           {!collaboration?.enabled && onEnableCollaboration && (
             <>
-              <DropdownMenuSeparator className="min-[1100px]:hidden" />
+              <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="min-[1100px]:hidden"
                 data-testid="app-menu-start-collaboration"
                 onSelect={() => { setIsOpen(false); onEnableCollaboration(); }}
               >
@@ -406,38 +406,40 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
 
           {collaboration?.enabled && (
             <>
-              <DropdownMenuSeparator className="min-[1100px]:hidden" />
-              <div className="min-[1100px]:hidden">
-                <DropdownMenuLabelItem>Collaboration</DropdownMenuLabelItem>
-                <div className="px-2 py-1.5 text-xs text-muted-foreground flex items-center gap-2">
-                  <UsersIcon className="h-4 w-4" />
-                  <span>{collaboration.userCount} online</span>
-                </div>
-                <DropdownMenuItem
-                  className="min-[1100px]:hidden"
-                  data-testid="app-menu-share-board"
-                  onSelect={() => { setIsOpen(false); collaboration.onShare(); }}
-                >
-                  <LinkSimpleIcon />
-                  Share Board
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="min-[1100px]:hidden"
-                  data-testid="app-menu-change-nickname"
-                  onSelect={() => { setIsOpen(false); setIsNicknameDialogOpen(true); }}
-                >
-                  <UserCircleIcon />
-                  Change Nickname
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  variant="destructive"
-                  data-testid="app-menu-leave-collaboration"
-                  onSelect={() => { setIsOpen(false); collaboration.onLeave(); }}
-                >
-                  <UsersIcon />
-                  Leave Collaboration
-                </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabelItem>Collaboration</DropdownMenuLabelItem>
+              <div className="px-2 py-1.5 text-xs text-muted-foreground flex items-center gap-2">
+                <UsersIcon className="h-4 w-4" />
+                <span>{collaboration.userCount} online</span>
               </div>
+              {collaborationContext?.status === 'disconnected' && (
+                <DropdownMenuItem onSelect={collaborationContext.reconnect}>
+                  <ArrowClockwiseIcon />
+                  Retry
+                </DropdownMenuItem>
+              )}
+              <DropdownMenuItem
+                data-testid="app-menu-share-board"
+                onSelect={() => { setIsOpen(false); collaboration.onShare(); }}
+              >
+                <LinkSimpleIcon />
+                Share Board
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                data-testid="app-menu-change-nickname"
+                onSelect={() => { setIsOpen(false); setIsNicknameDialogOpen(true); }}
+              >
+                <UserCircleIcon />
+                Change Nickname
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                variant="destructive"
+                data-testid="app-menu-leave-collaboration"
+                onSelect={() => { setIsOpen(false); collaboration.onLeave(); }}
+              >
+                <UsersIcon />
+                Leave Collaboration
+              </DropdownMenuItem>
             </>
           )}
         </DropdownMenuContent>

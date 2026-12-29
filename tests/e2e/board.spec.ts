@@ -434,3 +434,12 @@ for (const size of [{ width: 390, height: 844 }, { width: 1100, height: 700 }, {
     await pickTool(page, 'Select');
   });
 }
+
+test('sharing moves into the menu when the assistant leaves no room for its button', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(page.getByTestId('collaborate-button')).toBeVisible();
+  await page.keyboard.press(`${MOD}+j`);
+  await expect(page.getByTestId('collaborate-button')).toBeHidden();
+  await openAppMenu(page);
+  await expect(page.getByTestId('app-menu-start-collaboration')).toBeVisible();
+});
