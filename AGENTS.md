@@ -26,7 +26,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/agent/models` | The model registry and dated price lists, server only. Nothing else names a model. The meter turns every call and search into a cost in whole nano-dollars. |
 | `app/api/db` | The Drizzle schema, SQL migrations and the only database connection. A production build on Vercel runs the migrations, so each must also work with the version that is live. |
 | `app/api/allowance` | Each person's monthly usage limit. Ledger rows are never edited: a correction is a new row. |
-| `app/api/plan` | Who has paid, from GitHub Sponsors. `findPro` is the only answer to "is this person Pro?", and says no until `PRO_OPEN` is on. |
+| `app/api/plan` | Who has paid, through GitHub Sponsors or Stripe, plus Stripe's checkout and billing page. A Stripe event only says which subscription to fetch: what Stripe says now is what gets saved. `findPro` is the only answer to "is this person Pro?", and says no until `PRO_OPEN` is on. |
 | `app/api/webhooks` | Signed events from outside. Each is saved once, with the change it caused. |
 | `app/api/auth` | Sign-in with Better Auth. `readPerson` says who a request belongs to: an account, or the visitor cookie. |
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
@@ -41,6 +41,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/dialogs` | Mermaid and Markdown import. |
 | `features/account` | Sign-in dialog, the account's menu items and account deletion. |
 | `features/usage` | The usage meter, and the plan and pricing pages. |
+| `features/pro` | Prices, the Pro dialog, and what happens after someone pays. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | System prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
@@ -55,7 +56,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 
 ## Rules that are easy to break
 
-- **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY`, `VISITOR_SECRET`, the database addresses and the sign-in secrets are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`.
+- **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY`, `VISITOR_SECRET`, the database addresses, the Stripe keys and the sign-in secrets are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`.
 - **Conversation history is append-only.** Claude's thinking blocks stop working when earlier turns change, and the prompt cache misses. Board context travels as a data part on each user message, not in the system prompt. At about 270,000 tokens Claude writes a summary into its own reply. From then on the browser keeps the whole chat but sends only from the summary on. The summary can repeat the system prompt, so never show it.
 - **The prompt has three layers**, and the first two are the same on every request of a chat, or the cache misses. No time or place goes in either.
   1. Everyone: tools and system prompt, one cache for all plans. Every plan sends the same tools. If a plan ever leaves one out, the server refuses it instead of hiding it.
