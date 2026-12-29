@@ -47,6 +47,7 @@
     "@upstash/ratelimit": "2.2.4",
     "@upstash/redis": "1.41.1",
     "ai": "7.1.22",
+    "better-auth": "1.7.32",
     "browser-fs-access": "^0.38.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
