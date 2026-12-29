@@ -14,6 +14,7 @@ import { z } from 'zod';
 import { MODEL, toolSchemas, type AskOutput } from '@thinkix/ai';
 import { SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
 import { webSearch } from '@thinkix/ai/tools';
+import { isUsageLimitReady, refuseOverLimit } from './usage-limit';
 
 const MAX_BODY_LENGTH = 2_000_000;
 const MAX_OUTPUT_TOKENS = 32_000;
@@ -99,12 +100,15 @@ function parseJson(body: string): unknown {
 export const dynamic = 'force-dynamic';
 
 export function GET() {
-  return Response.json({ isConfigured: Boolean(readApiKey()) });
+  return Response.json({ isConfigured: Boolean(readApiKey()) && isUsageLimitReady() });
 }
 
 export async function POST(request: Request) {
   const apiKey = readApiKey();
   if (!apiKey) return refuse(503, 'Set ANTHROPIC_API_KEY on the server to use the assistant.');
+
+  const refusal = await refuseOverLimit(request);
+  if (refusal) return refusal;
 
   const body = await request.text();
   if (body.length > MAX_BODY_LENGTH) {

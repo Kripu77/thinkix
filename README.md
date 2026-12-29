@@ -71,8 +71,11 @@ Open [http://localhost:3000](http://localhost:3000).
 | Variable | Purpose |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Turns on the assistant. Read only on the server, never sent to the browser. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis store that counts assistant requests. The Upstash integration on the Vercel Marketplace sets both. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. |
 
-The assistant route has no login or rate limit of its own. Put both in front of it before you deploy it publicly, or anyone who finds it can spend your key.
+The assistant has no login, so each visitor gets 60 requests per 10 minutes and the whole site gets 1,000 a day (UTC). One question can take several requests. A production build refuses every request when the store is missing or down. `bun dev` runs without a store, and then nothing is limited.
+
+Visitors are told apart by the `x-forwarded-for` header, which Vercel sets itself. On another host, make sure your proxy overwrites it.
 
 ### Collaboration
 

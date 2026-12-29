@@ -108,3 +108,94 @@ describe('/api/agent', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
+
+describe('/api/agent usage limit', () => {
+  const STORE_URL = 'https://store.upstash.io';
+  const used = new Map<string, number>();
+  let route: typeof import('@/app/api/agent/route');
+
+  const answerStore = async (init?: RequestInit) => {
+    const [[, , , key, limit]] = JSON.parse(String(init?.body));
+    used.set(key, (used.get(key) ?? 0) + 1);
+    return Response.json([{ result: [used.get(key), Number(limit)] }]);
+  };
+  const useStore = (answer: (init?: RequestInit) => Promise<Response>) =>
+    fetchMock.mockImplementation((url, init) =>
+      String(url).startsWith(STORE_URL) ? answer(init) : Promise.resolve(Response.json({}, { status: 401 })),
+    );
+  const postFrom = (ip: string, body = '{') =>
+    route.POST(
+      new Request('http://localhost/api/agent', { method: 'POST', headers: { 'x-forwarded-for': ip }, body }),
+    );
+  const validBody = JSON.stringify({ messages: [userMessage('Hi')] });
+  const expectNoModelCall = () =>
+    expect(fetchMock.mock.calls.filter(([url]) => !String(url).startsWith(STORE_URL))).toEqual([]);
+
+  beforeEach(async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('ANTHROPIC_API_KEY', KEY);
+    vi.stubEnv('KV_REST_API_URL', STORE_URL);
+    vi.stubEnv('KV_REST_API_TOKEN', 'store-token');
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    used.clear();
+    useStore(answerStore);
+    vi.resetModules();
+    route = await import('@/app/api/agent/route');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    fetchMock.mockReset();
+  });
+
+  it('stops one fast visitor without using up the day for everyone else', async () => {
+    for (let count = 0; count < 60; count++) expect((await postFrom('203.0.113.1')).status).toBe(400);
+    const refused = await postFrom('203.0.113.1', validBody);
+
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
+    expect(Number(refused.headers.get('retry-after'))).toBeLessThanOrEqual(600);
+    expect(await refused.text()).toContain('too fast');
+    expect([...used.values()].sort()).toEqual([60, 61]);
+    expect([...used.keys()].join()).not.toContain('203.0.113.1');
+    expect((await postFrom('203.0.113.2')).status).toBe(400);
+    expectNoModelCall();
+  });
+
+  it('stops everyone once the whole site has used up the day', async () => {
+    for (let count = 0; count < 1000; count++) expect((await postFrom(`visitor-${count}`)).status).toBe(400);
+    const refused = await postFrom('newcomer', validBody);
+
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
+    expect(await refused.text()).toContain('limit for everyone');
+    expectNoModelCall();
+  });
+
+  it.each([
+    ['refuses the request', async () => Response.json({ error: 'quota exceeded' }, { status: 400 })],
+    [
+      'never answers',
+      (init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          if (init?.signal?.aborted) reject(init.signal.reason);
+        }),
+    ],
+  ])('stays closed when the store %s', async (_name, answer) => {
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort());
+    useStore(answer);
+    expect((await postFrom('203.0.113.1', validBody)).status).toBe(503);
+    expectNoModelCall();
+  });
+
+  it('stays closed in production until a store is set', async () => {
+    expect(await route.GET().json()).toEqual({ isConfigured: true });
+    vi.stubEnv('KV_REST_API_URL', '');
+    expect(await route.GET().json()).toEqual({ isConfigured: false });
+    expect((await postFrom('203.0.113.1', validBody)).status).toBe(503);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
