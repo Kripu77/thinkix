@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlaitBoard, PlaitElement } from '@plait/core';
 import {
   insertElementDirect,
@@ -22,6 +22,7 @@ describe('inserting elements', () => {
   beforeEach(() => {
     bounds.mockReset().mockReturnValue({ x: -100, y: -50, width: 200, height: 100 });
   });
+  afterEach(() => vi.unstubAllGlobals());
 
   it.each([
     ['at the origin of an empty board', [], [0, 0]],
@@ -54,6 +55,19 @@ describe('inserting elements', () => {
     const [inserted] = vi.mocked(board.insertFragment).mock.calls[0][0]!.elements!;
     expect(inserted).toEqual(element);
     expect(inserted).not.toBe(element);
+  });
+
+  it('shows only the new shapes when a new frame goes in ahead of the old ones', () => {
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => run());
+    const [oldFrame, oldShape, newFrame] = ['old-frame', 'old-shape', 'new-frame'].map((id) => ({ id }) as PlaitElement);
+    const board = createBoard([oldFrame, oldShape]);
+    Object.assign(board, { isRecursion: () => false });
+    vi.mocked(board.insertFragment).mockImplementation(() => {
+      board.children = [oldFrame, newFrame, oldShape, element];
+      bounds.mockReturnValue(null);
+    });
+    insertElementsSafely(board, [newFrame, element]);
+    expect(bounds).toHaveBeenLastCalledWith(board, [newFrame, element], true);
   });
 });
 
