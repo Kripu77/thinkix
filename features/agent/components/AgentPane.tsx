@@ -2,7 +2,6 @@
 
 import { Button, LogoMark, cn } from '@thinkix/ui';
 import type { BoardContext } from '@thinkix/ai';
-import { MODEL } from '@thinkix/ai/models';
 import {
   isReasoningUIPart,
   isTextUIPart,
@@ -159,7 +158,7 @@ interface AgentPaneProps {
 }
 
 export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentPaneProps) {
-  const { isOpen: open, isConfigured, askedIds, speech, usage, close, clearAsked } = useAgentStore();
+  const { isOpen: open, isConfigured, askedIds, speech, model, usage, close, clearAsked } = useAgentStore();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = usePaneMorph(open);
   const {
@@ -387,7 +386,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
           <div className="flex items-center justify-between p-1.5">
             <span className="px-1.5 text-xs text-muted-foreground tabular-nums">
               <span role="status">{SPEECH_CAPTIONS[speech]}</span>
-              {speech === 'off' && MODEL.name}
+              {speech === 'off' && model?.name}
               {speech === 'off' && usage && ` · ${usage.remaining} left today`}
             </span>
             <div className="flex gap-1">

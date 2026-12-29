@@ -42,9 +42,9 @@ describe('/api/agent', () => {
   });
 
   it('says whether a key is set without revealing it', async () => {
-    expect(await (await get()).json()).toEqual({ isConfigured: true });
+    expect(await (await get()).json()).toEqual({ isConfigured: true, model: { name: 'Haiku 5.5' } });
     vi.stubEnv('ANTHROPIC_API_KEY', ' ');
-    expect(await (await get()).json()).toEqual({ isConfigured: false });
+    expect(await (await get()).json()).toMatchObject({ isConfigured: false });
     expect((await post({ messages: [userMessage('Hi')] })).status).toBe(503);
   });
 
