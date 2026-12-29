@@ -36,7 +36,7 @@ export function Kbd({ keys, isOnFill, className, ...props }: KbdProps) {
   const modifierCaps = isMac ? MAC_CAPS : PC_CAPS;
 
   return (
-    <kbd aria-hidden className={cn('inline-flex shrink-0 gap-1 pointer-coarse:hidden', className)} {...props}>
+    <kbd aria-hidden className={cn('inline-flex shrink-0 gap-1 max-sm:hidden pointer-coarse:hidden', className)} {...props}>
       {keys.split('+').map((key) => (
         <kbd
           className={cn(

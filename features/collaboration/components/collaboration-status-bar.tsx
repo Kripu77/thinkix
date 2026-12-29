@@ -12,6 +12,7 @@ import {
   cn,
 } from '@thinkix/ui';
 import { LinkSimpleIcon, UserCircleIcon, XIcon } from '@phosphor-icons/react';
+import { COMMAND_KEYS } from '@/shared/constants';
 import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
 import { shareLink } from '../share-link';
 import { CursorMenuItems } from './cursor-menu-items';
@@ -47,7 +48,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
   return (
     <>
       <div className="flex items-center gap-0.5" data-testid="collaboration-status-bar">
-        <ToolbarButton data-testid="collaboration-share-button" label="Copy link" onClick={() => shareLink(roomId)}>
+        <ToolbarButton data-testid="collaboration-share-button" label="Copy link" onClick={() => shareLink(roomId)} shortcut={COMMAND_KEYS.share}>
           <LinkSimpleIcon />
         </ToolbarButton>
         {session && status === 'disconnected' && (
@@ -94,6 +95,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
               data-testid="collaboration-nickname-button"
               disabled={!session}
               onSelect={() => setNicknameDialogOpen(true)}
+              shortcut={COMMAND_KEYS.nickname}
             >
               <UserCircleIcon />
               Change nickname
@@ -101,7 +103,11 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
             <DropdownMenuSeparator />
             <CursorMenuItems />
             <DropdownMenuSeparator />
-            <DropdownMenuItem data-testid="collaboration-leave-button" onSelect={onDisableCollaboration}>
+            <DropdownMenuItem
+              data-testid="collaboration-leave-button"
+              onSelect={onDisableCollaboration}
+              shortcut={COMMAND_KEYS.leave}
+            >
               <XIcon />
               Stop sharing
             </DropdownMenuItem>

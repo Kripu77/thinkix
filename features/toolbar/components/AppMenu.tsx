@@ -2,20 +2,14 @@
 
 import { useRef, useState } from 'react';
 import {
-  ArrowClockwiseIcon,
   CheckIcon,
-  FileImageIcon,
-  FloppyDiskIcon,
+  ExportIcon,
   FolderOpenIcon,
-  HeartIcon,
   LayoutIcon,
-  LinkSimpleIcon,
   ListIcon,
   MagnifyingGlassIcon,
   PaletteIcon,
   TrashIcon,
-  TreeStructureIcon,
-  UserCircleIcon,
   UsersIcon,
 } from '@phosphor-icons/react';
 import { useBoard, useListRender } from '@plait-board/react-board';
@@ -34,7 +28,6 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-  DropdownMenuLabelItem,
   Dialog,
   DialogContent,
   DialogDescription,
@@ -50,19 +43,17 @@ import {
   exportAsJpg,
 } from '@thinkix/file-utils';
 import { saveCanvas, useBoardStore } from '@/features/storage';
-import { MarkdownToMindmapDialog, MermaidToBoardDialog, MermaidIcon } from '@/features/dialogs';
+import { MarkdownToMindmapDialog, MermaidToBoardDialog } from '@/features/dialogs';
 import {
   NicknameDialog,
   useOptionalSyncBus,
   useOptionalYjsCollaboration,
-  type CollaborationUser,
   type BoardElement,
   logger,
 } from '@thinkix/collaboration';
 import { AccountMenuItems, SignInDialog } from '@/features/account';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
-import { CursorMenuItems } from '@/features/collaboration/components/cursor-menu-items';
-import { COMMAND_KEYS, SPONSORS_URL, THEME } from '@/shared/constants';
+import { COMMAND_KEYS, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteView } from './CommandPalette';
 import { useCommandKeys } from './use-command-keys';
 import { useCommands, type ImageFormat, type Page } from './use-commands';
@@ -74,10 +65,7 @@ interface AppMenuProps {
   boardName?: string;
   onEnableCollaboration?: () => void;
   collaboration?: {
-    enabled: boolean;
-    user: CollaborationUser;
-    userCount: number;
-    roomId: string;
+    userName: string;
     onShare: () => void;
     onChangeNickname: (name: string) => void;
     onLeave: () => void;
@@ -195,7 +183,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
     importMarkdown: () => setIsMarkdownDialogOpen(true),
     importMermaid: () => setIsMermaidDialogOpen(true),
     clearBoard: () => setIsClearDialogOpen(true),
-    startSharing: collaboration?.enabled ? undefined : onEnableCollaboration,
+    startSharing: onEnableCollaboration,
     copyLink: collaboration?.onShare,
     changeNickname: collaboration && (() => setIsNicknameDialogOpen(true)),
     stopSharing: collaboration?.onLeave,
@@ -203,8 +191,6 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   useCommandKeys(commands);
 
   const currentThemeMode = getBoardThemeMode(board.theme);
-  const currentThemeLabel =
-    BOARD_THEME_OPTIONS.find((theme) => theme.value === currentThemeMode)?.label ?? 'Light';
 
   return (
     <>
@@ -241,35 +227,38 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             <LayoutIcon />
             Templates
           </DropdownMenuItem>
-
-          <DropdownMenuSeparator />
-
-          <DropdownMenuLabelItem>File</DropdownMenuLabelItem>
-
-          <DropdownMenuItem
-            shortcut={COMMAND_KEYS.open}
-            data-testid="app-menu-open-file"
-            onSelect={handleOpenFile}
-          >
-            <FolderOpenIcon />
-            Open file
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            shortcut={COMMAND_KEYS.save}
-            data-testid="app-menu-save-file"
-            onSelect={handleSaveFile}
-          >
-            <FloppyDiskIcon />
-            Save file
-          </DropdownMenuItem>
-
-          <DropdownMenuSeparator />
-
-          <DropdownMenuLabelItem>Export</DropdownMenuLabelItem>
-
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger data-testid="app-menu-export-trigger">
-              <FileImageIcon />
+            <DropdownMenuSubTrigger data-testid="app-menu-file-trigger">
+              <FolderOpenIcon />
+              File
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuItem data-testid="app-menu-open-file" onSelect={handleOpenFile} shortcut={COMMAND_KEYS.open}>
+                Open file
+              </DropdownMenuItem>
+              <DropdownMenuItem data-testid="app-menu-save-file" onSelect={handleSaveFile} shortcut={COMMAND_KEYS.save}>
+                Save file
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                data-testid="app-menu-import-markdown"
+                onSelect={() => setIsMarkdownDialogOpen(true)}
+                shortcut={COMMAND_KEYS.markdown}
+              >
+                Markdown to mind map
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                data-testid="app-menu-import-mermaid"
+                onSelect={() => setIsMermaidDialogOpen(true)}
+                shortcut={COMMAND_KEYS.mermaid}
+              >
+                Mermaid to board
+              </DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger data-testid="app-menu-export-trigger" shortcut={COMMAND_KEYS.export}>
+              <ExportIcon />
               Export image
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
@@ -299,37 +288,10 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
-
-          <DropdownMenuSeparator />
-
-          <DropdownMenuLabelItem>Import</DropdownMenuLabelItem>
-
-          <DropdownMenuItem
-            onSelect={() => { setIsOpen(false); setIsMarkdownDialogOpen(true); }}
-            shortcut={COMMAND_KEYS.markdown}
-            data-testid="app-menu-import-markdown"
-          >
-            <TreeStructureIcon />
-            Markdown to mind map
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onSelect={() => { setIsOpen(false); setIsMermaidDialogOpen(true); }}
-            shortcut={COMMAND_KEYS.mermaid}
-            data-testid="app-menu-import-mermaid"
-          >
-            <MermaidIcon />
-            Mermaid to board
-          </DropdownMenuItem>
-
-          <DropdownMenuSeparator />
-
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger
-              data-testid="app-menu-theme-trigger"
-            >
+            <DropdownMenuSubTrigger data-testid="app-menu-theme-trigger" shortcut={COMMAND_KEYS.theme}>
               <PaletteIcon />
               Theme
-              <span className="ml-auto pl-6 text-xs text-muted-foreground">{currentThemeLabel}</span>
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               {BOARD_THEME_OPTIONS.map((theme) => (
@@ -346,92 +308,30 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             </DropdownMenuSubContent>
           </DropdownMenuSub>
 
-          {collaborationContext && (
-            <>
-              <DropdownMenuSeparator />
-              <CursorMenuItems />
-            </>
-          )}
-
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem
-            onSelect={() => setIsClearDialogOpen(true)}
-            variant="destructive"
-            shortcut={COMMAND_KEYS.clear}
-            data-testid="app-menu-clear-board"
-          >
-            <TrashIcon />
-            Clear board
-          </DropdownMenuItem>
-
-          {!collaboration?.enabled && onEnableCollaboration && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                shortcut={COMMAND_KEYS.share}
-                data-testid="app-menu-start-collaboration"
-                onSelect={() => { setIsOpen(false); onEnableCollaboration(); }}
-              >
-                <UsersIcon />
-                Start collaborating
-              </DropdownMenuItem>
-            </>
+          {onEnableCollaboration && (
+            <DropdownMenuItem
+              data-testid="app-menu-start-collaboration"
+              onSelect={onEnableCollaboration}
+              shortcut={COMMAND_KEYS.share}
+            >
+              <UsersIcon />
+              Start collaborating
+            </DropdownMenuItem>
           )}
-
-          {collaboration?.enabled && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabelItem>Collaboration</DropdownMenuLabelItem>
-              <div className="px-2 py-1.5 text-xs text-muted-foreground flex items-center gap-2">
-                <UsersIcon className="h-4 w-4" />
-                <span>{collaboration.userCount} online</span>
-              </div>
-              {collaborationContext?.status === 'disconnected' && (
-                <DropdownMenuItem onSelect={collaborationContext.reconnect}>
-                  <ArrowClockwiseIcon />
-                  Retry
-                </DropdownMenuItem>
-              )}
-              <DropdownMenuItem
-                shortcut={COMMAND_KEYS.share}
-                data-testid="app-menu-share-board"
-                onSelect={() => { setIsOpen(false); collaboration.onShare(); }}
-              >
-                <LinkSimpleIcon />
-                Share Board
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                shortcut={COMMAND_KEYS.nickname}
-                data-testid="app-menu-change-nickname"
-                onSelect={() => { setIsOpen(false); setIsNicknameDialogOpen(true); }}
-              >
-                <UserCircleIcon />
-                Change Nickname
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                variant="destructive"
-                shortcut={COMMAND_KEYS.leave}
-                data-testid="app-menu-leave-collaboration"
-                onSelect={() => { setIsOpen(false); collaboration.onLeave(); }}
-              >
-                <UsersIcon />
-                Leave Collaboration
-              </DropdownMenuItem>
-            </>
-          )}
-
-          <DropdownMenuSeparator />
-
           <AccountMenuItems />
 
           <DropdownMenuSeparator />
 
-          <DropdownMenuItem asChild>
-            <a href={SPONSORS_URL} target="_blank" rel="noreferrer">
-              <HeartIcon />
-              Support Thinkix
-            </a>
+          <DropdownMenuItem
+            data-testid="app-menu-clear-board"
+            onSelect={() => setIsClearDialogOpen(true)}
+            shortcut={COMMAND_KEYS.clear}
+            variant="destructive"
+          >
+            <TrashIcon />
+            Clear board
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -489,14 +389,12 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
         onOpenChange={setIsMermaidDialogOpen}
       />
 
-      {collaboration?.enabled && (
+      {collaboration && (
         <NicknameDialog
           open={isNicknameDialogOpen}
           onOpenChange={setIsNicknameDialogOpen}
-          currentName={collaboration.user.name}
-          onSave={(name) => {
-            collaboration.onChangeNickname(name);
-          }}
+          currentName={collaboration.userName}
+          onSave={collaboration.onChangeNickname}
         />
       )}
     </>
