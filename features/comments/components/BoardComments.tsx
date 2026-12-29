@@ -150,13 +150,12 @@ function useSeenComments() {
   }, [source, isCommenting, openedId, seenAt]);
 }
 
-function CommentLayer() {
+function CommentLayer({ isShown }: { isShown: boolean }) {
   const board = useBoard();
   const isAgentOpen = useAgentStore((state) => state.isOpen);
   const { isCommenting, isPlacing, start } = useCommentMode();
   const { source, newPlace, openedId, drafts, open, close, setDraft, stopCommenting } = useCommentStore();
   const hasOpenComment = useCommentStore(isCommentOpen);
-  const { isHidden } = useCommentMemory();
   const comments = source?.comments ?? null;
   const layer = usePinLayer(board);
   const [area, setArea] = useState<HTMLElement | null>(null);
@@ -206,7 +205,7 @@ function CommentLayer() {
   };
 
   const shownThreads = (comments?.threads ?? []).filter(({ id, isResolved }) => id === openedId || !isResolved);
-  const pins = isHidden ? [] : shownThreads.map((thread) => ({ thread, point: toPoint(board, thread.place) }));
+  const pins = isShown ? shownThreads.map((thread) => ({ thread, point: toPoint(board, thread.place) })) : [];
   const groups = [
     ...groupByDistance(pins.filter(({ thread }) => thread.id !== openedId), GROUP_REACH / board.viewport.zoom),
     ...pins.filter(({ thread }) => thread.id === openedId).map((pin) => [pin]),
@@ -280,8 +279,8 @@ function CommentLayer() {
   );
 }
 
-export function BoardComments() {
+export function BoardComments({ isShown }: { isShown: boolean }) {
   const board = useBoard();
   const { board: mountedBoard } = useBoardState();
-  return mountedBoard === board ? <CommentLayer /> : null;
+  return mountedBoard === board ? <CommentLayer isShown={isShown} /> : null;
 }

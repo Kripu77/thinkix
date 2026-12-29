@@ -11,6 +11,7 @@ import { sortFrames } from '@thinkix/frames';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
 import { getCamera, glideTo } from '@/features/board/utils/camera';
+import { useCommentMemory, useCommentStore } from '@/features/comments';
 import { getHeldViewport, holdViewport } from '@/features/storage';
 import { surroundOnTheWay } from './surround-store';
 
@@ -41,10 +42,12 @@ export function useIsInTalk(): boolean {
   return isPresenting || typeof session?.following === 'number';
 }
 
+/** A talk starts without comments, and showing them there leaves the person's own choice alone. */
 export function useShowsComments(): boolean {
   const isInTalk = useIsInTalk();
   const showsComments = usePresentStore((store) => store.showsComments);
-  return !isInTalk || showsComments;
+  const isHidden = useCommentMemory((memory) => memory.isHidden);
+  return isInTalk ? showsComments : !isHidden;
 }
 
 export const toggleComments = () => usePresentStore.setState(({ showsComments }) => ({ showsComments: !showsComments }));
@@ -52,6 +55,8 @@ export const toggleComments = () => usePresentStore.setState(({ showsComments })
 /** From here on, the view that is saved with the board is the one from before the talk. */
 export function enterTalk(board: PlaitBoard): void {
   holdViewport(board, getHeldViewport(board) ?? getCamera(board));
+  useCommentStore.getState().stopCommenting();
+  usePresentStore.setState({ showsComments: false });
   // One left from before would cover the bar.
   toast.dismiss();
   // Plait takes keys, copy and paste only while the board has a selection.
@@ -72,7 +77,7 @@ export function startPresenting(board: PlaitBoard, frameId?: string): void {
     selectedIds: PlaitBoard.isFocus(board) ? getSelectedElements(board).map(({ id }) => id) : null,
   };
   enterTalk(board);
-  usePresentStore.setState({ presenting: { frameId: first.id, startedAt: Date.now() }, showsComments: false });
+  usePresentStore.setState({ presenting: { frameId: first.id, startedAt: Date.now() } });
 }
 
 /** Null shows the whole board. */

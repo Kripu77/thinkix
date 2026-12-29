@@ -60,7 +60,8 @@ export interface BoardCanvasProps {
   boardData?: StorageBoard | null;
   /** Run after the shape plugins. Pass the same array on every render. */
   plugins?: PlaitPlugin[];
-  isPresenting?: boolean;
+  /** Hides the bars. */
+  isInTalk?: boolean;
 }
 
 const NO_PLUGINS: PlaitPlugin[] = [];
@@ -158,7 +159,7 @@ function BoardCanvasInner({
   children,
   boardData,
   plugins: featurePlugins = NO_PLUGINS,
-  isPresenting = false,
+  isInTalk = false,
 }: BoardCanvasProps) {
   const { board, setBoard, state, setCurrentBoardId, setPencilMode } = useBoardState();
   const { isPlacing } = useCommentMode();
@@ -246,7 +247,7 @@ function BoardCanvasInner({
         <RemoteSyncHandler onElementsChange={setValue} />
         <HanddrawnSync enabled={state.handdrawn} />
         <PencilModeIndicator />
-        {!isPresenting && (
+        {!isInTalk && (
           <>
             <SelectionToolbar />
             <GridToolbar />

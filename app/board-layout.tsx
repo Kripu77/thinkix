@@ -13,7 +13,7 @@ import {
 } from '@/features/collaboration';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { withFrames } from '@/features/frames/plugin/with-frames';
-import { useIsPresenting } from '@/features/present/present-store';
+import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
 import { THEME } from '@/shared/constants';
@@ -50,10 +50,11 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
   const { isOpen: isAgentOpen, toggle: toggleAgent } = useAgentStore();
   const [agentWidth, setAgentWidth] = useState(DEFAULT_AGENT_WIDTH);
   const { boards, currentBoard, createBoard, switchBoard, deleteBoard, renameBoard } = useBoardStore();
-  const isPresenting = useIsPresenting();
+  const isInTalk = useIsInTalk();
+  const showsComments = useShowsComments();
 
   useEffect(() => {
-    if (isPresenting) return;
+    if (isInTalk) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.shiftKey || event.altKey || !(event.metaKey || event.ctrlKey)) return;
       if (event.key.toLowerCase() !== 'j') return;
@@ -62,7 +63,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isPresenting, toggleAgent]);
+  }, [isInTalk, toggleAgent]);
 
   const chrome = (
     <>
@@ -134,20 +135,20 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
 
   return (
     <div
-      className={cn('h-dvh overflow-hidden bg-background', isAgentOpen && !isPresenting && 'agent-docked sm:pr-(--agent-width)')}
+      className={cn('h-dvh overflow-hidden bg-background', isAgentOpen && !isInTalk && 'agent-docked sm:pr-(--agent-width)')}
       style={{ '--agent-width': `${agentWidth}px` } as CSSProperties}
     >
       <main className="@container relative isolate h-full" ref={areaRef}>
         <RoomContent onLeave={onLeave} roomId={openRoomId}>
-          <BoardCanvas boardData={currentBoard} isPresenting={isPresenting} plugins={FEATURE_PLUGINS}>
-            <BoardComments />
+          <BoardCanvas boardData={currentBoard} isInTalk={isInTalk} plugins={FEATURE_PLUGINS}>
+            <BoardComments isShown={showsComments} />
             {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
             <PresentMode />
-            {!isPresenting && chrome}
+            {!isInTalk && chrome}
           </BoardCanvas>
         </RoomContent>
       </main>
-      <div hidden={isPresenting}>
+      <div hidden={isInTalk}>
         <AgentPane width={agentWidth} onWidthChange={setAgentWidth} />
       </div>
       <Toaster />

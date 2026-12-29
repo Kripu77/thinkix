@@ -4,9 +4,10 @@ import { PlaitBoard } from '@plait/core';
 import { useYjsCollaboration, type Presenter } from '@thinkix/collaboration';
 import { Button, cn, toast } from '@thinkix/ui';
 import { stopGlide } from '@/features/board/utils/camera';
+import { useCommentStore } from '@/features/comments';
 import { holdViewport } from '@/features/storage';
 import { THEME } from '@/shared/constants';
-import { enterTalk, useIsPresenting } from './present-store';
+import { enterTalk, toggleComments, useIsPresenting } from './present-store';
 import { showFrame } from './show-frame';
 import { useSurroundStore } from './surround-store';
 import { useTalkTool, useTalkView } from './use-talk-view';
@@ -61,10 +62,14 @@ function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: (
     );
     window.addEventListener(
       'keydown',
-      (event) => {
-        if (event.key === 'Escape') letGo();
+      ({ key, metaKey, ctrlKey, altKey, shiftKey, repeat, target }) => {
+        // An open comment takes Esc first.
+        if (key === 'Escape' && !useCommentStore.getState().openedId) letGo();
+        const isTyping = target instanceof Element && target.closest('textarea') !== null;
+        const hasModifier = metaKey || ctrlKey || altKey || shiftKey;
+        if (key.toLowerCase() === 'c' && !hasModifier && !repeat && !isTyping) toggleComments();
       },
-      { signal },
+      { capture: true, signal },
     );
     return () => watch.abort();
   }, [board]);
