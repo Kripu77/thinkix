@@ -2,20 +2,20 @@
 
 import { getToolName, type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import {
-  ChevronRightIcon,
-  CircleAlertIcon,
+  CaretRightIcon,
   CopyIcon,
+  CursorIcon,
   FolderIcon,
   GlobeIcon,
-  LayersIcon,
-  MousePointer2Icon,
-  PencilIcon,
+  type Icon as PhosphorIcon,
+  MagnifyingGlassIcon,
+  PencilSimpleIcon,
   PlusIcon,
-  ScanSearchIcon,
+  StackIcon,
   TerminalIcon,
-  Trash2Icon,
-  type LucideIcon,
-} from 'lucide-react';
+  TrashIcon,
+  WarningCircleIcon,
+} from '@phosphor-icons/react';
 import { cn } from '@thinkix/ui';
 import { useBoardStore } from '@thinkix/storage';
 import type { WebSearchToolOutput } from '@thinkix/ai/tools';
@@ -27,25 +27,25 @@ import { Shimmer } from './ai-elements/shimmer';
 type ToolPart = ToolUIPart | DynamicToolUIPart;
 
 interface Activity {
-  Icon: LucideIcon;
+  Icon: PhosphorIcon;
   running: string;
   done: string;
 }
 
 const COMMANDS: Record<string, Activity> = {
-  ls: { Icon: LayersIcon, running: 'Looking at the board', done: 'Looked at the board' },
-  cat: { Icon: ScanSearchIcon, running: 'Reading an element', done: 'Read an element' },
-  grep: { Icon: ScanSearchIcon, running: 'Searching the board', done: 'Searched the board' },
+  ls: { Icon: StackIcon, running: 'Looking at the board', done: 'Looked at the board' },
+  cat: { Icon: MagnifyingGlassIcon, running: 'Reading an element', done: 'Read an element' },
+  grep: { Icon: MagnifyingGlassIcon, running: 'Searching the board', done: 'Searched the board' },
   pwd: { Icon: FolderIcon, running: 'Checking the board', done: 'Checked the board' },
   cd: { Icon: FolderIcon, running: 'Switching board', done: 'Switched board' },
   mkdir: { Icon: PlusIcon, running: 'Creating a board', done: 'Created a board' },
-  rmdir: { Icon: Trash2Icon, running: 'Deleting a board', done: 'Deleted a board' },
+  rmdir: { Icon: TrashIcon, running: 'Deleting a board', done: 'Deleted a board' },
   touch: { Icon: PlusIcon, running: 'Adding an element', done: 'Added an element' },
   write: { Icon: PlusIcon, running: 'Drawing', done: 'Drew a diagram' },
   cp: { Icon: CopyIcon, running: 'Duplicating', done: 'Duplicated an element' },
-  patch: { Icon: PencilIcon, running: 'Editing', done: 'Edited an element' },
-  rm: { Icon: Trash2Icon, running: 'Deleting elements', done: 'Deleted elements' },
-  select: { Icon: MousePointer2Icon, running: 'Selecting', done: 'Selected elements' },
+  patch: { Icon: PencilSimpleIcon, running: 'Editing', done: 'Edited an element' },
+  rm: { Icon: TrashIcon, running: 'Deleting elements', done: 'Deleted elements' },
+  select: { Icon: CursorIcon, running: 'Selecting', done: 'Selected elements' },
 };
 const WEB_SEARCH: Activity = { Icon: GlobeIcon, running: 'Searching the web', done: 'Searched the web' };
 const UNKNOWN: Activity = { Icon: TerminalIcon, running: 'Working', done: 'Done' };
@@ -104,11 +104,11 @@ export function AgentToolRenderer({ part }: { part: ToolPart }) {
             failure && 'text-destructive hover:text-destructive',
           )}
         >
-          {failure ? <CircleAlertIcon className="size-3.5 shrink-0" /> : <Icon className="size-3.5 shrink-0" />}
+          {failure ? <WarningCircleIcon className="size-3.5 shrink-0" /> : <Icon className="size-3.5 shrink-0" />}
           <span className="line-clamp-2">
             {failure ?? ((part.output as Partial<RunToolOutput> | undefined)?.summary || done)}
           </span>
-          <ChevronRightIcon className="size-3.5 shrink-0 transition-transform duration-150 group-open:rotate-90" />
+          <CaretRightIcon className="size-3.5 shrink-0 transition-transform duration-150 group-open:rotate-90" />
         </summary>
         <div className="pt-1.5">
           <ToolDetails command={command} part={part} />

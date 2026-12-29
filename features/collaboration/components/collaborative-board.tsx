@@ -12,7 +12,7 @@ import {
 import { useBoardStore } from '@thinkix/storage';
 import { getBoardThemeMode } from '@thinkix/shared';
 import type { PlaitBoard, PlaitTheme } from '@plait/core';
-import { AlertTriangle } from 'lucide-react';
+import { WarningIcon } from '@phosphor-icons/react';
 import { refreshGrid } from '@/features/board/grid';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 
@@ -86,7 +86,7 @@ function DelayedOfflineWarning() {
       role="status"
       className="absolute bottom-18 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-card px-3 py-2 text-sm whitespace-nowrap shadow-float"
     >
-      <AlertTriangle className="size-4 text-warning" />
+      <WarningIcon className="size-4 text-warning" />
       <span>Changes will sync when reconnected</span>
     </div>
   );

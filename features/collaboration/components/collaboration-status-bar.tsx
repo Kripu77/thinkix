@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { NicknameDialog, ShareButton, useYjsCollaboration } from '@thinkix/collaboration';
 import { Button, cn } from '@thinkix/ui';
-import { UserCircle2, X } from 'lucide-react';
+import { UserCircleIcon, XIcon } from '@phosphor-icons/react';
 import { THEME } from '@/shared/constants';
 
 const STATUS_TEXT = 'text-xs text-muted-foreground';
@@ -55,7 +55,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
           {user.avatar ? (
             <img src={user.avatar} alt="Change nickname" className="h-4 w-4 shrink-0 rounded-full" />
           ) : (
-            <UserCircle2 className="h-4 w-4" aria-label="Change nickname" />
+            <UserCircleIcon className="h-4 w-4" aria-label="Change nickname" />
           )}
         </Button>
 
@@ -67,7 +67,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
           aria-label="Leave collaboration"
           data-testid="collaboration-leave-button"
         >
-          <X className="h-4 w-4" />
+          <XIcon className="h-4 w-4" />
         </Button>
       </div>
 

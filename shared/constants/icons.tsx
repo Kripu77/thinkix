@@ -1,29 +1,31 @@
-import { createLucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { IconBase, type IconProps } from '@phosphor-icons/react';
 
-export const MindMapIcon = createLucideIcon('mind-map', [
-  ['rect', { x: '2', y: '9', width: '7', height: '6', rx: '1.5', key: 'root' }],
-  ['rect', { x: '15', y: '3', width: '7', height: '6', rx: '1.5', key: 'top' }],
-  ['rect', { x: '15', y: '15', width: '7', height: '6', rx: '1.5', key: 'bottom' }],
-  ['path', { d: 'M9 12h1a2 2 0 0 0 2-2V8a2 2 0 0 1 2-2h1', key: 'to-top' }],
-  ['path', { d: 'M9 12h1a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h1', key: 'to-bottom' }],
-]);
+const REGULAR_LINE = {
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 16,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
 
-export const LaserBeamIcon = createLucideIcon('laser-beam', [
-  ['circle', { cx: '6', cy: '18', r: '3', key: 'source' }],
-  ['path', { d: 'm8.2 15.8 7.3-7.3', key: 'beam' }],
-  ['path', { d: 'M18 2v3', key: 'ray-up' }],
-  ['path', { d: 'M19 6h3', key: 'ray-right' }],
-  ['path', { d: 'M13 4l1.5 1.5', key: 'ray-left' }],
-  ['path', { d: 'M18.5 9.5 20 11', key: 'ray-down' }],
-]);
+function createIcon(shape: ReactNode) {
+  const weights = new Map([['regular' as const, <g key="regular" {...REGULAR_LINE}>{shape}</g>]]);
+  return function CustomIcon(props: IconProps) {
+    return <IconBase {...props} weights={weights} />;
+  };
+}
 
-export const ParallelogramIcon = createLucideIcon('parallelogram', [
-  ['path', { d: 'M8 5h13l-5 14H3z', key: 'outline' }],
-]);
+export const LaserBeamIcon = createIcon(
+  <>
+    <circle cx="68" cy="188" r="28" />
+    <path d="M88 168l76-76M192 24v32M200 64h32M140 40l16 16M196 100l16 16" />
+  </>,
+);
 
-export const TrapezoidIcon = createLucideIcon('trapezoid', [
-  ['path', { d: 'M7 5h10l5 14H2z', key: 'outline' }],
-]);
+export const RoundedRectangleIcon = createIcon(<rect x="40" y="40" width="176" height="176" rx="60" />);
+
+export const TrapezoidIcon = createIcon(<path d="M80 56h96l56 144H24z" />);
 
 export function SolidLineIcon({ className }: { className?: string }) {
   return (

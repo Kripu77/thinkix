@@ -1,6 +1,6 @@
 'use client';
 
-import { Grid3X3 } from 'lucide-react';
+import { GridNineIcon } from '@phosphor-icons/react';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@thinkix/ui';
 import { THEME } from '@/shared/constants';
 import { useGridConfig } from '../hooks/use-grid-config';
@@ -19,7 +19,7 @@ export function MobileGridMenu() {
           aria-label="Canvas mode"
           data-testid="canvas-mode-trigger-mobile"
         >
-          <Grid3X3 className={THEME.toolbar.icon} />
+          <GridNineIcon className={THEME.toolbar.icon} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" side="bottom">

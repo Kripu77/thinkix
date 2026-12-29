@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Undo, Redo } from 'lucide-react';
+import { ArrowUUpLeftIcon, ArrowUUpRightIcon } from '@phosphor-icons/react';
 import { useBoard } from '@plait-board/react-board';
 import { Button } from '@thinkix/ui';
 import {
@@ -65,8 +65,8 @@ export function UndoRedoButtons() {
   }, [canRedo, canUndo, redo, undo]);
 
   const buttons = [
-    { action: 'undo', label: 'Undo', Icon: Undo, disabled: !canUndo },
-    { action: 'redo', label: 'Redo', Icon: Redo, disabled: !canRedo },
+    { action: 'undo', label: 'Undo', Icon: ArrowUUpLeftIcon, disabled: !canUndo },
+    { action: 'redo', label: 'Redo', Icon: ArrowUUpRightIcon, disabled: !canRedo },
   ] as const;
 
   return (

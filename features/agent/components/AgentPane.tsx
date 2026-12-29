@@ -17,13 +17,13 @@ import {
   type UIMessage,
 } from 'ai';
 import {
+  FlowArrowIcon,
   GitForkIcon,
-  NetworkIcon,
-  SquarePenIcon,
-  TrendingUpIcon,
-  WorkflowIcon,
+  NotePencilIcon,
+  TreeStructureIcon,
+  TrendUpIcon,
   XIcon,
-} from 'lucide-react';
+} from '@phosphor-icons/react';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { useAgentChat } from '../hooks/use-agent-chat';
 import { AgentToolRenderer } from './AgentToolRenderer';
@@ -51,7 +51,7 @@ const LEGACY_SETTINGS_KEY = 'thinkix-agent-settings';
 
 const SUGGESTIONS = [
   {
-    Icon: NetworkIcon,
+    Icon: TreeStructureIcon,
     label: 'Map a ride-sharing architecture',
     prompt:
       'Draw the system architecture for a ride-sharing app: rider and driver apps, matching, live tracking, payments, notifications and the services behind them. Show how data flows between them.',
@@ -63,13 +63,13 @@ const SUGGESTIONS = [
       'Draw a decision flowchart for renting versus buying a home, with decision nodes for finances, lifestyle, location and timeline.',
   },
   {
-    Icon: WorkflowIcon,
+    Icon: FlowArrowIcon,
     label: 'Plan a product launch',
     prompt:
       'Draw a product launch flow from research through development, testing, marketing and release, with decision points and the work that runs in parallel.',
   },
   {
-    Icon: TrendingUpIcon,
+    Icon: TrendUpIcon,
     label: 'Research this year’s tech trends',
     prompt:
       'Search the web for the most important technology trends this year, then draw a mind map of each trend, why it matters and how they relate.',
@@ -194,7 +194,7 @@ export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthC
           title="New chat"
           variant="ghost"
         >
-          <SquarePenIcon />
+          <NotePencilIcon />
         </Button>
         <Button aria-label="Close" onClick={onClose} size="icon-sm" title="Close" variant="ghost">
           <XIcon />

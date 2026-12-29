@@ -271,7 +271,7 @@ test('markdown becomes a mind map that follows the board theme', async ({ page }
   }
 });
 
-for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+for (const size of [{ width: 390, height: 844 }, { width: 1100, height: 700 }, { width: 1440, height: 900 }]) {
   test(`fits ${size.width}px with nothing spilling sideways`, async ({ page }) => {
     await page.setViewportSize(size);
     await expect(page.getByTestId('app-menu-button')).toBeInViewport();
@@ -279,5 +279,10 @@ for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) 
     await pickTool(page, 'Freehand');
     await drag(page, [120, 300], [250, 420]);
     await expect.poll(() => elementCount(page)).toBe(1);
+
+    await pickTool(page, 'Select');
+    await page.keyboard.press(`${MOD}+a`);
+    await expect(page.getByRole('button', { name: 'Delete' })).toBeVisible();
+    await pickTool(page, 'Select');
   });
 }

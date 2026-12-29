@@ -5,7 +5,7 @@ import {
   cn,
 } from '@thinkix/ui';
 import type { ChatStatus, FileUIPart } from 'ai';
-import { ArrowUpIcon, SquareIcon } from 'lucide-react';
+import { ArrowUpIcon, StopIcon } from '@phosphor-icons/react';
 import type {
   FormEvent,
   HTMLAttributes,
@@ -164,7 +164,7 @@ export const PromptInputSubmit = ({
         type="button"
         variant="secondary"
       >
-        <SquareIcon className="size-3 fill-current" />
+        <StopIcon className="size-3 fill-current" />
       </Button>
     );
   }

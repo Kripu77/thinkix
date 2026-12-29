@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import { useBoard } from '@plait-board/react-board';
-import { ChevronUp } from 'lucide-react';
+import { CaretUpIcon } from '@phosphor-icons/react';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, cn } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { THEME } from '@/shared/constants';
@@ -42,7 +42,7 @@ export function GridToolbar() {
           >
             <span className="size-5">{GRID_TYPE_PREVIEWS[type]}</span>
             <span>{CANVAS_MODE_LABELS[type]}</span>
-            <ChevronUp className="size-3.5" />
+            <CaretUpIcon className="size-3.5" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" side="top">

@@ -1,7 +1,7 @@
 'use client';
 
 import { cn, useDropdownOpen } from '@thinkix/ui';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRightIcon } from '@phosphor-icons/react';
 import { ArrowLineMarkerType, ArrowLineShape } from '@plait/draw';
 import { LINE_SHAPE_OPTIONS } from '@/shared/constants/inline-toolbar';
 import { StartArrowIcon } from '@/shared/constants/icons';
@@ -46,7 +46,7 @@ export function ArrowDropdown({
         )}
         onClick={toggle}
       >
-        <CurrentIcon className="size-4" />
+        <CurrentIcon className="size-4.5" />
       </button>
 
       {open && (
@@ -74,7 +74,7 @@ export function ArrowDropdown({
                 onClick={() => onLineShapeChange(option.value)}
                 title={option.label}
               >
-                <option.icon className="size-4" />
+                <option.icon className="size-4.5" />
               </button>
             ))}
           </div>
@@ -93,7 +93,7 @@ export function ArrowDropdown({
               )}
               onClick={() => toggleMarker('source')}
             >
-              <StartArrowIcon className="size-4" />
+              <StartArrowIcon className="size-4.5" />
               Start
             </button>
             <button
@@ -106,7 +106,7 @@ export function ArrowDropdown({
               )}
               onClick={() => toggleMarker('target')}
             >
-              <ArrowRight className="size-4" />
+              <ArrowRightIcon className="size-4.5" />
               End
             </button>
           </div>

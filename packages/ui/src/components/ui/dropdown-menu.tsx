@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
-import { ChevronRight } from "lucide-react"
+import { CaretRightIcon } from '@phosphor-icons/react'
 import { cn } from "../../lib/utils"
 
 const CONTENT_CLASS =
@@ -26,7 +26,7 @@ export function DropdownMenuSubTrigger({
       {...props}
     >
       {children}
-      <ChevronRight className="ml-auto" />
+      <CaretRightIcon className="ml-auto" />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }

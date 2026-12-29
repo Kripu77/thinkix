@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
-import { Sparkles } from 'lucide-react';
+import { SparkleIcon } from '@phosphor-icons/react';
 import { getBoardThemeMode, isDarkBoardTheme } from '@thinkix/shared';
 import { Button, LoadingLogo, TooltipProvider, cn } from '@thinkix/ui';
 import { BoardLayoutSlots } from '@/features/board';
@@ -108,7 +108,7 @@ function BoardApp() {
               title="Assistant (⌘J)"
               variant="ghost"
             >
-              <Sparkles />
+              <SparkleIcon />
             </Button>
             {roomId ? (
               <CollaborationStatusBar roomId={roomId} onDisableCollaboration={leaveRoom} />

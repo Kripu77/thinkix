@@ -30,7 +30,12 @@ import { MindElement } from '@plait/mind';
 import { isNoColor, cn, Button } from '@thinkix/ui';
 import { useFloating, flip, offset, shift } from '@floating-ui/react';
 import { getMemorizeKey } from '@plait/draw';
-import { Bold, Italic, Underline, Strikethrough } from 'lucide-react';
+import {
+  TextBIcon,
+  TextItalicIcon,
+  TextStrikethroughIcon,
+  TextUnderlineIcon,
+} from '@phosphor-icons/react';
 import { THEME } from '@/shared/constants';
 import { ColorDropdown } from './ColorDropdown';
 import { ArrowDropdown } from './ArrowDropdown';
@@ -49,10 +54,10 @@ import posthog from 'posthog-js';
 const HIDDEN_RECTANGLE = { x: 0, y: 0, width: 0, height: 0 };
 
 const TEXT_MARKS = [
-  { mark: 'bold', label: 'Bold', Icon: Bold },
-  { mark: 'italic', label: 'Italic', Icon: Italic },
-  { mark: 'underlined', label: 'Underline', Icon: Underline },
-  { mark: 'strike', label: 'Strikethrough', Icon: Strikethrough },
+  { mark: 'bold', label: 'Bold', Icon: TextBIcon },
+  { mark: 'italic', label: 'Italic', Icon: TextItalicIcon },
+  { mark: 'underlined', label: 'Underline', Icon: TextUnderlineIcon },
+  { mark: 'strike', label: 'Strikethrough', Icon: TextStrikethroughIcon },
 ] as const;
 
 export function SelectionToolbar() {
@@ -278,7 +283,7 @@ export function SelectionToolbar() {
                 title={label}
                 onClick={() => applyTextMark(board, mark)}
               >
-                <Icon className="size-4" />
+                <Icon className="size-4.5" />
               </Button>
             ))}
 

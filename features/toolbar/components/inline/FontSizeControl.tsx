@@ -1,7 +1,7 @@
 'use client';
 
 import { cn, Slider, useDropdownOpen } from '@thinkix/ui';
-import { Type } from 'lucide-react';
+import { TextTIcon } from '@phosphor-icons/react';
 
 const MIN_FONT_SIZE = 12;
 const MAX_FONT_SIZE = 96;
@@ -29,7 +29,7 @@ export function FontSizeControl({
         )}
         onClick={toggle}
       >
-        <Type className="size-4" />
+        <TextTIcon className="size-4.5" />
         <span className="text-xs tabular-nums">{size}</span>
       </button>
 

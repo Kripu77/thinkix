@@ -1,7 +1,7 @@
 'use client';
 
 import { cn } from '@thinkix/ui';
-import { ChevronDownIcon } from 'lucide-react';
+import { CaretDownIcon } from '@phosphor-icons/react';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Streamdown } from 'streamdown';
 import { Shimmer } from './shimmer';
@@ -71,7 +71,7 @@ export function ReasoningTrigger() {
       ) : (
         <p>Thought for {seconds === null ? 'a few seconds' : `${seconds}s`}</p>
       )}
-      <ChevronDownIcon className={cn('size-3.5 transition-transform duration-150', isOpen && 'rotate-180')} />
+      <CaretDownIcon className={cn('size-3.5 transition-transform duration-150', isOpen && 'rotate-180')} />
     </CollapsibleTrigger>
   );
 }

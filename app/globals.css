@@ -198,15 +198,6 @@
   body {
     @apply bg-background text-foreground;
   }
-
-  /* Icons keep the same 1.5px line at every size. */
-  .lucide {
-    stroke-width: 1.5px;
-  }
-
-  .lucide > * {
-    vector-effect: non-scaling-stroke;
-  }
 }
 
 .board-wrapper {

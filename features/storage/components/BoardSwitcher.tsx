@@ -1,7 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, ChevronDown, Frame, Pencil, Plus, Trash2 } from 'lucide-react';
+import {
+  CaretDownIcon,
+  CheckIcon,
+  PencilSimpleIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import {
   Button,
   cn,
@@ -18,6 +24,7 @@ import {
   DropdownMenuTrigger,
   DropdownMenuPortal,
   Input,
+  LogoMark,
 } from '@thinkix/ui';
 import { useBoardStore, type BoardMetadata } from '@thinkix/storage';
 import { THEME } from '@/shared/constants';
@@ -108,8 +115,8 @@ export function BoardSwitcher({
     <>
       <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="default" className={cn(THEME.surface.floating, 'h-11 w-52 justify-start px-3 hover:bg-accent @max-[1100px]:w-36')}>
-            <Frame />
+          <Button variant="ghost" size="default" className={cn(THEME.surface.floating, 'h-11 w-44 justify-start px-3 hover:bg-accent @max-[1100px]:w-36')}>
+            <LogoMark className="size-5" />
             <span className="truncate">
               {currentBoard?.name ?? (loading ? 'Loading…' : 'Select board')}
             </span>
@@ -118,7 +125,7 @@ export function BoardSwitcher({
                 Not saved
               </span>
             )}
-            <ChevronDown className="ml-auto shrink-0 text-muted-foreground" />
+            <CaretDownIcon className="ml-auto shrink-0 text-muted-foreground" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuPortal>
@@ -158,7 +165,7 @@ export function BoardSwitcher({
                         >
                           <span className="truncate">{board.name}</span>
                           {board.id === currentBoardId && (
-                            <Check className="ml-auto" />
+                            <CheckIcon className="ml-auto" />
                           )}
                         </DropdownMenuItem>
                         <Button
@@ -168,7 +175,7 @@ export function BoardSwitcher({
                           onClick={(e: React.MouseEvent) => handleRenameStart(board.id, board.name, e)}
                           aria-label={`Rename ${board.name}`}
                         >
-                          <Pencil className="size-3.5" />
+                          <PencilSimpleIcon className="size-3.5" />
                         </Button>
                         <Button
                           variant="ghost"
@@ -181,7 +188,7 @@ export function BoardSwitcher({
                           aria-label={`Delete ${board.name}`}
                           disabled={boards.length === 1}
                         >
-                          <Trash2 className="size-3.5" />
+                          <TrashIcon className="size-3.5" />
                         </Button>
                       </>
                     )}
@@ -195,7 +202,7 @@ export function BoardSwitcher({
                     setIsCreateDialogOpen(true);
                   }}
                 >
-                  <Plus />
+                  <PlusIcon />
                   New board
                 </DropdownMenuItem>
               </>

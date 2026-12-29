@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Link2, Check } from 'lucide-react';
+import { CheckIcon, LinkSimpleIcon } from '@phosphor-icons/react';
 import { Button, Dialog, DialogContent, DialogHeader, DialogTitle, Input, Tooltip, TooltipTrigger, TooltipContent } from '@thinkix/ui';
 import { logger } from '../logger';
 
@@ -77,7 +77,7 @@ export async function copyShareLink(roomId: string): Promise<boolean> {
 
 export function ShareButton({ roomId, dataTestId }: { roomId: string; dataTestId?: string }) {
   const [copied, setCopied] = useState(false);
-  const Icon = copied ? Check : Link2;
+  const Icon = copied ? CheckIcon : LinkSimpleIcon;
 
   const handleCopy = async () => {
     if (!(await copyShareLink(roomId))) return;

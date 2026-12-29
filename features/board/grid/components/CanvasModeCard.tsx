@@ -1,6 +1,6 @@
 'use client';
 
-import { Check } from 'lucide-react';
+import { CheckIcon } from '@phosphor-icons/react';
 import { cn } from '@thinkix/ui';
 import type { GridType } from '@thinkix/shared';
 import { CANVAS_MODE_LABELS } from '../constants';
@@ -36,7 +36,7 @@ export function CanvasModeCard({
         {GRID_TYPE_PREVIEWS[type]}
       </div>
       <span>{label}</span>
-      {isSelected && <Check className="ml-auto size-3.5" aria-hidden="true" />}
+      {isSelected && <CheckIcon className="ml-auto size-3.5" aria-hidden="true" />}
     </button>
   );
 }

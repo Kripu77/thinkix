@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, cn } from '@thinkix/ui';
-import { ArrowDownIcon } from 'lucide-react';
+import { ArrowDownIcon } from '@phosphor-icons/react';
 import type { ComponentProps } from 'react';
 import { StickToBottom, useStickToBottomContext } from 'use-stick-to-bottom';
 

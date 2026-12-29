@@ -48,7 +48,7 @@
     "immer": "^10.0.4",
     "is-hotkey": "^0.2.0",
     "laser-pen": "^1.0.1",
-    "lucide-react": "0.577.0",
+    "@phosphor-icons/react": "2.1.10",
     "nanoid": "5.1.6",
     "next": "16.1.1",
     "posthog-js": "1.356.1",

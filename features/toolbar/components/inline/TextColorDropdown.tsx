@@ -1,7 +1,7 @@
 'use client';
 
 import { cn, useDropdownOpen, isNoColor } from '@thinkix/ui';
-import { Check, Palette } from 'lucide-react';
+import { CheckIcon, PaletteIcon } from '@phosphor-icons/react';
 import {
   INLINE_COLORS,
   NO_COLOR_SWATCH,
@@ -37,7 +37,7 @@ export function TextColorDropdown({
         )}
         onClick={toggle}
       >
-        <Palette className="size-4" />
+        <PaletteIcon className="size-4.5" />
         <div
           className="size-4.5 rounded-sm border border-edge"
           style={{
@@ -76,7 +76,7 @@ export function TextColorDropdown({
                 onClick={() => onColorChange(color)}
               >
                 {isColorSelected(color) && !isNoColor(color) && (
-                  <Check className="absolute inset-0 h-full w-full p-1 text-white drop-shadow-[0_0_2px_rgba(0,0,0,0.5)]" />
+                  <CheckIcon className="absolute inset-0 h-full w-full p-1 text-white drop-shadow-[0_0_2px_rgba(0,0,0,0.5)]" />
                 )}
               </button>
             ))}

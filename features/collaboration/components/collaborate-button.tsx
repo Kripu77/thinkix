@@ -1,6 +1,6 @@
 'use client';
 
-import { Users } from 'lucide-react';
+import { UsersIcon } from '@phosphor-icons/react';
 import { Button, cn } from '@thinkix/ui';
 import { THEME } from '@/shared/constants';
 
@@ -17,7 +17,7 @@ export function CollaborateButton({ onClick }: CollaborateButtonProps) {
       className={cn(THEME.surface.floating, 'h-11 px-3.5 hover:bg-accent @max-[1100px]:hidden')}
       data-testid="collaborate-button"
     >
-      <Users />
+      <UsersIcon />
       <span>Collaborate</span>
     </Button>
   );

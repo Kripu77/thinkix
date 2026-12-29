@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { BoardTransforms, MAX_ZOOM, MIN_ZOOM } from '@plait/core';
-import { Minus, Plus } from 'lucide-react';
+import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import {
   DropdownMenu,
@@ -67,7 +67,7 @@ export function ZoomToolbar() {
         title="Zoom out"
         aria-label="Zoom out"
       >
-        <Minus className={THEME.control.icon} />
+        <MinusIcon className={THEME.control.icon} />
       </Button>
 
       <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
@@ -98,7 +98,7 @@ export function ZoomToolbar() {
         title="Zoom in"
         aria-label="Zoom in"
       >
-        <Plus className={THEME.control.icon} />
+        <PlusIcon className={THEME.control.icon} />
       </Button>
     </div>
   );

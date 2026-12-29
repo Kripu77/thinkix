@@ -1,8 +1,19 @@
 'use client';
 
 import { useEffect, useEffectEvent, useState } from 'react';
-import { FolderOpen, Save, Trash2, FileImage, Menu, Users, Link2, UserCircle2, Palette, Check } from 'lucide-react';
-import { MindMapIcon } from '@/shared/constants/icons';
+import {
+  CheckIcon,
+  FileImageIcon,
+  FloppyDiskIcon,
+  FolderOpenIcon,
+  LinkSimpleIcon,
+  ListIcon,
+  PaletteIcon,
+  TrashIcon,
+  TreeStructureIcon,
+  UserCircleIcon,
+  UsersIcon,
+} from '@phosphor-icons/react';
 import { useBoard, useListRender } from '@plait-board/react-board';
 import {
   PlaitBoard,
@@ -205,7 +216,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             aria-label="Board menu"
             data-testid="app-menu-button"
           >
-            <Menu />
+            <ListIcon />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -219,7 +230,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             data-testid="app-menu-open-file"
             onSelect={handleOpenFile}
           >
-            <FolderOpen />
+            <FolderOpenIcon />
             Open file
             <DropdownMenuShortcut>⌘O</DropdownMenuShortcut>
           </DropdownMenuItem>
@@ -227,7 +238,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             data-testid="app-menu-save-file"
             onSelect={handleSaveFile}
           >
-            <Save />
+            <FloppyDiskIcon />
             Save file
             <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
           </DropdownMenuItem>
@@ -238,7 +249,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
 
           <DropdownMenuSub>
             <DropdownMenuSubTrigger data-testid="app-menu-export-trigger">
-              <FileImage />
+              <FileImageIcon />
               Export image
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
@@ -277,7 +288,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             onSelect={() => { setIsOpen(false); setIsMarkdownDialogOpen(true); }}
             data-testid="app-menu-import-markdown"
           >
-            <MindMapIcon />
+            <TreeStructureIcon />
             Markdown to mind map
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -294,7 +305,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             <DropdownMenuSubTrigger
               data-testid="app-menu-theme-trigger"
             >
-              <Palette />
+              <PaletteIcon />
               Theme
               <DropdownMenuShortcut>{currentThemeLabel}</DropdownMenuShortcut>
             </DropdownMenuSubTrigger>
@@ -307,7 +318,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
                 >
                   <span className={cn('size-4 rounded-full border border-edge', THEME_SWATCHES[theme.value])} />
                   {theme.label}
-                  {theme.value === currentThemeMode && <Check className="ml-auto" />}
+                  {theme.value === currentThemeMode && <CheckIcon className="ml-auto" />}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuSubContent>
@@ -320,7 +331,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             variant="destructive"
             data-testid="app-menu-clear-board"
           >
-            <Trash2 />
+            <TrashIcon />
             Clear board
           </DropdownMenuItem>
 
@@ -332,7 +343,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
                 data-testid="app-menu-start-collaboration"
                 onSelect={() => { setIsOpen(false); onEnableCollaboration(); }}
               >
-                <Users />
+                <UsersIcon />
                 Start collaborating
               </DropdownMenuItem>
             </>
@@ -344,7 +355,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               <div className="min-[1100px]:hidden">
                 <DropdownMenuLabelItem>Collaboration</DropdownMenuLabelItem>
                 <div className="px-2 py-1.5 text-xs text-muted-foreground flex items-center gap-2">
-                  <Users className="h-4 w-4" />
+                  <UsersIcon className="h-4 w-4" />
                   <span>{collaboration.userCount} online</span>
                 </div>
                 <DropdownMenuItem
@@ -352,7 +363,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
                   data-testid="app-menu-share-board"
                   onSelect={() => { setIsOpen(false); collaboration.onShare(); }}
                 >
-                  <Link2 />
+                  <LinkSimpleIcon />
                   Share Board
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -360,7 +371,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
                   data-testid="app-menu-change-nickname"
                   onSelect={() => { setIsOpen(false); setIsNicknameDialogOpen(true); }}
                 >
-                  <UserCircle2 />
+                  <UserCircleIcon />
                   Change Nickname
                 </DropdownMenuItem>
                 <DropdownMenuItem
@@ -368,7 +379,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
                   data-testid="app-menu-leave-collaboration"
                   onSelect={() => { setIsOpen(false); collaboration.onLeave(); }}
                 >
-                  <Users />
+                  <UsersIcon />
                   Leave Collaboration
                 </DropdownMenuItem>
               </div>

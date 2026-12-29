@@ -1,27 +1,28 @@
 import { PlaitPointerType } from '@plait/core';
 import type { DrawingTool, ToolConfig } from '@thinkix/shared';
 import {
-  MousePointer2,
-  Hand,
-  Pencil,
-  Square,
-  Circle,
-  Diamond,
-  Triangle,
-  Octagon,
-  Pentagon,
-  Squircle,
-  ArrowRight,
-  Type,
+  ArrowRightIcon,
+  CircleIcon,
+  CloudIcon,
+  CursorIcon,
+  DiamondIcon,
+  EraserIcon,
+  HandIcon,
+  HexagonIcon,
   ImageIcon,
-  Hexagon,
-  Star,
-  Cloud,
-  Eraser,
-  StickyNote,
-  Shapes,
-} from 'lucide-react';
-import { LaserBeamIcon, MindMapIcon, ParallelogramIcon, TrapezoidIcon } from './icons';
+  NoteIcon,
+  OctagonIcon,
+  PencilSimpleIcon,
+  ParallelogramIcon,
+  PentagonIcon,
+  ShapesIcon,
+  SquareIcon,
+  StarIcon,
+  TextTIcon,
+  TreeStructureIcon,
+  TriangleIcon,
+} from '@phosphor-icons/react';
+import { LaserBeamIcon, RoundedRectangleIcon, TrapezoidIcon } from './icons';
 
 export const ERASER_POINTER = 'eraser';
 const LASER_POINTER = 'laser';
@@ -76,38 +77,38 @@ export const DRAWING_TOOLS: Set<DrawingTool> = new Set([
 export const DEFAULT_TOOL: DrawingTool = 'select';
 
 export const BASIC_TOOLS: ToolConfig[] = [
-  { id: 'select', icon: <MousePointer2 />, label: 'Select' },
-  { id: 'hand', icon: <Hand />, label: 'Pan' },
+  { id: 'select', icon: <CursorIcon />, label: 'Select' },
+  { id: 'hand', icon: <HandIcon />, label: 'Pan' },
   { id: 'laser', icon: <LaserBeamIcon />, label: 'Laser' },
-  { id: 'eraser', icon: <Eraser />, label: 'Eraser' },
+  { id: 'eraser', icon: <EraserIcon />, label: 'Eraser' },
 ];
 
 export const DRAWING_SECTION_TOOLS: ToolConfig[] = [
-  { id: 'draw', icon: <Pencil />, label: 'Freehand' },
+  { id: 'draw', icon: <PencilSimpleIcon />, label: 'Freehand' },
 ];
 
-export const ARROW_TOOL: ToolConfig = { id: 'arrow', icon: <ArrowRight />, label: 'Arrow' };
+export const ARROW_TOOL: ToolConfig = { id: 'arrow', icon: <ArrowRightIcon />, label: 'Arrow' };
 
-export const SHAPE_DROPDOWN_ICON = <Shapes />;
+export const SHAPE_DROPDOWN_ICON = <ShapesIcon />;
 
 export const SHAPE_TOOL_CONFIGS: ToolConfig[] = [
-  { id: 'rectangle', icon: <Square />, label: 'Rectangle' },
-  { id: 'ellipse', icon: <Circle />, label: 'Ellipse' },
-  { id: 'diamond', icon: <Diamond />, label: 'Diamond' },
-  { id: 'triangle', icon: <Triangle />, label: 'Triangle' },
-  { id: 'roundRectangle', icon: <Squircle />, label: 'Rounded rectangle' },
+  { id: 'rectangle', icon: <SquareIcon />, label: 'Rectangle' },
+  { id: 'ellipse', icon: <CircleIcon />, label: 'Ellipse' },
+  { id: 'diamond', icon: <DiamondIcon />, label: 'Diamond' },
+  { id: 'triangle', icon: <TriangleIcon />, label: 'Triangle' },
+  { id: 'roundRectangle', icon: <RoundedRectangleIcon />, label: 'Rounded rectangle' },
   { id: 'parallelogram', icon: <ParallelogramIcon />, label: 'Parallelogram' },
   { id: 'trapezoid', icon: <TrapezoidIcon />, label: 'Trapezoid' },
-  { id: 'pentagon', icon: <Pentagon />, label: 'Pentagon' },
-  { id: 'hexagon', icon: <Hexagon />, label: 'Hexagon' },
-  { id: 'octagon', icon: <Octagon />, label: 'Octagon' },
-  { id: 'star', icon: <Star />, label: 'Star' },
-  { id: 'cloud', icon: <Cloud />, label: 'Cloud' },
+  { id: 'pentagon', icon: <PentagonIcon />, label: 'Pentagon' },
+  { id: 'hexagon', icon: <HexagonIcon />, label: 'Hexagon' },
+  { id: 'octagon', icon: <OctagonIcon />, label: 'Octagon' },
+  { id: 'star', icon: <StarIcon />, label: 'Star' },
+  { id: 'cloud', icon: <CloudIcon />, label: 'Cloud' },
 ];
 
 export const OTHER_TOOL_CONFIGS: ToolConfig[] = [
-  { id: 'mind', icon: <MindMapIcon />, label: 'Mind map' },
-  { id: 'stickyNote', icon: <StickyNote />, label: 'Sticky note' },
-  { id: 'text', icon: <Type />, label: 'Text' },
+  { id: 'mind', icon: <TreeStructureIcon />, label: 'Mind map' },
+  { id: 'stickyNote', icon: <NoteIcon />, label: 'Sticky note' },
+  { id: 'text', icon: <TextTIcon />, label: 'Text' },
   { id: 'image', icon: <ImageIcon />, label: 'Image' },
 ];

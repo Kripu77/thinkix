@@ -1,10 +1,6 @@
 'use client';
 
-import {
-  Copy,
-  LineSquiggle,
-  Trash2,
-} from 'lucide-react';
+import { CopyIcon, ScribbleIcon, TrashIcon } from '@phosphor-icons/react';
 
 import { useBoard } from '@plait-board/react-board';
 import {
@@ -155,7 +151,7 @@ export function BoardToolbar() {
             isActive={handdrawn}
             onClick={toggleHanddrawn}
           >
-            <LineSquiggle className={THEME.toolbar.icon} />
+            <ScribbleIcon className={THEME.toolbar.icon} />
           </ToolbarButton>
 
           {isMobile && (
@@ -173,7 +169,7 @@ export function BoardToolbar() {
                 isMobile={isMobile}
                 onClick={() => duplicateElements(board)}
               >
-                <Copy className={THEME.toolbar.icon} />
+                <CopyIcon className={THEME.toolbar.icon} />
               </ToolbarButton>
               <ToolbarButton
                 label="Delete"
@@ -181,7 +177,7 @@ export function BoardToolbar() {
                 className="hover:bg-destructive/10 hover:text-destructive"
                 onClick={() => deleteFragment(board)}
               >
-                <Trash2 className={THEME.toolbar.icon} />
+                <TrashIcon className={THEME.toolbar.icon} />
               </ToolbarButton>
             </>
           )}

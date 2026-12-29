@@ -2,7 +2,7 @@
 
 import { cn, useDropdownOpen, isNoColor } from '@thinkix/ui';
 import { Slider } from '@thinkix/ui';
-import { PaintBucket, Pencil, Check } from 'lucide-react';
+import { CheckIcon, PaintBucketIcon, PencilSimpleIcon } from '@phosphor-icons/react';
 import { StrokeStyle } from '@plait/common';
 import {
   INLINE_COLORS,
@@ -42,7 +42,7 @@ export function ColorDropdown({
   onStrokeWidthChange,
 }: ColorDropdownProps) {
   const { open, toggle, triggerRef, contentRef } = useDropdownOpen();
-  const Icon = type === 'fill' ? PaintBucket : Pencil;
+  const Icon = type === 'fill' ? PaintBucketIcon : PencilSimpleIcon;
   const label = type === 'fill' ? 'Fill' : 'Stroke';
 
   const isColorSelected = (color: string) => {
@@ -65,7 +65,7 @@ export function ColorDropdown({
         )}
         onClick={toggle}
       >
-        <Icon className="size-4" />
+        <Icon className="size-4.5" />
         <div
           className="size-4.5 rounded-sm border border-edge"
           style={{
@@ -106,7 +106,7 @@ export function ColorDropdown({
                 onClick={() => onColorChange(color)}
               >
                 {isColorSelected(color) && !isNoColor(color) && (
-                  <Check className="absolute inset-0 h-full w-full p-1 text-white drop-shadow-[0_0_2px_rgba(0,0,0,0.5)]" />
+                  <CheckIcon className="absolute inset-0 h-full w-full p-1 text-white drop-shadow-[0_0_2px_rgba(0,0,0,0.5)]" />
                 )}
               </button>
             ))}
@@ -149,7 +149,7 @@ export function ColorDropdown({
                     onClick={() => onStrokeStyleChange(option.value)}
                     title={option.label}
                   >
-                    <option.icon className="size-4" />
+                    <option.icon className="size-4.5" />
                   </button>
                 ))}
               </div>
@@ -174,7 +174,7 @@ export function ColorDropdown({
                     onClick={() => onFillStyleChange(option.value)}
                     title={option.label}
                   >
-                    <option.icon className="size-4" />
+                    <option.icon className="size-4.5" />
                   </button>
                 ))}
               </div>

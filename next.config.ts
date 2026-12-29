@@ -2,6 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  experimental: {
+    optimizePackageImports: ['@phosphor-icons/react'],
+  },
   transpilePackages: [
     '@plait-board/react-board',
     '@plait-board/react-text',
