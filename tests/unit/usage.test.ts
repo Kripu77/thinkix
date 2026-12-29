@@ -20,7 +20,7 @@ it.each([
   expect(describeUsage({ plan: 'free', ...usage })).toMatch(expected);
 });
 
-it.each(['guest', 'free'] as const)('promises the messages a %s month really buys', (plan) => {
+it.each(['guest', 'free', 'pro'] as const)('promises the messages a %s month really buys', (plan) => {
   const messages = Number(MONTHLY_LIMITS[plan]) / Number(MODEL.typicalMessageCost);
   expect(Math.abs(MONTHLY_MESSAGES[plan] / messages - 1)).toBeLessThan(0.05);
 });

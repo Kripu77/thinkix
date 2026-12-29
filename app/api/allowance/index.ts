@@ -18,7 +18,7 @@ interface Member {
 export type Person =
   | { plan: 'guest'; id: string }
   | ({ plan: 'free' } & Member)
-  | ({ plan: 'pro'; name: string } & Member);
+  | ({ plan: 'pro'; name: string; paidUntil?: Date } & Member);
 
 export interface Allowance {
   plan: Plan;
@@ -59,7 +59,15 @@ async function findRunningMonth(queries: Queries, person: Person, now: Date): Pr
     .limit(1);
   if (running) return running;
   const start = await findStart(queries, person);
-  return start && findMonth(start, now);
+  return start && findMonth(start, stayInPaidMonth(person, now));
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Months reset at midnight, so the paid time runs into one more.
+function stayInPaidMonth(person: Person, now: Date): Date {
+  if (person.plan !== 'pro' || !person.paidUntil) return now;
+  return new Date(Math.min(now.getTime(), person.paidUntil.getTime() - DAY_MS));
 }
 
 async function findStart(queries: Queries, person: Person): Promise<Date | undefined> {

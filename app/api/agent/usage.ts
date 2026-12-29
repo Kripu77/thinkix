@@ -12,7 +12,7 @@ export function toUsage({ plan, limit, used, resetsAt }: Allowance, isLongChat?:
     usedShare: Number(used) / Number(limit),
     messagesLeft: Number(left / MODEL.typicalMessageCost),
     isLongChat,
-    resetsAt: resetsAt?.getTime(),
+    resetsAt: resetsAt && resetsAt > new Date() ? resetsAt.getTime() : undefined,
   };
 }
 

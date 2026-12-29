@@ -4,7 +4,7 @@ import { clearPerson, type Person } from '../allowance';
 import * as schema from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
 import { hideValues } from '../db/hide-values';
-import { findPro } from '../plan';
+import { cancelSubscriptions, findPro } from '../plan';
 
 const SETTINGS = [
   'DATABASE_URL',
@@ -28,6 +28,11 @@ const dropTokens = { before: async () => ({ data: { accessToken: null, refreshTo
 // Clearing again afterwards catches a request that began mid-delete.
 const clearUsage = ({ id }: { id: string }) => clearPerson(id);
 
+async function endAccount(person: { id: string }): Promise<void> {
+  await cancelSubscriptions(person.id);
+  await clearUsage(person);
+}
+
 const createAuth = () =>
   betterAuth({
     baseURL: process.env.BETTER_AUTH_URL,
@@ -40,7 +45,7 @@ const createAuth = () =>
       // An unverified address could hold the account its real owner needs.
       validateUserInfo: ({ user, source }) =>
         source.action === 'sign-in' || user.emailVerified ? undefined : { error: 'email_not_verified' },
-      deleteUser: { enabled: true, beforeDelete: clearUsage, afterDelete: clearUsage },
+      deleteUser: { enabled: true, beforeDelete: endAccount, afterDelete: clearUsage },
     },
     onAPIError: { errorURL: '/', throw: true },
     logger: { log: (level, ...details) => console[level]('[auth]', ...details.map(hideValues)) },
@@ -59,6 +64,6 @@ export async function readPerson({ headers }: Request, visitorId: string): Promi
   const { id: userId, name, createdAt } = session.user;
   const pro = await findPro(userId);
   return pro
-    ? { plan: 'pro', id: pro.payer, userId, since: pro.since, name }
+    ? { plan: 'pro', id: pro.payer, userId, since: pro.since, paidUntil: pro.paidUntil, name }
     : { plan: 'free', id: userId, userId, since: createdAt };
 }
