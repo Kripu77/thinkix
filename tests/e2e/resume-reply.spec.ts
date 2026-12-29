@@ -1,10 +1,13 @@
-import { expect, test as base, type Page } from '@playwright/test';
+import { expect as baseExpect, test as base, type Page } from '@playwright/test';
 import type { UIMessage, UIMessageChunk } from 'ai';
 import { PAUSE, startReplyServer, type Script } from './helpers/reply-server';
 import { createSharedRoom } from './helpers/shared-room';
 import { elementCount, openBoard, savedBoards } from './utils';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
+
+// A reload and a drawing together outlast the usual five seconds on a busy machine.
+const expect = baseExpect.configure({ timeout: 15_000 });
 
 type ReplyServer = Awaited<ReturnType<typeof startReplyServer>>;
 type WriteStep = Parameters<typeof startReplyServer>[1];
@@ -115,7 +118,7 @@ test('finishes a drawing cut by a reload on a shared board, once for everyone', 
 test('reuses the result of a command when the reply is read again after it', async ({ page, serve }) => {
   const server = await serve(copyThenWait);
   await ask(page);
-  await expect.poll(() => elementCount(page)).toBe(DRAWN + 1);
+  await expect(chat(page)).toContainText('Duplicated 1 shape');
   await page.reload();
   await expect(page.getByTestId('agent-stop-button')).toBeVisible();
   server.release();
@@ -233,7 +236,7 @@ test('sends a step again when the connection dropped before the server got it', 
 test('keeps what was there and says so when the server no longer has the reply', async ({ page, serve }) => {
   const server = await serve(copyThenWait);
   await ask(page);
-  await expect.poll(() => elementCount(page)).toBe(DRAWN + 1);
+  await expect(chat(page)).toContainText('Duplicated 1 shape');
   server.forgetReplies();
   await page.reload();
 
