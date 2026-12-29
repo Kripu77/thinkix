@@ -1,0 +1,43 @@
+import { Ratelimit } from '@upstash/ratelimit';
+import { isSignInReady, readPerson } from '../auth/auth';
+import { hideValues } from '../db/hide-values';
+import { connectRedis, redisPrefix } from '../redis';
+import { Refusal } from './refusal';
+import type { Pro, SignedIn } from './store';
+
+const REQUESTS_PER_MINUTE = 120;
+
+async function checkRate({ userId }: SignedIn): Promise<void> {
+  const redis = connectRedis();
+  if (!redis) return;
+  const limiter = Ratelimit.fixedWindow(REQUESTS_PER_MINUTE, '1 m');
+  const { success } = await new Ratelimit({ redis, limiter, prefix: redisPrefix('limit:sync') }).limit(userId);
+  if (!success) throw new Refusal('too-many');
+}
+
+async function readSignedIn(request: Request): Promise<SignedIn> {
+  const person = isSignInReady() && (await readPerson(request, ''));
+  if (!person || person.plan === 'guest') throw new Refusal('signed-out');
+  // Another tab may have signed in as someone else since.
+  if (request.headers.get('x-thinkix-account') !== person.userId) throw new Refusal('signed-out');
+  return person;
+}
+
+export function requirePro(person: SignedIn): Pro {
+  if (person.plan !== 'pro') throw new Refusal('needs-pro');
+  return person;
+}
+
+export async function answer(request: Request, handle: (person: SignedIn) => Promise<Response>): Promise<Response> {
+  let response: Response;
+  try {
+    const person = await readSignedIn(request);
+    await checkRate(person);
+    response = await handle(person);
+  } catch (error) {
+    if (!(error instanceof Refusal)) console.error('[sync]', hideValues(error));
+    response = error instanceof Refusal ? error.toResponse() : new Response(null, { status: 500 });
+  }
+  response.headers.set('Cache-Control', 'no-store');
+  return response;
+}
