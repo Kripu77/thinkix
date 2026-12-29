@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import templates from '../../features/templates/templates.json' with { type: 'json' };
+import { openPro } from './helpers/open-pro';
 import { createSharedRoom } from './helpers/shared-room';
 import { drag, elementCount, MOD, openAppMenu, openBoard, pickTool, savedBoards } from './utils';
 
@@ -290,4 +291,28 @@ test.describe('on a phone', () => {
     await expect.poll(() => elementCount(page)).toBe(113);
     await expectWholeBoardInView(page);
   });
+});
+
+test('keeps a board as your own template, inserts it and brings back a deleted one', async ({ page }) => {
+  await openPro(page);
+  await openBoard(page);
+  await openAppMenu(page);
+  await expect(page.getByRole('menuitem', { name: 'Save as a template' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await pickTool(page, 'rectangle');
+  await drag(page, [400, 300], [560, 400]);
+  await expect.poll(() => elementCount(page)).toBe(1);
+  await openAppMenu(page);
+  await page.getByRole('menuitem', { name: 'Save as a template' }).click();
+  await expect(page.getByText('Saved “My Board” as a template')).toBeVisible();
+
+  await page.reload();
+  await openFromMenu(page);
+  await option(page, 'My Board').click();
+  await gallery(page).getByRole('button', { name: 'Delete' }).click();
+  await expect(option(page, 'My Board')).toHaveCount(0);
+  await gallery(page).getByRole('button', { name: 'Undo' }).click();
+  await expect(gallery(page).getByRole('status')).toHaveText('Kept in this browser');
+  await gallery(page).getByRole('button', { name: 'Insert on board' }).click();
+  await expect.poll(() => elementCount(page)).toBe(2);
 });

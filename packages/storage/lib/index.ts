@@ -13,6 +13,8 @@ export {
   useChats,
 } from './chats';
 export type { Chat, ChatSummary } from './chats';
+export { deleteOwnTemplate, restoreOwnTemplate, saveOwnTemplate, useOwnTemplates } from './templates';
+export type { OwnTemplate } from './templates';
 export {
   addWaitingComment,
   assignCommentsToRoom,

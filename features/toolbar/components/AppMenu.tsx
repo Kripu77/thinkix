@@ -9,6 +9,7 @@ import {
   EyeSlashIcon,
   FileImageIcon,
   FloppyDiskIcon,
+  FolderIcon,
   FolderOpenIcon,
   HeartIcon,
   LayoutIcon,
@@ -49,7 +50,9 @@ import {
   DialogHeader,
   DialogTitle,
   LogoMark,
+  toast,
 } from '@thinkix/ui';
+import { saveOwnTemplate } from '@thinkix/storage';
 import {
   saveBoardToFile,
   loadBoardFromFile,
@@ -68,6 +71,7 @@ import {
   logger,
 } from '@thinkix/collaboration';
 import { AccountMenuItems, SignInDialog } from '@/features/account';
+import { useIsProOpen } from '@/features/pro/pro-open';
 import { ProSetup } from '@/features/pro/ProSetup';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
@@ -117,6 +121,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const createBoard = useBoardStore((state) => state.createBoard);
   const switchBoard = useBoardStore((state) => state.switchBoard);
   const toggleAgent = useAgentStore((state) => state.toggle);
+  const isProOpen = useIsProOpen();
   const { toggle: toggleCommenting } = useCommentMode();
   const toggleCommentsHidden = useCommentStore((state) => state.toggleHidden);
   const { isHidden: areCommentsHidden } = useCommentMemory();
@@ -171,6 +176,14 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       if (await saveBoardToFile(board, boardName)) {
         posthog.capture('board_file_saved', { element_count: board.children.length });
       }
+    });
+
+  const handleSaveTemplate = () =>
+    runTask('Failed to save the template', async () => {
+      const name = currentBoard?.name ?? 'My template';
+      await saveOwnTemplate(name, board.children);
+      toast.success(`Saved “${name}” as a template`, { description: 'Find it under Yours in Templates, in this browser.' });
+      posthog.capture('template_saved', { element_count: board.children.length });
     });
 
   const handleExport = (format: 'svg' | 'png' | 'jpg', transparent = false) =>
@@ -331,6 +344,12 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             <LayoutIcon />
             Templates
           </DropdownMenuItem>
+          {isProOpen && (
+            <DropdownMenuItem disabled={board.children.length === 0} onSelect={handleSaveTemplate}>
+              <FolderIcon />
+              Save as a template
+            </DropdownMenuItem>
+          )}
 
           <DropdownMenuSeparator />
 
