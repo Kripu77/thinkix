@@ -31,7 +31,7 @@ import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { focusAndRevealElements } from '@/features/board/utils';
 import type { AssistantUsage, BoardContext, AskOutput } from '@thinkix/ai';
 import { USAGE_HEADER } from '@thinkix/ai/models';
-import { useAgentStore } from '../agent-store';
+import { readAgentConfig, useAgentStore } from '../agent-store';
 import { dropSummarised } from '../compaction';
 import { describeLocalTime } from '../local-time';
 import { getReplyStart, hasBegun, holdChat, readReplyAgain, RETRY_MS, stopReplyOnServer } from '../open-reply';
@@ -323,6 +323,7 @@ export function useAgentChat() {
       console.error('Failed to close the reply:', err);
     } finally {
       release?.();
+      void readAgentConfig();
     }
   }, [chat.id]);
 

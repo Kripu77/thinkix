@@ -11,8 +11,8 @@ import {
   DialogTitle,
   toast,
 } from '@thinkix/ui';
+import { MONTHLY_MESSAGES } from '@/features/usage';
 import { loadSession, signIn, useAccountStore, type Provider } from '../account-store';
-import { MESSAGES_A_MONTH } from '../messages';
 
 const PROVIDERS = [
   { id: 'github', name: 'GitHub', Icon: GithubLogoIcon },
@@ -64,7 +64,7 @@ export function SignInDialog() {
         <DialogHeader>
           <DialogTitle>Sign in to Thinkix</DialogTitle>
           <DialogDescription>
-            You get about {MESSAGES_A_MONTH.free} AI messages a month instead of {MESSAGES_A_MONTH.guest}. Everything
+            You get about {MONTHLY_MESSAGES.free} AI messages a month instead of {MONTHLY_MESSAGES.guest}. Everything
             else works without an account.
           </DialogDescription>
         </DialogHeader>

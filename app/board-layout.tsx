@@ -3,6 +3,7 @@
 import { useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
 import { HintButton, LogoMark, Toaster, cn } from '@thinkix/ui';
+import { useAccountStore, useSession } from '@/features/account';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
 import {
@@ -55,6 +56,8 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
   const { boards, currentBoard, createBoard, switchBoard, deleteBoard, renameBoard } = useBoardStore();
   const isInTalk = useIsInTalk();
   const showsComments = useShowsComments();
+  const isGuest = useSession().status === 'guest';
+  const openSignIn = useAccountStore((state) => state.openSignIn);
 
   useWindowKeys(
     (event) => {
@@ -158,7 +161,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
         </RoomContent>
       </main>
       <div className={fade} inert={isInTalk}>
-        <AgentPane width={agentWidth} onWidthChange={setAgentWidth} />
+        <AgentPane onSignIn={isGuest ? openSignIn : undefined} onWidthChange={setAgentWidth} width={agentWidth} />
       </div>
       <Toaster />
     </div>

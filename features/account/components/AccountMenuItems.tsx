@@ -20,13 +20,13 @@ export function AccountMenuItems() {
         <DropdownMenuLabelItem className="max-w-56 truncate">{session.name || session.email}</DropdownMenuLabelItem>
       )}
       <DropdownMenuItem asChild>
-        <Link href="/plan">
+        <Link href={`/plan${location.search}`} prefetch={false}>
           <GaugeIcon />
           Plan and usage
         </Link>
       </DropdownMenuItem>
       <DropdownMenuItem asChild>
-        <Link href="/pricing">
+        <Link href={`/pricing${location.search}`} prefetch={false}>
           <TagIcon />
           Pricing
         </Link>

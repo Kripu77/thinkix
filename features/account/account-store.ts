@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { create } from 'zustand';
+import { readAgentConfig } from '@/features/agent/agent-store';
 
 export type Session =
   | { status: 'loading' | 'off' | 'guest' }
@@ -22,6 +23,11 @@ export const useAccountStore = create<AccountStore>((set) => ({
 }));
 
 const setSession = (session: Session) => useAccountStore.setState({ session });
+
+function becomeGuest(): void {
+  setSession({ status: 'guest' });
+  void readAgentConfig();
+}
 
 const post = (path: string, body: object = {}) =>
   fetch(`/api/auth/${path}`, {
@@ -64,13 +70,13 @@ export async function signIn(provider: Provider): Promise<void> {
 export async function signOut(): Promise<void> {
   const response = await post('sign-out');
   if (!response.ok) throw new Error('Sign-out failed.');
-  setSession({ status: 'guest' });
+  becomeGuest();
 }
 
 export async function deleteAccount(): Promise<'deleted' | 'sign-in-again'> {
   const response = await post('delete-user');
   if (response.ok) {
-    setSession({ status: 'guest' });
+    becomeGuest();
     return 'deleted';
   }
   const { code }: { code?: string } = await response.json().catch(() => ({}));

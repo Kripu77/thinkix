@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { resolveVisitor } from '@/app/api/visitor';
 
-export const config = { matcher: '/' };
+export const config = { matcher: ['/', '/plan'] };
 
 export function proxy(request: NextRequest) {
   const response = NextResponse.next();
