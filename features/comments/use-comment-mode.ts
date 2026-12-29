@@ -11,7 +11,8 @@ export function useCommentMode() {
 
   const start = (place?: CommentPlace) => {
     useAgentStore.getState().close();
-    setActiveTool(DEFAULT_TOOL);
+    // Picking a tool ends the mode, and React would not see it end and start again at once.
+    if (!isPlacing) setActiveTool(DEFAULT_TOOL);
     useCommentStore.getState().startCommenting(place);
   };
   const toggle = () => (isPlacing ? useCommentStore.getState().stopCommenting() : start());
