@@ -6,10 +6,7 @@
   "main": "./lib/index.ts",
   "types": "./lib/index.d.ts",
   "exports": {
-    ".": "./lib/index.ts",
-    "./text-transforms": "./lib/text-transforms.ts",
-    "./text-accessor": "./lib/text-accessor.ts",
-    "./plugin-utils": "./lib/plugin-utils.ts"
+    ".": "./lib/index.ts"
   },
   "scripts": {
     "lint": "eslint \"lib/**/*.ts*\"",

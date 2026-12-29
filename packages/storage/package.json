@@ -4,16 +4,15 @@
   "private": true,
   "type": "module",
   "main": "./lib/index.ts",
-  "types": "./lib/index.d.ts",
   "exports": {
-    ".": "./lib/index.ts",
-    "./types": "./lib/types.ts"
+    ".": "./lib/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "idb": "^8.0.0"
+    "dexie": "^4.3.0",
+    "zustand": "^5.0.11"
   },
   "devDependencies": {
     "@plait/core": "^0.92.1",

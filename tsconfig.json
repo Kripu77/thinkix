@@ -29,8 +29,9 @@
       "@/shared/*": ["./shared/*"],
       "@thinkix/ui": ["./packages/ui/src"],
       "@thinkix/ai": ["./packages/ai/src"],
+      "@thinkix/ai/models": ["./packages/ai/src/models"],
       "@thinkix/ai/tool-schemas": ["./packages/ai/src/tool-schemas"],
-      "@thinkix/ai/prompts": ["./packages/ai/prompts/system"],
+      "@thinkix/ai/prompts": ["./packages/ai/src/prompts"],
       "@thinkix/ai/tools": ["./packages/ai/src/tools"],
       "@thinkix/plait-utils": ["./packages/plait-utils/lib"],
       "@thinkix/storage": ["./packages/storage/lib"],
@@ -38,11 +39,7 @@
       "@thinkix/file-utils": ["./packages/file-utils/src"],
       "@thinkix/mermaid-to-thinkix": ["./packages/mermaid-to-thinkix/src"],
       "@thinkix/collaboration": ["./packages/collaboration/src"],
-      "@thinkix/collaboration/hooks": ["./packages/collaboration/src/hooks"],
-      "@thinkix/collaboration/utils": ["./packages/collaboration/src/utils"],
       "@thinkix/collaboration/types": ["./packages/collaboration/src/types"],
-      "@thinkix/collaboration/components": ["./packages/collaboration/src/components"],
-      "@thinkix/collaboration/providers": ["./packages/collaboration/src/providers"],
       "@thinkix/collaboration/test-utils": ["./packages/collaboration/src/test-utils"]
     }
   },

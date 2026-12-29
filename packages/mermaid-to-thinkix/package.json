@@ -15,19 +15,16 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "bun test",
-    "test:watch": "bun test --watch",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "mermaid": "^10.9.3"
+    "mermaid": "^11.12.2",
+    "@thinkix/shared": "workspace:*"
   },
   "devDependencies": {
     "@plait/common": "^0.92.3",
     "@plait/core": "^0.92.3",
     "@plait/draw": "^0.92.3",
-    "@plait/mind": "^0.92.3",
-    "bun-types": "latest",
     "typescript": "^5.9.3"
   },
   "peerDependencies": {
