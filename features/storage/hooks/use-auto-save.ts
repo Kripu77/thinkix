@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { isSetSelectionOperation, type PlaitBoard } from '@plait/core';
+import { PlaitOperation, type PlaitBoard } from '@plait/core';
 import { isSameElement, useOptionalSyncBus, type BoardElement } from '@thinkix/collaboration';
 import { useBoardStore } from '@thinkix/storage';
 
@@ -21,11 +21,12 @@ export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: 
   }, editedInRoomId);
 }
 
-function onContentChange(board: PlaitBoard, listener: () => void): () => void {
+function onBoardChange(board: PlaitBoard, listener: (isOnlyView: boolean) => void): () => void {
   const { afterChange } = board;
   board.afterChange = () => {
     afterChange();
-    if (!board.operations.every(isSetSelectionOperation)) listener();
+    const changes = board.operations.filter((operation) => !PlaitOperation.isSetSelectionOperation(operation));
+    if (changes.length > 0) listener(changes.every(PlaitOperation.isSetViewportOperation));
   };
   return () => {
     board.afterChange = afterChange;
@@ -49,11 +50,20 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     let editedInRoomId: string | undefined;
+    let hasNewContent = false;
 
     const save = () => {
       clearTimeout(timer);
       timer = undefined;
-      void saveCanvas(boardId, board, editedInRoomId);
+      // Another tab may hold newer shapes, so moving the view must not write the ones on this canvas.
+      if (!hasNewContent) {
+        void useBoardStore.getState().saveBoard({ id: boardId, viewport: board.viewport }, editedInRoomId);
+        return;
+      }
+      hasNewContent = false;
+      void saveCanvas(boardId, board, editedInRoomId).then((isSaved) => {
+        hasNewContent ||= !isSaved;
+      });
     };
     const flush = () => {
       if (timer) save();
@@ -62,13 +72,14 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
       if (document.visibilityState === 'hidden') flush();
     };
 
-    const scheduleSave = () => {
+    const scheduleSave = (isOnlyView = false) => {
+      hasNewContent ||= !isOnlyView;
       editedInRoomId = useBoardStore.getState().openRoom?.roomId;
       clearTimeout(timer);
       timer = setTimeout(save, SAVE_DELAY);
     };
 
-    const stopWatching = onContentChange(board, scheduleSave);
+    const stopWatching = onBoardChange(board, scheduleSave);
     // Others may never pause, so their changes do not push a waiting save back.
     const stopRemote = syncBus?.subscribeToRemoteChanges((elements) => {
       if (!timer && !isStored(elements)) scheduleSave();

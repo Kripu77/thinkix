@@ -49,6 +49,28 @@ describe('useAutoSave', () => {
     expect(saveBoard.mock.calls[0][0]).toMatchObject({ id: 'a', elements: [shape, shape] });
   });
 
+  it('saves only the view when only the view moved, even after an earlier edit', async () => {
+    const { canvas } = mountAutoSave('a');
+    await draw(canvas);
+    vi.runAllTimers();
+    saveBoard.mockClear();
+    Transforms.setViewport(canvas, { zoom: 2 });
+    await Promise.resolve();
+    vi.runAllTimers();
+    expect(saveBoard).toHaveBeenCalledOnce();
+    expect(saveBoard.mock.calls[0][0]).toEqual({ id: 'a', viewport: { zoom: 2 } });
+  });
+
+  it('tries again with the shapes after a save that failed, even if only the view moves', async () => {
+    const { canvas } = mountAutoSave('a');
+    saveBoard.mockResolvedValueOnce(false);
+    await draw(canvas);
+    await vi.runAllTimersAsync();
+    Transforms.setViewport(canvas, { zoom: 2 });
+    await vi.runAllTimersAsync();
+    expect(saveBoard.mock.lastCall?.[0]).toMatchObject({ elements: [shape], viewport: { zoom: 2 } });
+  });
+
   it('ignores selection changes', async () => {
     const { canvas } = mountAutoSave('a');
     Transforms.setSelection(canvas, { anchor: [0, 0], focus: [1, 1] });

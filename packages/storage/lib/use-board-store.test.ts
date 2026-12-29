@@ -112,6 +112,13 @@ describe('useBoardStore', () => {
     expect(store().boards.map(({ id }) => id)).toEqual([b.id]);
   });
 
+  it('leaves the shapes another tab saved alone when only the view moved', async () => {
+    const board = await store().createBoard('A');
+    mockDb.boards.rows.set(board.id, { ...board, elements: [shape] });
+    await store().saveBoard({ id: board.id, viewport: { zoom: 2 } });
+    expect(mockDb.boards.rows.get(board.id)).toMatchObject({ elements: [shape], viewport: { zoom: 2 } });
+  });
+
   it('says so when the board was deleted in another tab', async () => {
     const board = await store().createBoard('A');
     mockDb.boards.rows.delete(board.id);
@@ -196,6 +203,13 @@ describe('rooms', () => {
       expect((await store().switchBoard(boardId))?.elements).toEqual(solo);
     },
   );
+
+  it('does not write a room over what another tab drew alone on the same board', async () => {
+    const boardId = await shareAsHost();
+    await store().saveBoard({ ...store().currentBoard!, elements: solo });
+    expect(await store().saveBoard({ ...store().currentBoard!, elements: [shape] }, 'room-c')).toBe(true);
+    expect((await store().switchBoard(boardId))?.elements).toEqual(solo);
+  });
 
   it('stays linked when a change made in the room is saved just after leaving it', async () => {
     const boardId = await shareAsHost();

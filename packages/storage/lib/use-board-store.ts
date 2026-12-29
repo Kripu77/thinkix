@@ -39,7 +39,8 @@ interface BoardState {
   openRoom: (RoomBoard & { roomId: string }) | null;
 }
 
-type BoardContent = Pick<Board, 'id' | 'elements' | 'viewport' | 'theme'>;
+/** Without elements and theme, only the view is saved. */
+type BoardContent = Pick<Board, 'id' | 'viewport'> & Partial<Pick<Board, 'elements' | 'theme'>>;
 
 interface BoardActions {
   initialize: () => Promise<void>;
@@ -52,7 +53,7 @@ interface BoardActions {
   deleteBoard: (id: string) => Promise<Board | null>;
   renameBoard: (id: string, name: string) => Promise<void>;
   /** Pass `editedInRoomId` when the room the changes were made in may have closed since. */
-  saveBoard: (board: BoardContent & Partial<Board>, editedInRoomId?: string) => Promise<boolean>;
+  saveBoard: (board: BoardContent, editedInRoomId?: string) => Promise<boolean>;
   updateBoardTheme: (id: string, theme: PlaitTheme) => Promise<void>;
 }
 
@@ -80,12 +81,16 @@ async function saveContent(
     const [stored, metadata] = await Promise.all([db.boards.get(id), db.metadata.toArray()]);
     if (!stored) throw new Error('The board no longer exists');
 
-    const closedRooms = metadata.filter(
-      ({ key, value, isUnfilled }) =>
-        value === id && key.startsWith(ROOM_KEY_PREFIX) && !isUnfilled && key !== (roomId && roomKey(roomId)),
-    );
+    const rooms = metadata.filter(({ key, value }) => value === id && key.startsWith(ROOM_KEY_PREFIX));
+    const openKey = roomId && roomKey(roomId);
+    // Another tab took the board out of this room. The room keeps its own copy.
+    if (openKey && !rooms.some(({ key }) => key === openKey)) return;
+
+    const closedRooms = rooms.filter(({ key, isUnfilled }) => !isUnfilled && key !== openKey);
     const isDetached =
-      closedRooms.length > 0 && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
+      closedRooms.length > 0 &&
+      content.elements !== undefined &&
+      JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
     await Promise.all([
       db.boards.put({ ...stored, ...content }),
       isDetached && db.metadata.bulkDelete(closedRooms.map(({ key }) => key)),
@@ -259,13 +264,13 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     set((state) => applyBoardChanges(state, id, changes));
   },
 
-  saveBoard: async ({ id, elements, viewport, theme }, editedInRoomId) => {
+  saveBoard: async ({ id, viewport, elements, theme }, editedInRoomId) => {
     const { boards, openRoom } = get();
     if (!boards.some((board) => board.id === id)) return false;
     const openRoomId = openRoom?.boardId === id ? openRoom.roomId : undefined;
     set({ saveStatus: 'saving' });
     try {
-      const changes = { elements, viewport, theme, updatedAt: Date.now() };
+      const changes = { viewport, ...(elements && { elements }), ...(theme && { theme }), updatedAt: Date.now() };
       await saveContent({ id, ...changes }, editedInRoomId ?? openRoomId);
       set((state) => ({ saveStatus: 'saved', ...applyBoardChanges(state, id, changes) }));
       return true;
