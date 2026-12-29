@@ -273,9 +273,11 @@
   line-height: 27px;
 }
 
-/* Plait measures text to the pixel, and glyphs grow slightly at some zooms, so leave room or the last word wraps. */
+/* Plait measures text to the pixel but glyphs grow at some zooms, so leave room and centre the lines that are really drawn. */
 .plait-text-container {
   width: calc(100% + 4px) !important;
+  height: 100%;
+  align-content: center;
   max-width: none !important;
   margin-left: -2px;
 }

@@ -50,7 +50,6 @@ const MAX_TEXT_WIDTH = 200;
 const MAX_TITLE_WIDTH = 720;
 const INDENT = '\u2002';
 const PADDING: Size = { width: 40, height: 24 };
-// The least Plait keeps free around the text of a box, both sides together.
 const TEXT_INSET = 8;
 const MIN_SIZE: Size = { width: 88, height: 44 };
 const BLOCK_GAP = 64;
@@ -143,7 +142,7 @@ const getShape = ({ shape: name, fields }: FlowNode) => SHAPES[fields.length > 0
 /** A wrapped word can fit back on its line once the box has padding, so grow until the lines settle. */
 function measureInBox(board: PlaitBoard, leaves: CustomText[], maxWidth: number, padding: number): Size {
   const text = measure(board, leaves, FONT_SIZE, maxWidth);
-  const room = Math.ceil(text.width) + padding - TEXT_INSET;
+  const room = Math.ceil(text.width) + padding;
   const settled = measure(board, leaves, FONT_SIZE, room);
   return settled.width > text.width ? measureInBox(board, leaves, room, padding) : text;
 }
