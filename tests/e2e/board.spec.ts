@@ -251,7 +251,7 @@ test('hand-drawn style redraws what is already there, and turns back off', async
   const toggle = page.getByRole('button', { name: 'Hand-drawn style' });
   await toggle.click();
   await expect(outline).not.toHaveAttribute('d', crisp);
-  await expect(text).toHaveCSS('font-family', /^"Shantell Sans"/);
+  await expect(text).toHaveCSS('font-family', /^"?Kalam/);
 
   await page.mouse.click(600, 350);
   await page.getByRole('button', { name: 'Font', exact: true }).click();

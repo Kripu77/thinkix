@@ -30,7 +30,7 @@ import { isHanddrawn, markHanddrawn, withHanddrawn } from '../plugins/handdrawn-
 import { withToolSync } from '../plugins/with-tool-sync';
 import { withGrid } from '../grid';
 import { useBoardState } from '../hooks/use-board-state';
-import { BOARD_FONTS, DRAWING_TOOLS } from '@/shared/constants';
+import { DRAWING_TOOLS } from '@/shared/constants';
 import { ReleaseElements } from './ReleaseElements';
 import { SelectionToolbar } from '@/features/toolbar';
 import { GridToolbar } from '../grid/components';
@@ -40,7 +40,13 @@ import type { Board as StorageBoard } from '@thinkix/storage';
 import { useOptionalSyncBus, type BoardElement, validateBoardElements, logger } from '@thinkix/collaboration';
 import { canDraw } from '@thinkix/file-utils';
 import { getBoardThemeMode } from '@thinkix/shared';
-import { redrawBoard, syncElementsForBoardTheme, THINKIX_MIND_THEME_COLORS } from '../utils';
+import {
+  areBoardFontsLoaded,
+  loadBoardFonts,
+  redrawBoard,
+  syncElementsForBoardTheme,
+  THINKIX_MIND_THEME_COLORS,
+} from '../utils';
 
 import '@/app/styles/plait-react-board.css';
 
@@ -113,11 +119,9 @@ function HanddrawnSync({ enabled }: { enabled: boolean }) {
 
   useEffect(() => {
     let isCurrent = true;
-    const areLoaded = BOARD_FONTS.every(({ family }) => document.fonts.check(`16px "${family}"`));
-    if (isHanddrawn(board) === enabled && areLoaded) return;
+    if (isHanddrawn(board) === enabled && areBoardFontsLoaded()) return;
 
-    // Text is measured on a canvas, which falls back to another font until these have loaded.
-    void Promise.allSettled(BOARD_FONTS.map(({ family }) => document.fonts.load(`16px "${family}"`))).then(() => {
+    void loadBoardFonts().then(() => {
       if (!isCurrent) return;
       markHanddrawn(board, enabled);
       // Plait only redraws an element, and measures its text again, when it is a new object.
