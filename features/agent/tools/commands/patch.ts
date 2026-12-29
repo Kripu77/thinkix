@@ -10,7 +10,7 @@ import { attachEnd, moveTo, resize } from '../placement';
 import {
   getElementCategory,
   getElementText,
-  serializeWithDiagram,
+  serializeWithPlace,
 } from '../serializer';
 import { rewrite, styleText, type Properties } from '../text-edit';
 import { fail, succeed, type CommandSpec } from './command';
@@ -187,7 +187,7 @@ Examples:
 
     const patched = findElement(board.children, match.element.id) ?? match;
     animateEdit(board, before, patched.element);
-    const [detail] = serializeWithDiagram([patched.element], board.children);
+    const [detail] = serializeWithPlace([patched.element], board.children);
     const target = linkedCount > 0 ? `class:${classId} via ${detail}` : detail;
     const linked = linkedCount > 0 ? `\n  linked elements: ${linkedCount}` : '';
     return succeed(

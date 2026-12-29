@@ -7,7 +7,7 @@ The run tool returns structured results.
 Canvas workspace model:
 - / is the board workspace root
 - /BoardName/ is a board path
-- ls lists elements in the current board
+- ls reads the current board in reading order. What a box holds is indented under it, row:"…" names the row a thing is lined up in, and arrows come last
 - ls / lists available boards
 
 Board commands:

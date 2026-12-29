@@ -21,8 +21,8 @@ import { findFreePosition, panToElement } from '../placement';
 import {
   getElementText,
   serializeElement,
-  serializeElementsGrouped,
-  serializeWithDiagram,
+  serializeOutline,
+  serializeWithPlace,
 } from '../serializer';
 import { listBoards } from './boards';
 import {
@@ -69,7 +69,7 @@ Usage: ls [options]
     if (!ctx.currentBoardId) return fail('ls: not in a board. Use cd <board> first.');
 
     const elements = ctx.board.children;
-    return succeed(serializeElementsGrouped(elements) || 'Board is empty.', {
+    return succeed(serializeOutline(elements) || 'Board is empty.', {
       summary: elements.length > 0 ? `Found ${describeBoard(elements)}` : 'The board is empty',
     });
   },
@@ -83,7 +83,7 @@ Usage: cat <element-id> [element-id ...]`,
   run(args, { board }) {
     const { matches, errors } = findElements('cat', args, board.children);
     const elements = matches.map(({ element }) => element);
-    return reportWithErrors(serializeWithDiagram(elements, board.children, 'full'), errors, {
+    return reportWithErrors(serializeWithPlace(elements, board.children, 'full'), errors, {
       summary: `Read ${describeElements(elements)}`,
     });
   },
@@ -144,7 +144,7 @@ Examples:
 
     Transforms.insertNode(ctx.board, element, [ctx.board.children.length]);
     panToElement(ctx.board, element);
-    const [detail] = serializeWithDiagram([element], ctx.board.children);
+    const [detail] = serializeWithPlace([element], ctx.board.children);
     return succeed(`Created ${detail}`, { summary: `Added ${describeElements([element])}`, persistBoard: true });
   },
 };
@@ -195,7 +195,7 @@ Usage: cp <element-id>
     );
     if (!copy) return fail(`cp: ${reference}: this element cannot be duplicated`);
 
-    const [detail] = serializeWithDiagram([copy.element], ctx.board.children);
+    const [detail] = serializeWithPlace([copy.element], ctx.board.children);
     return succeed(`Duplicated ${reference} as ${detail}`, {
       summary: `Duplicated ${describeElements([copy.element])}`,
       persistBoard: true,
@@ -247,7 +247,7 @@ Examples:
       return succeed(`No elements matching "${pattern}"`, { summary: `Found nothing for “${pattern}”` });
     }
 
-    const details = serializeWithDiagram(matches.slice(0, MAX_MATCHES), board.children);
+    const details = serializeWithPlace(matches.slice(0, MAX_MATCHES), board.children);
     if (matches.length > MAX_MATCHES) {
       details.push(`... (${matches.length - MAX_MATCHES} more matches)`);
     }
