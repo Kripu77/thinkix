@@ -20,6 +20,7 @@ Most whiteboards stop at drawing, and most AI tools stop at chat. Thinkix combin
 - Multiple boards with local persistence
 - Live collaboration with Liveblocks
 - An assistant that runs on Claude (Haiku 5.5 by default, Sonnet and Opus to choose from)
+- Drawings that appear on the board line by line while the assistant is still writing them
 - Agent tools for board inspection, search, creation, patching, selection, and layout-aware inserts
 - Mermaid and markdown-to-mindmap flows that insert directly onto the board
 - Import/export for `.thinkix`, SVG, PNG, and JPG

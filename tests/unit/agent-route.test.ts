@@ -55,7 +55,7 @@ describe('/api/agent', () => {
       output_config: { effort: 'medium' },
     });
     expect(body.temperature).toBeUndefined();
-    expect(body.tools.map(({ name }: { name: string }) => name)).toEqual(['run', 'web_search']);
+    expect(body.tools.map(({ name }: { name: string }) => name)).toEqual(['draw', 'run', 'web_search']);
     expect(stream).toContain('Check ANTHROPIC_API_KEY');
     expect(stream).not.toContain(KEY);
   });

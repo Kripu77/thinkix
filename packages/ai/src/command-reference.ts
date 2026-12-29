@@ -1,4 +1,4 @@
-export const DSL_REFERENCE = `<command-reference>
+export const COMMAND_REFERENCE = `<command-reference>
 The run tool returns structured results.
 
 - Use returned ids, board references, paths, summary fields, and data fields exactly as provided.
@@ -26,10 +26,7 @@ Element inspection and editing:
 - run(command="select element-id")
 
 Creation:
-- For structured diagrams, use mermaid:
-  run(command="write mermaid 'flowchart TD\\n  A[Start] --> B{Decision}\\n  B -->|Yes| C[Action]\\n  B -->|No| D[End]'")
-- For hierarchical thinking, use mind maps:
-  run(command="write mindmap '# Central Idea\\n- Main Point 1\\n  - Detail A\\n- Main Point 2'")
+- For diagrams, mind maps, sequences and groups of sticky notes, use the draw tool.
 - For simple primitives:
   run(command="touch sticky \\"Reminder\\" color:yellow")
   run(command="touch text \\"Label\\"")

@@ -1,22 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createBoard, idCreator, withHistory, type PlaitBoard, type PlaitElement } from '@plait/core';
-import { parseMermaidToBoard } from '@thinkix/mermaid-to-thinkix';
 import { executeRun, type RunOptions } from '@/features/agent/tools/run-tool';
 import { parseChain, parseCommand } from '@/features/agent/tools/chain-parser';
+import { getElementText } from '@/features/agent/tools/serializer';
 import type { RunToolOutput } from '@/features/agent/tools/result-types';
 import {
   STICKY_COLORS,
   STICKY_SUBTYPE,
 } from '@/shared/constants';
-
-vi.mock('@thinkix/mermaid-to-thinkix', () => ({
-  parseMermaidToBoard: vi.fn(),
-}));
-
-vi.mock('@/features/board/utils', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/features/board/utils')>()),
-  focusAndRevealElements: vi.fn(),
-}));
 
 interface MockMindElement extends PlaitElement {
   type: 'mindmap';
@@ -75,31 +66,6 @@ function expectSuccess(output: RunToolOutput): void {
 }
 
 describe('run-tool mind map flow', () => {
-  it('inserts mind maps with an anchor point when run from the agent command surface', async () => {
-    const board = createTestBoard();
-
-
-    const output = await executeRun(`write mindmap "# Root\\n- Branch"`, {
-      board,
-      currentBoardId: 'board-1',
-      currentBoardName: 'My Board',
-    });
-
-    expectSuccess(output);
-    expect(output.text).toContain('Created mind:');
-    expect(board.children).toHaveLength(1);
-
-    const insertedMind = board.children[0] as MockMindElement;
-
-    expect(insertedMind.type).toBe('mindmap');
-    expect(insertedMind.points).toEqual([[0, 0]]);
-    expect(insertedMind.data?.topic?.children?.[0]?.text).toBe('Root');
-    expect(insertedMind.children).toHaveLength(1);
-    expect(insertedMind.children?.[0].data?.topic?.children?.[0]?.text).toBe(
-      'Branch',
-    );
-  });
-
   it('reads mind maps through the same prefixed references shown in ls output', async () => {
     const board = createTestBoard([
         {
@@ -257,57 +223,6 @@ describe('run-tool mind map flow', () => {
     expect(sticky.fill).toBe(STICKY_COLORS.blue.fill);
     expect(sticky.strokeColor).toBe(STICKY_COLORS.blue.stroke);
     expect(sticky.text?.children?.[0]?.text).toBe('Agent note');
-  });
-
-  it('prefers placing generated diagrams to the right before wrapping below', async () => {
-    vi.mocked(parseMermaidToBoard).mockResolvedValue({
-      elements: [
-        {
-          id: 'generated-1',
-          type: 'geometry',
-          shape: 'rectangle',
-          points: [
-            [0, 0],
-            [100, 100],
-          ],
-          text: { children: [{ text: 'Generated' }] },
-        } as PlaitElement,
-      ],
-      warnings: [],
-    });
-
-    const board = createTestBoard([
-        {
-          id: 'existing-1',
-          type: 'geometry',
-          shape: 'rectangle',
-          points: [
-            [0, 0],
-            [100, 100],
-          ],
-          text: { children: [{ text: 'Existing' }] },
-        } as PlaitElement,
-      ]);
-
-    board.insertFragment = vi.fn((fragment: { elements: PlaitElement[] }) => {
-      board.children.push(...fragment.elements);
-    });
-
-    const output = await executeRun(`write mermaid "flowchart TD\\nA-->B"`, {
-      board,
-      currentBoardId: 'board-1',
-      currentBoardName: 'My Board',
-    });
-
-    expectSuccess(output);
-    expect(board.children).toHaveLength(2);
-
-    const insertedDiagram = board.children[1] as PlaitElement & {
-      points: [[number, number], [number, number]];
-    };
-
-    expect(insertedDiagram.points[0]).toEqual([130, 0]);
-    expect(insertedDiagram.points[1]).toEqual([230, 100]);
   });
 
   it('creates and switches to a new board with mkdir', async () => {
@@ -499,7 +414,7 @@ describe('run-tool mind map flow', () => {
     const onBoardPersist = vi.fn(async () => undefined);
 
 
-    const output = await executeRun(`mkdir hello && write mindmap "# HSC\\n- Prepare\\n- Revise"`, {
+    const output = await executeRun(`mkdir hello && touch text HSC`, {
       board: currentBoard,
       currentBoardId: 'board-1',
       currentBoardName: 'My Board',
@@ -521,9 +436,7 @@ describe('run-tool mind map flow', () => {
       }),
     );
 
-    const insertedMind = createdBoard.children[0] as MockMindElement;
-    expect(insertedMind.type).toBe('mindmap');
-    expect(insertedMind.data?.topic?.children?.[0]?.text).toBe('HSC');
+    expect(getElementText(createdBoard.children[0])).toBe('HSC');
   });
 });
 
@@ -534,8 +447,8 @@ describe('command parsing', () => {
     ['patch a text=""', ['a', 'text=']],
     ["touch sticky Don't forget", ['sticky', "Don't", 'forget']],
     ['grep "say \\"hi\\""', ['say "hi"']],
-    ["write mindmap '# Root\\n- Branch'", ['mindmap', '# Root\n- Branch']],
-    ['write mermaid "A[\\"x\\"] -->|yes| B; C"', ['mermaid', 'A["x"] -->|yes| B; C']],
+    ["touch text 'One\\nTwo'", ['text', 'One\nTwo']],
+    ['touch text "A[\\"x\\"] -->|yes| B; C"', ['text', 'A["x"] -->|yes| B; C']],
   ])('splits %s into arguments', (command, args) => {
     expect(parseChain(command)).toHaveLength(1);
     expect(parseCommand(command).args).toEqual(args);
@@ -643,14 +556,6 @@ describe('element commands', () => {
     expect(output.exitCode).toBe(1);
     expect(output.text).toContain('unknown property: nope');
     expect(onBoardPersist).not.toHaveBeenCalled();
-  });
-
-  it('reports the ids that exist on the board after writing a diagram', async () => {
-    vi.mocked(parseMermaidToBoard).mockResolvedValue({ elements: [shape('parsed')], warnings: [] });
-    const board = createTestBoard();
-    const output = await run('write mermaid "flowchart TD"', board);
-    expect(output.text).toContain(`shape:${board.children[0].id} `);
-    expect(output.text).not.toContain('parsed "');
   });
 
   it('caps grep output', async () => {

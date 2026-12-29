@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DSL_REFERENCE } from './dsl-reference';
+import { COMMAND_REFERENCE } from './command-reference';
 
 export const boardContextSchema = z.object({
   today: z.string().max(40),
@@ -46,17 +46,15 @@ Use only supported commands. Do not use pipes, redirects, shell comments, variab
 </tool-policy>`;
 
 const VISUAL_STRATEGY = `<visual-strategy>
-Choose the simplest visual structure that matches the thinking problem:
+Draw with the draw tool. Choose the simplest structure that matches the thinking problem:
 
-- Mind map: exploration, brainstorming, outlines, concept trees.
-- Flowchart: processes, decisions, step-by-step execution.
-- Sequence diagram: interactions over time.
-- Class or component diagram: systems, architecture, structure.
+- mind: exploration, brainstorming, outlines, concept trees.
+- flow: processes, decisions, systems, architecture, data models.
+- sequence: interactions over time.
+- notes: loose ideas, risks, action items.
 
-Prefer progressive building.
-- If the request would create more than 5 elements, state the plan in one sentence before building.
-- Avoid creating more than 15 elements in one write command.
-- Build high-level structure first, then expand if the user wants more depth.
+The person watches the drawing appear line by line, so start drawing straight away instead of describing the plan first.
+Aim for 6 to 20 boxes. Go deeper only when asked.
 </visual-strategy>`;
 
 const WORKFLOW = `<workflow>
@@ -96,7 +94,7 @@ export const SYSTEM_PROMPT = [
   WORKFLOW,
   SEARCH_POLICY,
   RESPONSE_STYLE,
-  DSL_REFERENCE,
+  COMMAND_REFERENCE,
 ].join('\n\n');
 
 export function formatBoardContext(context: BoardContext): string {

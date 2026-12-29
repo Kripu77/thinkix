@@ -1,7 +1,6 @@
 import { withBoundArrows } from '@/features/board/utils/bound-arrows';
 import {
   Transforms,
-  WritableClipboardOperationType,
   duplicateElements,
   idCreator,
   setSelectedElementsWithGroup,
@@ -13,14 +12,11 @@ import { getBoardInkColors, getBoardThemeMode } from '@thinkix/shared';
 import {
   createStickyNoteElement,
   estimateStickySize,
-  focusAndRevealElements,
-  insertElementDirect,
   isStickyColorName,
-  syncElementsForBoardTheme,
 } from '@/features/board/utils';
 import { DEFAULT_STICKY_COLOR } from '@/shared/constants';
 import { findElement, walkElements, type ElementMatch } from '../element-tree';
-import { findFreePosition, moveToFreeSpace, panToElement } from '../placement';
+import { findFreePosition, panToElement } from '../placement';
 import type { ElementEntryData, ElementListData } from '../result-types';
 import {
   describeDiagram,
@@ -113,14 +109,6 @@ function reportWithErrors(
   };
 }
 
-function reportCreated({ board }: CommandContext, elements: PlaitElement[], source = ''): CommandResult {
-  const details = serializeWithDiagram(elements.slice(0, 10), board.children);
-  const output = source
-    ? [`Created ${pluralize(elements.length, 'element')} from ${source}`, ...details].join('\n')
-    : `Created ${details[0]}`;
-  return succeed(output, { persistBoard: true });
-}
-
 export const ls: CommandSpec = {
   help: `ls — list board contents
 Usage: ls [options]
@@ -210,7 +198,8 @@ Examples:
 
     Transforms.insertNode(ctx.board, element, [ctx.board.children.length]);
     panToElement(ctx.board, element);
-    return reportCreated(ctx, [element]);
+    const [detail] = serializeWithDiagram([element], ctx.board.children);
+    return succeed(`Created ${detail}`, { persistBoard: true });
   },
 };
 
@@ -259,67 +248,6 @@ Usage: cp <element-id>`,
 
     const [detail] = serializeWithDiagram([copy.element], ctx.board.children);
     return succeed(`Duplicated ${reference} as ${detail}`, { persistBoard: true });
-  },
-};
-
-async function writeMermaid(content: string, ctx: CommandContext): Promise<CommandResult> {
-  const { parseMermaidToBoard } = await import('@thinkix/mermaid-to-thinkix');
-  const { elements, warnings } = await parseMermaidToBoard(content);
-  if (!elements.length) {
-    return fail(
-      'write mermaid: no elements generated',
-      warnings.length ? `\nWarnings: ${warnings.join('; ')}` : '',
-    );
-  }
-
-  const { board } = ctx;
-  const themed = syncElementsForBoardTheme(
-    elements as PlaitElement[],
-    getBoardThemeMode(board.theme),
-  );
-  const previousCount = board.children.length;
-  board.insertFragment(
-    { elements: moveToFreeSpace(board, themed) },
-    [0, 0],
-    WritableClipboardOperationType.paste,
-  );
-
-  // Pasting assigns new ids, so report the inserted elements rather than the parsed ones.
-  const inserted = board.children.slice(previousCount);
-  focusAndRevealElements(board, inserted);
-  return reportCreated(ctx, inserted, 'mermaid diagram');
-}
-
-async function writeMindmap(content: string, ctx: CommandContext): Promise<CommandResult> {
-  const { parseMarkdownToMindElement } = await import('@thinkix/plait-utils');
-  const mind = parseMarkdownToMindElement(content);
-  if (!mind) return fail('write mindmap: failed to parse markdown');
-
-  insertElementDirect(ctx.board, mind as unknown as PlaitElement);
-  const inserted = ctx.board.children.slice(-1);
-  focusAndRevealElements(ctx.board, inserted);
-  return reportCreated(ctx, inserted);
-}
-
-export const write: CommandSpec = {
-  help: `write — create diagrams and mind maps
-Usage: write <type> "content"
-Types:
-  mermaid "flowchart TD\\n  A --> B"   — create flowchart/diagram
-  mindmap "# Topic\\n- Branch"          — create mind map`,
-  minArgs: 1,
-  needsBoard: true,
-  async run([type, ...args], ctx) {
-    const content = args.join(' ');
-    if (!content) return fail('write: no content provided');
-
-    try {
-      if (type === 'mermaid') return await writeMermaid(content, ctx);
-      if (type === 'mindmap') return await writeMindmap(content, ctx);
-    } catch (err) {
-      return fail(`write: ${err instanceof Error ? err.message : String(err)}`);
-    }
-    return fail(`write: unknown type '${type}'. Use: mermaid, mindmap`);
   },
 };
 

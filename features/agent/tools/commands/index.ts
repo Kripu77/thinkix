@@ -1,6 +1,6 @@
 import { cd, mkdir, pwd, rmdir } from './boards';
 import { fail, succeed, type Command, type CommandSpec } from './command';
-import { cat, cp, grep, ls, rm, select, touch, write } from './elements';
+import { cat, cp, grep, ls, rm, select, touch } from './elements';
 import { patch } from './patch';
 
 export type {
@@ -21,7 +21,6 @@ const specs: Record<string, CommandSpec> = {
   rmdir,
   cp,
   patch,
-  write,
   select,
   grep,
 };

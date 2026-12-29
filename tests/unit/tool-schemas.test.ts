@@ -1,18 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { DrawingParser, NODE_SHAPES, type GraphBlock } from '@/features/agent/drawing/parse';
+import { STICKY_COLORS } from '@/shared/constants';
 import { toolSchemas } from '@thinkix/ai/tool-schemas';
 
 describe('tool-schemas', () => {
   it('exports the shipped agent tools', () => {
-    expect(Object.keys(toolSchemas)).toEqual(['run', 'web_search']);
+    expect(Object.keys(toolSchemas)).toEqual(['draw', 'run', 'web_search']);
   });
 
   it('validates run(command=...) input', () => {
     expect(toolSchemas.run.parameters.safeParse({ command: 'ls' }).success).toBe(true);
-    expect(
-      toolSchemas.run.parameters.safeParse({
-        command: 'write mermaid "flowchart TD\\nA-->B"',
-      }).success,
-    ).toBe(true);
     expect(toolSchemas.run.parameters.safeParse({}).success).toBe(false);
   });
 
@@ -32,6 +29,19 @@ describe('tool-schemas', () => {
         numResults: 11,
       }).success,
     ).toBe(false);
+  });
+
+  it('teaches a drawing that the board can read, with every shape and colour it knows', () => {
+    const { description } = toolSchemas.draw;
+    const example = description.slice(description.indexOf('# Checkout'), description.indexOf('\n- # is'));
+    const parser = new DrawingParser();
+    parser.read(example, true);
+
+    expect(parser.blocks.map(({ kind }) => kind)).toEqual(['title', 'flow', 'sequence', 'mind', 'notes']);
+    expect(Object.fromEntries((parser.blocks[1] as GraphBlock).nodes).db.fields).toHaveLength(2);
+    for (const word of [...NODE_SHAPES, ...Object.keys(STICKY_COLORS)]) {
+      if (word !== 'box') expect(description).toContain(`{${word}}`);
+    }
   });
 
   it('describes the stricter command contract', () => {

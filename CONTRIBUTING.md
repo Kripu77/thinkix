@@ -48,9 +48,9 @@ The AI pane lives under `features/agent/` and uses:
 
 - `app/api/agent` for streaming responses
 - `features/agent/tools/` for board inspection and mutation commands
+- `features/agent/drawing/` for the board language: `parse.ts` reads it, `layout.ts` places it, `board-drawing.ts` puts it on the board as it arrives
 
-
-Do not manually edit the generated parser output unless you are debugging generation itself.
+The model learns the board language from the `draw` tool description in `packages/ai/src/tool-schemas.ts`. Change the two together.
 
 ## Testing Expectations
 

@@ -64,25 +64,6 @@ export function findFreePosition(board: PlaitBoard, width: number, height: numbe
   return [Math.max(...occupied.map(({ maxX }) => maxX)) + GAP, 0];
 }
 
-function offsetElement(element: PlaitElement, dx: number, dy: number): PlaitElement {
-  return {
-    ...element,
-    ...(element.points && { points: element.points.map(([x, y]) => [x + dx, y + dy] as Point) }),
-    ...(element.children && {
-      children: element.children.map((child) => offsetElement(child, dx, dy)),
-    }),
-  };
-}
-
-export function moveToFreeSpace(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
-  const bounds = getElementsBounds(elements);
-  if (!bounds) return elements;
-
-  const { minX, minY, maxX, maxY } = bounds;
-  const [x, y] = findFreePosition(board, maxX - minX, maxY - minY);
-  return elements.map((element) => offsetElement(element, x - minX, y - minY));
-}
-
 export function panToElement(board: PlaitBoard, element: PlaitElement): void {
   const bounds = getElementsBounds([element]);
   if (!bounds) return;

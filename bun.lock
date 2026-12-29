@@ -7,6 +7,7 @@
       "dependencies": {
         "@ai-sdk/anthropic": "3.0.150",
         "@ai-sdk/react": "3.0.357",
+        "@dagrejs/dagre": "3.1.5",
         "@floating-ui/react": "^0.27.17",
         "@liveblocks/node": "3.14.1",
         "@phosphor-icons/react": "2.1.10",
@@ -204,6 +205,7 @@
   },
   "patchedDependencies": {
     "@plait/draw@0.92.3": "patches/@plait%2Fdraw@0.92.3.patch",
+    "@plait/core@0.92.3": "patches/@plait%2Fcore@0.92.3.patch",
     "@plait/mind@0.92.3": "patches/@plait%2Fmind@0.92.3.patch",
   },
   "packages": {
@@ -298,6 +300,10 @@
     "@csstools/css-syntax-patches-for-csstree": ["@csstools/css-syntax-patches-for-csstree@1.0.28", "", {}, "sha512-1NRf1CUBjnr3K7hu8BLxjQrKCxEe8FP/xmPTenAxCRZWVLbmGotkFvG9mfNpjA6k7Bw1bw4BilZq9cu19RA5pg=="],
 
     "@csstools/css-tokenizer": ["@csstools/css-tokenizer@4.0.0", "", {}, "sha512-QxULHAm7cNu72w97JUNCBFODFaXpbDg+dP8b/oWFAZ2MTRppA3U00Y2L1HqaS4J6yBqxwa/Y3nMBaxVKbB/NsA=="],
+
+    "@dagrejs/dagre": ["@dagrejs/dagre@3.1.5", "", { "dependencies": { "@dagrejs/graphlib": "4.1.0" } }, "sha512-KPbJ8C3/hnevW2itK2B9+xXd8lL6Z6zYqQiMWQ1syhSPSpjP//JOAGPz+jK2aJpfdc6JFAF8gAXIZEohacVJrw=="],
+
+    "@dagrejs/graphlib": ["@dagrejs/graphlib@4.1.0", "", {}, "sha512-7oFU4fumrAOl2Rb2Gj9IjxYPyhZNqBd5upBVy/uYjQ3dRaPBccjmgvEeaWTAcFBemhFzUkv6EvPUhCiYrpZIpg=="],
 
     "@dicebear/avataaars": ["@dicebear/avataaars@9.3.2", "", { "peerDependencies": { "@dicebear/core": "^9.0.0" } }, "sha512-Knoj8USoO29GSfZVeYZ/Thw4BpFFvgSMwt51yet7GKbPZxdCSRLB5/n6hnZBeF2VA2t0ABtQp4VlDML/whX/AQ=="],
 

@@ -4,6 +4,7 @@ import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls, type FinishReason } from 'ai';
 import type { PlaitBoard } from '@plait/core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BoardDrawing } from '../drawing/board-drawing';
 import { executeRun, type RunOptions } from '../tools/run-tool';
 import { useBoardStore, type Board, type BoardMetadata } from '@thinkix/storage';
 import { saveCanvas } from '@/features/storage';
@@ -162,6 +163,32 @@ export function useAgentChat(model: ModelId) {
     [],
   );
  
+  const drawingsRef = useRef(new Map<string, BoardDrawing>());
+
+  const getDrawing = useCallback((toolCallId: string) => {
+    const existing = drawingsRef.current.get(toolCallId);
+    if (existing || !boardRef.current) return existing;
+    const drawing = new BoardDrawing(boardRef.current);
+    drawingsRef.current.set(toolCallId, drawing);
+    return drawing;
+  }, []);
+
+  const finishDrawing = useCallback(
+    async (toolCallId: string, text: string) => {
+      const drawing = getDrawing(toolCallId);
+      const boardId = currentBoardRef.current?.id;
+      if (!drawing || !boardId) throw new Error('Board is not ready yet');
+      if (drawing.board !== boardRef.current) throw new Error('The board was switched before the drawing was finished');
+
+      const output = drawing.finish(text);
+      if ((await saveCanvas(boardId, drawing.board)) === false) {
+        throw new Error('The drawing is on the canvas but could not be saved');
+      }
+      return output;
+    },
+    [getDrawing],
+  );
+
   const { messages, sendMessage, status, error, stop, setMessages, addToolOutput, clearError } = useChat({
     transport,
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
@@ -182,7 +209,9 @@ export function useAgentChat(model: ModelId) {
 
       let output: unknown;
       try {
-        if (toolName === 'run') {
+        if (toolName === 'draw') {
+          output = await finishDrawing(toolCallId, String(input.drawing ?? ''));
+        } else if (toolName === 'run') {
           const command = input.command as string;
           const activeBoard = currentBoardRef.current;
           const liveBoard = boardRef.current;
@@ -230,11 +259,37 @@ export function useAgentChat(model: ModelId) {
     },
   });
  
+  useEffect(() => {
+    if (status === 'streaming') {
+      for (const part of messages.at(-1)?.parts ?? []) {
+        if (part.type !== 'tool-draw' || part.state !== 'input-streaming') continue;
+        const { drawing: text } = (part.input ?? {}) as { drawing?: string };
+        const drawing = getDrawing(part.toolCallId);
+        if (drawing?.board !== boardRef.current) drawing?.stop();
+        else if (text) drawing?.read(text);
+      }
+      return;
+    }
+    if (status === 'submitted') return;
+    drawingsRef.current.forEach((drawing) => drawing.stop());
+  }, [getDrawing, messages, status]);
+
+  useEffect(() => {
+    const drawings = drawingsRef.current;
+    return () => drawings.forEach((drawing) => drawing.stop());
+  }, []);
+
+  const showDrawing = useCallback((toolCallId: string) => {
+    const drawing = drawingsRef.current.get(toolCallId);
+    if (drawing?.board === boardRef.current) drawing?.reveal();
+  }, []);
+
   const resetChat = useCallback(() => {
     void stop();
     clearError();
     setNotice(null);
     setMessages([]);
+    drawingsRef.current.clear();
   }, [clearError, setMessages, stop]);
 
   const sendPrompt = useCallback(
@@ -260,5 +315,5 @@ export function useAgentChat(model: ModelId) {
     [sendMessage],
   );
 
-  return { messages, sendPrompt, status, problem: error?.message ?? notice, stop, resetChat };
+  return { messages, sendPrompt, status, problem: error?.message ?? notice, stop, resetChat, showDrawing };
 }

@@ -1,6 +1,7 @@
 import {
   type PlaitBoard,
   type PlaitElement,
+  type Point,
   BoardTransforms,
   Transforms,
   PlaitBoard as PlaitBoardStatic,
@@ -164,6 +165,7 @@ function animateViewport(
 }
 
 function revealElements(elements: PlaitElement[]): void {
+  const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
   elements.slice(0, MAX_REVEAL_ELEMENTS).forEach((element, index) => {
     const group = PlaitElementStatic.getContainerG(element, {
       suppressThrow: true,
@@ -173,28 +175,58 @@ function revealElements(elements: PlaitElement[]): void {
       return;
     }
 
-    const isLine = element.type?.includes('line') ?? false;
+    const isFadeOnly = isStill || (element.type?.includes('line') ?? false);
     const delay = Math.min(index * 28, 220);
 
     group.style.transformBox = 'fill-box';
     group.style.transformOrigin = 'center center';
     group.animate?.(
-      isLine
+      isFadeOnly
         ? [{ opacity: 0 }, { opacity: 1 }]
         : [
             { opacity: 0, transform: 'translateY(14px) scale(0.94)' },
             { opacity: 1, transform: 'translateY(0) scale(1)' },
           ],
       {
-        duration: isLine ? 260 : 420,
+        duration: isFadeOnly ? 260 : 420,
         delay,
-        easing: isLine
+        easing: isFadeOnly
           ? 'cubic-bezier(0.16, 1, 0.3, 1)'
           : 'cubic-bezier(0.22, 1, 0.36, 1)',
         fill: 'both',
       }
     );
   });
+}
+
+const GLIDE_MS = 260;
+
+/** Shows new elements, and lets moved ones glide from where they were. */
+export function animateElements(
+  added: PlaitElement[],
+  moved: { element: PlaitElement; from?: Point }[],
+): void {
+  revealElements(added);
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const { element, from } of moved) {
+    const group = PlaitElementStatic.getContainerG(element, { suppressThrow: true });
+    const to = element.points?.[0];
+    if (!group?.animate || !from || !to) continue;
+
+    if (element.type === 'arrow-line') {
+      group.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: GLIDE_MS });
+      continue;
+    }
+    const { e, f } = new DOMMatrix(getComputedStyle(group).transform);
+    const start = `translate(${from[0] - to[0] + e}px, ${from[1] - to[1] + f}px)`;
+    group.animate([{ transform: start }, { transform: 'none' }], { duration: GLIDE_MS, easing: 'ease-out' });
+  }
+}
+
+export function focusBounds(board: PlaitBoard, bounds: RectLike): void {
+  const container = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
+  const target = calculateFocusedViewport(bounds, container, board.viewport.zoom);
+  if (target) animateViewport(board, target);
 }
 
 function flashBounds(board: PlaitBoard, bounds: RectLike): void {
@@ -212,8 +244,9 @@ function flashBounds(board: PlaitBoard, bounds: RectLike): void {
   frame.setAttribute('height', String(bounds.height + inset * 2));
   frame.setAttribute('rx', '24');
   frame.setAttribute('ry', '24');
-  frame.setAttribute('fill', 'rgba(92, 138, 255, 0.06)');
-  frame.setAttribute('stroke', 'rgba(92, 138, 255, 0.55)');
+  frame.setAttribute('fill', 'none');
+  frame.setAttribute('stroke', 'currentColor');
+  frame.setAttribute('stroke-opacity', '0.4');
   frame.setAttribute('stroke-width', '2');
   frame.setAttribute('stroke-dasharray', '14 12');
   frame.setAttribute('pointer-events', 'none');
@@ -272,17 +305,7 @@ export function focusAndRevealElements(
       return;
     }
 
-    const containerRect = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
-    const focusTarget = calculateFocusedViewport(
-      bounds,
-      containerRect,
-      board.viewport.zoom
-    );
-
-    if (focusTarget) {
-      animateViewport(board, focusTarget);
-    }
-
+    focusBounds(board, bounds);
     revealElements(visibleElements);
     flashBounds(board, bounds);
   };
@@ -295,7 +318,7 @@ export function focusAndRevealElements(
   );
 }
 
-function getSafeInsertPosition(board: PlaitBoard): [number, number] {
+export function getSafeInsertPosition(board: PlaitBoard): [number, number] {
   if (board.children.length === 0) return [0, 0];
 
   try {

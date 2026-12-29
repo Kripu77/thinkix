@@ -28,6 +28,10 @@ const ANTHROPIC_OPTIONS = {
 } satisfies AnthropicLanguageModelOptions;
 
 const TOOLS = {
+  draw: tool({
+    description: toolSchemas.draw.description,
+    inputSchema: toolSchemas.draw.parameters,
+  }),
   run: tool({
     description: toolSchemas.run.description,
     inputSchema: toolSchemas.run.parameters,
