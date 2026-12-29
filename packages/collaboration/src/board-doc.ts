@@ -13,6 +13,8 @@ export class BoardDoc {
   readonly ydoc = new Y.Doc();
   private readonly elements = this.ydoc.getMap<BoardElement>('elements');
   private readonly meta = this.ydoc.getMap<unknown>('meta');
+  // Outside the undo scope, or a guest's undo would close the room to its host.
+  private readonly sharing = this.ydoc.getMap<true>('sharing');
   readonly undoManager = new Y.UndoManager([this.elements, this.meta], {
     trackedOrigins: new Set([LOCAL_ORIGIN]),
   });
@@ -34,14 +36,25 @@ export class BoardDoc {
     });
   }
 
-  // A guest may have drawn first, so only this mark says whether the shared board is in.
+  private get isUntouched(): boolean {
+    return this.elements.size === 0 && !this.meta.has('order');
+  }
+
+  // Rooms from earlier versions carry neither mark, and count as filled.
+  private get isOpenForHost(): boolean {
+    return !this.sharing.has('isSeeded') && (this.isUntouched || this.sharing.has('isAwaitingHost'));
+  }
+
   seedIfNew(elements: BoardElement[], theme: PlaitTheme): void {
-    if (this.meta.has('isSeeded')) return;
+    if (!this.isOpenForHost) return;
+    const order = new Set([...elements, ...this.read()].map(({ id }) => id));
     this.ydoc.transact(() => {
-      elements.forEach((element) => this.elements.set(element.id, element));
-      this.meta.set('order', elements.map(({ id }) => id));
-      this.meta.set('theme', theme);
-      this.meta.set('isSeeded', true);
+      for (const element of elements) {
+        if (!this.elements.has(element.id)) this.elements.set(element.id, element);
+      }
+      this.meta.set('order', [...order]);
+      if (!this.theme) this.meta.set('theme', theme);
+      this.sharing.set('isSeeded', true);
     });
   }
 
@@ -52,6 +65,8 @@ export class BoardDoc {
     const kept = new Set(order);
 
     this.ydoc.transact(() => {
+      // The host fills the room before writing, so a first write here is a guest's.
+      if (this.isUntouched) this.sharing.set('isAwaitingHost', true);
       for (const element of next) {
         if (!isSameElement(previous.get(element.id), element)) this.elements.set(element.id, element);
       }

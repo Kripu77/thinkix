@@ -2,7 +2,7 @@ import { useLayoutEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render } from '@testing-library/react';
 import * as Y from 'yjs';
-import type { PlaitBoard } from '@plait/core';
+import { ThemeColorMode, type PlaitBoard } from '@plait/core';
 import { useSyncBus, type BoardElement } from '@thinkix/collaboration';
 import { CollaborativeBoard } from '@/features/collaboration';
 import { BoardDoc } from '../src/board-doc';
@@ -256,6 +256,19 @@ describe('collaborative board sync', () => {
     expect(ids(guest)).toEqual(['a', 'b', 'from-guest']);
   });
 
+  it('still takes the host board after a guest undoes the first drawing', async () => {
+    const first = await joinAsGuest();
+    const second = await joinAsGuest();
+    act(() => first.edit([rect('undone')]));
+    await flush();
+    act(() => second.edit([rect('undone'), rect('kept')]));
+    await flush();
+    act(() => first.board.undo());
+    const host = await join([rect('a')]);
+
+    expect(ids(host)).toEqual(['a', 'kept']);
+  });
+
   it('never fills a room from the copy a guest kept of it', async () => {
     const guest = await joinAsGuest([rect('old')]);
     expect(ids(guest)).toEqual([]);
@@ -269,6 +282,31 @@ describe('collaborative board sync', () => {
 
     expect(ids(alice)).toEqual(['room-two']);
     expect(ids(other)).toEqual(['room-two']);
+  });
+
+  it('leaves a room filled by an earlier version alone when a host with an older copy returns', () => {
+    const room = new Y.Doc();
+    room.getMap('elements').set('a', rect('a', 5));
+    room.getMap('meta').set('order', ['a']);
+    const host = new BoardDoc();
+    Y.applyUpdate(host.ydoc, Y.encodeStateAsUpdate(room));
+
+    host.seedIfNew([rect('a'), rect('deleted')], { themeColorMode: ThemeColorMode.default });
+
+    expect(host.read()).toEqual([rect('a', 5)]);
+    expect(host.theme).toBeNull();
+  });
+
+  it('adds the host board around what guests did first, without overwriting it', () => {
+    const guest = new BoardDoc();
+    guest.write([rect('g2'), rect('both', 9), rect('g1')], { themeColorMode: ThemeColorMode.dark });
+    const host = new BoardDoc();
+    Y.applyUpdate(host.ydoc, Y.encodeStateAsUpdate(guest.ydoc));
+
+    host.seedIfNew([rect('h'), rect('both')], { themeColorMode: ThemeColorMode.default });
+
+    expect(host.read()).toEqual([rect('h'), rect('both', 9), rect('g2'), rect('g1')]);
+    expect(host.theme).toEqual({ themeColorMode: ThemeColorMode.dark });
   });
 
   it('ignores damaged or unsafe content written straight into the room, without deleting it', () => {
