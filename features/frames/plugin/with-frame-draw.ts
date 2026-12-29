@@ -2,6 +2,7 @@ import {
   BoardTransforms,
   NS,
   PlaitBoard,
+  PlaitHistoryBoard,
   PlaitPointerType,
   RectangleClient,
   createG,
@@ -48,7 +49,7 @@ function drawPreview(board: PlaitBoard, points: [Point, Point]): SVGGElement {
   label.classList.add('overflow-visible');
   const size = document.createElement('div');
   size.className =
-    'relative left-1/2 mt-2 w-max -translate-x-1/2 rounded-sm bg-foreground px-1.5 py-0.5 text-xs text-background tabular-nums';
+    'relative left-1/2 mt-2 w-max -translate-x-1/2 rounded-sm bg-foreground px-1.5 py-0.5 text-xs text-background tabular-nums select-none';
   size.textContent = `${Math.round(width)} × ${Math.round(height)}`;
   label.append(size);
 
@@ -146,6 +147,7 @@ export function withFrameResize(board: PlaitBoard): PlaitBoard {
       const oppositeCorner = RectangleClient.getCornerPoints(rectangle)[(handleIndex + 2) % 4];
       resizeFrame(board, element.id, getFramePoints(oppositeCorner, endPoint, isShift));
     },
-    afterResize: ({ element }) => settleFrame(board, element.id),
+    // Plait has ended the resize by now, and settling belongs to the same undo step.
+    afterResize: ({ element }) => PlaitHistoryBoard.withMerging(board, () => settleFrame(board, element.id)),
   });
 }

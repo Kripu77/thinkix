@@ -1,4 +1,4 @@
-import { IS_TEXT_EDITABLE, NS, PlaitBoard, Transforms, createG, getElementById } from '@plait/core';
+import { IS_TEXT_EDITABLE, NS, PlaitBoard, Transforms, createG } from '@plait/core';
 import { getFrameRect, sortFrames, type Frame, type Point } from '@thinkix/frames';
 import { renameFrame } from './rename-frame';
 
@@ -112,7 +112,8 @@ export class FrameName {
   }
 
   private select(): void {
-    const element = getElementById(this.board, this.frame.id);
+    // Plait's own lookup by id still holds the element as it was before the rename.
+    const element = this.board.children.find(({ id }) => id === this.frame.id);
     if (element) Transforms.addSelectionWithTemporaryElements(this.board, [element]);
   }
 }

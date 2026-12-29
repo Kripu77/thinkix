@@ -28,7 +28,10 @@ function adjustToFrames(board: PlaitBoard, operation: PlaitOperation): PlaitOper
     if (PlaitGroupElement.isGroup(node) || frames.some(({ id }) => id === node.frameId)) return { ...operation, path };
     // It is not drawn yet, and a mind map only has a size once it is: its corner decides.
     const frame = findFrameFor(node, RectangleClient.getRectangleByPoints(node.points ?? []), frames);
-    return { ...operation, path, node: frame ? { ...node, frameId: frame.id } : node };
+    if (!frame) return { ...operation, path };
+    // Drawing tools select the very object they added, so a copy would lose the selection.
+    const member = Object.isFrozen(node) ? { ...node } : node;
+    return { ...operation, path, node: Object.assign(member, { frameId: frame.id }) };
   }
   if (operation.type === 'move_node' && operation.newPath.length === 1) {
     const [index] = operation.newPath;

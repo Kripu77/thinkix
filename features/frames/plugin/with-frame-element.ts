@@ -1,4 +1,5 @@
 import {
+  PlaitBoard,
   RectangleClient,
   cacheSelectedElements,
   getHitElementByPoint,
@@ -6,11 +7,11 @@ import {
   isHitSelectedRectangle,
   toHostPoint,
   toViewBoxPoint,
-  type PlaitBoard,
   type PlaitElement,
   type Point,
 } from '@plait/core';
 import { FRAME_TYPE, getFrameRect, isFrame, type Frame } from '@thinkix/frames';
+import { ERASER_POINTER } from '@/shared/constants';
 import { FrameComponent, editFrameName, isOnFrameName } from './frame-component';
 
 const EDGE_REACH = 6;
@@ -38,6 +39,8 @@ export function withFrameElement(board: PlaitBoard): PlaitBoard {
 
   board.isHit = (element, point, isStrict) => {
     if (!isFrame(element)) return isHit(element, point, isStrict);
+    // Rubbing something out near the edge must not take the frame with it.
+    if (PlaitBoard.isPointer(board, ERASER_POINTER)) return false;
     return isOnEdge(board, element, point) || isOnFrameName(element, point);
   };
 
