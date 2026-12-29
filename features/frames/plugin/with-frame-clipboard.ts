@@ -14,9 +14,9 @@ import {
   type Point,
 } from '@plait/core';
 import { buildClipboardData } from '@plait/common';
-import { PlaitDrawElement } from '@plait/draw';
 import { findFrameFor, getFrameRect, getFrames, getMembers, insertFrame, isFrame, sortFrames } from '@thinkix/plait-utils';
 import { focusBounds } from '@/features/board/utils';
+import { withArrowsBetween } from '@/features/board/utils/bound-arrows';
 
 const COPY_GAP = 80;
 
@@ -42,13 +42,6 @@ export function withFrameClipboard(board: PlaitBoard): PlaitBoard {
     return getMembers(board.children, source).filter(({ id }) => !known.has(id));
   };
 
-  const getArrowsBetween = (elements: PlaitElement[]) => {
-    const ids = new Set(elements.map(({ id }) => id));
-    return board.children
-      .filter(PlaitDrawElement.isArrowLine)
-      .filter(({ id, source, target }) => !ids.has(id) && ids.has(source.boundId ?? '') && ids.has(target.boundId ?? ''));
-  };
-
   board.getRelatedFragment = (elements, originData) => {
     const contents = isMoveOnly ? getContents(originData?.length ? originData : getSelectedElements(board)) : [];
     return getRelatedFragment([...elements, ...contents], originData);
@@ -65,8 +58,7 @@ export function withFrameClipboard(board: PlaitBoard): PlaitBoard {
       return withoutRelatedMembers(() => buildFragment(clipboardContext, rectangle, operationType, originData));
     }
 
-    const carried = [...source, ...getContents(source)];
-    const everything = [...carried, ...getArrowsBetween(carried)];
+    const everything = withArrowsBetween(board, [...source, ...getContents(source)]);
     // The delete that follows a cut takes what is selected.
     if (operationType === WritableClipboardOperationType.cut) cacheSelectedElements(board, everything);
     const context = addOrCreateClipboardContext(clipboardContext, {

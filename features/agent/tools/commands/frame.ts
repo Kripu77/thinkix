@@ -1,6 +1,6 @@
 import { getElementsInGroupByElement, idCreator, type PlaitBoard, type PlaitElement } from '@plait/core';
-import { PlaitDrawElement } from '@plait/draw';
 import { getFitPoints, getFrames, insertFrame, isFrame, settleFrame } from '@thinkix/plait-utils';
+import { withArrowsBetween } from '@/features/board/utils/bound-arrows';
 import { detectDiagrams } from '../connection-graph';
 import { fail, succeed, type CommandSpec } from './command';
 import { findElements } from './elements';
@@ -17,13 +17,7 @@ function findWholeDiagrams(board: PlaitBoard, elements: PlaitElement[]): PlaitEl
 function collect(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
   const items = [...elements, ...findWholeDiagrams(board, elements)]
     .flatMap((element) => getElementsInGroupByElement(board, element));
-  const ids = new Set(items.map(({ id }) => id));
-  const arrows = board.children.filter(
-    (element) =>
-      PlaitDrawElement.isArrowLine(element) &&
-      [element.source, element.target].every(({ boundId }) => ids.has(boundId ?? '')),
-  );
-  return [...items, ...arrows];
+  return withArrowsBetween(board, items);
 }
 
 export const frame: CommandSpec = {
