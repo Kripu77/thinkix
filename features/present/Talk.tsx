@@ -8,7 +8,7 @@ import { isCommentOpen, useCommentStore } from '@/features/comments';
 import { useBoardItems } from '@/features/board/hooks/use-board-items';
 import { DEFAULT_TOOL } from '@/shared/constants';
 import { TalkBar } from './TalkBar';
-import { endPresenting, presentFrame, restoreFocus, toggleComments } from './present-store';
+import { endPresenting, presentFrame, restoreFocus, toggleComments, usePresentStore } from './present-store';
 import { useIsIdle } from './use-is-idle';
 import { useTalkTool, useTalkView } from './use-talk-view';
 
@@ -145,7 +145,8 @@ export function Talk({ presenting }: { presenting: Presenting }) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown, { capture: true });
       if (document.fullscreenElement) void document.exitFullscreen();
-      restoreFocus(board);
+      // Strict Mode also cleans up while the talk goes on.
+      if (!usePresentStore.getState().presenting) restoreFocus(board);
     };
   }, [board]);
 
