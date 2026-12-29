@@ -80,6 +80,30 @@ test('loads nothing of the templates before the gallery opens, then only the boa
   expect(requested).toEqual(['brainstorm', 'team-retro', 'team-retro-full']);
 });
 
+test('zooms and drags around a template, while the search keeps the keys', async ({ page }) => {
+  await openBoard(page);
+  await startButton(page).click();
+  const title = preview(page).getByText('How do we get more people', { exact: false }).first();
+  await expect(title).toBeVisible();
+  const zoomIn = gallery(page).getByRole('button', { name: 'Zoom in' });
+  const fitted = (await title.boundingBox())!;
+
+  await zoomIn.click();
+  await expect.poll(async () => (await title.boundingBox())!.width).toBeGreaterThan(fitted.width * 1.05);
+  const zoomed = (await title.boundingBox())!;
+  const frame = (await gallery(page).locator('.viewport-container').boundingBox())!;
+  const middle: [number, number] = [frame.x + frame.width / 2, frame.y + frame.height / 2];
+  await drag(page, middle, [middle[0] - 90, middle[1] + 40]);
+  await expect.poll(async () => (await title.boundingBox())!.x).toBeLessThan(zoomed.x - 40);
+
+  await page.keyboard.press('ArrowDown');
+  await expect(option(page, 'What to do first')).toHaveAttribute('aria-selected', 'true');
+  await expect(gallery(page).getByRole('button', { name: 'Insert on board' })).toBeEnabled();
+  await page.keyboard.press('Enter');
+  await expect(gallery(page)).toHaveCount(0);
+  await expect.poll(() => elementCount(page)).toBeGreaterThan(0);
+});
+
 test('adds a template beside the work with one undo, and makes a new board without touching the old one', async ({ page }) => {
   await openBoard(page);
   const place = await startButton(page).boundingBox();
@@ -209,7 +233,7 @@ test.describe('on a phone', () => {
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
 
-  test('chooses with one tap, inserts the Full version, closes when the preview is dragged down, and makes a board', async ({ page }) => {
+  test('chooses with one tap, inserts the Full version, looks around the preview, closes when the sheet is dragged down, and makes a board', async ({ page }) => {
     await openBoard(page);
     await startButton(page).tap();
     await expect(preview(page)).toContainText('Saturday market');
@@ -248,7 +272,11 @@ test.describe('on a phone', () => {
     await openFromMenu(page);
     // A trial tap waits until the drawer has stopped sliding.
     await insert.tap({ trial: true });
-    await dragDown(page, preview(page), 450);
+    const above = (await preview(page).boundingBox())!.y;
+    await dragDown(page, preview(page), 60);
+    await expect.poll(async () => (await preview(page).boundingBox())!.y).toBeGreaterThan(above + 30);
+    await expect(insert).toBeVisible();
+    await dragDown(page, gallery(page).getByRole('status'), 450);
     await expect(gallery(page)).toHaveCount(0);
     await expect(page.getByTestId('app-menu-button')).toBeFocused();
     expect(await elementCount(page)).toBe(113);

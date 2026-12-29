@@ -11,6 +11,7 @@ import { addImageRenderer } from '@/features/board/plugins/add-image-renderer';
 import { addTextRenderer } from '@/features/board/plugins/add-text-renderer';
 import { withStickyNote } from '@/features/board/plugins/with-sticky-note';
 import { THINKIX_MIND_THEME_COLORS } from '@/features/board/utils';
+import { ZoomToolbar } from '@/features/toolbar/components/ZoomToolbar';
 import '@/app/styles/plait-react-board.css';
 
 const PLUGINS: PlaitPlugin[] = [
@@ -26,7 +27,7 @@ const PLUGINS: PlaitPlugin[] = [
 const OPTIONS = {
   readonly: true,
   hideScrollbar: false,
-  disabledScrollOnNonFocus: true,
+  disabledScrollOnNonFocus: false,
   themeColors: THINKIX_MIND_THEME_COLORS,
 };
 
@@ -53,6 +54,9 @@ export function BoardPreview({ elements, theme, ref }: BoardPreviewProps) {
   return (
     <Wrapper key={theme?.themeColorMode} value={elements} options={OPTIONS} plugins={PLUGINS} theme={theme}>
       <Board className="h-full w-full" />
+      <div className="absolute bottom-3 left-3">
+        <ZoomToolbar />
+      </div>
       <FitToFrame ref={ref} />
       <ReleaseElements />
     </Wrapper>

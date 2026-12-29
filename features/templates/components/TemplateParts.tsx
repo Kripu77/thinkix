@@ -59,7 +59,8 @@ export function TemplateList({ version, onSelect, ref }: TemplateListProps) {
 export function TemplatePreview({ elements, isPending, previewRef, retry, template, theme }: TemplateChoice) {
   if (elements) {
     return (
-      <div className="h-full" inert>
+      // Search keeps the focus while someone looks around, so arrows and Enter go on working.
+      <div className="relative h-full" onMouseDown={(event) => event.preventDefault()}>
         <BoardPreview elements={elements} ref={previewRef} theme={theme} />
       </div>
     );
