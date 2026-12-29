@@ -19,7 +19,7 @@ const MIN_DRAG = 5;
 function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: () => void }) {
   const board = useBoard();
   const letGo = useEffectEvent(onLetGo);
-  const showAgain = useEffectEvent(() => void showFrame(board, frameId));
+  const showAgain = useEffectEvent(() => showFrame(board, frameId));
 
   // Before the view moves to the talk, which useTalkView does in the same phase.
   useLayoutEffect(() => {

@@ -1,7 +1,7 @@
 import { act } from '@testing-library/react';
 import { getViewportOrigination } from '@plait/core';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { glideTo } from '@/features/board/utils/camera';
+import { glideTo, stopGlide } from '@/features/board/utils/camera';
 import { renderBoard } from './render-board';
 
 const FAR = { origination: [400, 200] as [number, number], zoom: 2 };
@@ -17,11 +17,11 @@ afterEach(() => {
 
 const wait = (ms: number) => act(async () => void vi.advanceTimersByTime(ms));
 
-it('stops where it is when cancelled, and an old cancel leaves a newer glide alone', async () => {
+it('stops where it is, and goes on from there', async () => {
   const board = await renderBoard();
-  const cancelFirst = glideTo(board, FAR);
+  glideTo(board, FAR);
   await wait(100);
-  cancelFirst();
+  stopGlide(board);
   const stopped = board.viewport.zoom;
   expect(stopped).toBeGreaterThan(1);
   expect(stopped).toBeLessThan(2);
@@ -29,7 +29,6 @@ it('stops where it is when cancelled, and an old cancel leaves a newer glide alo
   expect(board.viewport.zoom).toBe(stopped);
 
   glideTo(board, NEAR);
-  cancelFirst();
   await wait(1000);
   expect(board.viewport.zoom).toBe(NEAR.zoom);
   expect(getViewportOrigination(board)?.[0]).toBeCloseTo(NEAR.origination[0]);
@@ -47,6 +46,6 @@ it('goes only to the newest place when a second glide starts', async () => {
 it('jumps at once when the person asked for less motion', async () => {
   const board = await renderBoard();
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
-  await act(async () => void glideTo(board, FAR));
+  await act(async () => glideTo(board, FAR));
   expect(board.viewport.zoom).toBe(FAR.zoom);
 });

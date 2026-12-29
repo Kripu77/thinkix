@@ -35,11 +35,11 @@ function getView(board: PlaitBoard, frameId: string | null): { camera: Camera; h
   };
 }
 
-/** Moves the view to a frame, or to the whole board for null, as in a talk. Returns a function that stops it. */
-export function showFrame(board: PlaitBoard, frameId: string | null): () => void {
+/** Moves the view to a frame, or to the whole board for null, as in a talk. */
+export function showFrame(board: PlaitBoard, frameId: string | null): void {
   const view = getView(board, frameId);
-  if (!view) return () => {};
-  return glideTo(board, view.camera, TALK_GLIDE_MS, { pullBack: PULL_BACK, onStep: surroundOnTheWay(view.hole) });
+  if (!view) return;
+  glideTo(board, view.camera, TALK_GLIDE_MS, { pullBack: PULL_BACK, onStep: surroundOnTheWay(view.hole) });
 }
 
 /** The same without the glide, for a screen or a frame that changed its shape. */

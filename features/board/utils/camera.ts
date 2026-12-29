@@ -60,7 +60,7 @@ export function moveTo(board: PlaitBoard, { origination, zoom }: Camera): void {
 }
 
 /**
- * Moves the view until it arrives, the person moves the board themselves, or the returned function is called.
+ * Moves the view until it arrives, the person moves the board themselves, or stopGlide is called.
  * A newer glide replaces an older one and starts where that one was.
  */
 export function glideTo(
@@ -68,7 +68,7 @@ export function glideTo(
   target: Camera,
   duration = DEFAULT_GLIDE_MS,
   { pullBack = 0, onStep, onEnd }: GlideOptions = {},
-): () => void {
+): void {
   stopGlide(board);
 
   const start = getCamera(board);
@@ -81,7 +81,7 @@ export function glideTo(
     moveTo(board, target);
     onStep?.(1);
     onEnd?.();
-    return () => {};
+    return;
   }
 
   const glide = new AbortController();
@@ -112,5 +112,4 @@ export function glideTo(
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
-  return stop;
 }
