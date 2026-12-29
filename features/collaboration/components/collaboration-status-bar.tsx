@@ -19,7 +19,7 @@ const STATUS = {
 };
 
 const getInitials = (name: string) =>
-  name.split(/\s+/).slice(0, 2).map((word) => [...word][0]).join('').toUpperCase();
+  name.trim().split(/\s+/).slice(0, 2).map((word) => [...word][0]).join('').toUpperCase();
 
 function Avatar({ user, label }: { user: CollaborationUser; label: string }) {
   return (
@@ -62,8 +62,8 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
         {statusDot}
         <span className={cn(STATUS_TEXT, 'mx-1.5')} data-testid="collaboration-status-text">{statusText}</span>
         <div className="flex items-center -space-x-1.5">
-          {others.slice(0, MAX_OTHERS).map((other) => (
-            <Avatar key={other.id} user={other} label={other.name} />
+          {others.slice(0, MAX_OTHERS).map((other, index) => (
+            <Avatar key={index} user={other} label={other.name} />
           ))}
           {hiddenCount > 0 && <span className={cn(STATUS_TEXT, 'pl-2.5')}>+{hiddenCount}</span>}
           {session && (
@@ -85,23 +85,26 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
           </Button>
         )}
         <Button
+          aria-label="Copy link"
+          className={THEME.toolbar.button}
           data-testid="collaboration-share-button"
           onClick={() => shareLink(roomId)}
-          size="sm"
+          size="icon"
+          title="Copy link"
           variant="ghost"
         >
-          <LinkSimpleIcon weight="bold" />
-          Copy link
+          <LinkSimpleIcon />
         </Button>
         <Button
-          aria-label="Leave collaboration"
+          aria-label="Stop sharing"
+          className={THEME.toolbar.button}
           data-testid="collaboration-leave-button"
           onClick={onDisableCollaboration}
-          size="icon-sm"
+          size="icon"
           title="Stop sharing"
           variant="ghost"
         >
-          <XIcon weight="bold" />
+          <XIcon />
         </Button>
       </div>
 
