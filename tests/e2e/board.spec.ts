@@ -241,6 +241,7 @@ test('hand-drawn style redraws what is already there, and turns back off', async
   await drag(page, [500, 300], [700, 400]);
   await page.keyboard.press('Escape');
   await page.mouse.dblclick(600, 350);
+  await expect(page.locator('[contenteditable="true"]')).toBeFocused();
   await page.keyboard.type('Plan');
   await page.mouse.click(300, 600);
 
@@ -364,7 +365,7 @@ test('markdown becomes a mind map that follows the board theme', async ({ page }
   const fill = async () => (await savedBoards(page))[0].elements[0]?.fill;
   await expect.poll(fill).toBeTruthy();
 
-  for (const [theme, color] of [['dark', '#1f2937'], ['starry', '#17344b'], ['soft', '#ffffff']]) {
+  for (const [theme, color] of [['dark', '#181b26'], ['starry', '#17344b'], ['soft', '#ffffff']]) {
     await openAppMenu(page);
     await page.getByTestId('app-menu-theme-trigger').click();
     await page.getByTestId(`app-menu-theme-${theme}`).click();
