@@ -2,6 +2,7 @@ import { expect, test, type Page, type Route } from '@playwright/test';
 import type { AskInput } from '@thinkix/ai';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
+import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
 import { elementCount, openBoard, savedBoards } from './utils';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
@@ -304,6 +305,26 @@ test('keeps the board when the person stops, reloads or starts another chat inst
   await page.getByRole('button', { name: 'New chat' }).click();
   await expect(list).toBeEmpty();
   await expectKept(3);
+});
+
+test('cannot name the other boards while this one is shared', async ({ page }) => {
+  await fakeLiveblocks(page);
+  let lastRequest = '';
+  await openPane(page, async (route, turn) => {
+    lastRequest = JSON.stringify(route.request().postDataJSON().messages.at(-1));
+    await fulfillUIMessageStream(route, [run('mkdir Salaries'), say('Made it.'), run('ls /', 'cd Salaries'), say('Looked.')][turn - 1]);
+  });
+  await send(page, 'Make a board');
+  await expect(page.getByTestId('agent-message-list')).toContainText('Made it.');
+
+  await page.goto(`/?room=${FAKE_ROOM}`);
+  await page.getByTestId('agent-toggle').click();
+  await page.getByRole('button', { name: 'New chat' }).click();
+  await send(page, 'What boards do I have?');
+  await expect(page.getByTestId('agent-message-list')).toContainText('Looked.');
+  expect(lastRequest).toContain('[current]');
+  expect(lastRequest).toContain('This board is shared');
+  expect(lastRequest).not.toContain('/Salaries/');
 });
 
 test('pauses a reply that never ends, counting again once the person answers or writes', async ({ page }) => {
