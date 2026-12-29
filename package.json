@@ -90,6 +90,7 @@
     "vitest": "^4.0.18"
   },
   "patchedDependencies": {
-    "@plait/draw@0.92.3": "patches/@plait%2Fdraw@0.92.3.patch"
+    "@plait/draw@0.92.3": "patches/@plait%2Fdraw@0.92.3.patch",
+    "@plait/mind@0.92.3": "patches/@plait%2Fmind@0.92.3.patch"
   }
 }

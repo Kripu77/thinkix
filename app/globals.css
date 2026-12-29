@@ -210,6 +210,10 @@
   line-height: 27px;
 }
 
+.plait-text-container:not([contenteditable='true']) {
+  user-select: none;
+}
+
 .dark .plait-board-container :is(.plait-text-container, .slate-editable-container) {
   color: #f8fafc;
 }

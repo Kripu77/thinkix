@@ -27,6 +27,7 @@ import { withBoardFocus } from '../plugins/with-board-focus';
 import { withTextTyping } from '../plugins/with-text-typing';
 import { withScribble } from '../plugins/scribble';
 import { withEraser } from '../plugins/with-eraser';
+import { withMindResize } from '../plugins/with-mind-resize';
 import { withStickyNote } from '../plugins/with-sticky-note';
 import { withHanddrawn } from '../plugins/handdrawn-mode';
 import { withToolSync } from '../plugins/with-tool-sync';
@@ -73,6 +74,7 @@ const createPlugins = (onPencilModeChange?: (isPencilMode: boolean) => void): Pl
   addImageRenderer,
   withGroup,
   withMind,
+  withMindResize,
   addEmojiRenderer,
   (board: PlaitBoard) => addPenMode(board, onPencilModeChange),
   addImageInteractions,

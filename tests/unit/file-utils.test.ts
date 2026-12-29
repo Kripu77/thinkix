@@ -53,6 +53,7 @@ describe('loadBoardFromFile', () => {
     ['an element without an id', withElement({ id: undefined })],
     ['an element without points', withElement({ points: undefined })],
     ['a point that is not a number', withElement({ points: [[0, null]] })],
+    ['a node offset that is not a point', withElement({ offset: ['left', 0] })],
     ['a broken nested element', withElement({ children: [{}] })],
     ['an element no plugin draws', withElement({ type: 'unknown' })],
     ['a script link', withElement({ text: { children: [{ url: 'javascript:alert(1)' }] } })],

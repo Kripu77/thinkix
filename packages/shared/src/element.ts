@@ -15,9 +15,10 @@ export function isPoint(value: unknown): boolean {
 
 function isElement(value: unknown): value is PlaitElement {
   if (!isRecord(value) || typeof value.id !== 'string' || !value.id) return false;
-  const { points, children } = value;
+  const { points, children, offset } = value;
   return (
     (points === undefined || (Array.isArray(points) && points.every(isPoint))) &&
+    (offset === undefined || isPoint(offset)) &&
     (children === undefined || (Array.isArray(children) && children.every(isElement)))
   );
 }

@@ -1,0 +1,234 @@
+diff --git a/fesm2022/plait-mind.mjs b/fesm2022/plait-mind.mjs
+index 48004a0fa579c5344aee808c6bdc7969b10a2c17..6cab537afac9663e6ede6218a5e8333066ad5d5c 100644
+--- a/fesm2022/plait-mind.mjs
++++ b/fesm2022/plait-mind.mjs
+@@ -1,6 +1,6 @@
+ import { DEFAULT_COLOR, DefaultThemeColor, ColorfulThemeColor, SoftThemeColor, RetroThemeColor, DarkThemeColor, StarryThemeColor, rgbaToHEX, PlaitElement, PlaitNode, Path, isNullOrUndefined, PlaitBoard, getSelectedElements, getI18nValue, idCreator, Transforms, clearSelectedElement, addSelectedElement, distanceBetweenPointAndRectangle, RectangleClient, setDragging, depthFirstRecursion, getIsRecursionFunc, drawRoundRectangle, drawLinearPath, drawBezierPath, setStrokeLinecap, createG, createForeignObject, updateForeignObject, getRectangleByElements, toActiveRectangleFromViewBoxRectangle, ACTIVE_STROKE_WIDTH, SELECTION_RECTANGLE_CLASS_NAME, NODE_TO_PARENT, removeSelectedElement, PlaitHistoryBoard, createText, isSelectionMoving, isDragging, isMovingElements, NODE_TO_INDEX, PlaitPointerType, isMainPointer, toViewBoxPoint, toHostPoint, getHitElementByPoint, distanceBetweenPointAndPoint, CoreTransforms, toActivePointFromViewBoxPoint, BoardTransforms, throttleRAF, getElementById, isTouchDevice, isSelectedElement, isContextmenu, temporaryDisableSelection, hotkeys, createClipboardContext, WritableClipboardType, Point, ResizeCursorClass, WritableClipboardOperationType, addOrCreateClipboardContext } from '@plait/core';
+ import { MindLayoutType, AbstractNode, isIndentedLayout, isHorizontalLogicLayout, ConnectingPosition, isHorizontalLayout, getNonAbstractChildren, isStandardLayout, isLeftLayout, isRightLayout, isVerticalLogicLayout, isTopLayout, isBottomLayout, getCorrectStartEnd, getAbstractLayout, GlobalLayout } from '@plait/layouts';
+-import { StrokeStyle, getFirstTextManage, buildText, getElementSize, DEFAULT_FONT_FAMILY, RESIZE_HANDLE_DIAMETER, getRectangleResizeHandleRefs, addElementOfFocusedImage, ImageGenerator, removeElementOfFocusedImage, getStrokeLineDash, getXDistanceBetweenPoint, moveXOfPoint, moveYOfPoint, Generator, PropertyTransforms, TRANSPARENT, measureElement, isResizing, CommonElementFlavour, WithTextPluginKey, TextManage, isDrawingMode, isDndMode, setCreationMode, BoardCreationMode, isExpandHotkey, isTabHotkey, isEnterHotkey, isVirtualKey, isDelete, isSpaceHotkey, getElementOfFocusedImage, acceptImageTypes, buildImage, withResize, getElementsText } from '@plait/common';
++import { drawHandle, StrokeStyle, getFirstTextManage, buildText, getElementSize, DEFAULT_FONT_FAMILY, RESIZE_HANDLE_DIAMETER, getRectangleResizeHandleRefs, addElementOfFocusedImage, ImageGenerator, removeElementOfFocusedImage, getStrokeLineDash, getXDistanceBetweenPoint, moveXOfPoint, moveYOfPoint, Generator, PropertyTransforms, TRANSPARENT, measureElement, isResizing, CommonElementFlavour, WithTextPluginKey, TextManage, isDrawingMode, isDndMode, setCreationMode, BoardCreationMode, isExpandHotkey, isTabHotkey, isEnterHotkey, isVirtualKey, isDelete, isSpaceHotkey, getElementOfFocusedImage, acceptImageTypes, buildImage, withResize, getElementsText } from '@plait/common';
+ import { DEFAULT_FONT_SIZE, PlaitMarkEditor, MarkTypes, FontSizes } from '@plait/text-plugins';
+ import { Node as Node$1, Path as Path$1 } from 'slate';
+ import { pointsOnBezierCurves } from 'points-on-curve';
+@@ -770,9 +770,16 @@ const insertMindElement = (board, inheritNode, path) => {
+     Transforms.insertNode(board, newElement, path);
+     clearSelectedElement(board);
+     addSelectedElement(board, newElement);
+-    setTimeout(() => {
+-        editTopic(newElement);
+-    });
++    const editWhenMounted = () => {
++        const element = getElementById(board, newElement.id);
++        if (element && !PlaitElement.hasMounted(element)) {
++            requestAnimationFrame(editWhenMounted);
++        }
++        else if (element) {
++            editTopic(element);
++        }
++    };
++    setTimeout(editWhenMounted);
+ };
+ const findLastChild = (child) => {
+     let result = child;
+@@ -868,7 +875,7 @@ const NodeSpace = {
+         if (MindElement.hasImage(element)) {
+             return NodeSpace.getTextTopSpace(board, element) + normalizedSize.height + nodeAndText;
+         }
+-        return nodeAndText + normalizedSize.height + nodeAndText;
++        return Math.max(nodeAndText + normalizedSize.height + nodeAndText, element.manualHeight || 0);
+     },
+     getTopicDynamicWidth(board, element) {
+         const topicSize = getElementSize(board, element.data.topic, { fontSize: getDefaultFontSizeForMindElement(element), fontFamily: DEFAULT_FONT_FAMILY }, NodeSpace.getTopicMaxDynamicWidth(board, element));
+@@ -916,7 +923,7 @@ const NodeSpace = {
+             return NodeSpace.getImageTopSpace(board, element) + element.data.image.height + NodeDefaultSpace.vertical.imageAndText;
+         }
+         else {
+-            return nodeAndText;
++            return (NodeSpace.getNodeHeight(board, element) - NodeSpace.getTopicHeight(board, element)) / 2;
+         }
+     },
+     getImageTopSpace(board, element) {
+@@ -1218,14 +1225,16 @@ const detectDropTarget = (board, detectPoint, dropTarget, activeElements) => {
+         if (!MindElement.isMindElement(board, element) || detectResult) {
+             return;
+         }
++        dropTarget = null;
+         const node = MindElement.getNode(element);
++        if (!activeElements.every((active) => isValidTarget(active, element))) {
++            return;
++        }
+         const directions = directionDetector(node, detectPoint);
+         if (directions) {
+             detectResult = directionCorrector(board, node, directions);
+         }
+-        dropTarget = null;
+-        const isValid = activeElements.every((element) => isValidTarget(element, node.origin));
+-        if (detectResult && isValid) {
++        if (detectResult) {
+             dropTarget = { target: node.origin, detectResult: detectResult[0] };
+         }
+     }, getIsRecursionFunc(board));
+@@ -1909,6 +1918,9 @@ class NodeActiveGenerator extends Generator {
+             strokeG.classList.add('abstract-element');
+         }
+         activeG.appendChild(strokeG);
++        if (getSelectedElements(this.board).length === 1 && !AbstractNode.isAbstract(element)) {
++            RectangleClient.getCornerPoints(activeRectangleWithInflated).forEach((corner) => activeG.appendChild(drawHandle(this.board, corner)));
++        }
+         activeG.classList.add(SELECTION_RECTANGLE_CLASS_NAME);
+         return activeG;
+     }
+@@ -3060,11 +3072,31 @@ class PlaitMindComponent extends MindNodeComponent {
+         const { x, y, hGap, vGap } = this.root;
+         const offsetX = x + hGap;
+         const offsetY = y + vGap;
+-        depthFirstRecursion(this.root, (node) => {
+-            node.x = node.x - offsetX + element.points[0][0];
+-            node.y = node.y - offsetY + element.points[0][1];
++        const canMirror = isHorizontalLayout(element.layout || getDefaultLayout());
++        // Descendants keep their place around a moved node, mirrored when it crosses to the other side of its parent.
++        const place = (node, parent, isMirrored, shiftX, shiftY) => {
++            const layoutX = node.x - offsetX + element.points[0][0];
++            const layoutY = node.y - offsetY + element.points[0][1];
++            node.x = isMirrored ? shiftX - layoutX - node.width : shiftX + layoutX;
++            const offset = parent && node.origin.offset;
++            if (offset) {
++                node.x += offset[0];
++                shiftX += offset[0];
++                shiftY += offset[1];
++                const isLeft = node.x + node.width / 2 < parent.x + parent.width / 2;
++                if (canMirror && isLeft !== (Boolean(node.left) !== isMirrored)) {
++                    isMirrored = !isMirrored;
++                    shiftX = isMirrored ? node.x + layoutX + node.width : node.x - layoutX;
++                }
++            }
++            node.y = layoutY + shiftY;
++            if (isMirrored) {
++                node.left = !node.left;
++            }
+             MIND_ELEMENT_TO_NODE.set(node.origin, node);
+-        });
++            node.children.forEach((child) => place(child, node, isMirrored, shiftX, shiftY));
++        };
++        place(this.root, null, false, 0, 0);
+     }
+ }
+ 
+@@ -3074,10 +3106,15 @@ const withNodeDnd = (board) => {
+     let activeElements = [];
+     let correspondingElements = [];
+     let startPoint;
+-    let dragFakeNodeG;
++    let startOffsets = null;
+     let fakeDropNodeG;
+     let dropTarget = null;
+     let targetPath;
++    const refreshActiveElements = () => {
++        const refresh = (elements) => elements.map((element) => getElementById(board, element.id)).filter(Boolean);
++        activeElements = refresh(activeElements);
++        correspondingElements = refresh(correspondingElements);
++    };
+     board.pointerDown = (event) => {
+         if (PlaitBoard.isReadonly(board) ||
+             PlaitBoard.hasBeenTextEditing(board) ||
+@@ -3117,6 +3154,7 @@ const withNodeDnd = (board) => {
+                 return;
+             }
+             setMindDragging(board, true);
++            refreshActiveElements();
+             fakeDropNodeG?.remove();
+             const detectPoint = toViewBoxPoint(board, toHostPoint(board, event.x, event.y));
+             dropTarget = detectDropTarget(board, detectPoint, dropTarget, [...activeElements, ...correspondingElements]);
+@@ -3127,30 +3165,32 @@ const withNodeDnd = (board) => {
+             }
+             const offsetX = endPoint[0] - startPoint[0];
+             const offsetY = endPoint[1] - startPoint[1];
+-            dragFakeNodeG?.remove();
+-            dragFakeNodeG = createG();
+-            [...activeElements, ...correspondingElements].forEach((element) => {
+-                addActiveOnDragOrigin(element);
+-            });
+-            activeElements.forEach((element) => {
+-                const nodeG = drawFakeDragNode(board, element, offsetX, offsetY);
+-                dragFakeNodeG?.appendChild(nodeG);
++            const isFirstMove = !startOffsets;
++            if (isFirstMove && !activeElements.every((element) => isSelectedElement(board, element))) {
++                clearSelectedElement(board);
++                activeElements.forEach((element) => addSelectedElement(board, element));
++            }
++            startOffsets ??= new Map(activeElements.map((element) => [element.id, element.offset ?? [0, 0]]));
++            const moveNodes = () => getFirstLevelElement(activeElements).forEach((element) => {
++                const [x, y] = startOffsets.get(element.id) ?? [0, 0];
++                Transforms.setNode(board, { offset: [x + offsetX, y + offsetY] }, PlaitBoard.findPath(board, element));
+             });
+-            PlaitBoard.getHost(board).appendChild(dragFakeNodeG);
++            if (isFirstMove) {
++                PlaitHistoryBoard.withNewBatch(board, moveNodes);
++            }
++            else {
++                PlaitHistoryBoard.withMerging(board, moveNodes);
++            }
+             return;
+         }
+         pointerMove(event);
+     };
+     board.globalPointerUp = (event) => {
++        refreshActiveElements();
+         const firstLevelElements = getFirstLevelElement(activeElements);
+         if (!board.options.readonly && firstLevelElements.length) {
+             firstLevelElements.push(...correspondingElements);
+-            if (isDragging(board)) {
+-                firstLevelElements.forEach((element) => {
+-                    removeActiveOnDragOrigin(element);
+-                });
+-            }
+-            if (dropTarget) {
++            if (dropTarget) PlaitHistoryBoard.withMerging(board, () => {
+                 const targetPathRef = board.pathRef(targetPath);
+                 const targetPreviousPathRef = Path.hasPrevious(targetPath) && board.pathRef(Path.previous(targetPath));
+                 const targetElementPathRef = board.pathRef(PlaitBoard.findPath(board, dropTarget.target));
+@@ -3161,7 +3201,7 @@ const withNodeDnd = (board) => {
+                     if (AbstractNode.isAbstract(element)) {
+                         return adjustAbstractToNode(element);
+                     }
+-                    return element;
++                    return { ...element, offset: undefined };
+                 });
+                 const hasPreviousNode = targetPath[targetPath.length - 1] !== 0;
+                 if (hasPreviousNode) {
+@@ -3221,11 +3261,10 @@ const withNodeDnd = (board) => {
+                     }
+                 });
+                 Transforms.addSelectionWithTemporaryElements(board, setActiveElements);
+-            }
++            });
+             setMindDragging(board, false);
+             activeElements = [];
+-            dragFakeNodeG?.remove();
+-            dragFakeNodeG = undefined;
++            startOffsets = null;
+             fakeDropNodeG?.remove();
+             fakeDropNodeG = undefined;
+             dropTarget = null;
+@@ -4254,7 +4293,7 @@ const withMind = (baseBoard) => {
+         }
+         dblClick(event);
+     };
+-    return withEmoji(withNodeResize(withNodeImageResize(withNodeImage(withNodeMore(withMindFragment(withMindHotkey(withMindExtend(withCreateMind(withAbstract(withNodeDnd(board)))))))))));
++    return withEmoji((withNodeImageResize(withNodeImage(withNodeMore(withMindFragment(withMindHotkey(withMindExtend(withCreateMind(withAbstract(withNodeDnd(board)))))))))));
+ };
+ 
+ class MindEmojiBaseComponent {
+diff --git a/index.d.ts b/index.d.ts
+index c2be5e57cfee895c7a65d2a74c2427b0191b3fbe..13494f1ff92677e860e1ee7741bf5fdd88345bbe 100644
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -27,6 +27,8 @@ interface ImageData extends BaseData {
+ interface BaseMindElement extends PlaitElement {
+     rightNodeCount?: number;
+     manualWidth?: number;
++    manualHeight?: number;
++    offset?: Point;
+     fill?: string;
+     strokeColor?: string;
+     strokeWidth?: number;
