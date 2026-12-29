@@ -10,6 +10,7 @@ import { SignOutDialog } from './SignOutDialog';
 import { SyncOffer } from './SyncOffer';
 
 const SEND_DELAY = 3_000;
+const LIMIT_RESET = 61_000;
 
 const isSomeoneElse = (session: Session, accountId: string) =>
   session.status === 'guest' || (session.status === 'signed-in' && session.id !== accountId);
@@ -30,11 +31,16 @@ function keepBoardListFresh(): () => void {
 
 function startSending(): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const send = () => {
+  let isStopped = false;
+  const sync = async (isFull: boolean) => {
     clearTimeout(timer);
-    void syncBoards({ isFull: false });
+    const { hasSentTooMany } = await syncBoards({ isFull });
+    if (!hasSentTooMany || isStopped) return;
+    clearTimeout(timer);
+    timer = setTimeout(syncAll, LIMIT_RESET);
   };
-  const syncAll = () => void syncBoards({ isFull: true });
+  const send = () => void sync(false);
+  const syncAll = () => void sync(true);
   const isHidden = () => document.visibilityState === 'hidden';
 
   const stopWatching = useBoardStore.subscribe(({ boards }, before) => {
@@ -49,6 +55,7 @@ function startSending(): () => void {
   syncAll();
 
   return () => {
+    isStopped = true;
     clearTimeout(timer);
     stopWatching();
     document.removeEventListener('visibilitychange', handleVisibility);
