@@ -53,11 +53,11 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 
 ### Comments — default is zero
 
-Names and structure explain the code. Write a comment only when deleting it would lead someone to break something: a security trap or a library quirk. Never say what the code does.
+Names and structure explain the code. Write a comment only when deleting it would lead someone to break something that no test catches: a security trap, lost data, or a library or browser quirk. Never say what the code does. If a test guards it, the test is the comment.
 
 ```ts
-// Liveblocks never sends undefined.
-updateMyPresence({ cursor: null });
+// A write that is tried again could be stored twice.
+const redis = connectRedis({ retries: 0 });
 ```
 
 `thinkix/no-slop-comments` runs in `bun run lint`, before every push and on every pull request. It allows one `//` line of at most 80 characters, never two in a row, and three in a file. It refuses `/* */` blocks, JSDoc included.

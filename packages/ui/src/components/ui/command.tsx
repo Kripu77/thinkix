@@ -5,7 +5,6 @@ import { Command as CommandPrimitive } from 'cmdk';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { cn } from '../../lib/utils';
 
-// The built-in match accepts scattered letters.
 function matchWords(_: string, search: string, keywords: string[] = []): number {
   const text = keywords.join(' ').toLowerCase();
   const words = search.toLowerCase().split(/\s+/);

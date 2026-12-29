@@ -37,7 +37,6 @@ function styleText(element: PlaitElement, style: Properties): Properties | null 
 
   const body = getTextBody(element);
   const children = body?.children.length ? body.children : [{ text: '' }];
-  // Otherwise the tail of the old formatted text survives.
   const runs = 'text' in style ? children.slice(0, 1) : children;
   return withTextBody(element, {
     ...(body ?? { autoSize: true }),

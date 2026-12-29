@@ -3,7 +3,6 @@ import type { CommentPlace } from '@thinkix/shared';
 type CommentAuthorship = {
   authorName: string;
   isAssistant?: boolean;
-  // The author's own clock, so nothing may rely on it.
   writtenAt?: number;
 };
 

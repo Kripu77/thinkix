@@ -175,7 +175,7 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
         setDoc(roomDoc);
         setIsRoomLoaded((isLoaded) => isLoaded || !roomDoc.isEmpty);
         setIsKeptInBrowser(true);
-        // Changes from the browser's copy only leave with a sync that starts after.
+        // Without a new sync, changes made offline never leave the browser.
         provider.rootDocHandler.syncDoc();
       },
       onLost: () => {

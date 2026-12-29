@@ -137,7 +137,6 @@ export class BoardDrawing {
     this.isFollowing = false;
   };
 
-  // The same id on a second read finds the shape already drawn.
   private idOf = (key: string) => {
     const hash = toHexString(digest(encodeUtf8(`${this.toolCallId}/${key}`)));
     return parseInt(hash.slice(0, ID_HEX_DIGITS), 16).toString(36);

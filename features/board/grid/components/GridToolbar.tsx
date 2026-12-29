@@ -18,7 +18,6 @@ export function GridToolbar() {
   const gridConfig = useGridConfig();
   const { type } = gridConfig.config;
 
-  // Mounting a board fires no change event.
   useEffect(() => refreshGrid(board), [board]);
 
   if (state.isMobile) return null;

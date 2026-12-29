@@ -50,7 +50,6 @@ const toUsage = (requests: Count, daySteps: Pick<Count, 'remaining'>): Assistant
 });
 
 function hashAddress(request: Request) {
-  // Vercel overwrites this header, so a client cannot fake its address.
   const address = request.headers.get('x-forwarded-for') ?? 'unknown';
   return createHash('sha256').update(address).digest('hex');
 }
@@ -102,7 +101,6 @@ export async function countStep(request: Request, visitorId: string, isNewReques
       const tooFast = recent.find(({ success }) => !success);
       if (tooFast) return refuseUntil(tooFast.reset, 'You are going too fast. Wait up to 10 minutes, then try again.');
 
-      // Last, so a refused request does not use up everyone's day.
       const site = await siteSteps.limit('all');
       if (!site.success) return refuseUntil(site.reset, 'Today’s limit for everyone is used up. Try again tomorrow.');
     };

@@ -19,7 +19,6 @@ export function usePaneMorph(isOpen: boolean) {
   );
 
   useLayoutEffect(() => {
-    // The browser shortens a transition that turns back.
     const transitions = (paneRef.current?.getAnimations() ?? []) as CSSTransition[];
     const timing = transitions.find(({ transitionProperty }) => transitionProperty === 'scale')?.effect?.getTiming();
     if (!timing) return;

@@ -127,7 +127,6 @@ function HanddrawnSync({ enabled }: { enabled: boolean }) {
     void loadBoardFonts().then(() => {
       if (!isCurrent) return;
       markHanddrawn(board, enabled);
-      // Plait only redraws an element that is a new object.
       redrawBoard(board, listRender, structuredClone(board.children));
     });
     return () => {

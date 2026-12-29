@@ -95,7 +95,6 @@ export function SelectionToolbar() {
       pointerMove(event);
     };
 
-    // Also arrives when the pointer is released outside the board.
     board.globalPointerUp = (event) => {
       setMovingOrDragging(false);
       globalPointerUp(event);

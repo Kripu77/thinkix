@@ -163,7 +163,6 @@ Examples:
       .slice(0, 5)
       .map((element) => serializeElement(element, 'summary', board.children));
 
-    // Last first, so the remaining paths stay valid.
     const targetIds = new Set(withBoundArrows(board, removed).map(({ id }) => id));
     const targets = [...walkElements(board.children)].filter(({ element }) => targetIds.has(element.id));
     for (const { path } of targets.reverse()) Transforms.removeNode(board, path);

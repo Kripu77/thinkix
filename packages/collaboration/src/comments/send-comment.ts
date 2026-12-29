@@ -46,7 +46,6 @@ async function deliver(
   }
 }
 
-// Safe to repeat: Liveblocks accepts an id only once.
 export async function sendComment(room: Room, authorName: string, comment: OutgoingComment): Promise<SendOutcome> {
   const outcome = await deliver(room, authorName, comment);
   if (comment.isResolved) {

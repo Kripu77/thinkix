@@ -21,7 +21,6 @@ export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: 
   }, editedInRoomId);
 }
 
-// Plait sets values it already has when a board opens.
 function changesBoard(operation: PlaitOperation): boolean {
   if (operation.type === 'set_node') {
     return JSON.stringify(operation.properties) !== JSON.stringify(operation.newProperties);
@@ -48,7 +47,6 @@ function isStored(elements: BoardElement[]): boolean {
 
 export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
   const [boardId] = useState(() => useBoardStore.getState().currentBoard?.id);
-  // After a switch the provider briefly holds the previous canvas.
   const [previousCanvas] = useState(board);
   const syncBus = useOptionalSyncBus()?.syncBus;
 
@@ -62,7 +60,6 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     const save = () => {
       clearTimeout(timer);
       timer = undefined;
-      // Another tab may hold newer shapes.
       if (!hasNewContent) {
         void useBoardStore.getState().saveBoard({ id: boardId, viewport: board.viewport }, editedInRoomId);
         return;

@@ -2,7 +2,6 @@ import type { PlaitBoard } from '@plait/core';
 import { hasUnsafeUrl } from '@thinkix/shared';
 import { toast } from '@thinkix/ui';
 
-// Any web page can fill the clipboard with shapes.
 export function withSafeInsert(board: PlaitBoard): PlaitBoard {
   const { insertFragment } = board;
   board.insertFragment = (clipboardData, targetPoint, operationType) => {

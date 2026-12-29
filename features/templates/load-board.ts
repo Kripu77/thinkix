@@ -8,7 +8,6 @@ async function fetchBoard(file: string): Promise<PlaitElement[]> {
   return response.json();
 }
 
-// Not import(): the bundler never retries a script that failed.
 export function loadBoard(file: string): Promise<PlaitElement[]> {
   const board = boards.get(file) ?? fetchBoard(file);
   boards.set(file, board);

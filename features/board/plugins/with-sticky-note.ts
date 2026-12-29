@@ -52,7 +52,6 @@ export const withStickyNote: PlaitPlugin = (board: PlaitBoard) => {
   board.drawElement = (context) =>
     isStickyNote(context.element) ? StickyNoteComponent : drawElement(context);
 
-  // Plait also looks for the text at its unscaled size.
   board.isHit = (element, point, isStrict) =>
     isStickyNote(element) ? board.isInsidePoint(element, point) : isHit(element, point, isStrict);
 

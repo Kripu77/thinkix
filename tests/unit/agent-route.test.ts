@@ -1,4 +1,3 @@
-// The default environment drops cookie headers.
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { USAGE_HEADER } from '@thinkix/ai';

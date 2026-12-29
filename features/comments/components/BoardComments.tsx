@@ -37,7 +37,6 @@ const READABLE_ZOOM = { min: 0.75, max: 1.5 };
 
 function createPinLayer() {
   const layer = document.createElement('div');
-  // Plait's overlay breaks when the scroll area is positioned.
   layer.className = 'pointer-events-none relative z-30 h-0';
   return layer;
 }

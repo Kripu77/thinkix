@@ -149,7 +149,6 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
   initialize: async () => {
     try {
-      // One transaction, so a second tab cannot create a second default board.
       const { boards, activeBoard } = await db.transaction('rw', db.boards, db.metadata, async () => {
         const storedBoards = await db.boards.toArray();
         if (storedBoards.length === 0) {
