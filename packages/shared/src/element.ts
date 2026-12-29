@@ -3,6 +3,10 @@ import type { PlaitElement } from '@plait/core';
 const URL_KEYS = ['url', 'href', 'src'];
 const EXECUTABLE_URL = /^(javascript|vbscript|data(?!:image\/)):/i;
 
+const COLOR_KEY = /^fill$|color$/i;
+// A drawn colour can fetch an address through url() or an escaped spelling of it, so only colour functions pass.
+const PLAIN_COLOR = /^\s*(#?[\w-]*|(rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\([^()\\]*\))\s*$/i;
+
 type UnknownRecord = Record<string, unknown>;
 
 export function isRecord(value: unknown): value is UnknownRecord {
@@ -29,13 +33,17 @@ export function isTopLevelElement(value: unknown): value is PlaitElement {
   return value.type === 'group' || Boolean(value.points?.length);
 }
 
+export function isPlainColor(value: string): boolean {
+  return PLAIN_COLOR.test(value);
+}
+
 export function hasUnsafeUrl(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(hasUnsafeUrl);
   if (!isRecord(value)) return false;
-  return Object.entries(value).some(([key, entry]) =>
-    typeof entry === 'string'
-      ? // Browsers skip control characters and spaces when they read a scheme.
-        URL_KEYS.includes(key) && EXECUTABLE_URL.test(entry.replace(/[\s\p{Cc}]/gu, ''))
-      : hasUnsafeUrl(entry),
-  );
+  return Object.entries(value).some(([key, entry]) => {
+    if (typeof entry !== 'string') return hasUnsafeUrl(entry);
+    if (COLOR_KEY.test(key)) return !isPlainColor(entry);
+    // Browsers skip control characters and spaces when they read a scheme.
+    return URL_KEYS.includes(key) && EXECUTABLE_URL.test(entry.replace(/[\s\p{Cc}]/gu, ''));
+  });
 }
