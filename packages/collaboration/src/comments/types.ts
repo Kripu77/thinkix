@@ -1,11 +1,12 @@
 // Type aliases, not interfaces: Liveblocks metadata must be assignable to its index signature.
 export type CommentPlace = {
+  /** The last place anyone saw it, used once its element is gone. */
   x: number;
   y: number;
   elementId?: string;
-  /** Where on the element, from 0 to 1 across its unrotated box. */
-  anchorX?: number;
-  anchorY?: number;
+  /** From the top left corner of the element's unrotated box. */
+  offsetX?: number;
+  offsetY?: number;
 };
 
 // Names travel with the comment because people here have no account to look up later.

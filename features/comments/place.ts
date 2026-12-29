@@ -1,4 +1,5 @@
 import {
+  calcNewViewBox,
   getElementById,
   getHitElementByPoint,
   getRectangleByElements,
@@ -11,18 +12,13 @@ import {
 import { toBoardCursor } from '@thinkix/collaboration';
 import type { CommentPlace } from '@thinkix/collaboration/comments';
 
-function attach(board: PlaitBoard, [x, y]: Point, element?: PlaitElement): CommentPlace {
+function attach(board: PlaitBoard, point: Point, element?: PlaitElement): CommentPlace {
+  const [x, y] = point;
   const box = element && board.getRectangle(element);
   if (!box) return { x, y };
 
-  const [[left, top]] = rotateAntiPointsByElement(board, [[x, y]], element) ?? [[x, y]];
-  return {
-    x,
-    y,
-    elementId: element.id,
-    anchorX: box.width > 0 ? (left - box.x) / box.width : 0,
-    anchorY: box.height > 0 ? (top - box.y) / box.height : 0,
-  };
+  const [[left, top]] = rotateAntiPointsByElement(board, [point], element) ?? [point];
+  return { x, y, elementId: element.id, offsetX: left - box.x, offsetY: top - box.y };
 }
 
 export function toPlace(board: PlaitBoard, clientX: number, clientY: number): CommentPlace {
@@ -41,12 +37,29 @@ export function toSelectionPlace(board: PlaitBoard, elements: PlaitElement[]): C
   return attach(board, [x + width, y], largest);
 }
 
-/** A place on a deleted element falls back to where the comment was first left. */
-export function toPoint(board: PlaitBoard, { x, y, elementId, anchorX = 0, anchorY = 0 }: CommentPlace): Point {
+export function toPoint(board: PlaitBoard, { x, y, elementId, offsetX = 0, offsetY = 0 }: CommentPlace): Point {
   const element = elementId ? getElementById(board, elementId) : undefined;
   const box = element && board.getRectangle(element);
   if (!box) return [x, y];
 
-  const point: Point = [box.x + anchorX * box.width, box.y + anchorY * box.height];
+  const point: Point = [box.x + offsetX, box.y + offsetY];
   return rotatePointsByElement([point], element)?.[0] ?? point;
+}
+
+/** The board scrolls only one screen past its elements, which is less of it the closer you zoom. */
+export function canScrollTo(board: PlaitBoard, [x, y]: Point, zoom: number): boolean {
+  const [left, top, width, height] = calcNewViewBox(board, zoom);
+  return x > left && x < left + width && y > top && y < top + height;
+}
+
+/** Puts items that are nearer than `reach` to the first of a group into that group. */
+export function groupByDistance<Item extends { point: Point }>(items: Item[], reach: number): Item[][] {
+  const groups: Item[][] = [];
+  for (const item of items) {
+    const [x, y] = item.point;
+    const near = groups.find(([{ point }]) => Math.hypot(point[0] - x, point[1] - y) < reach);
+    if (near) near.push(item);
+    else groups.push([item]);
+  }
+  return groups;
 }
