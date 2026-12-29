@@ -4,6 +4,102 @@
   "source": "web",
   "elements": [
     {
+      "id": "essay-full-section-1",
+      "type": "frame",
+      "name": "Take the question apart",
+      "order": "a0",
+      "points": [
+        [
+          0,
+          96
+        ],
+        [
+          960,
+          636
+        ]
+      ]
+    },
+    {
+      "id": "essay-full-section-2",
+      "type": "frame",
+      "name": "Read and take notes",
+      "order": "a1",
+      "points": [
+        [
+          1000,
+          96
+        ],
+        [
+          1960,
+          636
+        ]
+      ]
+    },
+    {
+      "id": "essay-full-section-3",
+      "type": "frame",
+      "name": "Decide what you think",
+      "order": "a2",
+      "points": [
+        [
+          0,
+          676
+        ],
+        [
+          960,
+          1216
+        ]
+      ]
+    },
+    {
+      "id": "essay-full-section-4",
+      "type": "frame",
+      "name": "Build each paragraph the same way",
+      "order": "a3",
+      "points": [
+        [
+          1000,
+          676
+        ],
+        [
+          1960,
+          1216
+        ]
+      ]
+    },
+    {
+      "id": "essay-full-section-5",
+      "type": "frame",
+      "name": "Write it",
+      "order": "a4",
+      "points": [
+        [
+          0,
+          1256
+        ],
+        [
+          960,
+          1796
+        ]
+      ]
+    },
+    {
+      "id": "essay-full-section-6",
+      "type": "frame",
+      "name": "Before you hand it in",
+      "order": "a5",
+      "points": [
+        [
+          1000,
+          1256
+        ],
+        [
+          1960,
+          1796
+        ]
+      ]
+    },
+    {
       "id": "essay-full-1",
       "type": "geometry",
       "shape": "text",
@@ -22,11 +118,11 @@
       "points": [
         [
           0,
-          0
+          -40
         ],
         [
           1400,
-          42
+          2
         ]
       ],
       "autoSize": false
@@ -49,43 +145,14 @@
       "points": [
         [
           0,
-          48
+          8
         ],
         [
           1400,
-          72
+          32
         ]
       ],
       "autoSize": false
-    },
-    {
-      "id": "essay-full-section-1",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          96
-        ],
-        [
-          960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
     },
     {
       "id": "essay-full-3",
@@ -113,7 +180,8 @@
           144
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-1"
     },
     {
       "id": "essay-full-4",
@@ -139,7 +207,8 @@
           168
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-1"
     },
     {
       "id": "essay-full-5",
@@ -168,7 +237,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-1"
     },
     {
       "id": "essay-full-6",
@@ -205,7 +275,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-1"
     },
     {
       "id": "essay-full-7",
@@ -237,7 +308,8 @@
       "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-1"
     },
     {
       "id": "essay-full-8",
@@ -269,7 +341,8 @@
       "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-1"
     },
     {
       "id": "essay-full-9",
@@ -301,7 +374,8 @@
       "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-1"
     },
     {
       "id": "essay-full-10",
@@ -333,7 +407,8 @@
       "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-1"
     },
     {
       "id": "essay-full-11",
@@ -359,36 +434,8 @@
           576
         ]
       ],
-      "autoSize": false
-    },
-    {
-      "id": "essay-full-section-2",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          96
-        ],
-        [
-          1960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "autoSize": false,
+      "frameId": "essay-full-section-1"
     },
     {
       "id": "essay-full-12",
@@ -416,7 +463,8 @@
           144
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-13",
@@ -442,7 +490,8 @@
           168
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-14",
@@ -471,7 +520,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-15",
@@ -499,7 +549,8 @@
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-16",
@@ -534,7 +585,8 @@
           229
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-17",
@@ -566,7 +618,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-18",
@@ -598,7 +651,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-19",
@@ -626,7 +680,8 @@
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-20",
@@ -661,7 +716,8 @@
           229
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-21",
@@ -693,7 +749,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-22",
@@ -725,7 +782,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-23",
@@ -753,7 +811,8 @@
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-24",
@@ -788,7 +847,8 @@
           229
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-25",
@@ -820,7 +880,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-26",
@@ -852,36 +913,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
-    },
-    {
-      "id": "essay-full-section-3",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          676
-        ],
-        [
-          960,
-          1216
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-2"
     },
     {
       "id": "essay-full-27",
@@ -909,7 +942,8 @@
           724
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-28",
@@ -935,7 +969,8 @@
           748
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-29",
@@ -964,7 +999,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-ans",
@@ -997,7 +1033,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-r0",
@@ -1030,7 +1067,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-30",
@@ -1065,7 +1103,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-r1",
@@ -1098,7 +1137,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-31",
@@ -1133,7 +1173,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-r2",
@@ -1166,7 +1207,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-32",
@@ -1201,7 +1243,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-r3",
@@ -1234,7 +1277,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-33",
@@ -1269,7 +1313,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-34",
@@ -1296,7 +1341,8 @@
           1024
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-35",
@@ -1328,7 +1374,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-36",
@@ -1360,7 +1407,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-37",
@@ -1392,7 +1440,8 @@
       "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-38",
@@ -1424,36 +1473,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
-    },
-    {
-      "id": "essay-full-section-4",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          676
-        ],
-        [
-          1960,
-          1216
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-3"
     },
     {
       "id": "essay-full-39",
@@ -1481,7 +1502,8 @@
           724
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-40",
@@ -1507,7 +1529,8 @@
           748
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-41",
@@ -1536,7 +1559,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-k0",
@@ -1565,7 +1589,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-42",
@@ -1594,7 +1619,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-k1",
@@ -1623,7 +1649,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-43",
@@ -1652,7 +1679,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-44",
@@ -1687,7 +1715,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-k2",
@@ -1716,7 +1745,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-45",
@@ -1745,7 +1775,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-46",
@@ -1780,7 +1811,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-k3",
@@ -1809,7 +1841,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-47",
@@ -1838,7 +1871,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-48",
@@ -1873,36 +1907,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "essay-full-section-5",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          1256
-        ],
-        [
-          960,
-          1796
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-4"
     },
     {
       "id": "essay-full-49",
@@ -1930,7 +1936,8 @@
           1304
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-50",
@@ -1956,7 +1963,8 @@
           1328
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-51",
@@ -1985,7 +1993,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-52",
@@ -2012,7 +2021,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-53",
@@ -2039,7 +2049,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-54",
@@ -2066,7 +2077,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-55",
@@ -2096,7 +2108,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-56",
@@ -2124,7 +2137,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-57",
@@ -2153,7 +2167,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-58",
@@ -2183,7 +2198,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-59",
@@ -2211,7 +2227,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-60",
@@ -2240,7 +2257,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-61",
@@ -2270,7 +2288,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-62",
@@ -2298,7 +2317,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-63",
@@ -2327,7 +2347,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-64",
@@ -2357,7 +2378,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-65",
@@ -2385,7 +2407,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-66",
@@ -2414,36 +2437,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "essay-full-section-6",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          1256
-        ],
-        [
-          1960,
-          1796
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-5"
     },
     {
       "id": "essay-full-67",
@@ -2471,7 +2466,8 @@
           1304
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-68",
@@ -2497,7 +2493,8 @@
           1328
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-69",
@@ -2526,7 +2523,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-70",
@@ -2555,7 +2553,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-71",
@@ -2582,7 +2581,8 @@
           1392
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-72",
@@ -2611,7 +2611,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-73",
@@ -2638,7 +2639,8 @@
           1444
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-74",
@@ -2667,7 +2669,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-75",
@@ -2694,7 +2697,8 @@
           1496
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-76",
@@ -2723,7 +2727,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-77",
@@ -2750,7 +2755,8 @@
           1548
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-78",
@@ -2779,7 +2785,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-79",
@@ -2806,7 +2813,8 @@
           1600
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-80",
@@ -2835,7 +2843,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-81",
@@ -2862,7 +2871,8 @@
           1652
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-82",
@@ -2894,7 +2904,8 @@
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "essay-full-section-6"
     },
     {
       "id": "essay-full-83",
@@ -2935,7 +2946,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "essay-full-section-6"
     }
   ],
   "viewport": {

@@ -4,6 +4,102 @@
   "source": "web",
   "elements": [
     {
+      "id": "cause-full-section-1",
+      "type": "frame",
+      "name": "Say the problem in numbers",
+      "order": "a0",
+      "points": [
+        [
+          0,
+          96
+        ],
+        [
+          960,
+          636
+        ]
+      ]
+    },
+    {
+      "id": "cause-full-section-2",
+      "type": "frame",
+      "name": "Find every cause you can",
+      "order": "a1",
+      "points": [
+        [
+          1000,
+          96
+        ],
+        [
+          1960,
+          636
+        ]
+      ]
+    },
+    {
+      "id": "cause-full-section-3",
+      "type": "frame",
+      "name": "Check what you can prove",
+      "order": "a2",
+      "points": [
+        [
+          0,
+          676
+        ],
+        [
+          960,
+          1216
+        ]
+      ]
+    },
+    {
+      "id": "cause-full-section-4",
+      "type": "frame",
+      "name": "Ask why until you can change it",
+      "order": "a3",
+      "points": [
+        [
+          1000,
+          676
+        ],
+        [
+          1960,
+          1216
+        ]
+      ]
+    },
+    {
+      "id": "cause-full-section-5",
+      "type": "frame",
+      "name": "Choose one fix",
+      "order": "a4",
+      "points": [
+        [
+          0,
+          1256
+        ],
+        [
+          960,
+          1796
+        ]
+      ]
+    },
+    {
+      "id": "cause-full-section-6",
+      "type": "frame",
+      "name": "Check that it worked",
+      "order": "a5",
+      "points": [
+        [
+          1000,
+          1256
+        ],
+        [
+          1960,
+          1796
+        ]
+      ]
+    },
+    {
       "id": "cause-full-1",
       "type": "geometry",
       "shape": "text",
@@ -22,11 +118,11 @@
       "points": [
         [
           0,
-          0
+          -40
         ],
         [
           1400,
-          42
+          2
         ]
       ],
       "autoSize": false
@@ -49,43 +145,14 @@
       "points": [
         [
           0,
-          48
+          8
         ],
         [
           1400,
-          72
+          32
         ]
       ],
       "autoSize": false
-    },
-    {
-      "id": "cause-full-section-1",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          96
-        ],
-        [
-          960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
     },
     {
       "id": "cause-full-3",
@@ -113,7 +180,8 @@
           144
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-1"
     },
     {
       "id": "cause-full-4",
@@ -139,7 +207,8 @@
           168
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-1"
     },
     {
       "id": "cause-full-5",
@@ -168,7 +237,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-1"
     },
     {
       "id": "cause-full-6",
@@ -217,7 +287,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-1"
     },
     {
       "id": "cause-full-7",
@@ -273,7 +344,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-1"
     },
     {
       "id": "cause-full-8",
@@ -329,7 +401,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-1"
     },
     {
       "id": "cause-full-9",
@@ -385,7 +458,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-1"
     },
     {
       "id": "cause-full-10",
@@ -426,7 +500,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-1"
     },
     {
       "id": "cause-full-11",
@@ -452,36 +527,8 @@
           544
         ]
       ],
-      "autoSize": false
-    },
-    {
-      "id": "cause-full-section-2",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          96
-        ],
-        [
-          1960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "autoSize": false,
+      "frameId": "cause-full-section-1"
     },
     {
       "id": "cause-full-12",
@@ -509,7 +556,8 @@
           144
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-13",
@@ -535,7 +583,8 @@
           168
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-14",
@@ -564,7 +613,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-15",
@@ -594,7 +644,8 @@
         ]
       ],
       "strokeColor": "#94a3b8",
-      "strokeWidth": 2.5
+      "strokeWidth": 2.5,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-16",
@@ -623,7 +674,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-17",
@@ -663,7 +715,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-18",
@@ -693,7 +746,8 @@
         ]
       ],
       "strokeColor": "#94a3b8",
-      "strokeWidth": 2
+      "strokeWidth": 2,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-19",
@@ -725,7 +779,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-20",
@@ -757,7 +812,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-21",
@@ -797,7 +853,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-22",
@@ -827,7 +884,8 @@
         ]
       ],
       "strokeColor": "#94a3b8",
-      "strokeWidth": 2
+      "strokeWidth": 2,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-23",
@@ -859,7 +917,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-24",
@@ -891,7 +950,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-25",
@@ -931,7 +991,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-26",
@@ -961,7 +1022,8 @@
         ]
       ],
       "strokeColor": "#94a3b8",
-      "strokeWidth": 2
+      "strokeWidth": 2,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-27",
@@ -993,7 +1055,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-28",
@@ -1025,7 +1088,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-29",
@@ -1065,7 +1129,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-30",
@@ -1095,7 +1160,8 @@
         ]
       ],
       "strokeColor": "#94a3b8",
-      "strokeWidth": 2
+      "strokeWidth": 2,
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-31",
@@ -1127,7 +1193,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-32",
@@ -1159,36 +1226,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
-    },
-    {
-      "id": "cause-full-section-3",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          676
-        ],
-        [
-          960,
-          1216
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "subtype": "stickyNote",
+      "frameId": "cause-full-section-2"
     },
     {
       "id": "cause-full-33",
@@ -1216,7 +1255,8 @@
           724
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-34",
@@ -1242,7 +1282,8 @@
           748
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-35",
@@ -1271,7 +1312,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-36",
@@ -1298,7 +1340,8 @@
           792
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-37",
@@ -1325,7 +1368,8 @@
           792
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-38",
@@ -1352,7 +1396,8 @@
           792
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-39",
@@ -1382,7 +1427,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-40",
@@ -1411,7 +1457,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-41",
@@ -1439,7 +1486,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-42",
@@ -1469,7 +1517,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-43",
@@ -1498,7 +1547,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-44",
@@ -1526,7 +1576,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-45",
@@ -1556,7 +1607,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-46",
@@ -1585,7 +1637,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-47",
@@ -1613,7 +1666,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-48",
@@ -1643,7 +1697,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-49",
@@ -1672,7 +1727,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-50",
@@ -1700,36 +1756,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "cause-full-section-4",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          676
-        ],
-        [
-          1960,
-          1216
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-3"
     },
     {
       "id": "cause-full-51",
@@ -1757,7 +1785,8 @@
           724
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-52",
@@ -1783,7 +1812,8 @@
           748
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-53",
@@ -1812,7 +1842,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-y0",
@@ -1841,7 +1872,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-y1",
@@ -1870,7 +1902,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-54",
@@ -1913,7 +1946,8 @@
         ]
       ],
       "strokeColor": "#7c8ba1",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-y2",
@@ -1942,7 +1976,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-55",
@@ -1985,7 +2020,8 @@
         ]
       ],
       "strokeColor": "#7c8ba1",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-y3",
@@ -2014,7 +2050,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-56",
@@ -2057,7 +2094,8 @@
         ]
       ],
       "strokeColor": "#7c8ba1",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-y4",
@@ -2086,7 +2124,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-57",
@@ -2129,7 +2168,8 @@
         ]
       ],
       "strokeColor": "#7c8ba1",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-58",
@@ -2161,7 +2201,8 @@
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-59",
@@ -2188,36 +2229,8 @@
           1110
         ]
       ],
-      "autoSize": false
-    },
-    {
-      "id": "cause-full-section-5",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          1256
-        ],
-        [
-          960,
-          1796
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "autoSize": false,
+      "frameId": "cause-full-section-4"
     },
     {
       "id": "cause-full-60",
@@ -2245,7 +2258,8 @@
           1304
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-61",
@@ -2271,7 +2285,8 @@
           1328
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-62",
@@ -2300,7 +2315,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-63",
@@ -2352,7 +2368,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-64",
@@ -2412,7 +2429,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-65",
@@ -2472,7 +2490,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-66",
@@ -2499,7 +2518,8 @@
           1632
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-67",
@@ -2526,7 +2546,8 @@
           1632
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-68",
@@ -2556,7 +2577,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-69",
@@ -2585,7 +2607,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-70",
@@ -2615,7 +2638,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-71",
@@ -2644,36 +2668,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "cause-full-section-6",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          1256
-        ],
-        [
-          1960,
-          1796
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-5"
     },
     {
       "id": "cause-full-72",
@@ -2701,7 +2697,8 @@
           1304
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-73",
@@ -2727,7 +2724,8 @@
           1328
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-74",
@@ -2756,7 +2754,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-75",
@@ -2783,7 +2782,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-76",
@@ -2808,7 +2808,8 @@
         ]
       ],
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-77",
@@ -2837,7 +2838,8 @@
       ],
       "fill": "#f9a8d4",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-78",
@@ -2864,7 +2866,8 @@
           1448
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-79",
@@ -2890,7 +2893,8 @@
           1720
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-80",
@@ -2919,7 +2923,8 @@
       ],
       "fill": "#f9a8d4",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-81",
@@ -2946,7 +2951,8 @@
           1460
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-82",
@@ -2972,7 +2978,8 @@
           1720
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-83",
@@ -3001,7 +3008,8 @@
       ],
       "fill": "#f9a8d4",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-84",
@@ -3028,7 +3036,8 @@
           1436
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-85",
@@ -3054,7 +3063,8 @@
           1720
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-86",
@@ -3083,7 +3093,8 @@
       ],
       "fill": "#6ee7b7",
       "strokeColor": "#10b981",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-87",
@@ -3110,7 +3121,8 @@
           1580
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-88",
@@ -3136,7 +3148,8 @@
           1720
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-89",
@@ -3165,7 +3178,8 @@
       ],
       "fill": "#6ee7b7",
       "strokeColor": "#10b981",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-90",
@@ -3192,7 +3206,8 @@
           1640
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-91",
@@ -3218,7 +3233,8 @@
           1720
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-92",
@@ -3247,7 +3263,8 @@
       ],
       "fill": "#6ee7b7",
       "strokeColor": "#10b981",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-93",
@@ -3274,7 +3291,8 @@
           1664
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-94",
@@ -3300,7 +3318,8 @@
           1720
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-95",
@@ -3332,7 +3351,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "cause-full-section-6"
     },
     {
       "id": "cause-full-96",
@@ -3358,7 +3378,8 @@
           1628
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "cause-full-section-6"
     }
   ],
   "viewport": {

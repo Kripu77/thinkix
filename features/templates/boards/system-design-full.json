@@ -4,6 +4,22 @@
   "source": "web",
   "elements": [
     {
+      "id": "system-full-frame",
+      "type": "frame",
+      "name": "Online store, one region",
+      "order": "a0",
+      "points": [
+        [
+          -40,
+          -40
+        ],
+        [
+          1080,
+          776
+        ]
+      ]
+    },
+    {
       "id": "system-full-1",
       "type": "geometry",
       "shape": "text",
@@ -29,7 +45,8 @@
           33
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-2",
@@ -55,7 +72,8 @@
           56
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-3",
@@ -83,7 +101,8 @@
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-4",
@@ -118,7 +137,8 @@
           125
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-5",
@@ -146,7 +166,8 @@
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-6",
@@ -181,7 +202,8 @@
           125
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-7",
@@ -209,7 +231,8 @@
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-8",
@@ -244,7 +267,8 @@
           125
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-9",
@@ -272,7 +296,8 @@
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-10",
@@ -307,7 +332,8 @@
           125
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-web",
@@ -348,7 +374,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-mobile",
@@ -393,7 +420,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-cdn",
@@ -438,7 +466,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-gateway",
@@ -479,7 +508,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-accounts",
@@ -524,7 +554,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-orders",
@@ -565,7 +596,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-payments",
@@ -606,7 +638,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-notify",
@@ -651,7 +684,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-db",
@@ -680,7 +714,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-cache",
@@ -725,7 +760,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-queue",
@@ -766,7 +802,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-cards",
@@ -795,7 +832,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-mail",
@@ -824,7 +862,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-11",
@@ -863,7 +902,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-13",
@@ -906,7 +946,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-14",
@@ -949,7 +990,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-16",
@@ -984,7 +1026,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-18",
@@ -1019,7 +1062,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-20",
@@ -1054,7 +1098,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-22",
@@ -1094,7 +1139,8 @@
       ],
       "strokeColor": "#64748b",
       "strokeWidth": 1.5,
-      "strokeStyle": "dashed"
+      "strokeStyle": "dashed",
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-23",
@@ -1129,7 +1175,8 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-12",
@@ -1164,7 +1211,8 @@
         ]
       ],
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-15",
@@ -1199,7 +1247,8 @@
         ]
       ],
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-17",
@@ -1242,7 +1291,8 @@
         ]
       ],
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-19",
@@ -1277,7 +1327,8 @@
         ]
       ],
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-21",
@@ -1312,7 +1363,8 @@
         ]
       ],
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-24",
@@ -1340,7 +1392,8 @@
           608
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-25",
@@ -1372,7 +1425,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-26",
@@ -1404,7 +1458,8 @@
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-27",
@@ -1436,7 +1491,8 @@
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-28",
@@ -1468,7 +1524,8 @@
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "system-full-frame"
     }
   ],
   "viewport": {

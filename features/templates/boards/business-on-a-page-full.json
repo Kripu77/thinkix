@@ -4,6 +4,102 @@
   "source": "web",
   "elements": [
     {
+      "id": "business-full-section-1",
+      "type": "frame",
+      "name": "Who is it for?",
+      "order": "a0",
+      "points": [
+        [
+          0,
+          96
+        ],
+        [
+          960,
+          636
+        ]
+      ]
+    },
+    {
+      "id": "business-full-section-2",
+      "type": "frame",
+      "name": "What do they do without us?",
+      "order": "a1",
+      "points": [
+        [
+          1000,
+          96
+        ],
+        [
+          1960,
+          636
+        ]
+      ]
+    },
+    {
+      "id": "business-full-section-3",
+      "type": "frame",
+      "name": "What do we sell?",
+      "order": "a2",
+      "points": [
+        [
+          0,
+          676
+        ],
+        [
+          960,
+          1216
+        ]
+      ]
+    },
+    {
+      "id": "business-full-section-4",
+      "type": "frame",
+      "name": "How do they find us?",
+      "order": "a3",
+      "points": [
+        [
+          1000,
+          676
+        ],
+        [
+          1960,
+          1216
+        ]
+      ]
+    },
+    {
+      "id": "business-full-section-5",
+      "type": "frame",
+      "name": "Does the money work?",
+      "order": "a4",
+      "points": [
+        [
+          0,
+          1256
+        ],
+        [
+          960,
+          1796
+        ]
+      ]
+    },
+    {
+      "id": "business-full-section-6",
+      "type": "frame",
+      "name": "Test the guesses that matter most",
+      "order": "a5",
+      "points": [
+        [
+          1000,
+          1256
+        ],
+        [
+          1960,
+          1796
+        ]
+      ]
+    },
+    {
       "id": "business-full-1",
       "type": "geometry",
       "shape": "text",
@@ -22,11 +118,11 @@
       "points": [
         [
           0,
-          0
+          -40
         ],
         [
           1400,
-          42
+          2
         ]
       ],
       "autoSize": false
@@ -49,43 +145,14 @@
       "points": [
         [
           0,
-          48
+          8
         ],
         [
           1400,
-          72
+          32
         ]
       ],
       "autoSize": false
-    },
-    {
-      "id": "business-full-section-1",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          96
-        ],
-        [
-          960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
     },
     {
       "id": "business-full-3",
@@ -113,7 +180,8 @@
           144
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-1"
     },
     {
       "id": "business-full-4",
@@ -139,7 +207,8 @@
           168
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-1"
     },
     {
       "id": "business-full-5",
@@ -218,7 +287,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-1"
     },
     {
       "id": "business-full-6",
@@ -246,7 +316,8 @@
           216
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-1"
     },
     {
       "id": "business-full-7",
@@ -281,7 +352,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-1"
     },
     {
       "id": "business-full-8",
@@ -316,7 +388,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-1"
     },
     {
       "id": "business-full-9",
@@ -349,7 +422,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-1"
     },
     {
       "id": "business-full-10",
@@ -376,36 +450,8 @@
           568
         ]
       ],
-      "autoSize": false
-    },
-    {
-      "id": "business-full-section-2",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          96
-        ],
-        [
-          1960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "autoSize": false,
+      "frameId": "business-full-section-1"
     },
     {
       "id": "business-full-11",
@@ -433,7 +479,8 @@
           144
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-12",
@@ -459,7 +506,8 @@
           168
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-13",
@@ -486,7 +534,8 @@
           212
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-14",
@@ -513,7 +562,8 @@
           212
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-15",
@@ -540,7 +590,8 @@
           212
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-16",
@@ -567,7 +618,8 @@
           212
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-17",
@@ -597,7 +649,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-18",
@@ -626,7 +679,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-19",
@@ -655,7 +709,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-20",
@@ -684,7 +739,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-21",
@@ -714,7 +770,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-22",
@@ -743,7 +800,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-23",
@@ -772,7 +830,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-24",
@@ -801,7 +860,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-25",
@@ -831,7 +891,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-26",
@@ -860,7 +921,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-27",
@@ -889,7 +951,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-28",
@@ -918,7 +981,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-29",
@@ -947,7 +1011,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-30",
@@ -975,7 +1040,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-31",
@@ -1003,7 +1069,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-32",
@@ -1031,36 +1098,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "business-full-section-3",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          676
-        ],
-        [
-          960,
-          1216
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-2"
     },
     {
       "id": "business-full-33",
@@ -1088,7 +1127,8 @@
           724
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-3"
     },
     {
       "id": "business-full-34",
@@ -1114,7 +1154,8 @@
           748
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-3"
     },
     {
       "id": "business-full-35",
@@ -1178,7 +1219,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-3"
     },
     {
       "id": "business-full-36",
@@ -1233,7 +1275,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-3"
     },
     {
       "id": "business-full-37",
@@ -1297,7 +1340,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-3"
     },
     {
       "id": "business-full-38",
@@ -1338,36 +1382,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "business-full-section-4",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          676
-        ],
-        [
-          1960,
-          1216
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-3"
     },
     {
       "id": "business-full-39",
@@ -1395,7 +1411,8 @@
           724
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-4"
     },
     {
       "id": "business-full-40",
@@ -1421,7 +1438,8 @@
           748
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-4"
     },
     {
       "id": "business-full-41",
@@ -1451,7 +1469,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-4"
     },
     {
       "id": "business-full-42",
@@ -1481,7 +1500,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-4"
     },
     {
       "id": "business-full-43",
@@ -1511,7 +1531,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-4"
     },
     {
       "id": "business-full-44",
@@ -1541,7 +1562,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-4"
     },
     {
       "id": "business-full-45",
@@ -1570,7 +1592,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-4"
     },
     {
       "id": "business-full-46",
@@ -1596,36 +1619,8 @@
           1168
         ]
       ],
-      "autoSize": false
-    },
-    {
-      "id": "business-full-section-5",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          1256
-        ],
-        [
-          960,
-          1796
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "autoSize": false,
+      "frameId": "business-full-section-4"
     },
     {
       "id": "business-full-47",
@@ -1653,7 +1648,8 @@
           1304
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-48",
@@ -1679,7 +1675,8 @@
           1328
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-49",
@@ -1706,7 +1703,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-50",
@@ -1733,7 +1731,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-51",
@@ -1762,7 +1761,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-52",
@@ -1790,7 +1790,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-53",
@@ -1817,7 +1818,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-54",
@@ -1844,7 +1846,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-55",
@@ -1874,7 +1877,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-56",
@@ -1903,7 +1907,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-57",
@@ -1933,7 +1938,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-58",
@@ -1962,7 +1968,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-59",
@@ -1992,7 +1999,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-60",
@@ -2021,7 +2029,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-61",
@@ -2051,7 +2060,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-62",
@@ -2080,7 +2090,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-63",
@@ -2109,7 +2120,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-64",
@@ -2137,7 +2149,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-65",
@@ -2178,7 +2191,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-66",
@@ -2219,7 +2233,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-67",
@@ -2245,36 +2260,8 @@
           1732
         ]
       ],
-      "autoSize": false
-    },
-    {
-      "id": "business-full-section-6",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          1256
-        ],
-        [
-          1960,
-          1796
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "autoSize": false,
+      "frameId": "business-full-section-5"
     },
     {
       "id": "business-full-68",
@@ -2302,7 +2289,8 @@
           1304
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-6"
     },
     {
       "id": "business-full-69",
@@ -2328,7 +2316,8 @@
           1328
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "business-full-section-6"
     },
     {
       "id": "business-full-70",
@@ -2386,7 +2375,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-6"
     },
     {
       "id": "business-full-71",
@@ -2444,7 +2434,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-6"
     },
     {
       "id": "business-full-72",
@@ -2502,7 +2493,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-6"
     },
     {
       "id": "business-full-73",
@@ -2543,7 +2535,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "business-full-section-6"
     }
   ],
   "viewport": {

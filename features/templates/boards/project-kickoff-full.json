@@ -4,6 +4,102 @@
   "source": "web",
   "elements": [
     {
+      "id": "kickoff-full-section-1",
+      "type": "frame",
+      "name": "Why we are doing this",
+      "order": "a0",
+      "points": [
+        [
+          0,
+          96
+        ],
+        [
+          960,
+          636
+        ]
+      ]
+    },
+    {
+      "id": "kickoff-full-section-2",
+      "type": "frame",
+      "name": "What is in, and what is not",
+      "order": "a1",
+      "points": [
+        [
+          1000,
+          96
+        ],
+        [
+          1960,
+          636
+        ]
+      ]
+    },
+    {
+      "id": "kickoff-full-section-3",
+      "type": "frame",
+      "name": "Who does what",
+      "order": "a2",
+      "points": [
+        [
+          0,
+          676
+        ],
+        [
+          960,
+          1216
+        ]
+      ]
+    },
+    {
+      "id": "kickoff-full-section-4",
+      "type": "frame",
+      "name": "The plan",
+      "order": "a3",
+      "points": [
+        [
+          1000,
+          676
+        ],
+        [
+          1960,
+          1216
+        ]
+      ]
+    },
+    {
+      "id": "kickoff-full-section-5",
+      "type": "frame",
+      "name": "What could go wrong",
+      "order": "a4",
+      "points": [
+        [
+          0,
+          1256
+        ],
+        [
+          960,
+          1796
+        ]
+      ]
+    },
+    {
+      "id": "kickoff-full-section-6",
+      "type": "frame",
+      "name": "How we work together",
+      "order": "a5",
+      "points": [
+        [
+          1000,
+          1256
+        ],
+        [
+          1960,
+          1796
+        ]
+      ]
+    },
+    {
       "id": "kickoff-full-1",
       "type": "geometry",
       "shape": "text",
@@ -22,11 +118,11 @@
       "points": [
         [
           0,
-          0
+          -40
         ],
         [
           1400,
-          42
+          2
         ]
       ],
       "autoSize": false
@@ -49,43 +145,14 @@
       "points": [
         [
           0,
-          48
+          8
         ],
         [
           1400,
-          72
+          32
         ]
       ],
       "autoSize": false
-    },
-    {
-      "id": "kickoff-full-section-1",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          96
-        ],
-        [
-          960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
     },
     {
       "id": "kickoff-full-3",
@@ -113,7 +180,8 @@
           144
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-4",
@@ -139,7 +207,8 @@
           168
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-5",
@@ -168,7 +237,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-6",
@@ -209,7 +279,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-7",
@@ -236,7 +307,8 @@
           348
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-8",
@@ -263,7 +335,8 @@
           348
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-9",
@@ -290,7 +363,8 @@
           348
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-10",
@@ -317,7 +391,8 @@
           348
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-11",
@@ -347,7 +422,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-12",
@@ -376,7 +452,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-13",
@@ -404,7 +481,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-14",
@@ -433,7 +511,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-15",
@@ -463,7 +542,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-16",
@@ -492,7 +572,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-17",
@@ -520,7 +601,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-18",
@@ -549,7 +631,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-19",
@@ -579,7 +662,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-20",
@@ -608,7 +692,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-21",
@@ -636,7 +721,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-22",
@@ -665,36 +751,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "kickoff-full-section-2",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          96
-        ],
-        [
-          1960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-1"
     },
     {
       "id": "kickoff-full-23",
@@ -722,7 +780,8 @@
           144
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-24",
@@ -748,7 +807,8 @@
           168
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-25",
@@ -777,7 +837,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-26",
@@ -805,7 +866,8 @@
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-27",
@@ -840,7 +902,8 @@
           229
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-28",
@@ -872,7 +935,8 @@
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-29",
@@ -904,7 +968,8 @@
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-30",
@@ -936,7 +1001,8 @@
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-31",
@@ -968,7 +1034,8 @@
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-32",
@@ -996,7 +1063,8 @@
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-33",
@@ -1031,7 +1099,8 @@
           229
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-34",
@@ -1063,7 +1132,8 @@
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-35",
@@ -1095,7 +1165,8 @@
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-36",
@@ -1127,7 +1198,8 @@
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-37",
@@ -1159,36 +1231,8 @@
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
-    },
-    {
-      "id": "kickoff-full-section-3",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          676
-        ],
-        [
-          960,
-          1216
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "subtype": "stickyNote",
+      "frameId": "kickoff-full-section-2"
     },
     {
       "id": "kickoff-full-38",
@@ -1216,7 +1260,8 @@
           724
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-39",
@@ -1242,7 +1287,8 @@
           748
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-40",
@@ -1271,7 +1317,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-41",
@@ -1298,7 +1345,8 @@
           792
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-42",
@@ -1325,7 +1373,8 @@
           792
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-43",
@@ -1352,7 +1401,8 @@
           792
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-44",
@@ -1382,7 +1432,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-45",
@@ -1411,7 +1462,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-46",
@@ -1440,7 +1492,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-47",
@@ -1470,7 +1523,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-48",
@@ -1499,7 +1553,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-49",
@@ -1528,7 +1583,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-50",
@@ -1558,7 +1614,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-51",
@@ -1587,7 +1644,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-52",
@@ -1616,7 +1674,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-53",
@@ -1646,7 +1705,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-54",
@@ -1675,7 +1735,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-55",
@@ -1704,36 +1765,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "kickoff-full-section-4",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          676
-        ],
-        [
-          1960,
-          1216
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-3"
     },
     {
       "id": "kickoff-full-56",
@@ -1761,7 +1794,8 @@
           724
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-57",
@@ -1787,7 +1821,8 @@
           748
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-58",
@@ -1816,7 +1851,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-59",
@@ -1846,7 +1882,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-60",
@@ -1876,7 +1913,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-61",
@@ -1906,7 +1944,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-62",
@@ -1936,7 +1975,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-63",
@@ -1963,7 +2003,8 @@
           870
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-64",
@@ -1991,7 +2032,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-65",
@@ -2019,7 +2061,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-66",
@@ -2046,7 +2089,8 @@
           942
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-67",
@@ -2074,7 +2118,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-68",
@@ -2102,7 +2147,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-69",
@@ -2129,7 +2175,8 @@
           1014
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-70",
@@ -2157,7 +2204,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-71",
@@ -2185,7 +2233,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-72",
@@ -2212,7 +2261,8 @@
           1122
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-73",
@@ -2240,7 +2290,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-74",
@@ -2268,7 +2319,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-75",
@@ -2296,7 +2348,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-76",
@@ -2324,36 +2377,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "kickoff-full-section-5",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          1256
-        ],
-        [
-          960,
-          1796
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-4"
     },
     {
       "id": "kickoff-full-77",
@@ -2381,7 +2406,8 @@
           1304
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-78",
@@ -2407,7 +2433,8 @@
           1328
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-79",
@@ -2436,7 +2463,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-80",
@@ -2463,7 +2491,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-81",
@@ -2490,7 +2519,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-82",
@@ -2517,7 +2547,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-83",
@@ -2544,7 +2575,8 @@
           1372
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-84",
@@ -2574,7 +2606,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-85",
@@ -2602,7 +2635,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-86",
@@ -2631,7 +2665,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-87",
@@ -2660,7 +2695,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-88",
@@ -2690,7 +2726,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-89",
@@ -2718,7 +2755,8 @@
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-90",
@@ -2747,7 +2785,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-91",
@@ -2776,7 +2815,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-92",
@@ -2806,7 +2846,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-93",
@@ -2834,7 +2875,8 @@
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-94",
@@ -2863,7 +2905,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-95",
@@ -2892,7 +2935,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-96",
@@ -2922,7 +2966,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-97",
@@ -2950,7 +2995,8 @@
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-98",
@@ -2979,7 +3025,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-99",
@@ -3008,36 +3055,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "kickoff-full-section-6",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          1256
-        ],
-        [
-          1960,
-          1796
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-5"
     },
     {
       "id": "kickoff-full-100",
@@ -3065,7 +3084,8 @@
           1304
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-6"
     },
     {
       "id": "kickoff-full-101",
@@ -3091,7 +3111,8 @@
           1328
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "kickoff-full-section-6"
     },
     {
       "id": "kickoff-full-102",
@@ -3120,7 +3141,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-6"
     },
     {
       "id": "kickoff-full-103",
@@ -3176,7 +3198,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-6"
     },
     {
       "id": "kickoff-full-104",
@@ -3232,7 +3255,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-6"
     },
     {
       "id": "kickoff-full-105",
@@ -3288,7 +3312,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-6"
     },
     {
       "id": "kickoff-full-106",
@@ -3344,7 +3369,8 @@
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-6"
     },
     {
       "id": "kickoff-full-107",
@@ -3385,7 +3411,8 @@
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "kickoff-full-section-6"
     }
   ],
   "viewport": {
