@@ -27,7 +27,7 @@ interface PromptInputContextValue {
 
 const PromptInputContext = createContext<PromptInputContextValue | null>(null);
 
-function usePromptInputContext() {
+export function usePromptInputContext() {
   const context = useContext(PromptInputContext);
   if (!context) {
     throw new Error('PromptInput components must be used within PromptInput.');
