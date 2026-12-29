@@ -1,12 +1,12 @@
-import { depthFirstRecursion, type PlaitBoard, type PlaitElement } from '@plait/core';
+import { depthFirstRecursion, type PlaitElement } from '@plait/core';
 import { PlaitDrawElement, type PlaitArrowLine } from '@plait/draw';
 
 const ENDS = ['source', 'target'] as const;
 
-// Plait throws on an arrow whose shape is gone.
-export function withBoundArrows(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
+// Plait throws while drawing an arrow whose shape is gone, so the arrows have to go with it.
+export function withBoundArrows(children: PlaitElement[], elements: PlaitElement[]): PlaitElement[] {
   const ids = new Set(elements.map(({ id }) => id));
-  const arrows = board.children.filter(
+  const arrows = children.filter(
     (element) =>
       !ids.has(element.id) &&
       PlaitDrawElement.isArrowLine(element) &&

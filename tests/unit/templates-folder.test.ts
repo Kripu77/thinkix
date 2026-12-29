@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBoard, idCreator, RectangleClient, type PlaitBoard } from '@plait/core';
 import { executeRun, type RunOptions } from '@/features/agent/tools/run-tool';
+import { getElementText } from '@/features/agent/tools/serializer';
 import { listBoardFiles } from '@/features/templates/list';
 
 function createTestBoard(): PlaitBoard {
@@ -49,16 +50,33 @@ describe('templates folder', () => {
     expect(board.children).toEqual([]);
   });
 
-  it('adds every part of a big template with a new id each time, names them all, and saves', async () => {
+  it('adds a template with the new words in it, without what was left out or the example votes', async () => {
     const board = createTestBoard();
     const onBoardPersist = vi.fn();
-    const { text, summary } = await run('cp /templates/team/team-retro-full && cp templates/team/team-retro-full .', { board, onBoardPersist });
-    const ids = board.children.map(({ id }) => id);
-    expect(ids.length).toBeGreaterThan(200);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect(ids.filter((id) => !text.includes(`:${id} `))).toEqual([]);
+    const path = '/templates/team/team-retro';
+    const parts = (await run(`cat ${path}`)).text;
+    const idOf = (words: string) => new RegExp(`:([\\w-]+)[^"\n]* "${words}"`).exec(parts)![1];
+    const copy = `cp ${path} ${idOf('How did this month go\\?')}="Launch retro" text:${idOf('Friday lunch together')}=`;
+    const { summary } = await run(`${copy} && ${copy}`, { board, onBoardPersist });
+
+    const words = board.children.map(getElementText);
+    expect(words.filter((text) => text === 'Launch retro')).toHaveLength(2);
+    expect(words).not.toContain('How did this month go?');
+    expect(words).not.toContain('Friday lunch together');
+    expect(board.children.filter(({ shape }) => shape === 'ellipse')).toEqual([]);
+    expect(new Set(board.children.map(({ id }) => id)).size).toBe(board.children.length);
     expect(summary).toBe('Added “Team retro”, plus 1 more change');
     expect(onBoardPersist).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves out the arrows of a box that was left out', async () => {
+    const board = createTestBoard();
+    const parts = (await run('cat /templates/study/essay-plan')).text;
+    const [, arrow, box] = /line:([\w-]+) id:[\w-]+ -> id:([\w-]+)/.exec(parts)!;
+    const all = parts.match(/^(shape|sticky|text|line):/gm)!.length;
+    await run(`cp /templates/study/essay-plan ${box}=`, { board });
+    expect(arrow).toBeTruthy();
+    expect(board.children.length).toBeLessThanOrEqual(all - 2);
   });
 
   it.each([
@@ -66,7 +84,8 @@ describe('templates folder', () => {
     ['cat /templates/team/nope', '/templates/team/team-retro |'],
     ['cp /templates/team', '/templates/team/team-retro |'],
     ['cp /templates/team/team-retro /Plan/', 'use cd or mkdir first'],
-    ['cp a /templates/team/', 'one path at a time'],
+    ['cp /templates/team/team-retro nope="Hi"', 'No such part'],
+    ['cp a /templates/team/', 'takes one thing'],
     ['echo "Hi" >> /templates/team/team-retro', 'read only'],
     ['mv /templates/team/team-retro /templates/home/', 'read only'],
     ['mkdir /templates/mine', 'cannot be made in here'],

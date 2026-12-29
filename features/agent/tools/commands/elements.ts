@@ -164,8 +164,8 @@ Examples:
       .slice(0, 5)
       .map((element) => serializeElement(element, 'summary', board.children));
 
-    // Last first, so the remaining paths stay valid.
-    const targetIds = new Set(withBoundArrows(board, removed).map(({ id }) => id));
+    // Later siblings and descendants go first so the remaining paths stay valid.
+    const targetIds = new Set(withBoundArrows(board.children, removed).map(({ id }) => id));
     const targets = [...walkElements(board.children)].filter(({ element }) => targetIds.has(element.id));
     for (const { path } of targets.reverse()) Transforms.removeNode(board, path);
 
@@ -180,7 +180,7 @@ Examples:
 export const cp: CommandSpec = {
   help: `cp — duplicate an element, or put a template on the open board
 Usage: cp <element-id>
-  cp /templates/<group>/<name>`,
+  cp /templates/<group>/<name> <id>="new words" ...`,
   minArgs: 1,
   needsBoard: true,
   run([reference, ...rest], ctx) {

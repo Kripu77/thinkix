@@ -2104,7 +2104,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-68",
@@ -2133,7 +2134,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-69",
@@ -2162,7 +2164,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-70",
@@ -2191,7 +2194,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-71",
@@ -2220,7 +2224,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-72",
@@ -2249,7 +2254,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-73",
@@ -2278,7 +2284,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-74",
@@ -2307,7 +2314,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-75",
@@ -2336,7 +2344,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-76",
@@ -2365,7 +2374,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-section-5",
@@ -3301,7 +3311,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-101",
@@ -3330,7 +3341,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-102",
@@ -3359,7 +3371,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     },
     {
       "id": "retro-full-103",
@@ -3388,7 +3401,8 @@
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "isExample": true
     }
   ],
   "viewport": {

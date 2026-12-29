@@ -1,9 +1,12 @@
-import { Transforms, type PlaitElement } from '@plait/core';
+import { Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { insertElementsSafely, syncElementsForBoardTheme } from '@/features/board/utils';
+import { withBoundArrows } from '@/features/board/utils/bound-arrows';
 import { loadBoard } from '@/features/templates/load-board';
 import { pluralize, succeed } from '../commands/command';
+import { findElement } from '../element-tree';
 import { serializeElement } from '../serializer';
+import { rewrite } from '../text-edit';
 import type { Folder } from './folder';
 
 interface TemplateFile {
@@ -30,9 +33,9 @@ async function listFiles(): Promise<TemplateFile[]> {
   });
 }
 
-const HOW_TO_FILL = `Every word in it is an example. Now, in one run call joined with &&:
-- patch the title, the line under it, and every name, date, number and note to suit this person, about as short as the old words.
-- rm the vote dots and whatever does not fit. Keep headings that still make sense.
+const HOW_TO_FILL = `Not on the board yet. Add it once, already filled in: cp <path> <id>="new words" <id>="Title\\nDetail" <id>=""
+- Every word below is an example. Give new words for the title, the line under it, and every name, date, number and note, about as short as the old ones.
+- Empty words leave that part out. Leave headings alone when they still make sense.
 - Write only names this person gave you, and never present a guess as a fact. Where only they can know, write a short question.`;
 
 function describeGroups(files: TemplateFile[]): string {
@@ -64,7 +67,26 @@ async function openTemplate(path: string[]): Promise<{ name: string; elements: P
   const files = await findFiles(path);
   if (path.length < 2) throw new Error(`Name one template. Choose from:\n${describeFiles(files)}`);
   const [{ file, name }] = files;
-  return { name, elements: await loadBoard(file) };
+  const elements = await loadBoard(file);
+  return { name, elements: elements.filter(({ isExample }) => !isExample) };
+}
+
+/** Puts the new words in before anything is added, so the board never shows the examples. */
+function fillIn(board: PlaitBoard, elements: PlaitElement[], assignments: string[]): PlaitElement[] {
+  const wordsById = new Map(
+    assignments.map((assignment) => {
+      const [, reference, words] = /^([\w:-]+)=([\s\S]*)$/.exec(assignment) ?? [];
+      if (!reference) throw new Error(`${assignment}: only <id>="new words" goes here. For another board, use cd or mkdir first`);
+      const match = findElement(elements, reference);
+      if (!match) throw new Error(`${reference}: No such part. Read the template with cat for its ids`);
+      return [match.element.id, words];
+    }),
+  );
+  const leftOut = new Set(withBoundArrows(elements, elements.filter(({ id }) => wordsById.get(id) === '')));
+  return elements.filter((element) => !leftOut.has(element)).map((element) => {
+    const words = wordsById.get(element.id);
+    return words ? { ...element, ...rewrite(board, element, words) } : element;
+  });
 }
 
 async function refuseChange(): Promise<never> {
@@ -79,12 +101,13 @@ export const templates: Folder = {
 
   async read(path) {
     const { name, elements } = await openTemplate(path);
-    return succeed(`Not on the board. Use cp to add it.\n${describeParts(elements)}`, {
+    return succeed(`${HOW_TO_FILL}\n${describeParts(elements)}`, {
       summary: `Read the template “${name}”`,
     });
   },
 
-  async search(path, _ctx, pattern) {
+  async search(path, _ctx, words) {
+    const pattern = words.join(' ');
     const files = await findFiles(path);
     const matches = files.filter(({ name, about, keywords }) =>
       `${name} ${about} ${keywords}`.toLowerCase().includes(pattern.toLowerCase()),
@@ -94,14 +117,13 @@ export const templates: Folder = {
     });
   },
 
-  async copy(path, { board }) {
+  async copy(path, { board }, words) {
     const { name, elements } = await openTemplate(path);
-    const previousCount = board.children.length;
-    insertElementsSafely(board, syncElementsForBoardTheme(elements, getBoardThemeMode(board.theme)));
-    // Plait selects what it inserts a tick later, and the outlines would sit over every part being edited.
+    const filled = syncElementsForBoardTheme(fillIn(board, elements, words), getBoardThemeMode(board.theme));
+    insertElementsSafely(board, filled);
+    // Plait selects what it inserts a tick later, which would cover the board in outlines.
     setTimeout(() => Transforms.addSelectionWithTemporaryElements(board, []));
-    const added = board.children.slice(previousCount);
-    return succeed(`Added ${pluralize(added.length, 'element')} to the board. ${HOW_TO_FILL}\n${describeParts(added)}`, {
+    return succeed(`Added ${pluralize(filled.length, 'element')} to the board. Use ls for their new ids.`, {
       summary: `Added “${name}”`,
       persistBoard: true,
     });

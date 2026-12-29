@@ -104,7 +104,8 @@ export const comments: Folder = {
     });
   },
 
-  async search(path, ctx, pattern) {
+  async search(path, ctx, words) {
+    const pattern = words.join(' ');
     const { room, isInResolved, threadId } = locate(path, ctx);
     const matches = (await room.list()).filter(
       ({ id, isResolved, comments: entries }) =>

@@ -9,20 +9,20 @@ async function refuseWithReason(label: string, run: () => Promise<CommandResult>
   }
 }
 
-/** Sends a command to a folder when its last argument is a path into one, and to the board otherwise. */
+/** Sends a command to a folder when it names a path into one, and to the board otherwise. */
 export function withFolders(command: CommandSpec, action: 'list' | 'read' | 'search' | 'copy'): CommandSpec {
   return {
     ...command,
     run(args, ctx) {
       const words = args.filter((arg) => !/^(-\w+|\.)$/.test(arg));
-      const reference = words.pop() ?? '';
+      const reference = (action === 'copy' ? words.shift() : words.pop()) ?? '';
       const target = findFolder(reference);
       const isWord = action === 'search' && (words.length === 0 || !reference.includes('/'));
       if (!target || isWord) return command.run(args, ctx);
-      if (action !== 'search' && words.length > 0) return fail(`${reference}: one path at a time, with nothing before it`);
+      if ((action === 'list' || action === 'read') && words.length > 0) return fail(`${reference}: one path at a time, with nothing before it`);
 
       const { folder, path } = target;
-      return refuseWithReason(reference, () => folder[action](path, ctx, words.join(' ')));
+      return refuseWithReason(reference, () => folder[action](path, ctx, words));
     },
   };
 }

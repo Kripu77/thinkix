@@ -37,7 +37,7 @@ Element operations:
   touch <type> [text] create a simple shape, sticky, or text element
   rm <id...>      delete elements
   cp <id>         duplicate an element
-  patch <id> key=value    change it in place: text, at=x,y, size=WxH, fill, stroke, color, textColor, fontSize, bold, italic
+  patch <id> key=value    change it in place: text, at=x,y, size=WxH, shape, from and to of an arrow, fill, stroke, color, textColor, fontSize, bold, italic
   grep <pattern>  search elements by text
   select <id...>  highlight elements
   select --clear  clear selection
@@ -45,8 +45,8 @@ Element operations:
 Templates, read only:
   ls /templates                 list the groups and the names in each
   ls /templates/<group>         say what each one in a group is for
-  cat /templates/<group>/<name> read one without adding it
-  cp /templates/<group>/<name>  add one to the current board, and get back its parts with new ids
+  cat /templates/<group>/<name> read its parts, and how to fill them in
+  cp /templates/<group>/<name> <id>="new words" ...  add it to the current board with your words in it
 
 Comments on a shared board:
   ls comments/<board-id>                  list open comments

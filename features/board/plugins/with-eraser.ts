@@ -59,7 +59,7 @@ export const withEraser = (board: PlaitBoard) => {
     elementsToDelete.clear();
     if (elementsToRemove.length === 0) return;
 
-    CoreTransforms.removeElements(board, withBoundArrows(board, elementsToRemove));
+    CoreTransforms.removeElements(board, withBoundArrows(board.children, elementsToRemove));
     posthog.capture('elements_deleted', {
       count: elementsToRemove.length,
       element_types: elementsToRemove.map(({ type }) => type),
