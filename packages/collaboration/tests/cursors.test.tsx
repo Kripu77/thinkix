@@ -1,7 +1,7 @@
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlaitBoard } from '@plait/core';
-import { CursorOverlay, useCursorTracking } from '@thinkix/collaboration';
+import { CursorOverlay, useSharedCursor } from '@thinkix/collaboration';
 import { placeRemoteCursors, toBoardCursor, trackRemoteCursors } from '../src/remote-cursors';
 
 const { liveblocks } = vi.hoisted(() => ({
@@ -67,7 +67,7 @@ describe('cursors', () => {
   });
 
   it('sends board coordinates, then null once the pointer leaves the page', () => {
-    renderHook(() => useCursorTracking(board));
+    renderHook(() => useSharedCursor(board));
     container.dispatchEvent(new PointerEvent('pointermove', { clientX: 210, clientY: 120, bubbles: true }));
     vi.advanceTimersByTime(20);
     expect(liveblocks.updateMyPresence).toHaveBeenLastCalledWith({ cursor: { x: 200, y: 100 } });
@@ -79,7 +79,7 @@ describe('cursors', () => {
   });
 
   it('sends the new board point when the board pans under a still pointer', () => {
-    renderHook(() => useCursorTracking(board));
+    renderHook(() => useSharedCursor(board));
     container.dispatchEvent(new PointerEvent('pointermove', { clientX: 210, clientY: 120, bubbles: true }));
     scroll.left = 40;
     container.dispatchEvent(new Event('scroll'));

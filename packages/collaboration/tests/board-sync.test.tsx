@@ -64,7 +64,8 @@ async function liveblocksReact() {
   };
 }
 vi.mock('../src/components/cursor-overlay', () => ({ CursorOverlay: () => null }));
-vi.mock('../src/hooks/use-cursor-tracking', () => ({ useCursorTracking: () => new Map() }));
+vi.mock('../src/hooks/use-remote-cursors', () => ({ useRemoteCursors: () => new Map() }));
+vi.mock('../src/hooks/use-shared-cursor', () => ({ useSharedCursor: () => {} }));
 vi.mock('@liveblocks/react', liveblocksReact);
 
 vi.mock('@liveblocks/yjs', async () => {

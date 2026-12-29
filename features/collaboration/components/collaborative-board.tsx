@@ -7,8 +7,9 @@ import {
   CollaborationProvider,
   CursorOverlay,
   SyncBusProvider,
-  useCursorTracking,
   useOptionalYjsCollaboration,
+  useRemoteCursors,
+  useSharedCursor,
   useSyncBus,
   useYjsCollaboration,
   type BoardElement,
@@ -79,9 +80,14 @@ function BoardSync() {
   return null;
 }
 
+function OwnCursor() {
+  useSharedCursor(useBoardState().board);
+  return null;
+}
+
 function RemoteCursors() {
   const { board } = useBoardState();
-  return <CursorOverlay cursors={useCursorTracking(board)} board={board} />;
+  return <CursorOverlay cursors={useRemoteCursors()} board={board} />;
 }
 
 function useHasWaited() {
@@ -162,6 +168,7 @@ export function CollaborativeBoard({ roomId, area, children }: CollaborativeBoar
   const room = area && createPortal(
     <CollaborationErrorBoundary>
       <BoardSync />
+      <OwnCursor />
       <RemoteCursors />
       <OfflineWarning />
       <CommentRoom />
