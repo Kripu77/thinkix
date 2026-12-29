@@ -82,7 +82,14 @@ test('loads nothing of the templates before the gallery opens, then only the boa
 
 test('adds a template beside the work with one undo, and makes a new board without touching the old one', async ({ page }) => {
   await openBoard(page);
-  await expect(startButton(page)).toBeVisible();
+  const place = await startButton(page).boundingBox();
+  await startButton(page).hover();
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  await page.mouse.wheel(140, 90);
+  await expect.poll(async () => (await savedBoards(page))[0].viewport.zoom).toBeGreaterThan(1);
+  expect(await startButton(page).boundingBox()).toEqual(place);
   await pickTool(page, 'rectangle');
   await expect(startButton(page)).toHaveCount(0);
   await drag(page, [300, 200], [400, 280]);

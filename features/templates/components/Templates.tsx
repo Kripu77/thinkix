@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { LayoutIcon } from '@phosphor-icons/react';
 import { useBoard } from '@plait-board/react-board';
 import { PlaitBoard } from '@plait/core';
@@ -12,30 +13,28 @@ import { followWindowWidth, openTemplates, TEMPLATE_PRELOAD, useTemplateStore } 
 
 function StartFromTemplate({ isGalleryOpen }: { isGalleryOpen: boolean }) {
   const board = useBoard();
-  const { state } = useBoardState();
+  const { board: drawnBoard, state } = useBoardState();
   const { isPlacing } = useCommentMode();
   const isDrawing = isPlacing || !['select', 'hand'].includes(state.activeTool);
-  if (board.children.length > 0 || isDrawing) return null;
+  if (board !== drawnBoard || board.children.length > 0 || isDrawing) return null;
 
-  return (
-    <div
-      className={cn(
-        'pointer-events-none absolute inset-0 grid place-content-center justify-items-center gap-3',
-        isGalleryOpen && 'invisible',
-      )}
-    >
-      <p className="text-sm text-muted-foreground">Pick a tool to draw, or</p>
-      <Button
-        className={cn(THEME.surface.floating, 'pointer-events-auto h-11 px-4 hover:bg-accent')}
-        onClick={(event) => void openTemplates('insert', event.currentTarget)}
-        onWheel={({ deltaX, deltaY }) => PlaitBoard.getViewportContainer(board).scrollBy(deltaX, deltaY)}
-        variant="ghost"
-        {...TEMPLATE_PRELOAD}
-      >
-        <LayoutIcon />
-        Start from a template
-      </Button>
-    </div>
+  // Inside the board's own scroll area, so that the wheel over the button still moves and zooms the board.
+  return createPortal(
+    <div className={cn('pointer-events-none sticky bottom-0 left-0 h-0', isGalleryOpen && 'invisible')}>
+      <div className="absolute inset-x-0 bottom-[50dvh] grid translate-y-1/2 justify-items-center gap-3">
+        <p className="text-sm text-muted-foreground">Pick a tool to draw, or</p>
+        <Button
+          className={cn(THEME.surface.floating, 'pointer-events-auto h-11 px-4 hover:bg-accent')}
+          onClick={(event) => void openTemplates('insert', event.currentTarget)}
+          variant="ghost"
+          {...TEMPLATE_PRELOAD}
+        >
+          <LayoutIcon />
+          Start from a template
+        </Button>
+      </div>
+    </div>,
+    PlaitBoard.getViewportContainer(board),
   );
 }
 
