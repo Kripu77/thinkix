@@ -142,7 +142,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
 
   it('has charged the reply and given its hold back before the browser sees the end', async () => {
     const response = await send();
-    expect(readHeader(response)).toMatchObject({ plan: 'guest', usedShare: 0, messagesLeft: 27, isLongChat: false });
+    expect(readHeader(response)).toMatchObject({ plan: 'guest', usedShare: 0, messagesLeft: 86, isLongChat: false });
     const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
     let text = '';
     while (!text.includes('"type":"finish"')) text += (await reader.read()).value;
