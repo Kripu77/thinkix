@@ -4,6 +4,102 @@
   "source": "web",
   "elements": [
     {
+      "id": "retro-full-section-1",
+      "type": "frame",
+      "name": "Check in",
+      "order": "a0",
+      "points": [
+        [
+          0,
+          136
+        ],
+        [
+          960,
+          676
+        ]
+      ]
+    },
+    {
+      "id": "retro-full-section-2",
+      "type": "frame",
+      "name": "Did we keep our promises?",
+      "order": "a1",
+      "points": [
+        [
+          1000,
+          136
+        ],
+        [
+          1960,
+          676
+        ]
+      ]
+    },
+    {
+      "id": "retro-full-section-3",
+      "type": "frame",
+      "name": "What happened, in order",
+      "order": "a2",
+      "points": [
+        [
+          0,
+          716
+        ],
+        [
+          960,
+          1256
+        ]
+      ]
+    },
+    {
+      "id": "retro-full-section-4",
+      "type": "frame",
+      "name": "What we think about it",
+      "order": "a3",
+      "points": [
+        [
+          1000,
+          716
+        ],
+        [
+          1960,
+          1256
+        ]
+      ]
+    },
+    {
+      "id": "retro-full-section-5",
+      "type": "frame",
+      "name": "Dig into one",
+      "order": "a4",
+      "points": [
+        [
+          0,
+          1296
+        ],
+        [
+          960,
+          1836
+        ]
+      ]
+    },
+    {
+      "id": "retro-full-section-6",
+      "type": "frame",
+      "name": "Promise two things",
+      "order": "a5",
+      "points": [
+        [
+          1000,
+          1296
+        ],
+        [
+          1960,
+          1836
+        ]
+      ]
+    },
+    {
       "id": "retro-full-1",
       "type": "geometry",
       "shape": "text",
@@ -59,35 +155,6 @@
       "autoSize": false
     },
     {
-      "id": "retro-full-section-1",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          96
-        ],
-        [
-          960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
-    },
-    {
       "id": "retro-full-3",
       "type": "geometry",
       "shape": "text",
@@ -106,14 +173,15 @@
       "points": [
         [
           20,
-          114
+          154
         ],
         [
           132,
-          144
+          184
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-1"
     },
     {
       "id": "retro-full-4",
@@ -132,14 +200,15 @@
       "points": [
         [
           20,
-          148
+          188
         ],
         [
           436,
-          168
+          208
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-1"
     },
     {
       "id": "retro-full-5",
@@ -159,16 +228,17 @@
       "points": [
         [
           840,
-          115
+          155
         ],
         [
           936,
-          145
+          185
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-1"
     },
     {
       "id": "retro-full-6",
@@ -189,18 +259,19 @@
       "points": [
         [
           24,
-          216
+          256
         ],
         [
           224,
-          416
+          456
         ]
       ],
       "fill": "#FFEAA7",
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-1"
     },
     {
       "id": "retro-full-7",
@@ -221,18 +292,19 @@
       "points": [
         [
           261,
-          216
+          256
         ],
         [
           461,
-          416
+          456
         ]
       ],
       "fill": "#FAD7A0",
       "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-1"
     },
     {
       "id": "retro-full-8",
@@ -253,18 +325,19 @@
       "points": [
         [
           498,
-          216
+          256
         ],
         [
           698,
-          416
+          456
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-1"
     },
     {
       "id": "retro-full-9",
@@ -285,18 +358,19 @@
       "points": [
         [
           735,
-          216
+          256
         ],
         [
           935,
-          416
+          456
         ]
       ],
       "fill": "#F5B7B1",
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-1"
     },
     {
       "id": "retro-full-10",
@@ -328,45 +402,17 @@
       "points": [
         [
           24,
-          472
+          512
         ],
         [
           936,
-          552
+          592
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "retro-full-section-2",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          96
-        ],
-        [
-          1960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-1"
     },
     {
       "id": "retro-full-11",
@@ -387,14 +433,15 @@
       "points": [
         [
           1020,
-          114
+          154
         ],
         [
           1312,
-          144
+          184
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-12",
@@ -413,14 +460,15 @@
       "points": [
         [
           1020,
-          148
+          188
         ],
         [
           1441,
-          168
+          208
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-13",
@@ -440,16 +488,17 @@
       "points": [
         [
           1840,
-          115
+          155
         ],
         [
           1936,
-          145
+          185
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-14",
@@ -469,14 +518,15 @@
       "points": [
         [
           1028,
-          192
+          232
         ],
         [
           1190,
-          212
+          252
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-15",
@@ -496,14 +546,15 @@
       "points": [
         [
           1436,
-          192
+          232
         ],
         [
           1475,
-          212
+          252
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-16",
@@ -523,14 +574,15 @@
       "points": [
         [
           1614,
-          192
+          232
         ],
         [
           1730,
-          212
+          252
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-17",
@@ -551,16 +603,17 @@
       "points": [
         [
           1024,
-          224
+          264
         ],
         [
           1424,
-          300
+          340
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-18",
@@ -580,16 +633,17 @@
       "points": [
         [
           1432,
-          224
+          264
         ],
         [
           1602,
-          300
+          340
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-19",
@@ -608,16 +662,17 @@
       "points": [
         [
           1610,
-          224
+          264
         ],
         [
           1936,
-          300
+          340
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-20",
@@ -638,16 +693,17 @@
       "points": [
         [
           1024,
-          308
+          348
         ],
         [
           1424,
-          384
+          424
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-21",
@@ -667,16 +723,17 @@
       "points": [
         [
           1432,
-          308
+          348
         ],
         [
           1602,
-          384
+          424
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-22",
@@ -695,16 +752,17 @@
       "points": [
         [
           1610,
-          308
+          348
         ],
         [
           1936,
-          384
+          424
         ]
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-23",
@@ -725,16 +783,17 @@
       "points": [
         [
           1024,
-          392
+          432
         ],
         [
           1424,
-          468
+          508
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-24",
@@ -754,16 +813,17 @@
       "points": [
         [
           1432,
-          392
+          432
         ],
         [
           1602,
-          468
+          508
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-25",
@@ -782,16 +842,17 @@
       "points": [
         [
           1610,
-          392
+          432
         ],
         [
           1936,
-          468
+          508
         ]
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-26",
@@ -812,16 +873,17 @@
       "points": [
         [
           1024,
-          476
+          516
         ],
         [
           1424,
-          552
+          592
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-27",
@@ -841,16 +903,17 @@
       "points": [
         [
           1432,
-          476
+          516
         ],
         [
           1602,
-          552
+          592
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-28",
@@ -869,45 +932,17 @@
       "points": [
         [
           1610,
-          476
+          516
         ],
         [
           1936,
-          552
+          592
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "retro-full-section-3",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          676
-        ],
-        [
-          960,
-          1216
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-2"
     },
     {
       "id": "retro-full-29",
@@ -928,14 +963,15 @@
       "points": [
         [
           20,
-          694
+          734
         ],
         [
           289,
-          724
+          764
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-30",
@@ -954,14 +990,15 @@
       "points": [
         [
           20,
-          728
+          768
         ],
         [
           439,
-          748
+          788
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-31",
@@ -981,16 +1018,17 @@
       "points": [
         [
           840,
-          695
+          735
         ],
         [
           936,
-          725
+          765
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-32",
@@ -1007,15 +1045,16 @@
       "points": [
         [
           24,
-          988
+          1028
         ],
         [
           936,
-          988
+          1028
         ]
       ],
       "strokeColor": "#94a3b8",
-      "strokeWidth": 2
+      "strokeWidth": 2,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-33",
@@ -1035,16 +1074,17 @@
       "points": [
         [
           100,
-          980
+          1020
         ],
         [
           116,
-          996
+          1036
         ]
       ],
       "fill": "#f97316",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-34",
@@ -1065,18 +1105,19 @@
       "points": [
         [
           32,
-          804
+          844
         ],
         [
           184,
-          952
+          992
         ]
       ],
       "fill": "#FFEAA7",
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-35",
@@ -1096,14 +1137,15 @@
       "points": [
         [
           28,
-          1004
+          1044
         ],
         [
           188,
-          1024
+          1064
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-36",
@@ -1123,16 +1165,17 @@
       "points": [
         [
           284,
-          980
+          1020
         ],
         [
           300,
-          996
+          1036
         ]
       ],
       "fill": "#f97316",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-37",
@@ -1153,18 +1196,19 @@
       "points": [
         [
           216,
-          1024
+          1064
         ],
         [
           368,
-          1172
+          1212
         ]
       ],
       "fill": "#F5B7B1",
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-38",
@@ -1184,14 +1228,15 @@
       "points": [
         [
           212,
-          952
+          992
         ],
         [
           372,
-          972
+          1012
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-39",
@@ -1211,16 +1256,17 @@
       "points": [
         [
           468,
-          980
+          1020
         ],
         [
           484,
-          996
+          1036
         ]
       ],
       "fill": "#f97316",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-40",
@@ -1241,18 +1287,19 @@
       "points": [
         [
           400,
-          804
+          844
         ],
         [
           552,
-          952
+          992
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-41",
@@ -1272,14 +1319,15 @@
       "points": [
         [
           396,
-          1004
+          1044
         ],
         [
           556,
-          1024
+          1064
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-42",
@@ -1299,16 +1347,17 @@
       "points": [
         [
           652,
-          980
+          1020
         ],
         [
           668,
-          996
+          1036
         ]
       ],
       "fill": "#f97316",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-43",
@@ -1329,18 +1378,19 @@
       "points": [
         [
           584,
-          1024
+          1064
         ],
         [
           736,
-          1172
+          1212
         ]
       ],
       "fill": "#FFEAA7",
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-44",
@@ -1360,14 +1410,15 @@
       "points": [
         [
           580,
-          952
+          992
         ],
         [
           740,
-          972
+          1012
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-45",
@@ -1387,16 +1438,17 @@
       "points": [
         [
           836,
-          980
+          1020
         ],
         [
           852,
-          996
+          1036
         ]
       ],
       "fill": "#f97316",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-46",
@@ -1417,18 +1469,19 @@
       "points": [
         [
           768,
-          804
+          844
         ],
         [
           920,
-          952
+          992
         ]
       ],
       "fill": "#F5B7B1",
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-47",
@@ -1448,43 +1501,15 @@
       "points": [
         [
           764,
-          1004
+          1044
         ],
         [
           924,
-          1024
+          1064
         ]
       ],
-      "autoSize": false
-    },
-    {
-      "id": "retro-full-section-4",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          676
-        ],
-        [
-          1960,
-          1216
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "autoSize": false,
+      "frameId": "retro-full-section-3"
     },
     {
       "id": "retro-full-48",
@@ -1505,14 +1530,15 @@
       "points": [
         [
           1020,
-          694
+          734
         ],
         [
           1272,
-          724
+          764
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-49",
@@ -1531,14 +1557,15 @@
       "points": [
         [
           1020,
-          728
+          768
         ],
         [
           1472,
-          748
+          788
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-50",
@@ -1558,16 +1585,17 @@
       "points": [
         [
           1840,
-          695
+          735
         ],
         [
           1936,
-          725
+          765
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-51",
@@ -1586,16 +1614,17 @@
       "points": [
         [
           1024,
-          772
+          812
         ],
         [
           1240,
-          1192
+          1232
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-52",
@@ -1623,14 +1652,15 @@
       "points": [
         [
           1040,
-          785
+          825
         ],
         [
           1141,
-          809
+          849
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-53",
@@ -1651,18 +1681,19 @@
       "points": [
         [
           1042,
-          820
+          860
         ],
         [
           1222,
-          992
+          1032
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-54",
@@ -1683,18 +1714,19 @@
       "points": [
         [
           1042,
-          1004
+          1044
         ],
         [
           1222,
-          1176
+          1216
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-55",
@@ -1713,16 +1745,17 @@
       "points": [
         [
           1256,
-          772
+          812
         ],
         [
           1472,
-          1192
+          1232
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-56",
@@ -1750,14 +1783,15 @@
       "points": [
         [
           1272,
-          785
+          825
         ],
         [
           1415,
-          809
+          849
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-57",
@@ -1778,18 +1812,19 @@
       "points": [
         [
           1274,
-          820
+          860
         ],
         [
           1454,
-          992
+          1032
         ]
       ],
       "fill": "#F5B7B1",
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-58",
@@ -1810,18 +1845,19 @@
       "points": [
         [
           1274,
-          1004
+          1044
         ],
         [
           1454,
-          1176
+          1216
         ]
       ],
       "fill": "#F5B7B1",
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-59",
@@ -1840,16 +1876,17 @@
       "points": [
         [
           1488,
-          772
+          812
         ],
         [
           1704,
-          1192
+          1232
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-60",
@@ -1877,14 +1914,15 @@
       "points": [
         [
           1504,
-          785
+          825
         ],
         [
           1611,
-          809
+          849
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-61",
@@ -1905,18 +1943,19 @@
       "points": [
         [
           1506,
-          820
+          860
         ],
         [
           1686,
-          992
+          1032
         ]
       ],
       "fill": "#FFEAA7",
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-62",
@@ -1937,18 +1976,19 @@
       "points": [
         [
           1506,
-          1004
+          1044
         ],
         [
           1686,
-          1176
+          1216
         ]
       ],
       "fill": "#FFEAA7",
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-63",
@@ -1967,16 +2007,17 @@
       "points": [
         [
           1720,
-          772
+          812
         ],
         [
           1936,
-          1192
+          1232
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-64",
@@ -2004,14 +2045,15 @@
       "points": [
         [
           1736,
-          785
+          825
         ],
         [
           1839,
-          809
+          849
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-65",
@@ -2032,18 +2074,19 @@
       "points": [
         [
           1738,
-          820
+          860
         ],
         [
           1918,
-          992
+          1032
         ]
       ],
       "fill": "#FAD7A0",
       "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-66",
@@ -2064,18 +2107,19 @@
       "points": [
         [
           1738,
-          1004
+          1044
         ],
         [
           1918,
-          1176
+          1216
         ]
       ],
       "fill": "#FAD7A0",
       "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-67",
@@ -2095,17 +2139,18 @@
       "points": [
         [
           1425,
-          959
+          999
         ],
         [
           1443,
-          977
+          1017
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-68",
@@ -2125,17 +2170,18 @@
       "points": [
         [
           1403,
-          959
+          999
         ],
         [
           1421,
-          977
+          1017
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-69",
@@ -2155,17 +2201,18 @@
       "points": [
         [
           1381,
-          959
+          999
         ],
         [
           1399,
-          977
+          1017
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-70",
@@ -2185,17 +2232,18 @@
       "points": [
         [
           1359,
-          959
+          999
         ],
         [
           1377,
-          977
+          1017
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-71",
@@ -2215,17 +2263,18 @@
       "points": [
         [
           1337,
-          959
+          999
         ],
         [
           1355,
-          977
+          1017
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-72",
@@ -2245,17 +2294,18 @@
       "points": [
         [
           1657,
-          959
+          999
         ],
         [
           1675,
-          977
+          1017
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-73",
@@ -2275,17 +2325,18 @@
       "points": [
         [
           1635,
-          959
+          999
         ],
         [
           1653,
-          977
+          1017
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-74",
@@ -2305,17 +2356,18 @@
       "points": [
         [
           1613,
-          959
+          999
         ],
         [
           1631,
-          977
+          1017
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-75",
@@ -2335,17 +2387,18 @@
       "points": [
         [
           1193,
-          959
+          999
         ],
         [
           1211,
-          977
+          1017
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-76",
@@ -2365,46 +2418,18 @@
       "points": [
         [
           1171,
-          959
+          999
         ],
         [
           1189,
-          977
+          1017
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
-    },
-    {
-      "id": "retro-full-section-5",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          1256
-        ],
-        [
-          960,
-          1796
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "isExample": true,
+      "frameId": "retro-full-section-4"
     },
     {
       "id": "retro-full-77",
@@ -2425,14 +2450,15 @@
       "points": [
         [
           20,
-          1274
+          1314
         ],
         [
           167,
-          1304
+          1344
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-78",
@@ -2451,14 +2477,15 @@
       "points": [
         [
           20,
-          1308
+          1348
         ],
         [
           496,
-          1328
+          1368
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-79",
@@ -2478,16 +2505,17 @@
       "points": [
         [
           840,
-          1275
+          1315
         ],
         [
           936,
-          1305
+          1345
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-d0",
@@ -2507,16 +2535,17 @@
       "points": [
         [
           24,
-          1360
+          1400
         ],
         [
           228,
-          1440
+          1480
         ]
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-d1",
@@ -2536,16 +2565,17 @@
       "points": [
         [
           260,
-          1360
+          1400
         ],
         [
           464,
-          1440
+          1480
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-80",
@@ -2572,15 +2602,16 @@
       "points": [
         [
           228,
-          1400
+          1440
         ],
         [
           260,
-          1400
+          1440
         ]
       ],
       "strokeColor": "#7c8ba1",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-d2",
@@ -2600,16 +2631,17 @@
       "points": [
         [
           496,
-          1360
+          1400
         ],
         [
           700,
-          1440
+          1480
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-81",
@@ -2636,15 +2668,16 @@
       "points": [
         [
           464,
-          1400
+          1440
         ],
         [
           496,
-          1400
+          1440
         ]
       ],
       "strokeColor": "#7c8ba1",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-d3",
@@ -2664,16 +2697,17 @@
       "points": [
         [
           732,
-          1360
+          1400
         ],
         [
           936,
-          1440
+          1480
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-82",
@@ -2700,15 +2734,16 @@
       "points": [
         [
           700,
-          1400
+          1440
         ],
         [
           732,
-          1400
+          1440
         ]
       ],
       "strokeColor": "#7c8ba1",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-83",
@@ -2729,14 +2764,15 @@
       "points": [
         [
           24,
-          1476
+          1516
         ],
         [
           228,
-          1500
+          1540
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-84",
@@ -2757,18 +2793,19 @@
       "points": [
         [
           24,
-          1516
+          1556
         ],
         [
           236,
-          1728
+          1768
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-85",
@@ -2789,18 +2826,19 @@
       "points": [
         [
           257,
-          1516
+          1556
         ],
         [
           469,
-          1728
+          1768
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-86",
@@ -2821,18 +2859,19 @@
       "points": [
         [
           490,
-          1516
+          1556
         ],
         [
           702,
-          1728
+          1768
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-87",
@@ -2853,47 +2892,19 @@
       "points": [
         [
           723,
-          1516
+          1556
         ],
         [
           935,
-          1728
+          1768
         ]
       ],
       "fill": "#FFEAA7",
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
-    },
-    {
-      "id": "retro-full-section-6",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          1256
-        ],
-        [
-          1960,
-          1796
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "subtype": "stickyNote",
+      "frameId": "retro-full-section-5"
     },
     {
       "id": "retro-full-88",
@@ -2914,14 +2925,15 @@
       "points": [
         [
           1020,
-          1274
+          1314
         ],
         [
           1239,
-          1304
+          1344
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-89",
@@ -2940,14 +2952,15 @@
       "points": [
         [
           1020,
-          1308
+          1348
         ],
         [
           1541,
-          1328
+          1368
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-90",
@@ -2967,16 +2980,17 @@
       "points": [
         [
           1840,
-          1275
+          1315
         ],
         [
           1936,
-          1305
+          1345
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-91",
@@ -3019,16 +3033,17 @@
       "points": [
         [
           1024,
-          1352
+          1392
         ],
         [
           1472,
-          1564
+          1604
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-92",
@@ -3071,16 +3086,17 @@
       "points": [
         [
           1488,
-          1352
+          1392
         ],
         [
           1936,
-          1564
+          1604
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-93",
@@ -3101,14 +3117,15 @@
       "points": [
         [
           1024,
-          1600
+          1640
         ],
         [
           1227,
-          1624
+          1664
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-94",
@@ -3127,14 +3144,15 @@
       "points": [
         [
           1024,
-          1628
+          1668
         ],
         [
           1936,
-          1648
+          1688
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-95",
@@ -3155,16 +3173,17 @@
       "points": [
         [
           1056,
-          1668
+          1708
         ],
         [
           1112,
-          1724
+          1764
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-96",
@@ -3185,16 +3204,17 @@
       "points": [
         [
           1206,
-          1668
+          1708
         ],
         [
           1262,
-          1724
+          1764
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-97",
@@ -3215,16 +3235,17 @@
       "points": [
         [
           1356,
-          1668
+          1708
         ],
         [
           1412,
-          1724
+          1764
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-98",
@@ -3244,16 +3265,17 @@
       "points": [
         [
           1506,
-          1668
+          1708
         ],
         [
           1562,
-          1724
+          1764
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-99",
@@ -3273,16 +3295,17 @@
       "points": [
         [
           1656,
-          1668
+          1708
         ],
         [
           1712,
-          1724
+          1764
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-100",
@@ -3302,17 +3325,18 @@
       "points": [
         [
           1536,
-          1735
+          1775
         ],
         [
           1554,
-          1753
+          1793
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-101",
@@ -3332,17 +3356,18 @@
       "points": [
         [
           1514,
-          1735
+          1775
         ],
         [
           1532,
-          1753
+          1793
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-102",
@@ -3362,17 +3387,18 @@
       "points": [
         [
           1686,
-          1735
+          1775
         ],
         [
           1704,
-          1753
+          1793
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-6"
     },
     {
       "id": "retro-full-103",
@@ -3392,17 +3418,18 @@
       "points": [
         [
           1664,
-          1735
+          1775
         ],
         [
           1682,
-          1753
+          1793
         ]
       ],
       "fill": "#c2501a",
       "strokeColor": "#c2501a",
       "strokeWidth": 1.5,
-      "isExample": true
+      "isExample": true,
+      "frameId": "retro-full-section-6"
     }
   ],
   "viewport": {
