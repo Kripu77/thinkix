@@ -43,7 +43,8 @@ Element operations:
   select --clear  clear selection
 
 Templates, read only:
-  ls /templates                 list them all, or one group with /templates/<group>
+  ls /templates                 list the groups and the names in each
+  ls /templates/<group>         say what each one in a group is for
   cat /templates/<group>/<name> read one without adding it
   cp /templates/<group>/<name>  add one to the current board, and get back its parts with new ids
 

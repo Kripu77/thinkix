@@ -30,6 +30,18 @@ async function listFiles(): Promise<TemplateFile[]> {
   });
 }
 
+const HOW_TO_FILL = `Every word in it is an example. Now, in one run call joined with &&:
+- patch the title, the line under it, and every name, date, number and note to suit this person, about as short as the old words.
+- rm the vote dots and whatever does not fit. Keep headings that still make sense.
+- Write only names this person gave you, and never present a guess as a fact. Where only they can know, write a short question.`;
+
+function describeGroups(files: TemplateFile[]): string {
+  const folders = new Set(files.map(({ path, file }) => path.slice(0, -file.length)));
+  return [...folders]
+    .map((folder) => `${folder} | ${files.filter(({ path }) => path.startsWith(folder)).map(({ file }) => file).join(', ')}`)
+    .join('\n');
+}
+
 const describeFiles = (files: TemplateFile[]) => files.map(({ path, about }) => `${path} | ${about}`).join('\n');
 
 const describeParts = (elements: PlaitElement[]) =>
@@ -61,7 +73,8 @@ async function refuseChange(): Promise<never> {
 
 export const templates: Folder = {
   async list(path) {
-    return succeed(describeFiles(await findFiles(path)), { summary: 'Looked at the templates' });
+    const files = await findFiles(path);
+    return succeed(path.length === 0 ? describeGroups(files) : describeFiles(files), { summary: 'Looked at the templates' });
   },
 
   async read(path) {
@@ -88,7 +101,7 @@ export const templates: Folder = {
     // Plait selects what it inserts a tick later, and the outlines would sit over every part being edited.
     setTimeout(() => Transforms.addSelectionWithTemporaryElements(board, []));
     const added = board.children.slice(previousCount);
-    return succeed(`Added ${pluralize(added.length, 'element')} to the board:\n${describeParts(added)}`, {
+    return succeed(`Added ${pluralize(added.length, 'element')} to the board. ${HOW_TO_FILL}\n${describeParts(added)}`, {
       summary: `Added “${name}”`,
       persistBoard: true,
     });

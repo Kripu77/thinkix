@@ -30,13 +30,14 @@ describe('templates folder', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('lists every template by group, and finds one by a word it does not show', async () => {
+  it('lists the names in each group, then what each is for, and finds one by a word it does not show', async () => {
     const { text, summary } = await run('ls /templates');
-    expect(text.split('\n').map((line) => /^\/templates\/[a-z]+\/([\w-]+) \| .+/.exec(line)?.[1])).toEqual(listBoardFiles());
+    const names = text.split('\n').flatMap((line) => /^\/templates\/[a-z]+\/ \| (.+)/.exec(line)?.[1].split(', '));
+    expect(names.toSorted()).toEqual(listBoardFiles().toSorted());
     expect(summary).toBe('Looked at the templates');
 
     const { text: team } = await run('ls templates/Team/');
-    expect(team.split('\n').every((line) => line.startsWith('/templates/team/'))).toBe(true);
+    expect(team.split('\n').every((line) => /^\/templates\/team\/[\w-]+ \| .+/.test(line))).toBe(true);
     expect((await run('grep kanban /templates')).text).toMatch(/^\/templates\/team\/task-board \| .+$/);
   });
 

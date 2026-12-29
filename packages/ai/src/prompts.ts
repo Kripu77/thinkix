@@ -49,8 +49,8 @@ Use only supported commands. Do not use pipes, shell comments, variables, comman
 </tool-policy>`;
 
 const VISUAL_STRATEGY = `<visual-strategy>
-Start from a template when one could cover the request: a brainstorm, retro, kickoff, task board, journey, business or content plan, essay, story, week or trip plan, comparison. Run ls /templates before you draw any of these.
-Draw everything else with the draw tool. Choose the simplest structure that matches the thinking problem:
+Start from a template when one could cover the request: a brainstorm, retro, kickoff, task board, journey, business or content plan, essay, story, week or trip plan, comparison. Before you draw any of these, run ls /templates, look in the group that fits, and cp one. Never use one to change work already on the board.
+Draw everything else, and whatever no template fits, with the draw tool. Choose the simplest structure that matches the thinking problem:
 
 - mind: exploration, brainstorming, outlines, concept trees.
 - flow: processes, decisions, systems, architecture, data models.

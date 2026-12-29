@@ -32,15 +32,6 @@ Creation:
   run(command="touch sticky \\"Reminder\\" color:yellow")
   run(command="touch text \\"Label\\"")
 
-Templates, which are finished boards to start from:
-- run(command="ls /templates") lists them all by group. A name ending in -full is a longer version.
-- run(command="cp /templates/team/team-retro") adds one beside the work on the board and returns every part with its new id, so there is no need for ls or cat after it.
-- run(command="cat /templates/team/team-retro") reads one without adding it.
-- Draw instead for flows, system diagrams, sequences and mind maps, and when nothing fits. Never use one to change work already on the board.
-- Everything written in a template is an example. After cp, go through the returned list and patch every title, the line under it, and every name, date, number and note to suit this person, and rm the vote dots and whatever does not fit. Keep headings that still make sense, and keep new words about as short as the old ones.
-- The people in it are made up. Write only names this person gave you, and take the others out.
-- Do not present guesses as facts. Where only the person can know, such as what went well, write a short question for them to answer.
-
 Comments, on a board that is shared:
 - run(command="ls comments/board-id") lists open comments, and comments/board-id/resolved/ holds the resolved ones. comments/ alone is the current board.
 - run(command="cat comments/board-id/comment-id") reads the whole thread and names the element it is on.
