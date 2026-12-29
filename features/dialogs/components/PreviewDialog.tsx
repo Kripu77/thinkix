@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@thinkix/ui';
+import { Button, cn, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@thinkix/ui';
 
 interface PreviewDialogProps {
   open: boolean;
@@ -13,7 +13,9 @@ interface PreviewDialogProps {
   preview: ReactNode;
   isPending: boolean;
   status: ReactNode;
-  actions: ReactNode;
+  options?: ReactNode;
+  action: ReactNode;
+  columns?: string;
 }
 
 export function PreviewDialog({
@@ -26,7 +28,9 @@ export function PreviewDialog({
   preview,
   isPending,
   status,
-  actions,
+  options,
+  action,
+  columns = 'md:grid-cols-[2fr_3fr]',
 }: PreviewDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -40,9 +44,9 @@ export function PreviewDialog({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
-        <div className="grid min-h-0 flex-1 grid-rows-2 md:grid-cols-[2fr_3fr] md:grid-rows-1">
+        <div className={cn('grid min-h-0 flex-1 grid-rows-2 md:grid-rows-1', columns)}>
           <div className="flex min-h-0 flex-col border-b md:border-r md:border-b-0">{children}</div>
-          <div className="relative min-h-0 overflow-hidden bg-muted/40" aria-busy={isPending}>
+          <div className="relative min-h-0 overflow-hidden bg-background" aria-busy={isPending}>
             {preview}
           </div>
         </div>
@@ -52,10 +56,11 @@ export function PreviewDialog({
             {status}
           </p>
           <div className="flex shrink-0 gap-2">
+            {options}
             <Button variant="ghost" size="sm" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            {actions}
+            {action}
           </div>
         </div>
       </DialogContent>

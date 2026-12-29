@@ -6,9 +6,9 @@ import { getBoardThemeMode } from '@thinkix/shared';
 import { toast } from '@thinkix/ui';
 import { focusAndRevealElements, insertElementsSafely, syncElementsForBoardTheme } from '@/features/board/utils';
 import { useBoardStore } from '@/features/storage';
-import { getBoardFile, TEMPLATES, type Version } from './list';
+import { getBoardFile, TEMPLATES } from './list';
 import { loadBoard } from './load-board';
-import { useTemplateStore } from './template-store';
+import { useTemplateStore, type Version } from './template-store';
 
 interface LoadedBoard {
   file?: string;
@@ -41,9 +41,7 @@ function useBoardFile(file: string | undefined) {
 
 export function useTemplateChoice({ isPaused = false } = {}) {
   const board = useBoard();
-  const { purpose, close } = useTemplateStore();
-  const [id, choose] = useState(TEMPLATES[0].id);
-  const [version, setVersion] = useState<Version>('simple');
+  const { purpose, close, chosenId: id = TEMPLATES[0].id, version } = useTemplateStore();
 
   const template = TEMPLATES.find((candidate) => candidate.id === id);
   const file = template && getBoardFile(template, version);
@@ -77,15 +75,16 @@ export function useTemplateChoice({ isPaused = false } = {}) {
 
   return {
     id,
-    choose,
+    choose: (chosenId: string) => useTemplateStore.setState({ chosenId }),
     template,
     version,
-    setVersion,
+    setVersion: (next: Version) => useTemplateStore.setState({ version: next }),
     elements,
     isPending,
     retry,
     theme: board.theme,
     about: version === 'full' && template?.full ? template.full : template?.about,
+    title: purpose === 'create' ? 'New from template' : 'Templates',
     actionLabel: purpose === 'create' ? 'Create board' : 'Insert on board',
     applyTemplate,
   };

@@ -7,7 +7,7 @@ import { drag, elementCount, MOD, openAppMenu, openBoard, pickTool, savedBoards 
 const BOARDS = 'features/templates/boards';
 
 const startButton = (page: Page) => page.getByRole('button', { name: 'Start from a template' });
-const gallery = (page: Page) => page.getByRole('dialog', { name: 'Templates' });
+const gallery = (page: Page) => page.getByRole('dialog', { name: /template/i });
 const option = (page: Page, name: string) => gallery(page).getByRole('option', { name, exact: true });
 const preview = (page: Page) => gallery(page).locator('.board-host-svg');
 
@@ -202,6 +202,15 @@ test.describe('on a phone', () => {
     await option(page, 'Team retro').tap();
     await expect(preview(page)).toContainText('How did this month go?');
     await gallery(page).getByRole('radio', { name: 'Full' }).tap();
+    await expect(preview(page)).toContainText('April retro');
+
+    const cancel = gallery(page).getByRole('button', { name: 'Cancel' });
+    await page.setViewportSize({ width: 844, height: 390 });
+    await expect(cancel).toBeVisible();
+    await expect(search).toBeFocused();
+    await expect(preview(page)).toContainText('April retro');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(cancel).toHaveCount(0);
     await expect(preview(page)).toContainText('April retro');
     await insert.tap();
     await expect(gallery(page)).toHaveCount(0);

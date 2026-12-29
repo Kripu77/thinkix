@@ -3,14 +3,14 @@
 import type { KeyboardEvent } from 'react';
 import { Button, Command, CommandInput } from '@thinkix/ui';
 import { PreviewDialog } from '@/features/dialogs/components/PreviewDialog';
-import { useTemplateStore } from '../template-store';
+import { getReturnFocus, useTemplateStore } from '../template-store';
 import { useTemplateChoice } from '../use-template-choice';
 import { TemplateAbout, TemplateList, TemplatePreview, VersionToggle } from './TemplateParts';
 
 export function TemplateDialog() {
-  const { isOpen, opener, close } = useTemplateStore();
+  const { isOpen, close } = useTemplateStore();
   const choice = useTemplateChoice();
-  const { actionLabel, applyTemplate, choose, elements, id, isPending, version } = choice;
+  const { actionLabel, applyTemplate, choose, elements, id, isPending, title, version } = choice;
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
@@ -24,20 +24,23 @@ export function TemplateDialog() {
       onOpenChange={close}
       onCloseAutoFocus={(event) => {
         event.preventDefault();
-        opener?.focus();
+        const opener = getReturnFocus();
+        if (opener) opener.focus();
       }}
-      title="Templates"
-      description="Everything in them can be moved, edited or deleted."
+      title={title}
+      description="Start from a finished board and change what you need."
+      columns="md:grid-cols-[16rem_1fr]"
       preview={<TemplatePreview {...choice} />}
       isPending={isPending}
       status={<TemplateAbout {...choice} />}
-      actions={
-        <>
-          <VersionToggle {...choice} />
-          <Button size="sm" onClick={applyTemplate} disabled={!elements}>
-            {actionLabel}
-          </Button>
-        </>
+      options={<VersionToggle {...choice} />}
+      action={
+        <Button size="sm" onClick={applyTemplate} disabled={!elements}>
+          {actionLabel}
+          <kbd aria-hidden className="font-sans opacity-60">
+            ↵
+          </kbd>
+        </Button>
       }
     >
       <Command

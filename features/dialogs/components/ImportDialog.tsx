@@ -76,7 +76,7 @@ export function ImportDialog({
           )}
         </>
       }
-      actions={
+      action={
         <Button size="sm" onClick={onInsert} disabled={!canInsert} aria-keyshortcuts="Meta+Enter Control+Enter">
           Insert on board
         </Button>

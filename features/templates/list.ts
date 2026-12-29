@@ -1,3 +1,4 @@
+import type { Version } from './template-store';
 import list from './templates.json';
 
 export interface Template {
@@ -10,8 +11,6 @@ export interface Template {
   /** What the Full version holds. Missing when there is only one version. */
   full?: string;
 }
-
-export type Version = 'simple' | 'full';
 
 export const TEMPLATES: Template[] = list;
 

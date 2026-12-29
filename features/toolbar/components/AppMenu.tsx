@@ -300,6 +300,9 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             Search commands
             <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
           </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
           <DropdownMenuItem onSelect={handleTemplates} {...TEMPLATE_PRELOAD}>
             <LayoutIcon />
             Templates

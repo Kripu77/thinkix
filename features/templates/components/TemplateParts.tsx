@@ -1,3 +1,5 @@
+import type { Ref } from 'react';
+import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import {
   Button,
   CommandEmpty,
@@ -9,8 +11,9 @@ import {
 } from '@thinkix/ui';
 import { BoardPreview } from '@/features/board/components/BoardPreview';
 import { TEMPLATE_ICONS } from '../icons';
-import { getBoardFile, TEMPLATES, type Version } from '../list';
+import { getBoardFile, TEMPLATES } from '../list';
 import { loadBoard } from '../load-board';
+import type { Version } from '../template-store';
 import type { TemplateChoice } from '../use-template-choice';
 
 const GROUPS = [...new Set(TEMPLATES.map(({ group }) => group))];
@@ -18,14 +21,16 @@ const GROUPS = [...new Set(TEMPLATES.map(({ group }) => group))];
 interface TemplateListProps {
   version: Version;
   onSelect?: () => void;
+  ref?: Ref<HTMLDivElement>;
 }
 
-export function TemplateList({ version, onSelect }: TemplateListProps) {
+export function TemplateList({ version, onSelect, ref }: TemplateListProps) {
   return (
     <CommandList
       className="max-h-none min-h-0 flex-1 overscroll-contain"
       // Search would lose focus before the click, and the list would move away under the finger.
       onMouseDown={(event) => event.preventDefault()}
+      ref={ref}
     >
       <CommandEmpty>Nothing found.</CommandEmpty>
       {GROUPS.map((group) => (
@@ -35,7 +40,7 @@ export function TemplateList({ version, onSelect }: TemplateListProps) {
             return (
               <CommandItem
                 key={template.id}
-                keywords={[template.name, group, template.keywords]}
+                keywords={[template.name, group, template.keywords, template.about, template.full ?? '']}
                 onSelect={onSelect}
                 onPointerEnter={() => void loadBoard(getBoardFile(template, version))}
                 value={template.id}
@@ -71,8 +76,9 @@ export function TemplatePreview({ elements, isPending, retry, template, theme }:
   if (template && !isPending) {
     return (
       <div className="grid h-full place-content-center justify-items-center gap-3 px-8 text-center text-sm" role="alert">
-        This template did not load.
+        This template did not load. Your board has not changed.
         <Button onClick={retry} size="sm" variant="outline">
+          <ArrowClockwiseIcon />
           Try again
         </Button>
       </div>
@@ -88,11 +94,18 @@ export function TemplatePreview({ elements, isPending, retry, template, theme }:
 export function VersionToggle({ setVersion, template, version }: TemplateChoice) {
   if (!template?.full) return null;
   return (
-    <ToggleGroup aria-label="Version" className="flex gap-0.5" onValueChange={setVersion} value={version}>
-      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs max-sm:h-11 max-sm:text-sm" value="simple">
+    <ToggleGroup
+      aria-label="Version"
+      className="flex gap-0.5"
+      // Search keeps the focus, so arrows and Enter go on working.
+      onMouseDown={(event) => event.preventDefault()}
+      onValueChange={setVersion}
+      value={version}
+    >
+      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs max-sm:h-12 max-sm:text-sm" value="simple">
         Simple
       </ToggleGroupItem>
-      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs max-sm:h-11 max-sm:text-sm" value="full">
+      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs max-sm:h-12 max-sm:text-sm" value="full">
         Full
       </ToggleGroupItem>
     </ToggleGroup>
