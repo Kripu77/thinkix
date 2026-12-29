@@ -4,6 +4,7 @@ export const FAKE_ROOM = 'fake-room';
 const PAGE_SIZE = 50;
 const THREAD_METADATA_UPDATED = 401;
 const COMMENT_CREATED = 402;
+const THREAD_DELETED = 407;
 const THREAD_UPDATED = 408;
 const ROOM_STATE = 104;
 const YDOC = 300;
@@ -22,7 +23,7 @@ type Thread = { id: string; resolved: boolean; metadata: Record<string, unknown>
 /** The shared room `/?room=${FAKE_ROOM}`, empty at first, that answers like Liveblocks and never reaches it. */
 export async function fakeLiveblocks(page: Page) {
   const threads: Thread[] = [];
-  const room = { threads, isRefusing: false, isNextPageFailing: false, addThread, setOffline };
+  const room = { threads, isRefusing: false, isNextPageFailing: false, addThread, removeThread, setOffline };
   let socket: WebSocketRoute | undefined;
   let isOffline = false;
 
@@ -48,6 +49,11 @@ export async function fakeLiveblocks(page: Page) {
     const { room } = route.request().postDataJSON();
     return route.fulfill({ json: { token: createToken(VISITOR_ID, room) } });
   });
+  function removeThread(id: string) {
+    threads.splice(threads.findIndex((thread) => thread.id === id), 1);
+    announce(THREAD_DELETED, id);
+  }
+
   await page.routeWebSocket(/liveblocks\.io/, (ws) => {
     if (isOffline) return void ws.close();
     socket = ws;

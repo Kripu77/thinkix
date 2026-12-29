@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
-import { drag, openBoard, pickTool } from './utils';
+import { MOD, drag, openBoard, pickTool } from './utils';
 
 const pin = (page: Page) => page.getByTestId('comment-pin');
 const panel = (page: Page) => page.getByRole('complementary', { name: 'Comments' });
@@ -78,6 +78,8 @@ test('a comment on a shape follows it, outlives it, and can be answered, resolve
     await expect(comment).toHaveCount(0);
   }
   await expect(panel(page)).toContainText('Click the board to add a comment.');
+  await page.mouse.click(400, 600);
+  await expect(newComment(page)).toBeFocused();
 });
 
 test('only a still click on the board drops a pin, and picking a tool ends commenting', async ({ page }) => {
@@ -113,13 +115,14 @@ test('only a still click on the board drops a pin, and picking a tool ends comme
 test('a busy board shows every comment after a failed page, and groups pins that are close', async ({ page }) => {
   const room = await fakeLiveblocks(page);
   for (let index = 0; index < 58; index++) room.addThread(`th_${index}`, 'Brave Otter', `Note ${index}.`, { x: 0, y: 0 });
-  room.addThread('th_left', 'Brave Otter', 'Left one', { x: 200, y: 100 });
-  room.addThread('th_right', 'Brave Otter', 'Right one', { x: 220, y: 100 });
+  room.addThread('th_left', 'Brave Otter', 'Left one', { x: 100, y: 100 });
+  room.addThread('th_right', 'Brave Otter', 'Right one', { x: 120, y: 100 });
+  room.addThread('th_far', 'Brave Otter', 'Far one', { x: 6000, y: 100 });
   room.isNextPageFailing = true;
   await openRoom(page);
   await expect(page.getByRole('button', { name: '2 comments' })).toBeVisible({ timeout: 10_000 });
   await page.keyboard.press('c');
-  await expect(panel(page).getByRole('listitem')).toHaveCount(60);
+  await expect(panel(page).getByRole('listitem')).toHaveCount(61);
 
   await panel(page).getByRole('button', { name: /Right one/ }).click();
   await expect(reply(page)).toBeFocused();
@@ -128,11 +131,17 @@ test('a busy board shows every comment after a failed page, and groups pins that
   await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: '2 comments' }).click();
-  await expect(pin(page)).toHaveCount(2);
+  await expect(pin(page)).toHaveCount(3);
   await expect(pin(page).first()).toBeInViewport();
   await page.getByRole('button', { name: 'Zoom out' }).click({ clickCount: 10 });
-  await page.getByRole('button', { name: '58 comments' }).click();
+  const group = page.getByRole('button', { name: '58 comments' });
+  await group.click();
   await expect(panel(page)).toBeVisible();
+  await group.click();
+  await expect(page.locator('.pointer-board-comment')).toBeVisible();
+
+  await panel(page).getByRole('button', { name: /Far one/ }).click();
+  await expect(page.getByRole('button', { name: 'Comment from Brave Otter', expanded: true })).toBeInViewport({ ratio: 1 });
 });
 
 test('new comments show a dot until they are seen, and Shift+C keeps the pins hidden', async ({ page }) => {
@@ -167,8 +176,9 @@ test('new comments show a dot until they are seen, and Shift+C keeps the pins hi
   await expect(pin(page)).toHaveCount(2);
 });
 
-test('a comment that cannot be sent stays in its box', async ({ page }) => {
+test('words that cannot be sent are kept', async ({ page }) => {
   const room = await fakeLiveblocks(page);
+  room.addThread('th_1', 'Brave Otter', 'What next?', { x: 0, y: 0 });
   await openRoom(page);
   await page.keyboard.press('c');
   await page.mouse.click(400, 400);
@@ -184,15 +194,31 @@ test('a comment that cannot be sent stays in its box', async ({ page }) => {
   await newComment(page).press('Enter');
   await expect(page.getByText('Your comment wasn’t sent')).toBeVisible();
   await expect(newComment(page)).toHaveValue('Keep me');
-  expect(room.threads).toHaveLength(0);
+  expect(room.threads).toHaveLength(1);
+
+  await page.getByRole('button', { name: 'Comment from Brave Otter' }).click();
+  await reply(page).fill('My answer');
+  room.removeThread('th_1');
+  await expect(page.getByRole('listitem').filter({ hasText: 'That comment was deleted' })).toContainText('My answer');
 });
 
-test('on a private board C offers to share first', async ({ page }) => {
+test('a private board offers to share first, and C closes the list again', async ({ page }) => {
   await openBoard(page);
   await page.keyboard.press('c');
   await expect(panel(page).getByRole('button', { name: 'Share this board' })).toBeVisible();
   await page.mouse.click(400, 500);
   await expect(newComment(page)).toHaveCount(0);
+  await page.keyboard.press('c');
+
+  await page.setViewportSize({ width: 800, height: 700 });
+  await pickTool(page, 'Mind map');
+  await page.mouse.click(400, 400);
+  await pickTool(page, 'Select');
+  await page.keyboard.press(`${MOD}+a`);
+  await page.getByRole('button', { name: 'Comment on the selection' }).click();
+  await expect(panel(page).getByRole('button', { name: 'Share this board' })).toBeVisible();
+  await page.keyboard.press('c');
+  await expect(panel(page)).toHaveCount(0);
 });
 
 test.describe('on a phone', () => {
@@ -209,6 +235,8 @@ test.describe('on a phone', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Send' }).tap();
     await expect(reply(page)).toBeVisible();
     await page.touchscreen.tap(20, 300);
+    // One finger cannot reach the list again before the closing comment has faded out.
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 
     await barButton(page).tap();
     await panel(page).getByRole('button', { name: /From my phone/ }).tap();
