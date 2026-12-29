@@ -10,7 +10,7 @@ import {
   type UIMessage,
 } from 'ai';
 import {
-  FlowArrowIcon,
+  FrameCornersIcon,
   GitForkIcon,
   NotePencilIcon,
   SelectionIcon,
@@ -64,10 +64,10 @@ const SUGGESTIONS = [
       'Draw a decision flowchart for renting versus buying a home, with decision nodes for finances, lifestyle, location and timeline.',
   },
   {
-    Icon: FlowArrowIcon,
-    label: 'Product launch',
+    Icon: FrameCornersIcon,
+    label: 'Product launch slides',
     prompt:
-      'Draw a product launch flow from research through development, testing, marketing and release, with decision points and the work that runs in parallel.',
+      'Make a short product launch presentation in four frames: the problem, who it is for, the launch plan and how we will measure success. Put one simple diagram in each frame, in that order, so I can present it.',
   },
   {
     Icon: TrendUpIcon,
