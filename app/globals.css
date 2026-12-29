@@ -239,13 +239,18 @@
 @keyframes hold-canvas {
   from,
   to {
-    width: calc(100% + var(--agent-width));
+    --held-width: var(--agent-width);
   }
 }
 
-.agent-docked [data-board] {
+/* It runs on the page, because a board that opens later has nothing to wait for. */
+.agent-docked {
   @variant sm {
     animation: hold-canvas 200ms;
+
+    [data-board] {
+      width: calc(100% + var(--held-width, 0px));
+    }
   }
 }
 
