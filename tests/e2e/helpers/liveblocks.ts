@@ -1,6 +1,8 @@
 import type { Page, WebSocketRoute } from '@playwright/test';
 
 export const FAKE_ROOM = 'fake-room';
+const PAGE_SIZE = 50;
+const THREAD_METADATA_UPDATED = 401;
 const COMMENT_CREATED = 402;
 const THREAD_UPDATED = 408;
 const ROOM_STATE = 104;
@@ -20,10 +22,16 @@ type Thread = { id: string; resolved: boolean; metadata: Record<string, unknown>
 /** The shared room `/?room=${FAKE_ROOM}`, empty at first, that answers like Liveblocks and never reaches it. */
 export async function fakeLiveblocks(page: Page) {
   const threads: Thread[] = [];
-  const room = { threads, isRefusing: false, addThread };
+  const room = { threads, isRefusing: false, isNextPageFailing: false, addThread, setOffline };
   let socket: WebSocketRoute | undefined;
+  let isOffline = false;
 
   const announce = (type: number, threadId: string) => socket?.send(JSON.stringify({ type, threadId }));
+
+  function setOffline(offline: boolean) {
+    isOffline = offline;
+    if (offline) void socket?.close();
+  }
 
   function addThread(id: string, authorName: string, text: string, metadata: object, extra: Partial<Thread> = {}) {
     const createdAt = new Date().toISOString();
@@ -41,6 +49,7 @@ export async function fakeLiveblocks(page: Page) {
     return route.fulfill({ json: { token: createToken(VISITOR_ID, room) } });
   });
   await page.routeWebSocket(/liveblocks\.io/, (ws) => {
+    if (isOffline) return void ws.close();
     socket = ws;
     ws.send(JSON.stringify({ type: ROOM_STATE, actor: 1, nonce: 'n', scopes: SCOPES, users: {}, meta: {} }));
     ws.onMessage((message) => {
@@ -56,13 +65,27 @@ export async function fakeLiveblocks(page: Page) {
     const reply = (json: unknown, status = 200) => route.fulfill({ status, json, headers: cors });
     if (request.method() === 'OPTIONS') return reply({});
 
-    const [, threadId, action, commentId] = /\/thread(?:s|-with-notification)\/([^/]+)(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(new URL(request.url()).pathname) ?? [];
+    if (isOffline) return route.abort('internetdisconnected');
+
+    const url = new URL(request.url());
+    const [, threadId, action, commentId] = /\/thread(?:s|-with-notification)\/([^/]+)(?:\/([^/]+))?(?:\/([^/]+))?$/.exec(url.pathname) ?? [];
     const thread = threads.find(({ id }) => id === threadId);
     if (request.method() === 'GET') {
       if (thread) return reply({ thread });
-      const listing = threadId === 'delta' ? { deletedThreads: [], deletedInboxNotifications: [], deletedSubscriptions: [] } : {};
-      const meta = { nextCursor: null, requestedAt: new Date().toISOString(), permissionHints: {} };
-      return reply({ data: threads, inboxNotifications: [], subscriptions: [], ...listing, meta });
+      const meta = { requestedAt: new Date().toISOString(), permissionHints: {} };
+      const listing = { data: threads, inboxNotifications: [], subscriptions: [], meta };
+      if (threadId === 'delta') {
+        return reply({ ...listing, deletedThreads: [], deletedInboxNotifications: [], deletedSubscriptions: [] });
+      }
+
+      const start = Number(url.searchParams.get('cursor'));
+      if (start > 0 && room.isNextPageFailing) {
+        room.isNextPageFailing = false;
+        return reply({ message: 'Failed' }, 500);
+      }
+      const end = start + PAGE_SIZE;
+      const nextCursor = end < threads.length ? String(end) : null;
+      return reply({ ...listing, data: threads.slice(start, end), meta: { ...meta, nextCursor } });
     }
     if (room.isRefusing) return reply({ message: 'Refused' }, 403);
 
@@ -82,6 +105,11 @@ export async function fakeLiveblocks(page: Page) {
       thread.resolved = action === 'mark-as-resolved';
       announce(THREAD_UPDATED, threadId);
       return reply({});
+    }
+    if (action === 'metadata') {
+      Object.assign(thread.metadata, body);
+      announce(THREAD_METADATA_UPDATED, threadId);
+      return reply(thread.metadata);
     }
     if (request.method() === 'DELETE') {
       thread.comments = thread.comments.filter(({ id }) => id !== commentId);
