@@ -1,45 +1,14 @@
-import { STICKY_COLORS, type StickyColorName } from '@/shared/constants';
-
-export const NODE_SHAPES = ['box', 'pill', 'oval', 'diamond', 'database', 'document', 'cloud', 'hexagon'] as const;
-export type NodeShape = (typeof NODE_SHAPES)[number];
-
-export interface FlowNode {
-  id: string;
-  label: string;
-  shape: NodeShape;
-  color?: StickyColorName;
-  fields: string[];
-  isGroup: boolean;
-  isDeclared: boolean;
-  parentId?: string;
-}
-
-export interface FlowEdge {
-  from: string;
-  to: string;
-  label: string;
-  isDashed: boolean;
-  hasStartArrow: boolean;
-  hasEndArrow: boolean;
-}
-
-export interface Topic {
-  text: string;
-  parent: number | null;
-}
-
-export interface GraphBlock {
-  kind: 'flow' | 'sequence';
-  direction: 'down' | 'right';
-  nodes: Map<string, FlowNode>;
-  edges: FlowEdge[];
-}
-
-export type Block =
-  | GraphBlock
-  | { kind: 'title'; text: string }
-  | { kind: 'mind'; topics: Topic[] }
-  | { kind: 'notes'; notes: { text: string; color?: StickyColorName }[] };
+import {
+  COLORS,
+  NODE_SHAPES,
+  type Block,
+  type Color,
+  type FlowNode,
+  type GraphBlock,
+  type NodeShape,
+  type Note,
+  type Topic,
+} from './types';
 
 export const MAX_LINES = 400;
 
@@ -52,13 +21,13 @@ const ATTRIBUTES = /^(.*?)\s*\{([a-z ,]+)\}$/;
 const BULLET = /^[-*]\s+/;
 
 const isShape = (word: string): word is NodeShape => (NODE_SHAPES as readonly string[]).includes(word);
-const isColor = (word: string): word is StickyColorName => Object.hasOwn(STICKY_COLORS, word);
+const isColor = (word: string): word is Color => (COLORS as readonly string[]).includes(word);
 
 function readText(raw: string): string {
   return raw.trim().replace(/^"(.*)"$/, '$1').replaceAll('\\n', '\n');
 }
 
-function readLabel(raw: string): { text: string; shape?: NodeShape; color?: StickyColorName } {
+function readLabel(raw: string): { text: string; shape?: NodeShape; color?: Color } {
   const [, body, list] = ATTRIBUTES.exec(raw.trim()) ?? [];
   const words = list?.split(/[\s,]+/).filter(Boolean) ?? [];
   const shape = words.find(isShape);
@@ -138,7 +107,7 @@ export class DrawingParser {
     this.open.push({ indent, key: topics.length - 1 });
   }
 
-  private addNote(notes: { text: string; color?: StickyColorName }[], raw: string) {
+  private addNote(notes: Note[], raw: string) {
     const { text, color } = readLabel(raw.replace(BULLET, ''));
     notes.push({ text, color });
   }

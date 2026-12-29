@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DrawingParser, NODE_SHAPES, type GraphBlock } from '@/features/agent/drawing/parse';
+import { DrawingParser, NODE_SHAPES, type GraphBlock } from 'thinkix-dsl';
 import { STICKY_COLORS } from '@/shared/constants';
 import { toolSchemas } from '@thinkix/ai/tool-schemas';
 

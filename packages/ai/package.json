@@ -18,6 +18,7 @@
     "build": "tsc"
   },
   "dependencies": {
+    "thinkix-dsl": "workspace:*",
     "zod": "^4.3.6"
   },
   "devDependencies": {

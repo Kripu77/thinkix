@@ -12,11 +12,11 @@ import {
   type PlaitGeometry,
 } from '@plait/draw';
 import { FILLS, HAIRLINE, attach, line, positionOnLine, richText, shape } from '@thinkix/mermaid-to-thinkix/elements';
+import type { Block, FlowEdge, FlowNode, GraphBlock, NodeShape, Topic } from 'thinkix-dsl';
 import { createRootTopic, createTopic } from '@thinkix/plait-utils';
 import { createStickyNoteElement, estimateStickySize } from '@/features/board/utils';
 import type { StickyColorName } from '@/shared/constants';
 import { runElk } from './elk';
-import type { Block, FlowEdge, FlowNode, GraphBlock, NodeShape, Topic } from './parse';
 
 export interface PlacedElement {
   /** Names the same thing in every layout of one drawing, so it can be moved instead of redrawn. */

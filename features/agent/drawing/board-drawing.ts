@@ -9,6 +9,7 @@ import {
   type Point,
 } from '@plait/core';
 import { getBoardThemeMode } from '@thinkix/shared';
+import { DrawingParser, MAX_LINES } from 'thinkix-dsl';
 import {
   animateElements,
   focusAndRevealElements,
@@ -22,7 +23,6 @@ import type { RunToolOutput } from '../tools/result-types';
 import { serializeWithDiagram } from '../tools/serializer';
 import { DrawingField } from './drawing-field';
 import { layoutDrawing, type PlacedElement } from './layout';
-import { DrawingParser, MAX_LINES } from './parse';
 
 // Boxes glide to a new layout, so leave each glide time to finish before the next one.
 const LAYOUT_EVERY_MS = 640;

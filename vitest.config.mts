@@ -57,6 +57,7 @@ export default defineConfig({
       '@': path.resolve(__dirname, './'),
       '@thinkix/ui': path.resolve(__dirname, './packages/ui/src'),
       '@thinkix/ai': path.resolve(__dirname, './packages/ai/src'),
+      'thinkix-dsl': path.resolve(__dirname, './packages/thinkix-dsl/src'),
       '@thinkix/plait-utils': path.resolve(__dirname, './packages/plait-utils/lib'),
       '@thinkix/storage': path.resolve(__dirname, './packages/storage/lib'),
       '@thinkix/shared': path.resolve(__dirname, './packages/shared/src'),

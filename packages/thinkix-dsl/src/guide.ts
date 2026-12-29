@@ -1,0 +1,44 @@
+/** Teaches a model to write the language. */
+export const LANGUAGE_GUIDE = `One thing per line. Start each part at the left edge with its kind (flow, sequence, mind or notes) and indent what is inside it. An example with every part:
+
+# Checkout
+flow right
+  web: Web app
+  auth: Signed in? {diamond}
+  web -> auth: Checks out
+  group core: Core services
+    orders: Orders API {blue}
+    db: Orders {database}
+      - id: uuid
+      - total: money
+  auth -> orders: Yes
+  orders --> db: Saves
+sequence
+  user: Customer
+  api: API
+  user -> api: Sign in
+  api -> api: Check password
+  api --> user: Token
+mind Launch plan
+  - Marketing
+    - Press kit
+  - Product
+notes
+  - Ship in March {yellow}
+
+- # is a heading above the drawing. Use only the parts the request needs, usually one.
+- flow has boxes and arrows. Use "flow down" for tall processes and "flow right" for systems.
+- A box is an id, a colon and its label. Lines starting with - under a box are fields inside it, for tables and classes.
+- Everything indented under a group sits inside it.
+- -> is an arrow, --> is dashed, <-> points both ways and -- is a plain line. The label is optional.
+- sequence shows who calls whom, in order.
+- mind takes its centre topic on the same line.
+
+Shapes: {pill} start or end, {diamond} decision, {database}, {document}, {oval}, {cloud} outside system, {hexagon}. Plain boxes need none.
+Colours: {yellow} {blue} {green} {pink} {purple} {orange}. Shape and colour go together: {diamond yellow}.
+
+Good drawings:
+- Write each box before the arrows that use it, and arrows straight after the boxes they join, so it builds up in a sensible order.
+- Keep labels to a few words and arrow labels to one to three. Use \\n for a line break inside a label.
+- Use one accent colour to mark one kind of thing, or no colour.
+- Ids are short, unique words. Arrows join boxes, not groups.`;

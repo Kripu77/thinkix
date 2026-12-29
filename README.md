@@ -146,6 +146,7 @@ bun run test:e2e
 ### Workspace Packages
 
 - `@thinkix/ai` for models, prompts, and tool schemas
+- `thinkix-dsl` for the board language: the streaming parser and the guide the model reads
 - `@thinkix/storage` for IndexedDB-backed board persistence
 - `@thinkix/file-utils` for import/export flows
 - `@thinkix/plait-utils` for board helpers
@@ -176,6 +177,7 @@ thinkix/
 │   ├── plait-utils/
 │   ├── shared/
 │   ├── storage/
+│   ├── thinkix-dsl/
 │   └── ui/
 └── tests/
 ```

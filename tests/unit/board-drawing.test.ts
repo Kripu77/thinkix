@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ELK, { type ElkNode } from 'elkjs/lib/elk.bundled.js';
 import { createBoard, withHistory, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { BoardDrawing } from '@/features/agent/drawing/board-drawing';
-import { DrawingParser, MAX_LINES, type GraphBlock } from '@/features/agent/drawing/parse';
+import { DrawingParser, MAX_LINES, type GraphBlock } from 'thinkix-dsl';
 import { layoutDrawing } from '@/features/agent/drawing/layout';
 import { findFaults } from '../__utils__/diagram-faults';
 import { getElementText } from '@/features/agent/tools/serializer';
