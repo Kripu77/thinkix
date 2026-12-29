@@ -1,8 +1,6 @@
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-
-let database: NodePgDatabase | undefined;
-let syncDatabase: NodePgDatabase | undefined;
+import { once } from '../once';
 
 export const isDatabaseConfigured = () => Boolean(process.env.DATABASE_URL);
 
@@ -21,7 +19,7 @@ function createDatabase(max: number) {
   return drizzle(pool);
 }
 
-export const connectDatabase = () => (database ??= createDatabase(5));
+export const connectDatabase = once(() => createDatabase(5));
 
 // Its own connections, so a flood of saves cannot block sign-in.
-export const connectSyncDatabase = () => (syncDatabase ??= createDatabase(2));
+export const connectSyncDatabase = once(() => createDatabase(2));

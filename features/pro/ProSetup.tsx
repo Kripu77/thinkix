@@ -21,17 +21,21 @@ const TOAST = { id: 'pro-setup' };
 
 const sleep = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
+async function isProConfirmed(checksLeft: number): Promise<boolean> {
+  if (checksLeft === 0) return false;
+  await readSupport();
+  if (useAccountStore.getState().support?.pro) return true;
+  await sleep(CHECK_EVERY_MS);
+  return isProConfirmed(checksLeft - 1);
+}
+
 async function waitForPro(): Promise<void> {
   toast.loading('Setting up Pro', { ...TOAST, description: 'Waiting for Stripe to confirm your payment.' });
-  for (let check = 0; check < MAX_CHECKS; check++) {
-    await readSupport();
-    if (useAccountStore.getState().support?.pro) {
-      useProStore.setState({ hasJustPaid: true });
-      await readAgentConfig();
-      toast.success('Pro is on', { ...TOAST, description: undefined });
-      return;
-    }
-    await sleep(CHECK_EVERY_MS);
+  if (await isProConfirmed(MAX_CHECKS)) {
+    useProStore.setState({ hasJustPaid: true });
+    await readAgentConfig();
+    toast.success('Pro is on', { ...TOAST, description: undefined });
+    return;
   }
   toast('Stripe has not confirmed your payment yet', {
     ...TOAST,

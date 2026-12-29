@@ -49,12 +49,13 @@ function craftSlowUpdate(items: number): Uint8Array {
   write(first, 1, first, 0, 4, 1);
   encoding.writeVarString(encoder, 'a');
   encoding.writeVarString(encoder, 'x'.repeat(first));
-  for (let item = items; item > 0; item--) write(1, item, 0, 65, first, item, 1);
+  const newestFirst = Array.from({ length: items }, (_, index) => items - index);
+  for (const item of newestFirst) write(1, item, 0, 65, first, item, 1);
   write(0);
   return encoding.toUint8Array(encoder);
 }
 
-let boardId: string;
+const getBoardId = vi.fn<() => string>();
 
 function call(handler: typeof GET, { body, as }: { body?: Uint8Array; as?: string } = {}) {
   const account = as ?? (session.person as Pro).userId;
@@ -63,7 +64,7 @@ function call(handler: typeof GET, { body, as }: { body?: Uint8Array; as?: strin
     headers: { 'x-thinkix-account': account },
     body: body as BodyInit,
   });
-  return handler(request, { params: Promise.resolve({ id: boardId }) });
+  return handler(request, { params: Promise.resolve({ id: getBoardId() }) });
 }
 
 const send = (ydoc: Y.Doc, docId?: string) => call(POST, { body: encode({ docId, update: Y.encodeStateAsUpdate(ydoc) }) });
@@ -93,7 +94,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('board sync', () => {
     vi.stubEnv('KV_REST_API_URL', '');
   });
   beforeEach(async () => {
-    boardId = randomUUID();
+    getBoardId.mockReturnValue(randomUUID());
     session.person = await join();
   });
   afterAll(() => {
@@ -113,7 +114,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('board sync', () => {
 
     expect(laptop.getMap('elements').toJSON()).toEqual({ note: 'laptop', pin: 'phone' });
     expect(phone.getMap('elements').toJSON()).toEqual({ note: 'laptop', pin: 'phone' });
-    expect(await list()).toEqual([expect.objectContaining({ id: boardId, name: 'Trip', isDeleted: false })]);
+    expect(await list()).toEqual([expect.objectContaining({ id: getBoardId(), name: 'Trip', isDeleted: false })]);
   });
 
   it('keeps both of two saves that arrive together', async () => {
@@ -169,7 +170,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('board sync', () => {
     expect((await send(board)).status).toBe(410);
     expect((await call(GET)).status).toBe(410);
     expect(await list()).toEqual([expect.objectContaining({ name: '', isDeleted: true })]);
-    const [row] = await connectDatabase().select().from(boards).where(eq(boards.id, boardId));
+    const [row] = await connectDatabase().select().from(boards).where(eq(boards.id, getBoardId()));
     expect(row.doc).toBeNull();
   });
 
@@ -204,7 +205,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('board sync', () => {
     const last = draw({ note: 'a' });
     expect((await send(last)).status).toBe(200);
     expect((await send(draw({ note: 'b' }, last))).status).toBe(200);
-    boardId = randomUUID();
+    getBoardId.mockReturnValue(randomUUID());
     expect(await (await send(last)).json()).toEqual({ reason: 'full' });
     expect((await call(DELETE)).status).toBe(413);
   });

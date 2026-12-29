@@ -34,16 +34,22 @@ export function requirePro(person: SignedIn): Pro {
   return person;
 }
 
-export async function answer(request: Request, handle: (person: SignedIn) => Promise<Response>): Promise<Response> {
-  let response: Response;
+type Handle = (person: SignedIn) => Promise<Response>;
+
+async function handleSignedIn(request: Request, handle: Handle): Promise<Response> {
   try {
     const person = await readSignedIn(request);
     await checkRate(person);
-    response = await handle(person);
+    return await handle(person);
   } catch (error) {
-    if (!(error instanceof Refusal)) console.error('[sync]', hideValues(error));
-    response = error instanceof Refusal ? error.toResponse() : new Response(null, { status: 500 });
+    if (error instanceof Refusal) return error.toResponse();
+    console.error('[sync]', hideValues(error));
+    return new Response(null, { status: 500 });
   }
+}
+
+export async function answer(request: Request, handle: Handle): Promise<Response> {
+  const response = await handleSignedIn(request, handle);
   response.headers.set('Cache-Control', 'no-store');
   return response;
 }

@@ -7,17 +7,21 @@ const STATUS = { saved: 204, 'not ours': 204, 'not ready': 409, refused: 422 } a
 
 const answer = (status: number) => new Response(null, { status });
 
+async function readEvent(request: Request): Promise<Stripe.Event | undefined> {
+  const body = await request.text();
+  const signature = request.headers.get('stripe-signature') ?? '';
+  try {
+    return await connectStripe().webhooks.constructEventAsync(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
+  } catch {
+    return undefined;
+  }
+}
+
 export async function POST(request: Request) {
   if (!isStripeReady()) return answer(503);
 
-  const body = await request.text();
-  const signature = request.headers.get('stripe-signature') ?? '';
-  let event: Stripe.Event;
-  try {
-    event = await connectStripe().webhooks.constructEventAsync(body, signature, process.env.STRIPE_WEBHOOK_SECRET!);
-  } catch {
-    return answer(401);
-  }
+  const event = await readEvent(request);
+  if (!event) return answer(401);
 
   try {
     const outcome = await saveStripeEvent(event);

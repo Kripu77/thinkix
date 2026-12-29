@@ -109,8 +109,7 @@ export function useTemplateChoice({ isPaused = false } = {}) {
     }
   };
 
-  let about = version === 'full' && template?.full ? template.full : template?.about;
-  if (deleted) about = `Deleted “${deleted.name}”`;
+  const about = (version === 'full' && template?.full) || template?.about;
 
   return {
     id,
@@ -126,7 +125,7 @@ export function useTemplateChoice({ isPaused = false } = {}) {
     isPending,
     retry,
     theme: board.theme,
-    about,
+    about: deleted ? `Deleted “${deleted.name}”` : about,
     title: purpose === 'create' ? 'New from template' : 'Templates',
     actionLabel: purpose === 'create' ? 'Create board' : 'Insert on board',
     canApply,
