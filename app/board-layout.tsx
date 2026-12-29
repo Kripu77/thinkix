@@ -67,7 +67,6 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
 
   const chrome = (
     <>
-      <BoardToolbar />
       <Templates isShared={roomId !== null} />
       <FrameList />
       <BoardLayoutSlots
@@ -89,6 +88,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
             <FrameListButton />
           </>
         }
+        topCenter={<BoardToolbar />}
         bottomLeft={
           <>
             <ZoomToolbar />

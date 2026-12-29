@@ -17,7 +17,7 @@ export function PresentButton() {
         onClick={run}
       >
         <PlayIcon weight="fill" />
-        <span className="@max-[1200px]:hidden">{label}</span>
+        <span className="@max-[1440px]:hidden">{label}</span>
       </Button>
     </Hint>
   );

@@ -45,7 +45,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
         data-testid="collaboration-status-bar"
       >
         {statusDot}
-        <span className={cn(STATUS_TEXT, 'mx-1.5')} data-testid="collaboration-status-text">{statusText}</span>
+        <span className={cn(STATUS_TEXT, 'mx-1.5 whitespace-nowrap')} data-testid="collaboration-status-text">{statusText}</span>
         <div className="flex items-center -space-x-1.5">
           {others.slice(0, MAX_OTHERS).map((other, index) => (
             <Avatar className={STACKED_AVATAR} key={index} label={other.name} name={other.name} userId={other.id} />
