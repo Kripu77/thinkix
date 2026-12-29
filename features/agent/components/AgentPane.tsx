@@ -162,7 +162,7 @@ interface AgentPaneProps {
 }
 
 export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn }: AgentPaneProps) {
-  const { isOpen: open, isConfigured, askedIds, speech, model, usage, close, clearAsked } = useAgentStore();
+  const { isOpen: open, isConfigured, needsSignIn, askedIds, speech, model, usage, close, clearAsked } = useAgentStore();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = usePaneMorph(open);
   const {
@@ -358,6 +358,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
             {problem}
           </p>
         )}
+        {problem && needsSignIn && onSignIn && <Button className="self-start" onClick={onSignIn}>Sign in</Button>}
         {messages.length === 0 && isConfigured && !hasNoneLeft && (
           <ul aria-label="Suggestions" className="grid grid-cols-2 gap-2 pb-1">
             {SUGGESTIONS.map(({ Icon, label, prompt }) => (

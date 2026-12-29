@@ -42,6 +42,7 @@ import type { RunToolOutput } from '../tools/result-types';
 
 async function fetchReply(...request: Parameters<typeof fetch>): Promise<Response> {
   const response = await fetch(...request);
+  useAgentStore.setState({ needsSignIn: response.status === 401 });
   const header = response.headers.get(USAGE_HEADER);
   if (header) {
     const usage: AssistantUsage = JSON.parse(header);

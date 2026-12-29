@@ -4,6 +4,7 @@ import { create } from 'zustand';
 interface AgentStore {
   isOpen: boolean;
   isConfigured: boolean;
+  needsSignIn: boolean;
   askedIds: string[];
   speech: 'off' | 'listening' | 'unheard';
   model?: { name: string };
@@ -17,6 +18,7 @@ interface AgentStore {
 export const useAgentStore = create<AgentStore>((set) => ({
   isOpen: false,
   isConfigured: true,
+  needsSignIn: false,
   askedIds: [],
   speech: 'off',
   toggle: () => set(({ isOpen }) => ({ isOpen: !isOpen, speech: 'off' })),

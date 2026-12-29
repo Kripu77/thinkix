@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
-import Link from 'next/link';
+import { Suspense, type ReactNode } from 'react';
 import { CheckIcon, GithubLogoIcon, HeartIcon } from '@phosphor-icons/react/ssr';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { SPONSORS_URL } from '@/shared/constants/links';
+import { BoardLink } from './BoardLink';
 import { MONTHLY_MESSAGES } from './monthly-messages';
 
 const INCLUDED = [
@@ -30,11 +30,11 @@ export function PricingPage({ account }: { account?: ReactNode }) {
             <b className="text-4xl font-semibold tracking-tight text-foreground">$0</b>
             for everyone
           </p>
-          <Button asChild size="lg">
-            <Link href="/" prefetch={false}>
-              Open a board
-            </Link>
-          </Button>
+          <Suspense>
+            <Button asChild size="lg">
+              <BoardLink>Open a board</BoardLink>
+            </Button>
+          </Suspense>
           {account}
           <p className="mt-1 text-sm text-muted-foreground">
             No account needed. Sign in only if you want more AI.
