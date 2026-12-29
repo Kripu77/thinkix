@@ -3,7 +3,7 @@ import { STORAGE_KEYS } from '@/shared/constants/storage';
 
 const DARK_THEMES = BOARD_THEME_OPTIONS.map(({ value }) => value).filter(isDarkBoardTheme);
 
-// Boards live in IndexedDB, which only answers after first paint, so the page theme is also kept in localStorage.
+// IndexedDB only answers after first paint.
 export const PAGE_THEME_SCRIPT = `try {
   const theme = localStorage.getItem('${STORAGE_KEYS.PAGE_THEME}');
   if (theme) {

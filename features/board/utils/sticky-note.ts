@@ -33,7 +33,6 @@ function estimateTextHeight(text: string, width: number): number {
   return lineCount * STICKY_LINE_HEIGHT + STICKY_PADDING * 2;
 }
 
-/** The smallest square note that holds the text, or a taller one when none does. */
 export function estimateStickySize(text: string): { width: number; height: number } {
   const square = STICKY_SIZES.find((size) => estimateTextHeight(text, size) <= size);
   if (square) return { width: square, height: square };

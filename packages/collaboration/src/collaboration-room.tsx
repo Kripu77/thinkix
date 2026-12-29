@@ -24,13 +24,9 @@ const PRESENCE_THROTTLE_MS = 50;
 const NOT_CONFIGURED = 501;
 
 interface CollaborationContextValue {
-  /** Null until this browser's own copy of the room has been read. */
   doc: BoardDoc | null;
-  /** The room's content is here, from this browser's copy or from the server. */
   isRoomLoaded: boolean;
-  /** Changes survive a reload before they reach the room. */
   isKeptInBrowser: boolean;
-  /** The id is empty until the room has answered. */
   user: CollaborationUser;
   others: CollaborationUser[];
   userCount: number;
@@ -75,18 +71,13 @@ async function authenticate(room?: string) {
 type Session = CollaborationContextValue | null;
 
 interface CollaborationProviderProps {
-  /** Null while the board is not shared. */
   roomId: string | null;
-  /** The IndexedDB database that keeps this browser's copy of the room. */
   databaseName: string;
-  /** Rendered inside the room, beside the children. */
   room: ReactNode;
-  /** The room refused the connection and will not retry. */
   onError: (message: string) => void;
   children: ReactNode;
 }
 
-/** The room runs beside its children, so opening or leaving one never remounts them. */
 export function CollaborationProvider({ roomId, databaseName, room, onError, children }: CollaborationProviderProps) {
   const [session, setSession] = useState<Session>(null);
 
@@ -184,10 +175,9 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
         setDoc(roomDoc);
         setIsRoomLoaded((isLoaded) => isLoaded || !roomDoc.isEmpty);
         setIsKeptInBrowser(true);
-        // Changes read from the browser's copy only leave with a sync that starts after them.
+        // Changes from the browser's copy only leave with a sync that starts after.
         provider.rootDocHandler.syncDoc();
       },
-      // The room carries on from the server alone.
       onLost: () => {
         setDoc(roomDoc);
         setIsKeptInBrowser(false);

@@ -15,7 +15,6 @@ const CLEARANCE = 8;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
-/** Two warped waves crossing each other, which reads as slow, drifting light. */
 function getGlow(x: number, y: number, seconds: number): number {
   const across = Math.sin(x * 0.011 + seconds * 1.3 + 2 * Math.sin(y * 0.008 + seconds * 0.6));
   const down = Math.sin(y * 0.013 - seconds * 1.1 + 1.7 * Math.sin(x * 0.007 - seconds * 0.5));
@@ -38,7 +37,6 @@ function ease(from: RectangleClient, to: RectangleClient, amount: number): Recta
   };
 }
 
-/** Lights up the board around a drawing in progress, and shimmers where the next shapes will land. */
 export class DrawingField {
   private canvas = document.createElement('canvas');
   private isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -155,7 +153,7 @@ export class DrawingField {
     const travelled = this.isStill ? span / 2 : (now * SHEEN_SPEED) % span;
     const at = this.area.x - SHEEN_WIDTH + travelled;
     const sheen = context.createLinearGradient(at - SHEEN_WIDTH / 2, this.area.y, at + SHEEN_WIDTH / 2, this.area.y + SHEEN_WIDTH * 0.4);
-    // Plain transparent is see-through black, which leaves grey edges.
+    // Plain transparent is black underneath, which leaves grey edges.
     sheen.addColorStop(0, `rgb(from ${this.colors.ochre} r g b / 0)`);
     sheen.addColorStop(0.3, this.colors.ochre);
     sheen.addColorStop(0.55, this.colors.gold);

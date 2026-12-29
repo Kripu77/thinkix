@@ -25,12 +25,10 @@ import { serializeWithDiagram } from '../tools/serializer';
 import { DrawingField } from './drawing-field';
 import { layoutDrawing, type PlacedElement } from './layout';
 
-// Boxes glide to a new layout, so leave each glide time to finish before the next one.
 const LAYOUT_EVERY_MS = 640;
 const REVEAL_BUDGET_MS = 6000;
 const REVEAL_STEP_MS = { min: 60, max: 150 };
 const FOLLOW_MS = 800;
-// Below this, the words on a drawing are too small to read.
 const READABLE_ZOOM = 0.75;
 const VIEW_MARGIN = 96;
 const EDGE = 48;
@@ -43,7 +41,6 @@ const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(
 
 const isLine = ({ element }: PlacedElement) => element.type === 'arrow-line';
 
-/** Mind map topics have no place of their own, because the map lays itself out. */
 function getRect({ element: { points = [] } }: PlacedElement): RectangleClient | undefined {
   return points.length > 1 ? RectangleClient.getRectangleByPoints(points) : undefined;
 }
@@ -57,7 +54,6 @@ function contains(outer: RectangleClient, inner: RectangleClient): boolean {
   );
 }
 
-/** Draws a board-language drawing onto the board while the model is still writing it. */
 export class BoardDrawing {
   private parser = new DrawingParser();
   private origin: Point;
@@ -87,14 +83,11 @@ export class BoardDrawing {
     container.addEventListener('pointerdown', this.stopFollowing);
   }
 
-  /** `text` is everything written so far. */
   read(text: string) {
     if (this.isStopped || !this.parser.read(text)) return;
-    // A failed layout is reported by finish.
     this.start().catch(() => undefined);
   }
 
-  /** Resolves once everything is on the board, or with nothing when it was stopped first. */
   async finish(text: string): Promise<RunToolOutput | undefined> {
     this.parser.read(text, true);
     this.isFinished = true;
@@ -130,7 +123,6 @@ export class BoardDrawing {
     }
   }
 
-  /** Keeps what is already on the board, for a reply that was stopped or failed. */
   stop() {
     this.isStopped = true;
     this.field?.stop();
@@ -157,7 +149,6 @@ export class BoardDrawing {
     return this.running;
   }
 
-  /** Puts things on the board one at a time, however quickly the text arrives. */
   private async run() {
     try {
       while (!this.isStopped) {
@@ -183,7 +174,6 @@ export class BoardDrawing {
     }
   }
 
-  /** Finishes the part of the drawing in view before moving on to the next part. */
   private pickNext(waiting: PlacedElement[]): PlacedElement {
     if (!this.view || !this.isFollowing) return waiting[0];
     const waitingIds = new Set(waiting.map(({ element }) => element.id));
@@ -197,7 +187,6 @@ export class BoardDrawing {
     return waiting.find((item) => isInView(item) && isReady(item)) ?? waiting[0];
   }
 
-  /** Moves the camera when the next shape is out of view, to show as many of the coming ones as stay readable. */
   private moveTo(next: PlacedElement, waiting: PlacedElement[]): boolean {
     const rect = getRect(next);
     if (!this.view || !this.isFollowing || !rect || next.isBackground || isLine(next)) return false;
@@ -214,7 +203,6 @@ export class BoardDrawing {
     return true;
   }
 
-  /** A drawing too big to read at once ends where it begins. */
   private returnToStart() {
     if (!this.view || !this.isFollowing) return;
     const whole = getRectangleByElements(this.board, this.getElements(), true);
@@ -270,7 +258,6 @@ export class BoardDrawing {
   }
 
   private add(item: PlacedElement) {
-    // The whole drawing is one step to undo.
     const method = this.written.size === 0 ? 'withNewBatch' : 'withMerging';
     this.written.set(item.key, item.element);
     PlaitHistoryBoard[method](this.board, () => {
@@ -289,7 +276,6 @@ export class BoardDrawing {
     if (!contains(this.view, rect)) this.view = focusBounds(this.board, rect, FOLLOW_MS, 1);
   }
 
-  /** A box named by an arrow can turn out to be a group, which is drawn differently. */
   private removeReplaced(keys: Set<string>) {
     for (const [key, { id }] of this.written) {
       if (keys.has(key)) continue;
@@ -313,7 +299,6 @@ export class BoardDrawing {
 
   private update(previous: PlaitElement, next: PlaitElement): boolean {
     const match = findElement(this.board.children, next.id);
-    // Someone deleted or moved it while the drawing was being written, so it is theirs now.
     if (!match || !isSame(match.element.points, previous.points)) return false;
     const changes = Object.entries(next).filter(([name, value]) => name !== 'children' && !isSame(value, previous[name]));
     Transforms.setNode(this.board, Object.fromEntries(changes), match.path);
@@ -338,7 +323,6 @@ export class BoardDrawing {
       const area = corners.length > 1 ? RectangleClient.getRectangleByPoints(corners) : undefined;
       if (!area) return;
       const mounted = this.getElements();
-      // Mind maps lay themselves out, so only the board knows how big they are.
       const bounds = mounted.length > 0
         ? RectangleClient.getBoundingRectangle([area, getRectangleByElements(this.board, mounted, true)])
         : area;

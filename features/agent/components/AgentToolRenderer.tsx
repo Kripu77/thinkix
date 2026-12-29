@@ -71,7 +71,6 @@ function getFailure(part: ToolPart, { running }: Activity): string | undefined {
 
 interface AgentToolRendererProps {
   part: ToolPart;
-  /** False once the reply has ended, even if it was stopped halfway through this step. */
   isActive: boolean;
   onShowDrawing: (toolCallId: string) => void;
 }

@@ -4,7 +4,6 @@ import { ICON_FONT } from '@/shared/constants';
 
 const ICON_SIZE = 16;
 
-// Where each icon sits in the Phosphor font.
 const GLYPHS: Record<Icon, string> = {
   user: '\ue4c2',
   users: '\ue4d6',
@@ -47,7 +46,6 @@ const GLYPHS: Record<Icon, string> = {
   camera: '\ue10e',
 };
 
-/** Icons are letters of an icon font, so they move, change size and export with the words next to them. */
 export function getIconLeaves(icon?: Icon): CustomText[] {
   if (!icon) return [];
   const glyph = { text: GLYPHS[icon], 'font-family': ICON_FONT, 'font-size': String(ICON_SIZE) };

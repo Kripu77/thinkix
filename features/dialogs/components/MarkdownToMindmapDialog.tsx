@@ -74,7 +74,6 @@ export function MarkdownToMindmapDialog({ open, onOpenChange }: MarkdownToMindma
   const elements = useMemo(() => parseMindmap(text, themeMode), [themeMode, text]);
 
   const handleInsert = () => {
-    // Parsed again so that inserting twice never reuses element ids.
     const [mind] = parseMindmap(text, themeMode);
     if (!mind) return;
 

@@ -4,7 +4,6 @@ import { useAgentStore } from '../agent-store';
 const BOARD_CONTROLS = '.board-wrapper > .absolute';
 const LONGEST_SLIDE = 500;
 
-/** Moves the board's controls in step with the pane, from wherever they are when it opens or closes. */
 export function usePaneMorph(isOpen: boolean) {
   const paneRef = useRef<HTMLElement>(null);
   const startRects = useRef(new Map<Element, DOMRect>());
@@ -20,7 +19,7 @@ export function usePaneMorph(isOpen: boolean) {
   );
 
   useLayoutEffect(() => {
-    // The browser shortens a transition that turns back, so its own timing keeps the controls beside the pane.
+    // The browser shortens a transition that turns back.
     const transitions = (paneRef.current?.getAnimations() ?? []) as CSSTransition[];
     const timing = transitions.find(({ transitionProperty }) => transitionProperty === 'scale')?.effect?.getTiming();
     if (!timing) return;

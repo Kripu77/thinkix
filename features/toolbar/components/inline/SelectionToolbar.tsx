@@ -67,7 +67,6 @@ const CLEAR_SPACE = { top: 72, right: 8, bottom: 8, left: 8 };
 
 const SEPARATOR = cn(THEME.toolbar.separator, 'max-sm:hidden');
 
-// Nothing is selected while the toolbar leaves, so it keeps what it last showed.
 const HeldContent = memo(
   ({ children }: { isHeld: boolean; children: ReactNode }) => children,
   (_, next) => next.isHeld,
@@ -96,7 +95,7 @@ export function SelectionToolbar() {
       pointerMove(event);
     };
 
-    // The global event also arrives when the pointer is released outside the board.
+    // Also arrives when the pointer is released outside the board.
     board.globalPointerUp = (event) => {
       setMovingOrDragging(false);
       globalPointerUp(event);

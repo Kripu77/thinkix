@@ -38,7 +38,6 @@ function applyTheme(board: PlaitBoard, theme: PlaitTheme) {
   }
 }
 
-/** The comments first: once the room is marked as filled, a reload would not hand them over again. */
 async function fillRoom({ roomId, boardId }: { roomId: string; boardId: string }) {
   await assignCommentsToRoom(boardId, roomId, { createThreadId, createCommentId });
   await useBoardStore.getState().markRoomFilled(roomId);
@@ -134,12 +133,10 @@ function JoiningRoom({ onLeave }: { onLeave: () => void }) {
   );
 }
 
-/** Drawing before the room's content is here would be replaced by it. */
 function RoomContent({ roomId, onLeave, children }: CollaborativeBoardProps) {
   const { board } = useBoardState();
   const session = useOptionalYjsCollaboration();
   const isUnfilled = useBoardStore((state) => state.openRoom?.isUnfilled);
-  // Reading the browser's copy takes a moment, too short to take an open board away for.
   const isReadingCopy = board !== null && !session?.doc;
 
   if (!roomId || isUnfilled || session?.isRoomLoaded || isReadingCopy) return children;

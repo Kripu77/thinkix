@@ -17,7 +17,6 @@ test('the page that carries a visitor cookie is never kept by a shared cache', a
 
 test('starting to share keeps the canvas, copies the link and says so', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  // The room never answers, so this runs without a Liveblocks account.
   await page.route('**/api/collaboration/auth', () => {});
   await openBoard(page);
   const canvas = await page.locator('.board-host-svg').elementHandle();

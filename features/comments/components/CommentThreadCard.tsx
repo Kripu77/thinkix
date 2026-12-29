@@ -95,7 +95,6 @@ export function CommentThreadCard({ thread, comments }: CommentThreadCardProps) 
     if (!thread.isResolved) close();
   };
 
-  // The words stay in their box until they are saved.
   const saveEdit = async (commentId: string, text: string) => {
     try {
       await comments.edit(thread.id, commentId, text);

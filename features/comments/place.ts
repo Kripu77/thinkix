@@ -13,7 +13,6 @@ import { toBoardCursor } from '@thinkix/collaboration';
 import type { CommentPlace } from '@thinkix/collaboration/comments';
 
 export interface View {
-  /** The point of the board at the top left of the screen. */
   origination: Point;
   zoom: number;
 }
@@ -32,7 +31,6 @@ export function toPlace(board: PlaitBoard, clientX: number, clientY: number): Co
   return attach(board, [x, y], getHitElementByPoint(board, [x, y], undefined, false));
 }
 
-/** The top right corner of the elements, attached to the largest: any shape around the others is it. */
 export function toSelectionPlace(board: PlaitBoard, elements: PlaitElement[]): CommentPlace {
   const { x, y, width } = getRectangleByElements(board, elements, false);
   const getArea = (element: PlaitElement) => {
@@ -52,7 +50,6 @@ export function toPoint(board: PlaitBoard, { x, y, elementId, offsetX = 0, offse
   return rotatePointsByElement([point], element)?.[0] ?? point;
 }
 
-/** The board scrolls only one screen past its elements, which is less of it the closer you zoom. */
 export function canScrollTo(board: PlaitBoard, { origination: [x, y], zoom }: View): boolean {
   const [left, top, width, height] = calcNewViewBox(board, zoom);
   const screen = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
@@ -60,7 +57,6 @@ export function canScrollTo(board: PlaitBoard, { origination: [x, y], zoom }: Vi
   return isInWidth && y >= top && y + screen.height / zoom <= top + height;
 }
 
-/** Puts items that are nearer than `reach` to the first of a group into that group. */
 export function groupByDistance<Item extends { point: Point }>(items: Item[], reach: number): Item[][] {
   const groups: Item[][] = [];
   for (const item of items) {

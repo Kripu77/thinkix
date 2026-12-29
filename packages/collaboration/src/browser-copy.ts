@@ -2,15 +2,12 @@ import { IndexeddbPersistence } from 'y-indexeddb';
 import * as Y from 'yjs';
 
 interface BrowserCopyEvents {
-  /** The kept changes are in the document, and new ones will be kept. */
   onLoad: () => void;
-  /** The browser stopped keeping changes, or never could. */
   onLost: () => void;
 }
 
-/** Keeps the document in IndexedDB until the returned function is called. */
 export function keepBrowserCopy(databaseName: string, ydoc: Y.Doc, { onLoad, onLost }: BrowserCopyEvents): () => void {
-  // A write that throws breaks off the Yjs event it runs in, so the copy has a document of its own.
+  // A throwing write would break off the Yjs event it runs in.
   const copy = new Y.Doc();
   const storage = new IndexeddbPersistence(databaseName, copy);
 

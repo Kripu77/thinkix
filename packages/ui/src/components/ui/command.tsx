@@ -5,14 +5,13 @@ import { Command as CommandPrimitive } from 'cmdk';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { cn } from '../../lib/utils';
 
-// The built-in match accepts scattered letters, so "dark" would pick "Markdown to mind map" first.
+// The built-in match accepts scattered letters.
 function matchWords(_: string, search: string, keywords: string[] = []): number {
   const text = keywords.join(' ').toLowerCase();
   const words = search.toLowerCase().split(/\s+/);
   return words.every((word) => text.includes(word)) ? 1 : 0;
 }
 
-/** Searches the `keywords` of each item, never its `value`. */
 export function Command(props: ComponentProps<typeof CommandPrimitive>) {
   return <CommandPrimitive filter={matchWords} loop {...props} />;
 }

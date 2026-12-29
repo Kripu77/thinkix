@@ -19,7 +19,6 @@ import { toast } from '@thinkix/ui';
 export const STICKY = { duration: Infinity, closeButton: true };
 
 export interface CommentUser {
-  /** Empty until a room has answered. */
   id: string;
   name: string;
 }
@@ -27,13 +26,10 @@ export interface CommentUser {
 export interface BoardComments {
   threads: CommentThread[];
   user: CommentUser;
-  /** The board is not shared, so nobody else can read these. */
   isPrivate: boolean;
-  /** What the room holds can be changed. What only waits here can be changed while it cannot. */
   isOnline: boolean;
   isLoading: boolean;
   hasLoadError: boolean;
-  /** Returns the new thread's id at once. */
   createThread: (place: CommentPlace, text: string) => string;
   reply: (threadId: string, text: string) => void;
   edit: (threadId: string, commentId: string, text: string) => Promise<void>;
@@ -42,7 +38,6 @@ export interface BoardComments {
   movePin: (threadId: string, x: number, y: number) => void;
 }
 
-/** The room takes this change now, or the comment still waits here where nobody else can change it. */
 export const canChange = ({ isOnline }: BoardComments, { isWaiting }: BoardComment) => isOnline !== isWaiting;
 
 export const isUnsent = ({ isPrivate, isOnline }: BoardComments, { isWaiting }: BoardComment) =>
@@ -57,7 +52,6 @@ async function keep(comment: Omit<WaitingComment, 'id' | 'createdAt'>) {
   }
 }
 
-/** Changes to what waits in this browser. Without a `roomId` the board is private, and so is every change. */
 export function createWaitingChanges(waiting: WaitingComment[], boardId: string, roomId?: string) {
   const detachIfPrivate = async (threadId: string) => {
     if (!roomId) await detachFromRoom(threadId);
@@ -91,7 +85,6 @@ export function createWaitingChanges(waiting: WaitingComment[], boardId: string,
   };
 }
 
-/** The room's threads, with what it does not have yet added where it belongs. */
 export function addWaiting(threads: CommentThread[], waiting: WaitingComment[], user: CommentUser): CommentThread[] {
   const arrivedIds = new Set(threads.flatMap(({ comments }) => comments.map(({ id }) => id)));
   const missing = waiting.filter(({ id }) => !arrivedIds.has(id));

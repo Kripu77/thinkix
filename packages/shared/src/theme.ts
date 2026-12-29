@@ -51,7 +51,6 @@ export const DARK_BOARD_FILLS: BoardFillColors = {
   accentSurface: '#1f2147',
   noteSurface: '#3b3320',
 };
-/** Dark fills of boards saved before the palette changed. */
 export const LEGACY_DARK_BOARD_FILLS: BoardFillColors = {
   surface: '#1f2937',
   mutedSurface: '#262b33',

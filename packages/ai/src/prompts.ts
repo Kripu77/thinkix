@@ -102,7 +102,7 @@ export const SYSTEM_PROMPT = [
   COMMAND_REFERENCE,
 ].join('\n\n');
 
-/** Replaces Anthropic's default, so it has to say everything the summary needs. */
+// Replaces Anthropic's default, so it has to say everything.
 export const COMPACTION_PROMPT = `This is a notice from the app, not a message from the person. The conversation has reached its limit. Summarise everything before this notice. The summary replaces all of it, the person's last message included, and you carry on from the summary alone. Write plain text only and do not call any tools.
 
 Be specific, leave out anything that does not apply, and stay under 1,000 words:

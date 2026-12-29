@@ -3,14 +3,13 @@ import { isTextUIPart, type TextUIPart, type UIMessage } from 'ai';
 type Part = UIMessage['parts'][number];
 type CompactionPart = TextUIPart & Required<Pick<TextUIPart, 'providerMetadata'>>;
 
-/** Claude's summary of the earlier chat. It can repeat the system prompt, so never show its text. */
+// Claude's summary can repeat the system prompt, so never show it.
 export const isCompaction = (part: Part): part is CompactionPart =>
   isTextUIPart(part) && part.providerMetadata?.anthropic?.type === 'compaction';
 
-// Without text the summary failed or was stopped, and Claude still needs everything before it.
+// A summary without text failed, so Claude still needs what came before.
 const isSummary = (part: Part) => isCompaction(part) && part.text !== '';
 
-/** Claude ignores everything before its last summary, so it is not worth sending. */
 export function dropSummarised(messages: UIMessage[]): UIMessage[] {
   const index = messages.findLastIndex(({ parts }) => parts.some(isSummary));
   if (index === -1) return messages;

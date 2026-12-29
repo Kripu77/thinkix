@@ -4,7 +4,7 @@ const FACES = [...BOARD_FONTS.flatMap(({ family }) => [`16px "${family}"`, `bold
 
 export const areBoardFontsLoaded = () => FACES.every((face) => document.fonts?.check(face) ?? true);
 
-/** Text is measured on a canvas, which falls back to another font until these have loaded. */
+// Canvas measures with another font until these have loaded.
 export async function loadBoardFonts(): Promise<void> {
   await Promise.allSettled(FACES.map((face) => document.fonts?.load(face)));
 }

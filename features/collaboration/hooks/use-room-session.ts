@@ -7,7 +7,6 @@ import { shareLink } from '../share-link';
 
 const ROOM_ID = /^[\w-]{1,128}$/;
 
-/** The `?room=` parameter alone decides whether this tab is collaborating. */
 export function useRoomSession() {
   const router = useRouter();
   const roomParam = useSearchParams().get('room');

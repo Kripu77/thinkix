@@ -4,18 +4,14 @@ import type { Redis } from '@upstash/redis';
 import type { AssistantUsage } from '@thinkix/ai';
 import { connectRedis, isRedisConfigured, redisPrefix } from '../redis';
 
-// A request is one message from the person. Answering it takes steps: each browser tool call posts again.
 const REQUESTS_PER_DAY = 40;
-// Stops someone from faking steps, or turning 40 messages into 40 of the longest replies.
 const STEPS_PER_DAY = 200;
 const STEPS_PER_VISITOR = 60;
-// Higher, because an office shares one address. It also holds back someone who keeps clearing cookies.
 const STEPS_PER_ADDRESS = 180;
 const SITE_STEPS_PER_DAY = 1000;
 
 type LimitWindow = Parameters<typeof Ratelimit.fixedWindow>[1];
 
-// Only remembers who is already over a limit, so a flood does not reach the store. The counts live there.
 const blockedUntil = new Map<string, number>();
 
 const isLimitRequired = () => process.env.NODE_ENV === 'production';
@@ -29,7 +25,7 @@ function createLimits(redis: Redis) {
       limiter: Ratelimit.fixedWindow(amount, window),
       prefix: redisPrefix(`limit:${kind}`),
       ephemeralCache: blockedUntil,
-      // The library lets requests through when its own timeout passes. The store's timeout fails them instead.
+      // The library lets requests through on its own timeout.
       timeout: 0,
     });
   return {
@@ -54,7 +50,7 @@ const toUsage = (requests: Count, daySteps: Pick<Count, 'remaining'>): Assistant
 });
 
 function hashAddress(request: Request) {
-  // Vercel overwrites this header, so a client cannot choose its own address.
+  // Vercel overwrites this header, so a client cannot fake its address.
   const address = request.headers.get('x-forwarded-for') ?? 'unknown';
   return createHash('sha256').update(address).digest('hex');
 }
@@ -65,7 +61,6 @@ const refuseUntil = (reset: number, error: string) =>
     headers: { 'Retry-After': String(Math.max(1, Math.ceil((reset - Date.now()) / 1000))) },
   });
 
-/** Looks without using anything up. Undefined when nothing is limited, or the store does not answer. */
 export async function readUsage(visitorId: string): Promise<AssistantUsage | undefined> {
   const redis = connectRedis();
   if (!redis) return undefined;
@@ -91,7 +86,6 @@ export async function countStep(request: Request, visitorId: string, isNewReques
     if (!redis) return { refusal: new Response('The assistant is not set up on this site yet.', { status: 503 }) };
     const { requests, daySteps, visitorSteps, addressSteps, siteSteps } = createLimits(redis);
 
-    // Sent together as one call to the store.
     const [ownRequests, ownDay, ...recent] = await Promise.all([
       isNewRequest
         ? requests.limit(visitorId)
@@ -108,7 +102,7 @@ export async function countStep(request: Request, visitorId: string, isNewReques
       const tooFast = recent.find(({ success }) => !success);
       if (tooFast) return refuseUntil(tooFast.reset, 'You are going too fast. Wait up to 10 minutes, then try again.');
 
-      // Counted last, so someone who is refused above does not use up everyone's day.
+      // Last, so a refused request does not use up everyone's day.
       const site = await siteSteps.limit('all');
       if (!site.success) return refuseUntil(site.reset, 'Today’s limit for everyone is used up. Try again tomorrow.');
     };

@@ -10,7 +10,6 @@ function readConfig() {
 
 export const isRedisConfigured = () => Boolean(readConfig());
 
-/** Commands fail, rather than hang, when the store does not answer in time. */
 export function connectRedis({ retries = 2 } = {}): Redis | undefined {
   const config = readConfig();
   return config && new Redis({ ...config, retry: { retries }, signal: () => AbortSignal.timeout(TIMEOUT_MS) });

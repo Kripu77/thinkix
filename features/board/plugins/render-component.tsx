@@ -12,7 +12,7 @@ export function renderComponent<P extends object>(
   root.render(<Component {...currentProps} />);
 
   return {
-    // React cannot unmount a root while another render is in progress.
+    // React cannot unmount a root during another render.
     destroy: () => void setTimeout(() => root.unmount(), 0),
     update: (changedProps) => {
       currentProps = { ...currentProps, ...changedProps };

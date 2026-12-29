@@ -15,7 +15,6 @@ interface CommentPinProps {
   point: Point;
   author: CommentAuthor;
   label: string;
-  /** The part of the board the comment may cover. */
   area: Element | null;
   isOpen: boolean;
   isResolved?: boolean;

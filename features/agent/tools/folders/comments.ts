@@ -47,7 +47,7 @@ async function openThread(path: string[], ctx: CommandContext): Promise<{ room: 
 
 const toLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
-// Both fields come from the author's browser, so neither proves who wrote the comment.
+// Both come from the author's browser, so neither proves who wrote it.
 function describeAuthor({ authorName, isAssistant }: CommentThread['comments'][number]): string {
   const name = JSON.stringify(toLine(authorName).slice(0, MAX_NAME_LENGTH));
   return isAssistant ? `${name}, posted as Thinkix` : name;
@@ -94,7 +94,7 @@ export const comments: Folder = {
     const { thread } = await openThread(path, ctx);
     const entries = thread.comments.map((comment) => {
       const time = comment.createdAt.toISOString().slice(0, 16).replace('T', ' ');
-      // Every line is quoted, so text cannot pass itself off as another comment.
+      // Quoted, so text cannot pass itself off as another comment.
       const quoted = comment.text.replace(/^/gm, '> ');
       return `${describeAuthor(comment)}, ${time} UTC${comment.isEdited ? ' (edited)' : ''}\n${quoted}`;
     });

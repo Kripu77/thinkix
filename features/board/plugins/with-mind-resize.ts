@@ -62,7 +62,6 @@ export function withMindResize(plaitBoard: PlaitBoard): PlaitBoard {
       const growY = movesY ? (endPoint[1] - startPoint[1]) * (isNorth ? -1 : 1) : 0;
 
       const manualWidth = Math.max(start.topicWidth + growX, NodeSpace.getNodeResizableMinWidth(board, element));
-      // Auto-layout keeps a child centred on its branch, so it grows both ways to stay under the pointer.
       const height = Math.max(start.height + growY * (isRoot ? 1 : 2), 0);
       const { topic } = element.data;
       const changes: Partial<MindElement> = {

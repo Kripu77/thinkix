@@ -23,7 +23,7 @@ export class BoardDoc {
     return isBoardThemeMode(theme?.themeColorMode) ? theme! : null;
   }
 
-  // Anyone with the room link can write to it, so its content is checked like an opened file.
+  // Anyone with the room link can write to it.
   read(): BoardElement[] {
     const order = this.meta.get('order');
     const ids = new Set<string>([...(Array.isArray(order) ? order : []), ...this.elements.keys()]);
@@ -38,7 +38,6 @@ export class BoardDoc {
     return this.elements.size === 0 && !this.meta.has('order');
   }
 
-  /** Puts the shared board in once, around whatever guests drew first. */
   seedIfNew(elements: BoardElement[], theme: PlaitTheme): void {
     if (this.meta.has('isSeeded')) return;
     const order = new Set([...elements, ...this.read()].map(({ id }) => id));
@@ -52,7 +51,7 @@ export class BoardDoc {
     });
   }
 
-  // Diffs against what the board last showed, so edits by others that it has not seen survive.
+  // Diffs against what the board last showed, so unseen edits survive.
   write(next: BoardElement[], theme?: PlaitTheme): void {
     const previous = new Map(this.boardElements.map((element) => [element.id, element]));
     const order = [...new Set(next.map(({ id }) => id))];
@@ -83,12 +82,11 @@ export class BoardDoc {
     return () => this.ydoc.off('afterTransaction', handler);
   }
 
-  // Plait's own history replays by path, which would hit elements others have since moved.
+  // Plait's own history replays by path, which others may have moved.
   takeOverHistory(board: PlaitBoard): () => void {
     const { undo, redo } = board;
     board.undo = () => void this.undoManager.undo();
     board.redo = () => void this.undoManager.redo();
-    // The board's own steps do not know what others changed meanwhile.
     return () => Object.assign(board, { undo, redo, history: { undos: [], redos: [] } });
   }
 }

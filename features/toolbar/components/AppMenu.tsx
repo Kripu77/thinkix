@@ -90,7 +90,6 @@ interface AppMenuProps {
   };
 }
 
-// Previews show every theme at once, so they cannot follow the active theme's tokens.
 const THEME_SWATCHES: Record<BoardThemeMode, string> = {
   default: 'bg-white',
   dark: 'bg-[#090a0f]',

@@ -1,13 +1,12 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import { noSlopComments } from "./scripts/no-slop-comments.mjs";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // Override default ignores of eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",
@@ -18,6 +17,10 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     "test-results/**"
   ]),
+  {
+    plugins: { thinkix: { rules: { "no-slop-comments": noSlopComments } } },
+    rules: { "thinkix/no-slop-comments": "error" },
+  },
   {
     files: ["features/board/plugins/add-image-renderer.tsx"],
     rules: {

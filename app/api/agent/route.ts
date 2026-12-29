@@ -26,7 +26,6 @@ import { resolveVisitor } from '../visitor';
 import { recordReply } from './reply-store';
 import { countStep, isUsageLimitReady, readUsage } from './usage-limit';
 
-// Vercel refuses 4.5 MB itself, with an error nobody can read.
 const MAX_BODY_BYTES = 4_300_000;
 const MAX_OUTPUT_TOKENS = 32_000;
 const MAX_CONTEXT_TOKENS = 500_000;
@@ -53,7 +52,7 @@ const ANTHROPIC_OPTIONS = {
   },
 } satisfies AnthropicLanguageModelOptions;
 
-// The same for everyone, so a new chat reads what another person's chat wrote. Nothing personal may go in it.
+// Cached for every visitor, so nothing personal may go in it.
 const INSTRUCTIONS: SystemModelMessage = {
   role: 'system',
   content: SYSTEM_PROMPT,
@@ -64,7 +63,6 @@ const TOOLS = {
   draw: tool({
     description: toolSchemas.draw.description,
     inputSchema: toolSchemas.draw.parameters,
-    // The ids are for the browser, and a big drawing has hundreds.
     toModelOutput: ({ output }) => ({ type: 'json', value: { ...output, elementIds: undefined } }),
   }),
   run: tool({
@@ -90,11 +88,11 @@ const requestSchema = z.object({
 const PART_TYPES = new Set(['text', 'reasoning', 'step-start', 'data-context']);
 const TOOL_STATES = new Set(['input-streaming', 'input-available', 'output-available', 'output-error']);
 
-// The AI SDK acts on other parts it accepts: it fetches linked files and runs tools the client says were approved.
+// The AI SDK fetches linked files and runs tools the client calls approved.
 const isWrittenHere = (part: UIMessage['parts'][number]) =>
   isStaticToolUIPart(part) ? TOOL_STATES.has(part.state) && !part.approval : PART_TYPES.has(part.type);
 
-// Anthropic refuses a turn with nothing in it, which is what a reply cut off this early leaves behind.
+// Anthropic refuses an empty turn, which a cut-off reply leaves behind.
 const isCutOff = (part: UIMessage['parts'][number]) =>
   (isReasoningUIPart(part) && part.state === 'streaming') || (isTextUIPart(part) && !part.text.trim());
 
@@ -236,7 +234,6 @@ async function streamReply(
     onError: () => undefined,
   });
 
-  // Chats keep every part, and version 6 of the AI SDK refuses this one, so it would break a rollback and open tabs.
   const stream = result.stream.pipeThrough(
     new TransformStream<TextStreamPart<typeof TOOLS>, TextStreamPart<typeof TOOLS>>({
       transform(part, controller) {

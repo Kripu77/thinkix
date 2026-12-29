@@ -16,9 +16,7 @@ export interface BoardDto {
 export interface MetadataDto {
   key: string;
   value: string;
-  /** On a room link, until the host's board has reached the room. */
   isUnfilled?: true;
-  /** On a room link, once the board was edited alone. It only says whose copy of the room this is. */
   isDetached?: true;
 }
 
@@ -41,18 +39,14 @@ export interface ChatDto {
   openReply?: OpenReply;
 }
 
-/** A comment on a board that is not shared, or one its room has not confirmed yet. */
 export interface WaitingCommentDto {
   id: string;
   boardId: string;
-  /** The room it is for. Its ids are only ever sent there. */
   roomId?: string;
-  /** Changed after the board left that room, so it stays private until the board is shared again. */
   isDetached?: true;
   threadId: string;
   text: string;
   createdAt: number;
-  /** On the comment that starts a thread, like `isResolved`. */
   place?: CommentPlace;
   isResolved?: boolean;
 }

@@ -25,12 +25,10 @@ type Thread = { id: string; resolved: boolean; metadata: Record<string, unknown>
 export const texts = ({ comments }: Thread) =>
   comments.map(({ body }) => body?.content.map(({ children }) => children.map(({ text }) => text).join('')).join('\n'));
 
-/** The shared room `/?room=${FAKE_ROOM}`, empty at first, that answers like Liveblocks and never reaches it. */
 export async function fakeLiveblocks(page: Page | BrowserContext) {
   const threads: Thread[] = [];
   const room = { threads, isRefusing: false, isLosingAnswers: false, isNextPageFailing: false, addThread, removeThread, setOffline };
   const sockets = new Set<WebSocketRoute>();
-  // Liveblocks accepts an id once, even after what it named was deleted.
   const usedIds = new Set<string>();
   let isOffline = false;
 

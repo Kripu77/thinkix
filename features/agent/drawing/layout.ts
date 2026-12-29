@@ -20,12 +20,10 @@ import { runElk } from './elk';
 import { getIconLeaves } from './icons';
 
 export interface PlacedElement {
-  /** Names the same thing in every layout of one drawing, so it can be moved instead of redrawn. */
   key: string;
   element: PlaitElement;
   parentKey?: string;
   isBackground?: boolean;
-  /** A box no arrow has reached yet, which will still move a lot. */
   isLoose?: boolean;
 }
 
@@ -66,12 +64,10 @@ const NOTE_GAP = 32;
 const NOTES_PER_ROW = 4;
 
 const CONNECTOR = '#64748b';
-// Softer than the words above it, on any theme.
 const DETAIL_COLOR = 'color-mix(in srgb, currentColor 65%, transparent)';
 const NODE_STROKE = '#94a3b8';
 const GROUP_STYLE = { fill: 'rgba(100, 116, 139, 0.07)', strokeColor: 'rgba(100, 116, 139, 0.45)', strokeWidth: HAIRLINE };
 
-// Translucent, so one drawing suits every board theme.
 const TINTS: Record<StickyColorName, { fill: string; strokeColor: string }> = {
   yellow: { fill: 'rgba(234, 179, 8, 0.16)', strokeColor: '#ca8a04' },
   blue: { fill: 'rgba(59, 130, 246, 0.14)', strokeColor: '#3b82f6' },
@@ -96,7 +92,6 @@ const ELK_OPTIONS: LayoutOptions = {
   'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
   'elk.json.shapeCoords': 'ROOT',
   'elk.json.edgeCoords': 'ROOT',
-  // Keeps the order things were written in, so the drawing stays put while it grows.
   'elk.layered.considerModelOrder.strategy': 'PREFER_NODES',
   'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
   'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
@@ -120,7 +115,7 @@ function measure(board: PlaitBoard, leaves: CustomText[], fontSize = FONT_SIZE, 
   return measureElement(board, richText(leaves), { fontSize, fontFamily: DEFAULT_FONT_FAMILY }, maxWidth);
 }
 
-// Middles have to land on whole pixels, or an arrow between two of them needs a tiny step.
+// Off whole pixels, an arrow between two middles needs a tiny step.
 const toEvenSize = ({ width, height }: Size): Size => ({
   width: Math.ceil(width / 2) * 2,
   height: Math.ceil(height / 2) * 2,
@@ -136,10 +131,8 @@ function getLeaves({ label, detail, icon, fields }: FlowNode): CustomText[] {
 
 const getGroupTitle = ({ label, icon }: FlowNode): CustomText[] => [...getIconLeaves(icon), { text: label, bold: true }];
 
-// A list of fields needs straight sides, whatever shape was asked for.
 const getShape = ({ shape: name, fields }: FlowNode) => SHAPES[fields.length > 0 ? 'box' : name];
 
-/** A wrapped word can fit back on its line once the box has padding, so grow until the lines settle. */
 function measureInBox(board: PlaitBoard, leaves: CustomText[], maxWidth: number, padding: number): Size {
   const text = measure(board, leaves, FONT_SIZE, maxWidth);
   const room = Math.ceil(text.width) + padding;
@@ -163,7 +156,7 @@ function drawText(board: PlaitBoard, leaves: CustomText[], [x, y]: Point, fontSi
     [[x, y], [x + Math.ceil(width) + TEXT_INSET, y + height]],
     richText(leaves, Alignment.left),
   );
-  // Plait wraps text that sizes itself at 476px, whatever width it was given.
+  // Plait wraps self-sized text at 476px.
   return { ...element, autoSize: false } as PlaitGeometry;
 }
 
@@ -195,7 +188,6 @@ function drawEdge(edge: FlowEdge, points: Point[], ends: (PlaitGeometry | undefi
   });
 }
 
-/** Slides a stretch that is free to move over to the one after it, when only a tiny step keeps them apart. */
 function removeSmallSteps(points: Point[]): Point[] {
   for (let index = 1; index + 2 < points.length; index++) {
     const [before, from, to, after] = points.slice(index - 1, index + 3);
@@ -213,7 +205,6 @@ function removeSmallSteps(points: Point[]): Point[] {
   return points;
 }
 
-/** Moves a group's title along its header, past any arrow that comes in from above. */
 function clearOfLines([[x1, y1], [x2, y2]]: [Point, Point], limit: number, routes: Iterable<Point[]>): [Point, Point] {
   const width = x2 - x1;
   const crossings = [...routes]
@@ -228,7 +219,6 @@ function clearOfLines([[x1, y1], [x2, y2]]: [Point, Point], limit: number, route
   return left + width <= limit ? [[left, y1], [left + width, y2]] : [[x1, y1], [x2, y2]];
 }
 
-/** ELK sees every shape as a rectangle, so carry on in the same direction until the real outline. */
 function reachOutline(element: PlaitGeometry, end: Point, before: Point): Point {
   const length = Math.hypot(end[0] - before[0], end[1] - before[1]);
   if (length === 0) return end;
@@ -258,7 +248,6 @@ const PORT_SIDES: Record<GraphBlock['direction'], { entry: Side; exits: Side[] }
 
 const portId = (nodeId: string, side: Side) => `${nodeId}/${side}`;
 
-/** Arrows meet a box at the middle of a side. Each branch of a decision gets its own side, the longest straight ahead. */
 function chooseSides({ nodes, edges, direction }: GraphBlock): Map<FlowEdge, { source: Side; target: Side }> {
   const { entry, exits } = PORT_SIDES[direction];
   const edgesFrom = Map.groupBy(edges, ({ from }) => from);
@@ -302,7 +291,6 @@ function toElkNode(
     };
   }
   const title = measure(board, getGroupTitle(node));
-  // An arrow from above needs room next to the title.
   const headerWidth = title.width * (direction === 'down' ? 2 : 1) + GROUP_INSET * 3;
   const elkChildren = children.map((child) => toElkNode(board, child, childrenOf, direction));
   const widestChild = Math.max(...elkChildren.map(({ width = 0 }) => width));

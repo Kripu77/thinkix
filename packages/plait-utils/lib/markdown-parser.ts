@@ -5,7 +5,6 @@ import { DEFAULT_MIND_FONT_SIZE } from '@thinkix/shared';
 const HEADING = /^(#{1,6})\s+(.+)$/;
 const LIST_ITEM = /^(\s*)(?:[-*+]|\d+[.)])\s+(.+)$/;
 
-// List items nest below any of the six heading levels, then by their indent.
 const LIST_LEVEL = 7;
 
 interface OpenTopic {

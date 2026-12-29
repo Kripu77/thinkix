@@ -61,7 +61,6 @@ interface HintProps {
   children: React.ReactElement
 }
 
-/** Names a button on hover and focus, with its shortcut. */
 function Hint({ label, shortcut, children }: HintProps) {
   return (
     <Tooltip>

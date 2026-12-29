@@ -10,7 +10,6 @@ const isProduction = () => process.env.NODE_ENV === 'production';
 
 export interface Visitor {
   id: string;
-  /** Send as `Set-Cookie` on every response, so the browser keeps the visitor. */
   setCookie: string;
 }
 
@@ -34,7 +33,6 @@ function readId(request: Request, secret: string): string | undefined {
   return given.length === expected.length && timingSafeEqual(given, expected) ? id : undefined;
 }
 
-/** Who sent the request, or a new visitor. Undefined when a production server has no usable `VISITOR_SECRET`. */
 export function resolveVisitor(request: Request): Visitor | undefined {
   const secret = readSecret();
   if (!secret) return undefined;

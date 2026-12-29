@@ -16,7 +16,6 @@ import { toCommentBody, toCommentThreads } from './thread';
 
 const RETRY_MS = 5000;
 
-/** The comments a room has. `onRefused` hears when the server takes back a change that already showed. */
 export function useRoomComments(onRefused: () => void) {
   const room = useRoom();
   const { user, isConnected, isRoomLoaded } = useYjsCollaboration();
@@ -27,7 +26,6 @@ export function useRoomComments(onRefused: () => void) {
   const markUnresolved = useMarkThreadAsUnresolved();
 
   useErrorListener(({ context: { type } }) => {
-    // Nobody asked to save where a pin is, and the next move saves it again.
     if (/(THREAD|COMMENT)\w*_ERROR$/.test(type) && type !== 'EDIT_THREAD_METADATA_ERROR') onRefused();
   });
 
@@ -41,13 +39,10 @@ export function useRoomComments(onRefused: () => void) {
     () => ({
       threads: toCommentThreads(threads ?? []),
       user,
-      // The board goes into the room before its comments.
       isReady: isConnected && isRoomLoaded,
       isLoading,
       hasLoadError: error !== undefined,
-      /** Rejects when the comment may not have reached the room. */
       send: (comment: OutgoingComment) => sendComment(room, user.name, comment),
-      /** Rejects when the change was not saved. */
       edit: async (threadId: string, commentId: string, text: string) => {
         await room.editComment({ threadId, commentId, body: toCommentBody(text) });
       },

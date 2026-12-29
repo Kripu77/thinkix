@@ -15,7 +15,6 @@ export type Icon = (typeof ICONS)[number];
 export interface FlowNode {
   id: string;
   label: string;
-  /** A smaller second line. */
   detail?: string;
   icon?: Icon;
   shape: NodeShape;

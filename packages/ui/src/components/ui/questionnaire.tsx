@@ -80,7 +80,6 @@ export function QuestionnaireChoice({ className, label, description, ...props }:
   );
 }
 
-/** A row for an answer in the person's own words. Needs an `aria-label`. */
 export function QuestionnaireInput({ className, ...props }: ComponentProps<typeof QuestionnairePrimitive.Input>) {
   return (
     <label

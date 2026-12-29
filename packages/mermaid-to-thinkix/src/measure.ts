@@ -50,7 +50,7 @@ export function readPath(svg: SVGSVGElement, path: SVGPathElement): { points: Po
         map(Number(x), Number(y)),
       );
 
-  // Mermaid stops the drawn path short to fit its own arrowhead; these are the true ends.
+  // Mermaid stops the drawn path short to fit its own arrowhead.
   const encodedEnds = path.dataset.points;
   if (encodedEnds) {
     const route = JSON.parse(atob(encodedEnds)) as { x: number; y: number }[];
@@ -71,7 +71,6 @@ function isStraight(points: Point[]): boolean {
   return points.every(([x, y]) => Math.abs((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1)) / length < 0.75);
 }
 
-/** Reads text exactly as the browser wrapped it, so the board breaks lines in the same places. */
 export function readLabel(svg: SVGSVGElement, element: Element): Label | null {
   const origin = svg.getScreenCTM()!;
   const range = document.createRange();

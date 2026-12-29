@@ -135,7 +135,6 @@ test('only a still click on the board drops a pin, and picking a tool ends comme
   await page.keyboard.press('c');
   await page.mouse.click(400, 400);
   await expect(newComment(page)).toBeFocused();
-  // A click counts as outside only once the box has finished opening.
   await page.getByRole('dialog').evaluate((box) => Promise.all(box.getAnimations().map(({ finished }) => finished)));
   await page.mouse.click(300, 600);
   await expect(pin(page)).toHaveCount(0);
@@ -239,7 +238,6 @@ test('comments written offline survive a reload, and are sent once when the room
   const room = await fakeLiveblocks(page);
   room.addThread('th_1', 'Brave Otter', 'What next?', { x: 0, y: 0 });
   await openRoom(page);
-  // An empty board waits for the room instead of opening offline.
   await pickTool(page, 'rectangle');
   await drag(page, [900, 500], [1000, 600]);
   await pin(page).click();
@@ -477,7 +475,6 @@ test.describe('on a phone', () => {
     await page.getByRole('dialog').getByRole('button', { name: 'Send' }).tap();
     await expect(reply(page)).toBeVisible();
     await page.touchscreen.tap(20, 300);
-    // One finger cannot reach the list again before the closing comment has faded out.
     await expect(page.getByRole('dialog')).toHaveCount(0);
 
     await barButton(page).tap();

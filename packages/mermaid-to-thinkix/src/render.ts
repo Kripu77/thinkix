@@ -58,7 +58,6 @@ export interface RenderedDiagram {
 
 let renderCount = 0;
 
-/** Lays the diagram out off-screen at 1:1 scale, so measured pixels are board units. */
 export async function withRenderedDiagram<T>(
   definition: string,
   read: (diagram: RenderedDiagram) => T,

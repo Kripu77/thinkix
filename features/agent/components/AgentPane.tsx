@@ -80,7 +80,6 @@ type MessagePartData = UIMessage['parts'][number];
 
 function findOpenQuestions(reply: UIMessage | undefined) {
   const unfinished = reply?.parts.filter(isToolUIPart).filter(({ state }) => !state.startsWith('output')) ?? [];
-  // A step that was cut off never reports back, so an answer next to it would never be sent.
   const isAnswerable = unfinished.every(({ type, state }) => type === 'tool-ask' && state === 'input-available');
   return isAnswerable ? unfinished : [];
 }
@@ -210,7 +209,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
   }, [waitingCardId, paneRef]);
 
   const returnToPrompt = () => {
-    // Going back to the prompt after a tap would open the phone keyboard.
+    // Focusing after a tap would open the phone keyboard.
     if (document.activeElement?.matches(':focus-visible')) promptRef.current?.focus();
   };
 

@@ -21,7 +21,7 @@ export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: 
   }, editedInRoomId);
 }
 
-// Opening a board measures its text again, and Plait then sets the values it already has.
+// Plait sets values it already has when a board opens.
 function changesBoard(operation: PlaitOperation): boolean {
   if (operation.type === 'set_node') {
     return JSON.stringify(operation.properties) !== JSON.stringify(operation.newProperties);
@@ -46,10 +46,9 @@ function isStored(elements: BoardElement[]): boolean {
   return elements.length === stored.length && elements.every((element, index) => isSameElement(stored[index], element));
 }
 
-/** Mount once per stored board: every save goes to the board that was current at mount. */
 export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
   const [boardId] = useState(() => useBoardStore.getState().currentBoard?.id);
-  // Right after a switch the provider still holds the previous canvas, which must never save into this board.
+  // After a switch the provider briefly holds the previous canvas.
   const [previousCanvas] = useState(board);
   const syncBus = useOptionalSyncBus()?.syncBus;
 
@@ -63,7 +62,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     const save = () => {
       clearTimeout(timer);
       timer = undefined;
-      // Another tab may hold newer shapes, so moving the view must not write the ones on this canvas.
+      // Another tab may hold newer shapes.
       if (!hasNewContent) {
         void useBoardStore.getState().saveBoard({ id: boardId, viewport: board.viewport }, editedInRoomId);
         return;
@@ -88,7 +87,6 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     };
 
     const stopWatching = onBoardChange(board, scheduleSave);
-    // Others may never pause, so their changes do not push a waiting save back.
     const stopRemote = syncBus?.subscribeToRemoteChanges((elements) => {
       if (!timer && !isStored(elements)) scheduleSave();
     });

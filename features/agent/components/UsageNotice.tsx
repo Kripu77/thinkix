@@ -27,7 +27,6 @@ export function UsageNotice({ usage }: { usage: AssistantUsage }) {
 
   return (
     <>
-      {/* The visible line changes with every message. This one changes only at each step, so it is read out once. */}
       <p className="sr-only" role="status">
         {announce(usage, usedShare)}
       </p>

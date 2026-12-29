@@ -15,9 +15,7 @@ const getThreads = ({ threads }: BoardComments, filter: CommentFilter) =>
   threads.filter(({ isResolved }) => isResolved === (filter === 'resolved'));
 
 interface CommentPanelProps {
-  /** Null until they can be reached. */
   comments: BoardComments | null;
-  /** Where the list and an open comment do not fit side by side, the list gives way. */
   isCommentOpen: boolean;
   onSelect: (thread: CommentThread) => void;
   onClose: () => void;

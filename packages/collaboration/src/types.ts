@@ -1,4 +1,4 @@
-// Type aliases, not interfaces: Liveblocks presence must be assignable to its Json index signature.
+// Type aliases, because Liveblocks presence needs an index signature.
 export type CollaborationUser = {
   id: string;
   name: string;
