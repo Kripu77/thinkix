@@ -15,14 +15,11 @@ import {
   isStickyColorName,
 } from '@/features/board/utils';
 import { DEFAULT_STICKY_COLOR } from '@/shared/constants';
+import { describeBoard, describeElements } from '../describe';
 import { findElement, walkElements, type ElementMatch } from '../element-tree';
 import { findFreePosition, panToElement } from '../placement';
-import type { ElementEntryData, ElementListData } from '../result-types';
 import {
-  describeDiagram,
-  getElementCategory,
   getElementText,
-  groupElementsByDiagram,
   serializeElement,
   serializeElementsGrouped,
   serializeWithDiagram,
@@ -38,45 +35,6 @@ import {
 } from './command';
 
 const MAX_MATCHES = 100;
-
-const CATEGORY_LABELS: Record<string, string> = {
-  mind: 'Mind',
-  sticky: 'Sticky',
-  text: 'Text',
-  shape: 'Shape',
-  line: 'Line',
-  image: 'Image',
-};
-
-function toListData(elements: PlaitElement[]): ElementListData {
-  const { diagrams, standalone, minds } = groupElementsByDiagram(elements);
-
-  const toEntry = (element: PlaitElement): ElementEntryData => {
-    const category = getElementCategory(element);
-    return {
-      id: element.id,
-      type: category,
-      category,
-      label:
-        getElementText(element).trim() ||
-        `${CATEGORY_LABELS[category] ?? category} ${element.id.slice(0, 8)}`,
-      raw: serializeElement(element, 'summary', elements),
-    };
-  };
-
-  return {
-    diagrams: diagrams.map(({ id, shapes, lines, other }) => ({
-      id,
-      label: describeDiagram(shapes.length, lines.length),
-      shapeCount: shapes.length,
-      lineCount: lines.length,
-      shapes: shapes.map(toEntry),
-      lines: lines.map(toEntry),
-      other: other.map(toEntry),
-    })),
-    standalone: [...standalone, ...minds].map(toEntry),
-  };
-}
 
 function findElements(
   commandName: string,
@@ -94,19 +52,9 @@ function findElements(
   return { matches: [...matchById.values()], errors };
 }
 
-function reportWithErrors(
-  lines: string[],
-  errors: string[],
-  extra: Partial<CommandResult> = {},
-): CommandResult {
-  if (errors.length === 0) return succeed(lines.join('\n'), extra);
-  return {
-    ...extra,
-    output: [...lines, ...errors.map((error) => `[error] ${error}`)].join('\n'),
-    exitCode: 1,
-    kind: 'error',
-    summary: lines[0] ?? errors[0],
-  };
+function reportWithErrors(lines: string[], errors: string[], extra: Partial<CommandResult> = {}): CommandResult {
+  const output = [...lines, ...errors.map((error) => `[error] ${error}`)].join('\n');
+  return errors.length > 0 ? { output, exitCode: 1, persistBoard: extra.persistBoard } : succeed(output, extra);
 }
 
 export const ls: CommandSpec = {
@@ -117,13 +65,11 @@ Usage: ls [options]
   ls -a       list all boards`,
   run(args, ctx) {
     if (args.includes('/') || args.includes('-a')) return listBoards(ctx);
-    if (!ctx.currentBoardId) return fail('ls: not in a board', '. Use cd <board> first.');
+    if (!ctx.currentBoardId) return fail('ls: not in a board. Use cd <board> first.');
 
     const elements = ctx.board.children;
     return succeed(serializeElementsGrouped(elements) || 'Board is empty.', {
-      kind: 'element-list',
-      summary: elements.length ? `Found ${pluralize(elements.length, 'element')}` : 'Board is empty',
-      data: toListData(elements),
+      summary: elements.length > 0 ? `Found ${describeBoard(elements)}` : 'The board is empty',
     });
   },
 };
@@ -137,8 +83,7 @@ Usage: cat <element-id> [element-id ...]`,
     const { matches, errors } = findElements('cat', args, board.children);
     const elements = matches.map(({ element }) => element);
     return reportWithErrors(serializeWithDiagram(elements, board.children, 'full'), errors, {
-      kind: 'element-read',
-      summary: `Read ${args.join(' ')}`,
+      summary: `Read ${describeElements(elements)}`,
     });
   },
 };
@@ -199,7 +144,7 @@ Examples:
     Transforms.insertNode(ctx.board, element, [ctx.board.children.length]);
     panToElement(ctx.board, element);
     const [detail] = serializeWithDiagram([element], ctx.board.children);
-    return succeed(`Created ${detail}`, { persistBoard: true });
+    return succeed(`Created ${detail}`, { summary: `Added ${describeElements([element])}`, persistBoard: true });
   },
 };
 
@@ -213,19 +158,20 @@ Examples:
   needsBoard: true,
   run(args, { board }) {
     const { matches, errors } = findElements('rm', args, board.children);
-    const details = matches
+    const removed = matches.map(({ element }) => element);
+    const details = removed
       .slice(0, 5)
-      .map(({ element }) => serializeElement(element, 'summary', board.children));
+      .map((element) => serializeElement(element, 'summary', board.children));
 
     // Later siblings and descendants go first so the remaining paths stay valid.
-    const targetIds = new Set(withBoundArrows(board, matches.map(({ element }) => element)).map(({ id }) => id));
+    const targetIds = new Set(withBoundArrows(board, removed).map(({ id }) => id));
     const targets = [...walkElements(board.children)].filter(({ element }) => targetIds.has(element.id));
     for (const { path } of targets.reverse()) Transforms.removeNode(board, path);
 
     return reportWithErrors(
       [`Removed ${pluralize(targetIds.size, 'element')}`, ...details],
       errors,
-      { persistBoard: matches.length > 0 },
+      { summary: `Deleted ${describeElements(removed)}`, persistBoard: matches.length > 0 },
     );
   },
 };
@@ -247,7 +193,10 @@ Usage: cp <element-id>`,
     if (!copy) return fail(`cp: ${reference}: this element cannot be duplicated`);
 
     const [detail] = serializeWithDiagram([copy.element], ctx.board.children);
-    return succeed(`Duplicated ${reference} as ${detail}`, { persistBoard: true });
+    return succeed(`Duplicated ${reference} as ${detail}`, {
+      summary: `Duplicated ${describeElements([copy.element])}`,
+      persistBoard: true,
+    });
   },
 };
 
@@ -260,7 +209,7 @@ Usage: select <element-id> [element-id ...]
   run(args, { board }) {
     if (args[0] === '--clear') {
       setSelectedElementsWithGroup(board, [], false);
-      return succeed('Selection cleared');
+      return succeed('Selection cleared', { summary: 'Cleared the selection' });
     }
 
     const { matches, errors } = findElements('select', args, board.children);
@@ -273,6 +222,7 @@ Usage: select <element-id> [element-id ...]
     return reportWithErrors(
       [`Selected ${pluralize(elements.length, 'element')}`, ...details],
       errors,
+      { summary: `Selected ${describeElements(elements)}` },
     );
   },
 };
@@ -290,14 +240,15 @@ Examples:
     const matches = [...walkElements(board.children)]
       .map(({ element }) => element)
       .filter((element) => getElementText(element).toLowerCase().includes(pattern.toLowerCase()));
-    if (matches.length === 0) return succeed(`No elements matching "${pattern}"`);
+    if (matches.length === 0) {
+      return succeed(`No elements matching "${pattern}"`, { summary: `Found nothing for “${pattern}”` });
+    }
 
     const details = serializeWithDiagram(matches.slice(0, MAX_MATCHES), board.children);
     if (matches.length > MAX_MATCHES) {
       details.push(`... (${matches.length - MAX_MATCHES} more matches)`);
     }
-    return succeed(
-      [`Found ${pluralize(matches.length, 'match', 'matches')}`, ...details].join('\n'),
-    );
+    const found = `Found ${pluralize(matches.length, 'match', 'matches')}`;
+    return succeed([found, ...details].join('\n'), { summary: `${found} for “${pattern}”` });
   },
 };

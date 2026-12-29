@@ -28,10 +28,10 @@ const specs: Record<string, CommandSpec> = {
 function toCommand(name: string, { help, minArgs = 0, needsBoard, run }: CommandSpec): Command {
   return (args, ctx) => {
     if (args.length < minArgs || args.includes('--help') || args.includes('-h')) {
-      return succeed(help, { summary: `${name} help` });
+      return succeed(help, { summary: 'Checked how to do that' });
     }
     if (needsBoard && !ctx.currentBoardId) {
-      return fail(`${name}: not in a board`, '. Use cd <board> first.');
+      return fail(`${name}: not in a board. Use cd <board> first.`);
     }
     return run(args, ctx);
   };

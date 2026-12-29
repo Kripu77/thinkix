@@ -8,6 +8,7 @@ import {
   type CommandResult,
   type CommandContext,
 } from './commands';
+import { fail } from './commands/command';
 import type { RunToolOutput } from './result-types';
 
 export interface RunOptions {
@@ -33,28 +34,19 @@ function upsertBoardDirectory(
     : [...boards, nextBoard];
 }
 
-function errorResult(message: string, exitCode = 1, details = ''): CommandResult {
-  return {
-    output: `[error] ${message}${details}`,
-    exitCode,
-    kind: 'error',
-    summary: message,
-  };
-}
-
 async function runCommand(
   name: string,
   args: string[],
   context: CommandContext,
 ): Promise<CommandResult> {
   if (!Object.hasOwn(commands, name)) {
-    return errorResult(`${name}: command not found`, 127, `\n${COMMAND_LIST}`);
+    return { output: `[error] ${name}: command not found\n${COMMAND_LIST}`, exitCode: 127 };
   }
 
   try {
     return await commands[name](args, context);
   } catch (err) {
-    return errorResult(`execution failed: ${err instanceof Error ? err.message : String(err)}`);
+    return fail(`execution failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
 
@@ -63,15 +55,15 @@ async function persist(
   result: CommandResult,
   onBoardPersist: NonNullable<RunOptions['onBoardPersist']>,
 ): Promise<CommandResult> {
-  const saveError = 'the change is on the canvas but could not be saved';
   try {
     if ((await onBoardPersist(board)) !== false) return result;
   } catch (err) {
     console.error('Failed to persist board after command:', err);
   }
   return {
-    ...errorResult(saveError),
-    output: `${result.output}\n[error] ${saveError}`,
+    output: `${result.output}\n[error] the change is on the canvas but could not be saved`,
+    exitCode: 1,
+    summary: 'The change is on the board but couldn’t be saved',
   };
 }
 
@@ -79,7 +71,6 @@ export async function executeRun(
   command: string,
   options: RunOptions,
 ): Promise<RunToolOutput> {
-  const start = performance.now();
   const chain = parseChain(command);
   const outputs: string[] = [];
 
@@ -89,7 +80,7 @@ export async function executeRun(
   let createdAt = options.currentBoardCreatedAt ?? Date.now();
   let updatedAt = options.currentBoardUpdatedAt ?? Date.now();
   let boards = options.boards ?? [];
-  let result = errorResult('no command provided');
+  let result = fail('no command provided');
   let previousOperator: (typeof chain)[number]['operator'] = null;
 
   const syncCurrentBoard = () => {
@@ -141,14 +132,6 @@ export async function executeRun(
     if (step.operator !== '|') outputs.push(result.output);
   }
 
-  const { exitCode, data } = result;
-  return {
-    type: 'run-result',
-    text: outputs.join('\n') || result.output,
-    exitCode,
-    durationMs: performance.now() - start,
-    kind: result.kind ?? (exitCode === 0 ? 'info' : 'error'),
-    summary: result.summary ?? (result.output.split('\n')[0].trim() || 'Command complete'),
-    data,
-  };
+  const { exitCode, summary } = result;
+  return { type: 'run-result', text: outputs.join('\n') || result.output, exitCode, summary };
 }

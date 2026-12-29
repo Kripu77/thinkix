@@ -303,27 +303,7 @@ describe('run-tool mind map flow', () => {
       ],
     });
 
-    expect(output.kind).toBe('board-list');
     expect(output.summary).toBe('Found 2 boards');
-    expect(output.data).toEqual({
-      boards: [
-        {
-          id: 'board-1',
-          name: 'My Board',
-          path: '/My Board/',
-          elementCount: 250,
-          isCurrent: true,
-        },
-        {
-          id: 'board-hello',
-          name: 'hello',
-          path: '/hello/',
-          elementCount: 1,
-          isCurrent: false,
-        },
-      ],
-      currentBoardId: 'board-1',
-    });
   });
 
   it.each(['cd', 'rmdir'])('rejects ambiguous board names for %s', async (name) => {
@@ -437,6 +417,31 @@ describe('run-tool mind map flow', () => {
     );
 
     expect(getElementText(createdBoard.children[0])).toBe('HSC');
+  });
+});
+
+describe('what people read about each step', () => {
+  const at = (x: number): [number, number][] => [[x, 0], [x + 100, 100]];
+  const joined = (id: string, x: number) => ({ id, type: 'arrow-line', source: {}, target: {}, points: [[x + 100, 50], [x + 160, 50]] }) as PlaitElement;
+  const elements = [
+    shape('n1', 'Web app', { points: at(0) }),
+    joined('l1', 0),
+    shape('n2', 'API', { points: at(160) }),
+    shape('n3', 'Queue', { points: at(1000) }),
+    joined('l2', 1000),
+    shape('n4', '', { points: at(1160) }),
+  ];
+
+  it.each([
+    ['ls', 'Found 2 diagrams'],
+    ['cat n1', 'Read “Web app”'],
+    ['select n1 n2 l1', 'Selected 2 shapes and 1 line'],
+    ['patch n4 fill=#ff0000', 'Edited 1 shape'],
+    ['rm n1 l2', 'Deleted 1 shape and 1 line'],
+    ['grep zebra', 'Found nothing for “zebra”'],
+    ['cat n9', undefined],
+  ])('%s: %s', async (command, summary) => {
+    expect((await run(command, createTestBoard(structuredClone(elements)))).summary).toBe(summary);
   });
 });
 

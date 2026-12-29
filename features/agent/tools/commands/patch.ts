@@ -2,6 +2,7 @@ import { Transforms, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { estimateStickySize, isStickyColorName } from '@/features/board/utils';
 import { STICKY_COLORS } from '@/shared/constants';
+import { describeElements } from '../describe';
 import { findElement, walkElements } from '../element-tree';
 import {
   getElementCategory,
@@ -153,7 +154,7 @@ Examples:
     }
 
     if (changes.length === 0) {
-      return fail(`patch: ${reference}: nothing changed`, `\n${warnings.join('\n')}`);
+      return fail(`patch: ${reference}: nothing changed\n${warnings.join('\n')}`);
     }
 
     if (Object.keys(updates).length > 0) Transforms.setNode(board, updates, match.path);
@@ -175,7 +176,7 @@ Examples:
     const linked = linkedCount > 0 ? `\n  linked elements: ${linkedCount}` : '';
     return succeed(
       `Updated ${target}${linked}\n  changes: ${[...changes, ...warnings].join(', ')}`,
-      { persistBoard: true },
+      { summary: `Edited ${describeElements([patched.element])}`, persistBoard: true },
     );
   },
 };

@@ -1,5 +1,4 @@
 import type { PlaitBoard } from '@plait/core';
-import type { CommandResultData, CommandResultKind } from '../result-types';
 
 export interface BoardDirectory {
   id: string;
@@ -34,9 +33,7 @@ export interface CommandContext {
 export interface CommandResult {
   output: string;
   exitCode: number;
-  kind?: CommandResultKind;
   summary?: string;
-  data?: CommandResultData;
   nextBoard?: BoardHandle;
   deletedBoardId?: string;
   persistBoard?: boolean;
@@ -58,8 +55,8 @@ export function succeed(output: string, extra: Partial<CommandResult> = {}): Com
   return { output, exitCode: 0, ...extra };
 }
 
-export function fail(summary: string, details = ''): CommandResult {
-  return { output: `[error] ${summary}${details}`, exitCode: 1, kind: 'error', summary };
+export function fail(message: string, summary?: string): CommandResult {
+  return { output: `[error] ${message}`, exitCode: 1, summary };
 }
 
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {

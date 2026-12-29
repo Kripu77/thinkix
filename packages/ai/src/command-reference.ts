@@ -1,7 +1,7 @@
 export const COMMAND_REFERENCE = `<command-reference>
 The run tool returns structured results.
 
-- Use returned ids, board references, paths, summary fields, and data fields exactly as provided.
+- Use returned ids, board references, and paths exactly as provided.
 - Do not reconstruct ids or infer hidden state from presentation text when structured data is available.
 
 Canvas workspace model:

@@ -59,11 +59,11 @@ function getActivity(part: ToolPart, command: string): Activity {
   return COMMANDS[command.split(/\s/, 1)[0]] ?? UNKNOWN;
 }
 
-function getFailure(part: ToolPart): string | undefined {
+function getFailure(part: ToolPart, { running }: Activity): string | undefined {
   if (part.state === 'output-error') return part.errorText;
   if (part.state !== 'output-available') return undefined;
-  const { exitCode, text, error } = part.output as Partial<RunToolOutput & WebSearchToolOutput>;
-  return error ?? (exitCode ? text?.replace(/^\[error\]\s*/, '') : undefined);
+  const { exitCode, summary, error } = part.output as Partial<RunToolOutput & WebSearchToolOutput>;
+  return error ?? (exitCode ? (summary ?? `${running} didn’t work`) : undefined);
 }
 
 interface AgentToolRendererProps {
@@ -74,13 +74,14 @@ interface AgentToolRendererProps {
 }
 
 export function AgentToolRenderer({ part, isActive, onShowDrawing }: AgentToolRendererProps) {
-  const { Icon, running, done } = getActivity(part, getCommand(part));
+  const activity = getActivity(part, getCommand(part));
+  const { Icon, running, done } = activity;
   const isUnfinished = part.state === 'input-streaming' || part.state === 'input-available';
   if (isUnfinished) {
     return <Trace Icon={Icon} isRunning={isActive} title={isActive ? running : 'Stopped'} />;
   }
 
-  const failure = getFailure(part);
+  const failure = getFailure(part, activity);
   if (failure) return <Trace Icon={WarningCircleIcon} isError title={failure} />;
 
   const title = (part.output as Partial<RunToolOutput> | undefined)?.summary || done;

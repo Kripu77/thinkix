@@ -1,9 +1,6 @@
-import type {
-  BoardLocationData,
-  BoardReferenceData,
-} from '../result-types';
 import {
   fail,
+  pluralize,
   succeed,
   type BoardDirectory,
   type CommandContext,
@@ -13,16 +10,6 @@ import {
 
 function formatBoardPath(name: string): string {
   return `/${name}/`;
-}
-
-function toBoardReference({ id, name }: Pick<BoardDirectory, 'id' | 'name'>): BoardReferenceData {
-  return { id, name, path: formatBoardPath(name) };
-}
-
-function getCurrentBoard(ctx: CommandContext): BoardReferenceData | null {
-  return ctx.currentBoardId
-    ? toBoardReference({ id: ctx.currentBoardId, name: ctx.currentBoardName })
-    : null;
 }
 
 function resolveBoard(
@@ -43,8 +30,7 @@ function resolveBoard(
     const candidates = matches.map(({ id, name }) => `  ${id} -> ${formatBoardPath(name)}`);
     return {
       error: fail(
-        `${commandName}: ${reference}: multiple boards match this name`,
-        `\nUse a board ID instead:\n${candidates.join('\n')}`,
+        `${commandName}: ${reference}: multiple boards match this name\nUse a board ID instead:\n${candidates.join('\n')}`,
       ),
     };
   }
@@ -58,26 +44,13 @@ export function listBoards({ boards, currentBoardId }: CommandContext): CommandR
   );
 
   return succeed(lines.join('\n') || '/ (no boards)', {
-    kind: 'board-list',
-    summary: boards.length
-      ? `Found ${boards.length} board${boards.length === 1 ? '' : 's'}`
-      : 'No boards',
-    data: {
-      boards: boards.map((board) => ({
-        ...toBoardReference(board),
-        elementCount: board.elementCount,
-        isCurrent: board.id === currentBoardId,
-      })),
-      currentBoardId,
-    },
+    summary: boards.length > 0 ? `Found ${pluralize(boards.length, 'board')}` : 'No boards yet',
   });
 }
 
-function describeLocation(ctx: CommandContext, prefix = ''): CommandResult {
-  const board = getCurrentBoard(ctx);
-  const data: BoardLocationData = { path: board?.path ?? '/', board };
-  const output = board ? `${prefix}${board.path}` : '/ (no active board)';
-  return succeed(output, { kind: 'board-location', summary: output, data });
+function describeLocation({ currentBoardId, currentBoardName }: CommandContext): CommandResult {
+  if (!currentBoardId) return succeed('/ (no active board)', { summary: 'No board is open' });
+  return succeed(formatBoardPath(currentBoardName), { summary: `On the board “${currentBoardName}”` });
 }
 
 export const cd: CommandSpec = {
@@ -85,7 +58,7 @@ export const cd: CommandSpec = {
 Usage: cd <board-name-or-id>`,
   minArgs: 1,
   async run(args, ctx) {
-    if (args[0] === '/' || args[0] === '~') return describeLocation(ctx, 'Switched to ');
+    if (args[0] === '/' || args[0] === '~') return describeLocation(ctx);
 
     const resolution = resolveBoard('cd', args, ctx.boards);
     if ('error' in resolution) return resolution.error;
@@ -94,11 +67,8 @@ Usage: cd <board-name-or-id>`,
     const nextBoard = await ctx.onBoardSwitch(resolution.board.id);
     if (!nextBoard) return fail(`cd: ${resolution.board.name}: No such board`);
 
-    const output = `Switched to ${formatBoardPath(nextBoard.name)}`;
-    return succeed(output, {
-      kind: 'board-switch',
-      summary: output,
-      data: { board: toBoardReference(nextBoard) },
+    return succeed(`Switched to ${formatBoardPath(nextBoard.name)}`, {
+      summary: `Switched to “${nextBoard.name}”`,
       nextBoard,
     });
   },
@@ -122,9 +92,7 @@ Usage: mkdir <name>`,
     const nextBoard = await ctx.onBoardCreate(name);
     const path = formatBoardPath(nextBoard.name);
     return succeed(`Created board ${path}\nSwitched to ${path}\nBoard ID: ${nextBoard.id}`, {
-      kind: 'board-create',
-      summary: `Created ${path}`,
-      data: { board: toBoardReference(nextBoard) },
+      summary: `Created the board “${nextBoard.name}”`,
       nextBoard,
     });
   },
@@ -137,28 +105,20 @@ Usage: rmdir <board-name>`,
   async run(args, ctx) {
     const resolution = resolveBoard('rmdir', args, ctx.boards);
     if ('error' in resolution) return resolution.error;
-    if (ctx.boards.length <= 1) return fail('rmdir: cannot delete the last board');
+    if (ctx.boards.length <= 1) {
+      return fail('rmdir: cannot delete the last board', 'The only board can’t be deleted');
+    }
     if (!ctx.onBoardDelete) return fail('rmdir: board deletion not available');
 
     const deletion = await ctx.onBoardDelete(resolution.board.id);
     if (!deletion) return fail(`rmdir: ${resolution.board.name}: No such board`);
 
     const { deletedBoardId, deletedBoardName, nextBoard } = deletion;
-    const summary = `Removed ${formatBoardPath(deletedBoardName)}`;
-    const remainingBoard = ctx.currentBoardId === deletedBoardId ? null : getCurrentBoard(ctx);
-
-    return succeed(
-      nextBoard ? `${summary} and switched to ${formatBoardPath(nextBoard.name)}` : summary,
-      {
-        kind: 'board-delete',
-        summary,
-        data: {
-          deletedBoard: toBoardReference({ id: deletedBoardId, name: deletedBoardName }),
-          activeBoard: nextBoard ? toBoardReference(nextBoard) : remainingBoard,
-        },
-        nextBoard,
-        deletedBoardId,
-      },
-    );
+    const removed = `Removed ${formatBoardPath(deletedBoardName)}`;
+    return succeed(nextBoard ? `${removed} and switched to ${formatBoardPath(nextBoard.name)}` : removed, {
+      summary: `Deleted the board “${deletedBoardName}”`,
+      nextBoard,
+      deletedBoardId,
+    });
   },
 };
