@@ -3,7 +3,10 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import {
   ArrowClockwiseIcon,
+  ChatCircleIcon,
   CheckIcon,
+  EyeIcon,
+  EyeSlashIcon,
   FileImageIcon,
   FloppyDiskIcon,
   FolderOpenIcon,
@@ -62,6 +65,7 @@ import {
   logger,
 } from '@thinkix/collaboration';
 import { useAgentStore } from '@/features/agent/agent-store';
+import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { ALL_TOOLS, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteGroup } from './CommandPalette';
@@ -103,6 +107,9 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const createBoard = useBoardStore((state) => state.createBoard);
   const switchBoard = useBoardStore((state) => state.switchBoard);
   const toggleAgent = useAgentStore((state) => state.toggle);
+  const { toggle: toggleCommenting } = useCommentMode();
+  const toggleCommentsHidden = useCommentStore((state) => state.toggleHidden);
+  const { isHidden: areCommentsHidden } = useCommentMemory();
   const { state: boardState, setActiveTool, toggleHanddrawn } = useBoardState();
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -207,6 +214,14 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       heading: 'Actions',
       actions: [
         { id: 'ask', label: 'Ask Thinkix', icon: <LogoMark className="size-4" />, hint: '⌘J', keywords: ['ai', 'chat'], run: toggleAgent },
+        { id: 'comment', label: 'Comment', icon: <ChatCircleIcon />, hint: 'C', run: toggleCommenting },
+        {
+          id: 'comments-hidden',
+          label: areCommentsHidden ? 'Show comments' : 'Hide comments',
+          icon: areCommentsHidden ? <EyeIcon /> : <EyeSlashIcon />,
+          hint: '⇧C',
+          run: toggleCommentsHidden,
+        },
         {
           id: 'handdrawn',
           label: boardState.handdrawn ? 'Turn off hand-drawn style' : 'Turn on hand-drawn style',
