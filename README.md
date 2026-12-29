@@ -56,6 +56,24 @@ Copy the template if you want server-backed AI, collaboration, analytics, or web
 cp .env.example .env.local
 ```
 
+### Run Redis Locally (Optional)
+
+With Docker, you can test request limits and replies that survive a reload:
+
+```bash
+docker compose up -d   # start
+docker compose down    # stop, and clear the counts
+```
+
+Then set these in `.env.local`:
+
+```bash
+KV_REST_API_URL=http://localhost:8079
+KV_REST_API_TOKEN=local-only
+```
+
+Once they are set, the assistant needs Redis running. Remove them to work without it.
+
 ### Run the App
 
 ```bash
