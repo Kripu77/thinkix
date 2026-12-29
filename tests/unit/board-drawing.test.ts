@@ -10,7 +10,14 @@ import { getElementText } from '@/features/agent/tools/serializer';
 
 vi.mock('@/features/agent/drawing/elk', () => {
   const elk = new ELK();
-  return { runElk: (graph: ElkNode) => elk.layout(graph) };
+  const layouts = new Map<string, Promise<ElkNode>>();
+  return {
+    runElk: async (graph: ElkNode) => {
+      const key = JSON.stringify(graph);
+      if (!layouts.has(key)) layouts.set(key, elk.layout(graph));
+      return structuredClone(await layouts.get(key));
+    },
+  };
 });
 
 const RIDE_SHARING = `flow right
