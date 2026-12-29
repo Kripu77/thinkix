@@ -15,6 +15,7 @@ import { z } from 'zod';
 import { MODEL, toolSchemas, type AskOutput } from '@thinkix/ai';
 import { SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
 import { webSearch } from '@thinkix/ai/tools';
+import { resolveVisitor } from '../visitor';
 import { isUsageLimitReady, refuseOverLimit } from './usage-limit';
 
 const MAX_BODY_LENGTH = 2_000_000;
@@ -101,15 +102,24 @@ function parseJson(body: string): unknown {
 
 export const dynamic = 'force-dynamic';
 
-export function GET() {
-  return Response.json({ isConfigured: Boolean(readApiKey()) && isUsageLimitReady() });
+export function GET(request: Request) {
+  return Response.json({ isConfigured: Boolean(readApiKey() && resolveVisitor(request)) && isUsageLimitReady() });
 }
 
 export async function POST(request: Request) {
+  const visitor = resolveVisitor(request);
+  if (!visitor) return refuse(503, 'Set VISITOR_SECRET on the server to use the assistant.');
+
+  const response = await answer(request, visitor.id);
+  response.headers.append('Set-Cookie', visitor.setCookie);
+  return response;
+}
+
+async function answer(request: Request, visitorId: string): Promise<Response> {
   const apiKey = readApiKey();
   if (!apiKey) return refuse(503, 'Set ANTHROPIC_API_KEY on the server to use the assistant.');
 
-  const refusal = await refuseOverLimit(request);
+  const refusal = await refuseOverLimit(request, visitorId);
   if (refusal) return refusal;
 
   const body = await request.text();
