@@ -35,11 +35,14 @@ export const countPrompt = ({ input, cacheRead, cacheWrite5m, cacheWrite1h }: To
   input + cacheRead + cacheWrite5m + cacheWrite1h;
 
 export function addTokens(entries: TokenCounts[]): TokenCounts {
-  const total = { ...NO_TOKENS };
-  for (const tokens of entries) {
-    for (const kind of TOKEN_KINDS) total[kind] += tokens[kind];
-  }
-  return total;
+  const total = (kind: keyof TokenCounts) => entries.reduce((sum, tokens) => sum + tokens[kind], 0);
+  return {
+    input: total('input'),
+    cacheRead: total('cacheRead'),
+    cacheWrite5m: total('cacheWrite5m'),
+    cacheWrite1h: total('cacheWrite1h'),
+    output: total('output'),
+  };
 }
 
 export const addAmounts = (amounts: bigint[]) => amounts.reduce((total, amount) => total + amount, 0n);
