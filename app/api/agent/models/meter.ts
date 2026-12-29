@@ -26,36 +26,36 @@ const REFUSED: CallUsage[] = [{ kind: 'model', tokens: NO_TOKENS }];
 const countBytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 
 export function createMeter(model: AgentModel, onStep: OnStep) {
-  let lastStep = 0;
-  let modelStep = 0;
-  let attempt = 0;
-  let isStepOver = true;
+  const steps: ('model' | 'search')[] = [];
+  const modelCalls: number[] = [];
+  const finishedSteps = new Set<number>();
+
+  const startCall = () => {
+    const last = modelCalls.at(-1);
+    const step = last === undefined || finishedSteps.has(last) ? steps.push('model') : last;
+    modelCalls.push(step);
+    return { step, attempt: modelCalls.filter((made) => made === step).length };
+  };
 
   const wrapStream: WrapStream = async ({ doStream, params }) => {
     params.abortSignal?.throwIfAborted();
     const startedAt = new Date();
     const prices = findPrice(model.prices, startedAt);
-    if (isStepOver) {
-      modelStep = ++lastStep;
-      attempt = 0;
-      isStepOver = false;
-    }
-    attempt++;
-    const call = { step: modelStep, attempt, provider: model.provider, model: model.id, startedAt };
+    const call = { ...startCall(), provider: model.provider, model: model.id, startedAt };
 
-    let started: TokenCounts | undefined;
-    let outputBytes = 0;
-    let isReported = false;
+    const starts: (TokenCounts | undefined)[] = [];
+    const outputSizes: number[] = [];
+    const outcomes: StepRecord['outcome'][] = [];
 
     const estimate = () => {
       const prompt = estimateTokens(countBytes([params.prompt, params.tools]));
-      return estimateUsage(started, Math.min(prompt, model.summariseAtTokens), estimateTokens(outputBytes));
+      const outputBytes = outputSizes.reduce((total, size) => total + size, 0);
+      return estimateUsage(starts.at(-1), Math.min(prompt, model.summariseAtTokens), estimateTokens(outputBytes));
     };
 
     const report = async (outcome: StepRecord['outcome'], usage?: CallUsage[]) => {
-      if (isReported) return;
-      isReported = true;
-      isStepOver = outcome === 'finished';
+      if (outcomes.push(outcome) > 1) return;
+      if (outcome === 'finished') finishedSteps.add(call.step);
       const calls = usage ?? estimate();
       const records = (['summary', 'model'] as const).flatMap((kind): StepRecord[] => {
         const entries = calls.filter((entry) => entry.kind === kind).map(({ tokens }) => tokens);
@@ -71,13 +71,13 @@ export function createMeter(model: AgentModel, onStep: OnStep) {
       switch (part.type) {
         case 'custom':
           if (part.kind === 'anthropic.message_start') {
-            started = readClaudeUsage(part.providerMetadata?.anthropic?.usage)?.[0].tokens;
+            starts.push(readClaudeUsage(part.providerMetadata?.anthropic?.usage)?.[0].tokens);
           }
           break;
         case 'text-delta':
         case 'reasoning-delta':
         case 'tool-input-delta':
-          outputBytes += Buffer.byteLength(part.delta);
+          outputSizes.push(Buffer.byteLength(part.delta));
           break;
         case 'finish': {
           const usage = part.finishReason.unified === 'interrupted' ? undefined : readClaudeUsage(part.usage.raw);
@@ -116,7 +116,7 @@ export function createMeter(model: AgentModel, onStep: OnStep) {
   const search = async <Output extends { error?: string }>(run: () => Promise<Output>): Promise<Output> => {
     const startedAt = new Date();
     const price = findPrice(SEARCH.prices, startedAt);
-    const step = ++lastStep;
+    const step = steps.push('search');
     const output = await run();
     await onStep([
       {

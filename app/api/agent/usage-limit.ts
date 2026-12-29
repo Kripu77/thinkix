@@ -4,7 +4,7 @@ import type { Redis } from '@upstash/redis';
 import { GUEST_ADDRESS_DAILY_LIMIT, toNanoDollars } from '../allowance/limits';
 import { isDatabaseConfigured } from '../db/client';
 import { connectRedis, isRedisConfigured, redisPrefix } from '../redis';
-import { toUtcDay, type StepRecord } from './models';
+import { addAmounts, toUtcDay, type StepRecord } from './models';
 
 const STEPS_PER_VISITOR = 60;
 const STEPS_PER_ADDRESS = 180;
@@ -30,7 +30,7 @@ const costKey = (day: Date, address?: string) =>
   [redisPrefix('cost'), toUtcDay(day), ...(address ? [address] : [])].join(':');
 
 export async function addToDailyTotals(records: StepRecord[], guestAddress?: string): Promise<void> {
-  const cost = records.reduce((total, record) => total + record.cost, 0n);
+  const cost = addAmounts(records.map((record) => record.cost));
   // A write that is tried again could be counted twice.
   const redis = connectRedis({ retries: 0 });
   if (!redis || cost === 0n) return;

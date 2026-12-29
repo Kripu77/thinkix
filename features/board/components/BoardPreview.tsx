@@ -11,6 +11,7 @@ import { addImageRenderer } from '@/features/board/plugins/add-image-renderer';
 import { addTextRenderer } from '@/features/board/plugins/add-text-renderer';
 import { withStickyNote } from '@/features/board/plugins/with-sticky-note';
 import { THINKIX_MIND_THEME_COLORS } from '@/features/board/utils';
+import { withFrameElement } from '@/features/frames/plugin/with-frame-element';
 import { ZoomToolbar } from '@/features/toolbar/components/ZoomToolbar';
 import '@/app/styles/plait-react-board.css';
 
@@ -22,6 +23,7 @@ const PLUGINS: PlaitPlugin[] = [
   addTextRenderer,
   addImageRenderer,
   withStickyNote,
+  withFrameElement,
 ];
 
 const OPTIONS = {
@@ -53,7 +55,7 @@ interface BoardPreviewProps {
 export function BoardPreview({ elements, theme, ref }: BoardPreviewProps) {
   return (
     <Wrapper key={theme?.themeColorMode} value={elements} options={OPTIONS} plugins={PLUGINS} theme={theme}>
-      <Board className="h-full w-full" />
+      <Board className="h-full w-full [&_.frame-name]:hidden" />
       <div className="absolute bottom-3 left-3">
         <ZoomToolbar />
       </div>

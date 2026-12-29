@@ -28,8 +28,9 @@ import { openRequest, type OpenRequest } from '../allowance';
 import { readPerson } from '../auth/auth';
 import { isDatabaseConfigured } from '../db/client';
 import { hideValues } from '../db/hide-values';
+import { once } from '../once';
 import { resolveVisitor } from '../visitor';
-import { createMeter, MODEL, sizeRequest, type StepRecord } from './models';
+import { addAmounts, createMeter, MODEL, sizeRequest, type StepRecord } from './models';
 import { recordReply } from './reply-store';
 import { readUsage, toUsage } from './usage';
 import { addToDailyTotals, hashAddress, isUsageLimitReady, refuseTooMany, refuseUntil } from './usage-limit';
@@ -178,19 +179,17 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
   }
 
   const charge = createCharge(opened?.request, isGuest ? address : undefined, parsed.data.replyId);
-  let isStreaming = false;
-  try {
-    const response = await streamReply({ ...parsed.data, apiKey, connection: request.signal, visitorId, charge });
-    isStreaming = response.ok;
-    return respond(response);
-  } finally {
-    if (!isStreaming) await charge.close();
-  }
+  const reply = { ...parsed.data, apiKey, connection: request.signal, visitorId, charge };
+  const response = await streamReply(reply).catch(async (error) => {
+    await charge.close();
+    throw error;
+  });
+  if (!response.ok) await charge.close();
+  return respond(response);
 }
 
 function createCharge(request: OpenRequest | undefined, guestAddress?: string, replyId?: string) {
-  let spent = 0n;
-  let closing: Promise<void> | undefined;
+  const costs: bigint[] = [];
   const running: Promise<unknown>[] = [];
   const { promise: closed, resolve: markClosed } = Promise.withResolvers<void>();
   const logFailure = (error: unknown) => console.error('[agent] usage', hideValues(error));
@@ -202,21 +201,16 @@ function createCharge(request: OpenRequest | undefined, guestAddress?: string, r
   const release = () => request?.close();
 
   return {
-    hasReachedHold: () => request !== undefined && spent >= request.hold,
+    hasReachedHold: () => request !== undefined && addAmounts(costs) >= request.hold,
     track,
     save: async (records: StepRecord[]) => {
-      for (const { cost } of records) spent += cost;
+      costs.push(...records.map(({ cost }) => cost));
       const saveRows = () => request?.save(records, replyId);
       await track(
         Promise.all([saveRows()?.catch(saveRows).catch(logFailure), addToDailyTotals(records, guestAddress)]),
       );
     },
-    close: () =>
-      (closing ??= Promise.all(running)
-        .then(release)
-        .catch(release)
-        .catch(logFailure)
-        .then(markClosed)),
+    close: once(() => Promise.all(running).then(release).catch(release).catch(logFailure).then(markClosed)),
     closed,
   };
 }
