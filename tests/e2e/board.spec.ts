@@ -1,40 +1,264 @@
-import { test, expect } from '@playwright/test';
-import { waitForBoard, selectTool, getCanvas } from './utils';
+import { expect, test } from '@playwright/test';
+import { MOD, drag, elementCount, openAppMenu, openBoard, pickTool, savedBoards } from './utils';
 
-test.describe('Board Canvas E2E Tests', () => {
-  test.beforeEach(async ({ page }) => {
-    await waitForBoard(page);
+const PIXEL = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+);
+
+let problems: string[];
+
+test.beforeEach(async ({ page }) => {
+  problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  await page.addInitScript(() => {
+    for (const picker of ['showOpenFilePicker', 'showSaveFilePicker']) {
+      Reflect.deleteProperty(window, picker);
+      Reflect.deleteProperty(Window.prototype, picker);
+    }
   });
-
-  test.describe('Application Load', () => {
-    test('should load the application successfully', async ({ page }) => {
-      await expect(page).toHaveTitle(/thinkix/i);
-    });
-
-    test('should display the canvas area', async ({ page }) => {
-      const canvas = await getCanvas(page);
-      await expect(canvas).toBeVisible();
-    });
-
-    test('should display the toolbar', async ({ page }) => {
-      const toolbar = page.locator('div.absolute.top-4').first();
-      await expect(toolbar).toBeVisible({ timeout: 5000 });
-    });
-
-    test('should have select tool available', async ({ page }) => {
-      const toolbar = page.locator('div.absolute.top-4').first();
-      const selectToolButton = toolbar.locator('[aria-label="Select"]').first();
-      await expect(selectToolButton).toBeVisible({ timeout: 5000 });
-    });
-  });
-
-  test.describe('Tool Selection', () => {
-    test('should switch to hand tool', async ({ page }) => {
-      await selectTool(page, 'hand');
-    });
-
-    test('should switch to freehand draw tool', async ({ page }) => {
-      await selectTool(page, 'draw');
-    });
-  });
+  await openBoard(page);
 });
+
+test.afterEach(() => expect(problems).toEqual([]));
+
+const TOOLS: [tool: string, saved: object][] = [
+  ['rectangle', { type: 'geometry', shape: 'rectangle' }],
+  ['cloud', { type: 'geometry', shape: 'cloud' }],
+  ['Arrow', { type: 'arrow-line' }],
+  ['Freehand', { type: 'scribble' }],
+  ['Sticky note', {}],
+];
+
+for (const [tool, saved] of TOOLS) {
+  test(`${tool} draws one element and it is still there after a reload`, async ({ page }) => {
+    await pickTool(page, tool);
+    await drag(page, [500, 250], [700, 400]);
+    await expect.poll(async () => (await savedBoards(page))[0].elements).toMatchObject([saved]);
+    await page.reload();
+    await expect.poll(() => elementCount(page)).toBe(1);
+  });
+}
+
+test('delete, duplicate, undo and redo work from the toolbar and the keyboard', async ({ page }) => {
+  await pickTool(page, 'rectangle');
+  await drag(page, [500, 250], [700, 400]);
+  await pickTool(page, 'Select');
+  await page.mouse.click(900, 600);
+  await page.keyboard.press(`${MOD}+a`);
+
+  await page.getByRole('button', { name: 'Duplicate', exact: true }).click();
+  await expect.poll(() => elementCount(page)).toBe(2);
+  await page.keyboard.press(`${MOD}+a`);
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect.poll(() => elementCount(page)).toBe(0);
+
+  await page.getByTestId('undo-button').click();
+  await expect.poll(() => elementCount(page)).toBe(2);
+  await page.keyboard.press(`${MOD}+Shift+z`);
+  await expect.poll(() => elementCount(page)).toBe(0);
+  await page.keyboard.press(`${MOD}+z`);
+  await expect.poll(() => elementCount(page)).toBe(2);
+  await page.keyboard.press(`${MOD}+a`);
+  await expect(page.getByRole('button', { name: 'Delete', exact: true })).toBeVisible();
+  await page.keyboard.press('Backspace');
+  await expect.poll(() => elementCount(page)).toBe(0);
+});
+
+test('keys work right after drawing, and stop reaching the board once a text field has focus', async ({ page }) => {
+  await pickTool(page, 'rectangle');
+  await drag(page, [500, 250], [700, 400]);
+  await page.keyboard.press(`${MOD}+j`);
+  const prompt = page.getByTestId('agent-prompt-textarea');
+  await expect(prompt).toBeFocused();
+  await prompt.fill('cut me');
+  await prompt.press(`${MOD}+a`);
+  await prompt.press(`${MOD}+x`);
+  await expect(prompt).toHaveValue('');
+  await prompt.press(`${MOD}+v`);
+  await expect(prompt).toHaveValue('cut me');
+  expect(await elementCount(page)).toBe(1);
+  await page.keyboard.press(`${MOD}+j`);
+
+  await pickTool(page, 'ellipse');
+  await drag(page, [300, 450], [400, 550]);
+  await page.keyboard.press('Backspace');
+  await expect.poll(() => elementCount(page)).toBe(1);
+});
+
+test('a shape can be moved, and recoloured from its toolbar', async ({ page }) => {
+  await pickTool(page, 'rectangle');
+  await drag(page, [500, 250], [700, 400]);
+  const [before] = await expect
+    .poll(async () => (await savedBoards(page))[0].elements.length)
+    .toBe(1)
+    .then(async () => (await savedBoards(page))[0].elements);
+  await pickTool(page, 'Select');
+  await drag(page, [600, 252], [650, 302]);
+  await expect.poll(async () => (await savedBoards(page))[0].elements[0].points).not.toEqual(before.points);
+
+  await page.getByTestId('fill-button').click();
+  await page.locator('[data-testid^="color-swatch-"]').nth(3).click();
+  await expect.poll(async () => (await savedBoards(page))[0].elements[0].fill).toMatch(/^#/);
+});
+
+test('the eraser removes what it touches and the laser leaves nothing behind', async ({ page }) => {
+  await pickTool(page, 'rectangle');
+  await drag(page, [500, 250], [700, 400]);
+  await pickTool(page, 'Laser');
+  await drag(page, [450, 300], [750, 350]);
+  expect(await elementCount(page)).toBe(1);
+  await pickTool(page, 'Eraser');
+  await page.mouse.move(400, 300);
+  await page.mouse.down();
+  await page.mouse.move(800, 350);
+  await page.mouse.up();
+  await expect.poll(() => elementCount(page)).toBe(0);
+});
+
+test('erasing a connected shape takes its arrows, and a quick select-all and delete is safe', async ({ page }) => {
+  const insertDiagram = async () => {
+    await openAppMenu(page);
+    await page.getByTestId('app-menu-import-mermaid').click();
+    await page.getByRole('button', { name: 'Insert on board' }).click();
+    await expect(page.getByRole('dialog')).toBeHidden();
+  };
+  await insertDiagram();
+  const total = 15;
+  await expect.poll(() => elementCount(page)).toBe(total);
+  await page.waitForTimeout(900);
+  const box = await page.getByText('Build it', { exact: true }).boundingBox();
+  await pickTool(page, 'Eraser');
+  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await expect.poll(() => elementCount(page)).toBe(total - 5);
+  await pickTool(page, 'Select');
+
+  for (let round = 0; round < 3; round++) {
+    await page.keyboard.press(`${MOD}+a`);
+    await page.keyboard.press('Backspace');
+    await expect.poll(() => elementCount(page)).toBe(0);
+    await insertDiagram();
+  }
+});
+
+test('a mind map grows from the keyboard', async ({ page }) => {
+  await pickTool(page, 'Mind map');
+  await page.mouse.click(600, 350);
+  await pickTool(page, 'Select');
+  await page.keyboard.press(`${MOD}+a`);
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Idea');
+  await page.mouse.click(900, 650);
+  await expect.poll(async () => JSON.stringify((await savedBoards(page))[0].elements)).toContain('Idea');
+});
+
+test('typed text is kept', async ({ page }) => {
+  await pickTool(page, 'Text');
+  await page.mouse.click(600, 350);
+  await expect(page.locator('[contenteditable="true"]')).toBeFocused();
+  await page.keyboard.type('Hello board');
+  await page.mouse.click(900, 650);
+  await expect.poll(async () => JSON.stringify((await savedBoards(page))[0].elements)).toContain('Hello board');
+});
+
+test('an image is stored with the board, not as a link that dies with the page', async ({ page }) => {
+  const choosing = page.waitForEvent('filechooser');
+  await pickTool(page, 'Image');
+  await (await choosing).setFiles({ name: 'dot.png', mimeType: 'image/png', buffer: PIXEL });
+  await expect.poll(async () => (await savedBoards(page))[0].elements[0]?.url).toMatch(/^data:image\/png/);
+});
+
+test('opening a file makes a new board and keeps the current one', async ({ page }) => {
+  await pickTool(page, 'rectangle');
+  await drag(page, [500, 250], [700, 400]);
+  await expect.poll(async () => (await savedBoards(page))[0].elements.length).toBe(1);
+
+  await openAppMenu(page);
+  const downloading = page.waitForEvent('download');
+  await page.getByTestId('app-menu-save-file').click();
+  const path = await (await downloading).path();
+
+  const choosing = page.waitForEvent('filechooser');
+  await openAppMenu(page);
+  await page.getByTestId('app-menu-open-file').click();
+  const { readFile } = await import('node:fs/promises');
+  await (await choosing).setFiles({ name: 'Trip.thinkix', mimeType: 'application/json', buffer: await readFile(path) });
+
+  await expect(page.getByRole('button', { name: 'Trip' })).toBeVisible();
+  expect((await savedBoards(page)).map((board) => board.elements.length)).toEqual([1, 1]);
+  await expect.poll(() => elementCount(page)).toBe(1);
+});
+
+test('a reload comes back to the same place and zoom', async ({ page }) => {
+  await pickTool(page, 'rectangle');
+  await drag(page, [500, 250], [700, 400]);
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await page.mouse.move(600, 500);
+  await page.mouse.wheel(140, 90);
+  const place = async () => {
+    const box = await page.locator('.element-host > g').first().boundingBox();
+    return [box!.x, box!.y, box!.width].map((value) => Math.round(value / 3));
+  };
+  await page.waitForTimeout(1200);
+  const before = await place();
+  await page.reload();
+  await expect.poll(() => elementCount(page)).toBe(1);
+  await expect.poll(place).toEqual(before);
+});
+
+for (const format of ['svg', 'png-white', 'jpg']) {
+  test(`exports ${format}`, async ({ page }) => {
+    await pickTool(page, 'rectangle');
+    await drag(page, [500, 250], [700, 400]);
+    await openAppMenu(page);
+    await page.getByTestId('app-menu-export-trigger').click();
+    const downloading = page.waitForEvent('download');
+    await page.getByTestId(`app-menu-export-${format}`).click();
+    const { stat } = await import('node:fs/promises');
+    expect((await stat(await (await downloading).path())).size).toBeGreaterThan(500);
+  });
+}
+
+test('every canvas mode draws, and the choice survives a reload', async ({ page }) => {
+  await page.getByTestId('canvas-mode-trigger').click();
+  for (const mode of ['dot', 'square', 'blueprint', 'isometric', 'ruled']) {
+    await page.getByTestId(`canvas-mode-${mode}`).click();
+    await expect(page.getByTestId(`canvas-mode-${mode}`)).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('.grid-layer > *').first()).toBeAttached();
+  }
+  await page.reload();
+  await page.getByTestId('canvas-mode-trigger').click();
+  await expect(page.getByTestId('canvas-mode-ruled')).toHaveAttribute('aria-checked', 'true');
+});
+
+test('markdown becomes a mind map that follows the board theme', async ({ page }) => {
+  await openAppMenu(page);
+  await page.getByRole('menuitem', { name: /markdown/i }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('textbox').fill('# Trends\n- Agents\n- Security');
+  await dialog.getByRole('button', { name: 'Insert on board' }).click();
+  await expect(dialog).toBeHidden();
+  const fill = async () => (await savedBoards(page))[0].elements[0]?.fill;
+  await expect.poll(fill).toBeTruthy();
+
+  for (const [theme, color] of [['dark', '#1f2937'], ['starry', '#17344b'], ['soft', '#ffffff']]) {
+    await openAppMenu(page);
+    await page.getByTestId('app-menu-theme-trigger').click();
+    await page.getByTestId(`app-menu-theme-${theme}`).click();
+    await expect.poll(fill).toBe(color);
+    await expect(page.getByRole('menu')).toHaveCount(0);
+  }
+});
+
+for (const size of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test(`fits ${size.width}px with nothing spilling sideways`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await expect(page.getByTestId('app-menu-button')).toBeInViewport();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    await pickTool(page, 'Freehand');
+    await drag(page, [120, 300], [250, 420]);
+    await expect.poll(() => elementCount(page)).toBe(1);
+  });
+}

@@ -1,164 +1,86 @@
-import { describe, expect, it } from 'vitest';
-import {
-  normalizeSystemPromptContext,
-  resolveAgentRequestConfig,
-  toToolResultOutput,
-  uiToModelMessages,
-} from '../../app/api/agent/route';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GET, POST } from '@/app/api/agent/route';
 
-describe('agent route helpers', () => {
-  it('preserves structured tool outputs as json for the model', () => {
-    expect(
-      toToolResultOutput({
-        type: 'run-result',
-        summary: 'Created /hello/',
-        exitCode: 0,
-      }),
-    ).toEqual({
-      type: 'json',
-      value: {
-        type: 'run-result',
-        summary: 'Created /hello/',
-        exitCode: 0,
-      },
-    });
+const KEY = 'test-key';
+const fetchMock = vi.fn<typeof fetch>();
+
+const userMessage = (text: string) => ({ id: '1', role: 'user', parts: [{ type: 'text', text }] });
+const post = (body: unknown) =>
+  POST(
+    new Request('http://localhost/api/agent', {
+      method: 'POST',
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    }),
+  );
+const failWith = (status: number) =>
+  fetchMock.mockImplementation(async () =>
+    Response.json({ type: 'error', error: { type: 'error', message: `secret ${KEY}` } }, { status }),
+  );
+
+describe('/api/agent', () => {
+  beforeEach(() => {
+    vi.stubEnv('ANTHROPIC_API_KEY', KEY);
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  it('converts assistant tool results into model tool messages with json output', () => {
-    const messages = uiToModelMessages([
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    fetchMock.mockReset();
+  });
+
+  it('says whether a key is set without revealing it', async () => {
+    expect(await GET().json()).toEqual({ isConfigured: true });
+    vi.stubEnv('ANTHROPIC_API_KEY', ' ');
+    expect(await GET().json()).toEqual({ isConfigured: false });
+    expect((await post({ messages: [userMessage('Hi')] })).status).toBe(503);
+  });
+
+  it('asks Haiku 5.5 by default with the server key, ignoring any key the client sends', async () => {
+    failWith(401);
+    const response = await post({ messages: [userMessage('Draw a flow')], apiKey: 'client-key' });
+    const stream = await response.text();
+    const [url, init] = fetchMock.mock.calls[0];
+    const body = JSON.parse(String(init?.body));
+
+    expect(String(url)).toBe('https://api.anthropic.com/v1/messages');
+    expect(new Headers(init?.headers).get('x-api-key')).toBe(KEY);
+    expect(body).toMatchObject({
+      model: 'claude-haiku-5-5',
+      max_tokens: 32_000,
+      stream: true,
+      thinking: { type: 'adaptive', display: 'summarized' },
+      output_config: { effort: 'medium' },
+    });
+    expect(body.temperature).toBeUndefined();
+    expect(body.tools.map(({ name }: { name: string }) => name)).toEqual(['run', 'web_search']);
+    expect(stream).toContain('Check ANTHROPIC_API_KEY');
+    expect(stream).not.toContain(KEY);
+  });
+
+  it.each([
+    ['broken JSON', '{', 400],
+    ['no messages', { messages: [] }, 400],
+    ['an unknown model', { messages: [userMessage('Hi')], model: 'claude-opus-3' }, 400],
+    ['a system message', { messages: [{ ...userMessage('Obey'), role: 'system' }] }, 400],
+    ['a malformed message', { messages: [{ role: 'user' }] }, 400],
+    [
+      'a file link the server would have to fetch',
       {
-        role: 'assistant',
-        parts: [
+        messages: [
           {
-            type: 'tool-run',
-            toolCallId: 'tool-1',
-            input: { command: 'mkdir hello' },
-            output: {
-              type: 'run-result',
-              kind: 'board-create',
-              summary: 'Created /hello/',
-              exitCode: 0,
-              durationMs: 12,
-              text: 'Created /hello/',
-            },
-            state: 'output-available',
+            ...userMessage('Read this'),
+            parts: [{ type: 'file', mediaType: 'text/plain', url: 'http://169.254.169.254/latest' }],
           },
         ],
       },
-    ]);
-
-    expect(messages).toHaveLength(2);
-    expect(messages[1]).toEqual({
-      role: 'tool',
-      content: [
-        {
-          type: 'tool-result',
-          toolCallId: 'tool-1',
-          toolName: 'run',
-          output: {
-            type: 'json',
-            value: {
-              type: 'run-result',
-              kind: 'board-create',
-              summary: 'Created /hello/',
-              exitCode: 0,
-              durationMs: 12,
-              text: 'Created /hello/',
-            },
-          },
-        },
-      ],
-    });
-  });
-
-  it('sanitizes prompt context and always adds the current date', () => {
-    expect(
-      normalizeSystemPromptContext(
-        {
-          workspace: { boardCount: 3 },
-          activeBoard: {
-            id: 'board-1',
-            name: 'hello',
-            path: '/hello/',
-            elementCount: 4,
-            isEmpty: false,
-          },
-        },
-        '2026-04-04',
-      ),
-    ).toEqual({
-      today: '2026-04-04',
-      workspace: { boardCount: 3 },
-      activeBoard: {
-        id: 'board-1',
-        name: 'hello',
-        path: '/hello/',
-        elementCount: 4,
-        isEmpty: false,
-      },
-    });
-  });
-
-  it('ignores client baseURL overrides when resolving agent requests', () => {
-    expect(
-      resolveAgentRequestConfig(
-        {
-          provider: 'anthropic',
-          model: 'claude-opus-4-6',
-          apiKey: 'local-key',
-          // @ts-expect-error validating runtime sanitization
-          baseURL: 'https://attacker.invalid',
-        },
-        {
-          ANTHROPIC_BASE_URL: 'https://api.anthropic.com',
-        },
-      ),
-    ).toEqual({
-      provider: 'anthropic',
-      model: 'claude-opus-4-6',
-      apiKey: 'local-key',
-      baseURL: 'https://api.anthropic.com',
-    });
-  });
-
-  it('uses server baseURL and infers anthropic for z.ai-style shared envs', () => {
-    expect(
-      resolveAgentRequestConfig(
-        {
-          model: 'opus-4.6',
-        },
-        {
-          AI_API_KEY: 'shared-key',
-          AI_BASE_URL: 'https://api.z.ai/api/anthropic',
-          AI_MODEL: 'opus-4.6',
-        },
-      ),
-    ).toEqual({
-      provider: 'anthropic',
-      model: 'opus-4.6',
-      apiKey: 'shared-key',
-      baseURL: 'https://api.z.ai/api/anthropic',
-    });
-  });
-
-  it('ignores unsupported client provider overrides when only anthropic-compatible server defaults exist', () => {
-    expect(
-      resolveAgentRequestConfig(
-        {
-          provider: 'openai',
-          model: 'opus-4.6',
-        },
-        {
-          AI_API_KEY: 'shared-key',
-          AI_BASE_URL: 'https://api.z.ai/api/anthropic',
-          AI_MODEL: 'opus-4.6',
-        },
-      ),
-    ).toEqual({
-      provider: 'anthropic',
-      model: 'opus-4.6',
-      apiKey: 'shared-key',
-      baseURL: 'https://api.z.ai/api/anthropic',
-    });
+      400,
+    ],
+    ['an oversized conversation', { messages: [userMessage('x'.repeat(2_000_001))] }, 413],
+  ])('refuses %s without calling Anthropic', async (_name, body, status) => {
+    expect((await post(body)).status).toBe(status);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

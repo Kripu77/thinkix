@@ -1,290 +1,92 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
-import { getElementCount, openAppMenu, waitForBoard } from './utils';
+import { elementCount, openBoard } from './utils';
 
-const AGENT_SETTINGS_STORAGE_KEY = 'thinkix-agent-settings';
-const AGENT_SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
+const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
 
-async function seedAgentSettings(
-  page: Page,
-  overrides: Partial<{
-    apiKey: string;
-    customModel: string;
-    provider?: 'openai' | 'anthropic';
-  }> = {},
-) {
-  await page.addInitScript(
-    ([storageKey, seededOverrides]) => {
-      window.localStorage.setItem(
-        storageKey,
-        JSON.stringify({
-          apiKey: 'test-key',
-          customModel: '',
-          provider: 'anthropic',
-          ...seededOverrides,
-        }),
-      );
-    },
-    [AGENT_SETTINGS_STORAGE_KEY, overrides] as const,
+const say = (text: string): UIMessageChunk[] => [
+  { type: 'start' },
+  { type: 'text-start', id: 'text' },
+  { type: 'text-delta', delta: text, id: 'text' },
+  { type: 'text-end', id: 'text' },
+  { type: 'finish', finishReason: 'stop' },
+];
+
+const run = (command: string): UIMessageChunk[] => [
+  { type: 'start' },
+  { type: 'tool-input-available', input: { command }, toolCallId: command, toolName: 'run' },
+  { type: 'finish', finishReason: 'tool-calls' },
+];
+
+async function openPane(page: Page, reply: (route: Route, turn: number) => Promise<void>, isConfigured = true) {
+  let turn = 0;
+  await page.route('**/api/agent', (route) =>
+    route.request().method() === 'GET' ? route.fulfill({ json: { isConfigured } }) : reply(route, ++turn),
   );
+  await openBoard(page);
+  await page.keyboard.press(SHORTCUT);
+  await expect(page.getByTestId('agent-prompt-textarea')).toBeVisible();
 }
 
-async function openAgentPane(page: Page) {
-  await page.keyboard.press(AGENT_SHORTCUT);
-  await expect(page.getByTestId('agent-pane')).toBeVisible({ timeout: 10000 });
-}
-
-async function sendAgentPrompt(page: Page, prompt: string) {
-  const textarea = page.getByTestId('agent-prompt-textarea');
-  await textarea.fill(prompt);
+async function send(page: Page, prompt: string) {
+  await page.getByTestId('agent-prompt-textarea').fill(prompt);
   await page.getByTestId('agent-send-button').click();
-  await expect(textarea).toHaveValue('');
 }
 
-async function selectCanvasTheme(
-  page: Page,
-  theme: 'default' | 'dark' | 'soft' | 'retro' | 'starry' | 'colorful',
-) {
-  await page.keyboard.press('Escape').catch(() => undefined);
-  await openAppMenu(page);
-  await page.getByTestId('app-menu-theme-trigger').hover();
-  await page.getByTestId('app-menu-theme-trigger').click();
-  await expect(page.getByTestId(`app-menu-theme-${theme}`)).toBeVisible();
-  await page.getByTestId(`app-menu-theme-${theme}`).click();
-  await expect(page.getByTestId('app-menu-content')).not.toBeVisible({
-    timeout: 5000,
+test('draws the diagram the assistant asks for, and reports back what is on the board', async ({ page }) => {
+  const bodies: { model: string; messages: unknown[] }[] = [];
+  await openPane(page, async (route, turn) => {
+    bodies.push(route.request().postDataJSON());
+    await fulfillUIMessageStream(route, turn === 1 ? run('write mermaid "graph TD\\nA[Start]-->B[Done]"') : say('Drawn.'));
   });
-}
+  await send(page, 'Draw a flow');
 
-function textResponseChunks(messageId: string, text: string): UIMessageChunk[] {
-  return [
-    { type: 'start', messageId },
-    { type: 'text-start', id: `${messageId}-text` },
-    { type: 'text-delta', delta: text, id: `${messageId}-text` },
-    { type: 'text-end', id: `${messageId}-text` },
-    { type: 'finish', finishReason: 'stop' },
-  ];
-}
+  await expect(page.getByTestId('agent-message-list')).toContainText('Drawn.');
+  await expect.poll(() => elementCount(page)).toBe(3);
+  await expect(page.getByTestId('agent-tool-row')).toHaveCount(1);
+  expect(bodies[0].model).toBe('claude-haiku-5-5');
+  expect(JSON.stringify(bodies[0])).not.toMatch(/apiKey/i);
+  expect(JSON.stringify(bodies[1].messages.slice(0, 1))).toBe(JSON.stringify(bodies[0].messages));
+});
 
-test.describe('Agent Pane E2E', () => {
-  test.beforeEach(async ({ page }) => {
-    await seedAgentSettings(page);
+test('remembers the chosen model and forgets keys that older versions kept in the browser', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('thinkix-agent-settings', '{"apiKey":"old"}'));
+  let model = '';
+  await openPane(page, async (route) => {
+    model = route.request().postDataJSON().model;
+    await fulfillUIMessageStream(route, say('Hello.'));
   });
+  await page.getByTestId('agent-model-select').click();
+  await page.getByRole('option', { name: 'Opus 5.6' }).click();
+  await send(page, 'Hi');
 
-  test('opens with the keyboard shortcut and streams a basic response', async ({
-    page,
-  }) => {
-    await page.route('**/api/agent', async (route) => {
-      await fulfillUIMessageStream(
-        route,
-        textResponseChunks('agent-basic-response', 'Here is a concise answer.'),
-      );
-    });
+  await expect(page.getByTestId('agent-message-list')).toContainText('Hello.');
+  expect(model).toBe('claude-opus-5-6');
+  expect(await page.evaluate(() => localStorage.getItem('thinkix-agent-model'))).toBe('claude-opus-5-6');
+  expect(await page.evaluate(() => localStorage.length && localStorage.getItem('thinkix-agent-settings'))).toBeNull();
+});
 
-    await waitForBoard(page);
-    await openAgentPane(page);
-    await sendAgentPrompt(page, 'Say hello.');
+test('says how to add the key, and shows what went wrong when a request fails', async ({ page }) => {
+  await openPane(page, (route) => route.fulfill({ status: 503, body: 'No key on the server' }), false);
+  await expect(page.getByTestId('agent-setup-notice')).toContainText('ANTHROPIC_API_KEY');
+  await page.unrouteAll();
 
-    await expect(page.getByTestId('agent-message-list')).toContainText(
-      'Here is a concise answer.',
-    );
-  });
+  await page.route('**/api/agent', (route) =>
+    route.request().method() === 'GET'
+      ? route.fulfill({ json: { isConfigured: true } })
+      : route.fulfill({ status: 413, body: 'This conversation is too long. Start a new chat.' }),
+  );
+  await page.keyboard.press(SHORTCUT);
+  await page.keyboard.press(SHORTCUT);
+  await expect(page.getByTestId('agent-setup-notice')).toBeHidden();
+  await send(page, 'Hi');
+  await expect(page.getByTestId('agent-pane').getByRole('alert')).toContainText('too long');
+});
 
-  test('uses mocked Thinkix defaults without opening settings when no local key is saved', async ({
-    page,
-  }) => {
-    await seedAgentSettings(page, { apiKey: '', provider: 'anthropic' });
-
-    await page.route('**/api/agent/config', async (route) => {
-      await route.fulfill({
-        contentType: 'application/json',
-        body: JSON.stringify({
-          provider: 'openai',
-          hasDefaultApiKey: true,
-          availableProviders: ['openai'],
-          providerApiKeys: {
-            openai: true,
-            anthropic: false,
-          },
-        }),
-      });
-    });
-
-    await page.route('**/api/agent', async (route) => {
-      await fulfillUIMessageStream(
-        route,
-        textResponseChunks('agent-default-response', 'Thinkix defaults handled this request.'),
-      );
-    });
-
-    await waitForBoard(page);
-    await openAgentPane(page);
-
-    await expect(page.getByTestId('agent-provider-select-trigger')).toContainText('OpenAI');
-    await page.getByTestId('agent-provider-select-trigger').click();
-    await expect(page.getByTestId('agent-provider-option-auto')).toBeVisible();
-    await expect(page.getByTestId('agent-provider-option-openai')).toBeVisible();
-    await expect(page.getByTestId('agent-provider-option-anthropic')).toHaveCount(0);
-    await page.keyboard.press('Escape');
-
-    await sendAgentPrompt(page, 'Use the Thinkix defaults.');
-
-    await expect(page.getByRole('dialog', { name: 'AI Settings' })).toHaveCount(0);
-    await expect(page.getByTestId('agent-message-list')).toContainText(
-      'Thinkix defaults handled this request.',
-    );
-  });
-
-  test('keeps pane and board chrome on the same surface system in dark mode', async ({
-    page,
-  }) => {
-    await waitForBoard(page);
-    await selectCanvasTheme(page, 'dark');
-    await openAgentPane(page);
-    await page.mouse.move(640, 360);
-
-    const styles = await page.evaluate(() => {
-      const read = (selector: string) => {
-        const element = document.querySelector(selector);
-        if (!element) {
-          return null;
-        }
-
-        const css = window.getComputedStyle(element);
-        return {
-          backgroundColor: css.backgroundColor,
-          borderColor: css.borderColor,
-          color: css.color,
-        };
-      };
-
-      return {
-        rootTheme: document.documentElement.getAttribute('data-board-theme'),
-        appMenu: read('[data-testid="app-menu-button"]'),
-        boardToolbar: read('[data-testid="board-toolbar"]'),
-        zoomToolbar: read('[data-testid="zoom-toolbar"]'),
-        canvasModeToolbar: read('[data-testid="canvas-mode-toolbar"]'),
-        agentPane: read('[data-testid="agent-pane"]'),
-        agentPrompt: read('[data-testid="agent-prompt-shell"]'),
-      };
-    });
-
-    expect(styles.rootTheme).toBe('dark');
-    expect(styles.appMenu?.backgroundColor).toBe(styles.zoomToolbar?.backgroundColor);
-    expect(styles.boardToolbar?.backgroundColor).toBe(styles.zoomToolbar?.backgroundColor);
-    expect(styles.appMenu?.borderColor).toBe(styles.boardToolbar?.borderColor);
-    expect(styles.canvasModeToolbar?.backgroundColor).toBe(styles.zoomToolbar?.backgroundColor);
-    expect(styles.canvasModeToolbar?.borderColor).toBe(styles.agentPrompt?.borderColor);
-    expect(styles.agentPane?.backgroundColor).not.toBe('rgb(255, 255, 255)');
-  });
-
-  test('renders tool activity and inserts a sticky note via mocked agent tool call', async ({
-    page,
-  }) => {
-    let requestCount = 0;
-
-    await page.route('**/api/agent', async (route) => {
-      requestCount += 1;
-
-      if (requestCount === 1) {
-        await fulfillUIMessageStream(route, [
-          { type: 'start', messageId: 'agent-tool-call' },
-          {
-            type: 'tool-input-available',
-            dynamic: false,
-            input: { command: 'touch sticky "Agent note" color:yellow' },
-            toolCallId: 'tool-run-1',
-            toolName: 'run',
-          },
-          { type: 'finish', finishReason: 'tool-calls' },
-        ]);
-        return;
-      }
-
-      if (requestCount > 2) {
-        await fulfillUIMessageStream(route, []);
-        return;
-      }
-
-      await fulfillUIMessageStream(
-        route,
-        textResponseChunks('agent-tool-finish', 'Added the sticky note to the board.'),
-      );
-    });
-
-    await waitForBoard(page);
-    await openAgentPane(page);
-    await sendAgentPrompt(page, 'Add a sticky note.');
-
-    await expect(page.getByTestId('agent-tool-row').first()).toBeVisible({
-      timeout: 10000,
-    });
-    await expect.poll(() => getElementCount(page), { timeout: 10000 }).toBeGreaterThan(0);
-    await expect(page.getByTestId('agent-message-list')).toContainText(
-      'Added the sticky note to the board.',
-    );
-  });
-
-  test('inserts a mind map from escaped markdown without page errors', async ({
-    page,
-  }) => {
-    let requestCount = 0;
-    const pageErrors: string[] = [];
-
-    page.on('pageerror', (error) => {
-      pageErrors.push(error.message);
-    });
-
-    await page.route('**/api/agent', async (route) => {
-      requestCount += 1;
-
-      if (requestCount === 1) {
-        await fulfillUIMessageStream(route, [
-          { type: 'start', messageId: 'agent-mindmap-call' },
-          {
-            type: 'tool-input-available',
-            dynamic: false,
-            input: {
-              command:
-                "write mindmap '# Tech Trends\\n- Agentic AI\\n  - Automation\\n- Security\\n  - Resilience'",
-            },
-            toolCallId: 'tool-run-mindmap',
-            toolName: 'run',
-          },
-          { type: 'finish', finishReason: 'tool-calls' },
-        ]);
-        return;
-      }
-
-      if (requestCount > 2) {
-        await fulfillUIMessageStream(route, []);
-        return;
-      }
-
-      await fulfillUIMessageStream(
-        route,
-        textResponseChunks('agent-mindmap-finish', 'Inserted the mind map.'),
-      );
-    });
-
-    await waitForBoard(page);
-    await openAgentPane(page);
-    await sendAgentPrompt(page, 'Create a mind map for tech trends.');
-
-    await expect(page.getByTestId('agent-tool-row').first()).toBeVisible({
-      timeout: 10000,
-    });
-    await expect.poll(() => getElementCount(page), { timeout: 10000 }).toBeGreaterThan(0);
-    await expect(page.getByTestId('agent-message-list')).toContainText(
-      'Inserted the mind map.',
-    );
-    expect(
-      pageErrors.filter((message) =>
-        /can not get node|Unable to find the path|Cannot set properties of undefined/i.test(
-          message,
-        ),
-      ),
-    ).toEqual([]);
-  });
+test('stops a reply that is still on its way', async ({ page }) => {
+  await openPane(page, () => new Promise(() => {}));
+  await send(page, 'Take your time');
+  await page.getByTestId('agent-stop-button').click();
+  await expect(page.getByTestId('agent-send-button')).toBeVisible();
 });

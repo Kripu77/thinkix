@@ -1,0 +1,142 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, renderHook, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createBoard, Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
+import { BoardSwitcher, useAutoSave, useBoardStore } from '@/features/storage';
+import type { Board } from '@thinkix/storage';
+
+vi.mock('posthog-js', () => ({ default: { capture: vi.fn() } }));
+
+const saveBoard = vi.fn(async (board: Partial<Board>) => !!board);
+const storedBoard = (id: string) => ({ id, name: id }) as Board;
+const shape = { id: 'shape', type: 'geometry' } as PlaitElement;
+
+async function draw(canvas: PlaitBoard) {
+  Transforms.insertNode(canvas, shape, [0]);
+  await Promise.resolve();
+}
+
+function mountAutoSave(boardId: string, previousCanvas: PlaitBoard | null = null) {
+  useBoardStore.setState({ currentBoard: storedBoard(boardId) });
+  const canvas = createBoard([], {});
+  const hook = renderHook(({ board }) => useAutoSave({ board }), {
+    initialProps: { board: previousCanvas },
+  });
+  hook.rerender({ board: canvas });
+  return { canvas, ...hook };
+}
+
+describe('useAutoSave', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    useBoardStore.setState({ saveBoard });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('saves changes that did not come from the pointer, once per burst', async () => {
+    const { canvas } = mountAutoSave('a');
+    await draw(canvas);
+    vi.advanceTimersByTime(300);
+    await draw(canvas);
+    vi.advanceTimersByTime(499);
+    expect(saveBoard).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(1);
+    expect(saveBoard).toHaveBeenCalledOnce();
+    expect(saveBoard.mock.calls[0][0]).toMatchObject({ id: 'a', elements: [shape, shape] });
+  });
+
+  it('ignores selection changes', async () => {
+    const { canvas } = mountAutoSave('a');
+    Transforms.setSelection(canvas, { anchor: [0, 0], focus: [1, 1] });
+    await Promise.resolve();
+    vi.runAllTimers();
+    expect(saveBoard).not.toHaveBeenCalled();
+  });
+
+  it('saves a pending change to its own board when switching away', async () => {
+    const { canvas, unmount } = mountAutoSave('a');
+    await draw(canvas);
+    useBoardStore.setState({ currentBoard: storedBoard('b') });
+    unmount();
+    expect(saveBoard).toHaveBeenCalledOnce();
+    expect(saveBoard.mock.calls[0][0]).toMatchObject({ id: 'a', elements: [shape] });
+  });
+
+  it('never saves the previous canvas into the board that was just opened', async () => {
+    useBoardStore.setState({ currentBoard: storedBoard('b') });
+    const previousCanvas = createBoard([], {});
+    renderHook(() => useAutoSave({ board: previousCanvas }));
+    await draw(previousCanvas);
+    fireEvent.pointerUp(document.body);
+    vi.runAllTimers();
+    expect(saveBoard).not.toHaveBeenCalled();
+  });
+
+  it('saves a pending change when the page is closed', async () => {
+    const { canvas } = mountAutoSave('a');
+    await draw(canvas);
+    window.dispatchEvent(new Event('pagehide'));
+    expect(saveBoard).toHaveBeenCalledOnce();
+  });
+});
+
+describe('BoardSwitcher', () => {
+  const boards = ['Alpha', 'Beta'].map((name) => ({
+    id: name,
+    name,
+    elementCount: 0,
+    createdAt: 0,
+    updatedAt: 0,
+  }));
+
+  async function openMenu() {
+    const handlers = {
+      onCreateBoard: vi.fn(),
+      onSelectBoard: vi.fn(),
+      onDeleteBoard: vi.fn(),
+      onRenameBoard: vi.fn(),
+    };
+    render(<BoardSwitcher boards={boards} currentBoardId="Alpha" {...handlers} />);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: /Alpha/ }));
+    return { user, ...handlers };
+  }
+
+  it('deletes a board only after confirmation', async () => {
+    const { user, onDeleteBoard } = await openMenu();
+    await user.click(screen.getByRole('button', { name: 'Delete Beta' }));
+    expect(onDeleteBoard).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Delete board' }));
+    expect(onDeleteBoard).toHaveBeenCalledExactlyOnceWith('Beta');
+  });
+
+  it.each([
+    ['commits once on Enter', '{Enter}', [['Beta', 'Alphabet']]],
+    ['discards on Escape', '{Escape}', []],
+  ])('renaming %s', async (_, key, renames) => {
+    const { user, onRenameBoard } = await openMenu();
+    await user.click(screen.getByRole('button', { name: 'Rename Beta' }));
+    const input = screen.getByRole('textbox', { name: 'Rename Beta' });
+    await user.clear(input);
+    await user.type(input, `Alphabet${key}`);
+    expect(onRenameBoard.mock.calls).toEqual(renames);
+  });
+
+  it('shows that the board could not be saved', () => {
+    useBoardStore.setState({ saveStatus: 'error' });
+    render(
+      <BoardSwitcher
+        boards={boards}
+        currentBoardId="Alpha"
+        onCreateBoard={vi.fn()}
+        onSelectBoard={vi.fn()}
+        onDeleteBoard={vi.fn()}
+        onRenameBoard={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Not saved');
+  });
+});
