@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useBoardStore } from '@thinkix/storage';
 import { shareLink } from '../share-link';
@@ -14,12 +14,10 @@ export function useRoomSession() {
   const roomId = roomParam && ROOM_ID.test(roomParam) ? roomParam : null;
   const isLoading = useBoardStore((state) => state.isLoading);
   const currentBoardId = useBoardStore((state) => state.currentBoard?.id);
-  const [opened, setOpened] = useState<{ roomId: string; boardId: string } | null>(null);
+  const openRoom = useBoardStore((state) => state.openRoom);
 
-  if (!roomId && opened) setOpened(null);
-
-  const isOpen = opened !== null && opened.roomId === roomId;
-  const hasSwitchedBoard = isOpen && opened.boardId !== currentBoardId;
+  const isOpen = openRoom !== null && openRoom.roomId === roomId;
+  const hasSwitchedBoard = isOpen && openRoom.boardId !== currentBoardId;
 
   const startRoom = useCallback(async () => {
     if (!currentBoardId) return;
@@ -33,12 +31,14 @@ export function useRoomSession() {
   const leaveRoom = useCallback(() => router.push('/'), [router]);
 
   useEffect(() => {
-    if (isLoading || !roomId || isOpen) return;
+    const { openRoomBoard, setOpenRoom } = useBoardStore.getState();
+    if (!roomId) {
+      setOpenRoom(null);
+      return;
+    }
+    if (isLoading || isOpen) return;
     let isCurrent = true;
-    void useBoardStore
-      .getState()
-      .openRoomBoard(roomId)
-      .then((boardId) => isCurrent && setOpened({ roomId, boardId }));
+    void openRoomBoard(roomId).then((boardId) => isCurrent && setOpenRoom({ roomId, boardId }));
     return () => {
       isCurrent = false;
     };

@@ -31,6 +31,7 @@ interface BoardState {
   currentBoard: Board | null;
   isLoading: boolean;
   saveStatus: SaveStatus;
+  openRoom: { roomId: string; boardId: string } | null;
 }
 
 type BoardContent = Pick<Board, 'id' | 'elements' | 'viewport' | 'theme'>;
@@ -40,16 +41,56 @@ interface BoardActions {
   createBoard: (name: string, content?: Partial<Pick<Board, 'elements' | 'theme'>>) => Promise<Board>;
   switchBoard: (id: string) => Promise<Board | null>;
   linkRoom: (roomId: string, boardId: string) => Promise<void>;
+  markRoomFilled: (roomId: string) => Promise<void>;
   openRoomBoard: (roomId: string) => Promise<string>;
+  setOpenRoom: (openRoom: BoardState['openRoom']) => void;
   deleteBoard: (id: string) => Promise<Board | null>;
   renameBoard: (id: string, name: string) => Promise<void>;
-  saveBoard: (board: BoardContent & Partial<Board>) => Promise<boolean>;
+  /** Pass `editedInRoomId` when the room the changes were made in may have closed since. */
+  saveBoard: (board: BoardContent & Partial<Board>, editedInRoomId?: string) => Promise<boolean>;
   updateBoardTheme: (id: string, theme: PlaitTheme) => Promise<void>;
 }
 
 type BoardStore = BoardState & BoardActions;
 
-const roomKey = (roomId: string) => `room:${roomId}`;
+const ROOM_KEY_PREFIX = 'room:';
+const roomKey = (roomId: string) => ROOM_KEY_PREFIX + roomId;
+
+function createSharedBoardName(boards: BoardDto[]): string {
+  const names = new Set(boards.map(({ name }) => name));
+  let name = 'Shared board';
+  for (let number = 2; names.has(name); number++) name = `Shared board ${number}`;
+  return name;
+}
+
+/** A room replaces the board it opens on, so work done without it must not stay linked to it. */
+async function saveContent(
+  { id, ...content }: BoardContent & { updatedAt: number },
+  roomId: string | undefined,
+): Promise<Partial<Board>> {
+  return db.transaction('rw', db.boards, db.metadata, async () => {
+    const [stored, metadata] = await Promise.all([db.boards.get(id), db.metadata.toArray()]);
+    if (!stored) return content;
+
+    const closedRooms = metadata.filter(
+      ({ key, value, isUnfilled }) =>
+        value === id && key.startsWith(ROOM_KEY_PREFIX) && !isUnfilled && key !== (roomId && roomKey(roomId)),
+    );
+    const isDetached =
+      closedRooms.length > 0 && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
+    if (!isDetached) {
+      await db.boards.put({ ...stored, ...content });
+      return content;
+    }
+
+    const joinedRoomId = stored.joinedRoomId === roomId ? roomId : undefined;
+    await Promise.all([
+      db.boards.put({ ...stored, ...content, joinedRoomId }),
+      db.metadata.bulkDelete(closedRooms.map(({ key }) => key)),
+    ]);
+    return { ...content, joinedRoomId };
+  });
+}
 
 function createEmptyBoard(name: string): Board {
   const now = Date.now();
@@ -102,6 +143,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   currentBoard: null,
   isLoading: true,
   saveStatus: 'idle',
+  openRoom: null,
 
   initialize: async () => {
     try {
@@ -156,8 +198,14 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   },
 
   linkRoom: async (roomId, boardId) => {
-    await db.metadata.put({ key: roomKey(roomId), value: boardId });
+    await db.metadata.put({ key: roomKey(roomId), value: boardId, isUnfilled: true });
   },
+
+  markRoomFilled: async (roomId) => {
+    await db.metadata.update(roomKey(roomId), { isUnfilled: undefined });
+  },
+
+  setOpenRoom: (openRoom) => set({ openRoom }),
 
   openRoomBoard: async (roomId) => {
     // Each room keeps its own board, so joining one never saves over the visitor's work.
@@ -166,7 +214,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
       const linked = linkedId && (await db.boards.get(linkedId));
       if (linked) return linked;
 
-      const newBoard = { ...createEmptyBoard('Shared board'), joinedRoomId: roomId };
+      const newBoard = { ...createEmptyBoard(createSharedBoardName(await db.boards.toArray())), joinedRoomId: roomId };
       await db.boards.add(newBoard);
       await db.metadata.put({ key: roomKey(roomId), value: newBoard.id });
       return newBoard;
@@ -202,12 +250,13 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     set((state) => applyBoardChanges(state, id, changes));
   },
 
-  saveBoard: async ({ id, elements, viewport, theme }) => {
+  saveBoard: async ({ id, elements, viewport, theme }, editedInRoomId) => {
+    const { openRoom } = get();
+    const openRoomId = openRoom?.boardId === id ? openRoom.roomId : undefined;
     set({ saveStatus: 'saving' });
     try {
-      const changes = { elements, viewport, theme, updatedAt: Date.now() };
-      // update, unlike put, cannot bring back a deleted board or undo a rename.
-      await db.boards.update(id, changes);
+      const content = { id, elements, viewport, theme, updatedAt: Date.now() };
+      const changes = await saveContent(content, editedInRoomId ?? openRoomId);
       set((state) => ({ saveStatus: 'saved', ...applyBoardChanges(state, id, changes) }));
       return true;
     } catch (error) {

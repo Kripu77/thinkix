@@ -41,7 +41,7 @@ function BoardSync({ roomId }: { roomId: string | null }) {
   const { syncBus } = useSyncBus();
 
   useEffect(() => {
-    if (!board || !doc) return;
+    if (!board || !doc || !roomId) return;
 
     const showDoc = () => {
       if (doc.theme) applyTheme(board, doc.theme);
@@ -49,8 +49,11 @@ function BoardSync({ roomId }: { roomId: string | null }) {
       doc.markShown(board.children as BoardElement[]);
     };
 
-    const isGuest = useBoardStore.getState().currentBoard?.joinedRoomId === roomId;
-    if (!isGuest) doc.seedIfNew(board.children as BoardElement[], board.theme);
+    const { currentBoard, markRoomFilled } = useBoardStore.getState();
+    if (currentBoard?.joinedRoomId !== roomId) {
+      doc.seedIfNew(board.children as BoardElement[], board.theme);
+      void markRoomFilled(roomId);
+    }
     showDoc();
     const stopRemote = doc.onRemoteChange(showDoc);
     const stopLocal = syncBus.subscribeToLocalChanges((elements) => doc.write(elements));

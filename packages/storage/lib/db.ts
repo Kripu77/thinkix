@@ -16,6 +16,8 @@ export interface BoardDto {
 export interface MetadataDto {
   key: string;
   value: string;
+  /** On a room link, until the host's board has reached the room. */
+  isUnfilled?: true;
 }
 
 export interface ChatDto {

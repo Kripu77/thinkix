@@ -12,6 +12,7 @@ const { mockDb } = vi.hoisted(() => {
       add: async (row: T) => void rows.set(row[key], row),
       put: async (row: T) => void rows.set(row[key], row),
       delete: async (id: unknown) => void rows.delete(id),
+      bulkDelete: async (ids: unknown[]) => ids.forEach((id) => rows.delete(id)),
       update: async (id: unknown, changes: Partial<T>) => {
         const row = rows.get(id);
         if (row) rows.set(id, { ...row, ...changes });
@@ -27,8 +28,11 @@ const { mockDb } = vi.hoisted(() => {
       boards: createTable<BoardDto>('id'),
       metadata: createTable<MetadataDto>('key'),
       // IndexedDB runs overlapping read-write transactions one after another.
-      transaction: (_mode: string, _boards: unknown, _metadata: unknown, run: () => Promise<unknown>) =>
-        (queue = queue.then(run)),
+      transaction: (_mode: string, _boards: unknown, _metadata: unknown, run: () => Promise<unknown>) => {
+        const result = queue.then(run);
+        queue = result.catch(() => {});
+        return result;
+      },
     },
   };
 });
@@ -109,7 +113,7 @@ describe('useBoardStore', () => {
   it('reports a failed save until one succeeds', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const board = await store().createBoard('A');
-    vi.spyOn(mockDb.boards, 'update').mockRejectedValueOnce(new Error('quota'));
+    vi.spyOn(mockDb.boards, 'put').mockRejectedValueOnce(new Error('quota'));
 
     expect(await store().saveBoard(board)).toBe(false);
     expect(store().saveStatus).toBe('error');
@@ -119,6 +123,12 @@ describe('useBoardStore', () => {
 });
 
 describe('rooms', () => {
+  beforeEach(() => {
+    mockDb.boards.rows.clear();
+    mockDb.metadata.rows.clear();
+    useBoardStore.setState({ boards: [], currentBoard: null, saveStatus: 'idle', openRoom: null });
+  });
+
   it('opens a joined room on its own board and returns to it, leaving the visitor’s board alone', async () => {
     const { initialize, openRoomBoard, saveBoard, switchBoard } = useBoardStore.getState();
     await initialize();
@@ -130,7 +140,7 @@ describe('rooms', () => {
     expect(useBoardStore.getState().currentBoard?.id).toBe(first);
 
     const drawing = [{ id: 'x', type: 'geometry' }] as unknown as typeof own.elements;
-    await saveBoard({ id: first, elements: drawing, viewport: own.viewport, theme: own.theme });
+    await saveBoard({ id: first, elements: drawing, viewport: own.viewport, theme: own.theme }, 'room-a');
     expect((await switchBoard(own.id))?.elements).toEqual([]);
     expect(await openRoomBoard('room-a')).toBe(first);
     expect(useBoardStore.getState().currentBoard).toMatchObject({ elements: drawing, joinedRoomId: 'room-a' });
@@ -142,5 +152,57 @@ describe('rooms', () => {
     await linkRoom('room-b', shared.id);
     expect(await openRoomBoard('room-b')).toBe(shared.id);
     expect(useBoardStore.getState().currentBoard?.joinedRoomId).toBeUndefined();
+  });
+
+  const solo = [{ id: 'solo', type: 'geometry' }] as unknown as PlaitElement[];
+  const shareAsHost = async () => {
+    const board = await store().createBoard('Plan', { elements: [shape] });
+    await store().linkRoom('room-c', board.id);
+    await store().markRoomFilled('room-c');
+    return board.id;
+  };
+  const joinAsGuest = async () => {
+    await store().initialize();
+    return store().openRoomBoard('room-c');
+  };
+
+  it.each([['host', shareAsHost], ['guest', joinAsGuest]])(
+    'keeps what a %s edited alone, and opens the room on a new copy',
+    async (_who, enterRoom) => {
+      const boardId = await enterRoom();
+      store().setOpenRoom({ roomId: 'room-c', boardId });
+      await store().saveBoard({ ...store().currentBoard!, elements: [shape] });
+      store().setOpenRoom(null);
+
+      await store().saveBoard({ ...store().currentBoard!, viewport: { zoom: 2 } });
+      expect(await store().openRoomBoard('room-c')).toBe(boardId);
+
+      await store().saveBoard({ ...store().currentBoard!, elements: solo });
+      expect(store().currentBoard?.joinedRoomId).toBeUndefined();
+      const copyId = await store().openRoomBoard('room-c');
+
+      expect(copyId).not.toBe(boardId);
+      expect(store().currentBoard).toMatchObject({ elements: [], joinedRoomId: 'room-c' });
+      expect((await store().switchBoard(boardId))?.elements).toEqual(solo);
+    },
+  );
+
+  it('stays linked when a change made in the room is saved just after leaving it', async () => {
+    const boardId = await shareAsHost();
+    await store().saveBoard({ ...store().currentBoard!, elements: solo }, 'room-c');
+    expect(await store().openRoomBoard('room-c')).toBe(boardId);
+  });
+
+  it('keeps the host linked to a room their board never reached', async () => {
+    const board = await store().createBoard('Plan');
+    await store().linkRoom('room-d', board.id);
+    await store().saveBoard({ ...board, elements: solo });
+    expect(await store().openRoomBoard('room-d')).toBe(board.id);
+  });
+
+  it('numbers the copies of shared boards', async () => {
+    await store().openRoomBoard('room-e');
+    await store().openRoomBoard('room-f');
+    expect(store().boards.map(({ name }) => name)).toEqual(['Shared board', 'Shared board 2']);
   });
 });

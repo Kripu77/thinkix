@@ -9,7 +9,7 @@ import { BoardDoc } from '../src/board-doc';
 import * as boardState from '@/features/board/hooks/use-board-state';
 
 const { store, transport } = vi.hoisted(() => ({
-  store: { currentBoard: {} as { joinedRoomId?: string }, updateBoardTheme: vi.fn() },
+  store: { currentBoard: {} as { joinedRoomId?: string }, updateBoardTheme: vi.fn(), markRoomFilled: vi.fn() },
   transport: { holdSync: false, providers: [] as { online: boolean; sync: () => void }[] },
 }));
 

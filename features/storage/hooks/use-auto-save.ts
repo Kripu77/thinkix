@@ -12,13 +12,13 @@ interface UseAutoSaveOptions {
   enabled?: boolean;
 }
 
-export function saveCanvas(boardId: string, board: PlaitBoard) {
+export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: string) {
   return useBoardStore.getState().saveBoard({
     id: boardId,
     elements: board.children,
     viewport: board.viewport,
     theme: board.theme,
-  });
+  }, editedInRoomId);
 }
 
 function onContentChange(board: PlaitBoard, listener: () => void): () => void {
@@ -48,11 +48,12 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     if (!board || !boardId || !enabled || board === previousCanvas) return;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let editedInRoomId: string | undefined;
 
     const save = () => {
       clearTimeout(timer);
       timer = undefined;
-      void saveCanvas(boardId, board);
+      void saveCanvas(boardId, board, editedInRoomId);
     };
     const flush = () => {
       if (timer) save();
@@ -62,6 +63,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     };
 
     const scheduleSave = () => {
+      editedInRoomId = useBoardStore.getState().openRoom?.roomId;
       clearTimeout(timer);
       timer = setTimeout(save, SAVE_DELAY);
     };

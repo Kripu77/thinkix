@@ -8,7 +8,7 @@ import type { Board } from '@thinkix/storage';
 
 vi.mock('posthog-js', () => ({ default: { capture: vi.fn() } }));
 
-const saveBoard = vi.fn(async (board: Partial<Board>) => !!board);
+const saveBoard = vi.fn<ReturnType<typeof useBoardStore.getState>['saveBoard']>(async () => true);
 const storedBoard = (id: string) => ({ id, name: id }) as Board;
 const shape = { id: 'shape', type: 'geometry' } as PlaitElement;
 
@@ -64,6 +64,15 @@ describe('useAutoSave', () => {
     unmount();
     expect(saveBoard).toHaveBeenCalledOnce();
     expect(saveBoard.mock.calls[0][0]).toMatchObject({ id: 'a', elements: [shape] });
+  });
+
+  it('says which room a change was made in, even when it is saved after leaving', async () => {
+    const { canvas } = mountAutoSave('a');
+    useBoardStore.setState({ openRoom: { roomId: 'room', boardId: 'a' } });
+    await draw(canvas);
+    useBoardStore.setState({ openRoom: null });
+    vi.runAllTimers();
+    expect(saveBoard).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'a' }), 'room');
   });
 
   it('never saves the previous canvas into the board that was just opened', async () => {
