@@ -122,18 +122,19 @@ function explainStop(error: unknown): void {
 
 export async function syncBoards(pass: Pass): Promise<{ hasSentTooMany: boolean }> {
   const { session } = useAccountStore.getState();
-  let hasSentTooMany = false;
-  if (!canSync() || session.status !== 'signed-in' || (await readSyncAccount()) !== session.id) return { hasSentTooMany };
+  if (!canSync() || session.status !== 'signed-in' || (await readSyncAccount()) !== session.id) {
+    return { hasSentTooMany: false };
+  }
   try {
     // Each pass sees what the last one sent, from any tab.
     await navigator.locks.request('thinkix-sync', () => runPass(session.id, pass));
+    return { hasSentTooMany: false };
   } catch (error) {
     explainStop(error);
-    hasSentTooMany = error instanceof SyncRefusal && error.reason === 'too-many';
+    return { hasSentTooMany: error instanceof SyncRefusal && error.reason === 'too-many' };
   } finally {
     useSyncStore.setState({ progress: undefined });
   }
-  return { hasSentTooMany };
 }
 
 export async function openCloudBoard({ id, name }: CloudBoard): Promise<void> {

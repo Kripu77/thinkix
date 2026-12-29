@@ -30,14 +30,18 @@ function keepBoardListFresh(): () => void {
 }
 
 function startSending(): () => void {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let isStopped = false;
+  const stopping = new AbortController();
+  const { signal } = stopping;
+  const timers: ReturnType<typeof setTimeout>[] = [];
+  const clearTimer = () => timers.splice(0).forEach((timer) => clearTimeout(timer));
+  const setTimer = (run: () => void, delay: number) => {
+    clearTimer();
+    timers.push(setTimeout(run, delay));
+  };
   const sync = async (pass: Parameters<typeof syncBoards>[0]) => {
-    clearTimeout(timer);
+    clearTimer();
     const { hasSentTooMany } = await syncBoards(pass);
-    if (!hasSentTooMany || isStopped) return;
-    clearTimeout(timer);
-    timer = setTimeout(() => void sync({ isFull: true, isRetry: true }), LIMIT_RESET);
+    if (hasSentTooMany && !signal.aborted) setTimer(() => void sync({ isFull: true, isRetry: true }), LIMIT_RESET);
   };
   const send = () => void sync({ isFull: false });
   const syncAll = () => void sync({ isFull: true });
@@ -45,21 +49,18 @@ function startSending(): () => void {
 
   const stopWatching = useBoardStore.subscribe(({ boards }, before) => {
     if (boards === before.boards) return;
-    clearTimeout(timer);
     if (isHidden()) send();
-    else timer = setTimeout(send, SEND_DELAY);
+    else setTimer(send, SEND_DELAY);
   });
   const handleVisibility = () => (isHidden() ? send() : syncAll());
-  document.addEventListener('visibilitychange', handleVisibility);
-  window.addEventListener('online', syncAll);
+  document.addEventListener('visibilitychange', handleVisibility, { signal });
+  window.addEventListener('online', syncAll, { signal });
   syncAll();
 
   return () => {
-    isStopped = true;
-    clearTimeout(timer);
+    stopping.abort();
+    clearTimer();
     stopWatching();
-    document.removeEventListener('visibilitychange', handleVisibility);
-    window.removeEventListener('online', syncAll);
   };
 }
 

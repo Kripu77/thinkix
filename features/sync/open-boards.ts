@@ -4,12 +4,10 @@ const RELEASE_MS = 1_000;
 const lockName = (boardId: string) => `thinkix-open-${boardId}`;
 
 export function holdOpen(boardId: string): () => void {
-  let release = () => {};
-  const isReleased = new Promise<void>((resolve) => {
-    release = resolve;
-  });
+  const closing = new AbortController();
+  const isReleased = new Promise((resolve) => closing.signal.addEventListener('abort', resolve));
   void navigator.locks?.request(lockName(boardId), { mode: 'shared' }, () => isReleased);
-  return release;
+  return () => closing.abort();
 }
 
 export async function whileClosed(boardId: string, run: () => Promise<boolean>): Promise<boolean> {

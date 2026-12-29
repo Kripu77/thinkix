@@ -19,12 +19,12 @@ async function removeSyncedBoards(accountId: string): Promise<number> {
   const syncedIds = (await readMarks(accountId)).filter(({ isDeleted }) => !isDeleted).map(({ boardId }) => boardId);
   await leaveSyncedBoard(syncedIds);
   await syncBoards({ isFull: false });
-  let keptCount = 0;
+  const keptIds: string[] = [];
   for (const boardId of syncedIds) {
-    if (!(await whileClosed(boardId, () => removeSentBoard(boardId)))) keptCount++;
+    if (!(await whileClosed(boardId, () => removeSentBoard(boardId)))) keptIds.push(boardId);
   }
   await useBoardStore.getState().refreshBoards();
-  return keptCount;
+  return keptIds.length;
 }
 
 export async function leaveAccount({ removesBoards }: { removesBoards: boolean }): Promise<void> {

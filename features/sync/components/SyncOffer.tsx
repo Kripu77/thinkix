@@ -58,13 +58,13 @@ export function SyncOffer() {
 
   useEffect(() => {
     if (!accountId || !isWaiting) return;
-    let isCurrent = true;
+    const leaving = new AbortController();
     void prepareOffer(accountId).then((prepared) => {
       const hasWork = prepared.boardCount + prepared.cloudCount + prepared.unsentNames.length > 0;
-      if (isCurrent && hasWork) useSyncStore.setState({ offer: prepared });
+      if (hasWork && !leaving.signal.aborted) useSyncStore.setState({ offer: prepared });
     });
     return () => {
-      isCurrent = false;
+      leaving.abort();
       closeOffer();
     };
   }, [accountId, isWaiting]);
