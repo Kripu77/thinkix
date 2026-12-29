@@ -11,7 +11,6 @@ export interface MermaidToBoardResult {
 
 const GRAPH_TYPES = /^(flowchart|state|class|er$|requirement)/;
 
-/** Diagrams without a board equivalent (pie, gantt, …) come back as a single picture. */
 function convertToImage(svg: SVGSVGElement): MermaidToBoardResult {
   const { width, height } = svg.viewBox.baseVal;
   svg.style.backgroundColor = '#ffffff';

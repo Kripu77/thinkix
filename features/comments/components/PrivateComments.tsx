@@ -8,7 +8,6 @@ import { useCommentStore } from '../comment-store';
 
 const NOTHING: never[] = [];
 
-/** Hands the board the comments of a board that is not shared. Give it the board's id as its key. */
 export function PrivateComments({ boardId }: { boardId: string }) {
   const [user] = useState(() => ({ id: '', name: getOrCreateName() }));
   const loaded = useWaitingComments('boardId', boardId);

@@ -27,7 +27,6 @@ interface FakeGeometry {
 
 const geometry = new Map<PlaitBoard, { container: HTMLElement; host: SVGSVGElement }>();
 
-// Like a freshly opened board, it has no viewport origination: only the DOM knows where it is.
 function createFakeBoard({ frame, zoom, viewBox, scroll = { left: 0, top: 0 } }: FakeGeometry) {
   const container = document.body.appendChild(document.createElement('div'));
   const host = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

@@ -29,7 +29,6 @@ import { CommentPanel } from './CommentPanel';
 import { CommentPin, CommentPinGroup } from './CommentPin';
 import { CommentThreadCard } from './CommentThreadCard';
 
-// Plait already has a speech bubble shape called "comment".
 const COMMENT_POINTER = 'board-comment';
 const MAX_CLICK_MOVE = 5;
 const SAVE_PINS_MS = 300;
@@ -38,12 +37,11 @@ const READABLE_ZOOM = { min: 0.75, max: 1.5 };
 
 function createPinLayer() {
   const layer = document.createElement('div');
-  // Plait's own overlay needs the scroll area unpositioned, so only a box in its flow scrolls with it.
+  // Plait's overlay breaks when the scroll area is positioned.
   layer.className = 'pointer-events-none relative z-30 h-0';
   return layer;
 }
 
-/** Sits inside the board's scroll area, so pins pan with the drawing without waiting for a render. */
 function usePinLayer(board: PlaitBoard) {
   const [layer] = useState(createPinLayer);
 
@@ -69,12 +67,11 @@ function usePinLayer(board: PlaitBoard) {
   return layer;
 }
 
-/** The mode has a pointer of its own, so a click neither selects nor draws, and the board still pans and zooms. */
 function useCommentPlacing(board: PlaitBoard, canPlace: boolean, isPlacing: boolean) {
   useEffect(() => {
     if (!isPlacing) return;
     BoardTransforms.updatePointerType(board, COMMENT_POINTER);
-    // Plait listens for Space only while `selection` is set, and the first click here already starts a comment.
+    // Plait listens for Space only while `selection` is set.
     board.selection ??= { anchor: [0, 0], focus: [0, 0] };
     return () => {
       if (board.pointer === COMMENT_POINTER) BoardTransforms.updatePointerType(board, PlaitPointerType.selection);
@@ -110,7 +107,6 @@ function useCommentPlacing(board: PlaitBoard, canPlace: boolean, isPlacing: bool
   }, [board, canPlace, isPlacing]);
 }
 
-/** Whoever moves an element saves where its pins ended up, so they stay there once it is deleted. */
 function useSavedPins(board: PlaitBoard, comments: Comments | null) {
   const syncBus = useOptionalSyncBus()?.syncBus;
 
@@ -138,7 +134,6 @@ function useSavedPins(board: PlaitBoard, comments: Comments | null) {
   }, [board, syncBus]);
 }
 
-/** Opening the list shows everything. Opening a comment is enough when nothing else is new. */
 function useSeenComments() {
   const { source, isCommenting, openedId } = useCommentStore();
   const { seenAt } = useCommentMemory();

@@ -7,7 +7,6 @@ export type WaitingComment = WaitingCommentDto;
 
 const isAttached = ({ isDetached }: WaitingComment) => !isDetached;
 
-/** Comments that no room has yet, oldest first. Undefined while loading. */
 export function useWaitingComments(owner: 'boardId' | 'roomId', id: string): WaitingComment[] | undefined {
   return useLiveQuery(async () => {
     try {
@@ -28,7 +27,6 @@ export async function editWaitingComment(id: string, text: string): Promise<void
   await db.comments.update(id, { text });
 }
 
-/** The rest of the thread stays where it is. */
 export async function removeWaitingComment(id: string): Promise<void> {
   await db.transaction('rw', db.comments, async () => {
     const removed = await db.comments.get(id);
@@ -50,7 +48,6 @@ export async function updateWaitingThread(
     .modify(changes);
 }
 
-/** Call before changing a thread in private, so that nothing of it reaches the room it was for. */
 export async function detachFromRoom(threadId: string): Promise<void> {
   await db.comments
     .where({ threadId })
@@ -64,7 +61,6 @@ export async function forgetSentComments(ids: string[]): Promise<void> {
 
 const getStarts = (comments: WaitingComment[]) => comments.filter(({ place }) => place);
 
-/** How many comments sharing the board would hand to its room. Rejects when they cannot be read. */
 export async function countCommentsToShare(boardId: string): Promise<number> {
   const comments = await db.comments.where({ boardId }).toArray();
   const threadIds = new Set(getStarts(comments).map(({ threadId }) => threadId));
@@ -76,7 +72,6 @@ interface IdMakers {
   createCommentId: () => string;
 }
 
-/** Hands a board's own threads to the room it is being shared to. Repeating it changes nothing. */
 export async function assignCommentsToRoom(
   boardId: string,
   roomId: string,
@@ -87,7 +82,7 @@ export async function assignCommentsToRoom(
     for (const start of getStarts(comments)) {
       if (start.roomId === roomId) continue;
       const thread = comments.filter(({ threadId }) => threadId === start.threadId);
-      // Another room may already hold these ids, and Liveblocks accepts an id only once anywhere.
+      // Liveblocks accepts an id only once, in any room.
       const wasTried = start.roomId !== undefined;
       const threadId = wasTried ? createThreadId() : start.threadId;
       await db.comments.bulkDelete(thread.map(({ id }) => id));

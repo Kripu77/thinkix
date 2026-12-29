@@ -2,7 +2,6 @@ import { RectangleClient, type PlaitElement } from '@plait/core';
 import { pluralize } from './commands/command';
 import { getElementCategory, getElementText } from './serializer';
 
-// Parts of one drawing sit closer than this, and separate drawings are placed further apart.
 const DIAGRAM_GAP = 80;
 const MAX_NAME_LENGTH = 48;
 
@@ -17,7 +16,6 @@ const NOUNS: Record<string, string> = {
 
 const listWords = new Intl.ListFormat('en');
 
-/** What people would call these elements. Never an id. */
 export function describeElements(elements: PlaitElement[]): string {
   const name = elements.length === 1 ? getElementText(elements[0]).replace(/\s+/g, ' ').trim() : '';
   if (name) return `“${name.length > MAX_NAME_LENGTH ? `${name.slice(0, MAX_NAME_LENGTH)}…` : name}”`;

@@ -12,18 +12,15 @@ const INTERACTIVE =
 interface TraceProps {
   Icon: PhosphorIcon;
   title: string;
-  /** What came of it, shown after the title. */
   detail?: string;
   isRunning?: boolean;
   isError?: boolean;
-  /** Shown when the row is opened. */
   children?: ReactNode;
   isOpen?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
   action?: { label: string; Icon: PhosphorIcon; onClick: () => void };
 }
 
-/** One line for each thing the assistant does: an icon, what happened, and more on request. */
 export function Trace({ Icon, title, detail, isRunning, isError, children, isOpen, onOpenChange, action }: TraceProps) {
   const line = (
     <>

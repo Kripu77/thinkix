@@ -15,11 +15,10 @@ function createTitle(messages: Chat['messages']): string {
   return 'New chat';
 }
 
-/** Every saved chat, newest first. Undefined while loading, null when the browser refuses to store anything. */
 export function useChats(): ChatSummary[] | null | undefined {
   return useLiveQuery(async () => {
     try {
-      // Reading only the index leaves the messages, with their whole drawings, on disk.
+      // Reading only the index leaves the messages on disk.
       const keys = await db.chats.orderBy(CHAT_SUMMARY_INDEX).reverse().keys();
       return (keys as unknown as [number, string, string, string][]).map(
         ([updatedAt, title, id, boardId]) => ({ updatedAt, title, id, boardId }),
@@ -30,7 +29,6 @@ export function useChats(): ChatSummary[] | null | undefined {
   });
 }
 
-/** Resolves to undefined when the chat is gone or cannot be read. */
 export async function loadChat(id: string): Promise<Chat | undefined> {
   try {
     return await db.chats.get(id);
@@ -55,7 +53,6 @@ function updateChat<Result>(
 const putChat = (chat: ChatContent, openReply?: OpenReply) =>
   db.chats.put({ ...chat, openReply, title: createTitle(chat.messages), updatedAt: Date.now() });
 
-/** Resolves to false when the browser could not store the chat. */
 export async function saveChat(chat: ChatContent, replyId?: string): Promise<boolean> {
   try {
     await updateChat(chat.id, replyId, (saved) => putChat(chat, saved?.openReply));
@@ -111,14 +108,12 @@ export function dropReply(chatId: string): Promise<string | undefined> {
   });
 }
 
-/** Resolves to the deleted chat, which `restoreChat` can put back. */
 export async function deleteChat(id: string): Promise<Chat | undefined> {
   const chat = await db.chats.get(id);
   await db.chats.delete(id);
   return chat;
 }
 
-/** Puts back a chat returned by `deleteChat`, at its old place in the list. */
 export async function restoreChat(chat: Chat): Promise<void> {
   await db.chats.put(chat);
 }

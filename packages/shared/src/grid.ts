@@ -78,7 +78,6 @@ function renderDots(density: number, color: string, frame: GridFrame, zoom: numb
   const scale = Math.min(Math.max(1, screenSpacing / 16), 3, screenSpacing / 8);
   const radius = round(Math.max(0.5, scale / zoom));
   const center = density / 2;
-  // Centring the dot in its tile keeps the pattern from clipping it to a quarter circle.
   return (
     `<defs><pattern id="thinkix-grid-dots" x="${-center}" y="${-center}" width="${density}" height="${density}" patternUnits="userSpaceOnUse">` +
     `<circle cx="${center}" cy="${center}" r="${radius}" fill="${color}"/></pattern></defs>` +

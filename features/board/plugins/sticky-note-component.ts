@@ -25,7 +25,6 @@ function append(parent: Element, name: string, attributes: Record<string, string
   return parent.appendChild(node);
 }
 
-/** Plain shapes rather than a filter, which exports and other SVG editors drop. */
 export function drawStickyPaper(
   { x, y, width, height }: RectangleClient,
   fill: string,
@@ -60,7 +59,6 @@ export function drawStickyPaper(
   return g;
 }
 
-/** A pattern or an empty fill shows the board through, so the note has no paper. */
 function getPaperFill({ fill, fillStyle = 'solid' }: PlaitGeometry & { fillStyle?: string }): string | undefined {
   return fill !== 'none' && fillStyle === 'solid' ? fill : undefined;
 }
@@ -81,7 +79,6 @@ class StickyShapeGenerator extends GeometryShapeGenerator {
   }
 }
 
-/** Text that outgrows its note is scaled down until it fits. */
 function fitText(board: PlaitBoard, element: StickyNote): { rectangle: RectangleClient; scale: number } {
   const note = RectangleClient.getRectangleByPoints(element.points);
   const [centerX, centerY] = RectangleClient.getCenterPoint(note);

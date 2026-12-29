@@ -438,7 +438,6 @@ for (const size of [{ width: 390, height: 844 }, { width: 1100, height: 700 }]) 
     const spilling = await page.getByRole('button').evaluateAll((buttons) =>
       buttons
         .filter((button) => {
-          // The toolbar scrolls sideways on a phone, so its frame is what has to fit.
           const { left, right, width } = (button.closest('.overflow-x-auto') ?? button).getBoundingClientRect();
           return width > 0 && (left < 0 || right > innerWidth);
         })

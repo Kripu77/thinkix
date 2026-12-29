@@ -10,7 +10,6 @@ interface ToggleGroupProps<Value extends string>
   onValueChange: (value: Value) => void;
 }
 
-/** A row of choices where one is always on. */
 export function ToggleGroup<Value extends string>({ value = '' as Value, onValueChange, ...props }: ToggleGroupProps<Value>) {
   return (
     <ToggleGroupPrimitive.Root

@@ -7,12 +7,10 @@ const getInitials = (name: string) =>
 interface AvatarProps {
   userId?: string;
   name: string;
-  /** Leave out where the name is already written beside it. */
   label?: string;
   className?: string;
 }
 
-/** Someone's initials on the colour of their cursor. */
 export function Avatar({ userId, name, label, className }: AvatarProps) {
   return (
     <span

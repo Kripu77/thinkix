@@ -7,7 +7,6 @@ import { useYjsCollaboration } from '../collaboration-room';
 import { toCommentBody, toCommentThreads } from './thread';
 import type { CommentThread } from './types';
 
-/** What the assistant can do with a room's comments. Each call settles once the server has answered. */
 export interface AssistantComments {
   isConnected: () => boolean;
   list: () => Promise<CommentThread[]>;
@@ -39,7 +38,7 @@ export function useAssistantComments(): AssistantComments {
           threads.push(...page.threads);
           cursor = page.nextCursor ?? undefined;
         } while (cursor);
-        // Liveblocks' list lags behind a change that reading the thread itself already shows.
+        // Liveblocks' list lags behind the thread itself.
         const current = await Promise.all(
           toCommentThreads(threads).map((thread) => (changedIds.has(thread.id) ? get(thread.id) : thread)),
         );

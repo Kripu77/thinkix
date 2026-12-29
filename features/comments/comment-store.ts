@@ -6,26 +6,19 @@ import { useCommentMemory } from './comment-memory';
 export const NEW_COMMENT = 'new';
 
 interface CommentStore {
-  /** The open board's comments. Null until they can be reached. */
   source: { boardId: string; comments: BoardComments; assistant: AssistantComments | null } | null;
-  /** The list is open, and the next click on the board starts a comment. */
   isCommenting: boolean;
-  /** Where the comment being written will go. */
   newPlace: CommentPlace | null;
-  /** A thread's id, or NEW_COMMENT. See `isCommentOpen` for whether it is there to be read. */
   openedId: string | null;
-  /** Unsent text by the id of the thread it answers or the comment it changes, or NEW_COMMENT. */
   drafts: Record<string, string | undefined>;
   startCommenting: (place?: CommentPlace) => void;
   stopCommenting: () => void;
   open: (id: string) => void;
-  /** Forgets the new comment's place, unless something is written in it. */
   close: () => void;
   setDraft: (id: string, text?: string) => void;
   toggleHidden: () => void;
 }
 
-/** False once the opened thread is deleted, and while a new one could not be written. */
 export function isCommentOpen({ source, openedId }: CommentStore): boolean {
   return source !== null && (openedId === NEW_COMMENT || source.comments.threads.some(({ id }) => id === openedId));
 }

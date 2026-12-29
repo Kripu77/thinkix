@@ -21,7 +21,6 @@ export interface TextBody {
   autoSize?: boolean;
 }
 
-// Icons are characters of an icon font, which mean nothing as text.
 const ICON = /[\ue000-\uf8ff]\u2002?/g;
 const MAX_LISTED_ELEMENTS = 100;
 

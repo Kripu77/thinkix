@@ -3,7 +3,7 @@ import { Liveblocks } from '@liveblocks/node';
 import { z } from 'zod';
 import { resolveVisitor } from '../../visitor';
 
-// Liveblocks treats `*` as a wildcard, so a loose room name could grant access to every room.
+// Liveblocks treats `*` as a wildcard for every room.
 const requestSchema = z.object({ room: z.string().regex(/^[\w-]{1,128}$/) });
 
 const refuse = (status: number, error: string) => NextResponse.json({ error }, { status });

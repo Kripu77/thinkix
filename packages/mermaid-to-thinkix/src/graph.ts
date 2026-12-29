@@ -67,7 +67,6 @@ const MARKERS: Record<string, ArrowLineMarkerType> = {
   requirement_arrow: ArrowLineMarkerType.openTriangle,
 };
 
-/** Line ends Plait has no marker for, drawn as small shapes instead. */
 const CAPS: Record<string, { kind: GeometryShapes; length: number; height: number; fill: string }> = {
   composition: { kind: BasicShapes.diamond, length: 18, height: 12, fill: INK },
   aggregation: { kind: BasicShapes.diamond, length: 18, height: 12, fill: FILLS.surface },
@@ -75,7 +74,6 @@ const CAPS: Record<string, { kind: GeometryShapes; length: number; height: numbe
   arrow_circle: { kind: BasicShapes.ellipse, length: 9, height: 9, fill: INK },
 };
 
-/** Line ends made of strokes, as distances along the line. */
 const STROKED_ENDS: Record<string, { bars?: number[]; ring?: number; foot?: number; cross?: number }> = {
   arrow_cross: { cross: 6 },
   only_one: { bars: [9, 15] },

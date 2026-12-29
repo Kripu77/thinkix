@@ -6,7 +6,6 @@ const STORAGE_KEY_NAME = 'thinkix:collaboration:name';
 const STORAGE_KEY_OLD_USER = 'thinkix:collaboration:user';
 const STORAGE_KEY_OLD_SECRET = 'thinkix:collaboration:secret';
 
-// Each is dark enough for a white name on top.
 const USER_COLORS = ['#C2410C', '#15803D', '#BE185D', '#0F766E', '#B45309', '#BE123C', '#4D7C0F', '#0E7490'];
 
 export function getColor(userId = ''): string {
@@ -16,7 +15,6 @@ export function getColor(userId = ''): string {
 
 const isName = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
 
-/** A person in the room under the id the server gave them. Null until they have sent a usable name. */
 export function toUser(id: string | undefined, name: unknown): CollaborationUser | null {
   return id && isName(name) ? { id, name, color: getColor(id) } : null;
 }

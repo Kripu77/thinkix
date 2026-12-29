@@ -52,7 +52,7 @@ export const withStickyNote: PlaitPlugin = (board: PlaitBoard) => {
   board.drawElement = (context) =>
     isStickyNote(context.element) ? StickyNoteComponent : drawElement(context);
 
-  // Plait also looks for the text at its full size, which can reach past a note that scales it down.
+  // Plait also looks for the text at its unscaled size.
   board.isHit = (element, point, isStrict) =>
     isStickyNote(element) ? board.isInsidePoint(element, point) : isHit(element, point, isStrict);
 
@@ -80,7 +80,6 @@ export const withStickyNote: PlaitPlugin = (board: PlaitBoard) => {
     preview.setAttribute('pointer-events', 'none');
     preview.setAttribute('data-testid', 'sticky-preview');
     PlaitBoard.getElementTopHost(board).append(preview);
-    // A shortcut can change the tool while the pointer rests on the board.
     window.addEventListener('keydown', clearPreview, true);
   };
 

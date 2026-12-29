@@ -107,7 +107,6 @@ const ask = {
 
 export type AskInput = z.infer<typeof ask.parameters>;
 
-/** What the person picked or typed for each question. A skipped question has no answers. */
 export interface AskOutput {
   answers: string[][];
 }

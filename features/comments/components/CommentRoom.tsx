@@ -11,7 +11,6 @@ import { useSending } from '../use-sending';
 
 const NOTHING: never[] = [];
 
-/** Whether the thread, or the comment being changed, is still there to hold a draft. */
 function hasBox(threads: CommentThread[], targetId: string) {
   return (
     targetId === NEW_COMMENT ||
@@ -19,7 +18,6 @@ function hasBox(threads: CommentThread[], targetId: string) {
   );
 }
 
-/** Someone deleted what these words answered or changed, so no box shows them any more. */
 function handBackDrafts(threads: CommentThread[]) {
   const { drafts, setDraft } = useCommentStore.getState();
   for (const [targetId, text] of Object.entries(drafts)) {
@@ -31,7 +29,6 @@ function handBackDrafts(threads: CommentThread[]) {
 
 const showRefusal = () => toast.error('That change to the comment wasn’t saved', STICKY);
 
-/** Hands the open room's comments to the board, which is drawn outside the room. */
 function LoadedCommentRoom({ roomId, boardId }: { roomId: string; boardId: string }) {
   const room = useRoomComments(showRefusal);
   const loaded = useWaitingComments('roomId', roomId);
@@ -71,7 +68,7 @@ function LoadedCommentRoom({ roomId, boardId }: { roomId: string; boardId: strin
   return null;
 }
 
-/** Liveblocks answers 404 for a new room's comments until someone has connected to it. */
+// Liveblocks answers 404 until someone has connected to a new room.
 export function CommentRoom() {
   const { doc } = useYjsCollaboration();
   const openRoom = useBoardStore((state) => state.openRoom);

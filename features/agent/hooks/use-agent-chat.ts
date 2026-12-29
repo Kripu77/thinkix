@@ -62,10 +62,8 @@ const TAKE_WITHIN_MS = 1000;
 const UNKNOWN_RESULT =
   'The page was reloaded while this ran, so it may or may not have happened. It was not run again. Look at the board before deciding.';
 const SAVE_EVERY_MS = 1000;
-// Each step is a paid request. A drawing takes 2 to 5, and a long clean-up about a dozen.
 const MAX_STEPS = 20;
 const PAUSED = `Thinkix paused after ${MAX_STEPS} steps. Ask it to carry on if there is more to do.`;
-// Kept per tab, so two tabs do not write over the same chat.
 const OPEN_CHAT_KEY = 'thinkix-open-chat';
 
 type OpenChat = Pick<Chat, 'id' | 'messages'> & Partial<Chat>;
@@ -404,7 +402,7 @@ export function useAgentChat() {
         run = { errorText: err instanceof Error ? err.message : 'Unknown error' };
       }
 
-      // Reporting back would start the reply again after someone stopped it or left the chat.
+      // Reporting back would restart a reply that was stopped.
       if (signal.aborted) return;
       if (replyId) {
         const boardId = currentBoardRef.current?.id ?? '';

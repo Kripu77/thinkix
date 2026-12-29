@@ -15,12 +15,11 @@ const ROUGH_DRAW_METHODS = new Set([
   'path',
 ]);
 
-// Rough strokes are written with C commands, so anything else was drawn straight by Plait.
+// Rough strokes use C commands, so anything else came straight from Plait.
 const CLEAN_PATH_RE = /^[MLQ\s\d.e+-]+Z?$/;
 
 let currentDrawingElement: PlaitElement | null = null;
 
-// Selection outlines and handles stay crisp; only the drawing itself is sketched.
 const INTERFACE_COLORS = [PRIMARY_COLOR, '#999', '#99999995'];
 
 function isInterfaceDrawing(options: unknown): boolean {
@@ -42,15 +41,12 @@ export function seedFromId(id: string): number {
   return Math.abs(hash) || 1;
 }
 
-/** The settings Excalidraw uses for its "artist" strokes, without the bowing. */
 function getSketchOptions({ stroke, strokeWidth = 2, strokeLineDash }: Partial<Options>): Partial<Options> {
   const isBroken = Boolean(strokeLineDash?.length);
   return {
     roughness: 1,
-    // Bowing grows with length, which pulls the two strokes of a long line apart.
     bowing: 0,
     preserveVertices: true,
-    // A second pass would fill in the gaps of a dashed line.
     disableMultiStroke: isBroken,
     strokeWidth: isBroken ? strokeWidth + 0.5 : strokeWidth,
     fillWeight: strokeWidth / 2,
@@ -79,7 +75,6 @@ export function createRoughSVGProxy(original: RoughSVG): RoughSVG {
   });
 }
 
-/** Plait draws straight lines and arrowheads as plain paths, without rough.js. */
 export function sketchPlainPaths(g: SVGGElement, roughSVG: RoughSVG): void {
   for (const path of g.querySelectorAll('path')) {
     const d = path.getAttribute('d')?.trim();
@@ -97,7 +92,6 @@ export function sketchPlainPaths(g: SVGGElement, roughSVG: RoughSVG): void {
       path.replaceWith(sketch);
       continue;
     }
-    // The wrapper masks the line where its label sits.
     const mask = parent.getAttribute('mask');
     if (mask) sketch.setAttribute('mask', mask);
     sketch.append(...[...parent.children].filter((child) => child !== path));

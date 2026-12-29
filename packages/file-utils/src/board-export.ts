@@ -42,7 +42,7 @@ async function assertImagesLoad(roots: Element[]): Promise<void> {
 
 async function renderElements(board: PlaitBoard): Promise<string> {
   const selected = getSelectedElements(board);
-  // Plait never settles when an image fails to load, so check them first.
+  // Plait never settles when an image fails to load.
   await assertImagesLoad(
     selected.length > 0 ? selected.map(PlaitElement.getElementG) : [PlaitBoard.getHost(board)],
   );
@@ -59,7 +59,7 @@ function getEmptyBoardFrame(board: PlaitBoard): GridFrame {
   return width > 0 && height > 0 ? { x, y, width, height } : EMPTY_BOARD_FRAME;
 }
 
-// getFontEmbedCSS does not look inside an SVG, so it gets the texts on their own.
+// getFontEmbedCSS does not look inside an SVG.
 function embedFonts(svg: Element): Promise<string> {
   const texts = document.createElement('div');
   texts.append(...[...svg.querySelectorAll('.plait-text-container')].map((text) => document.importNode(text, true)));
@@ -74,7 +74,7 @@ async function renderBoardSvg(board: PlaitBoard, includeBackground: boolean) {
   const [x, y, width, height] = (svg.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number);
   const frame = isEmpty ? getEmptyBoardFrame(board) : { x, y, width, height };
   svg.setAttribute('viewBox', `${frame.x} ${frame.y} ${frame.width} ${frame.height}`);
-  // Plait sizes the image without its padding, which shrinks the content.
+  // Plait sizes the image without its padding.
   svg.setAttribute('width', `${frame.width}`);
   svg.setAttribute('height', `${frame.height}`);
   svg.removeAttribute('style');
@@ -86,7 +86,6 @@ async function renderBoardSvg(board: PlaitBoard, includeBackground: boolean) {
   svg.insertAdjacentHTML('afterbegin', backdrop + renderGridMarkup(config, theme, frame));
 
   if (!isEmpty) {
-    // An image cannot reach the fonts, the variables or the text colour of the page.
     const page = getComputedStyle(PlaitBoard.getHost(board));
     const inherited = `color:${page.color};--board-font:${page.getPropertyValue('--board-font')}`;
     const style = document.createElementNS(SVG_NAMESPACE, 'style');

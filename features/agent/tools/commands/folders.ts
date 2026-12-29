@@ -9,7 +9,6 @@ async function refuseWithReason(label: string, run: () => Promise<CommandResult>
   }
 }
 
-/** Sends a command to a folder when its last argument is a path into one, and to the board otherwise. */
 export function withFolders(command: CommandSpec, action: 'list' | 'read' | 'search'): CommandSpec {
   return {
     ...command,
@@ -17,7 +16,6 @@ export function withFolders(command: CommandSpec, action: 'list' | 'read' | 'sea
       const words = args.filter((arg) => !/^-\w+$/.test(arg));
       const reference = words.pop() ?? '';
       const target = findFolder(reference);
-      // "grep comments" looks for the word, so a search needs a pattern and a slash.
       const isWord = action === 'search' && (words.length === 0 || !reference.includes('/'));
       if (!target || isWord) return command.run(args, ctx);
       if (action === 'read' && words.length > 0) return fail('cat: read one comment at a time');

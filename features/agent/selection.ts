@@ -4,7 +4,6 @@ import { MAX_SELECTION_LENGTH } from '@thinkix/ai/models';
 import { findElement } from './tools/element-tree';
 import { serializeWithDiagram } from './tools/serializer';
 
-/** Selecting the frame of a group means everything inside it too. */
 function withContents(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
   const area = getRectangleByElements(board, elements, true);
   const inside = board.children.filter((element) => {

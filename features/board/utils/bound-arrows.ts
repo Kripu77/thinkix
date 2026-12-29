@@ -3,7 +3,7 @@ import { PlaitDrawElement, type PlaitArrowLine } from '@plait/draw';
 
 const ENDS = ['source', 'target'] as const;
 
-// Plait throws while drawing an arrow whose shape is gone, so the arrows have to go with it.
+// Plait throws on an arrow whose shape is gone.
 export function withBoundArrows(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
   const ids = new Set(elements.map(({ id }) => id));
   const arrows = board.children.filter(

@@ -15,7 +15,6 @@ import {
 } from './icons';
 import { ArrowLineShape } from '@plait/draw';
 
-// #ffffff is the default fill, which turns dark with the board, so white is a shade off it.
 export const INLINE_COLORS: readonly string[] = [
   '#FF1313', '#FF9900', '#FFD700', '#A5D65A', '#5CB85C', '#01A3A4', '#0078D7',
   '#5B2FC6', '#E84A7F', '#000000', '#666666', '#999999', '#fafafa', 'transparent',

@@ -10,7 +10,7 @@ export function isHanddrawn(board: PlaitBoard): boolean {
 export function markHanddrawn(board: PlaitBoard, enabled: boolean): void {
   if (enabled) HANDDRAWN_BOARDS.add(board);
   else HANDDRAWN_BOARDS.delete(board);
-  // Read when text is measured, see patches/@plait%2Fcommon.
+  // Read by patches/@plait%2Fcommon when it measures text.
   (board as PlaitBoard & { fontFamily?: string }).fontFamily = enabled ? HANDDRAWN_FONT : undefined;
 }
 

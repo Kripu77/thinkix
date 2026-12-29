@@ -4,7 +4,7 @@ const URL_KEYS = ['url', 'href', 'src'];
 const EXECUTABLE_URL = /^(javascript|vbscript|data(?!:image\/)):/i;
 
 const COLOR_KEY = /^fill$|color$/i;
-// A drawn colour can fetch an address through url() or an escaped spelling of it, so only colour functions pass.
+// A colour can fetch an address through url(), even an escaped one.
 const COLOR_ARGS = String.raw`[\w\s#%.,/+-]*`;
 const COLOR_FUNCTION = String.raw`(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\(${COLOR_ARGS}\)`;
 const COLOR_MIX = String.raw`color-mix\(${COLOR_ARGS}(?:[\s,]${COLOR_FUNCTION}${COLOR_ARGS}){0,2}\)`;

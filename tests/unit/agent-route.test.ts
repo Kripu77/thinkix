@@ -1,4 +1,4 @@
-// The default environment drops cookie headers from a request.
+// The default environment drops cookie headers.
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { USAGE_HEADER } from '@thinkix/ai';
@@ -218,7 +218,6 @@ describe('/api/agent usage limit', () => {
     fetchMock.mockImplementation((url, init) =>
       String(url).startsWith(STORE_URL) ? answer(init) : Promise.resolve(Response.json({}, { status: 401 })),
     );
-  // Both are refused as malformed after they are counted, so neither needs an answer.
   const MESSAGE = JSON.stringify({ messages: [{ role: 'user' }] });
   const STEP = JSON.stringify({ messages: [{ role: 'assistant' }] });
   const send = (method: 'GET' | 'POST', { cookie = '', address = '203.0.113.1' }, body?: string) =>
@@ -282,7 +281,6 @@ describe('/api/agent usage limit', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 0, 1, 1) });
     const visitor = await visit();
     for (let sent = 1; sent <= 40; sent++) {
-      // Slow enough for the ten minute limit.
       vi.setSystemTime(Date.now() + 60_000);
       const { headers } = await postAs(visitor, MESSAGE);
       const usage = { remaining: 40 - sent, limit: 40, resetsAt: Date.UTC(2026, 0, 2) };

@@ -7,7 +7,6 @@ import { layoutDrawing } from '@/features/agent/drawing/layout';
 import { findFaults } from '../__utils__/diagram-faults';
 import { getElementText } from '@/features/agent/tools/serializer';
 
-// The app runs this in a web worker, which tests do not have.
 vi.mock('@/features/agent/drawing/elk', () => {
   const elk = new ELK();
   return { runElk: (graph: ElkNode) => elk.layout(graph) };

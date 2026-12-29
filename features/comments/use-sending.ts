@@ -6,9 +6,7 @@ import { STICKY } from './board-comments';
 
 const RETRY_MS = 15_000;
 
-/** Sends what waits for this room, one at a time and each thread before its replies. */
 export function useSending(waiting: WaitingComment[], { threads, isReady, send }: RoomComments) {
-  // Sent, but not in the room's list yet. Forgetting them now would make them blink.
   const [sentIds, setSentIds] = useState<string[]>([]);
   const [failedId, setFailedId] = useState<string>();
   const unsent = waiting.filter(({ id }) => !sentIds.includes(id));

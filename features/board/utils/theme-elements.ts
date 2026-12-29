@@ -46,7 +46,6 @@ type ThemeSyncElement = PlaitElement & {
 
 const KNOWN_FILLS = [LIGHT_BOARD_FILLS, DARK_BOARD_FILLS, LEGACY_DARK_BOARD_FILLS, STARRY_BOARD_FILLS];
 const FILL_NAMES = ['surface', 'mutedSurface', 'accentSurface', 'noteSurface'] as const;
-// A lighter tint than this shows the board through, so text on it follows the board.
 const MIN_OPAQUE_ALPHA = 0.5;
 
 function parseRgb(color: string): { r: number; g: number; b: number; a: number } | null {
@@ -196,7 +195,6 @@ function syncSlateTextValue(
   return changed ? { ...text, children: nextChildren } : text;
 }
 
-/** A sticky note picks its ink from its paper as it is drawn, so only a chosen color is stored. */
 function clearDefaultInk(text: SlateTextValue | undefined) {
   const defaultInks: unknown[] = [LIGHT_BOARD_INK.text, DARK_BOARD_INK.text];
   if (!text?.children?.some((leaf) => defaultInks.includes(leaf?.color))) return text;

@@ -27,7 +27,6 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 interface RoomBoard {
   boardId: string;
-  /** The board was shared from here and is not in the room yet. */
   isUnfilled: boolean;
 }
 
@@ -39,7 +38,6 @@ interface BoardState {
   openRoom: (RoomBoard & { roomId: string }) | null;
 }
 
-/** Without elements and theme, only the view is saved. */
 type BoardContent = Pick<Board, 'id' | 'viewport'> & Partial<Pick<Board, 'elements' | 'theme'>>;
 
 interface BoardActions {
@@ -52,7 +50,6 @@ interface BoardActions {
   setOpenRoom: (openRoom: BoardState['openRoom']) => void;
   deleteBoard: (id: string) => Promise<Board | null>;
   renameBoard: (id: string, name: string) => Promise<void>;
-  /** Pass `editedInRoomId` when the room the changes were made in may have closed since. */
   saveBoard: (board: BoardContent, editedInRoomId?: string) => Promise<boolean>;
   updateBoardTheme: (id: string, theme: PlaitTheme) => Promise<void>;
 }
@@ -62,7 +59,6 @@ type BoardStore = BoardState & BoardActions;
 const ROOM_KEY_PREFIX = 'room:';
 const roomKey = (roomId: string) => ROOM_KEY_PREFIX + roomId;
 
-/** The IndexedDB database that keeps this browser's copy of a room. */
 export const getRoomDatabaseName = (roomId: string) => `thinkix-room-${roomId}`;
 
 function createSharedBoardName(boards: BoardDto[]): string {
@@ -72,7 +68,6 @@ function createSharedBoardName(boards: BoardDto[]): string {
   return name;
 }
 
-/** A room replaces the board it opens on, so work done without it must not stay linked to it. */
 async function saveContent(
   { id, ...content }: BoardContent & { updatedAt: number },
   roomId: string | undefined,
@@ -85,7 +80,6 @@ async function saveContent(
       ({ key, value, isDetached }) => value === id && key.startsWith(ROOM_KEY_PREFIX) && !isDetached,
     );
     const openKey = roomId && roomKey(roomId);
-    // Another tab took the board out of this room. The room keeps its own copy.
     if (openKey && !rooms.some(({ key }) => key === openKey)) return;
 
     const closedRooms = rooms.filter(({ key, isUnfilled }) => !isUnfilled && key !== openKey);
@@ -155,7 +149,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
   initialize: async () => {
     try {
-      // One transaction, so a concurrent initialize (StrictMode, second tab) cannot create a second default board.
+      // One transaction, so a second tab cannot create a second default board.
       const { boards, activeBoard } = await db.transaction('rw', db.boards, db.metadata, async () => {
         const storedBoards = await db.boards.toArray();
         if (storedBoards.length === 0) {
@@ -216,7 +210,6 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   setOpenRoom: (openRoom) => set({ openRoom }),
 
   openRoomBoard: async (roomId) => {
-    // Each room keeps its own board, so joining one never saves over the visitor's work.
     const { roomBoard, isUnfilled } = await db.transaction('rw', db.boards, db.metadata, async () => {
       const link = await db.metadata.get(roomKey(roomId));
       const linked = link && !link.isDetached && (await db.boards.get(link.value));

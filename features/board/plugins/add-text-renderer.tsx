@@ -65,7 +65,6 @@ const Leaf: React.FC<RenderLeafProps> = ({ children, leaf, attributes }) => {
     style.fontFamily = `${fontFamily}, var(--board-font)`;
   }
   if (fontFamily === ICON_FONT) {
-    // Icons sit higher on the line than capitals do.
     style.position = 'relative';
     style.top = '0.1em';
   }
@@ -129,7 +128,7 @@ const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
       reportChange();
       return;
     }
-    // An undo or another person changed this text, so only its size is news and it is not a step to undo.
+    // An undo or another person changed this text, so it is no step to undo.
     PlaitHistoryBoard.withMerging(board, () => PlaitHistoryBoard.withoutSaving(board, reportChange));
   };
 

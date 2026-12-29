@@ -72,7 +72,6 @@ function QuestionCard({ questions, onAnswer }: QuestionCardProps) {
 interface AgentQuestionsProps {
   part: ToolUIPart;
   isActive: boolean;
-  /** Set only while the questions can be answered. */
   onAnswer?: (toolCallId: string, answers: string[][]) => void;
 }
 
@@ -83,7 +82,6 @@ export function AgentQuestions({ part, isActive, onAnswer }: AgentQuestionsProps
   }
 
   const { questions } = (part.input ?? {}) as Partial<AskInput>;
-  // The assistant is told what was wrong with a malformed question and asks again.
   if (part.state === 'output-error' || !Array.isArray(questions)) return null;
   if (onAnswer) return <QuestionCard onAnswer={(answers) => onAnswer(part.toolCallId, answers)} questions={questions} />;
 

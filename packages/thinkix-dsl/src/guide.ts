@@ -1,6 +1,5 @@
 import { ICONS } from './types';
 
-/** Teaches a model to write the language. */
 export const LANGUAGE_GUIDE = `One thing per line. Start each part at the left edge with its kind (flow, sequence, mind or notes) and indent what is inside it. An example with every part:
 
 # Checkout

@@ -76,6 +76,5 @@ export function panToElement(board: PlaitBoard, element: PlaitElement): void {
       (bounds.minY + bounds.maxY - height / zoom) / 2,
     ]);
   } catch {
-    // The board is not mounted, so there is no viewport to move.
   }
 }

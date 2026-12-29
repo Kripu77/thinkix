@@ -117,7 +117,6 @@ export function calculateFocusedViewport(
   };
 }
 
-/** Glides to `target` until the person moves the board themselves. */
 export function animateViewport(
   board: PlaitBoard,
   target: ViewportTarget,
@@ -176,7 +175,6 @@ const GLIDE_MS = 520;
 
 const prefersStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Draws each line of an arrow from its start to its end. */
 function drawStrokes(group: SVGGElement, delay: number): void {
   for (const path of group.querySelectorAll('path')) {
     if (path.hasAttribute('stroke-dasharray')) continue;
@@ -211,7 +209,6 @@ function revealElements(elements: PlaitElement[]): void {
   });
 }
 
-/** Shows new elements, and lets moved ones glide from where they were. */
 export function animateElements(
   added: PlaitElement[],
   moved: { element: PlaitElement; from?: Point[] }[],
@@ -249,7 +246,6 @@ export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'w
   return (fitted && calculateFocusedViewport(bounds, container, fitted.zoom, 0)) ?? { zoom: 1 };
 }
 
-/** Glides to `bounds` and returns the part of the board that will be in view. */
 export function focusBounds(
   board: PlaitBoard,
   bounds: RectLike,

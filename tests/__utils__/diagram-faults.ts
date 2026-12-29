@@ -33,7 +33,6 @@ const isFlat = ({ width, height }: RectangleClient) => width > height;
 
 const nameOf = ({ source, target }: PlaitArrowLine) => `${source.boundId}->${target.boundId}`;
 
-/** Lists everything wrong with a drawing, going by the lines Plait paints rather than the ones that were planned. */
 export function findFaults(board: PlaitBoard): string[] {
   KEY_TO_ELEMENT_MAP.set(board, new Map(board.children.map((element) => [element.id, element])));
   const faults: string[] = [];
@@ -100,7 +99,6 @@ export function findFaults(board: PlaitBoard): string[] {
         const isEnd = box.id === line.source.boundId || box.id === line.target.boundId;
         const area = shrink(rectOf(box), isEnd ? 3 : -6);
         const isLastStretch = index === 0 || index === points.length - 2;
-        // Lines carry on past the box around a shape to its curved or slanted outline.
         if (isEnd && isLastStretch && box.shape !== 'roundRectangle') continue;
         if (!isApart(rect, area)) faults.push(`${name} runs through ${box.id}`);
       }
@@ -138,7 +136,6 @@ export function findFaults(board: PlaitBoard): string[] {
       if (a.line === b.line || isFlat(a.rect) !== isFlat(b.rect)) continue;
       const flat = isFlat(a.rect);
       const gap = Math.abs(flat ? a.rect.y - b.rect.y : a.rect.x - b.rect.x);
-      // Arrows that meet at the same point of a shape may join on the way there.
       if (gap >= MIN_CLEARANCE || (gap < 1 && isShared)) continue;
       const start = flat ? Math.max(a.rect.x, b.rect.x) : Math.max(a.rect.y, b.rect.y);
       const end = flat

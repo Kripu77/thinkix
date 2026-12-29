@@ -35,7 +35,6 @@ export const withEraser = (board: PlaitBoard) => {
     });
   };
 
-  // Pointer events arrive far apart on a fast swipe, so check the whole path between them.
   const markElementsUpTo = ({ x, y }: PointerEvent) => {
     const point = toViewBoxPoint(board, toHostPoint(board, x, y));
     const from = lastPoint ?? point;

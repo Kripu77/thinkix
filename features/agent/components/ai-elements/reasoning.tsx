@@ -25,7 +25,6 @@ export function Reasoning({ isStreaming, children }: { isStreaming: boolean; chi
       title={isStreaming ? 'Thinking' : thought}
     >
       {children && (
-        // Reversed, so the newest thought stays in view.
         <div className="flex max-h-48 flex-col-reverse overflow-y-auto">
           <Markdown>{children}</Markdown>
         </div>

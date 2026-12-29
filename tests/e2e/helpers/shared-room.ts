@@ -11,7 +11,6 @@ const UPDATE_YDOC = 301;
 const encode = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64');
 const decode = (text: string) => new Uint8Array(Buffer.from(text, 'base64'));
 
-/** A room that keeps the board and passes every change on, so pages that join it see each other's edits. */
 export function createSharedRoom() {
   const doc = new Y.Doc();
   const sockets = new Set<WebSocketRoute>();

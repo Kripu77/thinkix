@@ -48,7 +48,6 @@ function readLabel(raw: string): Label {
   return { text: readText(body), shape, color, icon };
 }
 
-/** Reads a drawing while it is still being written: every finished line adds one thing to `blocks`. */
 export class DrawingParser {
   readonly blocks: Block[] = [];
   private position = 0;
@@ -60,7 +59,6 @@ export class DrawingParser {
     return this.lineCount > MAX_LINES;
   }
 
-  /** `text` is everything written so far, not only the newest chunk. */
   read(text: string, isFinished = false): boolean {
     const end = isFinished ? text.length : text.lastIndexOf('\n') + 1;
     if (end <= this.position) return false;
@@ -151,7 +149,7 @@ export class DrawingParser {
     node.icon = icon ?? node.icon;
     node.shape = shape ?? node.shape;
     node.color = color ?? node.color;
-    // A node keeps its first home, so groups can never contain each other.
+    // A node keeps its first home, so groups never contain each other.
     if (!node.isDeclared) Object.assign(node, { parentId, isGroup, isDeclared: true });
 
     if (node.isGroup) this.open.push({ indent, key: node.id });
