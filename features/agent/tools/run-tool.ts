@@ -18,6 +18,7 @@ export interface RunOptions {
   currentBoardCreatedAt?: number;
   currentBoardUpdatedAt?: number;
   boards?: BoardDirectory[];
+  isShared?: boolean;
   onBoardSwitch?: CommandContext['onBoardSwitch'];
   onBoardCreate?: CommandContext['onBoardCreate'];
   confirmBoardDelete?: CommandContext['confirmBoardDelete'];
@@ -89,7 +90,7 @@ export async function executeRun(
   let boardName = options.currentBoardName;
   let createdAt = options.currentBoardCreatedAt ?? Date.now();
   let updatedAt = options.currentBoardUpdatedAt ?? Date.now();
-  let boards = options.boards ?? [];
+  let boards = (!options.isShared && options.boards) || [];
   let result = fail('no command provided');
   let previousOperator: (typeof chain)[number]['operator'] = null;
 
@@ -116,6 +117,7 @@ export async function executeRun(
       currentBoardId: boardId,
       currentBoardName: boardName,
       boards,
+      isShared: options.isShared,
       onBoardSwitch: options.onBoardSwitch,
       onBoardCreate: options.onBoardCreate,
       confirmBoardDelete: options.confirmBoardDelete,

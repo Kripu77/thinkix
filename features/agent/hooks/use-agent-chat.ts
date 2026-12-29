@@ -277,6 +277,7 @@ export function useAgentChat() {
               name: board.name,
               elementCount: board.elementCount,
             })),
+            isShared: new URLSearchParams(window.location.search).has('room'),
             onBoardSwitch: handleBoardSwitch,
             onBoardCreate: handleBoardCreate,
             confirmBoardDelete: (target) => confirmBoardDelete(toolCallId, target, signal),

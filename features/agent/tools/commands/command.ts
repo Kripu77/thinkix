@@ -25,6 +25,8 @@ export interface CommandContext {
   currentBoardId: string | null;
   currentBoardName: string;
   boards: BoardDirectory[];
+  /** Others can read the open board, so the person's other boards stay out of reach. */
+  isShared?: boolean;
   onBoardSwitch?: (boardId: string) => Promise<BoardHandle | null> | BoardHandle | null;
   onBoardCreate?: (name: string) => Promise<BoardHandle> | BoardHandle;
   /** Resolves to true only when the person agrees to delete this one board. */
@@ -50,6 +52,7 @@ export interface CommandSpec {
   help: string;
   minArgs?: number;
   needsBoard?: boolean;
+  reachesOtherBoards?: boolean;
   run: Command;
 }
 

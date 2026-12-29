@@ -57,6 +57,7 @@ export const cd: CommandSpec = {
   help: `cd — switch to a board
 Usage: cd <board-name-or-id>`,
   minArgs: 1,
+  reachesOtherBoards: true,
   async run(args, ctx) {
     if (args[0] === '/' || args[0] === '~') return describeLocation(ctx);
 
@@ -84,6 +85,7 @@ export const mkdir: CommandSpec = {
   help: `mkdir — create a new board
 Usage: mkdir <name>`,
   minArgs: 1,
+  reachesOtherBoards: true,
   async run(args, ctx) {
     const name = args.join(' ').trim();
     if (!name) return fail('mkdir: board name is required');
@@ -102,6 +104,7 @@ export const rmdir: CommandSpec = {
   help: `rmdir — delete a board, once the person agrees
 Usage: rmdir <board-name>`,
   minArgs: 1,
+  reachesOtherBoards: true,
   async run(args, ctx) {
     const resolution = resolveBoard('rmdir', args, ctx.boards);
     if ('error' in resolution) return resolution.error;

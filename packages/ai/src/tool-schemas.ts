@@ -18,6 +18,7 @@ Use only the supported canvas commands below. Command results are structured; tr
 
 Workspace model:
 - / contains boards
+- while a board is shared, only that board can be reached
 - /BoardName/ is a board path
 
 Navigation:

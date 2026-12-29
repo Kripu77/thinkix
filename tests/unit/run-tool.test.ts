@@ -365,6 +365,27 @@ describe('run-tool mind map flow', () => {
     });
   });
 
+  it.each(['cd Salaries', 'mkdir Copy', 'rmdir Salaries', 'ls / ; cd board-2'])(
+    'reaches only the open board while it is shared, with %s',
+    async (command) => {
+      const reachBoard = vi.fn();
+      const output = await run(command, createTestBoard(), {
+        isShared: true,
+        boards: [
+          { id: 'board-1', name: 'My Board', elementCount: 0 },
+          { id: 'board-2', name: 'Salaries', elementCount: 3 },
+        ],
+        onBoardSwitch: reachBoard,
+        onBoardCreate: reachBoard,
+        confirmBoardDelete: reachBoard,
+        onBoardDelete: reachBoard,
+      });
+      expect(output).toMatchObject({ exitCode: 1, text: expect.stringContaining('This board is shared') });
+      expect(output.text).not.toContain('Salaries');
+      expect(reachBoard).not.toHaveBeenCalled();
+    },
+  );
+
   it('writes to the board created earlier in the same command chain', async () => {
     const currentBoard = createTestBoard();
     const createdBoard = createTestBoard();
