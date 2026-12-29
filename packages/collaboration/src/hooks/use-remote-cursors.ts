@@ -1,19 +1,33 @@
 'use client';
 
-import { useState } from 'react';
-import { useOthers } from '@liveblocks/react';
+import { useEffect, useState } from 'react';
+import { useRoom } from '@liveblocks/react';
 import { trackRemoteCursors, type RemoteCursors } from '../remote-cursors';
 
 const NO_CURSORS: RemoteCursors = new Map();
 
+/** Where the others point. A crowd sends hundreds of messages a second, so they are read once a frame. */
 export function useRemoteCursors(): RemoteCursors {
-  const others = useOthers();
-  const [tracked, setTracked] = useState(() => ({ others, cursors: trackRemoteCursors(NO_CURSORS, others, Date.now()) }));
+  const room = useRoom();
+  const [cursors, setCursors] = useState(NO_CURSORS);
 
-  if (tracked.others !== others) {
-    // eslint-disable-next-line react-hooks/purity -- the arrival time is what makes a cursor idle later
-    setTracked({ others, cursors: trackRemoteCursors(tracked.cursors, others, Date.now()) });
-  }
+  useEffect(() => {
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      setCursors((previous) => trackRemoteCursors(previous, room.getOthers(), Date.now()));
+    };
+    const readSoon = () => {
+      frame ||= requestAnimationFrame(read);
+    };
 
-  return tracked.cursors;
+    readSoon();
+    const stopListening = room.subscribe('others', readSoon);
+    return () => {
+      stopListening();
+      cancelAnimationFrame(frame);
+    };
+  }, [room]);
+
+  return cursors;
 }
