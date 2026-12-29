@@ -10,7 +10,7 @@ export interface BoardBackground {
 
 export const GRID_BACKGROUND_COLORS = {
   light: '#ffffff',
-  dark: '#1a1a1a',
+  dark: '#090a0f',
   blueprint: {
     light: '#e8f4fc',
     dark: '#1a2a3a',

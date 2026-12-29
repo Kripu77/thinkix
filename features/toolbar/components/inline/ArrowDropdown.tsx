@@ -35,7 +35,7 @@ export function ArrowDropdown({
   };
 
   return (
-    <div className="relative" data-testid="arrow-dropdown">
+    <div className="sm:relative" data-testid="arrow-dropdown">
       <button
         ref={triggerRef}
         type="button"

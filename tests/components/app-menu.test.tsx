@@ -17,13 +17,14 @@ const createStoredBoard = vi.hoisted(() => vi.fn());
 vi.mock('@/features/storage', () => ({
   saveCanvas: vi.fn(),
   useBoardStore: (selector: (state: object) => unknown) =>
-    selector({ currentBoard: { id: 'board', name: 'Plan' }, createBoard: createStoredBoard }),
+    selector({ boards: [], currentBoard: { id: 'board', name: 'Plan' }, createBoard: createStoredBoard }),
 }));
 vi.mock('@thinkix/file-utils', () => ({
   loadBoardFromFile: vi.fn(),
   saveBoardToFile: vi.fn(),
   exportAsPng: vi.fn(),
 }));
+vi.mock('@/features/board/hooks/use-board-state', () => ({ useBoardState: () => ({ state: {} }) }));
 vi.mock('@/features/dialogs', () => ({
   MarkdownToMindmapDialog: () => null,
   MermaidToBoardDialog: () => null,

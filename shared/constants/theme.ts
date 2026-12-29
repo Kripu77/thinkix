@@ -1,7 +1,7 @@
 import { ATTACHED_ELEMENT_CLASS_NAME } from '@plait/core';
 
 // Plait clears the selection on clicks outside the board unless the target carries this class.
-const FLOATING_SURFACE = `${ATTACHED_ELEMENT_CLASS_NAME} rounded-xl bg-card text-card-foreground shadow-float`;
+const FLOATING_SURFACE = `${ATTACHED_ELEMENT_CLASS_NAME} rounded-xl bg-glass text-card-foreground shadow-float backdrop-blur-xl`;
 
 const ICON_BUTTON =
   'rounded-md text-foreground hover:bg-accent disabled:opacity-35';

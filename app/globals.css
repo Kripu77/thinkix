@@ -31,8 +31,11 @@
   --color-ring: var(--ring);
   --color-edge: var(--edge);
 
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-geist-mono);
+  --color-spark: var(--spark);
+  --color-glass: color-mix(in oklab, var(--card) 82%, transparent);
+
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-jetbrains-mono);
 
   --radius-sm: 6px;
   --radius-md: 8px;
@@ -60,53 +63,61 @@
 
 :root {
   color-scheme: light;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.2 0.012 268);
-  --card: oklch(1 0 0);
+  /* Must match DEFAULT_FONT_FAMILY in patches/@plait%2Fcommon, or text is measured in another font. */
+  --board-font: Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Noto Sans',
+    'Noto Sans CJK SC', 'Microsoft Yahei', 'Hiragino Sans GB', Arial, sans-serif;
+  --background: #ffffff;
+  --foreground: #11131b;
+  --card: #ffffff;
   --card-foreground: var(--foreground);
-  --popover: oklch(1 0 0);
+  --popover: #ffffff;
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.23 0.008 268);
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.958 0.005 268);
+  --primary: #11131b;
+  --primary-foreground: #ffffff;
+  --secondary: #f1f2f7;
   --secondary-foreground: var(--foreground);
-  --muted: oklch(0.97 0.004 268);
-  --muted-foreground: oklch(0.45 0.016 268);
-  --accent: oklch(0.95 0.006 268);
+  --muted: #f5f6fa;
+  --muted-foreground: #555a6b;
+  --accent: #eceef6;
   --accent-foreground: var(--foreground);
   --destructive: oklch(0.55 0.21 25);
-  --destructive-foreground: oklch(1 0 0);
+  --destructive-foreground: #ffffff;
   --success: oklch(0.52 0.13 155);
   --warning: oklch(0.7 0.15 75);
-  --border: oklch(0.915 0.006 268);
-  --input: oklch(0.88 0.008 268);
-  --ring: var(--primary);
-  --edge: oklch(0.2 0.02 268 / 12%);
-  --shade: oklch(0.2 0.02 268 / 9%);
-  --overlay: oklch(0.2 0.02 268 / 32%);
+  --border: #e4e6ee;
+  --input: #d5d8e3;
+  --ring: #6366f1;
+  --spark: #6366f1;
+  --spark-alt: #06b6d4;
+  --edge: rgb(17 19 27 / 11%);
+  --shade: rgb(17 19 27 / 8%);
+  --overlay: rgb(17 19 27 / 32%);
 }
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.18 0.008 268);
-  --foreground: oklch(0.95 0.004 268);
-  --card: oklch(0.255 0.01 268);
-  --popover: oklch(0.265 0.011 268);
-  --primary: oklch(0.94 0.004 268);
-  --primary-foreground: oklch(0.2 0.008 268);
-  --secondary: oklch(0.285 0.012 268);
-  --muted: oklch(0.255 0.01 268);
-  --muted-foreground: oklch(0.76 0.014 268);
-  --accent: oklch(0.335 0.014 268);
+  --background: #090a0f;
+  --foreground: #f1f2f7;
+  --card: #11131b;
+  --popover: #181b26;
+  --primary: #f1f2f7;
+  --primary-foreground: #090a0f;
+  --secondary: #181b26;
+  --muted: #181b26;
+  --muted-foreground: #a3a8b8;
+  --accent: #232738;
   --destructive: oklch(0.7 0.18 22);
-  --destructive-foreground: oklch(0.18 0.008 268);
+  --destructive-foreground: #090a0f;
   --success: oklch(0.76 0.15 155);
   --warning: oklch(0.8 0.14 80);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 16%);
-  --edge: oklch(1 0 0 / 14%);
-  --shade: oklch(0 0 0 / 32%);
-  --overlay: oklch(0 0 0 / 55%);
+  --border: rgb(255 255 255 / 8%);
+  --input: rgb(255 255 255 / 14%);
+  --ring: #6366f1;
+  --spark: #818cf8;
+  --spark-alt: #22d3ee;
+  --edge: rgb(255 255 255 / 10%);
+  --shade: rgb(0 0 0 / 40%);
+  --overlay: rgb(0 0 0 / 60%);
 }
 
 :root[data-board-theme='soft'] {
@@ -127,6 +138,8 @@
   --border: #d8cebf;
   --input: #ddd4c7;
   --ring: #b8aa97;
+  --spark: #96643c;
+  --spark-alt: #5d8069;
 }
 
 :root[data-board-theme='retro'] {
@@ -147,6 +160,8 @@
   --border: #d8c49d;
   --input: #dfccab;
   --ring: #b9965b;
+  --spark: #b0561f;
+  --spark-alt: #2b7a72;
 }
 
 :root[data-board-theme='starry'] {
@@ -169,6 +184,8 @@
   --border: rgba(189, 213, 233, 0.18);
   --input: rgba(189, 213, 233, 0.16);
   --ring: #7fb4d6;
+  --spark: #8cc4ea;
+  --spark-alt: #f2d58a;
 }
 
 :root[data-board-theme='colorful'] {
@@ -189,6 +206,8 @@
   --border: #b9e4f6;
   --input: #c7ebf8;
   --ring: #77b6d6;
+  --spark: #a03fd0;
+  --spark-alt: #0891b2;
 }
 
 @layer base {
@@ -203,6 +222,10 @@
 
 .board-wrapper {
   touch-action: none;
+}
+
+[data-handdrawn='true'] .plait-board-container {
+  --board-font: 'Shantell Sans', Geist, sans-serif;
 }
 
 /* Plait sizes a mind map's main node for ROOT_TOPIC_FONT_SIZE. */
@@ -273,8 +296,7 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
-  color: var(--foreground);
-  transition: opacity 450ms ease-out;
+  transition: opacity 700ms ease-out;
 }
 
 @keyframes shimmer {
@@ -308,6 +330,17 @@
   to {
     mask-position: 0 0;
   }
+}
+
+.shine {
+  background-image: linear-gradient(110deg, transparent 38%, rgb(255 255 255 / 32%) 50%, transparent 62%);
+  background-position: 150% 0;
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+}
+
+.shine:hover {
+  background-position: -50% 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

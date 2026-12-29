@@ -46,6 +46,13 @@ export const LIGHT_BOARD_FILLS: BoardFillColors = {
   noteSurface: '#ffffde',
 };
 export const DARK_BOARD_FILLS: BoardFillColors = {
+  surface: '#181b26',
+  mutedSurface: '#11131b',
+  accentSurface: '#1f2147',
+  noteSurface: '#3b3320',
+};
+/** Dark fills of boards saved before the palette changed. */
+export const LEGACY_DARK_BOARD_FILLS: BoardFillColors = {
   surface: '#1f2937',
   mutedSurface: '#262b33',
   accentSurface: '#1c2742',
@@ -98,8 +105,8 @@ function getGridThemeColors(theme: BoardThemeMode): GridThemeColors {
   switch (theme) {
     case 'dark':
       return {
-        primary: '#404040',
-        major: '#555555',
+        primary: '#2b2f3d',
+        major: '#3d4256',
         background: GRID_BACKGROUND_COLORS.dark,
       };
     case 'soft':
@@ -160,7 +167,7 @@ function getRuledColors(theme: BoardThemeMode): GridThemeColors {
       return {
         primary: '#3b4048',
         major: '#4b5563',
-        background: '#18181b',
+        background: '#0d0f16',
       };
     case 'starry':
       return {

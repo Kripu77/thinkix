@@ -23,7 +23,12 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
   const [nicknameDialogOpen, setNicknameDialogOpen] = useState(false);
 
   const status = isConnected ? 'connected' : isReconnecting ? 'reconnecting' : 'disconnected';
-  const statusDot = <div className={cn('size-2 shrink-0 rounded-full', STATUS_DOT[status])} />;
+  const statusDot = (
+    <div className="relative size-2 shrink-0">
+      {isConnected && <div className="absolute inset-0 rounded-full bg-success motion-safe:animate-ping" />}
+      <div className={cn('relative size-2 rounded-full', STATUS_DOT[status])} />
+    </div>
+  );
   const statusText = {
     connected: userCount === 1 ? 'Just you' : `${userCount} online`,
     reconnecting: 'Reconnecting…',

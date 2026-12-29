@@ -27,7 +27,7 @@ export function TextColorDropdown({
   };
 
   return (
-    <div className="relative">
+    <div className="sm:relative">
       <button
         ref={triggerRef}
         type="button"

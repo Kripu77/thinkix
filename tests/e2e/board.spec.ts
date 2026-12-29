@@ -167,7 +167,7 @@ test('mind map text fills its node at any size', async ({ page }) => {
 
   await pickTool(page, 'Select');
   await page.keyboard.press(`${MOD}+a`);
-  await page.getByRole('button', { name: '18', exact: true }).click();
+  await page.getByRole('button', { name: 'Font', exact: true }).click();
   await page.getByRole('slider').press('End');
   await expect(page.locator('[data-slate-leaf]')).not.toHaveCSS('font-size', '18px');
   await expect.poll(misalignment).toBeLessThan(5);
@@ -233,6 +233,46 @@ test('keys pick tools, Escape leaves them, and a double-click writes text', asyn
   await isPicked('Select');
   await page.mouse.click(900, 650);
   await expect.poll(async () => JSON.stringify((await savedBoards(page))[0].elements)).toContain('hop');
+});
+
+test('hand-drawn style redraws what is already there, and turns back off', async ({ page }) => {
+  await openBoard(page);
+  await pickTool(page, 'rectangle');
+  await drag(page, [500, 300], [700, 400]);
+  await page.keyboard.press('Escape');
+  await page.mouse.dblclick(600, 350);
+  await page.keyboard.type('Plan');
+  await page.mouse.click(300, 600);
+
+  const outline = page.locator('.element-host path').first();
+  const text = page.locator('.element-host .plait-text-container');
+  const crisp = (await outline.getAttribute('d'))!;
+  const toggle = page.getByRole('button', { name: 'Hand-drawn style' });
+  await toggle.click();
+  await expect(outline).not.toHaveAttribute('d', crisp);
+  await expect(text).toHaveCSS('font-family', /^"Shantell Sans"/);
+
+  await page.mouse.click(600, 350);
+  await page.getByRole('button', { name: 'Font', exact: true }).click();
+  await page.getByRole('button', { name: 'Code', exact: true }).click();
+  await expect(text.locator('[data-slate-leaf]')).toHaveCSS('font-family', /^"JetBrains Mono"/);
+  await toggle.click();
+  await expect(outline).toHaveAttribute('d', crisp);
+});
+
+test('the command palette finds tools, themes and actions from the keyboard', async ({ page }) => {
+  await openBoard(page);
+  await page.keyboard.press(`${MOD}+k`);
+  await page.keyboard.type('ellip');
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('command-palette')).toBeHidden();
+  await drag(page, [500, 300], [700, 400]);
+  await expect.poll(() => elementCount(page)).toBe(1);
+
+  await page.keyboard.press(`${MOD}+k`);
+  await page.keyboard.type('dark');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
 test('typed text is kept', async ({ page }) => {

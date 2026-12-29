@@ -34,6 +34,8 @@ describe('syncElementsForBoardTheme', () => {
     ['text on a custom dark fill', shape({ fill: '#1e293b' }), 'default', { fill: '#1e293b', text: { children: [{ color: '#f8fafc' }] } }],
     ['a custom text colour', shape({ fill: '#bbf7d0' }, '#ff00aa'), 'dark', { text: { children: [{ color: '#ff00aa' }] } }],
     ['a translucent fill', shape({ fill: 'rgba(255, 255, 255, 0.5)' }), 'dark', { fill: 'rgba(255, 255, 255, 0.5)' }],
+    ['text on a pale tint', shape({ fill: 'rgba(16, 185, 129, 0.14)' }, '#f8fafc'), 'default', { text: { children: [{ color: '#000000' }] } }],
+    ['a dark fill from an older board', shape({ fill: '#1f2937' }), 'dark', { fill: '#181b26' }],
     ['a mind root without a fill', mind({ isRoot: true }), 'starry', { fill: '#17344b' }],
     ['a dark mind root on a light board', mind({ isRoot: true, fill: '#1f2937' }), 'default', { fill: '#f5f5f5' }],
     ['a mind topic on a custom fill', mind({ fill: '#bbf7d0' }), 'dark', { data: { topic: { children: [{ color: '#000000' }] } } }],

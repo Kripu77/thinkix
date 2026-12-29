@@ -53,7 +53,7 @@ export function ColorDropdown({
   };
 
   return (
-    <div className="relative" data-testid={`${type}-dropdown`}>
+    <div className="sm:relative" data-testid={`${type}-dropdown`}>
       <button
         ref={triggerRef}
         type="button"

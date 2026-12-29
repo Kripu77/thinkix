@@ -113,8 +113,14 @@ export const OTHER_TOOL_CONFIGS: ToolConfig[] = [
   { id: 'image', icon: <ImageIcon />, label: 'Image', shortcut: 'I' },
 ];
 
+export const ALL_TOOLS = [
+  ...BASIC_TOOLS,
+  ...DRAWING_SECTION_TOOLS,
+  ARROW_TOOL,
+  ...SHAPE_TOOL_CONFIGS,
+  ...OTHER_TOOL_CONFIGS,
+];
+
 export const TOOL_SHORTCUTS = new Map(
-  [...BASIC_TOOLS, ...DRAWING_SECTION_TOOLS, ARROW_TOOL, ...SHAPE_TOOL_CONFIGS, ...OTHER_TOOL_CONFIGS].flatMap(
-    ({ id, shortcut }) => (shortcut ? [[shortcut.toLowerCase(), id] as const] : []),
-  ),
+  ALL_TOOLS.flatMap(({ id, shortcut }) => (shortcut ? [[shortcut.toLowerCase(), id] as const] : [])),
 );

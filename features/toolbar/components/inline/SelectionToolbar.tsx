@@ -17,7 +17,7 @@ import {
   Transforms,
 } from '@plait/core';
 import { PropertyTransforms, StrokeStyle } from '@plait/common';
-import { applyTextMark, applyTextColor, applyFontSize } from '@thinkix/plait-utils';
+import { applyTextMark, applyTextColor, applyFontFamily, applyFontSize } from '@thinkix/plait-utils';
 import {
   PlaitDrawElement,
   isClosedDrawElement,
@@ -31,16 +31,18 @@ import { isNoColor, cn, Button } from '@thinkix/ui';
 import { useFloating, flip, offset, shift } from '@floating-ui/react';
 import { getMemorizeKey } from '@plait/draw';
 import {
+  SparkleIcon,
   TextBIcon,
   TextItalicIcon,
   TextStrikethroughIcon,
   TextUnderlineIcon,
 } from '@phosphor-icons/react';
+import { useAgentStore } from '@/features/agent/agent-store';
 import { THEME } from '@/shared/constants';
 import { ColorDropdown } from './ColorDropdown';
 import { ArrowDropdown } from './ArrowDropdown';
 import { TextColorDropdown } from './TextColorDropdown';
-import { FontSizeControl } from './FontSizeControl';
+import { FontControl } from './FontControl';
 import {
   getElementColors,
   hasClosedShape,
@@ -60,8 +62,11 @@ const TEXT_MARKS = [
   { mark: 'strike', label: 'Strikethrough', Icon: TextStrikethroughIcon },
 ] as const;
 
+const SEPARATOR = cn(THEME.toolbar.separator, 'max-sm:hidden');
+
 export function SelectionToolbar() {
   const board = useBoard();
+  const askAbout = useAgentStore((state) => state.askAbout);
   const [movingOrDragging, setMovingOrDragging] = useState(false);
 
   const { refs, floatingStyles } = useFloating({
@@ -203,10 +208,6 @@ export function SelectionToolbar() {
     applyTextColor(board, newColor);
   };
 
-  const setFontSize = (size: string) => {
-    applyFontSize(board, size);
-  };
-
   if (!colors) return null;
 
   const hasFill = hasClosedShape(board, selectedElements);
@@ -225,6 +226,19 @@ export function SelectionToolbar() {
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
     >
+      <Button
+        variant="ghost"
+        size="sm"
+        className="px-2"
+        aria-label="Ask Thinkix about the selection"
+        data-testid="ask-about-selection"
+        onClick={() => askAbout(selectedElements.map(({ id }) => id))}
+      >
+        <SparkleIcon className="size-4.5 text-spark" />
+        <span className="max-sm:hidden">Ask</span>
+      </Button>
+      {(hasFill || hasStroke || hasText) && <div className={SEPARATOR} />}
+
       {hasFill && (
         <ColorDropdown
           type="fill"
@@ -238,7 +252,7 @@ export function SelectionToolbar() {
 
       {hasStroke && (
         <>
-          {hasFill && <div className={THEME.toolbar.separator} />}
+          {hasFill && <div className={SEPARATOR} />}
           <ColorDropdown
             type="stroke"
             currentColor={colors.stroke}
@@ -255,7 +269,7 @@ export function SelectionToolbar() {
 
       {isArrowLineOnly(selectedElements) && (
         <>
-          {(hasFill || hasStroke) && <div className={THEME.toolbar.separator} />}
+          {(hasFill || hasStroke) && <div className={SEPARATOR} />}
           <ArrowDropdown
             lineShape={colors.arrowLineShape}
             onLineShapeChange={handleArrowLineShapeChange}
@@ -269,7 +283,7 @@ export function SelectionToolbar() {
       {hasText && (
         <>
           {(hasFill || hasStroke || isArrowLineOnly(selectedElements)) && (
-            <div className={THEME.toolbar.separator} />
+            <div className={SEPARATOR} />
           )}
           <div className="flex items-center gap-0.5">
             {TEXT_MARKS.map(({ mark, label, Icon }) => (
@@ -287,11 +301,13 @@ export function SelectionToolbar() {
               </Button>
             ))}
 
-            <div className={THEME.toolbar.separator} />
+            <div className={SEPARATOR} />
 
-            <FontSizeControl
+            <FontControl
+              currentFontFamily={colors.textMarks.fontFamily}
               currentFontSize={colors.textMarks.fontSize || '16'}
-              onChange={setFontSize}
+              onFamilyChange={(family) => applyFontFamily(board, family)}
+              onSizeChange={(size) => applyFontSize(board, size)}
             />
 
             <TextColorDropdown

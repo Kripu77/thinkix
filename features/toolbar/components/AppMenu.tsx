@@ -8,7 +8,11 @@ import {
   FolderOpenIcon,
   LinkSimpleIcon,
   ListIcon,
+  MagnifyingGlassIcon,
   PaletteIcon,
+  ScribbleIcon,
+  SparkleIcon,
+  SquaresFourIcon,
   TrashIcon,
   TreeStructureIcon,
   UserCircleIcon,
@@ -16,7 +20,6 @@ import {
 } from '@phosphor-icons/react';
 import { useBoard, useListRender } from '@plait-board/react-board';
 import {
-  PlaitBoard,
   ThemeColorMode,
   clearSelectedElement,
 } from '@plait/core';
@@ -57,10 +60,12 @@ import {
   type BoardElement,
   logger,
 } from '@thinkix/collaboration';
-import { THEME } from '@/shared/constants';
+import { useAgentStore } from '@/features/agent/agent-store';
+import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { ALL_TOOLS, THEME } from '@/shared/constants';
+import { CommandPalette, type PaletteGroup } from './CommandPalette';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
-import { refreshGrid } from '@/features/board/grid';
-import { syncElementsForBoardTheme } from '@/features/board/utils';
+import { redrawBoard, syncElementsForBoardTheme } from '@/features/board/utils';
 import posthog from 'posthog-js';
 
 interface AppMenuProps {
@@ -80,7 +85,7 @@ interface AppMenuProps {
 // Previews show every theme at once, so they cannot follow the active theme's tokens.
 const THEME_SWATCHES: Record<BoardThemeMode, string> = {
   default: 'bg-white',
-  dark: 'bg-zinc-900',
+  dark: 'bg-[#090a0f]',
   soft: 'bg-stone-100',
   retro: 'bg-amber-50',
   starry: 'bg-slate-900',
@@ -93,7 +98,12 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const syncBusContext = useOptionalSyncBus();
   const collaborationContext = useOptionalYjsCollaboration();
   const currentBoard = useBoardStore((state) => state.currentBoard);
+  const boards = useBoardStore((state) => state.boards);
   const createBoard = useBoardStore((state) => state.createBoard);
+  const switchBoard = useBoardStore((state) => state.switchBoard);
+  const toggleAgent = useAgentStore((state) => state.toggle);
+  const { state: boardState, setActiveTool, toggleHanddrawn } = useBoardState();
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
   const [isMarkdownDialogOpen, setIsMarkdownDialogOpen] = useState(false);
@@ -101,15 +111,6 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const [isNicknameDialogOpen, setIsNicknameDialogOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const renderBoard = () => {
-    listRender.update(board.children, {
-      board,
-      parent: board,
-      parentG: PlaitBoard.getElementHost(board),
-    });
-    refreshGrid(board);
-  };
 
   const persistCurrentBoard = async () => {
     if (currentBoard) await saveCanvas(currentBoard.id, board);
@@ -161,9 +162,8 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
 
   const handleThemeChange = (themeColorMode: BoardThemeMode) =>
     runTask('Failed to change theme', async () => {
-      board.children = syncElementsForBoardTheme(board.children, themeColorMode);
       board.theme = { themeColorMode: ThemeColorMode[themeColorMode] };
-      renderBoard();
+      redrawBoard(board, listRender, syncElementsForBoardTheme(board.children, themeColorMode));
       collaborationContext?.setBoardState(board.children as unknown as BoardElement[], board.theme);
       await persistCurrentBoard();
       posthog.capture('board_theme_changed', { theme: themeColorMode });
@@ -176,8 +176,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       clearSelectedElement(board);
       // Old undo steps point at paths that no longer exist.
       board.history = { undos: [], redos: [] };
-      board.children = [];
-      renderBoard();
+      redrawBoard(board, listRender, []);
       syncBusContext?.emitLocalChange([]);
       await persistCurrentBoard();
       posthog.capture('board_cleared', { element_count: elementCount });
@@ -185,7 +184,8 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
     if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
-    const handler = { o: handleOpenFile, s: handleSaveFile }[event.key.toLowerCase()];
+    const openPalette = () => setIsPaletteOpen((open) => !open);
+    const handler = { k: openPalette, o: handleOpenFile, s: handleSaveFile }[event.key.toLowerCase()];
     if (!handler) return;
     event.preventDefault();
     if (!isBusy && !event.repeat) void handler();
@@ -200,6 +200,53 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const currentThemeMode = getBoardThemeMode(board.theme);
   const currentThemeLabel =
     BOARD_THEME_OPTIONS.find((theme) => theme.value === currentThemeMode)?.label ?? 'Light';
+
+  const paletteGroups: PaletteGroup[] = [
+    {
+      heading: 'Actions',
+      actions: [
+        { id: 'ask', label: 'Ask Thinkix', icon: <SparkleIcon />, hint: '⌘J', keywords: ['ai', 'chat'], run: toggleAgent },
+        {
+          id: 'handdrawn',
+          label: boardState.handdrawn ? 'Turn off hand-drawn style' : 'Turn on hand-drawn style',
+          icon: <ScribbleIcon />,
+          keywords: ['sketch', 'rough'],
+          run: toggleHanddrawn,
+        },
+        { id: 'open', label: 'Open file', icon: <FolderOpenIcon />, hint: '⌘O', run: handleOpenFile },
+        { id: 'save', label: 'Save file', icon: <FloppyDiskIcon />, hint: '⌘S', run: handleSaveFile },
+        { id: 'svg', label: 'Export SVG', icon: <FileImageIcon />, run: () => handleExport('svg') },
+        { id: 'png', label: 'Export PNG', icon: <FileImageIcon />, run: () => handleExport('png') },
+        { id: 'markdown', label: 'Markdown to mind map', icon: <TreeStructureIcon />, run: () => setIsMarkdownDialogOpen(true) },
+        { id: 'mermaid', label: 'Mermaid to board', icon: <MermaidIcon />, run: () => setIsMermaidDialogOpen(true) },
+      ],
+    },
+    {
+      heading: 'Tools',
+      actions: ALL_TOOLS.map(({ id, label, icon, shortcut }) => ({
+        id: `tool-${id}`,
+        label,
+        icon,
+        hint: shortcut,
+        run: () => setActiveTool(id),
+      })),
+    },
+    {
+      heading: 'Boards',
+      actions: boards
+        .filter(({ id }) => id !== currentBoard?.id)
+        .map(({ id, name }) => ({ id: `board-${id}`, label: name, icon: <SquaresFourIcon />, run: () => void switchBoard(id) })),
+    },
+    {
+      heading: 'Theme',
+      actions: BOARD_THEME_OPTIONS.map(({ value, label }) => ({
+        id: `theme-${value}`,
+        label,
+        icon: <PaletteIcon />,
+        run: () => void handleThemeChange(value),
+      })),
+    },
+  ].filter(({ actions }) => actions.length > 0);
 
   return (
     <>
@@ -224,6 +271,14 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           data-testid="app-menu-content"
           side="bottom"
         >
+          <DropdownMenuItem onSelect={() => setIsPaletteOpen(true)}>
+            <MagnifyingGlassIcon />
+            Search commands
+            <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
           <DropdownMenuLabelItem>File</DropdownMenuLabelItem>
 
           <DropdownMenuItem
@@ -387,6 +442,8 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <CommandPalette groups={paletteGroups} open={isPaletteOpen} onOpenChange={setIsPaletteOpen} />
 
       <Dialog open={isClearDialogOpen} onOpenChange={setIsClearDialogOpen}>
         <DialogContent className="max-w-sm">
