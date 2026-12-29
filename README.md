@@ -1,64 +1,123 @@
 # Thinkix
 
-Thinkix is an AI-native infinite canvas for visual thinking. You can sketch, map ideas, build diagrams, and then ask an agent to inspect the board, create new structures, or edit what is already on the canvas.
+Thinkix is an infinite whiteboard where you and an AI assistant draw on the same board.
 
-![thinkix-demo](https://github.com/user-attachments/assets/58deb4f4-9a7b-4423-8cc5-91da88afe3a9)
+**[Open Thinkix](https://www.thinkix.app)**
 
-## Why Thinkix
+![The assistant draws an order tracking diagram from one sentence. A second person moves a box and leaves a comment. A trip plan template joins the board, then three frames are presented with a laser pointer.](.github/assets/thinkix-demo.gif)
 
-Most whiteboards stop at drawing, and most AI tools stop at chat. Thinkix combines both:
+## What people use it for
 
-- AI can read the active board state
-- AI can create diagrams directly on the canvas
-- AI can modify existing board content with board-aware tools
-- Humans and AI work in the same visual space instead of separate tabs
+- **Planning.** Lay out a week, a trip, a project kickoff or a content plan.
+- **Workshops.** Collect ideas on sticky notes, group them, and run a team retro on a shared board.
+- **Teaching.** Turn an outline into a mind map, then present it one frame at a time.
+- **System design.** Describe a system in a sentence, then edit the diagram the assistant draws.
 
-## Current Capabilities
+## What you can do
 
-- Infinite canvas with pan, zoom, selection, and history
-- Mind maps, freehand drawing, shapes, arrows, text, sticky notes, and images
-- Multiple boards with local persistence
-- Live collaboration with Liveblocks
-- An assistant that runs on Claude (Haiku 5.5)
-- Drawings that appear on the board line by line while the assistant is still writing them
-- Agent tools for board inspection, search, creation, patching, selection, and layout-aware inserts
-- Mermaid and markdown-to-mindmap flows that insert directly onto the board
-- Import/export for `.thinkix`, SVG, PNG, and JPG
+### Draw
 
-## Signature Workflows
+The board has shapes, arrows, text, sticky notes, mind maps, images and freehand drawing. Boards save in your browser as you work, and you can keep as many as you like.
 
-Try one of these first:
+### Ask the assistant
 
-- Turn rough notes into a mind map
-- Generate a system design diagram from a prompt
-- Ask the agent to inspect an existing board and restructure it
-- Research a topic and map the findings onto the canvas
+Press `Cmd/Ctrl + J` and describe a diagram. It appears on the board line by line while the assistant is still writing it.
 
-The agent pane opens with `Cmd/Ctrl + J`.
+The assistant can read, search, edit and rearrange the board. It can start from a template. It can search the web when the server has an `EXA_API_KEY`. It runs on Claude Haiku 5.5.
 
-## Quick Start
+Select part of the board to ask about only that part. In browsers with speech recognition, you can dictate a message.
 
-### Prerequisites
+Some prompts to try:
 
-- [Bun](https://bun.sh)
+- `Create a system design diagram for a ride-sharing app and highlight the real-time components.`
+- `Turn the notes on this board into a decision tree.`
+- `Make a mind map from these product launch notes.`
 
-### Install
+### Start from a template
+
+There are 21 templates in six groups: Ideas, Team, Business, Study, Home and Engineering. Eight of them have a Simple and a Full version. The Simple brainstorm is a set of grouped notes with dots to vote. The Full one is a 50 minute workshop. Open the templates from the main menu, or from the button on an empty board.
+
+### Present with frames
+
+Draw a frame around each part of the board, then press Present. Thinkix shows the frames in order. You can point with the laser and show or hide comments. On a shared board, other people can follow your screen as you present.
+
+### Work together
+
+Send a link, and other people can edit the board with you. You see their cursors move. Anyone on the board can pin a comment, reply and resolve it. Comments also work on a board you have not shared, and other people see them once you share it.
+
+### Use it on a phone
+
+On a small screen the tools move into bars at the top and bottom. The assistant and the templates open over the board.
+
+### Import and export
+
+Paste Mermaid to get an editable diagram, or Markdown to get a mind map. Save a board as a `.thinkix` file, or export it as SVG, PNG or JPG.
+
+## Shortcuts
+
+| Key | Action |
+| --- | --- |
+| `Cmd/Ctrl + J` | Open the assistant |
+| `Cmd/Ctrl + Enter` | Present |
+| `V` `H` | Select, pan |
+| `R` `O` `D` | Rectangle, ellipse, diamond |
+| `A` `P` `E` | Arrow, freehand, eraser |
+| `T` `N` `M` `I` | Text, sticky note, mind map, image |
+| `F` | Frame |
+| `C` | Comment |
+| `K` | Laser |
+
+While you present, `←` and `→` move between frames, `G` lists them and `Esc` stops presenting.
+
+## Run it yourself
+
+You need [Bun](https://bun.sh).
 
 ```bash
 bun install
+bun dev
 ```
 
-### Configure Environment
+Open [http://localhost:3000](http://localhost:3000). Drawing, templates, frames and comments work without any keys.
 
-Copy the template if you want server-backed AI, collaboration, analytics, or web search:
+To turn on the assistant, shared boards, web search or analytics, copy the example file and fill in the keys you need:
 
 ```bash
 cp .env.example .env.local
 ```
 
-### Run Redis Locally (Optional)
+### Environment variables
 
-With Docker, you can test request limits and replies that survive a reload:
+| Variable | Purpose |
+| --- | --- |
+| `ANTHROPIC_API_KEY` | Turns on the assistant. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis, which counts assistant requests and stores a running reply, so that it continues after a page reload. The Upstash integration on the Vercel Marketplace sets both. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. |
+| `VISITOR_SECRET` | Signs the cookie that identifies a visitor. In production, the assistant and shared boards both need one of at least 32 characters (`openssl rand -base64 32`). If you change it, every visitor counts as a new one. |
+| `LIVEBLOCKS_SECRET_KEY` | Turns on shared boards. |
+| `EXA_API_KEY` | Lets the assistant search the web. |
+| `NEXT_PUBLIC_POSTHOG_KEY` | Turns on PostHog analytics. |
+
+The server reads every key except the PostHog one, and never sends them to the browser.
+
+### Assistant limits
+
+Each visitor gets 40 requests a day. A request is one message. The count starts again at midnight UTC.
+
+The assistant usually takes 2 to 5 steps to answer a request. Steps have their own limits:
+
+| Who | Steps |
+| --- | --- |
+| One visitor | 60 every 10 minutes, 200 a day |
+| One network address | 180 every 10 minutes |
+| The whole site | 1,000 a day |
+
+In a production build, the assistant refuses every request when `VISITOR_SECRET` or Redis is missing, or when Redis does not answer. `bun dev` runs without either, and sets no limits until you add Redis.
+
+The network address comes from the `x-forwarded-for` header, which Vercel sets itself. On another host, make sure your proxy overwrites it.
+
+### Run Redis locally (optional)
+
+You need Redis to test the request limits, and replies that continue after a page reload. Docker can run it:
 
 ```bash
 docker compose up -d   # start
@@ -74,149 +133,57 @@ KV_REST_API_TOKEN=local-only
 
 Once they are set, the assistant needs Redis running. Remove them to work without it.
 
-### Run the App
+## Development
 
 ```bash
-bun dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
-
-## Environment Variables
-
-### AI
-
-| Variable | Purpose |
-| --- | --- |
-| `ANTHROPIC_API_KEY` | Turns on the assistant. Read only on the server, never sent to the browser. |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis store that counts assistant requests. The Upstash integration on the Vercel Marketplace sets both. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. |
-
-The assistant has no login, so each visitor gets 40 requests a day. A request is one message; the pane shows how many are left, and they come back at midnight UTC. Answering one usually takes 2 to 5 steps, which have their own limits: 60 per visitor and 180 per network address every 10 minutes, 200 a day per visitor, and 1,000 a day for the whole site. A visitor is remembered by the cookie `VISITOR_SECRET` signs. A production build refuses every request when that secret or the store is missing, or the store does not answer. `bun dev` runs without either, and nothing is limited until a store is set.
-
-The address comes from the `x-forwarded-for` header, which Vercel sets itself. On another host, make sure your proxy overwrites it.
-
-### Collaboration
-
-| Variable | Purpose |
-| --- | --- |
-| `LIVEBLOCKS_SECRET_KEY` | Required for collaboration auth |
-| `VISITOR_SECRET` | Signs the cookie that remembers a visitor. Production needs one of at least 32 characters (`openssl rand -base64 32`); changing it gives everyone a new identity |
-
-### Search
-
-| Variable | Purpose |
-| --- | --- |
-| `EXA_API_KEY` | Enables server-side web search for the agent |
-
-### Analytics
-
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_POSTHOG_KEY` | Optional PostHog project key |
-
-## Example Prompts
-
-- `Create a system design diagram for a ride-sharing app and highlight the real-time components.`
-- `Inspect this board and turn the current notes into a cleaner decision tree.`
-- `Research the top technology trends for 2026 and build a visual map with relationships.`
-- `Create a mind map from these rough product launch notes.`
-
-## Scripts
-
-```bash
-bun dev
+bun run lint
+bun run typecheck
+bun run test:run   # Vitest: unit, component and integration tests
+bun run test:e2e   # Playwright, against a production build
 bun run build
 bun start
-bun run lint
-bun run typecheck
-bun run test:run
-bun run test:e2e
 ```
 
-## Testing
+`bun run demo` records the GIF above. It needs ffmpeg, a running app with `LIVEBLOCKS_SECRET_KEY` set, and Playwright's Chromium. Set `DEMO_URL` if the app is not on port 3000.
 
-Thinkix uses:
-
-- Vitest for unit, component, and integration coverage
-- Playwright for end-to-end coverage
-
-Run the core validation set:
-
-```bash
-bun run lint
-bun run typecheck
-bun run test:run
-bun run test:e2e
-```
-
-## Architecture Overview
-
-### App Surface
-
-- `app/page.tsx` loads the board and its room, and `app/board-layout.tsx` lays out the canvas, the bars and the assistant
-- `app/api/agent` streams AI responses and tool calls
-- `app/api/collaboration/auth` handles collaboration auth
-
-### Feature Modules
-
-- `features/board/` contains the Plait canvas, plugins, board utilities, and insertion logic
-- `features/agent/` contains the agent pane, tool rendering, tool execution, and serializer
-- `features/toolbar/` contains app, zoom, selection, and board toolbar controls
-- `features/dialogs/` contains import/transform flows such as Mermaid and markdown-to-mindmap
-
-### Workspace Packages
-
-- `@thinkix/ai` for models, prompts, and tool schemas
-- `thinkix-dsl` for the board language: the streaming parser and the guide the model reads
-- `@thinkix/storage` for IndexedDB-backed board persistence
-- `@thinkix/file-utils` for import/export flows
-- `@thinkix/plait-utils` for board helpers
-- `@thinkix/ui` for shared UI primitives
-- `@thinkix/collaboration` for collaboration support
-
-## Project Structure
+### Project structure
 
 ```text
 thinkix/
-├── app/
-│   ├── api/
-│   │   ├── agent/
-│   │   └── collaboration/
-│   ├── globals.css
-│   └── page.tsx
+├── app/                     # Pages, styles and API routes
+│   └── api/
+│       ├── agent/           # Streams the assistant's replies
+│       └── collaboration/   # Creates Liveblocks tokens
 ├── features/
-│   ├── agent/
-│   ├── board/
-│   ├── dialogs/
-│   ├── storage/
-│   └── toolbar/
+│   ├── agent/               # Assistant pane, its board commands and live drawing
+│   ├── board/               # Canvas, plugins and grid
+│   ├── collaboration/       # Sharing, rooms and cursors
+│   ├── comments/            # Pins, threads and the comment list
+│   ├── dialogs/             # Mermaid and Markdown import
+│   ├── frames/              # Frames and the frame list
+│   ├── present/             # Present mode
+│   ├── storage/             # Autosave and the board switcher
+│   ├── templates/           # The gallery and its boards
+│   └── toolbar/             # Toolbars and the main menu
 ├── packages/
-│   ├── ai/
-│   ├── collaboration/
-│   ├── file-utils/
-│   ├── mermaid-to-thinkix/
-│   ├── plait-utils/
-│   ├── shared/
-│   ├── storage/
-│   ├── thinkix-dsl/
-│   └── ui/
+│   ├── ai/                  # Model, prompts and tool schemas
+│   ├── collaboration/       # Yjs document, presence and shared comments
+│   ├── file-utils/          # Open, save and export
+│   ├── mermaid-to-thinkix/  # Turns Mermaid into board elements
+│   ├── plait-utils/         # Helpers for reading and changing a board
+│   ├── shared/              # Types and themes
+│   ├── storage/             # Boards in IndexedDB
+│   ├── thinkix-dsl/         # The language the assistant draws in
+│   └── ui/                  # Buttons, menus and other controls
+├── patches/                 # Fixes to the Plait packages
+├── scripts/                 # Coverage summary, comment lint rule and demo recorder
+├── shared/constants/        # Tools, icons and toolbar styles
 └── tests/
 ```
 
-## Known Limitations
-
-- The agent is optimized around supported board tools and diagram workflows, not arbitrary code execution.
-- Collaboration requires Liveblocks configuration.
-- Web search requires `EXA_API_KEY`.
-- Thinkix is still in active product iteration, so some UI flows may continue to evolve quickly.
-
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Security
-
-See [SECURITY.md](SECURITY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## Support Thinkix
 

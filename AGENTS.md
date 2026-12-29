@@ -29,16 +29,21 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/collaboration` | Room, invite and status UI. `useRoomSession`: the `?room=` parameter alone decides whether a tab collaborates. |
 | `features/frames` | The frame plugin, its actions, and the frame list. |
 | `features/present` | Present mode: the talk's state, bar and camera moves. |
+| `features/comments` | Pins, threads and the comment list, on shared and unshared boards. |
+| `features/templates` | The gallery. `templates.json` lists the templates and `boards/` holds one file per version. |
+| `features/toolbar` | Board, zoom and selection toolbars, and the main menu. |
 | `features/dialogs` | Mermaid and Markdown import. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | Models, system prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
+| `packages/file-utils` | Opens and saves `.thinkix` files, and exports SVG, PNG and JPG. |
 | `packages/plait-utils` | Helpers on a Plait board: what a frame is, its members and order; text marks; Markdown to a mind map. |
 | `packages/thinkix-dsl` | The language the assistant draws in: streaming parser and the guide the model reads. No dependencies. Its layout is in `features/agent/drawing`. |
 | `packages/mermaid-to-thinkix` | Renders with Mermaid, reads the laid-out SVG, returns Plait elements. |
 | `packages/shared` | Types and theme logic, no JSX. |
 | `packages/ui` | The only home for control styles. Feature code should not override them. |
 | `shared/constants` | Tools, icons, and the `THEME` class strings for floating bars. |
+| `scripts/demo` | Records the README GIF with `bun run demo`. Never runs in CI. |
 
 ## Rules that are easy to break
 
