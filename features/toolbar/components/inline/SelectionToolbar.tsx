@@ -27,6 +27,7 @@ import {
   DrawTransforms,
 } from '@plait/draw';
 import { MindElement } from '@plait/mind';
+import { isFrame } from '@thinkix/frames';
 import { isNoColor, cn, Button, Hint, LogoMark } from '@thinkix/ui';
 import { useFloating, flip, offset, shift } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';
@@ -41,6 +42,7 @@ import {
 import { useAgentStore } from '@/features/agent/agent-store';
 import { isCommentOpen, toSelectionPlace, useCommentMode, useCommentStore } from '@/features/comments';
 import { FrameActions } from '@/features/frames';
+import { FRAME_NAME_HEIGHT } from '@/features/frames/plugin/frame-name';
 import { THEME } from '@/shared/constants';
 import { ColorDropdown } from './ColorDropdown';
 import { ArrowDropdown } from './ArrowDropdown';
@@ -119,6 +121,7 @@ export function SelectionToolbar() {
   const { x, y, width, height } = showToolbar
     ? getRectangleByElements(board, selectedElements, false)
     : HIDDEN_RECTANGLE;
+  const nameHeight = selectedElements.length === 1 && isFrame(selectedElements[0]) ? FRAME_NAME_HEIGHT : 0;
 
   useEffect(() => {
     if (!showToolbar) return;
@@ -129,9 +132,9 @@ export function SelectionToolbar() {
     const [right, bottom] = toScreenPoint([x + width, y + height]);
 
     refs.setPositionReference({
-      getBoundingClientRect: () => new DOMRect(left, top, right - left, bottom - top),
+      getBoundingClientRect: () => new DOMRect(left, top - nameHeight, right - left, bottom - top + nameHeight),
     });
-  }, [board, board.viewport, showToolbar, x, y, width, height, refs]);
+  }, [board, board.viewport, showToolbar, x, y, width, height, nameHeight, refs]);
 
   const handleFillChange = (color: string) => {
     const fillColor = isNoColor(color) ? null : color;
