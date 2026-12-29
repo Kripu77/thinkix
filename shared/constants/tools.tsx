@@ -8,7 +8,9 @@ import {
   Circle,
   Diamond,
   Triangle,
-  Minus,
+  Octagon,
+  Pentagon,
+  Squircle,
   ArrowRight,
   Type,
   ImageIcon,
@@ -19,10 +21,10 @@ import {
   StickyNote,
   Shapes,
 } from 'lucide-react';
-import { MindMapIcon, LaserBeamIcon, HanddrawnIcon } from './icons';
+import { LaserBeamIcon, MindMapIcon, ParallelogramIcon, TrapezoidIcon } from './icons';
 
 export const ERASER_POINTER = 'eraser';
-export const LASER_POINTER = 'laser';
+const LASER_POINTER = 'laser';
 export const STICKY_NOTE_POINTER = 'sticky-note';
 
 export const TOOL_TO_POINTER: Record<DrawingTool, string> = {
@@ -71,25 +73,6 @@ export const DRAWING_TOOLS: Set<DrawingTool> = new Set([
   'mind',
 ]);
 
-export const SELECTION_TOOLS: DrawingTool[] = ['select'];
-export const NAVIGATION_TOOLS: DrawingTool[] = ['hand'];
-export const DRAWING_TOOLS_LIST: DrawingTool[] = ['draw', 'mind'];
-export const SHAPE_TOOLS: DrawingTool[] = [
-  'rectangle',
-  'ellipse',
-  'diamond',
-  'triangle',
-  'roundRectangle',
-  'parallelogram',
-  'trapezoid',
-  'pentagon',
-  'hexagon',
-  'octagon',
-  'star',
-  'cloud',
-];
-export const OTHER_TOOLS: DrawingTool[] = ['text', 'image', 'stickyNote'];
-
 export const DEFAULT_TOOL: DrawingTool = 'select';
 
 export const BASIC_TOOLS: ToolConfig[] = [
@@ -105,8 +88,6 @@ export const DRAWING_SECTION_TOOLS: ToolConfig[] = [
 
 export const ARROW_TOOL: ToolConfig = { id: 'arrow', icon: <ArrowRight />, label: 'Arrow' };
 
-export const HANDRAWN_ICON = <HanddrawnIcon />;
-
 export const SHAPE_DROPDOWN_ICON = <Shapes />;
 
 export const SHAPE_TOOL_CONFIGS: ToolConfig[] = [
@@ -114,27 +95,19 @@ export const SHAPE_TOOL_CONFIGS: ToolConfig[] = [
   { id: 'ellipse', icon: <Circle />, label: 'Ellipse' },
   { id: 'diamond', icon: <Diamond />, label: 'Diamond' },
   { id: 'triangle', icon: <Triangle />, label: 'Triangle' },
-  {
-    id: 'roundRectangle',
-    icon: <Square className="rounded-[2px]" />,
-    label: 'Rounded Rect',
-  },
-  {
-    id: 'parallelogram',
-    icon: <Minus className="-rotate-12" />,
-    label: 'Parallelogram',
-  },
-  { id: 'trapezoid', icon: <Minus className="rotate-12" />, label: 'Trapezoid' },
-  { id: 'pentagon', icon: <Hexagon />, label: 'Pentagon' },
+  { id: 'roundRectangle', icon: <Squircle />, label: 'Rounded rectangle' },
+  { id: 'parallelogram', icon: <ParallelogramIcon />, label: 'Parallelogram' },
+  { id: 'trapezoid', icon: <TrapezoidIcon />, label: 'Trapezoid' },
+  { id: 'pentagon', icon: <Pentagon />, label: 'Pentagon' },
   { id: 'hexagon', icon: <Hexagon />, label: 'Hexagon' },
-  { id: 'octagon', icon: <Hexagon />, label: 'Octagon' },
+  { id: 'octagon', icon: <Octagon />, label: 'Octagon' },
   { id: 'star', icon: <Star />, label: 'Star' },
   { id: 'cloud', icon: <Cloud />, label: 'Cloud' },
 ];
 
 export const OTHER_TOOL_CONFIGS: ToolConfig[] = [
-  { id: 'mind', icon: <MindMapIcon />, label: 'Mind Map' },
-  { id: 'stickyNote', icon: <StickyNote />, label: 'Sticky Note' },
+  { id: 'mind', icon: <MindMapIcon />, label: 'Mind map' },
+  { id: 'stickyNote', icon: <StickyNote />, label: 'Sticky note' },
   { id: 'text', icon: <Type />, label: 'Text' },
   { id: 'image', icon: <ImageIcon />, label: 'Image' },
 ];

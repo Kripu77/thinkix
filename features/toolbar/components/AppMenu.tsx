@@ -1,19 +1,17 @@
 'use client';
 
-import { useState } from 'react';
-import { FolderOpen, Save, Trash2, FileImage, ChevronRight, Menu, Users, Link2, UserCircle2, Palette, Check } from 'lucide-react';
+import { useEffect, useEffectEvent, useState } from 'react';
+import { FolderOpen, Save, Trash2, FileImage, Menu, Users, Link2, UserCircle2, Palette, Check } from 'lucide-react';
 import { MindMapIcon } from '@/shared/constants/icons';
 import { useBoard, useListRender } from '@plait-board/react-board';
 import {
-  BoardTransforms,
-  PlaitElement,
-  PlaitTheme,
   PlaitBoard,
-  Viewport,
   ThemeColorMode,
+  clearSelectedElement,
 } from '@plait/core';
-import { Button, cn } from '@thinkix/ui';
 import {
+  Button,
+  cn,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -24,8 +22,6 @@ import {
   DropdownMenuTrigger,
   DropdownMenuLabelItem,
   DropdownMenuShortcut,
-} from '@thinkix/ui';
-import {
   Dialog,
   DialogContent,
   DialogDescription,
@@ -40,7 +36,7 @@ import {
   exportAsPng,
   exportAsJpg,
 } from '@thinkix/file-utils';
-import { useBoardStore } from '@thinkix/storage';
+import { saveCanvas, useBoardStore } from '@/features/storage';
 import { MarkdownToMindmapDialog, MermaidToBoardDialog, MermaidIcon } from '@/features/dialogs';
 import {
   NicknameDialog,
@@ -48,7 +44,6 @@ import {
   useOptionalYjsCollaboration,
   type CollaborationUser,
   type BoardElement,
-  validateBoardElements,
   logger,
 } from '@thinkix/collaboration';
 import { THEME } from '@/shared/constants';
@@ -56,8 +51,6 @@ import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@th
 import { refreshGrid } from '@/features/board/grid';
 import { syncElementsForBoardTheme } from '@/features/board/utils';
 import posthog from 'posthog-js';
-
-export type { CollaborationUser };
 
 interface AppMenuProps {
   boardName?: string;
@@ -73,31 +66,14 @@ interface AppMenuProps {
   };
 }
 
-const THEME_PREVIEW_STYLES: Record<BoardThemeMode, { surface: string; accent: string }> = {
-  default: {
-    surface: 'bg-white border-zinc-200',
-    accent: 'bg-zinc-100 border-zinc-300',
-  },
-  dark: {
-    surface: 'bg-zinc-950 border-zinc-700',
-    accent: 'bg-zinc-800 border-zinc-600',
-  },
-  soft: {
-    surface: 'bg-stone-100 border-stone-300',
-    accent: 'bg-stone-200 border-stone-400',
-  },
-  retro: {
-    surface: 'bg-amber-50 border-amber-300',
-    accent: 'bg-amber-200 border-amber-500',
-  },
-  starry: {
-    surface: 'bg-slate-950 border-sky-700',
-    accent: 'bg-slate-800 border-sky-500',
-  },
-  colorful: {
-    surface: 'bg-cyan-50 border-cyan-300',
-    accent: 'bg-cyan-200 border-cyan-500',
-  },
+// Previews show every theme at once, so they cannot follow the active theme's tokens.
+const THEME_SWATCHES: Record<BoardThemeMode, string> = {
+  default: 'bg-white',
+  dark: 'bg-zinc-900',
+  soft: 'bg-stone-100',
+  retro: 'bg-amber-50',
+  starry: 'bg-slate-900',
+  colorful: 'bg-linear-to-br from-cyan-200 via-violet-200 to-rose-200',
 };
 
 export function AppMenu({ boardName, onEnableCollaboration, collaboration }: AppMenuProps) {
@@ -106,206 +82,109 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const syncBusContext = useOptionalSyncBus();
   const collaborationContext = useOptionalYjsCollaboration();
   const currentBoard = useBoardStore((state) => state.currentBoard);
-  const saveBoard = useBoardStore((state) => state.saveBoard);
+  const createBoard = useBoardStore((state) => state.createBoard);
   const [isOpen, setIsOpen] = useState(false);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
   const [isMarkdownDialogOpen, setIsMarkdownDialogOpen] = useState(false);
   const [isMermaidDialogOpen, setIsMermaidDialogOpen] = useState(false);
   const [isNicknameDialogOpen, setIsNicknameDialogOpen] = useState(false);
-  const [isExporting, setIsExporting] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isBusy, setIsBusy] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const clearAndLoad = (
-    elements: PlaitElement[],
-    viewport?: Viewport,
-    theme?: PlaitTheme
-  ) => {
-    board.children = elements;
-    board.viewport = viewport || { zoom: 1 };
-    if (theme) {
-      board.theme = theme;
-    }
+  const renderBoard = () => {
     listRender.update(board.children, {
-      board: board,
-      parent: board,
-      parentG: PlaitBoard.getElementHost(board),
-    });
-    refreshGrid(board);
-    BoardTransforms.fitViewport(board);
-  };
-
-  const persistCurrentBoard = async ({
-    elements = board.children,
-    viewport = {
-      x: board.viewport.x ?? 0,
-      y: board.viewport.y ?? 0,
-      zoom: board.viewport.zoom ?? 1,
-    },
-    theme = board.theme,
-  }: {
-    elements?: PlaitElement[];
-    viewport?: Viewport;
-    theme?: PlaitTheme;
-  } = {}) => {
-    if (!currentBoard) {
-      return;
-    }
-
-    await saveBoard({
-      id: currentBoard.id,
-      name: currentBoard.name,
-      elements,
-      viewport: {
-        x: viewport.x ?? 0,
-        y: viewport.y ?? 0,
-        zoom: viewport.zoom ?? 1,
-      },
-      theme: theme ?? currentBoard.theme,
-      createdAt: currentBoard.createdAt,
-      updatedAt: Date.now(),
-    });
-  };
-
-  const handleOpenFile = async () => {
-    setIsOpen(false);
-    setIsLoading(true);
-    try {
-      const data = await loadBoardFromFile();
-      if (data) {
-        clearAndLoad(data.elements, data.viewport, data.theme);
-        await persistCurrentBoard({
-          elements: data.elements,
-          viewport: data.viewport,
-          theme: data.theme ?? board.theme,
-        });
-
-        if (syncBusContext) {
-          const { valid, invalid } = validateBoardElements(data.elements);
-          if (invalid.length > 0) {
-            logger.warn(`Skipped ${invalid.length} invalid board elements during file load`, { invalidCount: invalid.length });
-          }
-          syncBusContext.emitLocalChange(valid);
-        } else {
-          logger.debug('SyncBus not available, skipping file load sync');
-        }
-
-        posthog.capture('board_file_opened', { board_name: boardName, element_count: data.elements.length });
-      }
-    } catch (error) {
-      logger.error('Failed to load file', error instanceof Error ? error : undefined);
-      posthog.captureException(error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleSaveFile = async () => {
-    setIsOpen(false);
-    setIsSaving(true);
-    try {
-      await saveBoardToFile(board, boardName);
-      posthog.capture('board_file_saved', { board_name: boardName, element_count: board.children.length });
-    } catch (error) {
-      logger.error('Failed to save file', error instanceof Error ? error : undefined);
-      posthog.captureException(error);
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleExportSvg = async () => {
-    setIsOpen(false);
-    setIsExporting(true);
-    try {
-      await exportAsSvg(board, boardName);
-      posthog.capture('board_exported', { format: 'svg', board_name: boardName });
-    } catch (error) {
-      logger.error('Failed to export SVG', error instanceof Error ? error : undefined);
-      posthog.captureException(error);
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const handleExportPng = async (transparent: boolean) => {
-    setIsOpen(false);
-    setIsExporting(true);
-    try {
-      await exportAsPng(board, transparent, boardName);
-      posthog.capture('board_exported', { format: 'png', transparent, board_name: boardName });
-    } catch (error) {
-      logger.error('Failed to export PNG', error instanceof Error ? error : undefined);
-      posthog.captureException(error);
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const handleExportJpg = async () => {
-    setIsOpen(false);
-    setIsExporting(true);
-    try {
-      await exportAsJpg(board, boardName);
-      posthog.capture('board_exported', { format: 'jpg', board_name: boardName });
-    } catch (error) {
-      logger.error('Failed to export JPG', error instanceof Error ? error : undefined);
-      posthog.captureException(error);
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  const handleClearBoard = () => {
-    setIsOpen(false);
-    setIsClearDialogOpen(true);
-  };
-
-  const handleThemeChange = async (themeColorMode: BoardThemeMode) => {
-    setIsOpen(false);
-
-    const theme: PlaitTheme = { themeColorMode: ThemeColorMode[themeColorMode] };
-    const nextElements = syncElementsForBoardTheme(board.children, themeColorMode);
-
-    board.children = nextElements;
-    board.theme = theme;
-    listRender.update(nextElements, {
       board,
       parent: board,
       parentG: PlaitBoard.getElementHost(board),
     });
     refreshGrid(board);
-
-    if (collaborationContext) {
-      collaborationContext.setBoardState(nextElements as unknown as BoardElement[], theme);
-    }
-
-    await persistCurrentBoard({ elements: nextElements, theme });
-
-    posthog.capture('board_theme_changed', {
-      board_name: boardName,
-      theme: themeColorMode,
-    });
   };
 
-  const confirmClearBoard = () => {
-    setIsClearDialogOpen(false);
-    const elementCount = board.children.length;
-    clearAndLoad([]);
-    void persistCurrentBoard({
-      elements: [],
-      viewport: { x: board.viewport.x ?? 0, y: board.viewport.y ?? 0, zoom: board.viewport.zoom ?? 1 },
-      theme: board.theme,
+  const persistCurrentBoard = async () => {
+    if (currentBoard) await saveCanvas(currentBoard.id, board);
+  };
+
+  const runTask = async (failure: string, task: () => Promise<void>) => {
+    setIsOpen(false);
+    setIsBusy(true);
+    try {
+      await task();
+    } catch (error) {
+      logger.error(failure, error instanceof Error ? error : undefined);
+      posthog.captureException(error);
+      setErrorMessage(error instanceof Error ? error.message : failure);
+    } finally {
+      setIsBusy(false);
+    }
+  };
+
+  const handleOpenFile = () =>
+    runTask('Failed to open file', async () => {
+      const file = await loadBoardFromFile(board);
+      if (!file) return;
+      const theme = file.theme ?? board.theme;
+      await createBoard(file.name, {
+        elements: syncElementsForBoardTheme(file.elements, getBoardThemeMode(theme)),
+        theme,
+      });
+      posthog.capture('board_file_opened', { element_count: file.elements.length });
     });
 
-    if (syncBusContext) {
-      syncBusContext.emitLocalChange([]);
-    } else {
-      logger.debug('SyncBus not available, skipping clear board sync');
-    }
+  const handleSaveFile = () =>
+    runTask('Failed to save file', async () => {
+      if (await saveBoardToFile(board, boardName)) {
+        posthog.capture('board_file_saved', { element_count: board.children.length });
+      }
+    });
 
-    posthog.capture('board_cleared', { board_name: boardName, element_count: elementCount });
-  };
+  const handleExport = (format: 'svg' | 'png' | 'jpg', transparent = false) =>
+    runTask('Failed to export image', async () => {
+      if (format === 'svg') await exportAsSvg(board, boardName);
+      else if (format === 'png') await exportAsPng(board, transparent, boardName);
+      else await exportAsJpg(board, boardName);
+      posthog.capture('board_exported', {
+        format,
+        ...(format === 'png' && { transparent }),
+      });
+    });
+
+  const handleThemeChange = (themeColorMode: BoardThemeMode) =>
+    runTask('Failed to change theme', async () => {
+      board.children = syncElementsForBoardTheme(board.children, themeColorMode);
+      board.theme = { themeColorMode: ThemeColorMode[themeColorMode] };
+      renderBoard();
+      collaborationContext?.setBoardState(board.children as unknown as BoardElement[], board.theme);
+      await persistCurrentBoard();
+      posthog.capture('board_theme_changed', { theme: themeColorMode });
+    });
+
+  const confirmClearBoard = () =>
+    runTask('Failed to clear board', async () => {
+      setIsClearDialogOpen(false);
+      const elementCount = board.children.length;
+      clearSelectedElement(board);
+      // Old undo steps point at paths that no longer exist.
+      board.history = { undos: [], redos: [] };
+      board.children = [];
+      renderBoard();
+      syncBusContext?.emitLocalChange([]);
+      await persistCurrentBoard();
+      posthog.capture('board_cleared', { element_count: elementCount });
+    });
+
+  const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
+    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+    const handler = { o: handleOpenFile, s: handleSaveFile }[event.key.toLowerCase()];
+    if (!handler) return;
+    event.preventDefault();
+    if (!isBusy && !event.repeat) void handler();
+  });
+
+  useEffect(() => {
+    const listener = (event: KeyboardEvent) => handleShortcut(event);
+    window.addEventListener('keydown', listener);
+    return () => window.removeEventListener('keydown', listener);
+  }, []);
 
   const currentThemeMode = getBoardThemeMode(board.theme);
   const currentThemeLabel =
@@ -320,232 +199,176 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             size="default"
             className={cn(
               THEME.surface.floating,
-              'gap-2 h-9 px-3.5',
-              'hover:bg-accent/85',
-              'max-[1024px]:h-8 max-[1024px]:px-2.5'
+              'size-11 hover:bg-accent'
             )}
-            disabled={isExporting || isSaving || isLoading}
+            disabled={isBusy}
+            aria-label="Board menu"
             data-testid="app-menu-button"
           >
-            <Menu className="h-5 w-5 max-[1024px]:h-4 max-[1024px]:w-4" />
+            <Menu />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
-          className={THEME.dropdown.content}
           data-testid="app-menu-content"
           side="bottom"
-          sideOffset={4}
         >
           <DropdownMenuLabelItem>File</DropdownMenuLabelItem>
 
           <DropdownMenuItem
             data-testid="app-menu-open-file"
-            disabled={isLoading}
             onSelect={handleOpenFile}
           >
-            <FolderOpen className={THEME.dropdown.icon} />
-            Open File
+            <FolderOpen />
+            Open file
             <DropdownMenuShortcut>⌘O</DropdownMenuShortcut>
           </DropdownMenuItem>
           <DropdownMenuItem
             data-testid="app-menu-save-file"
-            disabled={isSaving}
             onSelect={handleSaveFile}
           >
-            <Save className={THEME.dropdown.icon} />
-            Save File
+            <Save />
+            Save file
             <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
           </DropdownMenuItem>
 
-          <DropdownMenuSeparator className={THEME.dropdown.separator} />
+          <DropdownMenuSeparator />
 
           <DropdownMenuLabelItem>Export</DropdownMenuLabelItem>
 
           <DropdownMenuSub>
             <DropdownMenuSubTrigger data-testid="app-menu-export-trigger">
-              <FileImage className={THEME.dropdown.icon} />
-              Export Image
-              <ChevronRight className="h-4 w-4 ml-auto" />
+              <FileImage />
+              Export image
             </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className={THEME.dropdown.content}>
+            <DropdownMenuSubContent>
               <DropdownMenuItem
                 data-testid="app-menu-export-svg"
-                disabled={isExporting}
-                onSelect={handleExportSvg}
+                onSelect={() => handleExport('svg')}
               >
                 SVG
               </DropdownMenuItem>
               <DropdownMenuItem
                 data-testid="app-menu-export-png-transparent"
-                disabled={isExporting}
-                onSelect={() => handleExportPng(true)}
+                onSelect={() => handleExport('png', true)}
               >
-                PNG (Transparent)
+                PNG, transparent
               </DropdownMenuItem>
               <DropdownMenuItem
                 data-testid="app-menu-export-png-white"
-                disabled={isExporting}
-                onSelect={() => handleExportPng(false)}
+                onSelect={() => handleExport('png')}
               >
-                PNG (White BG)
+                PNG, white background
               </DropdownMenuItem>
               <DropdownMenuItem
                 data-testid="app-menu-export-jpg"
-                disabled={isExporting}
-                onSelect={handleExportJpg}
+                onSelect={() => handleExport('jpg')}
               >
                 JPG
               </DropdownMenuItem>
             </DropdownMenuSubContent>
           </DropdownMenuSub>
 
-          <DropdownMenuSeparator className={THEME.dropdown.separator} />
+          <DropdownMenuSeparator />
 
           <DropdownMenuLabelItem>Import</DropdownMenuLabelItem>
 
           <DropdownMenuItem
             onSelect={() => { setIsOpen(false); setIsMarkdownDialogOpen(true); }}
-            className={THEME.dropdown.item}
             data-testid="app-menu-import-markdown"
           >
-            <MindMapIcon className={THEME.dropdown.icon} />
-            Markdown to Mind Map
+            <MindMapIcon />
+            Markdown to mind map
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={() => { setIsOpen(false); setIsMermaidDialogOpen(true); }}
-            className={THEME.dropdown.item}
             data-testid="app-menu-import-mermaid"
           >
-            <MermaidIcon className={THEME.dropdown.icon} />
-            Mermaid to Board
+            <MermaidIcon />
+            Mermaid to board
           </DropdownMenuItem>
 
-          <DropdownMenuSeparator className={THEME.dropdown.separator} />
+          <DropdownMenuSeparator />
 
           <DropdownMenuSub>
             <DropdownMenuSubTrigger
               data-testid="app-menu-theme-trigger"
-              className={THEME.dropdown.item}
             >
-              <Palette className={THEME.dropdown.icon} />
+              <Palette />
               Theme
               <DropdownMenuShortcut>{currentThemeLabel}</DropdownMenuShortcut>
             </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className={cn(THEME.dropdown.content, 'min-w-[236px] p-1.5')}>
-              <div className="space-y-1.5">
-                <div className="px-1">
-                  <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground/90">
-                    Board theme
-                  </p>
-                </div>
-                <div className="grid grid-cols-2 gap-1.5">
-                {BOARD_THEME_OPTIONS.map((theme) => {
-                  const selected = theme.value === currentThemeMode;
-                  const preview = THEME_PREVIEW_STYLES[theme.value];
-
-                  return (
-                    <button
-                      key={theme.value}
-                      type="button"
-                      data-testid={`app-menu-theme-${theme.value}`}
-                      className={cn(
-                        'group flex min-w-0 items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition-colors',
-                        'hover:bg-accent/70 hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-                        selected
-                          ? 'border-primary/40 bg-accent/65 text-accent-foreground shadow-sm'
-                          : 'border-border/70 bg-background/60 text-foreground'
-                      )}
-                      onClick={() => {
-                        void handleThemeChange(theme.value);
-                      }}
-                    >
-                      <span
-                        className={cn(
-                          'relative flex h-7 w-10 shrink-0 overflow-hidden rounded-md border shadow-sm',
-                          preview.surface,
-                        )}
-                      >
-                        <span className={cn('absolute inset-x-1 top-1 h-1 rounded-full border', preview.accent)} />
-                        <span className={cn('absolute inset-x-2 bottom-1.5 h-2.5 rounded-sm border', preview.accent)} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[13px] font-medium">{theme.label}</span>
-                      </span>
-                      <span
-                        className={cn(
-                          'flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border transition-opacity',
-                          selected
-                            ? 'border-primary/50 bg-primary/12 text-primary opacity-100'
-                            : 'border-border/70 text-muted-foreground opacity-0 group-hover:opacity-100'
-                        )}
-                      >
-                        <Check className="h-2.5 w-2.5" />
-                      </span>
-                    </button>
-                  );
-                })}
-                </div>
-              </div>
+            <DropdownMenuSubContent>
+              {BOARD_THEME_OPTIONS.map((theme) => (
+                <DropdownMenuItem
+                  key={theme.value}
+                  data-testid={`app-menu-theme-${theme.value}`}
+                  onSelect={() => void handleThemeChange(theme.value)}
+                >
+                  <span className={cn('size-4 rounded-full border border-edge', THEME_SWATCHES[theme.value])} />
+                  {theme.label}
+                  {theme.value === currentThemeMode && <Check className="ml-auto" />}
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuSubContent>
           </DropdownMenuSub>
 
-          <DropdownMenuSeparator className={THEME.dropdown.separator} />
+          <DropdownMenuSeparator />
 
           <DropdownMenuItem
-            onSelect={handleClearBoard}
-            className={THEME.dropdown.itemDestructive}
+            onSelect={() => setIsClearDialogOpen(true)}
+            variant="destructive"
             data-testid="app-menu-clear-board"
           >
-            <Trash2 className={THEME.dropdown.icon} />
-            Clear Board
+            <Trash2 />
+            Clear board
           </DropdownMenuItem>
 
           {!collaboration?.enabled && onEnableCollaboration && (
             <>
-              <DropdownMenuSeparator className="lg:hidden" />
+              <DropdownMenuSeparator className="min-[1100px]:hidden" />
               <DropdownMenuItem
-                className="lg:hidden"
+                className="min-[1100px]:hidden"
                 data-testid="app-menu-start-collaboration"
                 onSelect={() => { setIsOpen(false); onEnableCollaboration(); }}
               >
-                <Users className={THEME.dropdown.icon} />
-                Start Collaborating
+                <Users />
+                Start collaborating
               </DropdownMenuItem>
             </>
           )}
 
           {collaboration?.enabled && (
             <>
-              <DropdownMenuSeparator className="lg:hidden" />
-              <div className="lg:hidden">
+              <DropdownMenuSeparator className="min-[1100px]:hidden" />
+              <div className="min-[1100px]:hidden">
                 <DropdownMenuLabelItem>Collaboration</DropdownMenuLabelItem>
                 <div className="px-2 py-1.5 text-xs text-muted-foreground flex items-center gap-2">
                   <Users className="h-4 w-4" />
                   <span>{collaboration.userCount} online</span>
                 </div>
                 <DropdownMenuItem
-                  className="lg:hidden"
+                  className="min-[1100px]:hidden"
                   data-testid="app-menu-share-board"
                   onSelect={() => { setIsOpen(false); collaboration.onShare(); }}
                 >
-                  <Link2 className={THEME.dropdown.icon} />
+                  <Link2 />
                   Share Board
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className="lg:hidden"
+                  className="min-[1100px]:hidden"
                   data-testid="app-menu-change-nickname"
                   onSelect={() => { setIsOpen(false); setIsNicknameDialogOpen(true); }}
                 >
-                  <UserCircle2 className={THEME.dropdown.icon} />
+                  <UserCircle2 />
                   Change Nickname
                 </DropdownMenuItem>
                 <DropdownMenuItem
-                  className={cn(THEME.dropdown.itemDestructive, 'lg:hidden')}
+                  variant="destructive"
                   data-testid="app-menu-leave-collaboration"
                   onSelect={() => { setIsOpen(false); collaboration.onLeave(); }}
                 >
-                  <Users className={THEME.dropdown.icon} />
+                  <Users />
                   Leave Collaboration
                 </DropdownMenuItem>
               </div>
@@ -555,12 +378,11 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       </DropdownMenu>
 
       <Dialog open={isClearDialogOpen} onOpenChange={setIsClearDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Clear Board</DialogTitle>
+            <DialogTitle>Clear this board?</DialogTitle>
             <DialogDescription>
-              Are you sure you want to clear the board? This action cannot be undone.
-              All elements will be permanently removed.
+              Everything on this board will be permanently removed.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -576,8 +398,20 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               variant="destructive"
               onClick={confirmClearBoard}
             >
-              Clear Board
+              Clear board
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={errorMessage !== null} onOpenChange={() => setErrorMessage(null)}>
+        <DialogContent className="max-w-sm" data-testid="app-menu-error">
+          <DialogHeader>
+            <DialogTitle>Something went wrong</DialogTitle>
+            <DialogDescription>{errorMessage}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button onClick={() => setErrorMessage(null)}>OK</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import { cn, Slider } from '@thinkix/ui';
+import { cn, Slider, useDropdownOpen } from '@thinkix/ui';
 import { Type } from 'lucide-react';
 
-const FONT_SIZES = [12, 14, 16, 18, 20, 24, 28, 32, 36, 48, 64, 96];
+const MIN_FONT_SIZE = 12;
+const MAX_FONT_SIZE = 96;
 
 interface FontSizeControlProps {
   currentFontSize: string;
@@ -15,39 +15,8 @@ export function FontSizeControl({
   currentFontSize = '16',
   onChange,
 }: FontSizeControlProps) {
-  const [open, setOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const { open, toggle, triggerRef, contentRef } = useDropdownOpen();
   const size = parseInt(currentFontSize, 10) || 16;
-
-  useEffect(() => {
-    if (!open) return;
-
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        contentRef.current &&
-        !contentRef.current.contains(e.target as Node) &&
-        triggerRef.current &&
-        !triggerRef.current.contains(e.target as Node)
-      ) {
-        setOpen(false);
-      }
-    };
-
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [open]);
 
   return (
     <div className="relative">
@@ -55,13 +24,13 @@ export function FontSizeControl({
         ref={triggerRef}
         type="button"
         className={cn(
-          'inline-flex items-center gap-1 h-7 px-1.5 rounded-md text-sm font-medium transition-colors',
-          'hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
+          'inline-flex items-center gap-1.5 h-8 px-2 max-sm:px-1.5 rounded-md text-sm transition-colors duration-150',
+          'hover:bg-accent hover:text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring'
         )}
-        onClick={() => setOpen(!open)}
+        onClick={toggle}
       >
-        <Type className="h-3.5 w-3.5 text-muted-foreground" />
-        <span className="text-xs">{size}</span>
+        <Type className="size-4" />
+        <span className="text-xs tabular-nums">{size}</span>
       </button>
 
       {open && (
@@ -70,16 +39,16 @@ export function FontSizeControl({
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            'absolute top-full left-1/2 -translate-x-1/2 mt-1 z-50 rounded-md border bg-popover p-2 shadow-md',
-            'animate-in fade-in-0 zoom-in-95'
+            'absolute top-full left-1/2 -translate-x-1/2 mt-1 z-50 rounded-lg bg-popover text-popover-foreground p-2 shadow-menu',
+            'animate-in fade-in-0 zoom-in-95 duration-150'
           )}
         >
           <div className="flex items-center gap-2 w-32">
             <Slider
               value={[size]}
               onValueChange={([value]) => onChange(String(value))}
-              min={FONT_SIZES[0]}
-              max={FONT_SIZES[FONT_SIZES.length - 1]}
+              min={MIN_FONT_SIZE}
+              max={MAX_FONT_SIZE}
               step={2}
               className="flex-1"
             />

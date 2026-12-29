@@ -41,12 +41,12 @@ export function ArrowDropdown({
         type="button"
         data-testid="arrow-button"
         className={cn(
-          'inline-flex items-center justify-center h-8 w-8 rounded-md text-sm font-medium transition-colors',
-          'hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
+          'inline-flex items-center justify-center size-8 rounded-sm text-sm transition-colors duration-150',
+          'hover:bg-accent hover:text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring'
         )}
         onClick={toggle}
       >
-        <CurrentIcon className="h-4 w-4" />
+        <CurrentIcon className="size-4" />
       </button>
 
       {open && (
@@ -55,11 +55,11 @@ export function ArrowDropdown({
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            'absolute top-full left-0 mt-1 z-50 w-48 rounded-md border bg-popover p-2 shadow-md',
-            'animate-in fade-in-0 zoom-in-95'
+            'absolute top-full left-0 mt-1 z-50 w-48 rounded-lg bg-popover text-popover-foreground p-2 shadow-menu',
+            'animate-in fade-in-0 zoom-in-95 duration-150'
           )}
         >
-          <div className="text-xs text-muted-foreground mb-2">Line Type</div>
+          <div className="text-xs text-muted-foreground mb-2">Line type</div>
           <div className="flex items-center gap-1 mb-3" data-testid="line-shape-options">
             {LINE_SHAPE_OPTIONS.map((option) => (
               <button
@@ -67,14 +67,14 @@ export function ArrowDropdown({
                 type="button"
                 data-testid={`line-shape-${option.value}`}
                 className={cn(
-                  'h-8 w-8 inline-flex items-center justify-center rounded-md transition-colors',
+                  'size-8 inline-flex items-center justify-center rounded-md transition-colors',
                   'hover:bg-accent hover:text-accent-foreground',
                   lineShape === option.value && 'bg-accent text-accent-foreground'
                 )}
                 onClick={() => onLineShapeChange(option.value)}
                 title={option.label}
               >
-                <option.icon className="h-4 w-4" />
+                <option.icon className="size-4" />
               </button>
             ))}
           </div>
@@ -93,7 +93,7 @@ export function ArrowDropdown({
               )}
               onClick={() => toggleMarker('source')}
             >
-              <StartArrowIcon className="h-3.5 w-3.5" />
+              <StartArrowIcon className="size-4" />
               Start
             </button>
             <button
@@ -106,7 +106,7 @@ export function ArrowDropdown({
               )}
               onClick={() => toggleMarker('target')}
             >
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight className="size-4" />
               End
             </button>
           </div>

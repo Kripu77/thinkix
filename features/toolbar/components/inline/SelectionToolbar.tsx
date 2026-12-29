@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import {
   getSelectedElements,
   PlaitElement,
   getRectangleByElements,
-  RectangleClient,
   toHostPointFromViewBoxPoint,
   toScreenPointFromHostPoint,
   isDragging,
@@ -14,8 +13,8 @@ import {
   isSelectionMoving,
   PlaitBoard,
   Path,
+  type Point,
   Transforms,
-  ATTACHED_ELEMENT_CLASS_NAME,
 } from '@plait/core';
 import { PropertyTransforms, StrokeStyle } from '@plait/common';
 import { applyTextMark, applyTextColor, applyFontSize } from '@thinkix/plait-utils';
@@ -28,10 +27,11 @@ import {
   DrawTransforms,
 } from '@plait/draw';
 import { MindElement } from '@plait/mind';
-import { isNoColor, cn, Button, Separator } from '@thinkix/ui';
-import { useFloating, flip, offset, VirtualElement } from '@floating-ui/react';
+import { isNoColor, cn, Button } from '@thinkix/ui';
+import { useFloating, flip, offset, shift } from '@floating-ui/react';
 import { getMemorizeKey } from '@plait/draw';
 import { Bold, Italic, Underline, Strikethrough } from 'lucide-react';
+import { THEME } from '@/shared/constants';
 import { ColorDropdown } from './ColorDropdown';
 import { ArrowDropdown } from './ArrowDropdown';
 import { TextColorDropdown } from './TextColorDropdown';
@@ -43,118 +43,71 @@ import {
   isArrowLineOnly,
   hasTextProperty,
 } from './utils';
-import type { ElementColors } from '@thinkix/shared';
 import { NO_COLOR_SWATCH } from '@/shared/constants/inline-toolbar';
 import posthog from 'posthog-js';
+
+const HIDDEN_RECTANGLE = { x: 0, y: 0, width: 0, height: 0 };
+
+const TEXT_MARKS = [
+  { mark: 'bold', label: 'Bold', Icon: Bold },
+  { mark: 'italic', label: 'Italic', Icon: Italic },
+  { mark: 'underlined', label: 'Underline', Icon: Underline },
+  { mark: 'strike', label: 'Strikethrough', Icon: Strikethrough },
+] as const;
 
 export function SelectionToolbar() {
   const board = useBoard();
   const [movingOrDragging, setMovingOrDragging] = useState(false);
-  const movingOrDraggingRef = useRef(movingOrDragging);
-  const [colors, setColors] = useState<ElementColors | null>(null);
 
   const { refs, floatingStyles } = useFloating({
     placement: 'top',
-    middleware: useMemo(() => [offset(8), flip()], []),
+    middleware: useMemo(() => [offset(8), flip(), shift({ padding: 8 })], []),
   });
 
   useEffect(() => {
-    movingOrDraggingRef.current = movingOrDragging;
-  }, [movingOrDragging]);
-
-  useEffect(() => {
-    if (!board) return;
-    
-    const pointerUp = board.pointerUp?.bind(board);
-    const pointerMove = board.pointerMove?.bind(board);
+    const { pointerMove, globalPointerUp } = board;
 
     // eslint-disable-next-line react-hooks/immutability
-    board.pointerMove = (event: PointerEvent) => {
-      if (
-        (isMovingElements(board) || isDragging(board)) &&
-        !movingOrDraggingRef.current
-      ) {
-        setMovingOrDragging(true);
-      }
-      if (pointerMove) {
-        pointerMove(event);
-      }
+    board.pointerMove = (event) => {
+      if (isMovingElements(board) || isDragging(board)) setMovingOrDragging(true);
+      pointerMove(event);
     };
 
-    board.pointerUp = (event: PointerEvent) => {
-      if (
-        movingOrDraggingRef.current &&
-        (isMovingElements(board) || isDragging(board))
-      ) {
-        setMovingOrDragging(false);
-      }
-      if (pointerUp) {
-        pointerUp(event);
-      }
+    // The global event also arrives when the pointer is released outside the board.
+    board.globalPointerUp = (event) => {
+      setMovingOrDragging(false);
+      globalPointerUp(event);
     };
 
     return () => {
-      board.pointerUp = pointerUp;
       board.pointerMove = pointerMove;
+      board.globalPointerUp = globalPointerUp;
     };
   }, [board]);
 
-  const selectedElements = board ? getSelectedElements(board) : [];
-  const hasSelectionNow = selectedElements.length > 0 &&
-    board &&
+  const selectedElements = getSelectedElements(board);
+  const showToolbar =
+    selectedElements.length > 0 &&
     !isSelectionMoving(board) &&
-    !movingOrDragging;
-
-  const hasFill = hasSelectionNow && board && hasClosedShape(board, selectedElements) && !PlaitBoard.hasBeenTextEditing(board);
-  const hasStroke = hasSelectionNow && board && hasStrokeProperty(board, selectedElements) && !PlaitBoard.hasBeenTextEditing(board);
-  const hasText = hasSelectionNow && board && hasTextProperty(board, selectedElements);
-
-  const showToolbar = hasSelectionNow && board && !PlaitBoard.hasBeenTextEditing(board);
+    !movingOrDragging &&
+    !PlaitBoard.hasBeenTextEditing(board);
+  const colors = showToolbar ? getElementColors(board, selectedElements) : null;
+  const { x, y, width, height } = showToolbar
+    ? getRectangleByElements(board, selectedElements, false)
+    : HIDDEN_RECTANGLE;
 
   useEffect(() => {
-    if (!hasSelectionNow || !board) return;
+    if (!showToolbar) return;
 
-    const elements = getSelectedElements(board);
-    const rectangle = getRectangleByElements(board, elements, false);
-    const [start, end] = RectangleClient.getPoints(rectangle);
-    const screenStart = toScreenPointFromHostPoint(
-      board,
-      toHostPointFromViewBoxPoint(board, start)
-    );
-    const screenEnd = toScreenPointFromHostPoint(
-      board,
-      toHostPointFromViewBoxPoint(board, end)
-    );
-    const width = screenEnd[0] - screenStart[0];
-    const height = screenEnd[1] - screenStart[1];
+    const toScreenPoint = (point: Point) =>
+      toScreenPointFromHostPoint(board, toHostPointFromViewBoxPoint(board, point));
+    const [left, top] = toScreenPoint([x, y]);
+    const [right, bottom] = toScreenPoint([x + width, y + height]);
 
-    const virtualEl: VirtualElement = {
-      getBoundingClientRect() {
-        return {
-          width,
-          height,
-          x: screenStart[0],
-          y: screenStart[1],
-          top: screenStart[1],
-          left: screenStart[0],
-          right: screenStart[0] + width,
-          bottom: screenStart[1] + height,
-        };
-      },
-    };
-
-    refs.setPositionReference(virtualEl);
-
-    const elementColors = getElementColors(board, elements);
-    setColors(elementColors);
-  }, [board, board?.viewport, board?.selection, hasSelectionNow, movingOrDragging, refs]);
-
-  const refreshColors = () => {
-    if (!board) return;
-    const elements = getSelectedElements(board);
-    const updated = getElementColors(board, elements);
-    if (updated) setColors(updated);
-  };
+    refs.setPositionReference({
+      getBoundingClientRect: () => new DOMRect(left, top, right - left, bottom - top),
+    });
+  }, [board, board.viewport, showToolbar, x, y, width, height, refs]);
 
   const handleFillChange = (color: string) => {
     const fillColor = color === NO_COLOR_SWATCH || isNoColor(color) ? null : color;
@@ -173,7 +126,6 @@ export function SelectionToolbar() {
         }
       },
     });
-    refreshColors();
     posthog.capture('fill_color_changed', { color: fillColor });
   };
 
@@ -194,19 +146,16 @@ export function SelectionToolbar() {
         }
       },
     });
-    refreshColors();
     posthog.capture('stroke_color_changed', { color: strokeColor });
   };
 
   const handleStrokeWidthChange = (width: number) => {
     PropertyTransforms.setStrokeWidth(board, width, { getMemorizeKey });
-    refreshColors();
     posthog.capture('stroke_width_changed', { width });
   };
 
   const handleStrokeStyleChange = (style: StrokeStyle) => {
     PropertyTransforms.setStrokeStyle(board, style, { getMemorizeKey });
-    refreshColors();
     posthog.capture('stroke_style_changed', { style });
   };
 
@@ -218,7 +167,6 @@ export function SelectionToolbar() {
         Transforms.setNode(board, { fillStyle }, path);
       }
     });
-    refreshColors();
     posthog.capture('fill_style_changed', { fillStyle });
   };
 
@@ -239,31 +187,26 @@ export function SelectionToolbar() {
         }
       }
     });
-    refreshColors();
   };
 
   const handleArrowLineShapeChange = (shape: ArrowLineShape) => {
     DrawTransforms.setArrowLineShape(board, { shape });
-    refreshColors();
   };
 
   const handleTextChange = (color: string) => {
     const newColor = isNoColor(color) ? null : color;
     applyTextColor(board, newColor);
-    refreshColors();
-  };
-
-  const toggleMark = (mark: 'bold' | 'italic' | 'underlined' | 'strike') => {
-    applyTextMark(board, mark);
-    refreshColors();
   };
 
   const setFontSize = (size: string) => {
     applyFontSize(board, size);
-    refreshColors();
   };
 
-  if (!showToolbar || !colors) return null;
+  if (!colors) return null;
+
+  const hasFill = hasClosedShape(board, selectedElements);
+  const hasStroke = hasStrokeProperty(board, selectedElements);
+  const hasText = hasTextProperty(board, selectedElements);
 
   return (
     <div
@@ -271,8 +214,8 @@ export function SelectionToolbar() {
       style={floatingStyles}
       data-testid="selection-toolbar"
       className={cn(
-        'inline-flex items-center gap-0.5 rounded-lg border bg-background/95 backdrop-blur px-1 py-1 shadow-lg',
-        ATTACHED_ELEMENT_CLASS_NAME
+        THEME.toolbar.container,
+        'z-[70] max-sm:gap-0',
       )}
       onMouseDown={(e) => e.stopPropagation()}
       onClick={(e) => e.stopPropagation()}
@@ -290,7 +233,7 @@ export function SelectionToolbar() {
 
       {hasStroke && (
         <>
-          {hasFill && <Separator orientation="vertical" className="mx-0.5 h-5" />}
+          {hasFill && <div className={THEME.toolbar.separator} />}
           <ColorDropdown
             type="stroke"
             currentColor={colors.stroke}
@@ -307,7 +250,7 @@ export function SelectionToolbar() {
 
       {isArrowLineOnly(selectedElements) && (
         <>
-          {(hasFill || hasStroke) && <Separator orientation="vertical" className="mx-0.5 h-5" />}
+          {(hasFill || hasStroke) && <div className={THEME.toolbar.separator} />}
           <ArrowDropdown
             lineShape={colors.arrowLineShape}
             onLineShapeChange={handleArrowLineShapeChange}
@@ -321,58 +264,25 @@ export function SelectionToolbar() {
       {hasText && (
         <>
           {(hasFill || hasStroke || isArrowLineOnly(selectedElements)) && (
-            <Separator orientation="vertical" className="mx-0.5 h-5" />
+            <div className={THEME.toolbar.separator} />
           )}
-          <div className="flex items-center">
-            <Button
-              variant="ghost"
-              size="sm"
-              className={cn(
-                'h-7 w-7 p-0',
-                colors.textMarks.bold && 'bg-accent text-accent-foreground'
-              )}
-              onClick={() => toggleMark('bold')}
-            >
-              <Bold className="h-3.5 w-3.5" />
-            </Button>
+          <div className="flex items-center gap-0.5">
+            {TEXT_MARKS.map(({ mark, label, Icon }) => (
+              <Button
+                key={mark}
+                variant="ghost"
+                size="icon-sm"
+                className={cn('rounded-sm', colors.textMarks[mark] && 'bg-accent')}
+                aria-label={label}
+                aria-pressed={Boolean(colors.textMarks[mark])}
+                title={label}
+                onClick={() => applyTextMark(board, mark)}
+              >
+                <Icon className="size-4" />
+              </Button>
+            ))}
 
-            <Button
-              variant="ghost"
-              size="sm"
-              className={cn(
-                'h-7 w-7 p-0',
-                colors.textMarks.italic && 'bg-accent text-accent-foreground'
-              )}
-              onClick={() => toggleMark('italic')}
-            >
-              <Italic className="h-3.5 w-3.5" />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              className={cn(
-                'h-7 w-7 p-0',
-                colors.textMarks.underlined && 'bg-accent text-accent-foreground'
-              )}
-              onClick={() => toggleMark('underlined')}
-            >
-              <Underline className="h-3.5 w-3.5" />
-            </Button>
-
-            <Button
-              variant="ghost"
-              size="sm"
-              className={cn(
-                'h-7 w-7 p-0',
-                colors.textMarks.strike && 'bg-accent text-accent-foreground'
-              )}
-              onClick={() => toggleMark('strike')}
-            >
-              <Strikethrough className="h-3.5 w-3.5" />
-            </Button>
-
-            <Separator orientation="vertical" className="mx-0.5 h-5" />
+            <div className={THEME.toolbar.separator} />
 
             <FontSizeControl
               currentFontSize={colors.textMarks.fontSize || '16'}

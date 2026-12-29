@@ -32,14 +32,14 @@ export function TextColorDropdown({
         ref={triggerRef}
         type="button"
         className={cn(
-          'inline-flex items-center gap-1 h-7 px-1.5 rounded-md text-sm font-medium transition-colors',
-          'hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
+          'inline-flex items-center gap-1.5 h-8 px-2 max-sm:px-1.5 rounded-md text-sm transition-colors duration-150',
+          'hover:bg-accent hover:text-accent-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring'
         )}
         onClick={toggle}
       >
-        <Palette className="h-3.5 w-3.5 text-muted-foreground" />
+        <Palette className="size-4" />
         <div
-          className="w-4 h-4 rounded-sm border border-border/50"
+          className="size-4.5 rounded-sm border border-edge"
           style={{
             backgroundColor: isNoColor(currentColor) ? 'transparent' : currentColor,
             ...(isNoColor(currentColor) ? NO_COLOR_PATTERN : {}),
@@ -53,25 +53,25 @@ export function TextColorDropdown({
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            'absolute top-full left-0 mt-1 z-50 w-64 rounded-md border bg-popover p-2 shadow-md',
-            'animate-in fade-in-0 zoom-in-95'
+            'absolute top-full left-0 mt-1 z-50 w-64 rounded-lg bg-popover text-popover-foreground p-2 shadow-menu',
+            'animate-in fade-in-0 zoom-in-95 duration-150'
           )}
         >
-          <div className="text-xs text-muted-foreground mb-2">Text Color</div>
+          <div className="text-xs text-muted-foreground mb-2">Text color</div>
           <div className="grid grid-cols-6 gap-1.5">
             {INLINE_COLORS.map((color) => (
               <button
                 key={color}
                 type="button"
                 className={cn(
-                  'relative rounded transition-all hover:scale-110 focus-visible:outline-none h-6 w-6',
+                  'relative size-6 rounded-sm outline-none transition-transform duration-150 hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring',
                   color === NO_COLOR_SWATCH && 'bg-background'
                 )}
                 style={{
                   backgroundColor: isNoColor(color) ? undefined : color,
                   ...(isNoColor(color) ? NO_COLOR_PATTERN : {}),
                   boxShadow: isColorSelected(color) ? '0 0 0 2px var(--ring)' : undefined,
-                  border: isColorSelected(color) ? 'none' : '1px solid var(--border)',
+                  border: isColorSelected(color) ? 'none' : '1px solid var(--edge)',
                 }}
                 onClick={() => onColorChange(color)}
               >
