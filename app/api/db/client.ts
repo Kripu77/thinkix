@@ -16,7 +16,7 @@ function createDatabase() {
     query_timeout: 10_000,
   });
   // Without a listener, a dropped idle connection ends the process.
-  pool.on('error', (error) => console.error('[db] idle connection', error));
+  pool.on('error', (error) => console.error('[db] idle connection', error.message));
   return drizzle(pool);
 }
 

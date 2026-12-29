@@ -191,15 +191,25 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
 function createCharge(request: OpenRequest | undefined, guestAddress?: string, replyId?: string) {
   let spent = 0n;
   let closing: Promise<void> | undefined;
+  const saves: Promise<unknown>[] = [];
+  const { promise: closed, resolve: markClosed } = Promise.withResolvers<void>();
   const logFailure = (error: unknown) => console.error('[agent] usage', hideValues(error));
 
   return {
     hasReachedHold: () => request !== undefined && spent >= request.hold,
     save: async (records: StepRecord[]) => {
       for (const { cost } of records) spent += cost;
-      await Promise.all([request?.save(records, replyId).catch(logFailure), addToDailyTotals(records, guestAddress)]);
+      const saveRows = () => request?.save(records, replyId);
+      const saving = Promise.all([saveRows()?.catch(saveRows).catch(logFailure), addToDailyTotals(records, guestAddress)]);
+      saves.push(saving);
+      await saving;
     },
-    close: () => (closing ??= Promise.resolve(request?.close()).then(() => undefined, logFailure)),
+    close: () =>
+      (closing ??= Promise.all(saves)
+        .then(() => request?.close())
+        .catch(logFailure)
+        .then(markClosed)),
+    closed,
   };
 }
 
@@ -293,6 +303,6 @@ async function streamReply(request: ReplyRequest): Promise<Response> {
   return createUIMessageStreamResponse({
     stream: toUIMessageStream({ stream, tools, onError: describeError }).pipeThrough(endReply(charge.close)),
     // Reading a copy to its end closes the request even when the browser has gone.
-    consumeSseStream: ({ stream: copy }) => after(recording ? recording.store(copy) : drain(copy)),
+    consumeSseStream: ({ stream: copy }) => after(Promise.all([recording ? recording.store(copy) : drain(copy), charge.closed])),
   });
 }

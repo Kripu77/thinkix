@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { and, eq, inArray, lte, min, sql } from 'drizzle-orm';
 import { RUNNING_SECONDS } from '../agent/reply-store';
 import { aiHolds, aiLedger, aiUsage } from '../db/ai-schema';
+import { user } from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
 import { MONTHLY_LIMITS } from './limits';
 import { findMonth } from './month';
@@ -18,10 +19,9 @@ export interface Allowance {
 }
 
 export interface OpenRequest {
-  id: string;
   hold: bigint;
   save: (records: StepRecord[], replyId?: string) => Promise<void>;
-  close: () => Promise<Allowance>;
+  close: () => Promise<void>;
 }
 
 type OpenResult = { allowance: Allowance & { resetsAt: Date } } & (
@@ -63,15 +63,16 @@ async function saveRecords(usageId: string, requestId: string, records: StepReco
   });
 }
 
-async function closeRequest(usageId: string, requestId: string): Promise<Allowance> {
-  const database = connectDatabase();
-  await database.delete(aiHolds).where(eq(aiHolds.requestId, requestId));
-  const [usage] = await database.select().from(aiUsage).where(eq(aiUsage.id, usageId));
-  return toAllowance(usage);
+async function closeRequest(requestId: string): Promise<void> {
+  await connectDatabase().delete(aiHolds).where(eq(aiHolds.requestId, requestId));
 }
 
 export async function openRequest(person: Person, need: bigint): Promise<OpenResult> {
   return connectDatabase().transaction(async (tx) => {
+    if (person.plan !== 'guest') {
+      const [found] = await tx.select({ id: user.id }).from(user).where(eq(user.id, person.id)).for('key share');
+      if (!found) throw new Error('The account was deleted.');
+    }
     const now = new Date();
     const month = findMonth((await findStart(tx, person)) ?? now, now);
     // Setting used to itself locks the row, new or not.
@@ -101,10 +102,9 @@ export async function openRequest(person: Person, need: bigint): Promise<OpenRes
       status: 'open',
       allowance,
       request: {
-        id,
         hold,
         save: (records, replyId) => saveRecords(usage.id, id, records, replyId),
-        close: () => closeRequest(usage.id, id),
+        close: () => closeRequest(id),
       },
     };
   });

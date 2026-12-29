@@ -5,6 +5,7 @@ import { clearPerson, openRequest, readAllowance, type OpenRequest, type Person 
 import { MONTHLY_LIMITS } from '@/app/api/allowance/limits';
 import type { StepRecord } from '@/app/api/agent/models';
 import { aiHolds, aiLedger, aiUsage } from '@/app/api/db/ai-schema';
+import { user } from '@/app/api/db/auth-schema';
 import { connectDatabase } from '@/app/api/db/client';
 
 const cents = (amount: number) => BigInt(amount * 10_000_000);
@@ -15,8 +16,12 @@ function createId() {
   people.push(id);
   return id;
 }
-const createMember = (): Person => ({ plan: 'free', id: createId(), since: new Date('2027-01-31T15:00Z') });
-const createGuest = (): Person => ({ plan: 'guest', id: createId() });
+async function createMember(): Promise<Person> {
+  const id = createId();
+  await connectDatabase().insert(user).values({ id, name: 'Sam', email: `${id}@example.com` });
+  return { plan: 'free', id, since: new Date('2027-01-31T15:00Z') };
+}
+const createGuest = async (): Promise<Person> => ({ plan: 'guest', id: createId() });
 
 const createRecord = (cost: bigint, changes: Partial<StepRecord> = {}): StepRecord => ({
   step: 1,
@@ -41,7 +46,8 @@ async function open(person: Person, need: bigint): Promise<OpenRequest> {
 async function spend(person: Person, cost: bigint) {
   const request = await open(person, cents(1));
   await request.save([createRecord(cost)]);
-  return request.close();
+  await request.close();
+  return readAllowance(person);
 }
 
 const readUsed = async (person: Person) => (await readAllowance(person)).used;
@@ -70,7 +76,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
   afterAll(() => vi.unstubAllEnvs());
 
   it('charges once for a row saved twice, one after the other or at once', async () => {
-    const person = createMember();
+    const person = await createMember();
     const request = await open(person, cents(5));
     const first = createRecord(cents(1));
     const later = [
@@ -86,7 +92,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
   });
 
   it('adds up different rows saved at the same moment', async () => {
-    const person = createMember();
+    const person = await createMember();
     const request = await open(person, cents(5));
     await Promise.all([1, 2, 3, 4, 5].map((step) => request.save([createRecord(cents(1), { step })])));
     expect(await readUsed(person)).toBe(cents(5));
@@ -96,7 +102,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
     ['a member', createMember],
     ['a guest', createGuest],
   ])('lets one tab have the last cents of %s', async (_who, createPerson) => {
-    const person = createPerson();
+    const person = await createPerson();
     const left = cents(1);
     await spend(person, MONTHLY_LIMITS[person.plan] - left);
 
@@ -108,13 +114,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
   });
 
   it('counts first messages sent at once together', async () => {
-    const guest = createGuest();
+    const guest = await createGuest();
     const tabs = await Promise.all(Array.from({ length: 5 }, () => openRequest(guest, cents(4))));
     expect(tabs.map((tab) => tab.status).sort()).toEqual(['busy', 'busy', 'busy', 'open', 'open']);
   });
 
   it('allows a short message beside a very long chat, but not a second long one', async () => {
-    const person = createMember();
+    const person = await createMember();
     const long = await open(person, cents(25));
 
     expect((await open(person, cents(2))).hold).toBe(cents(2));
@@ -125,13 +131,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
   });
 
   it('holds only what a short message needs when the month is nearly full', async () => {
-    const person = createMember();
+    const person = await createMember();
     await spend(person, cents(30));
     expect((await open(person, cents(2))).hold).toBe(cents(2));
   });
 
   it('refuses at the limit, and after a last step that went over it', async () => {
-    const person = createMember();
+    const person = await createMember();
     await spend(person, cents(34));
     const request = await open(person, cents(2));
     await request.save([createRecord(cents(1))]);
@@ -145,7 +151,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
   });
 
   it('drops a hold left by a crash after six minutes', async () => {
-    const person = createMember();
+    const person = await createMember();
     await open(person, cents(35));
 
     vi.setSystemTime(new Date('2027-02-10T12:05:59Z'));
@@ -156,16 +162,17 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
   });
 
   it('closes a request twice without touching another one', async () => {
-    const person = createMember();
+    const person = await createMember();
     const request = await open(person, cents(20));
     await request.close();
     await open(person, cents(20));
-    expect((await request.close()).used).toBe(BigInt(0));
+    await request.close();
+    expect(await readUsed(person)).toBe(BigInt(0));
     expect((await openRequest(person, cents(20))).status).toBe('busy');
   });
 
   it('starts a fresh month at midnight UTC and keeps a late row in the old one', async () => {
-    const person = createMember();
+    const person = await createMember();
     vi.setSystemTime(new Date('2027-02-27T23:59Z'));
     const request = await open(person, cents(35));
     await request.save([createRecord(cents(35))]);
@@ -173,7 +180,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
 
     vi.setSystemTime(new Date('2027-02-28T00:01Z'));
     await request.save([createRecord(cents(1), { step: 2 })]);
-    expect((await request.close()).used).toBe(cents(36));
+    const [february] = await connectDatabase().select().from(aiUsage).where(eq(aiUsage.personId, person.id));
+    expect(february.used).toBe(cents(36));
     expect(await readAllowance(person)).toEqual({
       plan: 'free',
       limit: cents(35),
@@ -184,7 +192,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
   });
 
   it('counts a guest who comes back from the day of their first message', async () => {
-    const guest = createGuest();
+    const guest = await createGuest();
     expect(await readAllowance(guest)).toEqual({ plan: 'guest', limit: cents(10), used: BigInt(0) });
 
     vi.setSystemTime(new Date('2027-01-31T22:00Z'));
@@ -199,21 +207,28 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
   });
 
   it('never brings back a person who was cleared mid-reply', async () => {
-    const person = createMember();
+    const person = await createMember();
     const request = await open(person, cents(5));
     await request.save([createRecord(cents(1))]);
     await clearPerson(person.id);
 
-    await request.save([createRecord(cents(2), { step: 2 })]);
-    expect((await request.close()).used).toBe(cents(3));
+    const replyId = randomUUID();
+    await request.save([createRecord(cents(2), { step: 2 })], replyId);
+    await request.close();
 
     const database = connectDatabase();
     expect(await database.select().from(aiUsage).where(eq(aiUsage.personId, person.id))).toEqual([]);
-    const rows = await database.select().from(aiLedger).where(eq(aiLedger.requestId, request.id));
-    expect(rows).toHaveLength(2);
-    const [usage] = await database.select().from(aiUsage).where(eq(aiUsage.id, rows[0].usageId));
+    const [{ usageId }] = await database.select().from(aiLedger).where(eq(aiLedger.replyId, replyId));
+    const [usage] = await database.select().from(aiUsage).where(eq(aiUsage.id, usageId));
     expect(usage).toMatchObject({ personId: null, used: cents(3) });
-    expect(await database.select().from(aiHolds).where(eq(aiHolds.requestId, request.id))).toEqual([]);
+    expect(await database.select().from(aiHolds).where(eq(aiHolds.usageId, usageId))).toEqual([]);
+  });
+
+  it('opens nothing for an account that was deleted after it was read', async () => {
+    const person = await createMember();
+    await connectDatabase().delete(user).where(eq(user.id, person.id));
+    await expect(openRequest(person, cents(1))).rejects.toThrow('deleted');
+    expect(await connectDatabase().select().from(aiUsage).where(eq(aiUsage.personId, person.id))).toEqual([]);
   });
 
   it('refuses to change or delete a ledger row', async () => {

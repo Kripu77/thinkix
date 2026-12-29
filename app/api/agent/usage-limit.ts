@@ -1,14 +1,13 @@
 import { createHash } from 'node:crypto';
 import { Ratelimit } from '@upstash/ratelimit';
 import type { Redis } from '@upstash/redis';
-import { GUEST_ADDRESS_DAILY_LIMIT } from '../allowance/limits';
+import { GUEST_ADDRESS_DAILY_LIMIT, toNanoDollars } from '../allowance/limits';
 import { isDatabaseConfigured } from '../db/client';
 import { connectRedis, isRedisConfigured, redisPrefix } from '../redis';
 import { toUtcDay, type StepRecord } from './models';
 
 const STEPS_PER_VISITOR = 60;
 const STEPS_PER_ADDRESS = 180;
-const NANO_DOLLARS = 1_000_000_000;
 const DAY_SECONDS = 86_400;
 
 type LimitWindow = Parameters<typeof Ratelimit.fixedWindow>[1];
@@ -17,9 +16,9 @@ const blockedUntil = new Map<string, number>();
 
 const isLimitRequired = () => process.env.NODE_ENV === 'production';
 
-function readSiteLimit(): number | undefined {
+function readSiteLimit(): bigint | undefined {
   const dollars = process.env.DAILY_AI_LIMIT_USD?.trim() ?? '';
-  return /^\d+(\.\d+)?$/.test(dollars) ? Math.round(Number(dollars) * NANO_DOLLARS) : undefined;
+  return /^\d+(\.\d+)?$/.test(dollars) ? toNanoDollars(Number(dollars)) : undefined;
 }
 
 export function isUsageLimitReady(): boolean {
@@ -67,9 +66,9 @@ export function hashAddress(request: Request) {
   return createHash('sha256').update(address).digest('hex');
 }
 
-export const refuseUntil = (reset: number | Date, error: string) =>
+export const refuseUntil = (reset: number | Date, error: string, status = 429) =>
   new Response(error, {
-    status: 429,
+    status,
     headers: { 'Retry-After': String(Math.max(1, Math.ceil((Number(reset) - Date.now()) / 1000))) },
   });
 
@@ -94,7 +93,7 @@ export async function refuseTooMany(address: string, visitorId: string, isGuest:
       return refuseUntil(midnight, 'Today’s limit for everyone is used up. Try again after midnight UTC.');
     }
     if (isGuest && (addressTotal ?? 0) >= GUEST_ADDRESS_DAILY_LIMIT) {
-      return refuseUntil(midnight, 'Guests on your network have used today’s AI. Sign in, or try again after midnight UTC.');
+      return refuseUntil(midnight, 'Guests on your network have used today’s AI. Sign in, or try again after midnight UTC.', 401);
     }
   } catch (error) {
     console.error('[agent] usage limit', error);

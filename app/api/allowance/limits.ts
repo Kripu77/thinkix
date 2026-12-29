@@ -1,6 +1,6 @@
 import type { Plan } from '.';
 
-const toNanoDollars = (dollars: number) => BigInt(Math.round(dollars * 1_000_000_000));
+export const toNanoDollars = (dollars: number) => BigInt(Math.round(dollars * 1_000_000_000));
 
 export const MONTHLY_LIMITS: Record<Plan, bigint> = {
   guest: toNanoDollars(0.1),

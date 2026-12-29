@@ -8,6 +8,7 @@ import { openRequest, type Person } from '@/app/api/allowance';
 import { MONTHLY_LIMITS } from '@/app/api/allowance/limits';
 import { readPerson } from '@/app/api/auth/auth';
 import { aiHolds, aiLedger, aiUsage } from '@/app/api/db/ai-schema';
+import { user } from '@/app/api/db/auth-schema';
 import { connectDatabase } from '@/app/api/db/client';
 
 const pending: Promise<unknown>[] = [];
@@ -21,6 +22,7 @@ const STORE_URL = 'https://store.upstash.io';
 const ANSWER_COST = 100_000n;
 const store = new Map<string, number>();
 const claims = new Set<string>();
+let isStopped = false;
 const askModel = vi.fn<(signal?: AbortSignal | null) => Promise<Response>>();
 let person: Person;
 
@@ -28,6 +30,7 @@ const answerStore = (commands: string[][]) =>
   commands.map(([name, ...args]) => {
     if (name === 'mget') return { result: args.map((key) => store.get(key) ?? null) };
     if (name === 'incrby') store.set(args[0], (store.get(args[0]) ?? 0) + Number(args[1]));
+    if (name === 'rpushx') return { result: isStopped ? 0 : 1 };
     if (args[0]?.includes("'NX'")) {
       const isNew = !claims.has(args[2]);
       claims.add(args[2]);
@@ -130,6 +133,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
     vi.mocked(readPerson).mockImplementation(async () => person);
     askModel.mockReset().mockImplementation(answerWith([...say('Hello'), ...finish(100, 'end_turn')]));
     store.clear();
+    isStopped = false;
   });
 
   afterEach(settle);
@@ -178,6 +182,25 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
     expect(row.cost).toBeGreaterThan(0n);
     expect(others).toEqual([]);
     expect(await countHolds()).toBe(0);
+  });
+
+  it('has charged a stopped reply and given its hold back by the time the server may sleep', async () => {
+    askModel.mockImplementation(speakUntilStopped);
+    isStopped = true;
+    const response = await send({ replyId: randomUUID() });
+    void response.text();
+    await pending[0];
+    expect(await readRows()).toMatchObject([{ kind: 'model', outcome: 'stopped' }]);
+    expect(await countHolds()).toBe(0);
+  });
+
+  it('still charges when the database fails once', async () => {
+    const save = vi.spyOn(connectDatabase(), 'transaction');
+    const response = await send();
+    save.mockRejectedValueOnce(new Error('lost'));
+    await response.text();
+    expect(await readRows()).toHaveLength(1);
+    save.mockRestore();
   });
 
   it('neither charges nor holds for a reply id sent twice', async () => {
@@ -230,10 +253,11 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
 
     person = { plan: 'guest', id: `anon_${randomUUID()}` };
     const refused = await send();
-    expect(refused.status).toBe(429);
-    expect(await refused.text()).toContain('Sign in');
+    expect(refused.status).toBe(401);
 
-    person = { plan: 'free', id: randomUUID(), since: new Date() };
+    const id = randomUUID();
+    await connectDatabase().insert(user).values({ id, name: 'Sam', email: `${id}@example.com` });
+    person = { plan: 'free', id, since: new Date() };
     await (await send()).text();
     await settle();
     expect(store.get(address)).toBe(400_000_000);
