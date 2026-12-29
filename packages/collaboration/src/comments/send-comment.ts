@@ -21,27 +21,39 @@ const NOT_FOUND = 404;
 
 const hasStatus = (error: unknown, status: number) => error instanceof HttpError && error.status === status;
 
-/** Safe to repeat: Liveblocks accepts an id once, even after what it named was deleted. */
-export async function sendComment(
+async function deliver(
   room: Room,
   authorName: string,
-  { id: commentId, threadId, text, createdAt, place, isResolved }: OutgoingComment,
+  { id: commentId, threadId, text, createdAt, place }: OutgoingComment,
 ): Promise<SendOutcome> {
   const body = toCommentBody(text);
   const metadata = { authorName, writtenAt: createdAt };
-  let outcome: SendOutcome = 'sent';
 
-  try {
-    if (place) await room.createThread({ threadId, commentId, body, metadata: place, commentMetadata: metadata });
-    else await room.createComment({ threadId, commentId, body, metadata });
-  } catch (error) {
-    if (hasStatus(error, CONFLICT)) outcome = 'known';
-    else if (!place && hasStatus(error, NOT_FOUND)) return 'orphaned';
-    else throw error;
+  if (place) {
+    try {
+      await room.createThread({ threadId, commentId, body, metadata: place, commentMetadata: metadata });
+      return 'sent';
+    } catch (error) {
+      if (!hasStatus(error, CONFLICT)) throw error;
+      // An earlier try may have started the thread with a comment that was deleted here since.
+    }
   }
 
-  if (isResolved) {
-    await room.markThreadAsResolved(threadId).catch((error: unknown) => {
+  try {
+    await room.createComment({ threadId, commentId, body, metadata });
+    return 'sent';
+  } catch (error) {
+    if (hasStatus(error, CONFLICT)) return 'known';
+    if (hasStatus(error, NOT_FOUND)) return 'orphaned';
+    throw error;
+  }
+}
+
+/** Safe to repeat: Liveblocks accepts an id once, even after what it named was deleted. */
+export async function sendComment(room: Room, authorName: string, comment: OutgoingComment): Promise<SendOutcome> {
+  const outcome = await deliver(room, authorName, comment);
+  if (comment.isResolved) {
+    await room.markThreadAsResolved(comment.threadId).catch((error: unknown) => {
       if (!hasStatus(error, NOT_FOUND)) throw error;
     });
   }

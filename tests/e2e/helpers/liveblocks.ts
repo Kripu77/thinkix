@@ -124,6 +124,7 @@ export async function fakeLiveblocks(page: Page | BrowserContext) {
     if (!threadId) {
       if (isTaken(body.id)) return reply({ message: 'Conflict' }, 409);
       const created: Thread = { type: 'thread', id: body.id, ...stamps, resolved: false, metadata: body.metadata, comments: [toComment(body.comment, body.id)] };
+      usedIds.add(body.comment.id);
       threads.push(created);
       return confirm(created, created.id);
     }

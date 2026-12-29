@@ -23,6 +23,11 @@ async function addComment(page: Page, [x, y]: [number, number], text: string) {
   await expect(reply(page)).toBeFocused();
 }
 
+async function shareWithComments(page: Page) {
+  await page.getByTestId('collaborate-button').click();
+  await page.getByRole('button', { name: 'Share and copy link' }).click();
+}
+
 function waitingComments(page: Page) {
   return page.evaluate(
     () =>
@@ -375,13 +380,8 @@ test('a board shared again after a failed try brings its comments to the new roo
   await openBoard(page);
   await addComment(page, [400, 300], 'Do not lose me');
   await page.keyboard.press('Escape');
-  const share = async () => {
-    await page.getByTestId('collaborate-button').click();
-    await page.getByRole('button', { name: 'Share and copy link' }).click();
-  };
-
   room.isLosingAnswers = true;
-  await share();
+  await shareWithComments(page);
   await expect.poll(() => room.threads.length).toBe(1);
   await page.getByTestId('collaboration-leave-button').click();
   await expect(page.getByTestId('collaborate-button')).toBeVisible();
@@ -389,9 +389,29 @@ test('a board shared again after a failed try brings its comments to the new roo
 
   room.isLosingAnswers = false;
   room.threads.length = 0;
-  await share();
+  await shareWithComments(page);
   await expect.poll(() => room.threads.map(texts)).toEqual([['Do not lose me']]);
   await expect.poll(() => waitingCount(page)).toBe(0);
+});
+
+test('an answer still arrives when the comment it was under is deleted before the room confirmed it', async ({ page }) => {
+  const room = await fakeLiveblocks(page);
+  await openRoom(page);
+  await pickTool(page, 'rectangle');
+  await drag(page, [900, 500], [1000, 600]);
+  room.isLosingAnswers = true;
+  await addComment(page, [400, 300], 'Question');
+  await expect.poll(() => room.threads.length).toBe(1);
+  room.setOffline(true);
+  await reply(page).fill('Answer');
+  await reply(page).press('Enter');
+  const question = page.getByRole('listitem').filter({ hasText: 'Question' });
+  await question.getByRole('button', { name: 'Comment options' }).click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await expect.poll(() => waitingCount(page)).toBe(1);
+  room.isLosingAnswers = false;
+  room.setOffline(false);
+  await expect.poll(() => room.threads.map(texts), { timeout: 15_000 }).toEqual([['Question', 'Answer']]);
 });
 
 test.describe('on a phone', () => {
