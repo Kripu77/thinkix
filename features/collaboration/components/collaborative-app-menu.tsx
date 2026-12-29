@@ -1,7 +1,8 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useCollaborationRoom, setStoredUser } from '@thinkix/collaboration';
+import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
+import { shareLink } from '../share-link';
 
 const AppMenu = dynamic(
   () => import('@/features/toolbar').then((mod) => mod.AppMenu),
@@ -14,29 +15,23 @@ interface CollaborativeAppMenuProps {
   roomId: string;
 }
 
-export function CollaborativeAppMenu({ 
-  boardName, 
-  onDisableCollaboration,
-  roomId,
-}: CollaborativeAppMenuProps) {
-  const { user, userCount, updatePresence } = useCollaborationRoom();
-  
-  const collaboration = {
-    enabled: true,
-    user,
-    userCount,
-    roomId,
-    onShare: async () => {
-      const url = `${window.location.origin}?room=${roomId}`;
-      await navigator.clipboard.writeText(url);
-    },
-    onChangeNickname: (name: string) => {
-      const updatedUser = { ...user, name };
-      updatePresence({ user: { name } });
-      setStoredUser(updatedUser);
-    },
-    onLeave: onDisableCollaboration,
-  };
+export function CollaborativeAppMenu({ boardName, onDisableCollaboration, roomId }: CollaborativeAppMenuProps) {
+  const session = useOptionalYjsCollaboration();
+  if (!session) return <AppMenu boardName={boardName} />;
 
-  return <AppMenu boardName={boardName} collaboration={collaboration} />;
+  const { user, userCount, renameUser } = session;
+  return (
+    <AppMenu
+      boardName={boardName}
+      collaboration={{
+        enabled: true,
+        user,
+        userCount,
+        roomId,
+        onShare: () => void shareLink(roomId),
+        onChangeNickname: renameUser,
+        onLeave: onDisableCollaboration,
+      }}
+    />
+  );
 }

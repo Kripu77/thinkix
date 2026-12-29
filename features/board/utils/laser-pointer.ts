@@ -11,170 +11,77 @@ import {
   setRoundCap,
 } from 'laser-pen';
 
-export const LASER_POINTER_CLASS_NAME = 'laser-pointer';
-
-interface CanvasRenderingContext2DWithBackingStore extends CanvasRenderingContext2D {
-  backingStorePixelRatio?: number;
-  webkitBackingStorePixelRatio?: number;
-  mozBackingStorePixelRatio?: number;
-  msBackingStorePixelRatio?: number;
-  oBackingStorePixelRatio?: number;
-}
-
-const calculateRatio = (context: CanvasRenderingContext2D): number => {
-  const ctx = context as CanvasRenderingContext2DWithBackingStore;
-  const backingStore =
-    ctx.backingStorePixelRatio ||
-    ctx.webkitBackingStorePixelRatio ||
-    ctx.mozBackingStorePixelRatio ||
-    ctx.msBackingStorePixelRatio ||
-    ctx.oBackingStorePixelRatio ||
-    1;
-  return (window.devicePixelRatio || 1) / backingStore;
-};
+const MIN_TRAIL_POINTS = 3;
 
 export class LaserPointer {
-  private mouseTrack: IOriginalPointData[] = [];
-  private mouseMoveHandler: ((event: PointerEvent) => void) | null = null;
-  private resizeHandler: (() => void) | null = null;
-  private cvsDom: HTMLCanvasElement | null = null;
-  private ctx: CanvasRenderingContext2D | null = null;
-  private canvasPos: DOMRect | null = null;
-  private drawing = false;
-  private container: HTMLElement | null = null;
-  private boardContainer: HTMLElement | null = null;
+  private track: IOriginalPointData[] = [];
+  private canvas: HTMLCanvasElement | null = null;
+  private frameId: number | null = null;
+  private listeners = new AbortController();
 
   public init(board: PlaitBoard): void {
-    this.boardContainer = PlaitBoard.getBoardContainer(board);
-    this.container = this.boardContainer.closest('.board-wrapper') as HTMLElement;
-    
-    if (!this.container) {
-      this.container = this.boardContainer;
-    }
+    this.destroy();
 
-    let canvas = this.container.querySelector(`.${LASER_POINTER_CLASS_NAME}`) as HTMLCanvasElement;
-    
-    if (!canvas) {
-      canvas = document.createElement('canvas');
-      canvas.className = LASER_POINTER_CLASS_NAME;
-      canvas.style.cssText = `
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        pointer-events: none;
-        z-index: 9999;
-      `;
-      this.container.appendChild(canvas);
-    }
-    
-    this.cvsDom = canvas;
-    this.ctx = this.cvsDom.getContext('2d') as CanvasRenderingContext2D;
-    this.canvasPos = this.cvsDom.getBoundingClientRect();
+    const boardContainer = PlaitBoard.getBoardContainer(board);
+    const container = boardContainer.closest<HTMLElement>('.board-wrapper') ?? boardContainer;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'laser-pointer';
+    canvas.style.cssText =
+      'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999';
+    container.appendChild(canvas);
 
-    this.mouseMoveHandler = (event: PointerEvent) => {
-      if (!this.canvasPos) return;
-      const relativeX = event.clientX - this.canvasPos.x;
-      const relativeY = event.clientY - this.canvasPos.y;
-      this.mouseTrack.push({
-        x: relativeX,
-        y: relativeY,
-        time: Date.now(),
-      });
-      if (this.ctx) this.startDraw();
-    };
-
-    this.resizeHandler = () => this.setCanvasSize();
-    this.container.addEventListener('pointermove', this.mouseMoveHandler);
-    window.addEventListener('resize', this.resizeHandler);
-
-    this.setCanvasSize();
+    this.canvas = canvas;
+    this.listeners = new AbortController();
+    container.addEventListener('pointermove', this.handlePointerMove, {
+      signal: this.listeners.signal,
+    });
   }
 
   public destroy(): void {
-    if (this.mouseMoveHandler && this.container) {
-      this.container.removeEventListener('pointermove', this.mouseMoveHandler);
-      this.mouseMoveHandler = null;
-    }
-
-    if (this.resizeHandler) {
-      window.removeEventListener('resize', this.resizeHandler);
-      this.resizeHandler = null;
-    }
-
-    if (this.ctx && this.cvsDom) {
-      this.ctx.clearRect(0, 0, this.cvsDom.width, this.cvsDom.height);
-    }
-
-    if (this.cvsDom && this.cvsDom.parentNode) {
-      this.cvsDom.parentNode.removeChild(this.cvsDom);
-    }
-
-    this.cvsDom = null;
-    this.ctx = null;
-    this.canvasPos = null;
-    this.drawing = false;
-    this.container = null;
-    this.boardContainer = null;
+    this.listeners.abort();
+    if (this.frameId !== null) cancelAnimationFrame(this.frameId);
+    this.canvas?.remove();
+    this.canvas = null;
+    this.frameId = null;
+    this.track = [];
   }
 
-  private startDraw(): void {
-    if (!this.drawing) {
-      this.drawing = true;
-      this.draw();
-    }
-  }
+  private handlePointerMove = (event: PointerEvent): void => {
+    if (!this.canvas) return;
+    const { x, y } = this.canvas.getBoundingClientRect();
+    this.track.push({ x: event.clientX - x, y: event.clientY - y, time: Date.now() });
+    this.frameId ??= requestAnimationFrame(this.draw);
+  };
 
-  private draw(): void {
-    if (!this.ctx || !this.cvsDom) return;
+  private draw = (): void => {
+    this.frameId = null;
+    const context = this.canvas?.getContext('2d');
+    if (!this.canvas || !context) return;
 
-    this.ctx.clearRect(0, 0, this.cvsDom.width, this.cvsDom.height);
-    let needDrawInNextFrame = false;
+    const ratio = window.devicePixelRatio || 1;
+    // Assigning the size also clears the canvas and follows panel resizes.
+    this.canvas.width = this.canvas.clientWidth * ratio;
+    this.canvas.height = this.canvas.clientHeight * ratio;
+    context.scale(ratio, ratio);
 
-    this.mouseTrack = drainPoints(this.mouseTrack);
-    if (this.mouseTrack.length >= 3) {
+    this.track = drainPoints(this.track);
+    if (this.track.length >= MIN_TRAIL_POINTS) {
       setColor(255, 80, 80);
       setDelay(180);
       setRoundCap(true);
       setMaxWidth(4);
       setMinWidth(0);
       setOpacity(0.65);
-      drawLaserPen(this.ctx, this.mouseTrack);
-      needDrawInNextFrame = true;
-    } else {
-      const centerPoint = this.mouseTrack[this.mouseTrack.length - 1];
-      if (!centerPoint) {
-        this.drawing = false;
-        return;
-      }
-
-      this.ctx.save();
-      this.ctx.beginPath();
-      this.ctx.fillStyle = `rgba(255, 80, 80, 0.65)`;
-      this.ctx.arc(centerPoint.x, centerPoint.y, 5, 0, Math.PI * 2, false);
-      this.ctx.closePath();
-      this.ctx.fill();
-      this.ctx.restore();
+      drawLaserPen(context, this.track);
+      this.frameId = requestAnimationFrame(this.draw);
+      return;
     }
 
-    if (needDrawInNextFrame) {
-      requestAnimationFrame(() => this.draw());
-    } else {
-      this.drawing = false;
-    }
-  }
-
-  private setCanvasSize(): void {
-    if (!this.cvsDom || !this.ctx) return;
-
-    const rect = this.cvsDom.getBoundingClientRect();
-    const ratio = calculateRatio(this.ctx);
-
-    this.cvsDom.setAttribute('width', `${rect.width * ratio}px`);
-    this.cvsDom.setAttribute('height', `${rect.height * ratio}px`);
-    this.ctx.scale(ratio, ratio);
-
-    this.canvasPos = this.cvsDom.getBoundingClientRect();
-  }
+    const point = this.track.at(-1);
+    if (!point) return;
+    context.fillStyle = 'rgba(255, 80, 80, 0.65)';
+    context.beginPath();
+    context.arc(point.x, point.y, 5, 0, Math.PI * 2);
+    context.fill();
+  };
 }

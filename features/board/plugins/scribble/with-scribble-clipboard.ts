@@ -16,8 +16,7 @@ import {
   insertClipboardData,
 } from '@plait/common';
 
-export const withScribbleClipboard = (baseBoard: PlaitBoard) => {
-  const board = baseBoard as PlaitBoard;
+export const withScribbleClipboard = (board: PlaitBoard) => {
   const { getDeletedFragment, buildFragment, insertFragment } = board;
 
   board.getDeletedFragment = (data: PlaitElement[]) => {
@@ -60,10 +59,8 @@ export const withScribbleClipboard = (baseBoard: PlaitBoard) => {
     targetPoint: Point,
     operationType?: WritableClipboardOperationType
   ) => {
-    const scribbleElements = clipboardData?.elements?.filter((value) =>
-      ScribbleElement.isScribble(value)
-    ) as ScribbleElement[];
-    if (scribbleElements && scribbleElements.length > 0) {
+    const scribbleElements = clipboardData?.elements?.filter(ScribbleElement.isScribble);
+    if (scribbleElements?.length) {
       insertClipboardData(board, scribbleElements, targetPoint);
     }
     insertFragment(clipboardData, targetPoint, operationType);

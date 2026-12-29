@@ -1,111 +1,30 @@
 import { fireEvent, render, screen } from '@testing-library/react';
+import type { DynamicToolUIPart } from 'ai';
+import { describe, expect, it } from 'vitest';
 import { AgentToolRenderer } from '@/features/agent/components/AgentToolRenderer';
 
-vi.mock('@/features/agent/components/DiagramPreview', () => ({
-  DiagramPreview: ({
-    type,
-  }: {
-    content: string;
-    type: 'mermaid' | 'mindmap';
-  }) => <div data-testid="diagram-preview">{type} preview</div>,
-}));
+const part = (command: string, rest: object, toolName = 'run') =>
+  ({ type: 'dynamic-tool', toolName, toolCallId: '1', input: { command }, ...rest }) as DynamicToolUIPart;
 
 describe('AgentToolRenderer', () => {
-  it('keeps a write success card collapsed until the user expands it', () => {
-    render(
-      <AgentToolRenderer
-        part={{
-          input: {
-            command:
-              'write mermaid "flowchart TD\nA[Energy-Efficient Computing] --> B[Agentic AI]"',
-          },
-          output: {
-            durationMs: 12,
-            exitCode: 0,
-            kind: 'info',
-            summary: 'Created 12 elements from mermaid diagram',
-            text:
-              'Created 12 elements from mermaid diagram\n' +
-              'shape:eAftc rect "Energy-Efficient Computing"\n' +
-              'shape:yPpkw rect "Agentic AI"\n' +
-              'shape:mGnDG rect "Quantum Computing"\n' +
-              'shape:ZNMGS rect "AI-Augmented Security"\n' +
-              'shape:ihnBs rect "Human-AI Collaboration"\n' +
-              'line:DcaNR id:eAftc -> id:yPpkw\n' +
-              'line:YsnSa id:eAftc -> id:mGnDG\n' +
-              'line:AzFNP id:mGnDG -> id:yPpkw\n' +
-              'line:TDhNW id:yPpkw -> id:ZNMGS\n' +
-              'line:byQPF id:mGnDG -> id:ZNMGS\n' +
-              'line:qqQPF id:ZNMGS -> id:ihnBs\n' +
-              'line:rrQPF id:yPpkw -> id:ihnBs',
-            type: 'run-result',
-          },
-          state: 'output-available',
-          toolCallId: 'tool-1',
-          type: 'tool-run',
-        }}
-      />,
-    );
-
-    expect(screen.getByText('Created Flowchart')).toBeInTheDocument();
-    expect(screen.getByText('Energy-Efficient Computing')).toBeInTheDocument();
-    expect(screen.getByText('12 elements')).toBeInTheDocument();
-    expect(screen.getByText('5 shapes')).toBeInTheDocument();
-    expect(screen.getByText('7 connections')).toBeInTheDocument();
-    expect(screen.queryByTestId('diagram-preview')).not.toBeInTheDocument();
-    expect(screen.queryByText('Mermaid')).not.toBeInTheDocument();
-    expect(screen.queryByText('Technical details')).not.toBeInTheDocument();
-    expect(screen.queryByText('Mermaid source')).not.toBeInTheDocument();
-    expect(screen.queryByText(/shape:eAftc/)).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button'));
-
-    expect(screen.getByTestId('diagram-preview')).toBeInTheDocument();
+  it.each([
+    ['a finished command', part('ls', { state: 'output-available', output: { exitCode: 0, text: '' } }), 'Looked at the board'],
+    ['its own summary', part('rm 1', { state: 'output-available', output: { exitCode: 0, text: '', summary: 'Deleted 1' } }), 'Deleted 1'],
+    ['a failed command', part('rm 9', { state: 'output-available', output: { exitCode: 1, text: '[error] rm: x9: No such element' } }), 'Deleting elements didn’t work'],
+    ['a crashed tool', part('ls', { state: 'output-error', errorText: 'Board closed' }), 'Board closed'],
+    ['input that has not arrived', part('', { state: 'input-streaming', input: undefined }), 'Working'],
+  ])('describes %s', (_name, toolPart, text) => {
+    render(<AgentToolRenderer isActive onShowDrawing={() => {}} part={toolPart} />);
+    expect(screen.getByText(text)).toBeInTheDocument();
   });
 
-  it('keeps a running write command collapsed until the user expands it', () => {
-    render(
-      <AgentToolRenderer
-        part={{
-          input: {
-            command: 'write mermaid "flowchart TD\nA[Client Layer] --> B[',
-          },
-          state: 'input-streaming',
-          toolCallId: 'tool-streaming-1',
-          type: 'tool-run',
-        }}
-      />,
-    );
-
-    expect(screen.getByText('Creating Flowchart')).toBeInTheDocument();
-    expect(screen.getByText('Client Layer')).toBeInTheDocument();
-    expect(screen.queryByTestId('diagram-preview')).not.toBeInTheDocument();
-    expect(screen.queryByTestId('tool-loading-block')).not.toBeInTheDocument();
-
+  it('never links a search result to a script', () => {
+    const results = [
+      { title: 'Safe', url: 'https://example.com/a', summary: '' },
+      { title: 'Unsafe', url: 'javascript:alert(1)', summary: '' },
+    ];
+    render(<AgentToolRenderer isActive onShowDrawing={() => {}} part={part('', { state: 'output-available', output: { results } }, 'web_search')} />);
     fireEvent.click(screen.getByRole('button'));
-
-    expect(screen.getByTestId('tool-loading-block')).toBeInTheDocument();
-  });
-
-  it('keeps an errored tool collapsed until the user expands it', () => {
-    render(
-      <AgentToolRenderer
-        part={{
-          errorText: 'Missing API key',
-          input: {
-            command: 'run something',
-          },
-          state: 'output-error',
-          toolCallId: 'tool-error-1',
-          type: 'tool-run',
-        }}
-      />,
-    );
-
-    expect(screen.queryByText('Missing API key')).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole('button'));
-
-    expect(screen.getByText('Missing API key')).toBeInTheDocument();
+    expect(screen.getByRole('link')).toHaveAttribute('href', 'https://example.com/a');
   });
 });

@@ -1,4 +1,14 @@
 import { z } from 'zod';
+import { LANGUAGE_GUIDE } from 'thinkix-dsl';
+
+const draw = {
+  description: `Draw on the current board in the board language. Each line appears on the board as you write it, and the board does the layout, so never write positions.
+
+${LANGUAGE_GUIDE}`,
+  parameters: z.object({
+    drawing: z.string().describe('The drawing in the board language, with real line breaks'),
+  }),
+};
 
 const run = {
   description: `Execute canvas workspace commands.
@@ -8,6 +18,7 @@ Use only the supported canvas commands below. Command results are structured; tr
 
 Workspace model:
 - / contains boards
+- while a board is shared, only that board can be reached
 - /BoardName/ is a board path
 
 Navigation:
@@ -19,7 +30,7 @@ Navigation:
 
 Board operations:
   mkdir <name>    create a new board and switch into it
-  rmdir <name>    delete a board by unique name or id, except the last remaining board
+  rmdir <name>    delete a board by unique name or id, except the last remaining board. The person is asked to agree each time, so run it alone and do not ask first
 
 Element operations:
   cat <id>        read element details
@@ -31,9 +42,14 @@ Element operations:
   select <id...>  highlight elements
   select --clear  clear selection
 
-Diagram creation:
-  write mermaid "flowchart TD\\n  A --> B"
-  write mindmap "# Topic\\n- Branch"
+Comments on a shared board:
+  ls comments/<board-id>                  list open comments
+  ls comments/<board-id>/resolved/        list resolved comments
+  cat comments/<board-id>/<comment-id>    read a whole thread
+  grep <pattern> comments/<board-id>/     search comments
+  echo "text" >> comments/<board-id>/<comment-id>                      reply
+  mv comments/<board-id>/<comment-id> comments/<board-id>/resolved/    resolve
+  mv comments/<board-id>/resolved/<comment-id> comments/<board-id>/    reopen
 
 Preferred usage:
 - use ls before modifying existing board content
@@ -41,8 +57,8 @@ Preferred usage:
 - use mkdir when you need a fresh board
 
 Chaining:
-- &&, ||, and ; are supported when useful
-- do not use pipes, redirects, comments, env vars, subshells, or shell builtins like echo`,
+- &&, ||, and ; are supported when useful, but never with rmdir
+- do not use pipes, shell comments, env vars or subshells, and use echo and >> only to reply to a comment`,
   parameters: z.object({
     command: z.string().describe('Canvas workspace command to execute'),
   }),
@@ -62,4 +78,38 @@ const web_search = {
   }),
 };
 
-export const toolSchemas = { run, web_search } as const;
+const ask = {
+  description:
+    'Ask the person up to three short questions with choices, and wait for the answers. They can also type their own. The answers come back in the order you asked. An empty one was skipped, so do not ask again. If you were asking permission, that means no. Otherwise carry on with your best guess.',
+  parameters: z.object({
+    questions: z
+      .array(
+        z.object({
+          question: z.string().regex(/\S/).max(500).describe('One short question, in plain words'),
+          options: z
+            .array(
+              z.object({
+                label: z.string().regex(/\S/).max(200).describe('The choice, in a few words'),
+                description: z.string().max(300).optional().describe('One short line, only when the label needs it'),
+              }),
+            )
+            .min(2)
+            .max(4)
+            .describe('Different choices, the best guess first. Never add "Other", the person can always type'),
+          multiple: z.boolean().optional().describe('True when more than one choice can be right'),
+        }),
+      )
+      .min(1)
+      .max(3)
+      .describe('Usually one. Add another only when both change what you do'),
+  }),
+};
+
+export type AskInput = z.infer<typeof ask.parameters>;
+
+/** What the person picked or typed for each question. A skipped question has no answers. */
+export interface AskOutput {
+  answers: string[][];
+}
+
+export const toolSchemas = { draw, run, web_search, ask } as const;

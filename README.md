@@ -19,7 +19,8 @@ Most whiteboards stop at drawing, and most AI tools stop at chat. Thinkix combin
 - Mind maps, freehand drawing, shapes, arrows, text, sticky notes, and images
 - Multiple boards with local persistence
 - Live collaboration with Liveblocks
-- AI agent pane with server defaults or per-user API keys
+- An assistant that runs on Claude (Haiku 5.5)
+- Drawings that appear on the board line by line while the assistant is still writing them
 - Agent tools for board inspection, search, creation, patching, selection, and layout-aware inserts
 - Mermaid and markdown-to-mindmap flows that insert directly onto the board
 - Import/export for `.thinkix`, SVG, PNG, and JPG
@@ -67,32 +68,21 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### AI
 
-Thinkix supports two AI modes:
-
-- local user settings entered in the agent pane
-- server defaults configured through environment variables
-
-Supported variables:
-
 | Variable | Purpose |
 | --- | --- |
-| `AI_PROVIDER` | Optional default provider: `openai` or `anthropic` |
-| `AI_MODEL` | Optional default model |
-| `AI_API_KEY` | Generic fallback API key |
-| `AI_BASE_URL` | Generic server-side fallback base URL |
-| `OPENAI_API_KEY` | Preferred OpenAI server key |
-| `OPENAI_BASE_URL` | Optional OpenAI server base URL |
-| `ANTHROPIC_API_KEY` | Preferred Anthropic server key |
-| `ANTHROPIC_BASE_URL` | Optional Anthropic server base URL |
+| `ANTHROPIC_API_KEY` | Turns on the assistant. Read only on the server, never sent to the browser. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis store that counts assistant requests. The Upstash integration on the Vercel Marketplace sets both. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. |
 
-If only one provider key is configured, Thinkix will use that provider automatically when the user has not saved a local key.
+The assistant has no login, so each visitor gets 40 requests a day. A request is one message; the pane shows how many are left, and they come back at midnight UTC. Answering one usually takes 2 to 5 steps, which have their own limits: 60 per visitor and 180 per network address every 10 minutes, 200 a day per visitor, and 1,000 a day for the whole site. A visitor is remembered by the cookie `VISITOR_SECRET` signs. A production build refuses every request when that secret or the store is missing, or the store does not answer. `bun dev` runs without either, and nothing is limited until a store is set.
+
+The address comes from the `x-forwarded-for` header, which Vercel sets itself. On another host, make sure your proxy overwrites it.
 
 ### Collaboration
 
 | Variable | Purpose |
 | --- | --- |
 | `LIVEBLOCKS_SECRET_KEY` | Required for collaboration auth |
-| `NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY` | Client-side collaboration key |
+| `VISITOR_SECRET` | Signs the cookie that remembers a visitor. Production needs one of at least 32 characters (`openssl rand -base64 32`); changing it gives everyone a new identity |
 
 ### Search
 
@@ -105,7 +95,6 @@ If only one provider key is configured, Thinkix will use that provider automatic
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Optional PostHog project key |
-| `NEXT_PUBLIC_POSTHOG_HOST` | Optional PostHog host |
 
 ## Example Prompts
 
@@ -124,7 +113,6 @@ bun run lint
 bun run typecheck
 bun run test:run
 bun run test:e2e
-bun run build:parser
 ```
 
 ## Testing
@@ -149,19 +137,19 @@ bun run test:e2e
 
 - `app/page.tsx` hosts the main board experience
 - `app/api/agent` streams AI responses and tool calls
-- `app/api/agent/config` exposes safe client config such as default provider availability
 - `app/api/collaboration/auth` handles collaboration auth
 
 ### Feature Modules
 
 - `features/board/` contains the Plait canvas, plugins, board utilities, and insertion logic
-- `features/agent/` contains the agent pane, tool rendering, tool execution, serializer, and DSL
+- `features/agent/` contains the agent pane, tool rendering, tool execution, and serializer
 - `features/toolbar/` contains app, zoom, selection, and board toolbar controls
 - `features/dialogs/` contains import/transform flows such as Mermaid and markdown-to-mindmap
 
 ### Workspace Packages
 
-- `@thinkix/ai` for provider resolution, prompts, and tool schemas
+- `@thinkix/ai` for models, prompts, and tool schemas
+- `thinkix-dsl` for the board language: the streaming parser and the guide the model reads
 - `@thinkix/storage` for IndexedDB-backed board persistence
 - `@thinkix/file-utils` for import/export flows
 - `@thinkix/plait-utils` for board helpers
@@ -192,6 +180,7 @@ thinkix/
 │   ├── plait-utils/
 │   ├── shared/
 │   ├── storage/
+│   ├── thinkix-dsl/
 │   └── ui/
 └── tests/
 ```

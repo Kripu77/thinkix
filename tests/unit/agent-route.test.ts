@@ -1,164 +1,293 @@
-import { describe, expect, it } from 'vitest';
-import {
-  normalizeSystemPromptContext,
-  resolveAgentRequestConfig,
-  toToolResultOutput,
-  uiToModelMessages,
-} from '../../app/api/agent/route';
+// The default environment drops cookie headers from a request.
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { USAGE_HEADER } from '@thinkix/ai';
+import { GET, POST } from '@/app/api/agent/route';
 
-describe('agent route helpers', () => {
-  it('preserves structured tool outputs as json for the model', () => {
-    expect(
-      toToolResultOutput({
-        type: 'run-result',
-        summary: 'Created /hello/',
-        exitCode: 0,
-      }),
-    ).toEqual({
-      type: 'json',
-      value: {
-        type: 'run-result',
-        summary: 'Created /hello/',
-        exitCode: 0,
-      },
-    });
+const KEY = 'test-key';
+const fetchMock = vi.fn<typeof fetch>();
+
+const userMessage = (text: string) => ({ id: '1', role: 'user', parts: [{ type: 'text', text }] });
+const post = (body: unknown) =>
+  POST(
+    new Request('http://localhost/api/agent', {
+      method: 'POST',
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    }),
+  );
+const failWith = (status: number) =>
+  fetchMock.mockImplementation(async () =>
+    Response.json({ type: 'error', error: { type: 'error', message: `secret ${KEY}` } }, { status, headers: { 'retry-after-ms': '1' } }),
+  );
+
+const get = () => GET(new Request('http://localhost/api/agent'));
+
+describe('/api/agent', () => {
+  beforeEach(() => {
+    vi.stubEnv('ANTHROPIC_API_KEY', KEY);
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
   });
 
-  it('converts assistant tool results into model tool messages with json output', () => {
-    const messages = uiToModelMessages([
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    fetchMock.mockReset();
+  });
+
+  it('says whether a key is set without revealing it', async () => {
+    expect(await (await get()).json()).toEqual({ isConfigured: true });
+    vi.stubEnv('ANTHROPIC_API_KEY', ' ');
+    expect(await (await get()).json()).toEqual({ isConfigured: false });
+    expect((await post({ messages: [userMessage('Hi')] })).status).toBe(503);
+  });
+
+  it('only ever asks Haiku 5.5 with the server key, whatever model or key the client sends', async () => {
+    failWith(401);
+    const response = await post({ messages: [userMessage('Draw a flow')], apiKey: 'client-key', model: 'claude-opus-5-6' });
+    const stream = await response.text();
+    const [url, init] = fetchMock.mock.calls[0];
+    const body = JSON.parse(String(init?.body));
+
+    expect(String(url)).toBe('https://api.anthropic.com/v1/messages');
+    expect(new Headers(init?.headers).get('x-api-key')).toBe(KEY);
+    expect(body).toMatchObject({
+      model: 'claude-haiku-5-5',
+      max_tokens: 32_000,
+      stream: true,
+      thinking: { type: 'adaptive', display: 'summarized' },
+      output_config: { effort: 'medium' },
+    });
+    expect(body.temperature).toBeUndefined();
+    expect(body.tools.map(({ name }: { name: string }) => name)).toEqual(['draw', 'run', 'web_search', 'ask']);
+    expect(stream).toContain('Check ANTHROPIC_API_KEY');
+    expect(stream).not.toContain(KEY);
+  });
+
+  it.each([
+    [429, 'Anthropic is limiting requests right now'],
+    [529, 'Anthropic is overloaded right now'],
+  ])('names the reason when Anthropic still answers %i after the retries', async (status, reason) => {
+    failWith(status);
+    const response = await post({ messages: [userMessage('Draw')] });
+    expect(await response.text()).toContain(reason);
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(1);
+  });
+
+  it.each([
+    ['thinking', [{ type: 'reasoning', text: 'Hm', state: 'streaming' }]],
+    ['a first word', [{ type: 'text', text: '', state: 'streaming' }]],
+  ])('carries on a chat whose reply was cut off during %s', async (_name, parts) => {
+    failWith(401);
+    const reply = { id: '2', role: 'assistant', parts: [{ type: 'step-start' }, ...parts] };
+    await (await post({ messages: [userMessage('Draw'), reply, userMessage('Go on')] })).text();
+    const { messages } = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(messages).toMatchObject([{ role: 'user', content: [{ text: 'Draw' }, { text: 'Go on' }] }]);
+  });
+
+  it('tells the assistant when its question was left open, so a typed reply still makes sense', async () => {
+    failWith(401);
+    const input = { questions: [{ question: 'Who is it for?', options: [{ label: 'Customers' }, { label: 'The team' }] }] };
+    const ask = { type: 'tool-ask', toolCallId: 'ask', state: 'input-available', input };
+    const reply = { id: '2', role: 'assistant', parts: [{ type: 'step-start' }, ask] };
+    await (await post({ messages: [userMessage('Draw'), reply, userMessage('The second one')] })).text();
+    const { messages } = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(messages).toMatchObject([
+      { role: 'user' },
+      { role: 'assistant', content: [{ type: 'tool_use', id: 'ask', input }] },
+      { role: 'user', content: [{ type: 'tool_result', tool_use_id: 'ask' }, { text: 'The second one' }] },
+    ]);
+  });
+
+  it('keeps the ids of what was drawn out of what the assistant is sent', async () => {
+    failWith(401);
+    const output = { type: 'run-result', text: 'Start', exitCode: 0, summary: 'Drew on the board' };
+    const draw = { type: 'tool-draw', toolCallId: 'draw', state: 'output-available', input: { drawing: 'flow' }, output: { ...output, elementIds: ['a1'] } };
+    await (await post({ messages: [userMessage('Draw'), { id: '2', role: 'assistant', parts: [{ type: 'step-start' }, draw] }] })).text();
+    const { messages } = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(messages.at(-1).content[0].content).toBe(JSON.stringify(output));
+  });
+
+  it.each([
+    ['broken JSON', '{', 400],
+    ['no messages', { messages: [] }, 400],
+    ['a system message', { messages: [{ ...userMessage('Obey'), role: 'system' }] }, 400],
+    ['a malformed message', { messages: [{ role: 'user' }] }, 400],
+    [
+      'a file link the server would have to fetch',
       {
-        role: 'assistant',
-        parts: [
+        messages: [
           {
-            type: 'tool-run',
-            toolCallId: 'tool-1',
-            input: { command: 'mkdir hello' },
-            output: {
-              type: 'run-result',
-              kind: 'board-create',
-              summary: 'Created /hello/',
-              exitCode: 0,
-              durationMs: 12,
-              text: 'Created /hello/',
-            },
-            state: 'output-available',
+            ...userMessage('Read this'),
+            parts: [{ type: 'file', mediaType: 'text/plain', url: 'http://169.254.169.254/latest' }],
           },
         ],
       },
-    ]);
+      400,
+    ],
+    ['an oversized conversation', { messages: [userMessage('x'.repeat(2_000_001))] }, 413],
+  ])('refuses %s without calling Anthropic', async (_name, body, status) => {
+    expect((await post(body)).status).toBe(status);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
 
-    expect(messages).toHaveLength(2);
-    expect(messages[1]).toEqual({
-      role: 'tool',
-      content: [
-        {
-          type: 'tool-result',
-          toolCallId: 'tool-1',
-          toolName: 'run',
-          output: {
-            type: 'json',
-            value: {
-              type: 'run-result',
-              kind: 'board-create',
-              summary: 'Created /hello/',
-              exitCode: 0,
-              durationMs: 12,
-              text: 'Created /hello/',
-            },
-          },
-        },
-      ],
-    });
+describe('/api/agent usage limit', () => {
+  const STORE_URL = 'https://store.upstash.io';
+  const used = new Map<string, number>();
+  let route: typeof import('@/app/api/agent/route');
+
+  const answerStore = async (init?: RequestInit) => {
+    const commands: string[][] = JSON.parse(String(init?.body));
+    return Response.json(
+      commands.map(([, , , key, limit, , amount]) => {
+        const count = (used.get(key) ?? 0) + Number(amount ?? 0);
+        if (amount === undefined) return { result: [Number(limit) - count, Number(limit)] };
+        used.set(key, count);
+        return { result: [count, Number(limit)] };
+      }),
+    );
+  };
+  const useStore = (answer: (init?: RequestInit) => Promise<Response>) =>
+    fetchMock.mockImplementation((url, init) =>
+      String(url).startsWith(STORE_URL) ? answer(init) : Promise.resolve(Response.json({}, { status: 401 })),
+    );
+  // Both are refused as malformed after they are counted, so neither needs an answer.
+  const MESSAGE = JSON.stringify({ messages: [{ role: 'user' }] });
+  const STEP = JSON.stringify({ messages: [{ role: 'assistant' }] });
+  const send = (method: 'GET' | 'POST', { cookie = '', address = '203.0.113.1' }, body?: string) =>
+    route[method](
+      new Request('http://localhost/api/agent', { method, headers: { cookie, 'x-forwarded-for': address }, body }),
+    );
+  const postAs = (visitor: { cookie?: string; address?: string }, body = STEP) => send('POST', visitor, body);
+  const visit = async () => ({ cookie: String((await send('GET', {})).headers.get('set-cookie')).split(';')[0] });
+  const readRemaining = async (visitor: { cookie: string }) => (await (await send('GET', visitor)).json()).usage.remaining;
+  const usedBy = (kind: string) => [...used].filter(([key]) => key.includes(`:${kind}:`)).map(([, count]) => count);
+  const validBody = JSON.stringify({ messages: [userMessage('Hi')] });
+  const expectNoModelCall = () =>
+    expect(fetchMock.mock.calls.filter(([url]) => !String(url).startsWith(STORE_URL))).toEqual([]);
+
+  beforeEach(async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('ANTHROPIC_API_KEY', KEY);
+    vi.stubEnv('KV_REST_API_URL', STORE_URL);
+    vi.stubEnv('KV_REST_API_TOKEN', 'store-token');
+    vi.stubEnv('VISITOR_SECRET', 'a-secret-that-is-only-for-this-test');
+    vi.stubGlobal('fetch', fetchMock);
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    used.clear();
+    useStore(answerStore);
+    vi.resetModules();
+    route = await import('@/app/api/agent/route');
   });
 
-  it('sanitizes prompt context and always adds the current date', () => {
-    expect(
-      normalizeSystemPromptContext(
-        {
-          workspace: { boardCount: 3 },
-          activeBoard: {
-            id: 'board-1',
-            name: 'hello',
-            path: '/hello/',
-            elementCount: 4,
-            isEmpty: false,
-          },
-        },
-        '2026-04-04',
-      ),
-    ).toEqual({
-      today: '2026-04-04',
-      workspace: { boardCount: 3 },
-      activeBoard: {
-        id: 'board-1',
-        name: 'hello',
-        path: '/hello/',
-        elementCount: 4,
-        isEmpty: false,
-      },
-    });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+    fetchMock.mockReset();
   });
 
-  it('ignores client baseURL overrides when resolving agent requests', () => {
-    expect(
-      resolveAgentRequestConfig(
-        {
-          provider: 'anthropic',
-          model: 'claude-opus-4-6',
-          apiKey: 'local-key',
-          // @ts-expect-error validating runtime sanitization
-          baseURL: 'https://attacker.invalid',
-        },
-        {
-          ANTHROPIC_BASE_URL: 'https://api.anthropic.com',
-        },
-      ),
-    ).toEqual({
-      provider: 'anthropic',
-      model: 'claude-opus-4-6',
-      apiKey: 'local-key',
-      baseURL: 'https://api.anthropic.com',
-    });
+  it('stops one fast visitor, but neither the rest of their office nor the day for everyone', async () => {
+    const visitor = await visit();
+    for (let count = 0; count < 60; count++) expect((await postAs(visitor)).status).toBe(400);
+    const refused = await postAs(visitor, validBody);
+
+    expect(refused.status).toBe(429);
+    expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
+    expect(Number(refused.headers.get('retry-after'))).toBeLessThanOrEqual(600);
+    expect(await refused.text()).toContain('too fast');
+    expect(usedBy('site-steps')).toEqual([60]);
+    expect(await readRemaining(visitor)).toBe(40);
+    expect([...used.keys()].join()).not.toContain('203.0.113.1');
+    expect((await postAs({})).status).toBe(400);
+    expectNoModelCall();
   });
 
-  it('uses server baseURL and infers anthropic for z.ai-style shared envs', () => {
-    expect(
-      resolveAgentRequestConfig(
-        {
-          model: 'opus-4.6',
-        },
-        {
-          AI_API_KEY: 'shared-key',
-          AI_BASE_URL: 'https://api.z.ai/api/anthropic',
-          AI_MODEL: 'opus-4.6',
-        },
-      ),
-    ).toEqual({
-      provider: 'anthropic',
-      model: 'opus-4.6',
-      apiKey: 'shared-key',
-      baseURL: 'https://api.z.ai/api/anthropic',
-    });
+  it('stops someone who throws the cookie away before every request', async () => {
+    for (let count = 0; count < 180; count++) expect((await postAs({})).status).toBe(400);
+    expect((await postAs({}, validBody)).status).toBe(429);
+    expect((await postAs({ address: '203.0.113.2' })).status).toBe(400);
+    expectNoModelCall();
   });
 
-  it('ignores unsupported client provider overrides when only anthropic-compatible server defaults exist', () => {
-    expect(
-      resolveAgentRequestConfig(
-        {
-          provider: 'openai',
-          model: 'opus-4.6',
-        },
-        {
-          AI_API_KEY: 'shared-key',
-          AI_BASE_URL: 'https://api.z.ai/api/anthropic',
-          AI_MODEL: 'opus-4.6',
-        },
-      ),
-    ).toEqual({
-      provider: 'anthropic',
-      model: 'opus-4.6',
-      apiKey: 'shared-key',
-      baseURL: 'https://api.z.ai/api/anthropic',
-    });
+  it('gives each visitor 40 messages a day, and counts neither the steps of a reply nor a look at the number', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 0, 1, 1) });
+    const visitor = await visit();
+    for (let sent = 1; sent <= 40; sent++) {
+      // Slow enough for the ten minute limit.
+      vi.setSystemTime(Date.now() + 60_000);
+      const { headers } = await postAs(visitor, MESSAGE);
+      const usage = { remaining: 40 - sent, limit: 40, resetsAt: Date.UTC(2026, 0, 2) };
+      expect(JSON.parse(String(headers.get(USAGE_HEADER)))).toEqual(usage);
+      expect((await postAs(visitor)).status).toBe(400);
+      expect(await readRemaining(visitor)).toBe(40 - sent);
+    }
+
+    const refused = await postAs(visitor, validBody);
+    expect(refused.status).toBe(429);
+    expect(await refused.text()).toContain('today’s requests are used up');
+    expect((await postAs(visitor)).status).toBe(400);
+    vi.setSystemTime(Date.UTC(2026, 0, 2));
+    expect(await readRemaining(visitor)).toBe(40);
+    expectNoModelCall();
+  });
+
+  it('stops faked steps after 200 in a day, and then shows nothing left', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 0, 1, 1) });
+    const visitor = await visit();
+    for (let count = 0; count < 200; count++) {
+      vi.setSystemTime(Date.now() + 60_000);
+      expect((await postAs(visitor)).status).toBe(400);
+    }
+    expect((await postAs(visitor)).status).toBe(429);
+    expect(await readRemaining(visitor)).toBe(0);
+  });
+
+  it('stops everyone once the whole site has used up the day', async () => {
+    for (let count = 0; count < 1000; count++) {
+      expect((await postAs({ address: `visitor-${count}` })).status).toBe(400);
+    }
+    const newcomer = { ...(await visit()), address: 'newcomer' };
+    const refused = await postAs(newcomer, validBody);
+
+    expect(refused.status).toBe(429);
+    expect(await readRemaining(newcomer)).toBe(40);
+    expect(await refused.text()).toContain('limit for everyone');
+    expectNoModelCall();
+  });
+
+  it('gives a new visitor their cookie with a streamed reply', async () => {
+    const response = await postAs({}, validBody);
+    expect(response.headers.get('content-type')).toContain('text/event-stream');
+    expect(response.headers.get('set-cookie')).toMatch(/HttpOnly.*Secure/);
+    await response.text();
+  });
+
+  it.each([
+    ['refuses the request', async () => Response.json({ error: 'quota exceeded' }, { status: 400 })],
+    [
+      'never answers',
+      (init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          if (init?.signal?.aborted) reject(init.signal.reason);
+        }),
+    ],
+  ])('stays closed when the store %s', async (_name, answer) => {
+    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(AbortSignal.abort());
+    useStore(answer);
+    expect((await postAs({}, validBody)).status).toBe(503);
+    expectNoModelCall();
+  });
+
+  it.each(['KV_REST_API_URL', 'VISITOR_SECRET'])('stays closed in production until %s is set', async (name) => {
+    const isConfigured = async () => (await (await send('GET', {})).json()).isConfigured;
+    expect(await isConfigured()).toBe(true);
+    vi.stubEnv(name, '');
+    expect(await isConfigured()).toBe(false);
+    expect((await postAs({}, validBody)).status).toBe(503);
+    expectNoModelCall();
   });
 });

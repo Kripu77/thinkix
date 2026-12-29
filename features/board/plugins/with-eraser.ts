@@ -1,16 +1,17 @@
 import {
   PlaitBoard,
   PlaitElement,
-  Point,
   throttleRAF,
   toHostPoint,
   toViewBoxPoint,
+  distanceBetweenPointAndPoint,
   CoreTransforms,
+  HIT_DISTANCE_BUFFER,
+  type Point,
 } from '@plait/core';
 import { isDrawingMode } from '@plait/common';
-import { ScribbleElement } from './scribble/types';
-import { checkHitScribble } from './scribble/helpers';
 import { LaserPointer } from '../utils';
+import { withBoundArrows } from '../utils/bound-arrows';
 import { ERASER_POINTER } from '@/shared/constants';
 import posthog from 'posthog-js';
 
@@ -20,77 +21,65 @@ export const withEraser = (board: PlaitBoard) => {
   const laserPointer = new LaserPointer();
 
   let isErasing = false;
+  const isEraserActive = () => PlaitBoard.isInPointer(board, [ERASER_POINTER]) && isDrawingMode(board);
   const elementsToDelete = new Set<string>();
 
-  const checkAndMarkElementsForDeletion = (point: Point) => {
-    const viewBoxPoint = toViewBoxPoint(
-      board,
-      toHostPoint(board, point[0], point[1])
-    );
+  let lastPoint: Point | null = null;
 
+  const markElementsAt = (point: Point) => {
     board.children.forEach((element) => {
-      if (elementsToDelete.has(element.id)) return;
-
-      let isHit = false;
-
-      if (ScribbleElement.isScribble(element)) {
-        isHit = checkHitScribble(board, element, viewBoxPoint);
-      } else if (board.isHit) {
-        isHit = board.isHit(element, viewBoxPoint, false);
-      }
-
-      if (isHit) {
-        const elementG = PlaitElement.getElementG(element);
-        if (elementG) {
-          elementG.style.opacity = '0.2';
-        }
-        elementsToDelete.add(element.id);
-      }
+      if (elementsToDelete.has(element.id) || !board.isHit(element, point, false)) return;
+      const elementG = PlaitElement.getElementG(element);
+      if (elementG) elementG.style.opacity = '0.2';
+      elementsToDelete.add(element.id);
     });
   };
 
-  const deleteMarkedElements = () => {
-    if (elementsToDelete.size > 0) {
-      const elementsToRemove = board.children.filter((element) =>
-        elementsToDelete.has(element.id)
-      );
-
-      if (elementsToRemove.length > 0) {
-        CoreTransforms.removeElements(board, elementsToRemove);
-        posthog.capture('elements_deleted', { 
-          count: elementsToRemove.length,
-          element_types: elementsToRemove.map(e => e.type),
-          source: 'eraser_tool',
-        });
-      }
+  // Pointer events arrive far apart on a fast swipe, so check the whole path between them.
+  const markElementsUpTo = ({ x, y }: PointerEvent) => {
+    const point = toViewBoxPoint(board, toHostPoint(board, x, y));
+    const from = lastPoint ?? point;
+    const steps = Math.max(1, Math.ceil(distanceBetweenPointAndPoint(...from, ...point) / HIT_DISTANCE_BUFFER));
+    for (let step = 1; step <= steps; step++) {
+      const progress = step / steps;
+      markElementsAt([
+        from[0] + (point[0] - from[0]) * progress,
+        from[1] + (point[1] - from[1]) * progress,
+      ]);
     }
+    lastPoint = point;
   };
 
-  const complete = () => {
-    if (isErasing) {
-      deleteMarkedElements();
-      isErasing = false;
-      elementsToDelete.clear();
-      laserPointer.destroy();
-    }
+  const complete = (event: PointerEvent) => {
+    markElementsUpTo(event);
+    lastPoint = null;
+    isErasing = false;
+    laserPointer.destroy();
+
+    const elementsToRemove = board.children.filter(({ id }) => elementsToDelete.has(id));
+    elementsToDelete.clear();
+    if (elementsToRemove.length === 0) return;
+
+    CoreTransforms.removeElements(board, withBoundArrows(board, elementsToRemove));
+    posthog.capture('elements_deleted', {
+      count: elementsToRemove.length,
+      element_types: elementsToRemove.map(({ type }) => type),
+      source: 'eraser_tool',
+    });
   };
 
   board.touchStart = (event: TouchEvent) => {
-    const isEraserPointer = PlaitBoard.isInPointer(board, [ERASER_POINTER]);
-    if (isEraserPointer && isDrawingMode(board)) {
+    if (isEraserActive()) {
       return event.preventDefault();
     }
     touchStart(event);
   };
 
   board.pointerDown = (event: PointerEvent) => {
-    const isEraserPointer = PlaitBoard.isInPointer(board, [ERASER_POINTER]);
-
-    if (isEraserPointer && isDrawingMode(board)) {
+    if (isEraserActive()) {
       isErasing = true;
       elementsToDelete.clear();
-      const currentPoint: Point = [event.x, event.y];
-      checkAndMarkElementsForDeletion(currentPoint);
+      markElementsUpTo(event);
       laserPointer.init(board);
       return;
     }
@@ -101,8 +90,7 @@ export const withEraser = (board: PlaitBoard) => {
   board.pointerMove = (event: PointerEvent) => {
     if (isErasing) {
       throttleRAF(board, 'with-eraser', () => {
-        const currentPoint: Point = [event.x, event.y];
-        checkAndMarkElementsForDeletion(currentPoint);
+        if (isErasing) markElementsUpTo(event);
       });
       return;
     }
@@ -111,7 +99,7 @@ export const withEraser = (board: PlaitBoard) => {
 
   board.pointerUp = (event: PointerEvent) => {
     if (isErasing) {
-      complete();
+      complete(event);
       return;
     }
 
@@ -120,7 +108,7 @@ export const withEraser = (board: PlaitBoard) => {
 
   board.globalPointerUp = (event: PointerEvent) => {
     if (isErasing) {
-      complete();
+      complete(event);
       return;
     }
 

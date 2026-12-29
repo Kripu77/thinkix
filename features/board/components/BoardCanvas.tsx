@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, type ReactNode, useMemo, useCallback } from 'react';
-import { Board, Wrapper, type BoardChangeData, withPinchZoom, useListRender, useBoard } from '@plait-board/react-board';
+import { useState, useEffect, type ReactNode, useMemo } from 'react';
+import { Board, Wrapper, type BoardChangeData, useListRender, useBoard } from '@plait-board/react-board';
 import {
   type PlaitElement,
   type PlaitBoardOptions,
@@ -16,26 +16,39 @@ import { withMind } from '@plait/mind';
 import { addPenMode } from '../plugins/add-pen-mode';
 import { addImageRenderer } from '../plugins/add-image-renderer';
 import { addEmojiRenderer } from '../plugins/add-emoji-renderer';
-import { addMindNodeResize } from '../plugins/add-mind-node-resize';
 import { addImageInteractions } from '../plugins/add-image-interactions';
 import { addTextRenderer } from '../plugins/add-text-renderer';
 import { withTextNormalization } from '../plugins/with-text-normalization';
+import { detachMissingShapes } from '../utils/bound-arrows';
+import { withBoardFocus } from '../plugins/with-board-focus';
+import { withTextTyping } from '../plugins/with-text-typing';
 import { withScribble } from '../plugins/scribble';
 import { withEraser } from '../plugins/with-eraser';
+import { withMindResize } from '../plugins/with-mind-resize';
 import { withStickyNote } from '../plugins/with-sticky-note';
-import { withHanddrawn } from '../plugins/handdrawn-mode';
+import { isHanddrawn, markHanddrawn, withHanddrawn } from '../plugins/handdrawn-mode';
+import { withSafeInsert } from '../plugins/with-safe-insert';
 import { withToolSync } from '../plugins/with-tool-sync';
 import { withGrid } from '../grid';
 import { useBoardState } from '../hooks/use-board-state';
 import { DRAWING_TOOLS } from '@/shared/constants';
-import { SelectionToolbar, ZoomToolbar } from '@/features/toolbar';
+import { ReleaseElements } from './ReleaseElements';
+import { SelectionToolbar } from '@/features/toolbar';
 import { GridToolbar } from '../grid/components';
+import { useCommentMode } from '@/features/comments';
 import { useAutoSave } from '@/features/storage';
 import { PencilModeIndicator } from './PencilModeIndicator';
 import type { Board as StorageBoard } from '@thinkix/storage';
 import { useOptionalSyncBus, type BoardElement, validateBoardElements, logger } from '@thinkix/collaboration';
+import { canDraw } from '@thinkix/file-utils';
 import { getBoardThemeMode } from '@thinkix/shared';
-import { syncElementsForBoardTheme, THINKIX_MIND_THEME_COLORS } from '../utils';
+import {
+  areBoardFontsLoaded,
+  loadBoardFonts,
+  redrawBoard,
+  syncElementsForBoardTheme,
+  THINKIX_MIND_THEME_COLORS,
+} from '../utils';
 
 import '@/app/styles/plait-react-board.css';
 
@@ -57,35 +70,33 @@ const DEFAULT_THEME: PlaitTheme = {
   themeColorMode: ThemeColorMode.default,
 };
 
-const EMPTY_INITIAL_VALUE: PlaitElement[] = [];
-
 const createPlugins = (onPencilModeChange?: (isPencilMode: boolean) => void): PlaitPlugin[] => [
   withGrid,
   withDraw,
-  withTextNormalization(),
+  withTextNormalization,
   withText,
   addTextRenderer,
   addImageRenderer,
   withGroup,
   withMind,
+  withMindResize,
   addEmojiRenderer,
-  addMindNodeResize,
   (board: PlaitBoard) => addPenMode(board, onPencilModeChange),
   addImageInteractions,
   withScribble,
   withEraser,
   withStickyNote,
   withHanddrawn,
+  withTextTyping,
+  withBoardFocus,
   withToolSync,
-  withPinchZoom,
+  withSafeInsert,
 ];
 
 function RemoteSyncHandler({
   onElementsChange,
-  normalizeElements,
 }: {
   onElementsChange: (elements: PlaitElement[]) => void;
-  normalizeElements: (elements: PlaitElement[]) => PlaitElement[];
 }) {
   const board = useBoard();
   const listRender = useListRender();
@@ -94,19 +105,35 @@ function RemoteSyncHandler({
   useEffect(() => {
     if (!syncBusContext) return;
 
-    const unsubscribe = syncBusContext.syncBus.subscribeToRemoteChanges((elements: BoardElement[]) => {
-      const normalized = normalizeElements(elements);
+    return syncBusContext.syncBus.subscribeToRemoteChanges((elements: BoardElement[]) => {
+      const drawable = elements.filter((element) => canDraw(board, element));
+      const normalized = syncElementsForBoardTheme(detachMissingShapes(drawable), getBoardThemeMode(board.theme));
       onElementsChange(normalized);
-      board.children = normalized;
-      listRender.update(normalized, {
-        board: board,
-        parent: board,
-        parentG: PlaitBoard.getElementHost(board),
-      });
+      redrawBoard(board, listRender, normalized);
     });
+  }, [board, listRender, onElementsChange, syncBusContext]);
 
-    return unsubscribe;
-  }, [board, listRender, normalizeElements, onElementsChange, syncBusContext]);
+  return null;
+}
+
+function HanddrawnSync({ enabled }: { enabled: boolean }) {
+  const board = useBoard();
+  const listRender = useListRender();
+
+  useEffect(() => {
+    let isCurrent = true;
+    if (isHanddrawn(board) === enabled && areBoardFontsLoaded()) return;
+
+    void loadBoardFonts().then(() => {
+      if (!isCurrent) return;
+      markHanddrawn(board, enabled);
+      // Plait only redraws an element, and measures its text again, when it is a new object.
+      redrawBoard(board, listRender, structuredClone(board.children));
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, [board, enabled, listRender]);
 
   return null;
 }
@@ -122,25 +149,14 @@ function BoardCanvasInner({
   boardData,
 }: BoardCanvasProps) {
   const { board, setBoard, state, setCurrentBoardId, setPencilMode } = useBoardState();
+  const { isPlacing } = useCommentMode();
   const syncBusContext = useOptionalSyncBus();
-  const resolvedInitialValue = initialValue ?? EMPTY_INITIAL_VALUE;
 
-  const boardTheme = useMemo<PlaitTheme>(() => {
-    return boardData?.theme ?? DEFAULT_THEME;
-  }, [boardData?.theme]);
-
-  const boardThemeMode = useMemo(() => getBoardThemeMode(boardTheme), [boardTheme]);
-
-  const normalizeElementsForTheme = useCallback(
-    (elements: PlaitElement[]) => syncElementsForBoardTheme(elements, boardThemeMode),
-    [boardThemeMode],
-  );
+  const boardTheme = boardData?.theme ?? DEFAULT_THEME;
+  const boardThemeMode = getBoardThemeMode(boardTheme);
 
   const [value, setValue] = useState<PlaitElement[]>(() =>
-    syncElementsForBoardTheme(
-      boardData?.elements ?? resolvedInitialValue,
-      getBoardThemeMode(boardData?.theme ?? DEFAULT_THEME),
-    ),
+    syncElementsForBoardTheme(detachMissingShapes(boardData?.elements ?? initialValue ?? []), boardThemeMode),
   );
 
   useEffect(() => {
@@ -154,14 +170,20 @@ function BoardCanvasInner({
     enabled: !!boardData,
   });
 
+  useEffect(() => {
+    if (!board) return;
+    const releaseBoard = ({ target }: FocusEvent) => {
+      const isField = target instanceof HTMLElement && target.matches('input, textarea, [contenteditable="true"]');
+      if (isField && !PlaitBoard.getBoardContainer(board).contains(target)) board.selection = null;
+    };
+    document.addEventListener('focusin', releaseBoard);
+    return () => document.removeEventListener('focusin', releaseBoard);
+  }, [board]);
+
   const handleChange = (data: BoardChangeData) => {
     setValue(data.children);
-    
-    if (!syncBusContext) {
-      logger.debug('SyncBus not available, skipping sync');
-      return;
-    }
-    
+    if (!syncBusContext) return;
+
     const { valid, invalid } = validateBoardElements(data.children);
     if (invalid.length > 0) {
       logger.warn(`Skipped ${invalid.length} invalid board elements`, { invalidCount: invalid.length });
@@ -169,35 +191,30 @@ function BoardCanvasInner({
     syncBusContext.emitLocalChange(valid);
   };
 
-  const handleBoardInit = (board: PlaitBoard) => {
-    setBoard(board);
-  };
-
-  const handlePencilModeChange = useCallback((isPencilMode: boolean) => {
-    setPencilMode(isPencilMode);
-  }, [setPencilMode]);
-
-  const plugins = useMemo(() => createPlugins(handlePencilModeChange), [handlePencilModeChange]);
+  const plugins = useMemo(() => createPlugins(setPencilMode), [setPencilMode]);
 
   const getCursorClass = () => {
+    if (isPlacing) return 'comment-cursor';
     const tool = state.activeTool;
     if (tool === 'eraser') return 'eraser-cursor';
     if (tool === 'hand') return 'pan-cursor';
-    if (DRAWING_TOOLS.has(tool) || tool === 'text' || tool === 'stickyNote') {
-      return 'crosshair-cursor';
-    }
+    if (DRAWING_TOOLS.has(tool) || tool === 'text' || tool === 'stickyNote') return 'crosshair-cursor';
     return '';
   };
 
   const boardCursorClass = getCursorClass();
 
   return (
-    <div className={`relative w-full h-full board-wrapper ${className || ''} ${boardCursorClass}`}>
+    <div
+      className={`relative w-full h-full board-wrapper ${className || ''} ${boardCursorClass}`}
+      data-handdrawn={state.handdrawn}
+    >
       <Wrapper
         value={value}
         options={DEFAULT_BOARD_OPTIONS}
         plugins={plugins}
         theme={boardTheme}
+        viewport={boardData?.viewport}
         onChange={handleChange}
       >
         <div
@@ -209,16 +226,14 @@ function BoardCanvasInner({
         >
           <Board
             className="w-full h-full bg-background"
-            afterInit={handleBoardInit}
+            afterInit={setBoard}
           />
         </div>
-        <RemoteSyncHandler
-          onElementsChange={setValue}
-          normalizeElements={normalizeElementsForTheme}
-        />
+        <ReleaseElements />
+        <RemoteSyncHandler onElementsChange={setValue} />
+        <HanddrawnSync enabled={state.handdrawn} />
         <PencilModeIndicator />
         <SelectionToolbar />
-        <ZoomToolbar />
         <GridToolbar />
         {children}
       </Wrapper>

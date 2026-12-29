@@ -1,94 +1,36 @@
-export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
+type LogLevel = 'error' | 'warn' | 'info' | 'debug';
+type LogContext = Record<string, unknown>;
 
-export interface LogContext {
-  [key: string]: unknown;
+interface PostHogWindow {
+  posthog?: { capture: (event: string, data?: LogContext) => void };
 }
 
-let cachedIsDev: boolean | undefined;
+const LOCAL_HOSTNAMES = ['localhost', '127.0.0.1'];
 
-function getIsDevelopment(): boolean {
-  if (cachedIsDev !== undefined) {
-    return cachedIsDev;
-  }
-  
-  if (typeof process !== 'undefined' && process.env?.NODE_ENV === 'development') {
-    cachedIsDev = true;
-    return true;
-  }
-  if (typeof window !== 'undefined') {
-    const hostname = window.location.hostname;
-    cachedIsDev = hostname === 'localhost' || hostname === '127.0.0.1';
-    return cachedIsDev;
-  }
-  cachedIsDev = false;
-  return false;
+function isDevelopment(): boolean {
+  return (
+    process.env.NODE_ENV === 'development' ||
+    (typeof window !== 'undefined' && LOCAL_HOSTNAMES.includes(window.location.hostname))
+  );
 }
 
-class Logger {
-  private packageName: string;
-  
-  constructor(packageName: string = 'thinkix') {
-    this.packageName = packageName;
-  }
-  
-  private get isDev(): boolean {
-    return getIsDevelopment();
-  }
-  
-  log(level: LogLevel, message: string, context?: LogContext) {
-    const prefix = `[${this.packageName}]`;
-    const contextStr = context ? ` ${JSON.stringify(context)}` : '';
-    
-    if (this.isDev) {
-      const logFn = level === 'error' ? console.error : level === 'warn' ? console.warn : console.log;
-      logFn(`${prefix} ${message}${contextStr}`);
+export function createLogger(packageName: string) {
+  const log = (level: LogLevel, message: string, context?: LogContext) => {
+    if (isDevelopment()) {
+      const print = level === 'error' || level === 'warn' ? console[level] : console.log;
+      print(`[${packageName}] ${message}`, ...(context ? [context] : []));
     }
-    
+
     if (typeof window !== 'undefined' && (level === 'error' || level === 'warn')) {
-      this.captureForAnalytics(level, message, context);
+      (window as PostHogWindow).posthog?.capture(`${packageName}_${level}`, { message, ...context });
     }
-  }
-  
-  error(message: string, error?: Error, context?: LogContext) {
-    const errorContext = error 
-      ? { ...context, error: error.message, stack: error.stack }
-      : context;
-    this.log('error', message, errorContext);
-  }
-  
-  warn(message: string, context?: LogContext) {
-    this.log('warn', message, context);
-  }
-  
-  info(message: string, context?: LogContext) {
-    this.log('info', message, context);
-  }
-  
-  debug(message: string, context?: LogContext) {
-    if (this.isDev) {
-      this.log('debug', message, context);
-    }
-  }
-  
-  private captureForAnalytics(level: LogLevel, message: string, context?: LogContext) {
-    if (typeof window !== 'undefined' && 'posthog' in window) {
-      try {
-        const posthog = (window as { posthog?: { capture: (event: string, data?: Record<string, unknown>) => void } }).posthog;
-        posthog?.capture(`${this.packageName}_${level}`, {
-          message,
-          ...context,
-        });
-      } catch {
-        // Silently fail if posthog is not available
-      }
-    }
-  }
+  };
+
+  return {
+    error: (message: string, error?: Error, context?: LogContext) =>
+      log('error', message, error ? { ...context, error: error.message, stack: error.stack } : context),
+    warn: (message: string, context?: LogContext) => log('warn', message, context),
+    info: (message: string, context?: LogContext) => log('info', message, context),
+    debug: (message: string, context?: LogContext) => log('debug', message, context),
+  };
 }
-
-export function createLogger(packageName: string): Logger {
-  return new Logger(packageName);
-}
-
-export { Logger };
-
-export const logger = new Logger('thinkix');

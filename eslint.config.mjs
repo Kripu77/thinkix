@@ -12,7 +12,6 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "components/**",
-    "features/agent/tools/dsl/parser.js",
     "next-env.d.ts",
     "scratch/**",
     "coverage/**",
@@ -26,27 +25,9 @@ const eslintConfig = defineConfig([
     },
   },
   {
-    files: ["features/board/plugins/image-component.tsx", "packages/ui/src/components/ui/image-viewer.tsx", "features/collaboration/components/collaborative-board.tsx", "packages/collaboration/src/components/cursor-overlay.tsx"],
+    files: ["features/board/plugins/add-image-renderer.tsx", "features/collaboration/components/collaboration-status-bar.tsx", "packages/collaboration/src/components/cursor-overlay.tsx"],
     rules: {
       "@next/next/no-img-element": "off",
-    },
-  },
-  {
-    files: ["features/board/plugins/scribble/scribble-renderer.ts"],
-    rules: {
-      "@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
-    },
-  },
-  {
-    files: ["packages/mermaid-to-thinkix/**/*.ts"],
-    rules: {
-      "@typescript-eslint/no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
-    },
-  },
-  {
-    files: ["packages/ui/src/components/ui/dropdown-menu.tsx"],
-    rules: {
-      "@typescript-eslint/no-unused-vars": "off",
     },
   },
 ]);

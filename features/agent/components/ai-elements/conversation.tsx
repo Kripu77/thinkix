@@ -1,82 +1,35 @@
 'use client';
 
 import { Button, cn } from '@thinkix/ui';
-import type { UIMessage } from 'ai';
-import { ArrowDownIcon, DownloadIcon } from 'lucide-react';
+import { ArrowDownIcon } from '@phosphor-icons/react';
 import type { ComponentProps } from 'react';
-import { useCallback } from 'react';
 import { StickToBottom, useStickToBottomContext } from 'use-stick-to-bottom';
 
-export type ConversationProps = ComponentProps<typeof StickToBottom>;
-
-export const Conversation = ({ className, ...props }: ConversationProps) => (
+export const Conversation = ({ className, ...props }: ComponentProps<typeof StickToBottom>) => (
   <StickToBottom
     className={cn('relative flex-1 overflow-y-hidden', className)}
-    initial="smooth"
+    initial="instant"
     resize="smooth"
     role="log"
     {...props}
   />
 );
 
-export type ConversationContentProps = ComponentProps<typeof StickToBottom.Content>;
-
 export const ConversationContent = ({
   className,
   ...props
-}: ConversationContentProps) => (
+}: ComponentProps<typeof StickToBottom.Content>) => (
   <StickToBottom.Content
-    className={cn('flex flex-col gap-4 p-4', className)}
+    className={cn('flex flex-col gap-6 p-4', className)}
     {...props}
   />
 );
 
-export type ConversationEmptyStateProps = ComponentProps<'div'> & {
-  title?: string;
-  description?: string;
-  icon?: React.ReactNode;
-};
-
-export const ConversationEmptyState = ({
-  className,
-  title = 'No messages yet',
-  description = 'Start a conversation to see messages here',
-  icon,
-  children,
-  ...props
-}: ConversationEmptyStateProps) => (
-  <div
-    className={cn(
-      'flex size-full flex-col items-center justify-center gap-3 p-8 text-center',
-      className,
-    )}
-    {...props}
-  >
-    {children ?? (
-      <>
-        {icon ? <div className="text-muted-foreground">{icon}</div> : null}
-        <div className="space-y-1">
-          <h3 className="text-sm font-medium">{title}</h3>
-          {description ? (
-            <p className="text-sm text-muted-foreground">{description}</p>
-          ) : null}
-        </div>
-      </>
-    )}
-  </div>
-);
-
-export type ConversationScrollButtonProps = ComponentProps<typeof Button>;
-
 export const ConversationScrollButton = ({
   className,
   ...props
-}: ConversationScrollButtonProps) => {
+}: ComponentProps<typeof Button>) => {
   const { isAtBottom, scrollToBottom } = useStickToBottomContext();
-
-  const handleScrollToBottom = useCallback(() => {
-    scrollToBottom();
-  }, [scrollToBottom]);
 
   if (isAtBottom) {
     return null;
@@ -85,79 +38,17 @@ export const ConversationScrollButton = ({
   return (
     <Button
       className={cn(
-        'absolute bottom-4 left-[50%] -translate-x-1/2 rounded-full bg-background shadow-sm hover:bg-muted',
+        'absolute bottom-4 left-[50%] -translate-x-1/2 rounded-full border-none bg-card shadow-float',
         className,
       )}
-      onClick={handleScrollToBottom}
+      aria-label="Scroll to latest message"
+      onClick={() => scrollToBottom()}
       size="icon"
       type="button"
       variant="outline"
       {...props}
     >
       <ArrowDownIcon className="size-4" />
-    </Button>
-  );
-};
-
-const getMessageText = (message: UIMessage): string =>
-  message.parts
-    .filter((part) => part.type === 'text')
-    .map((part) => part.text)
-    .join('');
-
-export type ConversationDownloadProps = Omit<
-  ComponentProps<typeof Button>,
-  'onClick'
-> & {
-  messages: UIMessage[];
-  filename?: string;
-  formatMessage?: (message: UIMessage, index: number) => string;
-};
-
-const defaultFormatMessage = (message: UIMessage): string => {
-  const roleLabel = message.role.charAt(0).toUpperCase() + message.role.slice(1);
-  return `**${roleLabel}:** ${getMessageText(message)}`;
-};
-
-export const messagesToMarkdown = (
-  messages: UIMessage[],
-  formatMessage: (message: UIMessage, index: number) => string = defaultFormatMessage,
-): string => messages.map((message, index) => formatMessage(message, index)).join('\n\n');
-
-export const ConversationDownload = ({
-  messages,
-  filename = 'conversation.md',
-  formatMessage = defaultFormatMessage,
-  className,
-  children,
-  ...props
-}: ConversationDownloadProps) => {
-  const handleDownload = useCallback(() => {
-    const markdown = messagesToMarkdown(messages, formatMessage);
-    const blob = new Blob([markdown], { type: 'text/markdown' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  }, [messages, filename, formatMessage]);
-
-  return (
-    <Button
-      className={cn(
-        'absolute right-4 top-4 rounded-full bg-background shadow-sm hover:bg-muted',
-        className,
-      )}
-      onClick={handleDownload}
-      size="icon"
-      type="button"
-      variant="outline"
-      {...props}
-    >
-      {children ?? <DownloadIcon className="size-4" />}
     </Button>
   );
 };

@@ -1,258 +1,151 @@
-import type { PlaitBoard, PlaitElement } from '@plait/core';
-import { toSvgData, toImage, getSelectedElements } from '@plait/core';
-import type { ThinkixExportedData } from './types';
-import { CURRENT_VERSION, FILE_EXTENSION, MIME_TYPE } from './types';
-import { fileOpen, fileSave, parseFileContents, normalizeFile, base64ToBlob, download, isAbortError } from './filesystem';
+import { PlaitBoard, PlaitElement, getSelectedElements, getViewBox, toSvgData } from '@plait/core';
+import { getFontEmbedCSS } from 'html-to-image';
 import {
-  createSvgWithBoardBackground,
-  enhanceSvgWithBoardBackground,
-  getBackgroundColor,
-  getSvgFrame,
-  hasVisibleGrid,
-  shouldKeepCanvasBackground,
-  svgToImageData,
-} from './grid-export';
-export { createSvgWithBoardBackground, enhanceSvgWithBoardBackground, getBackgroundColor, getSvgFrame } from './grid-export';
+  DEFAULT_BOARD_BACKGROUND,
+  getBoardThemeMode,
+  getGridColors,
+  renderGridMarkup,
+  type BoardBackground,
+  type GridFrame,
+} from '@thinkix/shared';
+import { sanitizeFileName } from './board-file';
+import { download } from './filesystem';
 
-const TRANSPARENT = 'transparent';
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const EXPORT_PADDING = 20;
+const EXPORT_SCALE = 4;
+const MAX_CANVAS_SIDE = 16_384;
+const MAX_CANVAS_AREA = 67_108_864;
+const EMPTY_BOARD_FRAME: GridFrame = { x: 0, y: 0, width: 1200, height: 800 };
 
-export const isValidThinkixData = (data: unknown): data is ThinkixExportedData => {
-  return (
-    data !== null &&
-    typeof data === 'object' &&
-    'type' in data &&
-    data.type === 'thinkix' &&
-    'elements' in data &&
-    Array.isArray(data.elements) &&
-    'viewport' in data &&
-    typeof data.viewport === 'object'
+interface BoardWithGrid extends PlaitBoard {
+  getGridConfig?: () => BoardBackground;
+}
+
+function getBackground(board: BoardWithGrid) {
+  const config = board.getGridConfig?.() ?? DEFAULT_BOARD_BACKGROUND;
+  const theme = getBoardThemeMode(board.theme);
+  return { config, theme, color: getGridColors(config.type, theme).background };
+}
+
+async function assertImagesLoad(roots: Element[]): Promise<void> {
+  const images = roots.flatMap((root) => [
+    ...root.querySelectorAll<HTMLImageElement>('img[src]'),
+  ]);
+  const loaded = await Promise.all(
+    images.map((image) => fetch(image.src).then((response) => response.ok, () => false)),
   );
-};
-
-export const sanitizeFileName = (name: string): string => {
-  return name.replace(/[^a-zA-Z0-9_\-\s]/g, '').trim() || 'board'
-}
-
-export const serializeBoard = (board: PlaitBoard): string => {
-  const data: ThinkixExportedData = {
-    type: 'thinkix',
-    version: CURRENT_VERSION,
-    source: 'web',
-    elements: board.children,
-    viewport: board.viewport,
-    theme: board.theme,
-  }
-
-  return JSON.stringify(data, null, 2)
-}
-
-export const saveBoardToFile = async (
-  board: PlaitBoard,
-  name?: string
-): Promise<{ fileHandle: FileSystemFileHandle | null } | null> => {
-  try {
-    const serialized = serializeBoard(board)
-    const blob = new Blob([serialized], { type: MIME_TYPE })
-
-    const fileHandle = await fileSave(blob, {
-      name: sanitizeFileName(name ?? 'board'),
-      extension: FILE_EXTENSION,
-      description: 'Thinkix Board',
-    })
-
-    return fileHandle ? { fileHandle } : null
-  } catch (error) {
-    if (isAbortError(error)) {
-      return null
-    }
-    throw error
+  if (loaded.includes(false)) {
+    throw new Error('An image on this board can no longer be loaded. Remove it and export again.');
   }
 }
 
-export const loadBoardFromFile = async (): Promise<ThinkixExportedData | null> => {
-  try {
-    const file = await fileOpen({
-      description: 'Thinkix Board files',
-      extensions: [`.${FILE_EXTENSION}`, '.json'],
-      mimeTypes: [MIME_TYPE, 'application/json'],
-    })
-
-    const normalizedFile = await normalizeFile(file, FILE_EXTENSION)
-    const contents = await parseFileContents(normalizedFile)
-
-    try {
-      const data = JSON.parse(contents)
-      if (isValidThinkixData(data)) {
-        return data
-      }
-      throw new Error('Invalid file format')
-    } catch {
-      throw new Error('Failed to parse board file')
-    }
-  } catch (error) {
-    if (isAbortError(error)) {
-      return null
-    }
-    throw error
-  }
-}
-
-const isWhite = (color: string): boolean => {
-  return color === '#ffffff' || color === '#fff' || color === 'white'
-}
-
-const imageDataToBlob = async (imageData: string): Promise<Blob> => {
-  if (typeof fetch === 'function') {
-    try {
-      const response = await fetch(imageData)
-      if (response?.ok) {
-        return response.blob()
-      }
-    } catch {}
-  }
-
-  return base64ToBlob(imageData)
-}
-
-const isUsableImageData = (imageData: string | undefined): imageData is string => {
-  if (!imageData?.startsWith('data:image/')) {
-    return false
-  }
-
-  const [, payload = ''] = imageData.split(',')
-  return payload.length > 0
-}
-
-const downloadImageData = async (imageData: string | undefined, fileName: string): Promise<void> => {
-  if (!isUsableImageData(imageData)) {
-    throw new Error('Failed to export image data')
-  }
-
-  const blob = await imageDataToBlob(imageData)
-  if (blob.size === 0) {
-    throw new Error('Failed to export non-empty image')
-  }
-
-  download(blob, fileName)
-}
-
-const hasElementContent = (board: PlaitBoard, elements?: PlaitElement[]): boolean => {
-  return (elements?.length ?? board.children.length) > 0
-}
-
-const getSvgDataWithFallbackFrame = async (
-  board: PlaitBoard,
-  options: NonNullable<Parameters<typeof toSvgData>[1]>,
-  includeBackground: boolean
-): Promise<string> => {
-  const svgData = enhanceSvgWithBoardBackground(await toSvgData(board, options), board, includeBackground)
-  if (getSvgFrame(svgData) || hasElementContent(board, options.elements)) {
-    return svgData
-  }
-
-  return createSvgWithBoardBackground(board, includeBackground)
-}
-
-const rasterizeGridExport = async (
-  board: PlaitBoard,
-  options: NonNullable<Parameters<typeof toSvgData>[1]>,
-  includeBackground: boolean,
-  mimeType: 'image/png' | 'image/jpeg'
-): Promise<string | undefined> => {
-  const svgData = await getSvgDataWithFallbackFrame(board, options, includeBackground)
-  const imageData = await svgToImageData(svgData, 4, mimeType).catch(() => undefined)
-  if (imageData || hasElementContent(board, options.elements)) {
-    return imageData
-  }
-
-  return svgToImageData(createSvgWithBoardBackground(board, includeBackground), 4, mimeType)
-}
-
-const rasterizeViewportExport = (
-  board: PlaitBoard,
-  includeBackground: boolean,
-  mimeType: 'image/png' | 'image/jpeg'
-): Promise<string | undefined> => {
-  return svgToImageData(createSvgWithBoardBackground(board, includeBackground), 4, mimeType)
-}
-
-export const exportAsSvg = async (board: PlaitBoard, name?: string): Promise<void> => {
-  const selectedElements = getSelectedElements(board)
-  const backgroundColor = getBackgroundColor(board)
-  const includeBackground = !isWhite(backgroundColor)
-
-  const svgData = await getSvgDataWithFallbackFrame(board, {
-    fillStyle: isWhite(backgroundColor) ? TRANSPARENT : backgroundColor,
-    padding: 20,
-    ratio: 4,
-    elements: selectedElements.length > 0 ? selectedElements : undefined,
+async function renderElements(board: PlaitBoard): Promise<string> {
+  const selected = getSelectedElements(board);
+  // Plait never settles when an image fails to load, so check them first.
+  await assertImagesLoad(
+    selected.length > 0 ? selected.map(PlaitElement.getElementG) : [PlaitBoard.getHost(board)],
+  );
+  return toSvgData(board, {
+    elements: selected.length > 0 ? selected : undefined,
+    padding: EXPORT_PADDING,
     inlineStyleClassNames: '.plait-text-container',
     styleNames: ['position'],
-  }, includeBackground)
-
-  const blob = new Blob([svgData], { type: 'image/svg+xml' })
-  const fileName = `${sanitizeFileName(name ?? 'board')}.svg`
-  download(blob, fileName)
+  });
 }
 
-export const exportAsPng = async (board: PlaitBoard, transparent: boolean = true, name?: string): Promise<void> => {
-  const selectedElements = getSelectedElements(board)
-  const backgroundColor = getBackgroundColor(board)
-  const shouldRenderGrid = hasVisibleGrid(board)
-  let imageData: string | undefined
-
-  if (shouldRenderGrid) {
-    imageData = await rasterizeGridExport(board, {
-      elements: selectedElements.length > 0 ? selectedElements : undefined,
-      fillStyle: transparent ? TRANSPARENT : backgroundColor,
-      padding: 20,
-      ratio: 4,
-      inlineStyleClassNames: '.extend,.emojis,.text',
-    }, shouldKeepCanvasBackground(board, transparent), 'image/png')
-  } else {
-    imageData = await toImage(board, {
-      elements: selectedElements.length > 0 ? selectedElements : undefined,
-      fillStyle: transparent ? TRANSPARENT : backgroundColor,
-      padding: 20,
-      ratio: 4,
-      inlineStyleClassNames: '.extend,.emojis,.text',
-    })
-
-    if (!isUsableImageData(imageData) && !hasElementContent(board, selectedElements.length > 0 ? selectedElements : undefined)) {
-      imageData = await rasterizeViewportExport(board, !transparent, 'image/png')
-    }
-  }
-
-  await downloadImageData(imageData, `${sanitizeFileName(name ?? 'board')}.png`)
+function getEmptyBoardFrame(board: PlaitBoard): GridFrame {
+  const { x, y, width, height } = getViewBox(board);
+  return width > 0 && height > 0 ? { x, y, width, height } : EMPTY_BOARD_FRAME;
 }
 
-export const exportAsJpg = async (board: PlaitBoard, name?: string): Promise<void> => {
-  const selectedElements = getSelectedElements(board)
-  const backgroundColor = getBackgroundColor(board)
-  const shouldRenderGrid = hasVisibleGrid(board)
-  let imageData: string | undefined
+// getFontEmbedCSS does not look inside an SVG, so it gets the texts on their own.
+function embedFonts(svg: Element): Promise<string> {
+  const texts = document.createElement('div');
+  texts.append(...[...svg.querySelectorAll('.plait-text-container')].map((text) => document.importNode(text, true)));
+  return getFontEmbedCSS(texts);
+}
 
-  if (shouldRenderGrid) {
-    imageData = await rasterizeGridExport(board, {
-      elements: selectedElements.length > 0 ? selectedElements : undefined,
-      fillStyle: backgroundColor,
-      padding: 20,
-      ratio: 4,
-      inlineStyleClassNames: '.extend,.emojis,.text',
-    }, true, 'image/jpeg')
-  } else {
-    imageData = await toImage(board, {
-      elements: selectedElements.length > 0 ? selectedElements : undefined,
-      fillStyle: backgroundColor,
-      padding: 20,
-      ratio: 4,
-      inlineStyleClassNames: '.extend,.emojis,.text',
-    })
+async function renderBoardSvg(board: PlaitBoard, includeBackground: boolean) {
+  const isEmpty = board.children.length === 0;
+  const source = isEmpty ? '<svg xmlns="http://www.w3.org/2000/svg"/>' : await renderElements(board);
+  const svg = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement;
 
-    if (!isUsableImageData(imageData) && !hasElementContent(board, selectedElements.length > 0 ? selectedElements : undefined)) {
-      imageData = await rasterizeViewportExport(board, true, 'image/jpeg')
-    }
+  const [x, y, width, height] = (svg.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number);
+  const frame = isEmpty ? getEmptyBoardFrame(board) : { x, y, width, height };
+  svg.setAttribute('viewBox', `${frame.x} ${frame.y} ${frame.width} ${frame.height}`);
+  // Plait sizes the image without its padding, which shrinks the content.
+  svg.setAttribute('width', `${frame.width}`);
+  svg.setAttribute('height', `${frame.height}`);
+  svg.removeAttribute('style');
+
+  const { config, theme, color } = getBackground(board);
+  const backdrop = includeBackground
+    ? `<rect x="${frame.x}" y="${frame.y}" width="${frame.width}" height="${frame.height}" fill="${color}"/>`
+    : '';
+  svg.insertAdjacentHTML('afterbegin', backdrop + renderGridMarkup(config, theme, frame));
+
+  if (!isEmpty) {
+    // An image cannot reach the fonts, the variables or the text colour of the page.
+    const page = getComputedStyle(PlaitBoard.getHost(board));
+    const inherited = `color:${page.color};--board-font:${page.getPropertyValue('--board-font')}`;
+    const style = document.createElementNS(SVG_NAMESPACE, 'style');
+    style.textContent = `:root{${inherited}}${await embedFonts(svg)}`;
+    svg.prepend(style);
   }
 
-  await downloadImageData(imageData, `${sanitizeFileName(name ?? 'board')}.jpg`)
+  return { markup: new XMLSerializer().serializeToString(svg), frame };
+}
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('The board could not be drawn as an image.'));
+    image.src = src;
+  });
+}
+
+async function rasterize(
+  board: PlaitBoard,
+  includeBackground: boolean,
+  mimeType: 'image/png' | 'image/jpeg',
+): Promise<Blob> {
+  const { markup, frame } = await renderBoardSvg(board, includeBackground);
+  const image = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`);
+  const scale = Math.min(
+    EXPORT_SCALE,
+    MAX_CANVAS_SIDE / frame.width,
+    MAX_CANVAS_SIDE / frame.height,
+    Math.sqrt(MAX_CANVAS_AREA / (frame.width * frame.height)),
+  );
+
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.floor(frame.width * scale));
+  canvas.height = Math.max(1, Math.floor(frame.height * scale));
+  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mimeType));
+  if (!blob?.size) throw new Error('The board is too large to export as an image. Try SVG instead.');
+  return blob;
+}
+
+export async function exportAsSvg(board: PlaitBoard, name = 'board'): Promise<void> {
+  const includeBackground = getBackground(board).color !== '#ffffff';
+  const { markup } = await renderBoardSvg(board, includeBackground);
+  download(new Blob([markup], { type: 'image/svg+xml' }), `${sanitizeFileName(name)}.svg`);
+}
+
+export async function exportAsPng(
+  board: PlaitBoard,
+  transparent: boolean,
+  name = 'board',
+): Promise<void> {
+  const isPaper = ['blueprint', 'ruled'].includes(getBackground(board).config.type);
+  const blob = await rasterize(board, !transparent || isPaper, 'image/png');
+  download(blob, `${sanitizeFileName(name)}.png`);
+}
+
+export async function exportAsJpg(board: PlaitBoard, name = 'board'): Promise<void> {
+  download(await rasterize(board, true, 'image/jpeg'), `${sanitizeFileName(name)}.jpg`);
 }

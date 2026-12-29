@@ -1,27 +1,30 @@
 'use client';
 
-import { useState, useRef } from 'react';
-import { MixedCanvasIcon, ChevronDown, Plus, Trash2, Pencil, Check } from '@/shared/constants/icons';
-import { Button } from '@thinkix/ui';
-import { cn } from '@thinkix/ui';
+import { useState } from 'react';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-  DropdownMenuPortal,
-} from '@thinkix/ui';
+  CaretDownIcon,
+  CheckIcon,
+  PencilSimpleIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@phosphor-icons/react';
 import {
+  Button,
+  cn,
   Dialog,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  Input,
+  LogoMark,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Separator,
 } from '@thinkix/ui';
-import { Input } from '@thinkix/ui';
-import type { BoardMetadata } from '@thinkix/storage';
+import { useBoardStore, type BoardMetadata } from '@thinkix/storage';
 import { THEME } from '@/shared/constants';
 import posthog from 'posthog-js';
 
@@ -49,14 +52,15 @@ export function BoardSwitcher({
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
   const [boardName, setBoardName] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [boardToDelete, setBoardToDelete] = useState<BoardMetadata | null>(null);
+  const hasSaveError = useBoardStore((state) => state.saveStatus === 'error');
 
   const currentBoard = boards.find((b) => b.id === currentBoardId);
 
   const handleCreateBoard = () => {
     if (boardName.trim()) {
       onCreateBoard(boardName.trim());
-      posthog.capture('board_created', { board_name: boardName.trim() });
+      posthog.capture('board_created');
       setIsCreateDialogOpen(false);
       setBoardName('');
     }
@@ -71,156 +75,182 @@ export function BoardSwitcher({
     }
   };
 
-  const handleRename = async (id: string, name: string) => {
-    if (!name.trim()) return;
-    await onRenameBoard(id, name);
-    posthog.capture('board_renamed', { board_id: id, new_name: name });
+  const cancelRename = () => {
     setRenamingId(null);
     setNewName('');
   };
 
-  const handleRenameKeyDown = (e: React.KeyboardEvent, id: string) => {
-    if (e.key === 'Enter') {
-      handleRename(id, newName);
-    } else if (e.key === 'Escape') {
-      setRenamingId(null);
-      setNewName('');
-    }
+  const commitRename = (board: BoardMetadata) => {
+    const name = newName.trim();
+    cancelRename();
+    if (!name || name === board.name) return;
+    onRenameBoard(board.id, name);
+    posthog.capture('board_renamed', { board_id: board.id });
   };
 
-  const handleDelete = async (id: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    const boardToDelete = boards.find((b) => b.id === id);
-    await onDeleteBoard(id);
-    posthog.capture('board_deleted', { board_id: id, board_name: boardToDelete?.name });
+  const handleRenameKeyDown = (e: React.KeyboardEvent, board: BoardMetadata) => {
+    if (e.key === 'Enter') commitRename(board);
+    else if (e.key === 'Escape') cancelRename();
   };
 
-  const handleRenameStart = (id: string, name: string, e: React.MouseEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    setRenamingId(id);
-    setNewName(name);
+  const confirmDelete = () => {
+    if (!boardToDelete) return;
+    onDeleteBoard(boardToDelete.id);
+    posthog.capture('board_deleted', { board_id: boardToDelete.id });
+    setBoardToDelete(null);
+  };
+
+  const handleRenameStart = (board: BoardMetadata) => {
+    setRenamingId(board.id);
+    setNewName(board.name);
   };
 
   return (
     <>
-      <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="default" className={cn(
-            THEME.surface.floating,
-            "gap-2 min-w-[200px] justify-start text-base",
-            "hover:bg-accent/85",
-            "max-[1024px]:min-w-[140px] max-[1024px]:text-sm"
-          )}>
-            <MixedCanvasIcon className="h-5 w-5 shrink-0 max-[1024px]:h-4 max-[1024px]:w-4" />
+      <Popover modal open={isOpen} onOpenChange={setIsOpen}>
+        <PopoverTrigger asChild>
+          <Button variant="ghost" size="default" className={cn(THEME.surface.floating, 'h-11 w-44 justify-start px-3 hover:bg-accent @max-[1100px]:w-36')}>
+            <LogoMark className="size-5" />
             <span className="truncate">
-              {currentBoard?.name ?? (loading ? 'Loading...' : 'Select Board')}
+              {currentBoard?.name ?? (loading ? 'Loading…' : 'Select board')}
             </span>
-            <ChevronDown className="h-5 w-5 shrink-0 opacity-50 ml-auto max-[1024px]:h-4 max-[1024px]:w-4" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuPortal>
-          <DropdownMenuContent align="start" className={THEME.dropdown.content} side="bottom" sideOffset={4} data-no-autosave>
-            {loading ? (
-              <div className="px-3 py-2 text-sm text-muted-foreground">
-                Loading boards...
-              </div>
-            ) : (
-              <>
-                {boards.map((board) => (
-                  <div
-                    key={board.id}
-                    className="group flex items-center gap-1"
-                  >
-                    {renamingId === board.id ? (
-                      <input
-                        type="text"
-                        value={newName}
-                        onChange={(e) => setNewName(e.target.value)}
-                        onKeyDown={(e) => handleRenameKeyDown(e, board.id)}
-                        onBlur={() => handleRename(board.id, newName)}
-                        autoFocus
-                        className="flex-1 px-3 py-2 text-sm bg-background border rounded-md"
-                        onClick={(e) => e.stopPropagation()}
-                      />
-                    ) : (
-                      <>
-                        <DropdownMenuItem
-                          className="flex-1 py-2"
-                          onClick={() => {
-                            onSelectBoard(board.id);
-                            posthog.capture('board_switched', { board_id: board.id, board_name: board.name });
-                            setIsOpen(false);
-                          }}
-                        >
-                          <span className="truncate">{board.name}</span>
-                          {board.id === currentBoardId && (
-                            <Check className="h-5 w-5 ml-auto text-primary" />
-                          )}
-                        </DropdownMenuItem>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 opacity-0 group-hover:opacity-100 shrink-0"
-                          onClick={(e: React.MouseEvent) => handleRenameStart(board.id, board.name, e)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-8 w-8 opacity-0 group-hover:opacity-100 shrink-0 hover:text-destructive disabled:opacity-50"
-                          onClick={(e: React.MouseEvent) => handleDelete(board.id, e)}
-                          disabled={boards.length === 1}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </>
-                    )}
-                  </div>
-                ))}
-                <DropdownMenuSeparator className={THEME.dropdown.separator} />
-                <DropdownMenuItem
-                  className="py-2.5"
-                  onClick={() => {
-                    setIsOpen(false);
-                    setBoardName(`Board ${boards.length + 1}`);
-                    setIsCreateDialogOpen(true);
-                  }}
-                >
-                  <Plus className="h-5 w-5 mr-2" />
-                  New Board
-                </DropdownMenuItem>
-              </>
+            {hasSaveError && (
+              <span role="alert" className="shrink-0 text-xs text-destructive">
+                Not saved
+              </span>
             )}
-          </DropdownMenuContent>
-        </DropdownMenuPortal>
-      </DropdownMenu>
+            <CaretDownIcon className="ml-auto shrink-0 text-muted-foreground" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent
+          aria-label="Boards"
+          className="max-h-(--radix-popover-content-available-height) w-64 overflow-y-auto p-1"
+          onEscapeKeyDown={(e) => renamingId && e.preventDefault()}
+        >
+          {loading ? (
+            <div className="px-3 py-2 text-sm text-muted-foreground">
+              Loading boards…
+            </div>
+          ) : (
+            <>
+              {boards.map((board) => (
+                <div
+                  key={board.id}
+                  className="group flex items-center gap-1"
+                >
+                  {renamingId === board.id ? (
+                    <Input
+                      value={newName}
+                      onChange={(e) => setNewName(e.target.value)}
+                      onKeyDown={(e) => handleRenameKeyDown(e, board)}
+                      onBlur={() => commitRename(board)}
+                      aria-label={`Rename ${board.name}`}
+                      autoFocus
+                      className="min-w-0 flex-1"
+                    />
+                  ) : (
+                    <>
+                      <Button
+                        variant="ghost"
+                        className="min-w-0 flex-1 justify-start px-2 font-normal max-sm:h-9"
+                        aria-current={board.id === currentBoardId}
+                        onClick={() => {
+                          onSelectBoard(board.id);
+                          posthog.capture('board_switched', { board_id: board.id });
+                          setIsOpen(false);
+                        }}
+                      >
+                        <span className="truncate">{board.name}</span>
+                        {board.id === currentBoardId && (
+                          <CheckIcon className="ml-auto" />
+                        )}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-7 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-sm:size-9 pointer-coarse:opacity-100"
+                        onClick={() => handleRenameStart(board)}
+                        aria-label={`Rename ${board.name}`}
+                      >
+                        <PencilSimpleIcon className="size-3.5" />
+                      </Button>
+                      {boards.length > 1 && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-sm:size-9 pointer-coarse:opacity-100 hover:text-destructive"
+                          onClick={() => {
+                            setIsOpen(false);
+                            setBoardToDelete(board);
+                          }}
+                          aria-label={`Delete ${board.name}`}
+                        >
+                          <TrashIcon className="size-3.5" />
+                        </Button>
+                      )}
+                    </>
+                  )}
+                </div>
+              ))}
+              <Separator className="my-1" />
+              <Button
+                variant="ghost"
+                className="w-full justify-start px-2 font-normal max-sm:h-9"
+                onClick={() => {
+                  setIsOpen(false);
+                  setBoardName(`Board ${boards.length + 1}`);
+                  setIsCreateDialogOpen(true);
+                }}
+              >
+                <PlusIcon />
+                New board
+              </Button>
+            </>
+          )}
+        </PopoverContent>
+      </Popover>
 
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Create New Board</DialogTitle>
+            <DialogTitle>New board</DialogTitle>
             <DialogDescription>
-              Enter a name for your new board. You can always rename it later.
+              You can rename it later.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4">
-            <Input
-              ref={inputRef}
-              value={boardName}
-              onChange={(e) => setBoardName(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Board name"
-              autoFocus
-            />
-          </div>
+          <Input
+            value={boardName}
+            onChange={(e) => setBoardName(e.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder="Board name"
+            aria-label="Board name"
+            autoFocus
+          />
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsCreateDialogOpen(false)}>
               Cancel
             </Button>
             <Button onClick={handleCreateBoard} disabled={!boardName.trim()}>
-              Create Board
+              Create board
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!boardToDelete} onOpenChange={(open) => !open && setBoardToDelete(null)}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Delete “{boardToDelete?.name}”?</DialogTitle>
+            <DialogDescription>
+              The board and everything on it will be permanently deleted.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBoardToDelete(null)}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={confirmDelete}>
+              Delete board
             </Button>
           </DialogFooter>
         </DialogContent>

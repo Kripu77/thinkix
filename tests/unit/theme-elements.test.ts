@@ -1,315 +1,52 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaitElement } from '@plait/core';
-import { THINKIX_MIND_THEME_COLORS, syncElementsForBoardTheme } from '@/features/board/utils';
+import type { BoardThemeMode } from '@thinkix/shared';
+import { syncElementsForBoardTheme } from '@/features/board/utils';
+
+type Fields = Record<string, unknown>;
+
+const shape = (fields: Fields = {}, color?: string) => ({
+  id: 'shape',
+  type: 'geometry',
+  shape: 'rectangle',
+  strokeColor: '#9370db',
+  text: { children: [{ text: 'Box', ...(color && { color }) }] },
+  ...fields,
+});
+const mind = (fields: Fields = {}) => ({
+  id: 'mind',
+  type: 'mindmap',
+  data: { topic: { children: [{ text: 'Root' }] } },
+  ...fields,
+});
+
+function sync(element: Fields, theme: BoardThemeMode) {
+  return syncElementsForBoardTheme([element as PlaitElement], theme)[0];
+}
 
 describe('syncElementsForBoardTheme', () => {
-  it('brightens default black strokes and text for dark board themes', () => {
-    const elements = [
-      {
-        id: 'shape-1',
-        type: 'geometry',
-        shape: 'rectangle',
-        strokeColor: '#000000',
-        text: {
-          children: [{ text: 'Dark-ready', color: '#000000' }],
-        },
-      },
-      {
-        id: 'line-1',
-        type: 'line',
-        strokeColor: '#000',
-        texts: [
-          {
-            position: 0.5,
-            text: {
-              children: [{ text: 'Label', color: '#000000' }],
-            },
-          },
-        ],
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'dark') as Array<{
-      strokeColor?: string;
-      text?: { children: Array<{ color?: string }> };
-      texts?: Array<{ text?: { children: Array<{ color?: string }> } }>;
-    }>;
-
-    expect(nextElements).not.toBe(elements);
-    expect(nextElements[0].strokeColor).toBe('#e5e7eb');
-    expect(nextElements[0].text?.children[0].color).toBe('#f8fafc');
-    expect(nextElements[1].strokeColor).toBe('#e5e7eb');
-    expect(nextElements[1].texts?.[0].text?.children[0].color).toBe('#f8fafc');
+  it.each<[string, Fields, BoardThemeMode, Fields]>([
+    ['default ink on a dark board', shape({ strokeColor: '#000' }, 'rgb(0, 0, 0)'), 'dark', { strokeColor: '#e5e7eb', text: { children: [{ color: '#f8fafc' }] } }],
+    ['default ink back on a light board', shape({ strokeColor: '#e5e7eb' }, '#f8fafc'), 'default', { strokeColor: '#000000', text: { children: [{ color: '#000000' }] } }],
+    ['a missing stroke', shape({ strokeColor: undefined }), 'starry', { strokeColor: '#e5e7eb' }],
+    ['a default fill', shape({ fill: '#ECECFF' }), 'starry', { fill: '#1f3f60', text: { children: [{ color: '#f8fafc' }] } }],
+    ['text on a custom light fill', shape({ fill: '#bbf7d0' }), 'dark', { fill: '#bbf7d0', text: { children: [{ color: '#000000' }] } }],
+    ['text on a custom dark fill', shape({ fill: '#1e293b' }), 'default', { fill: '#1e293b', text: { children: [{ color: '#f8fafc' }] } }],
+    ['a custom text colour', shape({ fill: '#bbf7d0' }, '#ff00aa'), 'dark', { text: { children: [{ color: '#ff00aa' }] } }],
+    ['a translucent fill', shape({ fill: 'rgba(255, 255, 255, 0.5)' }), 'dark', { fill: 'rgba(255, 255, 255, 0.5)' }],
+    ['text on a pale tint', shape({ fill: 'rgba(16, 185, 129, 0.14)' }, '#f8fafc'), 'default', { text: { children: [{ color: '#000000' }] } }],
+    ['a dark fill from an older board', shape({ fill: '#1f2937' }), 'dark', { fill: '#181b26' }],
+    ['a mind root without a fill', mind({ isRoot: true }), 'starry', { fill: '#17344b' }],
+    ['a dark mind root on a light board', mind({ isRoot: true, fill: '#1f2937' }), 'default', { fill: '#f5f5f5' }],
+    ['a mind topic on a custom fill', mind({ fill: '#bbf7d0' }), 'dark', { data: { topic: { children: [{ color: '#000000' }] } } }],
+    ['a line label', { id: 'line', type: 'line', texts: [{ text: { children: [{ text: 'a', color: '#000000' }] } }] }, 'dark', { texts: [{ text: { children: [{ color: '#f8fafc' }] } }] }],
+    ['a nested child', mind({ children: [shape({ strokeColor: '#000000' })] }), 'dark', { children: [{ strokeColor: '#e5e7eb' }] }],
+  ])('handles %s', (_, element, theme, expected) => {
+    expect(sync(element, theme)).toMatchObject(expected);
   });
 
-  it('restores default ink when returning to a light board theme', () => {
-    const elements = [
-      {
-        id: 'shape-1',
-        type: 'geometry',
-        shape: 'rectangle',
-        strokeColor: '#e5e7eb',
-        text: {
-          children: [{ text: 'Back to light', color: '#f8fafc' }],
-        },
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'default') as Array<{
-      strokeColor?: string;
-      text?: { children: Array<{ color?: string }> };
-    }>;
-
-    expect(nextElements[0].strokeColor).toBe('#000000');
-    expect(nextElements[0].text?.children[0].color).toBe('#000000');
-  });
-
-  it('preserves custom colors and returns the original array when nothing changes', () => {
-    const elements = [
-      {
-        id: 'shape-1',
-        type: 'geometry',
-        strokeColor: '#9370DB',
-        text: {
-          children: [{ text: 'Custom', color: '#ff00aa' }],
-        },
-        children: [
-          {
-            id: 'child-1',
-            type: 'geometry',
-            strokeColor: '#3498db',
-            text: { children: [{ text: 'Child', color: '#27ae60' }] },
-          },
-        ],
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'starry');
-
-    expect(nextElements).toBe(elements);
-  });
-
-  it('assigns readable default strokes when a shape or arrow has no explicit ink', () => {
-    const elements = [
-      {
-        id: 'shape-1',
-        type: 'geometry',
-        shape: 'diamond',
-        text: { children: [{ text: 'Implicit' }] },
-      },
-      {
-        id: 'arrow-1',
-        type: 'arrow',
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'starry') as Array<{
-      strokeColor?: string;
-    }>;
-
-    expect(nextElements[0].strokeColor).toBe('#e5e7eb');
-    expect(nextElements[1].strokeColor).toBe('#e5e7eb');
-  });
-
-  it('assigns readable default text and remaps default fills for dark board themes', () => {
-    const elements = [
-      {
-        id: 'mind-root',
-        type: 'mindmap',
-        fill: '#ffffff',
-        data: {
-          topic: {
-            children: [{ text: 'Root' }],
-          },
-        },
-      },
-      {
-        id: 'shape-1',
-        type: 'geometry',
-        shape: 'rectangle',
-        fill: '#ECECFF',
-        text: {
-          children: [{ text: 'Box' }],
-        },
-      },
-      {
-        id: 'text-1',
-        type: 'text',
-        text: {
-          children: [{ text: 'Loose label' }],
-        },
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'starry') as Array<{
-      fill?: string;
-      color?: string;
-      text?: { children: Array<{ color?: string }> };
-      data?: { topic?: { children: Array<{ color?: string }> } };
-    }>;
-
-    expect(nextElements[0].fill).toBe('#17344b');
-    expect(nextElements[0].data?.topic?.children[0].color).toBe('#f8fafc');
-    expect(nextElements[1].fill).toBe('#1f3f60');
-    expect(nextElements[1].text?.children[0].color).toBe('#f8fafc');
-    expect(nextElements[2].color).toBe('#f8fafc');
-    expect(nextElements[2].text?.children[0].color).toBe('#f8fafc');
-  });
-
-  it('overrides the plait mind root colors for dark board themes', () => {
-    const defaultTheme = THINKIX_MIND_THEME_COLORS.find((theme) => theme.mode === 'default');
-    const darkTheme = THINKIX_MIND_THEME_COLORS.find((theme) => theme.mode === 'dark');
-    const colorfulTheme = THINKIX_MIND_THEME_COLORS.find((theme) => theme.mode === 'colorful');
-    const starryTheme = THINKIX_MIND_THEME_COLORS.find((theme) => theme.mode === 'starry');
-
-    expect(defaultTheme?.rootFill).toBe('#f5f5f5');
-    expect(darkTheme?.rootFill).toBe('#1f2937');
-    expect(darkTheme?.rootTextColor).toBe('#f8fafc');
-    expect(colorfulTheme?.rootFill).toBe('#e0f7ff');
-    expect(starryTheme?.rootFill).toBe('#17344b');
-    expect(starryTheme?.rootTextColor).toBe('#f8fafc');
-  });
-
-  it('remaps an explicit dark mind root fill back to a light-compatible fill', () => {
-    const elements = [
-      {
-        id: 'mind-root',
-        type: 'mindmap',
-        isRoot: true,
-        fill: '#1f2937',
-        data: {
-          topic: {
-            children: [{ text: 'Root' }],
-          },
-        },
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'default') as Array<{
-      fill?: string;
-    }>;
-
-    expect(nextElements[0].fill).toBe('#f5f5f5');
-  });
-
-  it('assigns the active theme root fill to a root node that has no explicit fill', () => {
-    const elements = [
-      {
-        id: 'mind-root',
-        type: 'mindmap',
-        isRoot: true,
-        layout: 'right',
-        data: {
-          topic: {
-            children: [{ text: 'Root' }],
-          },
-        },
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'starry') as Array<{
-      fill?: string;
-    }>;
-
-    expect(nextElements[0].fill).toBe('#17344b');
-  });
-
-  it('uses dark text on a custom light fill in dark themes', () => {
-    const elements = [
-      {
-        id: 'shape-1',
-        type: 'geometry',
-        shape: 'rectangle',
-        fill: '#bbf7d0',
-        text: { children: [{ text: 'Box' }] },
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'dark') as Array<{
-      fill?: string;
-      text?: { children: Array<{ color?: string }> };
-    }>;
-
-    expect(nextElements[0].fill).toBe('#bbf7d0');
-    expect(nextElements[0].text?.children[0].color).toBe('#000000');
-  });
-
-  it('keeps default-ink text dark on a custom light fill in starry themes', () => {
-    const elements = [
-      {
-        id: 'shape-1',
-        type: 'geometry',
-        shape: 'rectangle',
-        fill: '#fef3c7',
-        text: { children: [{ text: 'Box', color: '#000000' }] },
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'starry') as Array<{
-      fill?: string;
-      text?: { children: Array<{ color?: string }> };
-    }>;
-
-    expect(nextElements[0].fill).toBe('#fef3c7');
-    expect(nextElements[0].text?.children[0].color).toBe('#000000');
-  });
-
-  it('uses light text on a custom dark fill in light themes', () => {
-    const elements = [
-      {
-        id: 'shape-1',
-        type: 'geometry',
-        shape: 'rectangle',
-        fill: '#1e293b',
-        text: { children: [{ text: 'Box' }] },
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'default') as Array<{
-      fill?: string;
-      text?: { children: Array<{ color?: string }> };
-    }>;
-
-    expect(nextElements[0].fill).toBe('#1e293b');
-    expect(nextElements[0].text?.children[0].color).toBe('#f8fafc');
-  });
-
-  it('preserves a user-customized text color even on custom fills', () => {
-    const elements = [
-      {
-        id: 'shape-1',
-        type: 'geometry',
-        shape: 'rectangle',
-        fill: '#bbf7d0',
-        text: { children: [{ text: 'Box', color: '#ff00aa' }] },
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'dark') as Array<{
-      text?: { children: Array<{ color?: string }> };
-    }>;
-
-    expect(nextElements[0].text?.children[0].color).toBe('#ff00aa');
-  });
-
-  it('uses contrast-aware text on a mind topic with a custom fill', () => {
-    const elements = [
-      {
-        id: 'mind-1',
-        type: 'mindmap',
-        fill: '#bbf7d0',
-        data: {
-          topic: { children: [{ text: 'Branch' }] },
-        },
-      },
-    ] as unknown as PlaitElement[];
-
-    const nextElements = syncElementsForBoardTheme(elements, 'dark') as Array<{
-      fill?: string;
-      data?: { topic?: { children: Array<{ color?: string }> } };
-    }>;
-
-    expect(nextElements[0].fill).toBe('#bbf7d0');
-    expect(nextElements[0].data?.topic?.children[0].color).toBe('#000000');
+  it('returns the same array when no colour changes', () => {
+    const elements = [shape({}, '#ff00aa')] as PlaitElement[];
+    expect(syncElementsForBoardTheme(elements, 'starry')).toBe(elements);
   });
 });

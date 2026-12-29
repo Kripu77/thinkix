@@ -20,10 +20,6 @@ export class ScribbleComponent
   extends CommonElementFlavour<ScribbleElement, PlaitBoard>
   implements OnContextChanged<ScribbleElement, PlaitBoard>
 {
-  constructor() {
-    super();
-  }
-
   activeGenerator!: ActiveGenerator<ScribbleElement>;
 
   renderer!: ScribbleRenderer;
@@ -52,26 +48,14 @@ export class ScribbleComponent
     current: PlaitPluginElementContext<ScribbleElement, PlaitBoard>,
     previous: PlaitPluginElementContext<ScribbleElement, PlaitBoard>
   ) {
-    if (current.element !== previous.element || current.hasThemeChanged) {
+    const needsRedraw = current.element !== previous.element || current.hasThemeChanged;
+    if (needsRedraw) {
       this.renderer.processDrawing(this.element, this.getElementG());
-      this.activeGenerator.processDrawing(
-        this.element,
-        PlaitBoard.getActiveHost(this.board),
-        {
-          selected: this.selected,
-        }
-      );
-    } else {
-      const needsUpdate = current.selected !== previous.selected;
-      if (needsUpdate || current.selected) {
-        this.activeGenerator.processDrawing(
-          this.element,
-          PlaitBoard.getActiveHost(this.board),
-          {
-            selected: this.selected,
-          }
-        );
-      }
+    }
+    if (needsRedraw || current.selected || previous.selected) {
+      this.activeGenerator.processDrawing(this.element, PlaitBoard.getActiveHost(this.board), {
+        selected: this.selected,
+      });
     }
   }
 

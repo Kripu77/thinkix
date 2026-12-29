@@ -1,0 +1,20 @@
+{
+  "version": 10,
+  "stores": [{"name": "boards", "keyPath": "id", "indexes": ["name", "updatedAt"]}, {"name": "metadata", "keyPath": "key", "indexes": []}],
+  "boards": [{
+    "id": "5291eb7c-bad8-4afd-a3cb-4d762f01955a",
+    "name": "Old plan",
+    "viewport": {"x": 0, "y": 0, "zoom": 1},
+    "theme": {"themeColorMode": "dark"},
+    "createdAt": 1798518840267,
+    "updatedAt": 1798518846052,
+    "elements": [
+      {"id": "fHKwE", "type": "geometry", "shape": "rectangle", "angle": 0, "opacity": 1, "text": {"children": [{"text": "", "color": "#f8fafc"}], "type": "paragraph", "align": "center"}, "points": [[-290, -160], [-140, -80]], "strokeWidth": 2, "strokeColor": "#e5e7eb"},
+      {"id": "ECQnS", "type": "arrow-line", "shape": "straight", "source": {"marker": "none", "connection": [1, 0.5], "boundId": "fHKwE"}, "texts": [], "target": {"marker": "arrow"}, "opacity": 1, "points": [[-140, -120], [10, -120]], "strokeWidth": 2},
+      {"id": "jXnhG", "type": "scribble", "shape": "ink", "points": [[-240, 40], [-236.28029446342543, 42.9757644292597], [-232.03315546239855, 46.3734756300812], [-227.36194653983148, 50.1104427681347], [-222.3341732227659, 54.13266142178725], [-217.00753595086007, 58.39397123931201], [-211.4426064804752, 62.84591481561995], [-205.68893904191918, 67.44884876646461], [-199.43561499427233, 72.45150800458225]]},
+      {"id": "JzHPK", "type": "geometry", "shape": "rectangle", "angle": 0, "opacity": 1, "text": {"children": [{"text": "", "color": "#000000"}], "autoSize": true, "align": "center"}, "points": [[-40, 90], [120, 250]], "fill": "#FFEAA7", "strokeColor": "#F1C40F", "strokeWidth": 1, "fillStyle": "solid", "subtype": "stickyNote"},
+      {"id": "mRfap", "type": "mind", "data": {"topic": {"children": [{"text": "Core Idea", "color": "#f8fafc"}], "type": "paragraph"}}, "children": [], "layout": "right", "points": [[153.29296875, 96.5]]}
+    ]
+  }],
+  "metadata": [{"key": "activeBoardId", "value": "5291eb7c-bad8-4afd-a3cb-4d762f01955a"}]
+}
