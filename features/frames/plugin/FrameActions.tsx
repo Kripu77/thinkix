@@ -1,9 +1,63 @@
+'use client';
+
 import type { PlaitElement } from '@plait/core';
-import type { ReactNode } from 'react';
+import { useBoard } from '@plait-board/react-board';
+import { BoundingBoxIcon, PencilSimpleIcon, PlayIcon } from '@phosphor-icons/react';
+import { isFrame } from '@thinkix/frames';
+import { Button, Hint, cn } from '@thinkix/ui';
+import { startPresenting } from '@/features/present/present-store';
+import { THEME } from '@/shared/constants';
+import { editFrameName } from './frame-component';
+import { fitFrame, widenFrame } from './frame-shape';
 
 interface FrameActionsProps {
   /** Whatever is selected. The actions show only for a single frame. */
   elements: PlaitElement[];
 }
 
-export const FrameActions: (props: FrameActionsProps) => ReactNode = () => null;
+export function FrameActions({ elements }: FrameActionsProps) {
+  const board = useBoard();
+  const [frame] = elements;
+  if (elements.length !== 1 || !isFrame(frame)) return null;
+  const isEmpty = !board.children.some(({ frameId }) => frameId === frame.id);
+
+  return (
+    <>
+      <div className={cn(THEME.toolbar.separator, 'max-sm:hidden')} />
+      <Hint label="Present from here">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="px-2 max-sm:px-1"
+          aria-label="Present from here"
+          onClick={() => startPresenting(board, frame.id)}
+        >
+          <PlayIcon className="size-4.5" />
+          <span className="max-sm:hidden">Present</span>
+        </Button>
+      </Hint>
+      <Hint label="Rename">
+        <Button variant="ghost" size="icon-sm" aria-label="Rename" onClick={() => editFrameName(frame)}>
+          <PencilSimpleIcon className="size-4.5" />
+        </Button>
+      </Hint>
+      <Hint label={isEmpty ? 'Nothing is in this frame yet' : 'Fit to what is inside'}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Fit to what is inside"
+          aria-disabled={isEmpty}
+          className="aria-disabled:opacity-45"
+          onClick={() => fitFrame(board, frame)}
+        >
+          <BoundingBoxIcon className="size-4.5" />
+        </Button>
+      </Hint>
+      <Hint label="Match a wide screen">
+        <Button variant="ghost" size="sm" className="px-1.5" aria-label="Make it 16:9" onClick={() => widenFrame(board, frame)}>
+          16:9
+        </Button>
+      </Hint>
+    </>
+  );
+}
