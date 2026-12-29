@@ -53,42 +53,14 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 
 ### Comments — default is zero
 
-Write code that does not need comments. Before adding any comment, apply this test: **does it explain WHY something is done this way, in a way the code itself cannot?** If it describes WHAT the code does, delete it and rename variables/functions until the code speaks for itself.
-
-**Never write comments like these:**
+Names and structure explain the code. Write a comment only when deleting it would lead someone to break something: a security trap or a library quirk. Never say what the code does.
 
 ```ts
-// Loop through elements and filter selected ones
-const selected = elements.filter(isSelected);
-
-// Set the active tool to pen
-setActiveTool('pen');
-
-// Check if the board exists
-if (!board) return null;
-
-/** Handles the click event */
-function handleClick() { ... }
-
-// Initialize state
-const [count, setCount] = useState(0);
-```
-
-**These are acceptable** (non-obvious why, workaround context, gotcha warnings):
-
-```ts
-// Plait re-orders jsonb keys on write; serialize canonically or prompt
-// caching breaks downstream. See #142.
-const payload = canonicalize(element);
-
-// updatePointerType has no native hook — patched in with-tool-sync.ts
-BoardTransforms.updatePointerType = patchedUpdatePointerType;
-
-// Liveblocks never sends undefined, so only null clears the cursor for others.
+// Liveblocks never sends undefined.
 updateMyPresence({ cursor: null });
 ```
 
-JSDoc is allowed only on exported package APIs (`packages/*`), never on internal functions whose name and signature already tell the story.
+`thinkix/no-slop-comments` runs in `bun run lint`, before every push and on every pull request. It allows one `//` line of at most 80 characters, never two in a row, and three in a file. It refuses `/* */` blocks, JSDoc included.
 
 ### Simplicity over cleverness
 
