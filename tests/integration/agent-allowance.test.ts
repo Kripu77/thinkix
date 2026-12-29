@@ -22,15 +22,15 @@ const STORE_URL = 'https://store.upstash.io';
 const ANSWER_COST = 100_000n;
 const store = new Map<string, number>();
 const claims = new Set<string>();
-let isStopped = false;
+const countListeners = vi.fn(() => 1);
 const askModel = vi.fn<(signal?: AbortSignal | null) => Promise<Response>>();
-let person: Person;
+const getPerson = vi.fn<() => Person>();
 
 const answerStore = (commands: string[][]) =>
   commands.map(([name, ...args]) => {
     if (name === 'mget') return { result: args.map((key) => store.get(key) ?? null) };
     if (name === 'incrby') store.set(args[0], (store.get(args[0]) ?? 0) + Number(args[1]));
-    if (name === 'rpushx') return { result: isStopped ? 0 : 1 };
+    if (name === 'rpushx') return { result: countListeners() };
     if (args[0]?.includes("'NX'")) {
       const isNew = !claims.has(args[2]);
       claims.add(args[2]);
@@ -89,6 +89,12 @@ const send = ({ cookie = '', replyId, signal, messages }: Sending = {}) =>
     }),
   );
 const readHeader = (response: Response): AssistantUsage => JSON.parse(String(response.headers.get(USAGE_HEADER)));
+async function readUntil(response: Response, text: string) {
+  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+  const read: (string | undefined)[] = [];
+  while (!read.join('').includes(text)) read.push((await reader.read()).value);
+  return reader;
+}
 const settle = async () => {
   while (pending.length > 0) await Promise.all(pending.splice(0));
 };
@@ -97,14 +103,14 @@ const readRows = () =>
     .select({ kind: aiLedger.kind, attempt: aiLedger.attempt, outcome: aiLedger.outcome, cost: aiLedger.cost })
     .from(aiLedger)
     .innerJoin(aiUsage, eq(aiUsage.id, aiLedger.usageId))
-    .where(eq(aiUsage.personId, person.id))
+    .where(eq(aiUsage.personId, getPerson().id))
     .orderBy(aiLedger.step, aiLedger.attempt);
 const countHolds = async () =>
-  (await connectDatabase().select().from(aiHolds).innerJoin(aiUsage, eq(aiUsage.id, aiHolds.usageId)).where(eq(aiUsage.personId, person.id))).length;
+  (await connectDatabase().select().from(aiHolds).innerJoin(aiUsage, eq(aiUsage.id, aiHolds.usageId)).where(eq(aiUsage.personId, getPerson().id))).length;
 
 async function spend(cost: bigint) {
-  await openRequest(person, 1n).then((opened) => opened.status === 'open' && opened.request.close());
-  await connectDatabase().update(aiUsage).set({ used: cost }).where(eq(aiUsage.personId, person.id));
+  await openRequest(getPerson(), 1n).then((opened) => opened.status === 'open' && opened.request.close());
+  await connectDatabase().update(aiUsage).set({ used: cost }).where(eq(aiUsage.personId, getPerson().id));
 }
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allowance', () => {
@@ -129,11 +135,11 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
   });
 
   beforeEach(() => {
-    person = { plan: 'guest', id: `anon_${randomUUID()}` };
-    vi.mocked(readPerson).mockImplementation(async () => person);
+    getPerson.mockReturnValue({ plan: 'guest', id: `anon_${randomUUID()}` });
+    vi.mocked(readPerson).mockImplementation(async () => getPerson());
     askModel.mockReset().mockImplementation(answerWith([...say('Hello'), ...finish(100, 'end_turn')]));
     store.clear();
-    isStopped = false;
+    countListeners.mockReturnValue(1);
   });
 
   afterEach(settle);
@@ -147,9 +153,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
   it('has charged the reply and given its hold back before the browser sees the end', async () => {
     const response = await send();
     expect(readHeader(response)).toMatchObject({ plan: 'guest', usedShare: 0, messagesLeft: 86, isLongChat: false });
-    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
-    let text = '';
-    while (!text.includes('"type":"finish"')) text += (await reader.read()).value;
+    const reader = await readUntil(response, '"type":"finish"');
 
     expect(await countHolds()).toBe(0);
     expect(await readRows()).toEqual([{ kind: 'model', attempt: 1, outcome: 'finished', cost: ANSWER_COST }]);
@@ -171,9 +175,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
   it('charges a reply once, and leaves no hold, when the browser goes away', async () => {
     askModel.mockImplementation(speakUntilStopped);
     const browser = new AbortController();
-    const response = await send({ signal: browser.signal });
-    const reader = response.body!.getReader();
-    for (let text = ''; !text.includes('Once'); ) text += new TextDecoder().decode((await reader.read()).value);
+    await readUntil(await send({ signal: browser.signal }), 'Once');
     browser.abort();
     await settle();
 
@@ -186,7 +188,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
 
   it('has charged a stopped reply and given its hold back by the time the server may sleep', async () => {
     askModel.mockImplementation(speakUntilStopped);
-    isStopped = true;
+    countListeners.mockReturnValue(0);
     const response = await send({ replyId: randomUUID() });
     void response.text();
     await pending[0];
@@ -212,10 +214,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
 
   it('keeps the hold until a search that was running at Stop is charged', async () => {
     vi.stubEnv('EXA_API_KEY', 'key');
-    let answerSearch: (response: Response) => void = () => {};
+    const searching = Promise.withResolvers<Response>();
     askModel
       .mockImplementationOnce(answerWith([...search, ...finish(20, 'tool_use')]))
-      .mockImplementationOnce(() => new Promise((resolve) => (answerSearch = resolve)));
+      .mockImplementationOnce(() => searching.promise);
     const stop = new AbortController();
     void (await send({ signal: stop.signal })).text().catch(() => undefined);
     await vi.waitFor(() => expect(askModel).toHaveBeenCalledTimes(2));
@@ -223,7 +225,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
     await new Promise((resolve) => setTimeout(resolve, 100));
     expect(await countHolds()).toBe(1);
 
-    answerSearch(Response.json({ results: [] }));
+    searching.resolve(Response.json({ results: [] }));
     await settle();
     expect(await readRows()).toHaveLength(2);
     expect(await countHolds()).toBe(0);
@@ -278,13 +280,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
     expect(store.get(address)).toBe(Number(ANSWER_COST));
     store.set(address, 400_000_000);
 
-    person = { plan: 'guest', id: `anon_${randomUUID()}` };
+    getPerson.mockReturnValue({ plan: 'guest', id: `anon_${randomUUID()}` });
     const refused = await send();
     expect(refused.status).toBe(401);
 
     const id = randomUUID();
     await connectDatabase().insert(user).values({ id, name: 'Sam', email: `${id}@example.com` });
-    person = { plan: 'free', id, since: new Date() };
+    getPerson.mockReturnValue({ plan: 'free', id, since: new Date() });
     await (await send()).text();
     await settle();
     expect(store.get(address)).toBe(400_000_000);
