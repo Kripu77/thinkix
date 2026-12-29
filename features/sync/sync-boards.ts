@@ -89,7 +89,8 @@ async function runPass(accountId: string, isFull: boolean): Promise<void> {
 
   const marks = await readMarks(accountId);
   if (isFull) showCloudBoards(cloudBoards, marks);
-  const isBehind = ({ boardId, unsentId, version }: SyncMark) => {
+  const isBehind = ({ boardId, unsentId, version, problem }: SyncMark) => {
+    if (problem && !isFull) return false;
     const found = cloud.get(boardId);
     return unsentId !== undefined || (found !== undefined && found.version !== version);
   };

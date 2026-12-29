@@ -89,7 +89,7 @@ export async function recordSave(
   const doc = merged.encode();
   const isChanged = doc.length !== stored.length || doc.some((byte, index) => byte !== stored[index]);
   if (isChanged) await db.syncDocs.put({ boardId: row.id, doc });
-  await db.syncMarks.put({ ...mark, rowUpdatedAt: updatedAt, ...(isChanged && { unsentId: crypto.randomUUID() }) });
+  await db.syncMarks.put({ ...mark, rowUpdatedAt: updatedAt, ...(isChanged && { unsentId: crypto.randomUUID(), problem: undefined }) });
 }
 
 export const openSyncedDoc = (boardId: string, leftRoomId?: string) =>
