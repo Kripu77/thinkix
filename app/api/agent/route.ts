@@ -18,13 +18,16 @@ import {
 } from 'ai';
 import { z } from 'zod';
 import { MODEL, USAGE_HEADER, toolSchemas, type AskOutput } from '@thinkix/ai';
-import { SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
+import { COMPACTION_PROMPT, SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
 import { webSearch } from '@thinkix/ai/tools';
 import { resolveVisitor } from '../visitor';
 import { countStep, isUsageLimitReady, readUsage } from './usage-limit';
 
-const MAX_BODY_LENGTH = 2_000_000;
+// Vercel refuses 4.5 MB itself, with an error nobody can read.
+const MAX_BODY_BYTES = 4_300_000;
 const MAX_OUTPUT_TOKENS = 32_000;
+const MAX_CONTEXT_TOKENS = 500_000;
+const COMPACT_AT_TOKENS = MAX_CONTEXT_TOKENS * 0.9;
 const MAX_SERVER_STEPS = 10;
 
 const ANTHROPIC_OPTIONS = {
@@ -35,6 +38,15 @@ const ANTHROPIC_OPTIONS = {
   },
   effort: 'medium',
   cacheControl: { type: 'ephemeral' },
+  contextManagement: {
+    edits: [
+      {
+        type: 'compact_20260112',
+        trigger: { type: 'input_tokens', value: COMPACT_AT_TOKENS },
+        instructions: COMPACTION_PROMPT,
+      },
+    ],
+  },
 } satisfies AnthropicLanguageModelOptions;
 
 // The same for everyone, so a new chat reads what another person's chat wrote. Nothing personal may go in it.
@@ -146,7 +158,7 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
   if (!apiKey) return refuse(503, 'Set ANTHROPIC_API_KEY on the server to use the assistant.');
 
   const body = await request.text();
-  if (body.length > MAX_BODY_LENGTH) {
+  if (Buffer.byteLength(body) > MAX_BODY_BYTES) {
     return refuse(413, 'This conversation is too long. Start a new chat.');
   }
 

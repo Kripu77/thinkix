@@ -3,6 +3,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { USAGE_HEADER } from '@thinkix/ai';
 import { GET, POST } from '@/app/api/agent/route';
+import { dropSummarised } from '@/features/agent/compaction';
 
 const KEY = 'test-key';
 const fetchMock = vi.fn<typeof fetch>();
@@ -63,6 +64,7 @@ describe('/api/agent', () => {
       stream: true,
       thinking: { type: 'adaptive', display: 'summarized' },
       output_config: { effort: 'medium' },
+      context_management: { edits: [{ type: 'compact_20260112', trigger: { type: 'input_tokens', value: 450_000 } }] },
     });
     expect(body.temperature).toBeUndefined();
     expect(body.tools.map(({ name }: { name: string }) => name)).toEqual(['draw', 'run', 'web_search', 'ask']);
@@ -106,6 +108,25 @@ describe('/api/agent', () => {
     await (await post({ messages: [userMessage('Draw'), reply, userMessage('Go on')] })).text();
     const { messages } = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
     expect(messages).toMatchObject([{ role: 'user', content: [{ text: 'Draw' }, { text: 'Go on' }] }]);
+  });
+
+  it.each([
+    ['from its last summary on', 'Second', 'Second'],
+    ['from the summary before one that failed', '', 'First'],
+  ])('sends a chat %s', async (_name, second, expected) => {
+    failWith(401);
+    const text = (value: string) => ({ type: 'text' as const, text: value });
+    const summary = (value: string) => ({ ...text(value), providerMetadata: { anthropic: { type: 'compaction' } } });
+    const chat = [
+      { id: '1', role: 'user' as const, parts: [text('Draw')] },
+      { id: '2', role: 'assistant' as const, parts: [summary('First'), summary(second), text('Done')] },
+      { id: '3', role: 'user' as const, parts: [text('Go on')] },
+    ];
+    await (await post({ messages: dropSummarised(chat) })).text();
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).messages).toMatchObject([
+      { role: 'assistant', content: [{ type: 'compaction', content: expected }, { type: 'text', text: 'Done' }] },
+      { role: 'user', content: [{ text: 'Go on' }] },
+    ]);
   });
 
   it('tells the assistant when its question was left open, so a typed reply still makes sense', async () => {
@@ -167,7 +188,7 @@ describe('/api/agent', () => {
     ],
     ['a search the client approved itself', replyWith({ ...search, state: 'approval-responded', approval }), 400],
     ['an approval on a finished search', replyWith({ ...search, state: 'output-available', output: {}, approval }), 400],
-    ['an oversized conversation', { messages: [userMessage('x'.repeat(2_000_001))] }, 413],
+    ['a conversation with too many bytes, however few letters', { messages: [userMessage('न'.repeat(1_450_000))] }, 413],
   ])('refuses %s without fetching anything', async (_name, body, status) => {
     vi.stubEnv('EXA_API_KEY', KEY);
     const response = await post(body);

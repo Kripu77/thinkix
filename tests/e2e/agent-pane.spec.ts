@@ -184,6 +184,60 @@ test('keeps the chat after a reload, and carries on an old one without drawing i
   expect(await elementCount(page)).toBe(5);
 });
 
+test('says when it summarises a long chat, never shows the summary, and sends only what follows it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const { fetch } = window;
+    window.fetch = async (input, init) => {
+      if (init?.method !== 'POST' || !String(input).includes('/api/agent')) return fetch(input, init);
+      const stream = new ReadableStream({ start: (reply) => void Object.assign(window, { reply, sent: String(init.body) }) });
+      return new Response(stream, { headers: { 'content-type': 'text/event-stream' } });
+    };
+  });
+  const stream = (chunks: UIMessageChunk[]) =>
+    page.evaluate((body) => {
+      const { reply } = window as unknown as { reply: ReadableStreamDefaultController };
+      reply.enqueue(new TextEncoder().encode(body));
+      if (body.includes('"finish"')) reply.close();
+    }, chunks.map((chunk) => `data: ${JSON.stringify(chunk)}\n\n`).join(''));
+  const readSent = () => page.evaluate(() => (window as unknown as { sent: string }).sent);
+
+  await openPane(page, (route) => route.abort());
+  const chat = page.getByTestId('agent-message-list');
+  const running = chat.getByText('Summarising our chat so we can keep going');
+  const divider = chat.getByText('Earlier messages summarised');
+
+  await send(page, 'Plan the launch');
+  await stream([
+    { type: 'start' },
+    { type: 'start-step' },
+    { type: 'text-start', id: '0', providerMetadata: { anthropic: { type: 'compaction' } } },
+  ]);
+  await expect(running).toBeVisible();
+  await expect(chat.getByText('Thinking')).toHaveCount(0);
+
+  await stream([{ type: 'text-delta', id: '0', delta: 'Secret summary' }, { type: 'text-end', id: '0' }]);
+  await expect(divider).toBeVisible();
+  await expect(running).toHaveCount(0);
+  await expect(chat.getByText('Thinking')).toBeVisible();
+
+  await stream(say('The launch is planned.').slice(2));
+  await expect(chat).toContainText('The launch is planned.');
+  await expect(page.getByTestId('agent-send-button')).toBeVisible();
+
+  await page.reload();
+  await page.getByTestId('agent-toggle').click();
+  await expect(divider).toBeVisible();
+  await expect(chat).toContainText('Plan the launch');
+  await send(page, 'What next?');
+  await expect.poll(readSent).toContain('What next?');
+  expect(await readSent()).toContain('Secret summary');
+  expect(await readSent()).not.toContain('Plan the launch');
+
+  await page.getByRole('button', { name: 'Past chats' }).click();
+  await expect(page.getByTestId('chat-history')).toContainText('Plan the launch');
+  await expect(page.locator('body')).not.toContainText('Secret summary');
+});
+
 test('asks questions that outlive a reload, and carries on with the answers once', async ({ page }) => {
   const bodies: { messages: { parts: { type: string; output?: unknown }[] }[] }[] = [];
   const questions = [

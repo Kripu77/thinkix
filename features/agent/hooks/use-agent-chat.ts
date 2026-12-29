@@ -19,6 +19,7 @@ import { focusAndRevealElements } from '@/features/board/utils';
 import type { AssistantUsage, BoardContext, AskOutput } from '@thinkix/ai';
 import { USAGE_HEADER } from '@thinkix/ai/models';
 import { useAgentStore } from '../agent-store';
+import { dropSummarised } from '../compaction';
 import { describeSelection } from '../selection';
 import type { BoardDirectory } from '../tools/commands';
 import { findElement } from '../tools/element-tree';
@@ -26,6 +27,7 @@ import type { RunToolOutput } from '../tools/result-types';
 
 const TRANSPORT = new DefaultChatTransport({
   api: '/api/agent',
+  prepareSendMessagesRequest: ({ messages }) => ({ body: { messages: dropSummarised(messages) } }),
   fetch: async (input, init) => {
     const response = await fetch(input, init);
     const header = response.headers.get(USAGE_HEADER);
