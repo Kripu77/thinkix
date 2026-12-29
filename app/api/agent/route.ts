@@ -191,22 +191,30 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
 function createCharge(request: OpenRequest | undefined, guestAddress?: string, replyId?: string) {
   let spent = 0n;
   let closing: Promise<void> | undefined;
-  const saves: Promise<unknown>[] = [];
+  const running: Promise<unknown>[] = [];
   const { promise: closed, resolve: markClosed } = Promise.withResolvers<void>();
   const logFailure = (error: unknown) => console.error('[agent] usage', hideValues(error));
 
+  const track = <Result,>(work: Promise<Result>) => {
+    running.push(work.catch(() => undefined));
+    return work;
+  };
+  const release = () => request?.close();
+
   return {
     hasReachedHold: () => request !== undefined && spent >= request.hold,
+    track,
     save: async (records: StepRecord[]) => {
       for (const { cost } of records) spent += cost;
       const saveRows = () => request?.save(records, replyId);
-      const saving = Promise.all([saveRows()?.catch(saveRows).catch(logFailure), addToDailyTotals(records, guestAddress)]);
-      saves.push(saving);
-      await saving;
+      await track(
+        Promise.all([saveRows()?.catch(saveRows).catch(logFailure), addToDailyTotals(records, guestAddress)]),
+      );
     },
     close: () =>
-      (closing ??= Promise.all(saves)
-        .then(() => request?.close())
+      (closing ??= Promise.all(running)
+        .then(release)
+        .catch(release)
         .catch(logFailure)
         .then(markClosed)),
     closed,
@@ -277,7 +285,7 @@ async function streamReply(request: ReplyRequest): Promise<Response> {
     ...TOOLS,
     web_search: tool({
       ...TOOLS.web_search,
-      execute: ({ query, numResults }) => keepAlive(meter.search(() => webSearch(query, numResults))),
+      execute: ({ query, numResults }) => keepAlive(charge.track(meter.search(() => webSearch(query, numResults)))),
     }),
   };
 

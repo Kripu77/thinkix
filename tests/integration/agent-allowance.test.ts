@@ -194,13 +194,40 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
     expect(await countHolds()).toBe(0);
   });
 
-  it('still charges when the database fails once', async () => {
-    const save = vi.spyOn(connectDatabase(), 'transaction');
+  it('still charges and gives the hold back when the database fails once at each', async () => {
+    const database = connectDatabase();
+    const save = vi.spyOn(database, 'transaction');
+    const release = vi.spyOn(database, 'delete');
     const response = await send();
     save.mockRejectedValueOnce(new Error('lost'));
+    release.mockImplementationOnce(() => {
+      throw new Error('lost');
+    });
     await response.text();
     expect(await readRows()).toHaveLength(1);
+    expect(await countHolds()).toBe(0);
     save.mockRestore();
+    release.mockRestore();
+  });
+
+  it('keeps the hold until a search that was running at Stop is charged', async () => {
+    vi.stubEnv('EXA_API_KEY', 'key');
+    let answerSearch: (response: Response) => void = () => {};
+    askModel
+      .mockImplementationOnce(answerWith([...search, ...finish(20, 'tool_use')]))
+      .mockImplementationOnce(() => new Promise((resolve) => (answerSearch = resolve)));
+    const stop = new AbortController();
+    void (await send({ signal: stop.signal })).text().catch(() => undefined);
+    await vi.waitFor(() => expect(askModel).toHaveBeenCalledTimes(2));
+    stop.abort();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(await countHolds()).toBe(1);
+
+    answerSearch(Response.json({ results: [] }));
+    await settle();
+    expect(await readRows()).toHaveLength(2);
+    expect(await countHolds()).toBe(0);
+    vi.stubEnv('EXA_API_KEY', '');
   });
 
   it('neither charges nor holds for a reply id sent twice', async () => {
