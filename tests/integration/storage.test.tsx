@@ -120,10 +120,16 @@ describe('useAutoSave', () => {
     expect(saveBoard).not.toHaveBeenCalled();
   });
 
-  it('saves a pending change when the page is closed', async () => {
+  it.each([
+    ['closed', () => window.dispatchEvent(new Event('pagehide'))],
+    ['hidden, which on a phone can be the last thing it hears', () => {
+      vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+    }],
+  ])('saves a pending change when the page is %s', async (_, leave) => {
     const { canvas } = mountAutoSave('a');
     await draw(canvas);
-    window.dispatchEvent(new Event('pagehide'));
+    leave();
     expect(saveBoard).toHaveBeenCalledOnce();
   });
 });
