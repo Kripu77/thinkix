@@ -8,7 +8,7 @@ import {
   type CommandResult,
   type CommandContext,
 } from './commands';
-import type { CommandResultKind, RunToolOutput } from './result-types';
+import type { RunToolOutput } from './result-types';
 
 export interface RunOptions {
   board: PlaitBoard;
@@ -20,52 +20,58 @@ export interface RunOptions {
   onBoardSwitch?: CommandContext['onBoardSwitch'];
   onBoardCreate?: CommandContext['onBoardCreate'];
   onBoardDelete?: CommandContext['onBoardDelete'];
-  onBoardPersist?: (board: BoardHandle) => Promise<void> | void;
+  /** Resolves to false when the board could not be saved. */
+  onBoardPersist?: (board: BoardHandle) => Promise<boolean | void> | boolean | void;
 }
 
 function upsertBoardDirectory(
   boards: BoardDirectory[],
   nextBoard: BoardDirectory,
 ): BoardDirectory[] {
-  const existingIndex = boards.findIndex((board) => board.id === nextBoard.id);
-  if (existingIndex === -1) {
-    return [...boards, nextBoard];
-  }
-
-  return boards.map((board, index) =>
-    index === existingIndex ? nextBoard : board,
-  );
+  return boards.some((board) => board.id === nextBoard.id)
+    ? boards.map((board) => (board.id === nextBoard.id ? nextBoard : board))
+    : [...boards, nextBoard];
 }
 
-function inferSummary(output: string, exitCode: number): string {
-  const firstLine = output.split('\n')[0]?.trim();
-  if (firstLine) {
-    return firstLine;
-  }
-
-  return exitCode === 0 ? 'Command complete' : 'Command failed';
-}
-
-function inferKind(result: CommandResult, exitCode: number): CommandResultKind {
-  if (result.kind) {
-    return result.kind;
-  }
-
-  return exitCode === 0 ? 'info' : 'error';
-}
-
-function finalizeRunOutput(
-  result: CommandResult,
-  durationMs: number,
-): RunToolOutput {
+function errorResult(message: string, exitCode = 1, details = ''): CommandResult {
   return {
-    type: 'run-result',
-    text: result.output,
-    exitCode: result.exitCode,
-    durationMs,
-    kind: inferKind(result, result.exitCode),
-    summary: result.summary ?? inferSummary(result.output, result.exitCode),
-    data: result.data,
+    output: `[error] ${message}${details}`,
+    exitCode,
+    kind: 'error',
+    summary: message,
+  };
+}
+
+async function runCommand(
+  name: string,
+  args: string[],
+  context: CommandContext,
+): Promise<CommandResult> {
+  if (!Object.hasOwn(commands, name)) {
+    return errorResult(`${name}: command not found`, 127, `\n${COMMAND_LIST}`);
+  }
+
+  try {
+    return await commands[name](args, context);
+  } catch (err) {
+    return errorResult(`execution failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
+async function persist(
+  board: BoardHandle,
+  result: CommandResult,
+  onBoardPersist: NonNullable<RunOptions['onBoardPersist']>,
+): Promise<CommandResult> {
+  const saveError = 'the change is on the canvas but could not be saved';
+  try {
+    if ((await onBoardPersist(board)) !== false) return result;
+  } catch (err) {
+    console.error('Failed to persist board after command:', err);
+  }
+  return {
+    ...errorResult(saveError),
+    output: `${result.output}\n[error] ${saveError}`,
   };
 }
 
@@ -74,129 +80,75 @@ export async function executeRun(
   options: RunOptions,
 ): Promise<RunToolOutput> {
   const start = performance.now();
+  const chain = parseChain(command);
+  const outputs: string[] = [];
 
-  if (!command.trim()) {
-    const duration = performance.now() - start;
-    return {
-      type: 'run-result',
-      text: '[error] no command provided',
-      exitCode: 1,
-      durationMs: duration,
-      kind: 'error',
-      summary: 'no command provided',
-    };
-  }
+  let board = options.board;
+  let boardId = options.currentBoardId;
+  let boardName = options.currentBoardName;
+  let createdAt = options.currentBoardCreatedAt ?? Date.now();
+  let updatedAt = options.currentBoardUpdatedAt ?? Date.now();
+  let boards = options.boards ?? [];
+  let result = errorResult('no command provided');
+  let previousOperator: (typeof chain)[number]['operator'] = null;
 
-  try {
-    const chain = parseChain(command);
-    let lastResult: CommandResult = {
-      output: '',
-      exitCode: 0,
-    };
-    let currentBoard = options.board;
-    let currentBoardId = options.currentBoardId;
-    let currentBoardName = options.currentBoardName;
-    let currentBoardCreatedAt = options.currentBoardCreatedAt ?? Date.now();
-    let currentBoardUpdatedAt = options.currentBoardUpdatedAt ?? Date.now();
-    let boards = options.boards ?? [];
+  const syncCurrentBoard = () => {
+    if (!boardId) return;
+    boards = upsertBoardDirectory(boards, {
+      id: boardId,
+      name: boardName,
+      elementCount: board.children.length,
+    });
+  };
+  syncCurrentBoard();
 
-    if (currentBoardId) {
-      boards = upsertBoardDirectory(boards, {
-        id: currentBoardId,
-        name: currentBoardName,
-        elementCount: currentBoard.children.length,
-      });
+  for (const step of chain) {
+    const isSkipped =
+      (previousOperator === '&&' && result.exitCode !== 0) ||
+      (previousOperator === '||' && result.exitCode === 0);
+    previousOperator = step.operator;
+    if (isSkipped) continue;
+
+    const { name, args } = parseCommand(step.command);
+    result = await runCommand(name, args, {
+      board,
+      currentBoardId: boardId,
+      currentBoardName: boardName,
+      boards,
+      onBoardSwitch: options.onBoardSwitch,
+      onBoardCreate: options.onBoardCreate,
+      onBoardDelete: options.onBoardDelete,
+    });
+
+    if (result.nextBoard) {
+      ({ board, id: boardId, name: boardName, createdAt, updatedAt } = result.nextBoard);
     }
-    
-    for (const step of chain) {
-      const { name, args } = parseCommand(step.command);
-      
-      if (!name) {
-        continue;
-      }
-      
-      const cmd = commands[name];
-      
-      if (!cmd) {
-        const duration = performance.now() - start;
-        return {
-          type: 'run-result',
-          text: `[error] ${name}: command not found
-${COMMAND_LIST}`,
-          exitCode: 127,
-          durationMs: duration,
-          kind: 'error',
-          summary: `${name}: command not found`,
-        };
-      }
-      
-      const ctx: CommandContext = {
-        board: currentBoard,
-        currentBoardId,
-        currentBoardName,
-        boards,
-        stdin: lastResult.output,
-        onBoardSwitch: options.onBoardSwitch,
-        onBoardCreate: options.onBoardCreate,
-        onBoardDelete: options.onBoardDelete,
-      };
-      
-      const result = await cmd(args, ctx);
-      lastResult = result;
+    if (result.deletedBoardId) {
+      const { deletedBoardId } = result;
+      boards = boards.filter(({ id }) => id !== deletedBoardId);
+    }
+    syncCurrentBoard();
 
-      if (result.nextBoard) {
-        currentBoard = result.nextBoard.board;
-        currentBoardId = result.nextBoard.id;
-        currentBoardName = result.nextBoard.name;
-        currentBoardCreatedAt = result.nextBoard.createdAt;
-        currentBoardUpdatedAt = result.nextBoard.updatedAt;
-      }
-
-      if (result.deletedBoardId) {
-        boards = boards.filter((board) => board.id !== result.deletedBoardId);
-      }
-
-      if (currentBoardId) {
-        boards = upsertBoardDirectory(boards, {
-          id: currentBoardId,
-          name: currentBoardName,
-          elementCount: currentBoard.children.length,
-        });
-      }
-
-      if (result.persistBoard && currentBoardId && options.onBoardPersist) {
-        await options.onBoardPersist({
-          board: currentBoard,
-          id: currentBoardId,
-          name: currentBoardName,
-          createdAt: currentBoardCreatedAt,
-          updatedAt: currentBoardUpdatedAt,
-        });
-        currentBoardUpdatedAt = Date.now();
-      }
-      
-      if (step.operator === '&&' && result.exitCode !== 0) {
-        break;
-      }
-      if (step.operator === '||' && result.exitCode === 0) {
-        break;
-      }
+    if (result.persistBoard && boardId && options.onBoardPersist) {
+      result = await persist(
+        { board, id: boardId, name: boardName, createdAt, updatedAt },
+        result,
+        options.onBoardPersist,
+      );
+      updatedAt = Date.now();
     }
 
-    const duration = performance.now() - start;
-    return finalizeRunOutput(lastResult, duration);
-  } catch (err) {
-    const duration = performance.now() - start;
-    const message = `execution failed: ${err instanceof Error ? err.message : String(err)}`;
-    return {
-      type: 'run-result',
-      text: `[error] ${message}`,
-      exitCode: 1,
-      durationMs: duration,
-      kind: 'error',
-      summary: message,
-    };
+    if (step.operator !== '|') outputs.push(result.output);
   }
+
+  const { exitCode, data } = result;
+  return {
+    type: 'run-result',
+    text: outputs.join('\n') || result.output,
+    exitCode,
+    durationMs: performance.now() - start,
+    kind: result.kind ?? (exitCode === 0 ? 'info' : 'error'),
+    summary: result.summary ?? (result.output.split('\n')[0].trim() || 'Command complete'),
+    data,
+  };
 }
-
-export { COMMAND_LIST };

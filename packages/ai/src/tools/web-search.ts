@@ -25,20 +25,17 @@ export interface WebSearchToolOutput {
   error?: string;
 }
 
+const SEARCH_TIMEOUT = 15_000;
+const MAX_SUMMARY_LENGTH = 300;
+
 export async function webSearch(
   query: string,
   numResults: number = 5,
 ): Promise<WebSearchToolOutput> {
-  const apiKey = process.env.EXA_API_KEY;
+  const failed = (error: string): WebSearchToolOutput => ({ query, count: 0, results: [], error });
 
-  if (!apiKey) {
-    return {
-      query,
-      count: 0,
-      results: [],
-      error: 'EXA_API_KEY is not configured on the server.',
-    };
-  }
+  const apiKey = process.env.EXA_API_KEY;
+  if (!apiKey) return failed('EXA_API_KEY is not configured on the server.');
 
   try {
     const response = await fetch('https://api.exa.ai/search', {
@@ -51,44 +48,27 @@ export async function webSearch(
         query,
         numResults,
         type: 'auto',
-        contents: { text: true },
+        contents: { text: { maxCharacters: MAX_SUMMARY_LENGTH } },
       }),
+      signal: AbortSignal.timeout(SEARCH_TIMEOUT),
     });
 
     if (!response.ok) {
-      return {
-        query,
-        count: 0,
-        results: [],
-        error: `Exa API error: ${response.status} ${response.statusText}`,
-      };
+      return failed(`Exa API error: ${response.status} ${response.statusText}`);
     }
 
     const data = (await response.json()) as ExaSearchResponse;
     const results = (data.results ?? []).map(
-      (item): WebSearchResult => ({
-        title: item.title || 'Untitled',
-        url: item.url,
-        summary:
-          item.text && item.text.length > 300
-            ? `${item.text.slice(0, 300)}...`
-            : item.text || '',
-        publishedDate: item.publishedDate,
-        author: item.author,
+      ({ title, url, text = '', publishedDate, author }): WebSearchResult => ({
+        title: title || 'Untitled',
+        url,
+        summary: text.slice(0, MAX_SUMMARY_LENGTH),
+        publishedDate,
+        author,
       }),
     );
-
-    return {
-      query,
-      count: results.length,
-      results,
-    };
+    return { query, count: results.length, results };
   } catch (err) {
-    return {
-      query,
-      count: 0,
-      results: [],
-      error: `Web search failed: ${err instanceof Error ? err.message : String(err)}`,
-    };
+    return failed(`Web search failed: ${err instanceof Error ? err.message : String(err)}`);
   }
 }

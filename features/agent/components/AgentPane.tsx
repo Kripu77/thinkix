@@ -1,70 +1,104 @@
 'use client';
 
-import { Button } from '@thinkix/ui';
-import { cn } from '@/lib/utils';
-import type {
-  DynamicToolUIPart,
-  ReasoningUIPart,
-  ToolUIPart,
-  UIMessage,
+import {
+  Button,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  cn,
+} from '@thinkix/ui';
+import { DEFAULT_MODEL, MODELS, isModelId, type ModelId } from '@thinkix/ai/models';
+import {
+  isReasoningUIPart,
+  isTextUIPart,
+  isToolUIPart,
+  type UIMessage,
 } from 'ai';
 import {
-  RotateCcwIcon,
-  SettingsIcon,
-  SparklesIcon,
+  GitForkIcon,
+  NetworkIcon,
+  SquarePenIcon,
+  TrendingUpIcon,
+  WorkflowIcon,
   XIcon,
 } from 'lucide-react';
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type MouseEvent as ReactMouseEvent,
-} from 'react';
-import {
-  PROVIDERS,
-  getDefaultModel,
-  type AIProvider,
-  type ClientAIConfig,
-} from '@thinkix/ai';
-import { THEME } from '@/shared/constants';
-import {
-  AgentSettingsDialog,
-  loadAgentSettings,
-  saveAgentSettings,
-  type AgentSettings,
-} from './AgentSettingsDialog';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useAgentChat } from '../hooks/use-agent-chat';
 import { AgentToolRenderer } from './AgentToolRenderer';
-import { AnthropicIcon, OpenAIIcon } from './provider-icons';
 import {
   Conversation,
   ConversationContent,
-  ConversationEmptyState,
   ConversationScrollButton,
 } from './ai-elements/conversation';
-import {
-  Message,
-  MessageContent,
-  MessageResponse,
-} from './ai-elements/message';
+import { Message, MessageContent, MessageResponse } from './ai-elements/message';
 import {
   PromptInput,
-  PromptInputBody,
-  PromptInputSelect,
-  PromptInputSelectContent,
-  PromptInputSelectItem,
-  PromptInputSelectTrigger,
   PromptInputSubmit,
   PromptInputTextarea,
-  PromptInputTools,
 } from './ai-elements/prompt-input';
-import {
-  Reasoning,
-  ReasoningContent,
-  ReasoningTrigger,
-} from './ai-elements/reasoning';
+import { Reasoning, ReasoningContent, ReasoningTrigger } from './ai-elements/reasoning';
 import { Shimmer } from './ai-elements/shimmer';
-import { useAgentChat } from '../hooks/use-agent-chat';
+
+const MIN_WIDTH = 320;
+const MAX_WIDTH = 600;
+const RESIZE_STEP = 24;
+export const DEFAULT_AGENT_WIDTH = 384;
+
+const MODEL_STORAGE_KEY = 'thinkix-agent-model';
+const LEGACY_SETTINGS_KEY = 'thinkix-agent-settings';
+
+const SUGGESTIONS = [
+  {
+    Icon: NetworkIcon,
+    label: 'Map a ride-sharing architecture',
+    prompt:
+      'Draw the system architecture for a ride-sharing app: rider and driver apps, matching, live tracking, payments, notifications and the services behind them. Show how data flows between them.',
+  },
+  {
+    Icon: GitForkIcon,
+    label: 'Decide between renting and buying',
+    prompt:
+      'Draw a decision flowchart for renting versus buying a home, with decision nodes for finances, lifestyle, location and timeline.',
+  },
+  {
+    Icon: WorkflowIcon,
+    label: 'Plan a product launch',
+    prompt:
+      'Draw a product launch flow from research through development, testing, marketing and release, with decision points and the work that runs in parallel.',
+  },
+  {
+    Icon: TrendingUpIcon,
+    label: 'Research this year’s tech trends',
+    prompt:
+      'Search the web for the most important technology trends this year, then draw a mind map of each trend, why it matters and how they relate.',
+  },
+];
+
+function readStoredModel(): ModelId {
+  const stored = localStorage.getItem(MODEL_STORAGE_KEY);
+  return isModelId(stored) ? stored : DEFAULT_MODEL;
+}
+
+function MessagePart({ part, isStreaming }: { part: UIMessage['parts'][number]; isStreaming: boolean }) {
+  if (isTextUIPart(part)) {
+    return (
+      <MessageContent>
+        <MessageResponse isAnimating={isStreaming}>{part.text}</MessageResponse>
+      </MessageContent>
+    );
+  }
+  if (isReasoningUIPart(part) && part.text) {
+    return (
+      <Reasoning isStreaming={part.state === 'streaming'}>
+        <ReasoningTrigger />
+        <ReasoningContent>{part.text}</ReasoningContent>
+      </Reasoning>
+    );
+  }
+  return isToolUIPart(part) ? <AgentToolRenderer part={part} /> : null;
+}
 
 interface AgentPaneProps {
   open: boolean;
@@ -73,539 +107,189 @@ interface AgentPaneProps {
   onWidthChange?: (width: number) => void;
 }
 
-function isToolPart(
-  part: UIMessage['parts'][number],
-): part is ToolUIPart | DynamicToolUIPart {
-  return part.type.startsWith('tool-') || part.type === 'dynamic-tool';
-}
-
-function isReasoningPart(
-  part: UIMessage['parts'][number],
-): part is ReasoningUIPart {
-  return part.type === 'reasoning';
-}
-
-const MIN_WIDTH = 320;
-const MAX_WIDTH = 600;
-const DEFAULT_WIDTH = 384;
-
-const DEFAULT_SUGGESTIONS = [
-  {
-    id: 'research-trends',
-    icon: '🌍',
-    label: 'Research tech trends',
-    description: 'Search web and create a trend map',
-    prompt:
-      'Search the web for the top 5 technology trends in 2026. Think through which ones are most impactful, then create a visual map showing each trend, why it matters, and how they relate to each other.',
-  },
-  {
-    id: 'system-design',
-    icon: '🏗️',
-    label: 'Design Uber architecture',
-    description: 'Full system design from scratch',
-    prompt:
-      'Design the complete system architecture for a ride-sharing app like Uber. Think through all the components: user apps, driver apps, matching algorithm, real-time tracking, payments, notifications, and backend services. Create a comprehensive system diagram showing how all pieces connect, data flows, and key technical decisions. Include considerations for scale, reliability, and real-time requirements.',
-  },
-  {
-    id: 'decision-flowchart',
-    icon: '⚖️',
-    label: 'Rent vs buy decision',
-    description: 'Flowchart with decision nodes',
-    prompt:
-      'Create a decision flowchart to help me choose between renting vs buying a home. Research current market conditions, then build a flow diagram with decision nodes for finances, lifestyle, location, and timeline.',
-  },
-  {
-    id: 'process-flow',
-    icon: '🔄',
-    label: 'Product launch flow',
-    description: 'Step-by-step process diagram',
-    prompt:
-      'Design a step-by-step flow chart for launching a new product. Include research, development, testing, marketing, and launch phases with decision points and parallel processes.',
-  },
-  {
-    id: 'problem-tree',
-    icon: '🧩',
-    label: 'Remote work burnout',
-    description: 'Cause-and-effect analysis',
-    prompt:
-      'Analyze why remote work can lead to burnout. Search for recent research, think through root causes, and create a cause-and-effect diagram showing primary and contributing factors.',
-  },
-];
-
-function ProviderGlyph({
-  provider,
-  className,
-}: {
-  provider: AIProvider;
-  className?: string;
-}) {
-  if (provider === 'openai') {
-    return <OpenAIIcon className={className} />;
-  }
-
-  if (provider === 'anthropic') {
-    return <AnthropicIcon className={className} />;
-  }
-
-  return null;
-}
-
-function AgentStreamingIndicator() {
-  return (
-    <div className="rounded-full border border-border/70 bg-gradient-to-r from-background via-muted/25 to-background px-3 py-2 shadow-sm backdrop-blur-sm">
-      <div className="flex items-center gap-2">
-        <span className="relative flex size-2.5">
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary/25" />
-          <span className="relative inline-flex size-2.5 rounded-full bg-primary/70" />
-        </span>
-        <Shimmer className="text-xs font-medium text-muted-foreground" duration={1.6}>
-          Thinking through the canvas
-        </Shimmer>
-      </div>
-    </div>
-  );
-}
-
-export function AgentPane({
-  open,
-  onClose,
-  width = DEFAULT_WIDTH,
-  onWidthChange,
-}: AgentPaneProps) {
-  const [settingsOpen, setSettingsOpen] = useState(false);
-  const [isResizing, setIsResizing] = useState(false);
-  const [settings, setSettings] = useState<AgentSettings>(() => loadAgentSettings());
-  const [serverConfig, setServerConfig] = useState<ClientAIConfig | null>(null);
-  const [isCheckingServerConfig, setIsCheckingServerConfig] = useState(false);
-
-  const hasLocalApiKey = settings.apiKey.trim().length > 0;
-  const hasServerApiKey = serverConfig?.hasDefaultApiKey ?? false;
-  const serverAvailableProviders = useMemo(
-    () => serverConfig?.availableProviders ?? [],
-    [serverConfig],
-  );
-  const normalizedProviderSetting =
-    !hasLocalApiKey &&
-    settings.provider &&
-    !serverAvailableProviders.includes(settings.provider)
-      ? undefined
-      : settings.provider;
-  const providerOptions = hasLocalApiKey
-    ? PROVIDERS
-    : PROVIDERS.filter((provider) => serverAvailableProviders.includes(provider.id));
-  const selectedProvider =
-    normalizedProviderSetting ??
-    serverConfig?.provider ??
-    providerOptions[0]?.id ??
-    PROVIDERS[0].id;
-  const canUseAgent =
-    hasLocalApiKey ||
-    (normalizedProviderSetting
-      ? serverAvailableProviders.includes(normalizedProviderSetting)
-      : hasServerApiKey);
-  const isUsingServerDefault = !hasLocalApiKey && normalizedProviderSetting == null;
-  const effectiveModel =
-    settings.customModel?.trim() ||
-    (isUsingServerDefault ? 'Default model' : getDefaultModel(selectedProvider));
-  const providerConfig =
-    PROVIDERS.find((provider) => provider.id === selectedProvider) ?? PROVIDERS[0];
-  const requestedProvider = hasLocalApiKey
-    ? normalizedProviderSetting ?? selectedProvider
-    : normalizedProviderSetting;
-
-  const loadServerConfig = useCallback(async (): Promise<ClientAIConfig | null> => {
-    setIsCheckingServerConfig(true);
-    try {
-      const response = await fetch('/api/agent/config', { cache: 'no-store' });
-      if (!response.ok) {
-        setServerConfig(null);
-        return null;
-      }
-
-      const config = (await response.json()) as ClientAIConfig;
-      setServerConfig(config);
-      return config;
-    } catch {
-      setServerConfig(null);
-      return null;
-    } finally {
-      setIsCheckingServerConfig(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void loadServerConfig();
-  }, [loadServerConfig]);
-
-  const persistSettings = useCallback((nextSettings: AgentSettings) => {
-    saveAgentSettings(nextSettings);
-    setSettings(nextSettings);
-  }, []);
-
-  useEffect(() => {
-    if (
-      !hasLocalApiKey &&
-      settings.provider &&
-      serverAvailableProviders.length > 0 &&
-      !serverAvailableProviders.includes(settings.provider)
-    ) {
-      persistSettings({ ...settings, provider: undefined });
-    }
-  }, [
-    hasLocalApiKey,
-    persistSettings,
-    serverAvailableProviders,
-    settings,
-  ]);
-
-  const handleAgentError = useCallback(
-    (error: Error) => {
-      if (/No AI key|No API key provided|Agent Settings/i.test(error.message)) {
-        void loadServerConfig();
-        setSettingsOpen(true);
-      }
-    },
-    [loadServerConfig],
-  );
-
-  const { messages, sendMessage, status, stop, resetChat } = useAgentChat({
-    provider: requestedProvider,
-    model: settings.customModel?.trim() || undefined,
-    apiKey: settings.apiKey.trim() || undefined,
-    onError: handleAgentError,
-  });
+export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentPaneProps) {
+  const [model, setModel] = useState(readStoredModel);
+  const [isConfigured, setIsConfigured] = useState(true);
+  const promptRef = useRef<HTMLTextAreaElement>(null);
+  const { messages, sendPrompt, status, problem, stop, resetChat } = useAgentChat(model);
 
   const isGenerating = status === 'submitted' || status === 'streaming';
-
-  const handleMouseDown = useCallback((event: ReactMouseEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setIsResizing(true);
-  }, []);
-
-  const submitPrompt = useCallback(
-    async (rawText: string) => {
-      const text = rawText.trim();
-      if (!text) return false;
-
-      if (!hasLocalApiKey && !serverConfig && !isCheckingServerConfig) {
-        void loadServerConfig();
-      }
-
-      await sendMessage({ text, files: [] });
-      return true;
-    },
-    [hasLocalApiKey, isCheckingServerConfig, loadServerConfig, sendMessage, serverConfig],
-  );
+  const lastMessage = messages.at(-1);
+  const isWaiting =
+    isGenerating &&
+    (lastMessage?.role !== 'assistant' ||
+      !lastMessage.parts.some((part) => isTextUIPart(part) || isToolUIPart(part) || (isReasoningUIPart(part) && part.text)));
 
   useEffect(() => {
-    if (!isResizing) return;
+    // Older versions kept the API key in the browser.
+    localStorage.removeItem(LEGACY_SETTINGS_KEY);
+  }, []);
 
-    const handleMouseMove = (event: MouseEvent) => {
-      const newWidth = window.innerWidth - event.clientX;
-      const clampedWidth = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, newWidth));
-      onWidthChange?.(clampedWidth);
-    };
+  useEffect(() => {
+    if (!open) return;
+    promptRef.current?.focus({ preventScroll: true });
+    const controller = new AbortController();
+    fetch('/api/agent', { cache: 'no-store', signal: controller.signal })
+      .then((response) => response.json())
+      .then((config: { isConfigured: boolean }) => setIsConfigured(config.isConfigured))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [open]);
 
-    const handleMouseUp = () => {
-      setIsResizing(false);
-    };
+  const changeModel = (next: ModelId) => {
+    setModel(next);
+    localStorage.setItem(MODEL_STORAGE_KEY, next);
+  };
 
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
+  const submitPrompt = (rawText: string) => {
+    const text = rawText.trim();
+    if (!text || !isConfigured || isGenerating) return false;
+    void sendPrompt(text);
+    return true;
+  };
 
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, [isResizing, onWidthChange]);
+  const resizeTo = (next: number) => onWidthChange?.(Math.min(Math.max(next, MIN_WIDTH), MAX_WIDTH));
+
+  const handleResizeMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) resizeTo(window.innerWidth - event.clientX);
+  };
+
+  const handleResizeKey = (event: KeyboardEvent) => {
+    if (event.key === 'ArrowLeft') resizeTo(width + RESIZE_STEP);
+    if (event.key === 'ArrowRight') resizeTo(width - RESIZE_STEP);
+  };
 
   return (
-    <>
+    <aside
+      aria-label="Assistant"
+      className={cn(
+        'fixed inset-y-0 right-0 z-40 flex max-w-full flex-col border-l bg-card text-card-foreground transition-transform duration-200 ease-out max-sm:!w-full',
+        !open && 'translate-x-full',
+      )}
+      data-testid="agent-pane"
+      inert={!open}
+      style={{ width }}
+    >
       <div
-        className={cn(
-          'fixed right-0 top-0 z-40 flex h-full flex-col border-l transition-transform duration-300 ease-in-out',
-          THEME.surface.panel,
-          open ? 'translate-x-0' : 'translate-x-full',
-        )}
-        data-testid="agent-pane"
-        style={{ width: `${width}px` }}
-      >
-        <div
-          className={cn(
-            'absolute bottom-0 left-0 top-0 z-10 flex w-4 cursor-ew-resize items-center justify-center',
-          )}
-          onMouseDown={handleMouseDown}
-        >
-          <div
-            className={cn(
-              'h-12 w-1 rounded-full bg-border transition-colors hover:bg-primary/50',
-              isResizing && 'bg-primary',
-            )}
-          />
-        </div>
-
-        <div className="flex shrink-0 items-center justify-between border-b border-border/80 px-4 py-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <SparklesIcon className="size-4 text-primary" />
-              <span className="text-sm font-semibold tracking-tight">Thinkix</span>
-            </div>
-            <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-              <span>{providerConfig.name}</span>
-              <span>&middot;</span>
-              <span className="truncate">{effectiveModel}</span>
-            </div>
-          </div>
-          <div className="flex items-center gap-1">
-            <Button
-              aria-label="Settings"
-              onClick={() => setSettingsOpen(true)}
-              size="icon-sm"
-              type="button"
-              variant="ghost"
-            >
-              <SettingsIcon className="size-4" />
-            </Button>
-            <Button
-              aria-label="Reset chat"
-              onClick={resetChat}
-              size="icon-sm"
-              type="button"
-              variant="ghost"
-            >
-              <RotateCcwIcon className="size-4" />
-            </Button>
-            <Button
-              aria-label="Close"
-              onClick={onClose}
-              size="icon-sm"
-              type="button"
-              variant="ghost"
-            >
-              <XIcon className="size-4" />
-            </Button>
-          </div>
-        </div>
-
-        <Conversation className="min-h-0 flex-1">
-          <ConversationContent data-testid="agent-message-list">
-            {messages.length === 0 ? (
-              <ConversationEmptyState>
-                <div className="flex flex-col items-center gap-4 text-center">
-                  <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10">
-                    <SparklesIcon className="size-5 text-primary" />
-                  </div>
-                  <div className="max-w-[280px] space-y-1.5">
-                    <h3 className="text-sm font-semibold tracking-tight">Thinkix</h3>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      Your visual thinking partner. Describe an idea and we will turn it into a clear diagram together.
-                    </p>
-                    {!canUseAgent ? (
-                      <p className="text-xs text-muted-foreground">
-                        {isCheckingServerConfig
-                          ? 'Checking AI defaults...'
-                          : 'Add an API key or enable AI defaults.'}
-                      </p>
-                    ) : hasServerApiKey && !hasLocalApiKey ? (
-                      <p className="text-xs text-muted-foreground">
-                        Using Thinkix AI defaults.
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-              </ConversationEmptyState>
-            ) : null}
-
-            {messages.map((message, messageIndex) => {
-              const isLastAssistant =
-                message.role === 'assistant' &&
-                messageIndex === messages.length - 1;
-              const hasTextPart = message.parts.some((part) => part.type === 'text');
-              const hasVisibleNonTextPart = message.parts.some(
-                (part) => isReasoningPart(part) || isToolPart(part),
-              );
-
-              return (
-                <Message from={message.role} key={`${message.id}-${messageIndex}`}>
-                  {message.parts.map((part, partIndex) => {
-                    if (part.type === 'text') {
-                      return (
-                        <MessageContent key={`${message.id}-text-${partIndex}`}>
-                          <MessageResponse isAnimating={isLastAssistant && isGenerating}>
-                            {part.text}
-                          </MessageResponse>
-                        </MessageContent>
-                      );
-                    }
-
-                    if (isReasoningPart(part)) {
-                      return (
-                        <Reasoning
-                          className="mb-2 w-full not-prose"
-                          isStreaming={part.state === 'streaming'}
-                          key={`${message.id}-reasoning-${partIndex}`}
-                        >
-                          <ReasoningTrigger />
-                          <ReasoningContent>{part.text}</ReasoningContent>
-                        </Reasoning>
-                      );
-                    }
-
-                    if (isToolPart(part)) {
-                      return (
-                        <div
-                          className="mb-1 mt-2 w-full"
-                          data-testid="agent-tool-row"
-                          key={`${message.id}-tool-${partIndex}`}
-                        >
-                          <AgentToolRenderer part={part} />
-                        </div>
-                      );
-                    }
-
-                    return null;
-                  })}
-
-                  {message.role === 'assistant' &&
-                  isLastAssistant &&
-                  isGenerating &&
-                  !hasTextPart &&
-                  !hasVisibleNonTextPart ? (
-                    <AgentStreamingIndicator />
-                  ) : null}
-                </Message>
-              );
-            })}
-          </ConversationContent>
-          <ConversationScrollButton />
-        </Conversation>
-
-        <div className="shrink-0 space-y-3 border-t border-border/80 bg-card/80 p-4">
-          {messages.length === 0 ? (
-            <div className="flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {DEFAULT_SUGGESTIONS.map((suggestion) => (
-                <button
-                  key={suggestion.id}
-                  className={cn(
-                    'group flex shrink-0 flex-col gap-1 rounded-xl px-4 py-3 text-left transition-all duration-200 active:scale-[0.98]',
-                    THEME.surface.subtle,
-                    'hover:bg-accent/70 hover:shadow-sm',
-                  )}
-                  onClick={() => submitPrompt(suggestion.prompt)}
-                  type="button"
-                >
-                  <span className="flex items-center gap-2 text-[13px] font-medium text-foreground/90 group-hover:text-foreground">
-                    <span className="text-base">{suggestion.icon}</span>
-                    {suggestion.label}
-                  </span>
-                  <span className="text-[11px] text-muted-foreground/80 group-hover:text-muted-foreground">
-                    {suggestion.description}
-                  </span>
-                </button>
-              ))}
-            </div>
-          ) : null}
-
-          <PromptInput
-            data-testid="agent-prompt-form"
-            onSubmit={async ({ text }) => {
-              return submitPrompt(text);
-            }}
-          >
-            <div
-              className={cn(
-                'overflow-hidden rounded-xl shadow-xs',
-                THEME.surface.input,
-              )}
-              data-testid="agent-prompt-shell"
-            >
-              <PromptInputBody className="block p-0">
-                <PromptInputTextarea
-                  aria-label="Agent prompt"
-                  className="min-h-[92px]"
-                  data-testid="agent-prompt-textarea"
-                  placeholder="Ask Thinkix to inspect, research, or build on the canvas..."
-                  rows={4}
-                />
-              </PromptInputBody>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 px-3 py-2">
-                <PromptInputTools>
-                  <PromptInputSelect
-                    onValueChange={(value) => {
-                      persistSettings({
-                        ...settings,
-                        provider: value === 'auto' ? undefined : (value as AIProvider),
-                      });
-                    }}
-                    value={normalizedProviderSetting ?? 'auto'}
-                  >
-                    <PromptInputSelectTrigger
-                      className={cn(
-                        'h-8 w-auto min-w-[132px] gap-2 px-2.5 text-left text-xs shadow-none',
-                        THEME.surface.input,
-                      )}
-                      data-testid="agent-provider-select-trigger"
-                    >
-                      <div className="flex min-w-0 items-center gap-1.5">
-                        <ProviderGlyph
-                          className="size-3.5 shrink-0 text-muted-foreground"
-                          provider={selectedProvider}
-                        />
-                        <span className="truncate">{providerConfig.name}</span>
-                      </div>
-                    </PromptInputSelectTrigger>
-                    <PromptInputSelectContent
-                      align="start"
-                      className={THEME.dropdown.content}
-                      side="top"
-                    >
-                      <PromptInputSelectItem data-testid="agent-provider-option-auto" value="auto">
-                        <span className="flex items-center gap-1.5">
-                          Auto
-                        </span>
-                      </PromptInputSelectItem>
-                      {providerOptions.map((provider) => (
-                        <PromptInputSelectItem
-                          data-testid={`agent-provider-option-${provider.id}`}
-                          key={provider.id}
-                          value={provider.id}
-                        >
-                          <span className="flex items-center gap-1.5">
-                            <ProviderGlyph
-                              className="size-3.5 shrink-0 text-muted-foreground"
-                              provider={provider.id}
-                            />
-                            {provider.name}
-                          </span>
-                        </PromptInputSelectItem>
-                      ))}
-                    </PromptInputSelectContent>
-                  </PromptInputSelect>
-                  <span className="truncate text-xs text-muted-foreground">
-                    {effectiveModel}
-                  </span>
-                </PromptInputTools>
-                <PromptInputSubmit
-                  onStop={stop}
-                  sendTestId="agent-send-button"
-                  status={status}
-                  stopTestId="agent-stop-button"
-                />
-              </div>
-            </div>
-          </PromptInput>
-        </div>
-      </div>
-
-      <AgentSettingsDialog
-        initialSettings={settings}
-        onOpenChange={setSettingsOpen}
-        onSettingsChange={persistSettings}
-        open={settingsOpen}
-        serverConfig={serverConfig}
+        aria-label="Resize assistant"
+        aria-orientation="vertical"
+        aria-valuemax={MAX_WIDTH}
+        aria-valuemin={MIN_WIDTH}
+        aria-valuenow={width}
+        className="absolute inset-y-0 -left-1 z-10 w-2 cursor-ew-resize touch-none outline-none transition-colors duration-150 hover:bg-primary/20 focus-visible:bg-primary/40 active:bg-primary/40 max-sm:hidden"
+        onKeyDown={handleResizeKey}
+        onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
+        onPointerMove={handleResizeMove}
+        role="separator"
+        tabIndex={0}
       />
-    </>
+
+      <header className="flex h-12 shrink-0 items-center gap-1 border-b pr-2 pl-4">
+        <h2 className="mr-auto text-sm font-semibold">Assistant</h2>
+        <Button
+          aria-label="New chat"
+          disabled={messages.length === 0}
+          onClick={resetChat}
+          size="icon-sm"
+          title="New chat"
+          variant="ghost"
+        >
+          <SquarePenIcon />
+        </Button>
+        <Button aria-label="Close" onClick={onClose} size="icon-sm" title="Close" variant="ghost">
+          <XIcon />
+        </Button>
+      </header>
+
+      <Conversation className="min-h-0 flex-1">
+        <ConversationContent data-testid="agent-message-list">
+          {messages.length === 0 && (
+            <div className="flex flex-col gap-4 pt-2">
+              <p className="px-2 text-sm text-muted-foreground">
+                Describe what you want to see and Claude draws it on this board.
+              </p>
+              <ul className="flex flex-col">
+                {SUGGESTIONS.map(({ Icon, label, prompt }) => (
+                  <li key={label}>
+                    <button
+                      className="flex w-full items-center gap-2.5 rounded-md px-2 py-2 text-left text-sm outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-45"
+                      disabled={!isConfigured}
+                      onClick={() => submitPrompt(prompt)}
+                      type="button"
+                    >
+                      <Icon className="size-4 shrink-0 text-muted-foreground" />
+                      {label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {messages.map((message) => (
+            <Message from={message.role} key={message.id}>
+              {message.parts.map((part, index) => (
+                <MessagePart isStreaming={isGenerating && message === lastMessage} key={index} part={part} />
+              ))}
+            </Message>
+          ))}
+
+          {isWaiting && <Shimmer className="text-xs">Thinking</Shimmer>}
+        </ConversationContent>
+        <ConversationScrollButton />
+      </Conversation>
+
+      <div className="flex shrink-0 flex-col gap-2 p-3 pt-0">
+        {!isConfigured && (
+          <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground" data-testid="agent-setup-notice">
+            Add <code className="font-mono text-foreground">ANTHROPIC_API_KEY</code> to the server’s{' '}
+            <code className="font-mono text-foreground">.env.local</code>, then restart it.
+          </p>
+        )}
+        {problem && (
+          <p className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">
+            {problem}
+          </p>
+        )}
+        <PromptInput
+          className="space-y-0 rounded-lg border border-input transition-shadow duration-150 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring"
+          data-testid="agent-prompt-form"
+          onSubmit={({ text }) => submitPrompt(text)}
+        >
+          <PromptInputTextarea
+            ref={promptRef}
+            aria-label="Message the assistant"
+            className="max-h-48 min-h-16 [field-sizing:content]"
+            data-testid="agent-prompt-textarea"
+            placeholder="Ask for a diagram, or a change to this one"
+            rows={2}
+          />
+          <div className="flex items-center justify-between p-1.5">
+            <Select onValueChange={changeModel} value={model}>
+              <SelectTrigger
+                aria-label="Model"
+                className="h-7 w-auto border-none px-1.5 text-xs text-muted-foreground"
+                data-testid="agent-model-select"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent align="start" side="top">
+                {MODELS.map(({ id, name }) => (
+                  <SelectItem key={id} value={id}>
+                    {name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <PromptInputSubmit
+              onStop={stop}
+              sendTestId="agent-send-button"
+              status={status}
+              stopTestId="agent-stop-button"
+            />
+          </div>
+        </PromptInput>
+      </div>
+    </aside>
   );
 }
-
-export { MIN_WIDTH, MAX_WIDTH, DEFAULT_WIDTH };
