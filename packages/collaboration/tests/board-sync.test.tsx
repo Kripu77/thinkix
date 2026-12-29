@@ -60,7 +60,7 @@ async function liveblocksReact() {
     useErrorListener: noop,
     shallow: Object.is,
     useOthersMapped: () => nobody,
-    useSelf: () => 'anon_1',
+    useSelf: (select: (self: object) => unknown) => select({ id: 'anon_1', presence: {} }),
   };
 }
 vi.mock('../src/components/cursor-overlay', () => ({ CursorOverlay: () => null }));

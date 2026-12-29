@@ -1,5 +1,5 @@
 export { glideTo } from './camera';
-export { LaserPointer } from './laser-pointer';
+export { LaserPointer, LaserTrail } from './laser-pointer';
 export {
   animateElements,
   focusAndRevealElements,

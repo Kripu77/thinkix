@@ -9,8 +9,13 @@ const presentingSchema = z.object({
   startedAt: z.number(),
 });
 
+/** Board x, board y, and the sender's clock in milliseconds. */
+const laserPointSchema = z.tuple([z.number(), z.number(), z.number()]);
+const MAX_LASER_POINTS = 100;
+
 export type Cursor = z.infer<typeof cursorSchema>;
 export type Presenting = z.infer<typeof presentingSchema>;
+export type LaserPoint = z.infer<typeof laserPointSchema>;
 
 const presenceSchema = z.object({
   name: z.string().nullish().catch(null),
@@ -18,6 +23,8 @@ const presenceSchema = z.object({
   presenting: presentingSchema.nullish().catch(null),
   /** The `startedAt` of the talk this tab follows. */
   following: z.number().nullish().catch(null),
+  /** The end of the trail, since presence only keeps the latest value. Null while the laser is off. */
+  laser: z.array(laserPointSchema).max(MAX_LASER_POINTS).nullish().catch(null),
 });
 
 export type RoomPresence = z.infer<typeof presenceSchema>;

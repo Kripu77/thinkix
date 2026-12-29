@@ -23,7 +23,7 @@ import { WarningIcon } from '@phosphor-icons/react';
 import { refreshGrid } from '@/features/board/grid';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { CommentRoom } from '@/features/comments';
-import { useIsInTalk } from '@/features/present/present-store';
+import { TalkLaser, useIsInTalk } from '@/features/present';
 import { useCursorVisibility } from '../cursor-store';
 import { showShareProblem } from '../share-link';
 
@@ -179,6 +179,7 @@ export function CollaborativeBoard({ roomId, area, children }: CollaborativeBoar
       <BoardSync />
       <OwnCursor />
       <ChosenCursors />
+      <TalkLaser />
       <OfflineWarning />
       <CommentRoom />
     </CollaborationErrorBoundary>,

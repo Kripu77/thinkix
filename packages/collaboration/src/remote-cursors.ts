@@ -43,13 +43,15 @@ export function toBoardCursor(board: PlaitBoard, clientX: number, clientY: numbe
   return { x, y };
 }
 
+/** The other way round: where a point on the board is in this window. */
+export function toClientPoint(board: PlaitBoard, x: number, y: number) {
+  return toScreenPointFromHostPoint(board, toHostPointFromViewBoxPoint(board, [x, y]));
+}
+
 export function placeRemoteCursors(board: PlaitBoard, cursors: RemoteCursors, now: number) {
   const frame = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
   return [...cursors].flatMap(([id, { user, cursor, lastMovedAt }]) => {
-    const [clientX, clientY] = toScreenPointFromHostPoint(
-      board,
-      toHostPointFromViewBoxPoint(board, [cursor.x, cursor.y]),
-    );
+    const [clientX, clientY] = toClientPoint(board, cursor.x, cursor.y);
     const x = clientX - frame.left;
     const y = clientY - frame.top;
     const isVisible =
