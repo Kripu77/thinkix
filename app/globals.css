@@ -32,6 +32,7 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-edge: var(--edge);
+  --color-highlight: color-mix(in oklab, var(--foreground) 7%, transparent);
   --color-keycap: color-mix(in oklab, currentColor 35%, transparent);
 
   --color-spark: var(--spark);
