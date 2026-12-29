@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBoard, idCreator, RectangleClient, type PlaitBoard } from '@plait/core';
+import { isFrame } from '@thinkix/plait-utils';
 import { executeRun, type RunOptions } from '@/features/agent/tools/run-tool';
 import { getElementText } from '@/features/agent/tools/serializer';
 import { listBoardFiles } from '@/features/templates/list';
@@ -65,6 +66,14 @@ describe('templates folder', () => {
     expect(new Set(board.children.map(({ id }) => id)).size).toBe(board.children.length);
     expect(summary).toBe('Added “Team retro”, plus 1 more change');
     expect(onBoardPersist).toHaveBeenCalledTimes(2);
+  });
+
+  it('names a frame with the new words, and keeps its name when they are blank', async () => {
+    const board = createTestBoard();
+    const [first, second] = ['retro-full-section-1', 'retro-full-section-2'];
+    await run(`cp /templates/team/team-retro-full ${first}=" Say hello " ${second}=" "`, { board });
+    const names = board.children.filter(isFrame).map(({ name }) => name);
+    expect(names.slice(0, 2)).toEqual(['Say hello', 'Did we keep our promises?']);
   });
 
   it('finds a template by its name when the group is a guess', async () => {

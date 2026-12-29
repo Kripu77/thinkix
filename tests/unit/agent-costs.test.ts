@@ -195,28 +195,29 @@ describe('what is recorded', () => {
   });
 
   it('is saved before the reply ends', async () => {
-    let save = () => {};
-    const onStep = vi.fn<OnStep>(() => new Promise((resolve) => (save = resolve)));
+    const saving = Promise.withResolvers<void>();
+    const onStep = vi.fn<OnStep>(() => saving.promise);
     fetchMock.mockResolvedValueOnce(stream(reply()));
     const { result } = ask({ onStep });
-    let isEnded = false;
-    const reading = Promise.resolve(result.consumeStream()).then(() => (isEnded = true));
+    const onEnd = vi.fn();
+    const reading = Promise.resolve(result.consumeStream()).then(onEnd);
     await vi.waitFor(() => expect(onStep).toHaveBeenCalled());
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(isEnded).toBe(false);
-    save();
+    expect(onEnd).not.toHaveBeenCalled();
+    saving.resolve();
     await reading;
   });
 });
 
 describe('a call that did not end by itself', () => {
-  const TEXT = 'नमस्ते'.repeat(10);
+  const HALF = 'नमस्ते'.repeat(5);
+  const TEXT = HALF + HALF;
   const SPOKEN = Buffer.byteLength(TEXT) / 3;
   const partial = [start(PROMPT_USAGE), ...say(TEXT)];
   const overload = { type: 'error', error: { type: 'overloaded_error', message: 'busy' } };
 
   it.each([
-    ['closed early', () => stream(partial)],
+    ['closed early', () => stream([start(PROMPT_USAGE), ...say(HALF), ...say(HALF).slice(1)])],
     ['lost its connection', () => stream(partial, (it) => void setTimeout(() => it.error(new Error('reset')), 5))],
     ['was told of an error', () => stream([...partial, overload])],
   ])('is charged once for what arrived when it %s', async (_name, answer) => {

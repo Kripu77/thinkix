@@ -1,6 +1,7 @@
 import { DEFAULT_FONT_FAMILY, measureElement } from '@plait/common';
 import type { PlaitBoard, PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
+import { isFrame } from '@thinkix/plait-utils';
 import { getElementCategory, getTextBody, type TextBody, type TextLeaf } from './serializer';
 
 export type Properties = Record<string, unknown>;
@@ -61,6 +62,7 @@ function widenLabel({ shape, autoSize, points, text }: PlaitElement, board: Plai
 }
 
 export function rewrite(board: PlaitBoard, element: PlaitElement, words: string): Properties | null {
+  if (isFrame(element)) return words.trim() ? { name: words.trim() } : null;
   const update = editText(element, (leaves) => replaceWords(leaves, words));
   return update && { ...update, ...widenLabel({ ...element, ...update }, board) };
 }

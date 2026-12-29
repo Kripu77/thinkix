@@ -4,6 +4,86 @@
   "source": "web",
   "elements": [
     {
+      "id": "journey-full-section-1",
+      "type": "frame",
+      "name": "Who this is about",
+      "order": "a0",
+      "points": [
+        [
+          0,
+          136
+        ],
+        [
+          960,
+          676
+        ]
+      ]
+    },
+    {
+      "id": "journey-full-section-2",
+      "type": "frame",
+      "name": "What they told us",
+      "order": "a1",
+      "points": [
+        [
+          1000,
+          136
+        ],
+        [
+          1960,
+          676
+        ]
+      ]
+    },
+    {
+      "id": "journey-full-section-3",
+      "type": "frame",
+      "name": "The journey",
+      "order": "a2",
+      "points": [
+        [
+          0,
+          716
+        ],
+        [
+          1960,
+          1576
+        ]
+      ]
+    },
+    {
+      "id": "journey-full-section-4",
+      "type": "frame",
+      "name": "The moments that matter",
+      "order": "a3",
+      "points": [
+        [
+          0,
+          1616
+        ],
+        [
+          960,
+          2156
+        ]
+      ]
+    },
+    {
+      "id": "journey-full-section-5",
+      "type": "frame",
+      "name": "What we will change",
+      "order": "a4",
+      "points": [
+        [
+          1000,
+          1616
+        ],
+        [
+          1960,
+          2156
+        ]
+      ]
+    },
+    {
       "id": "journey-full-1",
       "type": "geometry",
       "shape": "text",
@@ -59,35 +139,6 @@
       "autoSize": false
     },
     {
-      "id": "journey-full-section-1",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          96
-        ],
-        [
-          960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
-    },
-    {
       "id": "journey-full-3",
       "type": "geometry",
       "shape": "text",
@@ -106,14 +157,15 @@
       "points": [
         [
           20,
-          114
+          154
         ],
         [
           216,
-          144
+          184
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-1"
     },
     {
       "id": "journey-full-4",
@@ -132,14 +184,15 @@
       "points": [
         [
           20,
-          148
+          188
         ],
         [
           408,
-          168
+          208
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-1"
     },
     {
       "id": "journey-full-5",
@@ -159,16 +212,17 @@
       "points": [
         [
           840,
-          115
+          155
         ],
         [
           936,
-          145
+          185
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-1"
     },
     {
       "id": "journey-full-6",
@@ -239,16 +293,17 @@
       "points": [
         [
           24,
-          192
+          232
         ],
         [
           464,
-          612
+          652
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-1"
     },
     {
       "id": "journey-full-7",
@@ -269,14 +324,15 @@
       "points": [
         [
           488,
-          192
+          232
         ],
         [
           741,
-          216
+          256
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-1"
     },
     {
       "id": "journey-full-8",
@@ -297,18 +353,19 @@
       "points": [
         [
           488,
-          224
+          264
         ],
         [
           704,
-          424
+          464
         ]
       ],
       "fill": "#FAD7A0",
       "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-1"
     },
     {
       "id": "journey-full-9",
@@ -329,18 +386,19 @@
       "points": [
         [
           720,
-          224
+          264
         ],
         [
           936,
-          424
+          464
         ]
       ],
       "fill": "#FAD7A0",
       "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-1"
     },
     {
       "id": "journey-full-10",
@@ -372,16 +430,17 @@
       "points": [
         [
           488,
-          440
+          480
         ],
         [
           936,
-          544
+          584
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-1"
     },
     {
       "id": "journey-full-11",
@@ -400,43 +459,15 @@
       "points": [
         [
           488,
-          568
+          608
         ],
         [
           928,
-          588
+          628
         ]
       ],
-      "autoSize": false
-    },
-    {
-      "id": "journey-full-section-2",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          96
-        ],
-        [
-          1960,
-          636
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "autoSize": false,
+      "frameId": "journey-full-section-1"
     },
     {
       "id": "journey-full-12",
@@ -457,14 +488,15 @@
       "points": [
         [
           1020,
-          114
+          154
         ],
         [
           1223,
-          144
+          184
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-2"
     },
     {
       "id": "journey-full-13",
@@ -483,14 +515,15 @@
       "points": [
         [
           1020,
-          148
+          188
         ],
         [
           1468,
-          168
+          208
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-2"
     },
     {
       "id": "journey-full-14",
@@ -510,16 +543,17 @@
       "points": [
         [
           1840,
-          115
+          155
         ],
         [
           1936,
-          145
+          185
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-2"
     },
     {
       "id": "journey-full-15",
@@ -540,18 +574,19 @@
       "points": [
         [
           1024,
-          192
+          232
         ],
         [
           1224,
-          392
+          432
         ]
       ],
       "fill": "#FFEAA7",
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-2"
     },
     {
       "id": "journey-full-16",
@@ -572,18 +607,19 @@
       "points": [
         [
           1261,
-          192
+          232
         ],
         [
           1461,
-          392
+          432
         ]
       ],
       "fill": "#F5B7B1",
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-2"
     },
     {
       "id": "journey-full-17",
@@ -604,18 +640,19 @@
       "points": [
         [
           1498,
-          192
+          232
         ],
         [
           1698,
-          392
+          432
         ]
       ],
       "fill": "#F5B7B1",
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-2"
     },
     {
       "id": "journey-full-18",
@@ -636,18 +673,19 @@
       "points": [
         [
           1735,
-          192
+          232
         ],
         [
           1935,
-          392
+          432
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-2"
     },
     {
       "id": "journey-full-19",
@@ -668,18 +706,19 @@
       "points": [
         [
           1024,
-          404
+          444
         ],
         [
           1224,
-          604
+          644
         ]
       ],
       "fill": "#F5B7B1",
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-2"
     },
     {
       "id": "journey-full-20",
@@ -700,18 +739,19 @@
       "points": [
         [
           1261,
-          404
+          444
         ],
         [
           1461,
-          604
+          644
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-2"
     },
     {
       "id": "journey-full-21",
@@ -732,18 +772,19 @@
       "points": [
         [
           1498,
-          404
+          444
         ],
         [
           1698,
-          604
+          644
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-2"
     },
     {
       "id": "journey-full-22",
@@ -764,47 +805,19 @@
       "points": [
         [
           1735,
-          404
+          444
         ],
         [
           1935,
-          604
+          644
         ]
       ],
       "fill": "#FFEAA7",
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
-    },
-    {
-      "id": "journey-full-section-3",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          676
-        ],
-        [
-          1960,
-          1536
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-2"
     },
     {
       "id": "journey-full-23",
@@ -825,14 +838,15 @@
       "points": [
         [
           20,
-          694
+          734
         ],
         [
           165,
-          724
+          764
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-24",
@@ -851,14 +865,15 @@
       "points": [
         [
           20,
-          728
+          768
         ],
         [
           566,
-          748
+          788
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-25",
@@ -878,16 +893,17 @@
       "points": [
         [
           1840,
-          695
+          735
         ],
         [
           1936,
-          725
+          765
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-26",
@@ -918,16 +934,17 @@
       "points": [
         [
           164,
-          772
+          812
         ],
         [
           506,
-          820
+          860
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-27",
@@ -958,16 +975,17 @@
       "points": [
         [
           518,
-          772
+          812
         ],
         [
           860,
-          820
+          860
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-28",
@@ -998,16 +1016,17 @@
       "points": [
         [
           872,
-          772
+          812
         ],
         [
           1214,
-          820
+          860
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-29",
@@ -1038,16 +1057,17 @@
       "points": [
         [
           1226,
-          772
+          812
         ],
         [
           1568,
-          820
+          860
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-30",
@@ -1078,16 +1098,17 @@
       "points": [
         [
           1580,
-          772
+          812
         ],
         [
           1922,
-          820
+          860
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-31",
@@ -1106,16 +1127,17 @@
       "points": [
         [
           24,
-          836
+          876
         ],
         [
           1936,
-          908
+          948
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-32",
@@ -1135,14 +1157,15 @@
       "points": [
         [
           40,
-          862
+          902
         ],
         [
           88,
-          882
+          922
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-33",
@@ -1161,14 +1184,15 @@
       "points": [
         [
           172,
-          852
+          892
         ],
         [
           496,
-          892
+          932
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-34",
@@ -1187,14 +1211,15 @@
       "points": [
         [
           526,
-          852
+          892
         ],
         [
           850,
-          892
+          932
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-35",
@@ -1213,14 +1238,15 @@
       "points": [
         [
           880,
-          852
+          892
         ],
         [
           1204,
-          892
+          932
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-36",
@@ -1239,14 +1265,15 @@
       "points": [
         [
           1234,
-          852
+          892
         ],
         [
           1558,
-          892
+          932
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-37",
@@ -1265,14 +1292,15 @@
       "points": [
         [
           1588,
-          852
+          892
         ],
         [
           1912,
-          892
+          932
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-38",
@@ -1291,16 +1319,17 @@
       "points": [
         [
           24,
-          920
+          960
         ],
         [
           1936,
-          976
+          1016
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-39",
@@ -1320,14 +1349,15 @@
       "points": [
         [
           40,
-          938
+          978
         ],
         [
           93,
-          958
+          998
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-40",
@@ -1346,14 +1376,15 @@
       "points": [
         [
           172,
-          928
+          968
         ],
         [
           496,
-          968
+          1008
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-41",
@@ -1372,14 +1403,15 @@
       "points": [
         [
           526,
-          928
+          968
         ],
         [
           850,
-          968
+          1008
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-42",
@@ -1398,14 +1430,15 @@
       "points": [
         [
           880,
-          928
+          968
         ],
         [
           1204,
-          968
+          1008
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-43",
@@ -1424,14 +1457,15 @@
       "points": [
         [
           1234,
-          928
+          968
         ],
         [
           1558,
-          968
+          1008
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-44",
@@ -1450,14 +1484,15 @@
       "points": [
         [
           1588,
-          928
+          968
         ],
         [
           1912,
-          968
+          1008
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-45",
@@ -1476,16 +1511,17 @@
       "points": [
         [
           24,
-          988
+          1028
         ],
         [
           1936,
-          1060
+          1100
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-46",
@@ -1505,14 +1541,15 @@
       "points": [
         [
           40,
-          1014
+          1054
         ],
         [
           107,
-          1034
+          1074
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-47",
@@ -1531,14 +1568,15 @@
       "points": [
         [
           172,
-          1004
+          1044
         ],
         [
           496,
-          1044
+          1084
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-48",
@@ -1557,14 +1595,15 @@
       "points": [
         [
           526,
-          1004
+          1044
         ],
         [
           850,
-          1044
+          1084
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-49",
@@ -1583,14 +1622,15 @@
       "points": [
         [
           880,
-          1004
+          1044
         ],
         [
           1204,
-          1044
+          1084
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-50",
@@ -1609,14 +1649,15 @@
       "points": [
         [
           1234,
-          1004
+          1044
         ],
         [
           1558,
-          1044
+          1084
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-51",
@@ -1635,14 +1676,15 @@
       "points": [
         [
           1588,
-          1004
+          1044
         ],
         [
           1912,
-          1044
+          1084
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-52",
@@ -1661,16 +1703,17 @@
       "points": [
         [
           24,
-          1072
+          1112
         ],
         [
           1936,
-          1268
+          1308
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-53",
@@ -1690,14 +1733,15 @@
       "points": [
         [
           40,
-          1160
+          1200
         ],
         [
           99,
-          1180
+          1220
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-54",
@@ -1714,27 +1758,28 @@
       "points": [
         [
           335,
-          1144
+          1184
         ],
         [
           689,
-          1198
+          1238
         ],
         [
           1043,
-          1234
+          1274
         ],
         [
           1397,
-          1182
+          1222
         ],
         [
           1751,
-          1118
+          1158
         ]
       ],
       "strokeColor": "#94a3b8",
-      "strokeWidth": 2.5
+      "strokeWidth": 2.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-55",
@@ -1754,16 +1799,17 @@
       "points": [
         [
           325,
-          1134
+          1174
         ],
         [
           345,
-          1154
+          1194
         ]
       ],
       "fill": "#10b981",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-56",
@@ -1783,14 +1829,15 @@
       "points": [
         [
           265,
-          1106
+          1146
         ],
         [
           405,
-          1126
+          1166
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-57",
@@ -1810,16 +1857,17 @@
       "points": [
         [
           679,
-          1188
+          1228
         ],
         [
           699,
-          1208
+          1248
         ]
       ],
       "fill": "#f97316",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-58",
@@ -1839,14 +1887,15 @@
       "points": [
         [
           619,
-          1216
+          1256
         ],
         [
           759,
-          1236
+          1276
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-59",
@@ -1866,16 +1915,17 @@
       "points": [
         [
           1033,
-          1224
+          1264
         ],
         [
           1053,
-          1244
+          1284
         ]
       ],
       "fill": "#ec4899",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-60",
@@ -1895,14 +1945,15 @@
       "points": [
         [
           973,
-          1196
+          1236
         ],
         [
           1113,
-          1216
+          1256
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-61",
@@ -1922,16 +1973,17 @@
       "points": [
         [
           1387,
-          1172
+          1212
         ],
         [
           1407,
-          1192
+          1232
         ]
       ],
       "fill": "#ca8a04",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-62",
@@ -1951,14 +2003,15 @@
       "points": [
         [
           1327,
-          1200
+          1240
         ],
         [
           1467,
-          1220
+          1260
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-63",
@@ -1978,16 +2031,17 @@
       "points": [
         [
           1741,
-          1108
+          1148
         ],
         [
           1761,
-          1128
+          1168
         ]
       ],
       "fill": "#10b981",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-64",
@@ -2007,14 +2061,15 @@
       "points": [
         [
           1681,
-          1136
+          1176
         ],
         [
           1821,
-          1156
+          1196
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-65",
@@ -2033,16 +2088,17 @@
       "points": [
         [
           24,
-          1280
+          1320
         ],
         [
           1936,
-          1336
+          1376
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-66",
@@ -2062,14 +2118,15 @@
       "points": [
         [
           40,
-          1298
+          1338
         ],
         [
           110,
-          1318
+          1358
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-67",
@@ -2088,14 +2145,15 @@
       "points": [
         [
           172,
-          1288
+          1328
         ],
         [
           496,
-          1328
+          1368
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-68",
@@ -2114,14 +2172,15 @@
       "points": [
         [
           526,
-          1288
+          1328
         ],
         [
           850,
-          1328
+          1368
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-69",
@@ -2140,14 +2199,15 @@
       "points": [
         [
           880,
-          1288
+          1328
         ],
         [
           1204,
-          1328
+          1368
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-70",
@@ -2166,14 +2226,15 @@
       "points": [
         [
           1234,
-          1288
+          1328
         ],
         [
           1558,
-          1328
+          1368
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-71",
@@ -2192,14 +2253,15 @@
       "points": [
         [
           1588,
-          1288
+          1328
         ],
         [
           1912,
-          1328
+          1368
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-72",
@@ -2218,16 +2280,17 @@
       "points": [
         [
           24,
-          1348
+          1388
         ],
         [
           1936,
-          1508
+          1548
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-73",
@@ -2247,14 +2310,15 @@
       "points": [
         [
           40,
-          1408
+          1448
         ],
         [
           109,
-          1448
+          1488
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-74",
@@ -2275,18 +2339,19 @@
       "points": [
         [
           185,
-          1360
+          1400
         ],
         [
           485,
-          1496
+          1536
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-75",
@@ -2307,18 +2372,19 @@
       "points": [
         [
           539,
-          1360
+          1400
         ],
         [
           839,
-          1496
+          1536
         ]
       ],
       "fill": "#F5B7B1",
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-76",
@@ -2339,18 +2405,19 @@
       "points": [
         [
           893,
-          1360
+          1400
         ],
         [
           1193,
-          1496
+          1536
         ]
       ],
       "fill": "#F5B7B1",
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-77",
@@ -2371,18 +2438,19 @@
       "points": [
         [
           1247,
-          1360
+          1400
         ],
         [
           1547,
-          1496
+          1536
         ]
       ],
       "fill": "#FFEAA7",
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-78",
@@ -2403,47 +2471,19 @@
       "points": [
         [
           1601,
-          1360
+          1400
         ],
         [
           1901,
-          1496
+          1536
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
-    },
-    {
-      "id": "journey-full-section-4",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          0,
-          1576
-        ],
-        [
-          960,
-          2116
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "subtype": "stickyNote",
+      "frameId": "journey-full-section-3"
     },
     {
       "id": "journey-full-79",
@@ -2464,14 +2504,15 @@
       "points": [
         [
           20,
-          1594
+          1634
         ],
         [
           298,
-          1624
+          1664
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-4"
     },
     {
       "id": "journey-full-80",
@@ -2490,14 +2531,15 @@
       "points": [
         [
           20,
-          1628
+          1668
         ],
         [
           411,
-          1648
+          1688
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-4"
     },
     {
       "id": "journey-full-81",
@@ -2517,16 +2559,17 @@
       "points": [
         [
           840,
-          1595
+          1635
         ],
         [
           936,
-          1625
+          1665
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-4"
     },
     {
       "id": "journey-full-82",
@@ -2566,16 +2609,17 @@
       "points": [
         [
           24,
-          1672
+          1712
         ],
         [
           317.3333333333333,
-          1936
+          1976
         ]
       ],
       "fill": "rgba(236, 72, 153, 0.13)",
       "strokeColor": "#ec4899",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-4"
     },
     {
       "id": "journey-full-83",
@@ -2615,16 +2659,17 @@
       "points": [
         [
           333.3333333333333,
-          1672
+          1712
         ],
         [
           626.6666666666666,
-          1936
+          1976
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-4"
     },
     {
       "id": "journey-full-84",
@@ -2664,16 +2709,17 @@
       "points": [
         [
           642.6666666666666,
-          1672
+          1712
         ],
         [
           936,
-          1936
+          1976
         ]
       ],
       "fill": "rgba(234, 179, 8, 0.16)",
       "strokeColor": "#ca8a04",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-4"
     },
     {
       "id": "journey-full-85",
@@ -2705,45 +2751,17 @@
       "points": [
         [
           24,
-          1968
+          2008
         ],
         [
           936,
-          2056
+          2096
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "journey-full-section-5",
-      "type": "geometry",
-      "shape": "roundRectangle",
-      "angle": 0,
-      "opacity": 1,
-      "text": {
-        "align": "center",
-        "children": [
-          {
-            "text": "",
-            "color": "#000000"
-          }
-        ]
-      },
-      "points": [
-        [
-          1000,
-          1576
-        ],
-        [
-          1960,
-          2116
-        ]
-      ],
-      "fill": "#ffffff",
-      "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-4"
     },
     {
       "id": "journey-full-86",
@@ -2764,14 +2782,15 @@
       "points": [
         [
           1020,
-          1594
+          1634
         ],
         [
           1252,
-          1624
+          1664
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-87",
@@ -2790,14 +2809,15 @@
       "points": [
         [
           1020,
-          1628
+          1668
         ],
         [
           1442,
-          1648
+          1688
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-88",
@@ -2817,16 +2837,17 @@
       "points": [
         [
           1840,
-          1595
+          1635
         ],
         [
           1936,
-          1625
+          1665
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-89",
@@ -2846,14 +2867,15 @@
       "points": [
         [
           1028,
-          1672
+          1712
         ],
         [
           1089,
-          1692
+          1732
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-90",
@@ -2873,14 +2895,15 @@
       "points": [
         [
           1366,
-          1672
+          1712
         ],
         [
           1405,
-          1692
+          1732
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-91",
@@ -2900,14 +2923,15 @@
       "points": [
         [
           1534,
-          1672
+          1712
         ],
         [
           1560,
-          1692
+          1732
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-92",
@@ -2927,14 +2951,15 @@
       "points": [
         [
           1672,
-          1672
+          1712
         ],
         [
           1807,
-          1692
+          1732
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-93",
@@ -2955,16 +2980,17 @@
       "points": [
         [
           1024,
-          1704
+          1744
         ],
         [
           1354,
-          1780
+          1820
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-94",
@@ -2984,16 +3010,17 @@
       "points": [
         [
           1362,
-          1704
+          1744
         ],
         [
           1522,
-          1780
+          1820
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-95",
@@ -3013,16 +3040,17 @@
       "points": [
         [
           1530,
-          1704
+          1744
         ],
         [
           1660,
-          1780
+          1820
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-96",
@@ -3041,16 +3069,17 @@
       "points": [
         [
           1668,
-          1704
+          1744
         ],
         [
           1936,
-          1780
+          1820
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-97",
@@ -3071,16 +3100,17 @@
       "points": [
         [
           1024,
-          1788
+          1828
         ],
         [
           1354,
-          1864
+          1904
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-98",
@@ -3100,16 +3130,17 @@
       "points": [
         [
           1362,
-          1788
+          1828
         ],
         [
           1522,
-          1864
+          1904
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-99",
@@ -3129,16 +3160,17 @@
       "points": [
         [
           1530,
-          1788
+          1828
         ],
         [
           1660,
-          1864
+          1904
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-100",
@@ -3157,16 +3189,17 @@
       "points": [
         [
           1668,
-          1788
+          1828
         ],
         [
           1936,
-          1864
+          1904
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-101",
@@ -3187,16 +3220,17 @@
       "points": [
         [
           1024,
-          1872
+          1912
         ],
         [
           1354,
-          1948
+          1988
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-102",
@@ -3216,16 +3250,17 @@
       "points": [
         [
           1362,
-          1872
+          1912
         ],
         [
           1522,
-          1948
+          1988
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-103",
@@ -3245,16 +3280,17 @@
       "points": [
         [
           1530,
-          1872
+          1912
         ],
         [
           1660,
-          1948
+          1988
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-104",
@@ -3273,16 +3309,17 @@
       "points": [
         [
           1668,
-          1872
+          1912
         ],
         [
           1936,
-          1948
+          1988
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-105",
@@ -3303,16 +3340,17 @@
       "points": [
         [
           1024,
-          1956
+          1996
         ],
         [
           1354,
-          2032
+          2072
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-106",
@@ -3332,16 +3370,17 @@
       "points": [
         [
           1362,
-          1956
+          1996
         ],
         [
           1522,
-          2032
+          2072
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-107",
@@ -3361,16 +3400,17 @@
       "points": [
         [
           1530,
-          1956
+          1996
         ],
         [
           1660,
-          2032
+          2072
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     },
     {
       "id": "journey-full-108",
@@ -3389,16 +3429,17 @@
       "points": [
         [
           1668,
-          1956
+          1996
         ],
         [
           1936,
-          2032
+          2072
         ]
       ],
       "fill": "rgba(16, 185, 129, 0.14)",
       "strokeColor": "#10b981",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "journey-full-section-5"
     }
   ],
   "viewport": {

@@ -670,10 +670,11 @@ test.describe('monthly allowance', () => {
 
   test('shows what the server says, warns twice, stops when used up and starts again after the reset', async ({ page }) => {
     await page.clock.install({ time: new Date('2026-03-13T18:00:00Z') });
-    let usage = { plan: 'guest', usedShare: 0.8, messagesLeft: 7, resetsAt: Date.parse('2026-03-13T20:00:00Z') };
+    const usages = [{ plan: 'guest', usedShare: 0.8, messagesLeft: 7, resetsAt: Date.parse('2026-03-13T20:00:00Z') }];
+    const readLast = () => usages.at(-1)!;
     await page.route('**/api/agent', (route) => {
-      if (route.request().method() === 'GET') return route.fulfill({ json: { isConfigured: true, usage } });
-      return fulfillUIMessageStream(route, say('Done.'), { [USAGE_HEADER]: JSON.stringify(usage) });
+      if (route.request().method() === 'GET') return route.fulfill({ json: { isConfigured: true, usage: readLast() } });
+      return fulfillUIMessageStream(route, say('Done.'), { [USAGE_HEADER]: JSON.stringify(readLast()) });
     });
     await openBoard(page);
     await page.keyboard.press(SHORTCUT);
@@ -682,7 +683,7 @@ test.describe('monthly allowance', () => {
     const notice = page.getByTestId('usage-notice');
     const announced = page.getByTestId('agent-pane').getByRole('status');
     const sendWith = async (usedShare: number, messagesLeft: number) => {
-      usage = { ...usage, usedShare, messagesLeft };
+      usages.push({ ...readLast(), usedShare, messagesLeft });
       await send(page, `Uses ${usedShare}`);
       if (usedShare < 1) await expect(meter).toContainText(`${Math.round(usedShare * 100)}% used`);
       await expect(page.getByTestId('agent-send-button')).toBeVisible();
@@ -708,7 +709,7 @@ test.describe('monthly allowance', () => {
     await expect(page.getByTestId('agent-send-button')).toBeDisabled();
     await expect(prompt).toHaveValue('One more');
 
-    usage = { ...usage, usedShare: 0, messagesLeft: 25, resetsAt: Date.parse('2026-04-13T20:00:00Z') };
+    usages.push({ ...readLast(), usedShare: 0, messagesLeft: 25, resetsAt: Date.parse('2026-04-13T20:00:00Z') });
     await page.clock.fastForward('02:00:00');
     await expect(page.getByTestId('agent-send-button')).toBeEnabled();
     await expect(notice).toBeHidden();

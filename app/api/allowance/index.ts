@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, inArray, lte, min, sql } from 'drizzle-orm';
+import { addAmounts, type StepRecord } from '../agent/models';
 import { RUNNING_SECONDS } from '../agent/reply-store';
 import { aiHolds, aiLedger, aiUsage } from '../db/ai-schema';
 import { user } from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
 import { MONTHLY_LIMITS } from './limits';
 import { findMonth } from './month';
-import type { StepRecord } from '../agent/models';
 
 export type Plan = 'guest' | 'free' | 'pro';
 export type Person = { plan: 'guest'; id: string } | { plan: 'free' | 'pro'; id: string; since: Date };
@@ -32,8 +32,6 @@ type OpenResult = { allowance: Allowance & { resetsAt: Date } } & (
 type Usage = typeof aiUsage.$inferSelect;
 type Queries = Pick<ReturnType<typeof connectDatabase>, 'select'>;
 
-const sum = (amounts: bigint[]) => amounts.reduce((total, amount) => total + amount, 0n);
-
 const toAllowance = ({ plan, used, endsAt }: Usage) => ({
   plan,
   limit: MONTHLY_LIMITS[plan],
@@ -55,7 +53,7 @@ async function saveRecords(usageId: string, requestId: string, records: StepReco
   const rows = records.map(({ tokens, ...record }) => ({ ...record, ...tokens, usageId, requestId, replyId }));
   await connectDatabase().transaction(async (tx) => {
     const added = await tx.insert(aiLedger).values(rows).onConflictDoNothing().returning({ cost: aiLedger.cost });
-    const cost = sum(added.map((row) => row.cost));
+    const cost = addAmounts(added.map((row) => row.cost));
     await tx
       .update(aiUsage)
       .set({ used: sql`${aiUsage.used} + ${cost}` })
@@ -91,7 +89,7 @@ export async function openRequest(person: Person, need: bigint): Promise<OpenRes
     if (left <= 0) return { status: 'used-up', allowance };
 
     const holds = await tx.select({ amount: aiHolds.amount }).from(aiHolds).where(eq(aiHolds.usageId, usage.id));
-    const isFree = need <= left - sum(holds.map((hold) => hold.amount));
+    const isFree = need <= left - addAmounts(holds.map((hold) => hold.amount));
     if (!isFree && holds.length > 0) return { status: 'busy', allowance };
 
     const id = randomUUID();

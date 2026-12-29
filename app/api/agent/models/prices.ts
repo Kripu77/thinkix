@@ -42,13 +42,12 @@ export function addTokens(entries: TokenCounts[]): TokenCounts {
   return total;
 }
 
+export const addAmounts = (amounts: bigint[]) => amounts.reduce((total, amount) => total + amount, 0n);
+
 export function priceTokens(prices: PriceList, entries: TokenCounts[]): bigint {
-  let thousandths = 0n;
-  for (const tokens of entries) {
+  const thousandths = entries.flatMap((tokens) => {
     const times = countPrompt(tokens) > prices.longPromptOver ? prices.longPromptTimes : 1n;
-    for (const kind of TOKEN_KINDS) {
-      thousandths += BigInt(tokens[kind]) * prices.nanoDollarsPerThousand[kind] * times;
-    }
-  }
-  return (thousandths + 999n) / 1000n;
+    return TOKEN_KINDS.map((kind) => BigInt(tokens[kind]) * prices.nanoDollarsPerThousand[kind] * times);
+  });
+  return (addAmounts(thousandths) + 999n) / 1000n;
 }
