@@ -1,6 +1,6 @@
 import { IS_TEXT_EDITABLE, PlaitBoard, Transforms, createForeignObject, createG, type Point } from '@plait/core';
 import { getFrameRect, sortFrames, type Frame } from '@thinkix/plait-utils';
-import { renameFrame } from './rename-frame';
+import { handleNameKey, renameFrame } from './rename-frame';
 
 export const FRAME_NAME_HEIGHT = 28;
 const MIN_WIDTH = 56;
@@ -72,12 +72,12 @@ export class FrameName {
       'pointer-events-auto block h-6.5 rounded-sm bg-popover px-2 text-sm text-popover-foreground shadow-menu outline-2 outline-ring select-text';
     field.style.width = `${FIELD_WIDTH}px`;
     field.addEventListener('blur', () => this.finish(true));
-    field.addEventListener('keydown', (event) => {
-      if (event.isComposing || !['Enter', 'Escape'].includes(event.key)) return;
-      event.stopPropagation();
-      this.finish(event.key === 'Enter');
-      this.select();
-    });
+    field.addEventListener('keydown', (event) =>
+      handleNameKey(event, () => {
+        field.blur();
+        this.select();
+      }),
+    );
     for (const type of ['pointerdown', 'pointerup', 'dblclick']) {
       field.addEventListener(type, (event) => event.stopPropagation());
     }

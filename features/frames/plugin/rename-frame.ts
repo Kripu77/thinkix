@@ -7,3 +7,11 @@ export function renameFrame(board: PlaitBoard, frameId: string, { value, default
   if (!newName || getFrames(board).every(({ id, name }) => id !== frameId || name === newName)) return;
   PlaitHistoryBoard.withNewBatch(board, () => updateElement(board, frameId, { name: newName }));
 }
+
+export function handleNameKey(event: KeyboardEvent, leave: () => void): void {
+  if (event.isComposing || !['Enter', 'Escape'].includes(event.key)) return;
+  const field = event.target as HTMLInputElement;
+  if (event.key === 'Escape') field.value = field.defaultValue;
+  event.stopPropagation();
+  leave();
+}

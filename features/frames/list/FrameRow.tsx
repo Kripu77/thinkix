@@ -1,10 +1,9 @@
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { flushSync } from 'react-dom';
+import { useRef, useState, type ReactNode } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { isSelectedElement } from '@plait/core';
 import type { Frame } from '@thinkix/plait-utils';
 import { Input, cn } from '@thinkix/ui';
-import { renameFrame } from '../plugin/rename-frame';
+import { handleNameKey, renameFrame } from '../plugin/rename-frame';
 import { FrameThumbnail } from './FrameThumbnail';
 
 interface FrameRowProps {
@@ -20,14 +19,6 @@ export function FrameRow({ frame, number, handle, onOpen }: FrameRowProps) {
   const [openedName, setOpenedName] = useState<string | null>(null);
   const openName = () => setOpenedName(frame.name);
   const buttonRef = useRef<HTMLButtonElement>(null);
-
-  const handleNameKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.nativeEvent.isComposing) return;
-    if (event.key === 'Escape') event.currentTarget.value = event.currentTarget.defaultValue;
-    if (event.key !== 'Enter' && event.key !== 'Escape') return;
-    flushSync(() => event.currentTarget.blur());
-    buttonRef.current?.focus();
-  };
 
   return (
     <div
@@ -64,7 +55,7 @@ export function FrameRow({ frame, number, handle, onOpen }: FrameRowProps) {
               setOpenedName(null);
             }}
             onFocus={({ currentTarget }) => currentTarget.select()}
-            onKeyDown={handleNameKeyDown}
+            onKeyDown={({ nativeEvent }) => handleNameKey(nativeEvent, () => buttonRef.current?.focus())}
           />
         )}
       </div>
