@@ -13,11 +13,11 @@ export function DrawerContent({ className, children, ...props }: DrawerPrimitive
   return (
     <DrawerPrimitive.VirtualKeyboardProvider>
       <DrawerPrimitive.Portal>
-        <DrawerPrimitive.Backdrop className="fixed inset-0 z-50 bg-overlay opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-200 data-swiping:transition-none data-starting-style:opacity-0 data-ending-style:opacity-0" />
+        <DrawerPrimitive.Backdrop className="fixed inset-0 z-50 bg-overlay opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-200 data-swiping:transition-none starting:opacity-0 data-ending-style:opacity-0" />
         <DrawerPrimitive.Viewport className="fixed inset-0 z-50 flex items-end pt-6 pb-(--drawer-keyboard-inset,0px)">
           <DrawerPrimitive.Popup
             className={cn(
-              'relative flex max-h-full w-full transform-[translateY(var(--drawer-swipe-movement-y))] flex-col rounded-t-xl bg-popover pb-[env(safe-area-inset-bottom)] text-popover-foreground shadow-dialog outline-none transition-transform duration-200 data-starting-style:transform-[translateY(100%)] data-ending-style:transform-[translateY(100%)]',
+              'relative flex max-h-full w-full transform-[translateY(var(--drawer-swipe-movement-y))] flex-col rounded-t-xl bg-popover pb-[env(safe-area-inset-bottom)] text-popover-foreground shadow-dialog outline-none transition-transform duration-200 starting:transform-[translateY(100%)] data-ending-style:transform-[translateY(100%)]',
               // Fills the gap that opens below when the sheet is pulled up.
               'after:absolute after:inset-x-0 after:top-[calc(100%-1px)] after:h-12 after:bg-popover',
               className,
