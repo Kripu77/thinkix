@@ -9,6 +9,9 @@ import {
 } from '@plait/core';
 import { PlaitDrawElement, getArrowLineTextRectangle, type PlaitArrowLine } from '@plait/draw';
 import { getBoardThemeMode } from '@thinkix/shared';
+import { toHexString } from 'lib0/buffer';
+import { digest } from 'lib0/hash/sha256';
+import { encodeUtf8 } from 'lib0/string';
 import { DrawingParser, MAX_LINES } from 'thinkix-dsl';
 import {
   animateElements,
@@ -16,7 +19,6 @@ import {
   getSafeInsertPosition,
   syncElementsForBoardTheme,
 } from '@/features/board/utils';
-import { seedFromId } from '@/features/board/plugins/handdrawn-mode/helpers';
 import { findElement } from '../tools/element-tree';
 import type { RunToolOutput } from '../tools/result-types';
 import { serializeWithDiagram } from '../tools/serializer';
@@ -32,6 +34,8 @@ const FOLLOW_MS = 800;
 const READABLE_ZOOM = 0.75;
 const VIEW_MARGIN = 96;
 const EDGE = 48;
+// 48 bits: two ids of a 400 shape drawing match once in billions of drawings.
+const ID_HEX_DIGITS = 12;
 const EMPTY_AREA = { width: 420, height: 240 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -143,7 +147,10 @@ export class BoardDrawing {
   };
 
   // The same drawing read again after a reload gets the same ids, so it finds the shapes it already put down.
-  private idOf = (key: string) => seedFromId(`${this.toolCallId}/${key}`).toString(36);
+  private idOf = (key: string) => {
+    const hash = toHexString(digest(encodeUtf8(`${this.toolCallId}/${key}`)));
+    return parseInt(hash.slice(0, ID_HEX_DIGITS), 16).toString(36);
+  };
 
   private start(): Promise<void> {
     this.isStale = true;

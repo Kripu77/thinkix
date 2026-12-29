@@ -216,6 +216,13 @@ describe('drawing on the board', () => {
     }
   });
 
+  it('keeps shapes with short, similar names apart', async () => {
+    const text = 'flow\n  an: First\n  c0: Second\n';
+    await settle((await stream(text, 5)).finish(text));
+    expect(board.children.map(getElementText)).toEqual(['First', 'Second']);
+    expect(board.children[0].id).not.toBe(board.children[1].id);
+  });
+
   it('leaves alone what someone moved or deleted while it was drawing', async () => {
     const text = 'flow right\n  a: First\n  b: Second\n  a -> b\n';
     const drawing = await stream(`${text} `, 1);
