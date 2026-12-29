@@ -10,6 +10,7 @@ import {
   RetryError,
   safeValidateUIMessages,
   streamText,
+  type SystemModelMessage,
   type TextStreamPart,
   tool,
   toUIMessageStream,
@@ -35,6 +36,13 @@ const ANTHROPIC_OPTIONS = {
   effort: 'medium',
   cacheControl: { type: 'ephemeral' },
 } satisfies AnthropicLanguageModelOptions;
+
+// The same for everyone, so a new chat reads what another person's chat wrote. Nothing personal may go in it.
+const INSTRUCTIONS: SystemModelMessage = {
+  role: 'system',
+  content: SYSTEM_PROMPT,
+  providerOptions: { anthropic: { cacheControl: { type: 'ephemeral', ttl: '1h' } } },
+};
 
 const TOOLS = {
   draw: tool({
@@ -177,7 +185,7 @@ async function streamReply(history: unknown[], apiKey: string, abortSignal: Abor
 
   const result = streamText({
     model: createAnthropic({ apiKey })(MODEL.id),
-    instructions: SYSTEM_PROMPT,
+    instructions: INSTRUCTIONS,
     messages,
     tools: TOOLS,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
