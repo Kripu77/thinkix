@@ -14,7 +14,7 @@ interface CursorStore {
   isHidden: boolean;
 }
 
-export const useCursorStore = create<CursorStore>()(
+const useCursorStore = create<CursorStore>()(
   persist((): CursorStore => ({ shown: null, isHidden: false }), { name: STORAGE_KEYS.CURSORS }),
 );
 

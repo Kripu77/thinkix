@@ -1,8 +1,4 @@
-export {
-  validateBoardElements,
-  type BoardElement,
-  type CollaborationUser,
-} from './types';
+export { validateBoardElements, type BoardElement, type CollaborationUser } from './types';
 export type { LaserPoint, Presenting, RoomPresence } from './presence';
 export type { Presenter } from './presenters';
 export { CollaborationProvider, useOptionalYjsCollaboration, useYjsCollaboration } from './collaboration-room';
