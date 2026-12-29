@@ -3,7 +3,8 @@ import { fireEvent, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createBoard, Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { SyncBusProvider, useSyncBus, type BoardElement } from '@thinkix/collaboration';
-import { BoardSwitcher, holdViewport, useAutoSave, useBoardStore } from '@/features/storage';
+import { holdCamera } from '@/features/board/utils/camera';
+import { BoardSwitcher, useAutoSave, useBoardStore } from '@/features/storage';
 import type { Board } from '@thinkix/storage';
 
 vi.mock('posthog-js', () => ({ default: { capture: vi.fn() } }));
@@ -68,10 +69,10 @@ describe('useAutoSave', () => {
       await Promise.resolve();
     };
     await move(2);
-    holdViewport(canvas, canvas.viewport);
+    holdCamera(canvas);
     await move(9);
     vi.runAllTimers();
-    expect(saveBoard).toHaveBeenCalledExactlyOnceWith({ id: 'a', viewport: { zoom: 2 } }, undefined);
+    expect(saveBoard).toHaveBeenCalledExactlyOnceWith({ id: 'a', viewport: { origination: [0, 0], zoom: 2 } }, undefined);
 
     await move(8);
     vi.runAllTimers();

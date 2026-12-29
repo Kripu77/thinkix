@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { PlaitOperation, type PlaitBoard, type Viewport } from '@plait/core';
+import { PlaitOperation, type PlaitBoard } from '@plait/core';
 import { isSameElement, useOptionalSyncBus, type BoardElement } from '@thinkix/collaboration';
 import { useBoardStore } from '@thinkix/storage';
+import { getHeldCamera } from '@/features/board/utils/camera';
 
 const SAVE_DELAY = 500;
 
@@ -12,17 +13,7 @@ interface UseAutoSaveOptions {
   enabled?: boolean;
 }
 
-const heldViewports = new WeakMap<PlaitBoard, Viewport>();
-
-export const getHeldViewport = (board: PlaitBoard) => heldViewports.get(board);
-
-/** Saves `viewport` in place of what is on screen, until it is given null. */
-export function holdViewport(board: PlaitBoard, viewport: Viewport | null): void {
-  if (viewport) heldViewports.set(board, viewport);
-  else heldViewports.delete(board);
-}
-
-const getViewportToSave = (board: PlaitBoard) => getHeldViewport(board) ?? board.viewport;
+const getViewportToSave = (board: PlaitBoard) => getHeldCamera(board) ?? board.viewport;
 
 export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: string) {
   return useBoardStore.getState().saveBoard({
@@ -44,7 +35,7 @@ function onBoardChange(board: PlaitBoard, listener: (isOnlyView: boolean) => voi
   const { afterChange } = board;
   board.afterChange = () => {
     afterChange();
-    const isViewHeld = heldViewports.has(board);
+    const isViewHeld = getHeldCamera(board) !== undefined;
     const changes = board.operations.filter(
       (operation) => changesBoard(operation) && !(isViewHeld && PlaitOperation.isSetViewportOperation(operation)),
     );

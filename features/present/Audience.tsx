@@ -1,11 +1,10 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { PlaitBoard } from '@plait/core';
 import { useYjsCollaboration, type Presenter } from '@thinkix/collaboration';
 import { Button, cn, toast } from '@thinkix/ui';
-import { stopGlide } from '@/features/board/utils/camera';
+import { releaseCamera, stopGlide } from '@/features/board/utils/camera';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
-import { holdViewport } from '@/features/storage';
 import { THEME } from '@/shared/constants';
 import { enterTalk, toggleComments, useIsPresenting } from './present-store';
 import { showFrame } from './show-frame';
@@ -22,12 +21,13 @@ function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: (
   const letGo = useEffectEvent(onLetGo);
   const showAgain = useEffectEvent(() => void showFrame(board, frameId));
 
-  useEffect(() => {
-    enterTalk(board);
+  // Before the view moves to the talk, which useTalkView does in the same phase.
+  useLayoutEffect(() => {
+    const home = enterTalk(board);
     return () => {
       stopGlide(board);
       useSurroundStore.setState({ hole: null, opacity: 0 });
-      holdViewport(board, null);
+      releaseCamera(board, home);
     };
   }, [board]);
 

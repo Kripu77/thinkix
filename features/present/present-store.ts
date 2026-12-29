@@ -7,12 +7,11 @@ import {
   type PlaitElement,
 } from '@plait/core';
 import { useOptionalYjsCollaboration, type Presenting } from '@thinkix/collaboration';
-import { sortFrames } from '@thinkix/frames';
+import { sortFrames, type Camera } from '@thinkix/frames';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
-import { getCamera, glideTo } from '@/features/board/utils/camera';
+import { getHeldCamera, glideTo, holdCamera, releaseCamera } from '@/features/board/utils/camera';
 import { useCommentMemory, useCommentStore } from '@/features/comments';
-import { getHeldViewport, holdViewport } from '@/features/storage';
 import { surroundOnTheWay } from './surround-store';
 
 const HOME_GLIDE_MS = 640;
@@ -52,9 +51,9 @@ export function useShowsComments(): boolean {
 
 export const toggleComments = () => usePresentStore.setState(({ showsComments }) => ({ showsComments: !showsComments }));
 
-/** From here on, the view that is saved with the board is the one from before the talk. */
-export function enterTalk(board: PlaitBoard): void {
-  holdViewport(board, getHeldViewport(board) ?? getCamera(board));
+/** Holds the view from before the talk, and returns it. */
+export function enterTalk(board: PlaitBoard): Camera {
+  const home = holdCamera(board);
   useCommentStore.getState().stopCommenting();
   usePresentStore.setState({ showsComments: false });
   // One left from before would cover the bar.
@@ -62,6 +61,7 @@ export function enterTalk(board: PlaitBoard): void {
   // Plait takes keys, copy and paste only while the board has a selection.
   clearSelectedElement(board);
   Transforms.setSelection(board, null);
+  return home;
 }
 
 /** Starts at `frameId`, or at the first frame. */
@@ -86,15 +86,12 @@ export function presentFrame(frameId: string | null): void {
 }
 
 export function endPresenting(board: PlaitBoard): void {
-  const home = getHeldViewport(board);
+  const home = getHeldCamera(board);
   usePresentStore.setState({ presenting: null });
-  if (!home?.origination) return;
-  glideTo(board, { origination: home.origination, zoom: home.zoom }, HOME_GLIDE_MS, {
+  if (!home) return;
+  glideTo(board, home, HOME_GLIDE_MS, {
     onStep: surroundOnTheWay(null),
-    onEnd: () => {
-      const isPresentingAgain = usePresentStore.getState().presenting !== null;
-      if (!isPresentingAgain) holdViewport(board, null);
-    },
+    onEnd: () => releaseCamera(board, home),
   });
 }
 

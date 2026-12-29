@@ -20,6 +20,22 @@ export function getCamera(board: PlaitBoard): Camera {
   return { origination: getViewportOrigination(board) ?? [0, 0], zoom: board.viewport.zoom };
 }
 
+const heldCameras = new WeakMap<PlaitBoard, Camera>();
+
+export const getHeldCamera = (board: PlaitBoard) => heldCameras.get(board);
+
+/** While a camera is held it is the one that gets saved, and focusBounds leaves the view alone. */
+export function holdCamera(board: PlaitBoard): Camera {
+  // A copy, so that releasing an earlier hold does not end this one.
+  const held = { ...(getHeldCamera(board) ?? getCamera(board)) };
+  heldCameras.set(board, held);
+  return held;
+}
+
+export function releaseCamera(board: PlaitBoard, held: Camera): void {
+  if (getHeldCamera(board) === held) heldCameras.delete(board);
+}
+
 const easeOut = (time: number) => 1 - (1 - time) ** 3;
 const easeInOut = (time: number) => (time < 0.5 ? 4 * time ** 3 : 1 - (2 - 2 * time) ** 3 / 2);
 
