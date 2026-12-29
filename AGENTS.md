@@ -25,7 +25,9 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/agent` | The only place that talks to Anthropic. `GET` says whether a key is set, `POST` streams a reply. `replies/[id]` reads a running reply again or stops it. |
 | `app/api/agent/models` | The model registry and dated price lists, server only. Nothing else names a model. The meter turns every call and search into a cost in whole nano-dollars. |
 | `app/api/db` | The Drizzle schema, SQL migrations and the only database connection. A production build on Vercel runs the migrations, so each must also work with the version that is live. |
-| `app/api/allowance` | Each person's monthly AI allowance. Ledger rows are never edited: a correction is a new row. |
+| `app/api/allowance` | Each person's monthly usage limit. Ledger rows are never edited: a correction is a new row. |
+| `app/api/plan` | Who has paid, from GitHub Sponsors. `findPro` is the only answer to "is this person Pro?", and says no until `PRO_OPEN` is on. |
+| `app/api/webhooks` | Signed events from outside. Each is saved once, with the change it caused. |
 | `app/api/auth` | Sign-in with Better Auth. `readPerson` says who a request belongs to: an account, or the visitor cookie. |
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
 | `features/board` | `BoardCanvas`, the Plait plugins, grid, insertion helpers. |
