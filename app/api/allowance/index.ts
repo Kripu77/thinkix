@@ -5,7 +5,7 @@ import { aiHolds, aiLedger, aiUsage } from '../db/ai-schema';
 import { connectDatabase } from '../db/client';
 import { MONTHLY_LIMITS } from './limits';
 import { findMonth } from './month';
-import type { StepRecord } from './step-record';
+import type { StepRecord } from '../agent/models';
 
 export type Plan = 'guest' | 'free' | 'pro';
 export type Person = { plan: 'guest'; id: string } | { plan: 'free' | 'pro'; id: string; since: Date };
@@ -24,16 +24,17 @@ export interface OpenRequest {
   close: () => Promise<Allowance>;
 }
 
-type OpenResult =
-  | { status: 'open'; request: OpenRequest; allowance: Allowance }
-  | { status: 'used-up' | 'busy'; allowance: Allowance };
+type OpenResult = { allowance: Allowance & { resetsAt: Date } } & (
+  | { status: 'open'; request: OpenRequest }
+  | { status: 'used-up' | 'busy' }
+);
 
 type Usage = typeof aiUsage.$inferSelect;
 type Queries = Pick<ReturnType<typeof connectDatabase>, 'select'>;
 
-const sum = (amounts: bigint[]) => amounts.reduce((total, amount) => total + amount, BigInt(0));
+const sum = (amounts: bigint[]) => amounts.reduce((total, amount) => total + amount, 0n);
 
-const toAllowance = ({ plan, used, endsAt }: Usage): Allowance => ({
+const toAllowance = ({ plan, used, endsAt }: Usage) => ({
   plan,
   limit: MONTHLY_LIMITS[plan],
   used,
@@ -111,7 +112,7 @@ export async function openRequest(person: Person, need: bigint): Promise<OpenRes
 
 export async function readAllowance(person: Person): Promise<Allowance> {
   const database = connectDatabase();
-  const unused = { plan: person.plan, limit: MONTHLY_LIMITS[person.plan], used: BigInt(0) };
+  const unused = { plan: person.plan, limit: MONTHLY_LIMITS[person.plan], used: 0n };
   const start = await findStart(database, person);
   if (!start) return unused;
 

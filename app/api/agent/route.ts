@@ -24,10 +24,15 @@ import { z } from 'zod';
 import { USAGE_HEADER, toolSchemas, type AskOutput } from '@thinkix/ai';
 import { SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
 import { webSearch } from '@thinkix/ai/tools';
+import { openRequest, type OpenRequest } from '../allowance';
+import { readPerson } from '../auth/auth';
+import { isDatabaseConfigured } from '../db/client';
+import { hideValues } from '../db/hide-values';
 import { resolveVisitor } from '../visitor';
-import { createMeter, MODEL } from './models';
+import { createMeter, MODEL, sizeRequest, type StepRecord } from './models';
 import { recordReply } from './reply-store';
-import { addToSiteTotal, countStep, isUsageLimitReady, readUsage } from './usage-limit';
+import { readUsage, toUsage } from './usage';
+import { addToDailyTotals, hashAddress, isUsageLimitReady, refuseTooMany, refuseUntil } from './usage-limit';
 
 const MAX_BODY_BYTES = 4_300_000;
 const MAX_SERVER_STEPS = 10;
@@ -121,7 +126,7 @@ export async function GET(request: Request) {
   const model = { name: MODEL.name };
   if (!visitor || !readApiKey() || !isUsageLimitReady()) return Response.json({ isConfigured: false, model });
 
-  const response = Response.json({ isConfigured: true, model, usage: await readUsage(visitor.id) });
+  const response = Response.json({ isConfigured: true, model, usage: await readUsage(request, visitor.id) });
   response.headers.append('Set-Cookie', visitor.setCookie);
   return response;
 }
@@ -130,7 +135,10 @@ export async function POST(request: Request) {
   const visitor = resolveVisitor(request);
   if (!visitor) return refuse(503, 'Set VISITOR_SECRET on the server to use the assistant.');
 
-  const response = await answer(request, visitor.id);
+  const response = await answer(request, visitor.id).catch((error) => {
+    console.error('[agent]', hideValues(error));
+    return refuse(503, 'The assistant is not available right now. Try again in a minute.');
+  });
   response.headers.append('Set-Cookie', visitor.setCookie);
   return response;
 }
@@ -138,38 +146,87 @@ export async function POST(request: Request) {
 async function answer(request: Request, visitorId: string): Promise<Response> {
   const apiKey = readApiKey();
   if (!apiKey) return refuse(503, 'Set ANTHROPIC_API_KEY on the server to use the assistant.');
+  if (!isUsageLimitReady()) return refuse(503, 'The assistant is not set up on this site yet.');
 
   const body = await request.text();
-  if (Buffer.byteLength(body) > MAX_BODY_BYTES) {
+  const bodyBytes = Buffer.byteLength(body);
+  if (bodyBytes > MAX_BODY_BYTES) {
     return refuse(413, 'This conversation is too long. Start a new chat.');
   }
 
   const parsed = requestSchema.safeParse(parseJson(body));
   if (!parsed.success) return refuse(400, 'The request is not valid.');
 
-  const { messages, replyId } = parsed.data;
-  const { refusal, usage } = await countStep(request, visitorId, messages.at(-1)?.role === 'user');
-  const response = refusal ?? (await streamReply(messages, apiKey, request.signal, visitorId, replyId));
-  if (usage) response.headers.set(USAGE_HEADER, JSON.stringify(usage));
-  return response;
+  const address = hashAddress(request);
+  const person = await readPerson(request, visitorId);
+  const isGuest = person.plan === 'guest';
+  const refusal = await refuseTooMany(address, visitorId, isGuest);
+  if (refusal) return refusal;
+
+  const { isLongChat, mostItCanCost } = sizeRequest(MODEL, bodyBytes);
+  const opened = isDatabaseConfigured() ? await openRequest(person, mostItCanCost) : undefined;
+  const respond = (response: Response) => {
+    if (opened) response.headers.set(USAGE_HEADER, JSON.stringify(toUsage(opened.allowance, isLongChat)));
+    return response;
+  };
+  if (opened && opened.status !== 'open') {
+    return respond(
+      opened.status === 'busy'
+        ? refuse(409, 'Another reply is still running. Wait for it to finish, then send this again.')
+        : refuseUntil(opened.allowance.resetsAt, 'That was not sent, because this month’s AI is used up.'),
+    );
+  }
+
+  const charge = createCharge(opened?.request, isGuest ? address : undefined, parsed.data.replyId);
+  let isStreaming = false;
+  try {
+    const response = await streamReply({ ...parsed.data, apiKey, connection: request.signal, visitorId, charge });
+    isStreaming = response.ok;
+    return respond(response);
+  } finally {
+    if (!isStreaming) await charge.close();
+  }
 }
 
-const endAsCutOff = () =>
+function createCharge(request: OpenRequest | undefined, guestAddress?: string, replyId?: string) {
+  let spent = 0n;
+  let closing: Promise<void> | undefined;
+  const logFailure = (error: unknown) => console.error('[agent] usage', hideValues(error));
+
+  return {
+    hasReachedHold: () => request !== undefined && spent >= request.hold,
+    save: async (records: StepRecord[]) => {
+      for (const { cost } of records) spent += cost;
+      await Promise.all([request?.save(records, replyId).catch(logFailure), addToDailyTotals(records, guestAddress)]);
+    },
+    close: () => (closing ??= Promise.resolve(request?.close()).then(() => undefined, logFailure)),
+  };
+}
+
+const drain = (stream: ReadableStream) => stream.pipeTo(new WritableStream()).catch(() => undefined);
+
+const endReply = (close: () => Promise<void>) =>
   new TransformStream<UIMessageChunk, UIMessageChunk>({
-    transform(chunk, controller) {
+    async transform(chunk, controller) {
+      if (chunk.type === 'abort' || chunk.type === 'finish') await close();
       controller.enqueue(chunk.type === 'abort' ? { type: 'finish', finishReason: 'interrupted' } : chunk);
     },
+    flush: close,
   });
 
-async function streamReply(
-  history: unknown[],
-  apiKey: string,
-  connection: AbortSignal,
-  visitorId: string,
-  replyId: string | undefined,
-): Promise<Response> {
+interface ReplyRequest {
+  messages: unknown[];
+  replyId?: string;
+  apiKey: string;
+  connection: AbortSignal;
+  visitorId: string;
+  charge: ReturnType<typeof createCharge>;
+}
+
+async function streamReply(request: ReplyRequest): Promise<Response> {
+  const { apiKey, connection, visitorId, replyId, charge } = request;
   const validated = await safeValidateUIMessages({
-    messages: history,
+    messages: request.messages,
     dataSchemas: { context: boardContextSchema },
   });
   const isAllowed = ({ role, parts }: UIMessage) => role !== 'system' && parts.every(isWrittenHere);
@@ -205,7 +262,7 @@ async function streamReply(
     inRequest(() => after(work));
     return work;
   };
-  const meter = createMeter(MODEL, (records) => keepAlive(addToSiteTotal(records)));
+  const meter = createMeter(MODEL, (records) => keepAlive(charge.save(records)));
   const tools = {
     ...TOOLS,
     web_search: tool({
@@ -220,7 +277,7 @@ async function streamReply(
     messages,
     tools,
     maxOutputTokens: MODEL.maxOutputTokens,
-    stopWhen: isStepCount(MAX_SERVER_STEPS),
+    stopWhen: [isStepCount(MAX_SERVER_STEPS), charge.hasReachedHold],
     providerOptions: MODEL.options,
     abortSignal: AbortSignal.any([reply.signal, AbortSignal.timeout(MAX_REPLY_MS)]),
     onError: () => undefined,
@@ -234,7 +291,8 @@ async function streamReply(
     }),
   );
   return createUIMessageStreamResponse({
-    stream: toUIMessageStream({ stream, tools, onError: describeError }).pipeThrough(endAsCutOff()),
-    consumeSseStream: recording ? ({ stream: copy }) => after(recording.store(copy)) : undefined,
+    stream: toUIMessageStream({ stream, tools, onError: describeError }).pipeThrough(endReply(charge.close)),
+    // Reading a copy to its end closes the request even when the browser has gone.
+    consumeSseStream: ({ stream: copy }) => after(recording ? recording.store(copy) : drain(copy)),
   });
 }

@@ -3,7 +3,7 @@ import { eq, inArray, sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearPerson, openRequest, readAllowance, type OpenRequest, type Person } from '@/app/api/allowance';
 import { MONTHLY_LIMITS } from '@/app/api/allowance/limits';
-import type { StepRecord } from '@/app/api/allowance/step-record';
+import type { StepRecord } from '@/app/api/agent/models';
 import { aiHolds, aiLedger, aiUsage } from '@/app/api/db/ai-schema';
 import { connectDatabase } from '@/app/api/db/client';
 
