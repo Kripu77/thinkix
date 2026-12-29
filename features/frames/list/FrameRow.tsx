@@ -17,12 +17,13 @@ interface FrameRowProps {
 export function FrameRow({ frame, number, handle, onOpen }: FrameRowProps) {
   const board = useBoard();
   const isSelected = isSelectedElement(board, frame);
-  const [isRenaming, setIsRenaming] = useState(false);
+  const [openedName, setOpenedName] = useState<string | null>(null);
+  const openName = () => setOpenedName(frame.name);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const handleNameKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing) return;
-    if (event.key === 'Escape') event.currentTarget.value = frame.name;
+    if (event.key === 'Escape') event.currentTarget.value = event.currentTarget.defaultValue;
     if (event.key !== 'Enter' && event.key !== 'Escape') return;
     flushSync(() => event.currentTarget.blur());
     buttonRef.current?.focus();
@@ -41,8 +42,8 @@ export function FrameRow({ frame, number, handle, onOpen }: FrameRowProps) {
           aria-current={isSelected || undefined}
           className="block w-full rounded-md py-1.5 pr-1.5 pl-0.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           onClick={onOpen}
-          onDoubleClick={() => setIsRenaming(true)}
-          onKeyDown={({ key }) => key === 'F2' && setIsRenaming(true)}
+          onDoubleClick={openName}
+          onKeyDown={({ key }) => key === 'F2' && openName()}
           ref={buttonRef}
           type="button"
         >
@@ -52,15 +53,15 @@ export function FrameRow({ frame, number, handle, onOpen }: FrameRowProps) {
             <span className="truncate">{frame.name}</span>
           </span>
         </button>
-        {isRenaming && (
+        {openedName !== null && (
           <Input
             aria-label={`Rename ${frame.name}`}
             autoFocus
             className="absolute right-1.5 bottom-0.5 left-3.5 h-7 w-auto bg-popover px-1.5"
-            defaultValue={frame.name}
+            defaultValue={openedName}
             onBlur={({ currentTarget }) => {
-              renameFrame(board, frame.id, currentTarget.value);
-              setIsRenaming(false);
+              renameFrame(board, frame.id, currentTarget);
+              setOpenedName(null);
             }}
             onFocus={({ currentTarget }) => currentTarget.select()}
             onKeyDown={handleNameKeyDown}

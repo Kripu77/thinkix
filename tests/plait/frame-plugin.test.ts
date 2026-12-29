@@ -12,8 +12,10 @@ import {
   type PlaitElement,
   type Point,
 } from '@plait/core';
+import type { Frame } from '@thinkix/frames';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { withScribble } from '@/features/board/plugins/scribble';
+import { editFrameName } from '@/features/frames/plugin/frame-component';
 import { renameFrame } from '@/features/frames/plugin/rename-frame';
 import { withFrames } from '@/features/frames/plugin/with-frames';
 import { FRAME_POINTER } from '@/shared/constants';
@@ -175,12 +177,21 @@ it('puts a new item in the frame it is drawn in, and a frame behind everything',
 
 it('ignores an empty name, and renames in one undo step', async () => {
   const board = await render([frame('f', [100, 100])]);
-  await act(async () => renameFrame(board, 'f', '  '));
+  await act(async () => renameFrame(board, 'f', { value: '  ', defaultValue: 'f' }));
   expect(steps(board)).toBe(0);
-  await act(async () => renameFrame(board, 'f', ' Plan '));
+  await act(async () => renameFrame(board, 'f', { value: ' Plan ', defaultValue: 'f' }));
   expect(find(board, 'f').name).toBe('Plan');
   await undo(board);
   expect(find(board, 'f').name).toBe('f');
+});
+
+it('keeps the name someone else gave a frame while its name was open and left alone', async () => {
+  const board = await render([frame('f', [100, 100])]);
+  editFrameName(find(board, 'f') as Frame);
+  const field = document.querySelector<HTMLInputElement>('[aria-label="Frame name"]');
+  await act(async () => Transforms.setNode(board, { name: 'Theirs' }, [0]));
+  await act(async () => field?.blur());
+  expect(find(board, 'f').name).toBe('Theirs');
 });
 
 it('stays usable with a broken frame and an item in a frame that is gone', async () => {

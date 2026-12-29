@@ -68,7 +68,7 @@ export class FrameName {
     if (this.field) return;
     const field = document.createElement('input');
     this.field = field;
-    field.value = this.frame.name;
+    field.defaultValue = this.frame.name;
     field.maxLength = MAX_LENGTH;
     field.autocomplete = 'off';
     field.setAttribute('aria-label', 'Frame name');
@@ -108,7 +108,7 @@ export class FrameName {
     field.replaceWith(this.label);
     this.box.setAttribute('width', `${this.width}`);
     IS_TEXT_EDITABLE.set(this.board, false);
-    if (isKept) renameFrame(this.board, this.frame.id, field.value);
+    if (isKept) renameFrame(this.board, this.frame.id, field);
   }
 
   private select(): void {
