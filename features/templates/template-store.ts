@@ -16,13 +16,27 @@ interface TemplateStore {
   close: () => void;
 }
 
+/** The key that closed the gallery may still be held when the focus goes back to a button. */
+function ignoreHeldKey(): void {
+  const pressedAgain = new AbortController();
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (!event.repeat) return pressedAgain.abort();
+    event.preventDefault();
+    event.stopPropagation();
+  };
+  window.addEventListener('keydown', handleKeyDown, { capture: true, signal: pressedAgain.signal });
+}
+
 export const useTemplateStore = create<TemplateStore>((set) => ({
   Gallery: null,
   isOpen: false,
   purpose: 'insert',
   opener: null,
   version: 'simple',
-  close: () => set({ isOpen: false }),
+  close: () => {
+    ignoreHeldKey();
+    set({ isOpen: false });
+  },
 }));
 
 const PHONE_WIDTH = '(width < 40rem)';

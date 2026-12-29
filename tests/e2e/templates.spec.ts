@@ -92,8 +92,11 @@ test('adds a template beside the work with one undo, and makes a new board witho
     await openFromMenu(page);
     await page.keyboard.type('architecture');
     await expect(preview(page)).toContainText('Database');
-    await page.keyboard.press('Enter');
-    await page.keyboard.press('Enter');
+    for (let held = 0; held < 20; held++) await page.keyboard.down('Enter');
+    await expect(gallery(page)).toHaveCount(0);
+    for (let held = 0; held < 5; held++) await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await expect(page.getByRole('menu')).toHaveCount(0);
     await expect.poll(() => elementCount(page)).toBe(count);
   }
   await expect.poll(async () => (await savedBoards(page))[0].elements.length).toBe(29);
