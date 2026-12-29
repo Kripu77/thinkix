@@ -242,9 +242,12 @@ export class BoardDrawing {
     );
     this.placed = placed.map((item, index) => ({ ...item, element: themed[index] }));
 
-    for (const { key, element } of this.placed) {
+    for (const { key, element, isBackground } of this.placed) {
       const existing = !this.written.has(key) && findElement(this.board.children, element.id);
-      if (existing) this.written.set(key, existing.element);
+      if (!existing) continue;
+      this.written.set(key, existing.element);
+      this.firstIndex = Math.min(this.firstIndex, existing.path[0]);
+      if (isBackground) this.backgroundCount += 1;
     }
 
     const moved: { element: PlaitElement; from?: Point[] }[] = [];

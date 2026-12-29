@@ -199,6 +199,23 @@ describe('drawing on the board', () => {
     expect(board.children).toEqual([]);
   });
 
+  it.each([DECISIONS, EVERYTHING, RIDE_SHARING])('ends the same when it is cut after any shape and read again', async (text) => {
+    const describeOrder = () => board.children.map(({ id, type, shape }) => [id, type, shape]);
+    await settle(new BoardDrawing(board, 'call').finish(text));
+    const uncut = describeOrder();
+
+    for (let count = 1; count < uncut.length; count += 1) {
+      board = withHistory(createBoard([], {}));
+      const cut = new BoardDrawing(board, 'call');
+      const reading = cut.finish(text);
+      while (board.children.length < count) await wait(10);
+      cut.stop();
+      await settle(reading);
+      await settle(new BoardDrawing(board, 'call').finish(text));
+      expect(describeOrder(), `cut after ${count}`).toEqual(uncut);
+    }
+  });
+
   it('leaves alone what someone moved or deleted while it was drawing', async () => {
     const text = 'flow right\n  a: First\n  b: Second\n  a -> b\n';
     const drawing = await stream(`${text} `, 1);
