@@ -33,7 +33,6 @@ function SortableRow({ item, children }: SortableRowProps) {
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     listeners?.onKeyDown(event)
-    // Tells whatever else listens for arrow keys that this list has taken them.
     if (event.key.startsWith("Arrow")) event.preventDefault()
   }
 
@@ -62,13 +61,12 @@ function SortableRow({ item, children }: SortableRowProps) {
 
 interface SortableListProps<Item extends SortableItem> {
   items: Item[]
-  /** Its flex direction is the axis that items move along. */
   className: string
   onMove: (id: string, index: number) => void
   children: (item: Item, index: number, handle: React.ReactNode) => React.ReactNode
 }
 
-/** A list to reorder by pointer, touch or keyboard. Import it by path, so that only its users load dnd-kit. */
+// Import it by path, so that only its users load dnd-kit.
 export function SortableList<Item extends SortableItem>({ items, className, onMove, children }: SortableListProps<Item>) {
   const listRef = React.useRef<HTMLOListElement>(null)
   const sensors = useSensors(

@@ -88,7 +88,6 @@ const REVEAL_MS = 520;
 const STROKE_MS = 600;
 const GLIDE_MS = 520;
 
-/** Draws each line of an arrow from its start to its end. */
 function drawStrokes(group: SVGGElement, delay: number): void {
   for (const path of group.querySelectorAll('path')) {
     if (path.hasAttribute('stroke-dasharray')) continue;
@@ -160,7 +159,6 @@ export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'w
   return (fitted && calculateFocusedViewport(bounds, container, fitted.zoom, 0)) ?? { zoom: 1 };
 }
 
-// Glides to `bounds` and returns the part of the board that will be in view. A talk keeps its own view.
 export function focusBounds(
   board: PlaitBoard,
   bounds: Rect,

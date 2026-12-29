@@ -11,7 +11,6 @@ import { usePresentAction } from './use-present-action';
 
 const KEEPS_ENTER = 'form, input, textarea, [contenteditable="true"], [role="dialog"], [role="menu"]';
 
-// Cmd or Ctrl with Enter, except where that key already sends or saves something.
 function PresentShortcut() {
   const { run } = usePresentAction();
   const start = useEffectEvent(run);
@@ -37,7 +36,6 @@ export function PresentMode() {
   const isInRoom = useOptionalYjsCollaboration() !== null;
   const presenting = usePresentStore((store) => store.presenting);
 
-  // A talk belongs to its board, which leaves with this component.
   useEffect(() => () => usePresentStore.setState({ presenting: null }), []);
 
   if (mountedBoard !== board) return null;

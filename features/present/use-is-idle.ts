@@ -2,7 +2,6 @@ import { useEffect, useState, type RefObject } from 'react';
 
 const IDLE_MS = 2600;
 
-// True after a pause, but never on touch, or while the pointer or the keyboard is on the bar.
 export function useIsIdle(barRef: RefObject<HTMLElement | null>): boolean {
   const [isIdle, setIsIdle] = useState(false);
 

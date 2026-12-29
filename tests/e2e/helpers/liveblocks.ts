@@ -47,7 +47,6 @@ export async function fakeLiveblocks(page: Page | BrowserContext) {
     sockets.clear();
   }
 
-  /** Someone else enters the room with `presence`. */
   function addPeer(actor: number, presence: object) {
     send({ type: USER_JOINED, actor, id: `anon_${actor}`, info: {}, scopes: SCOPES });
     send({ type: UPDATE_PRESENCE, actor, data: presence, targetActor: OWN_ACTOR });

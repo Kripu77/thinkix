@@ -34,7 +34,6 @@ export class FrameComponent
   extends CommonElementFlavour<PlaitElement, PlaitBoard, FrameRef>
   implements OnContextChanged<PlaitElement, PlaitBoard>
 {
-  // Plain SVG, so it stays crisp in hand-drawn mode and looks the same in an exported image.
   private readonly slide = createRect({ x: 0, y: 0, width: 0, height: 0 });
   private activeGenerator!: ActiveGenerator;
 
@@ -65,7 +64,6 @@ export class FrameComponent
     previous: PlaitPluginElementContext<PlaitElement, PlaitBoard>,
   ): void {
     if (current.selected || previous.selected) this.drawSelection();
-    // The board's theme and zoom, and the number of a frame, change without the frame itself.
     this.drawSlide();
     this.drawName();
   }
@@ -90,7 +88,6 @@ export class FrameComponent
       height,
       fill: getBoardFillColors(theme).surface,
       stroke: getGridColors('blank', theme).primary,
-      // One that came in broken cannot be held, so it should not show either.
       visibility: isFrame(this.element) ? 'visible' : 'hidden',
     };
     Object.entries(attributes).forEach(([name, value]) => this.slide.setAttribute(name, `${value}`));

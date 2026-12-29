@@ -24,13 +24,11 @@ const COPY_GAP = 80;
 const isSamePoint = (a: Point, b: Point) => a[0] === b[0] && a[1] === b[1];
 const movePoint = ([x, y]: Point, [offsetX, offsetY]: Point): Point => [x + offsetX, y + offsetY];
 
-// Takes the contents of a frame along when it is moved, copied or cut, but not when it is deleted.
 export function withFrameClipboard(board: PlaitBoard): PlaitBoard {
   const { getRelatedFragment, getDeletedFragment, buildFragment, insertFragment } = board;
   let isMoveOnly = true;
   let copiedRect: RectangleClient | null = null;
 
-  // Plait asks for related elements to delete and to copy as well, which both need another answer.
   const withoutRelatedMembers = <T,>(run: () => T): T => {
     isMoveOnly = false;
     try {
@@ -46,7 +44,6 @@ export function withFrameClipboard(board: PlaitBoard): PlaitBoard {
     return getMembers(board.children, frameIds).filter(({ id }) => !known.has(id));
   };
 
-  // Arrows between two copied shapes come along, even one that is in no frame.
   const getArrowsBetween = (elements: PlaitElement[]) => {
     const ids = new Set(elements.map(({ id }) => id));
     return board.children
@@ -91,7 +88,7 @@ export function withFrameClipboard(board: PlaitBoard): PlaitBoard {
 
     const copies = sortFrames(elements);
     let offset = targetPoint;
-    // Plait puts a duplicate over the middle of the original, where a frame would hide behind it.
+    // Plait puts a duplicate over the original, where a frame would hide.
     const isInPlace =
       operationType === WritableClipboardOperationType.duplicate &&
       copiedRect !== null &&

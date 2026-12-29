@@ -51,7 +51,6 @@ function watchFullscreen(onChange: () => void) {
 
 function FullscreenButton() {
   const isFullscreen = useSyncExternalStore(watchFullscreen, () => document.fullscreenElement !== null);
-  // iPhones have no full screen for pages.
   if (!document.fullscreenEnabled) return null;
 
   const toggle = () => {
@@ -86,7 +85,6 @@ function FollowerCount({ count }: { count: number }) {
 
 interface TalkBarProps {
   frames: Frame[];
-  // One past the last frame is the whole board.
   position: number;
   isIdle: boolean;
   isLaserOn: boolean;
@@ -129,7 +127,7 @@ export function TalkBar({
         aria-label="Presentation controls"
         className={cn(THEME.toolbar.container, 'pointer-events-auto max-w-full')}
         data-testid="talk-bar"
-        // A clicked button would keep the keyboard, and Space would press it again instead of moving on.
+        // A clicked button keeps the keyboard, and Space would press it again.
         onMouseDown={(event) => event.preventDefault()}
         ref={ref}
         role="toolbar"

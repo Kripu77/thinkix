@@ -41,7 +41,6 @@ async function assertImagesLoad(roots: Element[]): Promise<void> {
   }
 }
 
-/** Selecting a frame does not select what is in it. */
 function getSelectedWithContents(board: PlaitBoard): PlaitElement[] {
   const selected = getSelectedElements(board);
   const frameIds = new Set(selected.filter(isFrame).map(({ id }) => id));
@@ -50,7 +49,7 @@ function getSelectedWithContents(board: PlaitBoard): PlaitElement[] {
 
 async function renderElements(board: PlaitBoard): Promise<string> {
   const elements = getSelectedWithContents(board);
-  // Plait never settles when an image fails to load, so check them first.
+  // Plait never settles when an image fails to load.
   await assertImagesLoad(
     elements.length > 0 ? elements.map(PlaitElement.getElementG) : [PlaitBoard.getHost(board)],
   );

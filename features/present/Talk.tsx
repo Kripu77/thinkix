@@ -102,7 +102,6 @@ export function Talk({ presenting }: { presenting: Presenting }) {
 
     const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
     const frame = /^[1-9]$/.test(key) ? frames[Number(key) - 1] : undefined;
-    // The open list takes its own arrows, letters and Esc.
     if (isListOpen && !frame) return;
     const isOnButton = target instanceof Element && target.closest('button') !== null;
     if (isOnButton && (key === 'Enter' || key === ' ')) return;

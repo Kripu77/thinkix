@@ -57,7 +57,6 @@ const listFrames = (board: PlaitBoard) =>
 const OLD = ['Old', ['held']];
 
 beforeEach(() => {
-  // happy-dom has no storage and no layout.
   vi.stubGlobal('localStorage', { getItem: () => null });
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 2000, 1500));
 });

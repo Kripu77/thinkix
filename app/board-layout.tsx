@@ -40,7 +40,6 @@ const AgentPane = dynamic(() => import('@/features/agent').then((mod) => mod.Age
 
 interface BoardLayoutProps {
   roomId: string | null;
-  // The same room once its board is open.
   openRoomId: string | null;
   onShare: () => void;
   onLeave: () => void;
@@ -66,7 +65,6 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isInTalk, toggleAgent]);
 
-  // Hiding waits for the fade. Showing does not, because the keyboard goes back to a button at once.
   const fade = isInTalk
     ? 'invisible opacity-0 transition-[opacity,visibility] duration-200'
     : 'transition-opacity duration-200';
@@ -76,7 +74,6 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
       className={cn(
         'pointer-events-none @container absolute inset-0 z-50',
         fade,
-        // The board takes the pane's place at once. The bars stay where they were while they fade.
         isInTalk && isAgentOpen && 'sm:right-(--agent-width)',
       )}
       inert={isInTalk}

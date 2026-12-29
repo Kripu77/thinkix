@@ -109,7 +109,6 @@ export async function drawFrames(page: Page): Promise<Corners[]> {
   });
 }
 
-/** The frame is whole in the room above the bar, and fills it one way or the other. */
 export const expectFitted = (bar: Locator, frame: Corners) =>
   expect
     .poll(() =>

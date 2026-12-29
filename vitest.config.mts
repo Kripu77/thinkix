@@ -33,7 +33,6 @@ export default defineConfig({
       {
         extends: true,
         test: {
-          // Everything else runs against mocks of Plait, so a plugin is only really tested here.
           name: 'plait',
           include: ['tests/plait/**/*.test.{ts,tsx}'],
           server: { deps: { inline: [/plait/, /roughjs/, /is-hotkey/] } },

@@ -40,7 +40,6 @@ const stroke = (id: string, [x, y]: Point, frameId?: string): PlaitElement => ({
 
 async function render(elements: PlaitElement[]): Promise<PlaitBoard> {
   const board = await renderBoard(elements, [withScribble, withFrames]);
-  // Scrolled so that a place on the screen is the same place on the board.
   PlaitBoard.getHost(board).getBoundingClientRect = () => {
     const { x, y } = getViewBox(board);
     return new DOMRect(x, y, 2000, 1500);
@@ -71,7 +70,6 @@ async function drag(board: PlaitBoard, ...path: Point[]) {
 }
 
 beforeEach(() => {
-  // happy-dom has no storage and no layout.
   vi.stubGlobal('localStorage', { getItem: () => null });
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 2000, 1500));
 });
@@ -196,7 +194,6 @@ it('puts the copies of grouped strokes in a group of their own', async () => {
   ]);
   await act(async () => {
     duplicateElements(board, [find(board, 'f')], [1000, 100]);
-    // Plait selects the copies in a timeout.
     await new Promise((resolve) => setTimeout(resolve));
   });
 

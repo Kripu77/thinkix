@@ -13,7 +13,6 @@ test('a frame moved by keyboard is announced, undoes in one step and stays after
   await expect(rows).toHaveText(['1Opening', '2Pricing', '3Thanks']);
 
   await page.getByRole('button', { name: 'Move Thanks' }).focus();
-  // The list only hears arrow keys a moment after the press that picks a row up, as when a person holds the key.
   await page.keyboard.press('Space', { delay: 50 });
   await expect(page.getByRole('status')).toHaveText('Thanks, at 3 of 3');
   await page.keyboard.press('ArrowUp');

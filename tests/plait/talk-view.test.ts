@@ -27,7 +27,6 @@ const runTouch = (board: PlaitBoard) =>
 beforeEach(() => {
   vi.stubGlobal('localStorage', { getItem: () => null });
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1000, 800));
-  // Every glide then ends at once.
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
 });
 

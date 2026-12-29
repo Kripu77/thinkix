@@ -18,7 +18,6 @@ export function FrameList() {
       className={cn(
         'pointer-events-none absolute inset-y-18 left-4 z-40 flex w-58 flex-col',
         '@max-2xl:top-auto @max-2xl:right-4 @max-2xl:w-auto',
-        // The grid menu has its own bar there, except on small screens.
         !state.isMobile && '@max-2xl:bottom-31',
         state.isPencilMode && '@2xl:pt-12',
         isCommenting && '@max-2xl:hidden',
@@ -28,7 +27,6 @@ export function FrameList() {
       inert={!isOpen}
     >
       {(isOpen || wasToggled) && (
-        // A closed list would go on redrawing its pictures.
         <Activity mode={isOpen ? 'visible' : 'hidden'}>
           <FramePanel />
         </Activity>

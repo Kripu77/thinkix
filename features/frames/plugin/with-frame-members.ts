@@ -17,7 +17,6 @@ import { getFrames } from '@thinkix/plait-utils';
 import { toast } from '@thinkix/ui';
 import { findLandings, settleMoved } from './frame-members';
 
-// Keeps frames behind everything else, and puts a new item in the frame it lands in.
 function adjustToFrames(board: PlaitBoard, operation: PlaitOperation): PlaitOperation {
   const frames = getFrames(board);
   if (operation.type === 'insert_node' && operation.path.length === 1) {
@@ -26,10 +25,9 @@ function adjustToFrames(board: PlaitBoard, operation: PlaitOperation): PlaitOper
     if (isFrame(node)) return { ...operation, path: [Math.min(index, frames.length)] };
     const path = [Math.max(index, frames.length)];
     if (PlaitGroupElement.isGroup(node) || frames.some(({ id }) => id === node.frameId)) return { ...operation, path };
-    // It is not drawn yet, and a mind map only has a size once it is: its corner decides.
     const frame = findFrameFor(node, RectangleClient.getRectangleByPoints(node.points ?? []), frames);
     if (!frame) return { ...operation, path };
-    // Drawing tools select the very object they added, so a copy would lose the selection.
+    // Drawing tools select what they added, so a copy loses the selection.
     const member = Object.isFrozen(node) ? { ...node } : node;
     return { ...operation, path, node: Object.assign(member, { frameId: frame.id }) };
   }
@@ -56,7 +54,6 @@ export function withFrameMembers(board: PlaitBoard): PlaitBoard {
     }
   };
 
-  // Plait keeps moving what it picked up at the press, also what someone else took out of the frame since.
   const isTakenOut = ({ id, frameId }: PlaitElement) => {
     const frameIdAtPress = childrenAtPress.find((element) => element.id === id)?.frameId;
     return (
@@ -93,7 +90,7 @@ export function withFrameMembers(board: PlaitBoard): PlaitBoard {
     const moving = getMovingElements(board);
     if (moving.length > 0) {
       lightUp(findLandings(board, moving).map(({ frame }) => frame));
-      // Plait drops the operations of this change once it returns. The board can be saved before the pointer lifts.
+      // Plait drops the operations of this change once it returns.
       queueMicrotask(() => settleMoved(board, moving));
     }
     if (regroupedIds.size > 0) {

@@ -46,7 +46,6 @@ export function toPoint(board: PlaitBoard, { x, y, elementId, offsetX = 0, offse
   return rotatePointsByElement([point], element)?.[0] ?? point;
 }
 
-/** The board scrolls only one screen past its elements, which is less of it the closer you zoom. */
 export function canScrollTo(board: PlaitBoard, { origination: [x, y], zoom }: Camera): boolean {
   const [left, top, width, height] = calcNewViewBox(board, zoom);
   const screen = PlaitBoard.getBoardContainer(board).getBoundingClientRect();

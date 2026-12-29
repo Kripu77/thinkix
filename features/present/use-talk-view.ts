@@ -23,7 +23,6 @@ export function useTalkView(frameId: string | null): void {
     [],
   );
 
-  // Before paint, once the side panels have given up their space.
   useLayoutEffect(() => {
     if (!isOnBoard) return;
     if (shownId.current === frameId) {
@@ -50,7 +49,6 @@ export function useTalkView(frameId: string | null): void {
   }, [board]);
 }
 
-// Picks a tool for as long as the talk lasts. A drag that ends the talk keeps it until the pointer lifts.
 export function useTalkTool(tool: DrawingTool): void {
   const { state, setActiveTool } = useBoardState();
   const pickTool = useEffectEvent(() => {

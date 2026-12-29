@@ -29,7 +29,6 @@ export function fitFrame(board: PlaitBoard, frame: Frame): void {
   settleFrame(board, frame.id);
 }
 
-// Grows the short side to 16:9 around the middle, so nothing inside is cut off.
 export function widenFrame(board: PlaitBoard, frame: Frame): void {
   const { x, y, width, height } = getFrameRect(frame);
   const newWidth = Math.max(width, height * RATIO);

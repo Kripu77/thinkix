@@ -25,7 +25,6 @@ interface PresentStore {
 
 export const usePresentStore = create<PresentStore>(() => ({ presenting: null, showsComments: false }));
 
-// What the keyboard was on before the talk: something on the page, and what was selected if that was the board.
 interface Focus {
   element: Element | null;
   selectedIds: string[] | null;
@@ -41,7 +40,6 @@ export function useIsInTalk(): boolean {
   return isPresenting || typeof session?.following === 'number';
 }
 
-// A talk starts without comments, and showing them there leaves the person's own choice alone.
 export function useShowsComments(): boolean {
   const isInTalk = useIsInTalk();
   const showsComments = usePresentStore((store) => store.showsComments);
@@ -55,7 +53,6 @@ export function enterTalk(board: PlaitBoard): Camera {
   const home = holdCamera(board);
   useCommentStore.getState().stopCommenting();
   usePresentStore.setState({ showsComments: false });
-  // One left from before would cover the bar.
   toast.dismiss();
   getSelectedElements(board).flatMap(getTextManages).forEach((text) => text.exitCallback?.());
   // Plait takes keys, copy and paste only while the board has a selection.
@@ -81,7 +78,6 @@ export function startPresenting(board: PlaitBoard, frameId?: string): void {
   usePresentStore.setState({ presenting: { frameId: first.id, startedAt: Date.now() } });
 }
 
-// Null shows the whole board.
 export function presentFrame(frameId: string | null): void {
   usePresentStore.setState(({ presenting }) => ({ presenting: presenting && { ...presenting, frameId } }));
 }
@@ -96,7 +92,6 @@ export function endPresenting(board: PlaitBoard): void {
   });
 }
 
-// Call once the bars are back. What had the focus may have left with them, and then Present takes it.
 export function restoreFocus(board: PlaitBoard): void {
   const { element, selectedIds } = focusBefore;
   const target = element?.isConnected ? element : document.querySelector('[data-present]');

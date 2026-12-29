@@ -61,7 +61,7 @@ export const withScribbleClipboard = (board: PlaitBoard) => {
     targetPoint: Point,
     operationType?: WritableClipboardOperationType
   ) => {
-    // Plait gives copied groups their new ids in here, so read the strokes after it.
+    // Plait renames copied groups in here, so read the strokes after it.
     insertFragment(clipboardData, targetPoint, operationType);
     const scribbleElements = clipboardData?.elements?.filter(ScribbleElement.isScribble);
     if (scribbleElements?.length) {

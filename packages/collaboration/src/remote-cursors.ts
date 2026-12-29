@@ -43,7 +43,6 @@ export function toBoardCursor(board: PlaitBoard, clientX: number, clientY: numbe
   return { x, y };
 }
 
-/** The other way round: where a point on the board is in this window. */
 export function toClientPoint(board: PlaitBoard, x: number, y: number) {
   return toScreenPointFromHostPoint(board, toHostPointFromViewBoxPoint(board, [x, y]));
 }

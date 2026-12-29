@@ -12,7 +12,6 @@ import { FrameRow } from './FrameRow';
 import { FRAME_LIST_BUTTON_ID, setFrameListOpen } from './frame-list-store';
 import { useBoardItems } from '@/features/board/hooks/use-board-items';
 
-// The toolbar, and below it the bar and name of the frame that opens.
 const TOP_BARS_HEIGHT = 108;
 const BOTTOM_BARS_HEIGHT = 72;
 const FRAME_PADDING = 32;
@@ -54,7 +53,6 @@ export default function FramePanel() {
   const frames = useMemo(() => sortFrames(items), [items]);
   const panelRef = useRef<HTMLElement>(null);
 
-  // The board renders on every step of a pan, which the whole sortable list need not do.
   const list = useMemo(
     () => (
       <SortableList
@@ -81,7 +79,6 @@ export default function FramePanel() {
       className={cn(
         THEME.surface.floating,
         'pointer-events-auto flex min-h-0 flex-col',
-        // Closing takes it off the page at once, which would leave nothing to shrink.
         'transition-[display] transition-discrete duration-200',
       )}
       ref={panelRef}

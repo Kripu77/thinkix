@@ -7,7 +7,6 @@ import { withScribble } from '@/features/board/plugins/scribble';
 import { BoardDoc } from '../../packages/collaboration/src/board-doc';
 import { renderBoard } from './render-board';
 
-/** Longer than Yjs waits by default before it starts a new step. */
 const PAUSE_MS = 550;
 const stroke = (id: string, x = 0): PlaitElement => ({ id, type: 'scribble', shape: 'ink', points: [[x, 0], [x + 50, 0], [x + 50, 50]] });
 

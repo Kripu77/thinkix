@@ -5,7 +5,6 @@ import type { PlaitBoard, PlaitElement, PlaitPlugin } from '@plait/core';
 import { withDraw } from '@plait/draw';
 import { withMind } from '@plait/mind';
 
-/** Mounts a real Plait board. `plugins` run after Plait's own, as in BoardCanvas. */
 export async function renderBoard(elements: PlaitElement[] = [], plugins: PlaitPlugin[] = []): Promise<PlaitBoard> {
   let board: PlaitBoard | undefined;
   await act(async () => {

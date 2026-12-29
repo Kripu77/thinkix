@@ -34,7 +34,6 @@ test('Present follows a talk that is running, from every place that offers it', 
   const stop = page.getByRole('button', { name: 'Stop following' });
   const starts = [
     () => page.getByTestId('present-button').click(),
-    // The card says the whole name, the frame's bar only the first word.
     () => page.locator('button[aria-label="Follow Amber Falcon"]:not([data-present])').click(),
     async () => {
       await page.keyboard.press(`${MOD}+k`);
@@ -48,7 +47,6 @@ test('Present follows a talk that is running, from every place that offers it', 
     await expect(page.getByTestId('board-toolbar')).toBeHidden();
     await stop.click();
     await expect(page.getByTestId('board-toolbar')).toBeVisible();
-    // Following moved the view, so the frame is picked in the list.
     await page.getByRole('complementary', { name: 'Frames' }).getByText('Frame 1').click();
   }
 

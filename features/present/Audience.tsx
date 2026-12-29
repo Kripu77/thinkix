@@ -19,7 +19,7 @@ function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: (
   const letGo = useEffectEvent(onLetGo);
   const showAgain = useEffectEvent(() => showFrame(board, frameId));
 
-  // Before the view moves to the talk, which useTalkView does in the same phase.
+  // useTalkView moves the view in the same phase, so this comes first.
   useLayoutEffect(() => {
     const home = enterTalk(board);
     return () => {
@@ -50,10 +50,9 @@ function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: (
     window.addEventListener(
       'pointerup',
       () => {
-        // Any press stops the view, and this one was not a drag.
         if (press) showAgain();
         press = null;
-        // Plait gives the board the keyboard after a press, and with it Delete and paste.
+        // Plait gives the board the keyboard after a press, and with it Delete.
         board.selection = null;
       },
       { signal },
@@ -61,7 +60,6 @@ function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: (
     window.addEventListener(
       'keydown',
       ({ key, metaKey, ctrlKey, altKey, shiftKey, repeat, target }) => {
-        // An open comment takes Esc first.
         if (key === 'Escape' && !isCommentOpen(useCommentStore.getState())) letGo();
         const isTyping = target instanceof Element && target.closest('textarea') !== null;
         const hasModifier = metaKey || ctrlKey || altKey || shiftKey;
@@ -89,7 +87,6 @@ function FollowBorder({ leader }: { leader: Presenter }) {
   );
 }
 
-// The width follows from the words and buttons inside, so there is none that CSS could start from.
 function useSmoothWidth(ref: RefObject<HTMLElement | null>, content: string): void {
   const lastWidth = useRef<number>(undefined);
 
@@ -137,7 +134,6 @@ function FollowCard({ presenter, isFollowing, isAsking, onFollow, onLetGo, onDec
           </Button>
         </>
       )}
-      {/* One button for both, so the keyboard stays on it. */}
       <Button key="follow" onClick={isFollowing ? onLetGo : onFollow} variant={isAsking ? 'default' : 'ghost'}>
         {label}
       </Button>
@@ -145,7 +141,6 @@ function FollowCard({ presenter, isFollowing, isAsking, onFollow, onLetGo, onDec
   );
 }
 
-// Never follows on its own, except for someone who arrives during a talk: see useFollowOnArrival.
 export function Audience() {
   const { presenters, following, setFollowing } = useYjsCollaboration();
   const isPresenting = useIsPresenting();
@@ -169,7 +164,6 @@ export function Audience() {
       setFollowing(newestTalk);
     } else {
       setFollowing(null);
-      // Empty for a talk that was over before the board was here.
       if (!leaderName.current) return;
       toast(`${leaderName.current} stopped presenting`, { description: 'You can move around freely again.' });
     }

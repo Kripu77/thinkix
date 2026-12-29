@@ -14,7 +14,6 @@ const UPDATE_YDOC = 301;
 const encode = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64');
 const decode = (text: string) => new Uint8Array(Buffer.from(text, 'base64'));
 
-/** A room that keeps the board and passes every change on, so pages that join it see each other's edits and presence. */
 export function createSharedRoom() {
   const doc = new Y.Doc();
   const actors = new Map<WebSocketRoute, number>();
@@ -49,7 +48,6 @@ export function createSharedRoom() {
 
   async function join(page: Page) {
     let socket: WebSocketRoute | undefined;
-    // Playwright does not report the socket of a page that is closed or loaded again.
     const leaveOldSocket = () => socket && leave(socket);
     page.on('close', leaveOldSocket);
     await fakeLiveblocks(page);
@@ -80,7 +78,6 @@ export function createSharedRoom() {
       });
     });
 
-    /** The page comes back on its own, as someone the room has not seen before. */
     async function loseConnection() {
       leaveOldSocket();
       await socket?.close();
@@ -88,7 +85,6 @@ export function createSharedRoom() {
     return { loseConnection };
   }
 
-  /** A slow network: nobody hears what the others show until `run` is done. */
   async function delayPresence(run: () => Promise<unknown>) {
     held = [];
     await run();

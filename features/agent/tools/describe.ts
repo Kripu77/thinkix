@@ -61,7 +61,6 @@ function clusterByDistance(elements: PlaitElement[]): Cluster[] {
 
 export function describeBoard(elements: PlaitElement[]): string {
   const minds = elements.filter((element) => getElementCategory(element) === 'mind');
-  // A frame reaches over everything in it, which would make one cluster of it all.
   const frames = elements.filter(isFrame);
   const clusters = clusterByDistance(elements.filter((element) => !minds.includes(element) && !isFrame(element)));
   const [diagrams, loose] = [true, false].map((isDiagram) =>

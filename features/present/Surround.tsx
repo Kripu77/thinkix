@@ -8,13 +8,11 @@ import { useSurroundStore } from './surround-store';
 
 const FADE_MS = 150;
 
-// Covers the board around the frame on show. It sits in the scroll area, so it moves in the same paint as the board.
 export function Surround() {
   const board = useBoard();
 
   useEffect(() => {
     const layer = document.createElement('div');
-    // Above the comment pins, which are at 30.
     layer.className = 'pointer-events-none relative z-40 h-0';
     const hole = document.createElement('div');
     hole.className = 'absolute shadow-[0_0_0_200vmax_currentcolor]';

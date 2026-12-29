@@ -40,7 +40,6 @@ Example:
     const { matches, errors } = findElements('frame', references, board.children);
     if (errors.length > 0) return fail(errors.join('\n'));
 
-    // Part of a mind map stands for the whole map.
     const items = collect(board, matches.map(({ path }) => board.children[path[0]]));
     if (items.some(isFrame)) return fail('frame: a frame cannot go in a frame');
     const frames = getFrames(board);

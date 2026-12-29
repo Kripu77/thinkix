@@ -8,7 +8,6 @@ import type { CollaborationUser } from '../types';
 
 const IDLE_CHECK_INTERVAL_MS = 5000;
 const ARROW_TIP = 2.4;
-/** How close to a pointer mine has to be to read whose it is. */
 const NEAR_PX = 34;
 
 interface CursorMarkerProps {
@@ -45,7 +44,6 @@ const CursorMarker = memo(function CursorMarker({ user, x, y, hasName }: CursorM
   );
 });
 
-/** Where this tab's pointer is over the board, in the board's own pixels. */
 function useOwnPointer(board: PlaitBoard | null, isWatching: boolean) {
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
 
@@ -68,7 +66,6 @@ function useOwnPointer(board: PlaitBoard | null, isWatching: boolean) {
 interface CursorOverlayProps {
   cursors: RemoteCursors;
   board: PlaitBoard | null;
-  /** Without names, a pointer still says whose it is once mine comes close. */
   showsNames: boolean;
 }
 

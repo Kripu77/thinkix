@@ -14,7 +14,6 @@ const FIT_PADDING = 40;
 
 export const getFrames = (board: PlaitBoard): Frame[] => board.children.filter(isFrame);
 
-/** The place of an item, or of the group it is in, because a group joins and leaves a frame as a whole. */
 export function getItemRect(board: PlaitBoard, item: PlaitElement): RectangleClient {
   return (
     board.getRectangle(getHighestGroup(board, item) ?? item) ?? RectangleClient.getRectangleByPoints(item.points ?? [])
@@ -26,7 +25,6 @@ export function setFrame(board: PlaitBoard, itemId: string, frameId: string | un
   Transforms.setNode(board, { frameId }, [index]);
 }
 
-/** Call it after a frame was drawn or resized. */
 export function settleFrame(board: PlaitBoard, frameId: string): void {
   const frame = getFrames(board).find(({ id }) => id === frameId);
   if (!frame) return;
@@ -36,7 +34,6 @@ export function settleFrame(board: PlaitBoard, frameId: string): void {
   }
 }
 
-/** Adds a frame after the others. */
 export function insertFrame(board: PlaitBoard, fields: Pick<Frame, 'id' | 'name' | 'points'>): void {
   const frames = getFrames(board);
   const orders = placeFrame(frames, fields.id, frames.length);
@@ -48,7 +45,6 @@ export function insertFrame(board: PlaitBoard, fields: Pick<Frame, 'id' | 'name'
   Transforms.insertNode(board, frame, [frames.length]);
 }
 
-/** The corners of a frame around `items`, with room to spare. */
 export function getFitPoints(board: PlaitBoard, items: PlaitElement[]): [Point, Point] {
   const { x, y, width, height } = getRectangleByElements(board, items, true);
   return [

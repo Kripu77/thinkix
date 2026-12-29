@@ -92,7 +92,6 @@ function RemoteCursors({ showsNames }: { showsNames: boolean }) {
   return <CursorOverlay board={board} cursors={useRemoteCursors()} showsNames={showsNames} />;
 }
 
-// A talk shows nobody's cursor, whatever this person chose.
 function ChosenCursors() {
   const visibility = useCursorVisibility();
   const isInTalk = useIsInTalk();
@@ -155,7 +154,6 @@ interface RoomContentProps {
   children: ReactNode;
 }
 
-/** Drawing before the room's content is here would be replaced by it. */
 export function RoomContent({ roomId, onLeave, children }: RoomContentProps) {
   const { board } = useBoardState();
   const session = useOptionalYjsCollaboration();
@@ -168,7 +166,6 @@ export function RoomContent({ roomId, onLeave, children }: RoomContentProps) {
 
 interface CollaborativeBoardProps {
   roomId: string | null;
-  // The part of the page the board fills. What the room shows over the board is drawn there.
   area: HTMLElement | null;
   children: ReactNode;
 }

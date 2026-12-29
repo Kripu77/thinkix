@@ -81,7 +81,7 @@ export function withFrameDraw(board: PlaitBoard): PlaitBoard {
     insertFrame(board, { id, name: `Frame ${getFrames(board).length + 1}`, points });
     settleFrame(board, id);
     BoardTransforms.updatePointerType(board, PlaitPointerType.selection);
-    // Plait draws the frame in a microtask of its own, queued by the insert above.
+    // Plait draws the frame in its own microtask, queued by the insert above.
     queueMicrotask(() => {
       const frame = getFrames(board).find((element) => element.id === id);
       if (frame) editFrameName(frame);
@@ -114,7 +114,6 @@ export function withFrameDraw(board: PlaitBoard): PlaitBoard {
     if (preview) PlaitBoard.getElementTopHost(board).append(preview);
   };
 
-  // Also fires when the pointer is released over a toolbar.
   board.globalPointerUp = (event) => {
     if (drawing && isActive()) {
       const { start: [x, y] } = drawing;
@@ -147,7 +146,6 @@ export function withFrameResize(board: PlaitBoard): PlaitBoard {
       const oppositeCorner = RectangleClient.getCornerPoints(rectangle)[(handleIndex + 2) % 4];
       resizeFrame(board, element.id, getFramePoints(oppositeCorner, endPoint, isShift));
     },
-    // Plait has ended the resize by now, and settling belongs to the same undo step.
     afterResize: ({ element }) => PlaitHistoryBoard.withMerging(board, () => settleFrame(board, element.id)),
   });
 }

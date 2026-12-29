@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 interface BoardLayoutSlotsProps {
   topLeft: ReactNode;
-  // In the middle, until the corners need the room. Then it moves aside, and last of all it shrinks.
   topCenter: ReactNode;
   topRight: ReactNode;
   bottomLeft: ReactNode;

@@ -10,7 +10,7 @@ export function PresentButton() {
       <Button
         aria-disabled={!isReady}
         aria-label={hint}
-        // Attached, so a press keeps the selected frame, which is where the talk starts.
+        // Plait clears the selection on a press outside, unless it is attached.
         className={cn(ATTACHED_ELEMENT_CLASS_NAME, 'h-11 min-w-11 rounded-xl px-3.5 shadow-float aria-disabled:opacity-45')}
         data-present
         data-testid="present-button"

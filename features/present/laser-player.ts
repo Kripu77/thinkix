@@ -2,10 +2,8 @@ import type { PlaitBoard } from '@plait/core';
 import { toClientPoint, type LaserPoint } from '@thinkix/collaboration';
 import { LaserTrail } from '@/features/board/utils';
 
-// Longer than the gap between two messages, so the trail does not wait for the next one.
 const BUFFER_MS = 100;
 
-// Draws someone else's laser at the pace they moved it, a moment later.
 export class LaserPlayer {
   private readonly trail = new LaserTrail();
   private queue: LaserPoint[] = [];
@@ -23,7 +21,6 @@ export class LaserPlayer {
       this.trail.clear();
       return;
     }
-    // Messages overlap, so most points came before.
     const fresh = points.filter(([, , time]) => time > this.lastTime);
     if (fresh.length === 0) return;
     this.lastTime = fresh[fresh.length - 1][2];

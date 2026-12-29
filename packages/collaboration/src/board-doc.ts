@@ -74,7 +74,6 @@ export class BoardDoc {
     }, LOCAL_ORIGIN);
   }
 
-  /** Plait knows where an action ends: a drag, a word or a whole drawing is one step in its history. */
   private isNewAction(): boolean {
     const undos = this.board?.history.undos;
     const step = undos?.at(-1);

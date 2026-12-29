@@ -5,7 +5,6 @@ import { useUpdateMyPresence } from '@liveblocks/react';
 import { PlaitBoard } from '@plait/core';
 import { observeBoardGeometry, toBoardCursor } from '../remote-cursors';
 
-/** Shows the others where this tab's pointer is on the board. */
 export function useSharedCursor(board: PlaitBoard | null): void {
   const updateMyPresence = useUpdateMyPresence();
 

@@ -56,7 +56,6 @@ export interface BoardCanvasProps {
   className?: string;
   children?: ReactNode;
   boardData?: StorageBoard | null;
-  // Run after the shape plugins. Pass the same array on every render.
   plugins: PlaitPlugin[];
 }
 
@@ -188,7 +187,6 @@ function BoardCanvasInner({
 
   const handleChange = (data: BoardChangeData) => {
     setValue(data.children);
-    // Panning, zooming and selecting report a change too, many times a second.
     if (!syncBusContext || data.children === value) return;
 
     const { valid, invalid } = validateBoardElements(data.children);

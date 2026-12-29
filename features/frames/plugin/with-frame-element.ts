@@ -38,7 +38,6 @@ export function withFrameElement(board: PlaitBoard): PlaitBoard {
 
   board.isHit = (element, point, isStrict) => {
     if (!isFrame(element)) return isHit(element, point, isStrict);
-    // Rubbing something out near the edge must not take the frame with it.
     if (PlaitBoard.isPointer(board, ERASER_POINTER)) return false;
     return isOnEdge(board, element, point) || isOnFrameName(element, point);
   };
@@ -58,7 +57,7 @@ export function withFrameElement(board: PlaitBoard): PlaitBoard {
   board.isAlign = (element) => isFrame(element) || isAlign(element);
   board.canAddToGroup = (element) => !isFrame(element) && canAddToGroup(element);
 
-  // Plait drags a selection by any empty place in it, which would take over the inside of a selected frame.
+  // Plait drags a selection by any empty place inside it.
   board.pointerDown = (event) => {
     const point = toPoint(event);
     const hasFrame = getSelectedElements(board).some(isFrame);

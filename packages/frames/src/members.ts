@@ -4,17 +4,11 @@ export function getMembers<T extends BoardItem>(items: readonly T[], frameIds: R
   return items.filter((item) => item.frameId !== undefined && frameIds.has(item.frameId) && !isFrame(item));
 }
 
-/** The frame that holds the centre of `rect`, the smallest when they overlap. A frame never goes in a frame. */
 export function findFrameFor(item: BoardItem, rect: Rect, frames: readonly Frame[]): Frame | undefined {
   if (isFrame(item)) return undefined;
   return frames.filter((frame) => holdsCenter(frame, rect)).sort((a, b) => getArea(a) - getArea(b))[0];
 }
 
-/**
- * The `frameId` to write, by item id, once `frame` was drawn or resized. Loose items whose centre is inside join it,
- * its members whose centre is outside get undefined, and members of other frames stay where they are.
- * Do not call it after a move, which takes members along and never collects.
- */
 export function settleMembers<T extends BoardItem>(
   frame: Frame,
   items: readonly T[],

@@ -34,11 +34,8 @@ interface CollaborationContextValue {
   user: CollaborationUser;
   others: CollaborationUser[];
   userCount: number;
-  /** The others who are presenting. Follow the first: it is the talk that started last. */
   presenters: Presenter[];
-  /** How many people follow what this tab presents. */
   followerCount: number;
-  /** The `startedAt` of the talk this tab follows, which may be over. Null when it follows none. */
   following: number | null;
   isConnected: boolean;
   status: Status;
@@ -46,9 +43,7 @@ interface CollaborationContextValue {
   redoStackSize: number;
   setBoardState: (elements: BoardElement[], theme: PlaitTheme) => void;
   renameUser: (name: string) => void;
-  /** Tells the room what this tab presents, or null once it stops. */
   setPresenting: (presenting: Presenting | null) => void;
-  /** Tells the room which talk this tab follows, by its `startedAt`, or null once it lets go. */
   setFollowing: (talk: number | null) => void;
   reconnect: () => void;
 }
@@ -154,7 +149,6 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
   const user = useMemo(() => ({ id, name, color: getColor(id) }), [id, name]);
   const myTalk = useSelf((self) => self.presence.presenting?.startedAt);
   const following = useSelf((self) => self.presence.following) ?? null;
-  // Cursors and lasers are left out, because this renders the whole page again.
   const sentByOthers = useOthersMapped(
     ({ id, presence: { name, presenting, following } }) => ({ id, name, presenting, following }),
     shallow,

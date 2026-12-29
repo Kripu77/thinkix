@@ -6,9 +6,7 @@ import { surroundOnTheWay, useSurroundStore } from './surround-store';
 const TALK_GLIDE_MS = 720;
 const PULL_BACK = 0.22;
 const BOARD_PADDING = 48;
-// Kept free under every frame, so nothing moves when the bar fades.
 const BAR_HEIGHT = 72;
-// Hides the frame's outline, which only helps while editing.
 const OUTLINE = 3;
 
 function getView(board: PlaitBoard, frameId: string | null): { camera: Camera; hole: Rect | null } | null {
@@ -40,7 +38,6 @@ export function showFrame(board: PlaitBoard, frameId: string | null): void {
   glideTo(board, view.camera, TALK_GLIDE_MS, { pullBack: PULL_BACK, onStep: surroundOnTheWay(view.hole) });
 }
 
-// The same without the glide, for a screen or a frame that changed its shape.
 export function refitFrame(board: PlaitBoard, frameId: string | null): void {
   const view = getView(board, frameId);
   if (!view) return;

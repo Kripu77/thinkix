@@ -4,10 +4,8 @@ import type { Camera } from '@thinkix/frames';
 const DEFAULT_GLIDE_MS = 360;
 
 interface GlideOptions {
-  // How far to zoom out halfway, as a part of the zoom. Also starts the glide gently instead of at full speed.
   pullBack?: number;
   onStep?: (progress: number) => void;
-  // Runs once, when the view has arrived or was stopped.
   onEnd?: () => void;
 }
 
@@ -23,7 +21,6 @@ const heldCameras = new WeakMap<PlaitBoard, Camera>();
 
 export const getHeldCamera = (board: PlaitBoard) => heldCameras.get(board);
 
-// While a camera is held it is the one that gets saved, and focusBounds leaves the view alone.
 export function holdCamera(board: PlaitBoard): Camera {
   // A copy, so that releasing an earlier hold does not end this one.
   const held = { ...(getHeldCamera(board) ?? getCamera(board)) };
@@ -38,7 +35,6 @@ export function releaseCamera(board: PlaitBoard, held: Camera): void {
 const easeOut = (time: number) => 1 - (1 - time) ** 3;
 const easeInOut = (time: number) => (time < 0.5 ? 4 * time ** 3 : 1 - (2 - 2 * time) ** 3 / 2);
 
-// Moves in straight lines through the middle of the view, so nothing swings sideways while the zoom changes.
 function getCameraBetween(from: Camera, to: Camera, progress: number, { width, height }: DOMRect, dip: number): Camera {
   const zoom = from.zoom * (to.zoom / from.zoom) ** progress * (1 - dip);
   const getOrigin = (axis: 0 | 1, size: number) => {
@@ -56,7 +52,6 @@ export function moveTo(board: PlaitBoard, { origination, zoom }: Camera): void {
   BoardTransforms.updateViewport(board, origination, zoom);
 }
 
-// The person stops it by moving the board. A newer glide starts from where an older one was.
 export function glideTo(
   board: PlaitBoard,
   target: Camera,

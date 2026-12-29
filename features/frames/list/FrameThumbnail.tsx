@@ -8,7 +8,7 @@ import { useBoardItems } from '@/features/board/hooks/use-board-items';
 const REDRAW_PAUSE_MS = 150;
 const DRAWING_CHANGES = { attributes: true, characterData: true, childList: true, subtree: true };
 
-// Copies a drawing. Its ids get a prefix, or its masks would point into the original.
+// Without new ids, its masks would point into the original.
 function copyDrawing(drawing: SVGGElement, idPrefix: string): Node {
   const copy = document.createDocumentFragment();
   copy.append(drawing.cloneNode(true));
@@ -19,7 +19,6 @@ function copyDrawing(drawing: SVGGElement, idPrefix: string): Node {
   return copy;
 }
 
-// What is inside a frame, kept up to date while it is mounted. Fills the width it is given.
 export function FrameThumbnail({ frame }: { frame: Frame }) {
   const board = useBoard();
   const items = useBoardItems();
@@ -48,7 +47,7 @@ export function FrameThumbnail({ frame }: { frame: Frame }) {
       clearTimeout(timer);
       timer = setTimeout(draw, REDRAW_PAUSE_MS);
     };
-    // Watches the drawings and not the data, because text and themes are drawn a moment after their data changes.
+    // Text and themes are drawn a moment after their data changes.
     const observer = new MutationObserver(redrawAfterPause);
     drawings.forEach((drawing) => observer.observe(drawing, DRAWING_CHANGES));
 
