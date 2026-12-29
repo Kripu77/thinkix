@@ -1,4 +1,4 @@
-import { Activity, type ReactNode } from 'react';
+import { Activity, memo, type ReactNode } from 'react';
 import { HeldContent, cn } from '@thinkix/ui';
 
 interface FadeProps {
@@ -10,7 +10,8 @@ interface FadeProps {
 export const getFadeClass = (isShown: boolean) =>
   cn('duration-200', isShown ? 'transition-[opacity,translate]' : 'invisible opacity-0 transition-[opacity,translate,visibility]');
 
-export function Fade({ isShown, className, children }: FadeProps) {
+// A hidden Activity costs a commit each time it is given new props.
+export const Fade = memo(function Fade({ isShown, className, children }: FadeProps) {
   return (
     <div
       className={cn('pointer-events-none absolute inset-0', getFadeClass(isShown), className)}
@@ -23,4 +24,4 @@ export function Fade({ isShown, className, children }: FadeProps) {
       </Activity>
     </div>
   );
-}
+});
