@@ -6,6 +6,7 @@ import {
   getMembers,
   isFrame,
   placeFrame,
+  settleMembers,
   sortFrames,
   type Frame,
   type Point,
@@ -36,6 +37,25 @@ describe('membership', () => {
   it('never puts a frame in a frame', () => {
     expect(findFrameFor(small, { x: 100, y: 100, width: 100, height: 100 }, [large])).toBeUndefined();
     expect(getMembers([{ ...small, frameId: 'large' }, shape('a', 'large')], new Set(['large']))).toHaveLength(1);
+  });
+});
+
+describe('settling members after a frame is drawn or resized', () => {
+  const resized = frame('f', 'a0', [[0, 0], [100, 100]]);
+  const inside = { x: 90, y: 40, width: 16, height: 20 };
+  const outside = { x: 95, y: 40, width: 16, height: 20 };
+
+  it.each([
+    ['a loose item inside joins', shape('a'), inside, [['a', 'f']]],
+    ['a loose item outside stays loose', shape('a'), outside, []],
+    ['a member inside stays', shape('a', 'f'), inside, []],
+    ['a member outside is freed', shape('a', 'f'), outside, [['a', undefined]]],
+    ['a member of another frame stays there', shape('a', 'other'), inside, []],
+    ['an item of a deleted frame counts as loose', shape('a', 'deleted'), inside, [['a', 'f']]],
+    ['an item of a deleted frame outside is not touched', shape('a', 'deleted'), outside, []],
+    ['a frame inside never joins', frame('small'), inside, []],
+  ])('%s', (_, item, rect, changes) => {
+    expect([...settleMembers(resized, [resized, frame('other'), item], () => rect)]).toEqual(changes);
   });
 });
 
