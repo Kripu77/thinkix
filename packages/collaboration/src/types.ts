@@ -4,11 +4,6 @@ export type CollaborationUser = {
   color: string;
 };
 
-export type Cursor = {
-  x: number;
-  y: number;
-};
-
 export interface BoardElement {
   id: string;
   type?: string;

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import * as Y from 'yjs';
-import { BoardTransforms, PlaitBoard, Transforms, cacheSelectedElements, isDragging, type PlaitElement, type Point } from '@plait/core';
+import { BoardTransforms, PlaitBoard, Transforms, cacheSelectedElements, isDragging, type PlaitElement, type PlaitPlugin, type Point } from '@plait/core';
 import { BoardCreationMode, setCreationMode } from '@plait/common';
 import { ArrowLineMarkerType, ArrowLineShape, BasicShapes, createArrowLineElement, createGeometryElement } from '@plait/draw';
 import { TooltipProvider } from '@thinkix/ui';
@@ -10,6 +10,8 @@ import { SyncBusProvider, useSyncBus, type BoardElement } from '@thinkix/collabo
 import { BoardCanvas } from '@/features/board/components/BoardCanvas';
 import { BoardProvider, useBoardState } from '@/features/board/hooks/use-board-state';
 import { BoardDoc } from '../src/board-doc';
+
+const NO_PLUGINS: PlaitPlugin[] = [];
 
 vi.unmock('@plait/core');
 vi.unmock('@plait-board/react-board');
@@ -61,7 +63,7 @@ async function openRoom(elements: PlaitElement[]) {
     <TooltipProvider>
       <BoardProvider>
         <SyncBusProvider>
-          <BoardCanvas />
+          <BoardCanvas plugins={NO_PLUGINS} />
           <Room />
         </SyncBusProvider>
       </BoardProvider>

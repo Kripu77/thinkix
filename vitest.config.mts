@@ -7,18 +7,35 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'happy-dom',
-    setupFiles: ['./tests/__mocks__/setup.mts'],
     server: { deps: { inline: ['@plait-board/react-board'] } },
-    include: [
-      'tests/**/*.test.{ts,tsx}',
-      'packages/ui/**/*.test.{ts,tsx}',
-      'packages/ai/**/*.test.{ts,tsx}',
-      'packages/plait-utils/**/*.test.{ts,tsx}',
-      'packages/storage/**/*.test.{ts,tsx}',
-      'packages/shared/**/*.test.{ts,tsx}',
-      'packages/file-utils/**/*.test.{ts,tsx}',
-      'packages/mermaid-to-thinkix/**/*.test.{ts,tsx}',
-      'packages/collaboration/**/*.test.{ts,tsx}',
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'default',
+          setupFiles: ['./tests/__mocks__/setup.mts'],
+          include: [
+            'tests/**/*.test.{ts,tsx}',
+            'packages/ui/**/*.test.{ts,tsx}',
+            'packages/ai/**/*.test.{ts,tsx}',
+            'packages/plait-utils/**/*.test.{ts,tsx}',
+            'packages/storage/**/*.test.{ts,tsx}',
+            'packages/shared/**/*.test.{ts,tsx}',
+            'packages/file-utils/**/*.test.{ts,tsx}',
+            'packages/mermaid-to-thinkix/**/*.test.{ts,tsx}',
+            'packages/collaboration/**/*.test.{ts,tsx}',
+          ],
+          exclude: ['tests/plait/**'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'plait',
+          include: ['tests/plait/**/*.test.{ts,tsx}'],
+          server: { deps: { inline: [/plait/, /roughjs/, /is-hotkey/] } },
+        },
+      },
     ],
     exclude: [
       'node_modules/**',

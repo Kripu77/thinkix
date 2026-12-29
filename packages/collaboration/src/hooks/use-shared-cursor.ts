@@ -1,41 +1,31 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { useOthers, useUpdateMyPresence } from '@liveblocks/react';
-import { PlaitBoard } from '@plait/core';
-import { observeBoardGeometry, toBoardCursor, trackRemoteCursors, type RemoteCursors } from '../remote-cursors';
+import { useEffect } from 'react';
+import { useUpdateMyPresence } from '@liveblocks/react';
+import { PlaitBoard, throttleRAF } from '@plait/core';
+import { toBoardPoint } from '@thinkix/plait-utils';
+import { observeBoardGeometry } from '../remote-cursors';
 
-const NO_CURSORS: RemoteCursors = new Map();
-
-export function useCursorTracking(board: PlaitBoard | null): RemoteCursors {
+export function useSharedCursor(board: PlaitBoard | null): void {
   const updateMyPresence = useUpdateMyPresence();
-  const others = useOthers();
-  const [tracked, setTracked] = useState({ others, cursors: NO_CURSORS });
-
-  if (tracked.others !== others) {
-    // eslint-disable-next-line react-hooks/purity -- the arrival time is what makes a cursor idle later
-    setTracked({ others, cursors: trackRemoteCursors(tracked.cursors, others, Date.now()) });
-  }
 
   useEffect(() => {
     if (!board) return;
     const container = PlaitBoard.getBoardContainer(board);
-    let frame = 0;
     let pointer: { clientX: number; clientY: number } | null = null;
 
-    const publish = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        if (pointer) updateMyPresence({ cursor: toBoardCursor(board, pointer.clientX, pointer.clientY) });
+    const publish = () =>
+      throttleRAF(board, 'shared-cursor', () => {
+        if (!pointer) return;
+        const [x, y] = toBoardPoint(board, pointer.clientX, pointer.clientY);
+        updateMyPresence({ cursor: { x, y } });
       });
-    };
     const handlePointerMove = ({ target, clientX, clientY }: PointerEvent) => {
       if (!(target instanceof Node) || !container.contains(target)) return;
       pointer = { clientX, clientY };
       publish();
     };
     const hideCursor = () => {
-      cancelAnimationFrame(frame);
       pointer = null;
       updateMyPresence({ cursor: null });
     };
@@ -50,6 +40,4 @@ export function useCursorTracking(board: PlaitBoard | null): RemoteCursors {
       hideCursor();
     };
   }, [board, updateMyPresence]);
-
-  return tracked.cursors;
 }

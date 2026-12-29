@@ -40,6 +40,7 @@ Element operations:
   patch <id> key=value
   grep <pattern>  search elements by text
   select <id...>  highlight elements
+  frame <name> <id...>  put elements in a named frame, after the frames there are
   select --clear  clear selection
 
 Comments on a shared board:

@@ -4,7 +4,7 @@ import { act, render, within } from '@testing-library/react';
 import * as Y from 'yjs';
 import { ThemeColorMode } from '@plait/core';
 import { useSyncBus, type BoardElement } from '@thinkix/collaboration';
-import { CollaborativeBoard } from '@/features/collaboration';
+import { CollaborativeBoard, RoomContent } from '@/features/collaboration';
 import { BoardDoc } from '../src/board-doc';
 import * as boardState from '@/features/board/hooks/use-board-state';
 
@@ -59,12 +59,14 @@ async function liveblocksReact() {
     useUpdateMyPresence: () => noop,
     useErrorListener: noop,
     shallow: Object.is,
+    useOthersListener: noop,
     useOthersMapped: () => nobody,
-    useSelf: () => 'anon_1',
+    useSelf: (select: (self: object) => unknown) => select({ id: 'anon_1', presence: {} }),
   };
 }
 vi.mock('../src/components/cursor-overlay', () => ({ CursorOverlay: () => null }));
-vi.mock('../src/hooks/use-cursor-tracking', () => ({ useCursorTracking: () => new Map() }));
+vi.mock('../src/hooks/use-remote-cursors', () => ({ useRemoteCursors: () => new Map() }));
+vi.mock('../src/hooks/use-shared-cursor', () => ({ useSharedCursor: () => {} }));
 vi.mock('@liveblocks/react', liveblocksReact);
 
 vi.mock('@liveblocks/yjs', async () => {
@@ -155,7 +157,7 @@ let roomCount = 0;
 async function join(initial: BoardElement[] = [], { room = roomId, isUnfilled = false, browser = new Map<string, Uint8Array[]>() } = {}) {
   transport.browser = browser;
   let openRoom = { roomId: room, boardId: '', isUnfilled };
-  const board = { children: initial, viewport: { zoom: 1 }, theme: { themeColorMode: 'default' }, undo: vi.fn(), redo: vi.fn() };
+  const board = { children: initial, viewport: { zoom: 1 }, theme: { themeColorMode: 'default' }, history: { undos: [], redos: [] }, undo: vi.fn(), redo: vi.fn() };
   let emitLocalChange: (elements: BoardElement[]) => void = () => {};
 
   function BoardHost({ onMount }: { onMount: (mounted: typeof board) => void }) {
@@ -172,10 +174,15 @@ async function join(initial: BoardElement[] = [], { room = roomId, isUnfilled = 
 
   function Peer({ session }: { session: typeof openRoom }) {
     const [mounted, setMounted] = useState<typeof board | null>(null);
+    const [area, setArea] = useState<HTMLElement | null>(null);
     return (
       <BoardContext.Provider value={{ board: mounted, openRoom: session }}>
-        <CollaborativeBoard onLeave={() => {}} roomId={session.roomId}>
-          <BoardHost onMount={setMounted} />
+        <CollaborativeBoard area={area} roomId={session.roomId}>
+          <main ref={setArea}>
+            <RoomContent onLeave={() => {}} roomId={session.roomId}>
+              <BoardHost onMount={setMounted} />
+            </RoomContent>
+          </main>
         </CollaborativeBoard>
       </BoardContext.Provider>
     );

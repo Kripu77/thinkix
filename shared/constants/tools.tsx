@@ -7,6 +7,7 @@ import {
   CursorIcon,
   DiamondIcon,
   EraserIcon,
+  FrameCornersIcon,
   HandIcon,
   HexagonIcon,
   ImageIcon,
@@ -27,6 +28,7 @@ import { LaserBeamIcon, RoundedRectangleIcon, TrapezoidIcon } from './icons';
 export const ERASER_POINTER = 'eraser';
 const LASER_POINTER = 'laser';
 export const STICKY_NOTE_POINTER = 'sticky-note';
+export const FRAME_POINTER = 'frame';
 
 export const TOOL_TO_POINTER: Record<DrawingTool, string> = {
   hand: PlaitPointerType.hand,
@@ -37,6 +39,7 @@ export const TOOL_TO_POINTER: Record<DrawingTool, string> = {
   laser: LASER_POINTER,
   eraser: ERASER_POINTER,
   stickyNote: STICKY_NOTE_POINTER,
+  frame: FRAME_POINTER,
 
   rectangle: 'rectangle',
   ellipse: 'ellipse',
@@ -72,6 +75,7 @@ export const DRAWING_TOOLS: Set<DrawingTool> = new Set([
   'cloud',
   'arrow',
   'mind',
+  'frame',
 ]);
 
 export const DEFAULT_TOOL: DrawingTool = 'select';
@@ -107,6 +111,7 @@ export const SHAPE_TOOL_CONFIGS: ToolConfig[] = [
 ];
 
 export const OTHER_TOOL_CONFIGS: ToolConfig[] = [
+  { id: 'frame', icon: <FrameCornersIcon />, label: 'Frame', shortcut: 'F' },
   { id: 'mind', icon: <TreeStructureIcon />, label: 'Mind map', shortcut: 'M' },
   { id: 'stickyNote', icon: <NoteIcon />, label: 'Sticky note', shortcut: 'N' },
   { id: 'text', icon: <TextTIcon />, label: 'Text', shortcut: 'T' },

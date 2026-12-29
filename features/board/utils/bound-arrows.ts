@@ -3,16 +3,17 @@ import { PlaitDrawElement, type PlaitArrowLine } from '@plait/draw';
 
 const ENDS = ['source', 'target'] as const;
 
-export function withBoundArrows(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
+function addArrows(board: PlaitBoard, elements: PlaitElement[], match: 'some' | 'every'): PlaitElement[] {
   const ids = new Set(elements.map(({ id }) => id));
-  const arrows = board.children.filter(
-    (element) =>
-      !ids.has(element.id) &&
-      PlaitDrawElement.isArrowLine(element) &&
-      ENDS.some((end) => ids.has(element[end].boundId ?? '')),
-  );
+  const arrows = board.children
+    .filter(PlaitDrawElement.isArrowLine)
+    .filter((arrow) => !ids.has(arrow.id) && ENDS[match]((end) => ids.has(arrow[end].boundId ?? '')));
   return [...elements, ...arrows];
 }
+
+export const withBoundArrows = (board: PlaitBoard, elements: PlaitElement[]) => addArrows(board, elements, 'some');
+
+export const withArrowsBetween = (board: PlaitBoard, elements: PlaitElement[]) => addArrows(board, elements, 'every');
 
 export function detachMissingShapes(elements: PlaitElement[]): PlaitElement[] {
   const ids = new Set<string>();

@@ -1,4 +1,4 @@
-import type { PlaitElement } from '@plait/core';
+import type { PlaitElement, Point } from '@plait/core';
 
 const URL_KEYS = ['url', 'href', 'src'];
 const EXECUTABLE_URL = /^(javascript|vbscript|data(?!:image\/)):/i;
@@ -16,7 +16,7 @@ export function isRecord(value: unknown): value is UnknownRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export function isPoint(value: unknown): boolean {
+export function isPoint(value: unknown): value is Point {
   return Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
 }
 

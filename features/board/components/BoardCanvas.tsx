@@ -33,14 +33,13 @@ import { withGrid } from '../grid';
 import { useBoardState } from '../hooks/use-board-state';
 import { DRAWING_TOOLS } from '@/shared/constants';
 import { ReleaseElements } from './ReleaseElements';
-import { SelectionToolbar } from '@/features/toolbar';
-import { GridToolbar } from '../grid/components';
 import { useCommentMode } from '@/features/comments';
 import { useAutoSave } from '@/features/storage';
 import { PencilModeIndicator } from './PencilModeIndicator';
 import type { Board as StorageBoard } from '@thinkix/storage';
 import { useOptionalSyncBus, type BoardElement, validateBoardElements, logger } from '@thinkix/collaboration';
 import { canDraw } from '@thinkix/file-utils';
+import { framesFirst } from '@thinkix/plait-utils';
 import { getBoardThemeMode } from '@thinkix/shared';
 import {
   areBoardFontsLoaded,
@@ -49,6 +48,7 @@ import {
   syncElementsForBoardTheme,
   THINKIX_MIND_THEME_COLORS,
 } from '../utils';
+import { isField } from '../utils/keyboard';
 
 import '@/app/styles/plait-react-board.css';
 
@@ -57,6 +57,7 @@ export interface BoardCanvasProps {
   className?: string;
   children?: ReactNode;
   boardData?: StorageBoard | null;
+  plugins: PlaitPlugin[];
 }
 
 const DEFAULT_BOARD_OPTIONS: PlaitBoardOptions = {
@@ -70,7 +71,10 @@ const DEFAULT_THEME: PlaitTheme = {
   themeColorMode: ThemeColorMode.default,
 };
 
-const createPlugins = (onPencilModeChange?: (isPencilMode: boolean) => void): PlaitPlugin[] => [
+const createPlugins = (
+  featurePlugins: PlaitPlugin[],
+  onPencilModeChange: (isPencilMode: boolean) => void,
+): PlaitPlugin[] => [
   withGrid,
   withDraw,
   withTextNormalization,
@@ -87,6 +91,7 @@ const createPlugins = (onPencilModeChange?: (isPencilMode: boolean) => void): Pl
   withEraser,
   withStickyNote,
   withHanddrawn,
+  ...featurePlugins,
   withTextTyping,
   withBoardFocus,
   withToolSync,
@@ -107,7 +112,8 @@ function RemoteSyncHandler({
 
     return syncBusContext.syncBus.subscribeToRemoteChanges((elements: BoardElement[]) => {
       const drawable = elements.filter((element) => canDraw(board, element));
-      const normalized = syncElementsForBoardTheme(detachMissingShapes(drawable), getBoardThemeMode(board.theme));
+      const themed = syncElementsForBoardTheme(detachMissingShapes(drawable), getBoardThemeMode(board.theme));
+      const normalized = framesFirst(themed);
       onElementsChange(normalized);
       redrawBoard(board, listRender, normalized);
     });
@@ -146,6 +152,7 @@ function BoardCanvasInner({
   className,
   children,
   boardData,
+  plugins: featurePlugins,
 }: BoardCanvasProps) {
   const { board, setBoard, state, setCurrentBoardId, setPencilMode } = useBoardState();
   const { isPlacing } = useCommentMode();
@@ -172,8 +179,7 @@ function BoardCanvasInner({
   useEffect(() => {
     if (!board) return;
     const releaseBoard = ({ target }: FocusEvent) => {
-      const isField = target instanceof HTMLElement && target.matches('input, textarea, [contenteditable="true"]');
-      if (isField && !PlaitBoard.getBoardContainer(board).contains(target)) board.selection = null;
+      if (isField(target) && !PlaitBoard.getBoardContainer(board).contains(target as Node)) board.selection = null;
     };
     document.addEventListener('focusin', releaseBoard);
     return () => document.removeEventListener('focusin', releaseBoard);
@@ -181,7 +187,7 @@ function BoardCanvasInner({
 
   const handleChange = (data: BoardChangeData) => {
     setValue(data.children);
-    if (!syncBusContext) return;
+    if (!syncBusContext || data.children === value) return;
 
     const { valid, invalid } = validateBoardElements(data.children);
     if (invalid.length > 0) {
@@ -190,7 +196,7 @@ function BoardCanvasInner({
     syncBusContext.emitLocalChange(valid);
   };
 
-  const plugins = useMemo(() => createPlugins(setPencilMode), [setPencilMode]);
+  const plugins = useMemo(() => createPlugins(featurePlugins, setPencilMode), [featurePlugins, setPencilMode]);
 
   const getCursorClass = () => {
     if (isPlacing) return 'comment-cursor';
@@ -232,8 +238,6 @@ function BoardCanvasInner({
         <RemoteSyncHandler onElementsChange={setValue} />
         <HanddrawnSync enabled={state.handdrawn} />
         <PencilModeIndicator />
-        <SelectionToolbar />
-        <GridToolbar />
         {children}
       </Wrapper>
     </div>

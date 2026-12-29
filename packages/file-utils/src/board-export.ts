@@ -8,6 +8,7 @@ import {
   type BoardBackground,
   type GridFrame,
 } from '@thinkix/shared';
+import { getMembers } from '@thinkix/plait-utils';
 import { sanitizeFileName } from './board-file';
 import { download } from './filesystem';
 
@@ -40,13 +41,18 @@ async function assertImagesLoad(roots: Element[]): Promise<void> {
   }
 }
 
-async function renderElements(board: PlaitBoard): Promise<string> {
+function getSelectedWithContents(board: PlaitBoard): PlaitElement[] {
   const selected = getSelectedElements(board);
+  return [...new Set([...selected, ...getMembers(board.children, selected)])];
+}
+
+async function renderElements(board: PlaitBoard): Promise<string> {
+  const elements = getSelectedWithContents(board);
   await assertImagesLoad(
-    selected.length > 0 ? selected.map(PlaitElement.getElementG) : [PlaitBoard.getHost(board)],
+    elements.length > 0 ? elements.map(PlaitElement.getElementG) : [PlaitBoard.getHost(board)],
   );
   return toSvgData(board, {
-    elements: selected.length > 0 ? selected : undefined,
+    elements: elements.length > 0 ? elements : undefined,
     padding: EXPORT_PADDING,
     inlineStyleClassNames: '.plait-text-container',
     styleNames: ['position'],

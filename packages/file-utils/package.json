@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@thinkix/plait-utils": "workspace:*",
     "@thinkix/shared": "workspace:*",
     "browser-fs-access": "^0.38.0",
     "html-to-image": "1.11.13"

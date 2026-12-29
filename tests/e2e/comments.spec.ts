@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FAKE_ROOM, fakeLiveblocks, texts } from './helpers/liveblocks';
+import { fakeLiveblocks, openRoom, texts } from './helpers/liveblocks';
 import { MOD, drag, openBoard, pickTool } from './utils';
 
 const pin = (page: Page) => page.getByTestId('comment-pin');
@@ -7,12 +7,6 @@ const panel = (page: Page) => page.getByRole('complementary', { name: 'Comments'
 const newComment = (page: Page) => page.getByRole('textbox', { name: 'Add a comment' });
 const reply = (page: Page) => page.getByRole('textbox', { name: 'Reply' });
 const barButton = (page: Page) => page.getByRole('button', { name: /^Comments/ });
-
-async function openRoom(page: Page) {
-  await page.goto(`/?room=${FAKE_ROOM}`);
-  await expect(page.getByTestId('collaboration-status-text').or(page.getByLabel('Just you')).filter({ visible: true })).toBeVisible();
-  await expect(page.locator('[data-board="true"]')).toBeVisible();
-}
 
 async function addComment(page: Page, [x, y]: [number, number], text: string) {
   await expect(page.getByRole('dialog')).toHaveCount(0);

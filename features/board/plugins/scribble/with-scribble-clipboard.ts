@@ -33,11 +33,13 @@ export const withScribbleClipboard = (board: PlaitBoard) => {
     operationType: WritableClipboardOperationType,
     originData?: PlaitElement[]
   ) => {
-    const selectedScribbles = getSelectedScribbles(board);
-    if (selectedScribbles.length) {
+    const scribbles = originData?.length
+      ? originData.filter(ScribbleElement.isScribble)
+      : getSelectedScribbles(board);
+    if (scribbles.length) {
       const elements = buildClipboardData(
         board,
-        selectedScribbles,
+        scribbles,
         rectangle ? [rectangle.x, rectangle.y] : [0, 0]
       );
       clipboardContext = addOrCreateClipboardContext(clipboardContext, {
@@ -59,11 +61,11 @@ export const withScribbleClipboard = (board: PlaitBoard) => {
     targetPoint: Point,
     operationType?: WritableClipboardOperationType
   ) => {
+    insertFragment(clipboardData, targetPoint, operationType);
     const scribbleElements = clipboardData?.elements?.filter(ScribbleElement.isScribble);
     if (scribbleElements?.length) {
       insertClipboardData(board, scribbleElements, targetPoint);
     }
-    insertFragment(clipboardData, targetPoint, operationType);
   };
 
   return board;

@@ -9,13 +9,9 @@ import {
   type PlaitElement,
   type Point,
 } from '@plait/core';
-import { toBoardCursor } from '@thinkix/collaboration';
+import type { Camera } from '@/features/board/utils/camera';
 import type { CommentPlace } from '@thinkix/collaboration/comments';
-
-export interface View {
-  origination: Point;
-  zoom: number;
-}
+import { toBoardPoint } from '@thinkix/plait-utils';
 
 function attach(board: PlaitBoard, point: Point, element?: PlaitElement): CommentPlace {
   const [x, y] = point;
@@ -27,7 +23,7 @@ function attach(board: PlaitBoard, point: Point, element?: PlaitElement): Commen
 }
 
 export function toPlace(board: PlaitBoard, clientX: number, clientY: number): CommentPlace {
-  const { x, y } = toBoardCursor(board, clientX, clientY);
+  const [x, y] = toBoardPoint(board, clientX, clientY);
   return attach(board, [x, y], getHitElementByPoint(board, [x, y], undefined, false));
 }
 
@@ -50,7 +46,7 @@ export function toPoint(board: PlaitBoard, { x, y, elementId, offsetX = 0, offse
   return rotatePointsByElement([point], element)?.[0] ?? point;
 }
 
-export function canScrollTo(board: PlaitBoard, { origination: [x, y], zoom }: View): boolean {
+export function canScrollTo(board: PlaitBoard, { origination: [x, y], zoom }: Camera): boolean {
   const [left, top, width, height] = calcNewViewBox(board, zoom);
   const screen = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
   const isInWidth = x >= left && x + screen.width / zoom <= left + width;

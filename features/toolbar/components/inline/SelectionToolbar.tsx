@@ -1,23 +1,19 @@
 'use client';
 
-import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import {
   getSelectedElements,
   PlaitElement,
   getRectangleByElements,
-  toHostPointFromViewBoxPoint,
-  toScreenPointFromHostPoint,
   isDragging,
   isMovingElements,
   isSelectionMoving,
   PlaitBoard,
   Path,
-  type Point,
   Transforms,
 } from '@plait/core';
 import { PropertyTransforms, StrokeStyle } from '@plait/common';
-import { applyTextMark, applyTextColor, applyFontFamily, applyFontSize } from '@thinkix/plait-utils';
 import {
   PlaitDrawElement,
   isClosedDrawElement,
@@ -27,7 +23,8 @@ import {
   DrawTransforms,
 } from '@plait/draw';
 import { MindElement } from '@plait/mind';
-import { isNoColor, cn, Button, Hint, LogoMark } from '@thinkix/ui';
+import { applyFontFamily, applyFontSize, applyTextColor, applyTextMark, isFrame, toClientPoint } from '@thinkix/plait-utils';
+import { isNoColor, cn, Button, HeldContent, HintButton, LogoMark } from '@thinkix/ui';
 import { useFloating, flip, offset, shift } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';
 import { getMemorizeKey } from '@plait/draw';
@@ -40,11 +37,13 @@ import {
 } from '@phosphor-icons/react';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { isCommentOpen, toSelectionPlace, useCommentMode, useCommentStore } from '@/features/comments';
+import { FRAME_NAME_HEIGHT } from '@/features/frames/plugin/frame-name';
 import { THEME } from '@/shared/constants';
 import { ColorDropdown } from './ColorDropdown';
 import { ArrowDropdown } from './ArrowDropdown';
 import { TextColorDropdown } from './TextColorDropdown';
 import { FontControl } from './FontControl';
+import { FrameActions } from './FrameActions';
 import {
   getElementColors,
   hasClosedShape,
@@ -66,12 +65,6 @@ const TEXT_MARKS = [
 const CLEAR_SPACE = { top: 72, right: 8, bottom: 8, left: 8 };
 
 const SEPARATOR = cn(THEME.toolbar.separator, 'max-sm:hidden');
-
-const HeldContent = memo(
-  ({ children }: { isHeld: boolean; children: ReactNode }) => children,
-  (_, next) => next.isHeld,
-);
-HeldContent.displayName = 'HeldContent';
 
 export function SelectionToolbar() {
   const board = useBoard();
@@ -118,19 +111,18 @@ export function SelectionToolbar() {
   const { x, y, width, height } = showToolbar
     ? getRectangleByElements(board, selectedElements, false)
     : HIDDEN_RECTANGLE;
+  const nameHeight = selectedElements.length === 1 && isFrame(selectedElements[0]) ? FRAME_NAME_HEIGHT : 0;
 
   useEffect(() => {
     if (!showToolbar) return;
 
-    const toScreenPoint = (point: Point) =>
-      toScreenPointFromHostPoint(board, toHostPointFromViewBoxPoint(board, point));
-    const [left, top] = toScreenPoint([x, y]);
-    const [right, bottom] = toScreenPoint([x + width, y + height]);
+    const [left, top] = toClientPoint(board, x, y);
+    const [right, bottom] = toClientPoint(board, x + width, y + height);
 
     refs.setPositionReference({
-      getBoundingClientRect: () => new DOMRect(left, top, right - left, bottom - top),
+      getBoundingClientRect: () => new DOMRect(left, top - nameHeight, right - left, bottom - top + nameHeight),
     });
-  }, [board, board.viewport, showToolbar, x, y, width, height, refs]);
+  }, [board, board.viewport, showToolbar, x, y, width, height, nameHeight, refs]);
 
   const handleFillChange = (color: string) => {
     const fillColor = isNoColor(color) ? null : color;
@@ -238,16 +230,14 @@ export function SelectionToolbar() {
         <LogoMark className="size-4.5" />
         <span className="max-sm:hidden">Ask</span>
       </Button>
-      <Hint label="Comment">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Comment on the selection"
-          onClick={() => startCommenting(toSelectionPlace(board, selectedElements))}
-        >
-          <ChatCircleIcon className="size-4.5" />
-        </Button>
-      </Hint>
+      <HintButton
+        aria-label="Comment on the selection"
+        label="Comment"
+        onClick={() => startCommenting(toSelectionPlace(board, selectedElements))}
+      >
+        <ChatCircleIcon className="size-4.5" />
+      </HintButton>
+      <FrameActions elements={selectedElements} />
       {(hasFill || hasStroke || hasText) && <div className={SEPARATOR} />}
 
       {hasFill && (
@@ -338,7 +328,7 @@ export function SelectionToolbar() {
         style={floatingStyles}
         data-testid="selection-toolbar"
         data-state={showToolbar ? 'open' : 'closed'}
-        className={cn(THEME.toolbar.container, 'motion-popup z-[70] w-max origin-bottom max-sm:gap-0')}
+        className={cn(THEME.toolbar.container, 'motion-popup pointer-events-auto z-[70] w-max origin-bottom max-sm:gap-0')}
         inert={!showToolbar}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}

@@ -6,6 +6,7 @@ export type DrawingTool =
   | 'laser'
   | 'eraser'
   | 'stickyNote'
+  | 'frame'
   | 'rectangle'
   | 'ellipse'
   | 'diamond'

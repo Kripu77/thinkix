@@ -4,12 +4,11 @@ import {
   PlaitPointerType,
   RectangleClient,
   Transforms,
-  toHostPoint,
-  toViewBoxPoint,
   type PlaitPlugin,
   type Point,
 } from '@plait/core';
 import { editText, type PlaitGeometry } from '@plait/draw';
+import { toBoardPoint } from '@thinkix/plait-utils';
 import { STICKY_NOTE_POINTER, DEFAULT_STICKY_COLOR, STICKY_COLORS } from '@/shared/constants';
 import { STICKY_SIZE, createStickyNoteElement, isStickyNote } from '../utils/sticky-note';
 import { StickyNoteComponent, drawStickyPaper } from './sticky-note-component';
@@ -36,7 +35,7 @@ export const withStickyNote: PlaitPlugin = (board: PlaitBoard) => {
   let preview: SVGGElement | null = null;
 
   const isStickyNoteActive = () => PlaitBoard.isInPointer(board, [STICKY_NOTE_POINTER]);
-  const toBoardPoint = ({ x, y }: PointerEvent) => toViewBoxPoint(board, toHostPoint(board, x, y));
+  const toPoint = ({ x, y }: PointerEvent) => toBoardPoint(board, x, y);
 
   const clearPreview = () => {
     window.removeEventListener('keydown', clearPreview, true);
@@ -57,7 +56,7 @@ export const withStickyNote: PlaitPlugin = (board: PlaitBoard) => {
 
   board.pointerDown = (event: PointerEvent) => {
     if (isStickyNoteActive()) {
-      startPoint = toBoardPoint(event);
+      startPoint = toPoint(event);
       return;
     }
     pointerDown(event);
@@ -70,7 +69,7 @@ export const withStickyNote: PlaitPlugin = (board: PlaitBoard) => {
       return;
     }
 
-    const point = toBoardPoint(event);
+    const point = toPoint(event);
     const points = computeStickyNotePoints(startPoint ?? point, point, board.viewport.zoom);
     const { fill } = STICKY_COLORS[DEFAULT_STICKY_COLOR];
     clearPreview();
@@ -89,7 +88,7 @@ export const withStickyNote: PlaitPlugin = (board: PlaitBoard) => {
       return;
     }
 
-    const points = computeStickyNotePoints(startPoint, toBoardPoint(event), board.viewport.zoom);
+    const points = computeStickyNotePoints(startPoint, toPoint(event), board.viewport.zoom);
     endCreation();
     const element = createStickyNoteElement({ points });
     Transforms.insertNode(board, element, [board.children.length]);

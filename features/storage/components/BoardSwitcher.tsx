@@ -112,7 +112,7 @@ export function BoardSwitcher({
     <>
       <Popover modal open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
-          <Button ref={switcherRef} variant="ghost" size="default" className={cn(THEME.surface.floating, 'h-11 w-44 justify-start px-3 hover:bg-accent @max-[1100px]:w-36')}>
+          <Button ref={switcherRef} variant="ghost" size="default" className={cn(THEME.surface.floating, 'h-11 w-44 justify-start px-3 hover:bg-accent @max-[1440px]:w-36')}>
             <LogoMark className="size-5" />
             <span className="truncate">
               {currentBoard?.name ?? (loading ? 'Loading…' : 'Select board')}

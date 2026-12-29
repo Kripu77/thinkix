@@ -17,6 +17,10 @@ import { LiveblocksYjsProvider } from '@liveblocks/yjs';
 import type { PlaitTheme } from '@plait/core';
 import { BoardDoc } from './board-doc';
 import { keepBrowserCopy } from './browser-copy';
+import { useFollowOnArrival } from './hooks/use-follow-on-arrival';
+import { usePresenters } from './hooks/use-presenters';
+import { readPresence, type Presenting } from './presence';
+import type { Presenter } from './presenters';
 import type { BoardElement, CollaborationUser } from './types';
 import { getColor, getOrCreateName, storeName, toUser } from './user-identity';
 
@@ -30,12 +34,17 @@ interface CollaborationContextValue {
   user: CollaborationUser;
   others: CollaborationUser[];
   userCount: number;
+  presenters: Presenter[];
+  followerCount: number;
+  following: number | null;
   isConnected: boolean;
   status: Status;
   undoStackSize: number;
   redoStackSize: number;
   setBoardState: (elements: BoardElement[], theme: PlaitTheme) => void;
   renameUser: (name: string) => void;
+  setPresenting: (presenting: Presenting | null) => void;
+  setFollowing: (talk: number | null) => void;
   reconnect: () => void;
 }
 
@@ -138,10 +147,30 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
   const status = useStatus();
   const id = useSelf((self) => self.id) ?? '';
   const user = useMemo(() => ({ id, name, color: getColor(id) }), [id, name]);
-  const peers = useOthersMapped(({ id, presence }) => ({ id, name: presence.name }), shallow);
-  const others = useMemo(() => peers.flatMap(([, peer]) => toUser(peer.id, peer.name) ?? []), [peers]);
+  const myTalk = useSelf((self) => self.presence.presenting?.startedAt);
+  const following = useSelf((self) => self.presence.following) ?? null;
+  const sentByOthers = useOthersMapped(
+    ({ id, presence: { name, presenting, following } }) => ({ id, name, presenting, following }),
+    shallow,
+  );
+  const peers = useMemo(
+    () => sentByOthers.map(([connectionId, { id, ...presence }]) => ({ connectionId, id, ...readPresence(presence) })),
+    [sentByOthers],
+  );
+  const others = useMemo(() => peers.flatMap(({ id, name }) => toUser(id, name) ?? []), [peers]);
+  const presenters = usePresenters(peers);
+  const followerCount = peers.filter(({ following }) => following && following === myTalk).length;
   const userCount = peers.length + 1;
   const updateMyPresence = useUpdateMyPresence();
+  const setPresenting = useCallback(
+    (presenting: Presenting | null) => updateMyPresence({ presenting }),
+    [updateMyPresence],
+  );
+  const setFollowing = useCallback(
+    (following: number | null) => updateMyPresence({ following }),
+    [updateMyPresence],
+  );
+  useFollowOnArrival(setFollowing);
   const [doc, setDoc] = useState<BoardDoc | null>(null);
   const [isRoomLoaded, setIsRoomLoaded] = useState(false);
   const [isKeptInBrowser, setIsKeptInBrowser] = useState(false);
@@ -204,14 +233,36 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
     user,
     others,
     userCount,
+    presenters,
+    followerCount,
+    following,
     isConnected: status === 'connected',
     status,
     undoStackSize,
     redoStackSize,
     setBoardState: (elements: BoardElement[], theme: PlaitTheme) => doc?.write(elements, theme),
     renameUser,
+    setPresenting,
+    setFollowing,
     reconnect: () => room.reconnect(),
-  }), [doc, isRoomLoaded, isKeptInBrowser, user, others, userCount, status, undoStackSize, redoStackSize, renameUser, room]);
+  }), [
+    doc,
+    isRoomLoaded,
+    isKeptInBrowser,
+    user,
+    others,
+    userCount,
+    presenters,
+    followerCount,
+    following,
+    status,
+    undoStackSize,
+    redoStackSize,
+    renameUser,
+    setPresenting,
+    setFollowing,
+    room,
+  ]);
 
   useEffect(() => {
     onSession(value);

@@ -1,5 +1,7 @@
 import { withBoundArrows } from '@/features/board/utils/bound-arrows';
 import {
+  PlaitBoard,
+  RectangleClient,
   Transforms,
   duplicateElements,
   idCreator,
@@ -12,12 +14,13 @@ import { getBoardInkColors, getBoardThemeMode } from '@thinkix/shared';
 import {
   createStickyNoteElement,
   estimateStickySize,
+  focusBounds,
   isStickyColorName,
 } from '@/features/board/utils';
 import { DEFAULT_STICKY_COLOR } from '@/shared/constants';
 import { describeBoard, describeElements } from '../describe';
 import { findElement, walkElements, type ElementMatch } from '../element-tree';
-import { findFreePosition, panToElement } from '../placement';
+import { findFreePosition } from '../placement';
 import {
   getElementText,
   serializeElement,
@@ -36,7 +39,7 @@ import {
 
 const MAX_MATCHES = 100;
 
-function findElements(
+export function findElements(
   commandName: string,
   references: string[],
   elements: PlaitElement[],
@@ -142,7 +145,7 @@ Examples:
     if (!element) return fail(`touch: unknown type '${type}'. Use: shape, sticky, text`);
 
     Transforms.insertNode(ctx.board, element, [ctx.board.children.length]);
-    panToElement(ctx.board, element);
+    if (PlaitBoard.getHost(ctx.board)) focusBounds(ctx.board, RectangleClient.getRectangleByPoints(element.points ?? []));
     const [detail] = serializeWithDiagram([element], ctx.board.children);
     return succeed(`Created ${detail}`, { summary: `Added ${describeElements([element])}`, persistBoard: true });
   },

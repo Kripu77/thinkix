@@ -27,10 +27,13 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/board` | `BoardCanvas`, the Plait plugins, grid, insertion helpers. |
 | `features/agent` | Assistant pane and the board commands Claude calls (`tools/commands`). |
 | `features/collaboration` | Room, invite and status UI. `useRoomSession`: the `?room=` parameter alone decides whether a tab collaborates. |
+| `features/frames` | The frame plugin, its actions, and the frame list. |
+| `features/present` | Present mode: the talk's state, bar and camera moves. |
 | `features/dialogs` | Mermaid and Markdown import. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | Models, system prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
+| `packages/plait-utils` | Helpers on a Plait board: what a frame is, its members and order; text marks; Markdown to a mind map. |
 | `packages/thinkix-dsl` | The language the assistant draws in: streaming parser and the guide the model reads. No dependencies. Its layout is in `features/agent/drawing`. |
 | `packages/mermaid-to-thinkix` | Renders with Mermaid, reads the laid-out SVG, returns Plait elements. |
 | `packages/shared` | Types and theme logic, no JSX. |
@@ -42,10 +45,10 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 - **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY` and `VISITOR_SECRET` are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`.
 - **Conversation history is append-only.** Claude's thinking blocks stop working when earlier turns change, and the prompt cache misses. Board context travels as a data part on each user message, not in the system prompt. The system prompt and tools are one cache shared by everyone, so nothing personal or dated goes in them. At about 270,000 tokens Claude writes a summary into its own reply. From then on the browser keeps the whole chat but sends only from the summary on. The summary can repeat the system prompt, so never show it.
 - **A tool call acts once.** A reply is read again from its start after a reload, so `onToolCall` claims each call in the saved chat before it acts. A drawing is the exception: its ids come from the call, so it finds the shapes it already put down.
-- **Screen and board positions** convert through Plait (`toHostPoint`, `toViewBoxPoint` and their inverses). They read the DOM; the stored viewport lags behind panning.
+- **Screen and board positions** convert through `toBoardPoint` and `toClientPoint` in `packages/plait-utils`. They read the DOM; the stored viewport lags behind panning.
 - **Controls come from shadcn.** Reuse `packages/ui` first, install a missing one from shadcn, and build by hand only when shadcn has nothing that fits.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.
-- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only.
+- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The camera glide while presenting is the single exception.
 - **Plugin order** in `BoardCanvas.tsx` matters.
 - Do not add webpack or Turbopack aliases for `@plait/*`.
 

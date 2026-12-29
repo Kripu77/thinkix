@@ -1,7 +1,6 @@
-export { LaserPointer } from './laser-pointer';
+export { LaserPointer, LaserTrail } from './laser-pointer';
 export {
   animateElements,
-  animateViewport,
   focusAndRevealElements,
   focusBounds,
   getFittedViewport,

@@ -8,8 +8,6 @@ import {
   getSelectedElements,
   isDragging,
   isSelectionMoving,
-  toHostPoint,
-  toViewBoxPoint,
   type ClipboardData,
   type PlaitBoard,
   type Point,
@@ -17,6 +15,7 @@ import {
 } from '@plait/core';
 import { isHitImage, MindElement, MindTransforms, type ImageData } from '@plait/mind';
 import { DrawTransforms } from '@plait/draw';
+import { toBoardPoint } from '@thinkix/plait-utils';
 import posthog from 'posthog-js';
 
 const STANDARD_IMAGE_WIDTH = 400;
@@ -121,7 +120,7 @@ export function addImageInteractions(board: PlaitBoard): PlaitBoard {
   };
 
   enhancedBoard.drop = (event: DragEvent) => {
-    const point = toViewBoxPoint(board, toHostPoint(board, event.x, event.y));
+    const point = toBoardPoint(board, event.x, event.y);
     if (placeFirstImage(board, event.dataTransfer?.files, point, 'drop')) return true;
     return drop(event);
   };
@@ -134,7 +133,7 @@ export function addImageInteractions(board: PlaitBoard): PlaitBoard {
       !isSelectionMoving(board) &&
       !isDragging(board)
     ) {
-      const point = toViewBoxPoint(board, toHostPoint(board, event.x, event.y));
+      const point = toBoardPoint(board, event.x, event.y);
       const hitTarget = getHitElementByPoint(board, point);
 
       const isImageHit =

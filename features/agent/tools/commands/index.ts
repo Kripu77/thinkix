@@ -1,6 +1,7 @@
 import { cd, mkdir, pwd, rmdir } from './boards';
 import { fail, succeed, type Command, type CommandSpec } from './command';
 import { cat, cp, grep, ls, rm, select, touch } from './elements';
+import { frame } from './frame';
 import { echo, mv, withFolders } from './folders';
 import { patch } from './patch';
 
@@ -25,6 +26,7 @@ const specs: Record<string, CommandSpec> = {
   echo,
   patch,
   select,
+  frame,
   grep: withFolders(grep, 'search'),
 };
 

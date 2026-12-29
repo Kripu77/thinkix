@@ -8,7 +8,7 @@ flow right
   auth: Signed in? {diamond}
   web -> auth: Checks out
   group core: Core services
-    orders: Orders API {package blue}
+    orders: Orders API {package}
     db: Orders {database}
       - id: uuid
       - total: money
@@ -39,10 +39,10 @@ notes
 Shapes: {pill} start or end, {diamond} decision, {database}, {document}, {oval}, {cloud} outside system, {hexagon}. Plain boxes need none.
 Colours: {yellow} {blue} {green} {pink} {purple} {orange}.
 Icons: ${ICONS.map((icon) => `{${icon}}`).join(' ')}. Give each box of a system or architecture the icon that fits, and leave icons out of plain step-by-step flows.
-A shape, a colour and an icon go together in any order: {database blue chart}.
+A shape, a colour and an icon go together in any order: {database orange chart}.
 
 Good drawings:
 - Write each box before the arrows that use it, and arrows straight after the boxes they join, so it builds up in a sensible order.
 - Keep labels to a few words and arrow labels to one to three. Use \\n for a line break inside a label.
-- Use one accent colour to mark one kind of thing, or no colour.
+- Leave boxes plain. Mark the one thing that matters most with {orange}. Use another colour only when asked or when it means something.
 - Ids are short, unique words. Arrows join boxes, not groups.`;

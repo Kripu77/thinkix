@@ -1,13 +1,15 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import {
   CollaborationErrorBoundary,
   CollaborationProvider,
   CursorOverlay,
   SyncBusProvider,
-  useCursorTracking,
   useOptionalYjsCollaboration,
+  useRemoteCursors,
+  useSharedCursor,
   useSyncBus,
   useYjsCollaboration,
   type BoardElement,
@@ -21,6 +23,8 @@ import { WarningIcon } from '@phosphor-icons/react';
 import { refreshGrid } from '@/features/board/grid';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { CommentRoom } from '@/features/comments';
+import { TalkLaser, useIsInTalk } from '@/features/present';
+import { useCursorVisibility } from '../cursor-store';
 import { showShareProblem } from '../share-link';
 
 const SLOW_CONNECTION_MS = 2000;
@@ -78,9 +82,20 @@ function BoardSync() {
   return null;
 }
 
-function RemoteCursors() {
+function OwnCursor() {
+  useSharedCursor(useBoardState().board);
+  return null;
+}
+
+function RemoteCursors({ showsNames }: { showsNames: boolean }) {
   const { board } = useBoardState();
-  return <CursorOverlay cursors={useCursorTracking(board)} board={board} />;
+  return <CursorOverlay board={board} cursors={useRemoteCursors()} showsNames={showsNames} />;
+}
+
+function ChosenCursors() {
+  const visibility = useCursorVisibility();
+  const isInTalk = useIsInTalk();
+  return visibility === 'hidden' || isInTalk ? null : <RemoteCursors showsNames={visibility === 'names'} />;
 }
 
 function useHasWaited() {
@@ -133,7 +148,13 @@ function JoiningRoom({ onLeave }: { onLeave: () => void }) {
   );
 }
 
-function RoomContent({ roomId, onLeave, children }: CollaborativeBoardProps) {
+interface RoomContentProps {
+  roomId: string | null;
+  onLeave: () => void;
+  children: ReactNode;
+}
+
+export function RoomContent({ roomId, onLeave, children }: RoomContentProps) {
   const { board } = useBoardState();
   const session = useOptionalYjsCollaboration();
   const isUnfilled = useBoardStore((state) => state.openRoom?.isUnfilled);
@@ -145,18 +166,21 @@ function RoomContent({ roomId, onLeave, children }: CollaborativeBoardProps) {
 
 interface CollaborativeBoardProps {
   roomId: string | null;
-  onLeave: () => void;
+  area: HTMLElement | null;
   children: ReactNode;
 }
 
-export function CollaborativeBoard({ roomId, onLeave, children }: CollaborativeBoardProps) {
-  const room = (
+export function CollaborativeBoard({ roomId, area, children }: CollaborativeBoardProps) {
+  const room = area && createPortal(
     <CollaborationErrorBoundary>
       <BoardSync />
-      <RemoteCursors />
+      <OwnCursor />
+      <ChosenCursors />
+      <TalkLaser />
       <OfflineWarning />
       <CommentRoom />
-    </CollaborationErrorBoundary>
+    </CollaborationErrorBoundary>,
+    area,
   );
   return (
     <SyncBusProvider>
@@ -166,7 +190,7 @@ export function CollaborativeBoard({ roomId, onLeave, children }: CollaborativeB
         roomId={roomId}
         databaseName={getRoomDatabaseName(roomId ?? '')}
       >
-        <RoomContent onLeave={onLeave} roomId={roomId}>{children}</RoomContent>
+        {children}
       </CollaborationProvider>
     </SyncBusProvider>
   );

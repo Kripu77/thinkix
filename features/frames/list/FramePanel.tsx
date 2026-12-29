@@ -1,0 +1,97 @@
+import { useMemo, useRef } from 'react';
+import { useBoard } from '@plait-board/react-board';
+import { PlaitBoard, PlaitHistoryBoard, Transforms } from '@plait/core';
+import { PlusIcon, XIcon } from '@phosphor-icons/react';
+import { getFrameRect, moveFrame, type Frame } from '@thinkix/plait-utils';
+import { fitCamera, glideTo } from '@/features/board/utils/camera';
+import { Button, HintButton, cn } from '@thinkix/ui';
+import { SortableList } from '@thinkix/ui/sortable-list';
+import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { THEME } from '@/shared/constants';
+import { FrameRow } from './FrameRow';
+import { FRAME_LIST_BUTTON_ID, setFrameListOpen } from './frame-list-store';
+import { useFrames } from '../use-frames';
+
+const TOP_BARS_HEIGHT = 108;
+const BOTTOM_BARS_HEIGHT = 72;
+const FRAME_PADDING = 32;
+
+function reorderFrame(board: PlaitBoard, frameId: string, index: number): void {
+  PlaitHistoryBoard.withNewBatch(board, () => moveFrame(board, frameId, index));
+  board.selection ??= { anchor: [0, 0], focus: [0, 0] };
+}
+
+function openFrame(board: PlaitBoard, frame: Frame, panel: HTMLElement): void {
+  Transforms.addSelectionWithTemporaryElements(board, [frame]);
+
+  const view = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
+  const list = panel.getBoundingClientRect();
+  const isStrip = list.width > view.width / 2;
+  const left = isStrip ? 0 : list.right - view.left;
+  const bottom = isStrip ? view.bottom - list.top : BOTTOM_BARS_HEIGHT;
+  const free = { width: view.width - left, height: view.height - TOP_BARS_HEIGHT - bottom };
+  const { origination: [x, y], zoom } = fitCamera(getFrameRect(frame), free, { padding: FRAME_PADDING });
+  glideTo(board, { origination: [x - left / zoom, y - TOP_BARS_HEIGHT / zoom], zoom });
+}
+
+function closeList(): void {
+  setFrameListOpen(false);
+  document.getElementById(FRAME_LIST_BUTTON_ID)?.focus();
+}
+
+export default function FramePanel() {
+  const board = useBoard();
+  const { setActiveTool } = useBoardState();
+  const frames = useFrames();
+  const panelRef = useRef<HTMLElement>(null);
+
+  const list = useMemo(
+    () => (
+      <SortableList
+        className="flex min-h-0 flex-col gap-0.5 overflow-auto overscroll-contain px-1.5 pb-1.5 @max-2xl:flex-row"
+        items={frames}
+        onMove={(id, index) => reorderFrame(board, id, index)}
+      >
+        {(frame, index, handle) => (
+          <FrameRow
+            frame={frame}
+            handle={handle}
+            number={index + 1}
+            onOpen={() => panelRef.current && openFrame(board, frame, panelRef.current)}
+          />
+        )}
+      </SortableList>
+    ),
+    [board, frames],
+  );
+
+  return (
+    <aside
+      aria-label="Frames"
+      className={cn(
+        THEME.surface.floating,
+        'pointer-events-auto flex min-h-0 flex-col',
+        'transition-[display] transition-discrete duration-200',
+      )}
+      ref={panelRef}
+    >
+      <div className="flex items-center gap-1 py-1.5 pr-1.5 pl-3.5">
+        <h2 className="text-sm font-medium">Frames</h2>
+        <span className="mr-auto ml-0.5 text-xs text-muted-foreground tabular-nums">{frames.length}</span>
+        <HintButton label="Add a frame" onClick={() => setActiveTool('frame')} shortcut="F">
+          <PlusIcon />
+        </HintButton>
+        <Button aria-label="Close frames" onClick={closeList} size="icon-sm" variant="ghost">
+          <XIcon />
+        </Button>
+      </div>
+      {frames.length === 0 ? (
+        <p className="px-3.5 pb-3.5 text-sm text-muted-foreground">
+          Press F and draw a frame around anything you want to show.
+        </p>
+      ) : (
+        list
+      )}
+    </aside>
+  );
+}

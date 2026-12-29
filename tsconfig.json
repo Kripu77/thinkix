@@ -29,6 +29,7 @@
       "@/shared/*": ["./shared/*"],
       "@thinkix/ui": ["./packages/ui/src"],
       "@thinkix/ui/*": ["./packages/ui/src/*"],
+      "@thinkix/ui/sortable-list": ["./packages/ui/src/components/ui/sortable-list"],
       "@thinkix/ai": ["./packages/ai/src"],
       "@thinkix/ai/models": ["./packages/ai/src/models"],
       "@thinkix/ai/tool-schemas": ["./packages/ai/src/tool-schemas"],
@@ -42,8 +43,7 @@
       "@thinkix/mermaid-to-thinkix": ["./packages/mermaid-to-thinkix/src"],
       "@thinkix/mermaid-to-thinkix/elements": ["./packages/mermaid-to-thinkix/src/elements"],
       "@thinkix/collaboration": ["./packages/collaboration/src"],
-      "@thinkix/collaboration/comments": ["./packages/collaboration/src/comments"],
-      "@thinkix/collaboration/types": ["./packages/collaboration/src/types"]
+      "@thinkix/collaboration/comments": ["./packages/collaboration/src/comments"]
     }
   },
   "include": [
