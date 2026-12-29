@@ -34,7 +34,6 @@
   --color-edge: var(--edge);
 
   --color-spark: var(--spark);
-  --color-glass: color-mix(in oklab, var(--card) 82%, transparent);
 
   --font-sans: var(--font-geist);
   --font-mono: var(--font-jetbrains-mono);

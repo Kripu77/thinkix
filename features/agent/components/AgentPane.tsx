@@ -22,7 +22,9 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import { useAgentStore } from '../agent-store';
 import { useAgentChat } from '../hooks/use-agent-chat';
 import { usePaneMorph } from '../hooks/use-pane-morph';
+import { AgentQuestions } from './AgentQuestions';
 import { AgentToolRenderer } from './AgentToolRenderer';
+import { ChatHistory } from './ChatHistory';
 import {
   Conversation,
   ConversationContent,
@@ -72,6 +74,13 @@ const SUGGESTIONS = [
 
 type MessagePartData = UIMessage['parts'][number];
 
+function findOpenQuestions(reply: UIMessage | undefined) {
+  const unfinished = reply?.parts.filter(isToolUIPart).filter(({ state }) => !state.startsWith('output')) ?? [];
+  // A step that was cut off never reports back, so an answer next to it would never be sent.
+  const isAnswerable = unfinished.every(({ type, state }) => type === 'tool-ask' && state === 'input-available');
+  return isAnswerable ? unfinished : [];
+}
+
 function isBetweenSteps(part: MessagePartData | undefined): boolean {
   if (!part || part.type === 'step-start') return true;
   if (isToolUIPart(part)) return part.state.startsWith('output');
@@ -82,6 +91,7 @@ interface MessagePartProps {
   part: MessagePartData;
   isActive: boolean;
   onShowDrawing: (toolCallId: string) => void;
+  onAnswer?: (toolCallId: string, answers: string[][]) => void;
 }
 
 function SelectionNote({ count, onClear }: { count: number; onClear?: () => void }) {
@@ -103,7 +113,7 @@ function SelectionNote({ count, onClear }: { count: number; onClear?: () => void
   );
 }
 
-function MessagePart({ part, isActive, onShowDrawing }: MessagePartProps) {
+function MessagePart({ part, isActive, onShowDrawing, onAnswer }: MessagePartProps) {
   if (isTextUIPart(part)) {
     return (
       <MessageContent>
@@ -119,6 +129,7 @@ function MessagePart({ part, isActive, onShowDrawing }: MessagePartProps) {
     return selection ? <SelectionNote count={selection.count} /> : null;
   }
   if (!isToolUIPart(part)) return null;
+  if (part.type === 'tool-ask') return <AgentQuestions isActive={isActive} onAnswer={onAnswer} part={part} />;
   return <AgentToolRenderer isActive={isActive} onShowDrawing={onShowDrawing} part={part} />;
 }
 
@@ -132,11 +143,14 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
   const [isConfigured, setIsConfigured] = useState(true);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = usePaneMorph(open);
-  const { messages, sendPrompt, status, problem, stop, resetChat, showDrawing } = useAgentChat();
+  const { chatId, messages, sendPrompt, answerQuestions, status, problem, stop, startChat, openChat, showDrawing } =
+    useAgentChat();
 
   const isGenerating = status === 'submitted' || status === 'streaming';
   const lastMessage = messages.at(-1);
   const reply = lastMessage?.role === 'assistant' ? lastMessage : undefined;
+  const openQuestions = findOpenQuestions(reply);
+  const openQuestionId = openQuestions[0]?.toolCallId;
   const isWaiting = isGenerating && isBetweenSteps(reply?.parts.at(-1));
 
   useEffect(() => {
@@ -158,6 +172,18 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
   useEffect(() => {
     if (askedIds.length > 0) promptRef.current?.focus({ preventScroll: true });
   }, [askedIds]);
+
+  useEffect(() => {
+    const prompt = promptRef.current;
+    if (!openQuestionId || !prompt || prompt.value || document.activeElement !== prompt) return;
+    paneRef.current?.querySelector<HTMLElement>('[data-testid="agent-questions"] input')?.focus();
+  }, [openQuestionId, paneRef]);
+
+  const submitAnswer = (toolCallId: string, answers: string[][]) => {
+    // Going back to the prompt after a tap would open the phone keyboard.
+    if (document.activeElement?.matches(':focus-visible')) promptRef.current?.focus();
+    answerQuestions(toolCallId, answers);
+  };
 
   const submitPrompt = (rawText: string) => {
     const text = rawText.trim();
@@ -207,10 +233,11 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
 
       <header className="flex h-12 shrink-0 items-center gap-1 border-b pr-2 pl-4">
         <h2 className="mr-auto text-sm font-semibold">Thinkix</h2>
+        <ChatHistory onOpen={openChat} onStart={startChat} openChatId={chatId} />
         <Button
           aria-label="New chat"
           disabled={messages.length === 0}
-          onClick={resetChat}
+          onClick={startChat}
           size="icon-sm"
           title="New chat"
           variant="ghost"
@@ -239,6 +266,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
                 <MessagePart
                   isActive={isGenerating && message === reply}
                   key={index}
+                  onAnswer={openQuestions.some((question) => question === part) ? submitAnswer : undefined}
                   onShowDrawing={showDrawing}
                   part={part}
                 />
@@ -272,7 +300,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
             {SUGGESTIONS.map(({ Icon, label, prompt }) => (
               <li key={label}>
                 <Button
-                  className="h-20 w-full flex-col items-start justify-between rounded-lg bg-glass p-3 text-left text-xs whitespace-normal"
+                  className="h-20 w-full flex-col items-start justify-between rounded-lg bg-card p-3 text-left text-xs whitespace-normal"
                   onClick={() => submitPrompt(prompt)}
                   variant="outline"
                 >

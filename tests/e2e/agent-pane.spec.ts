@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import type { AskInput } from '@thinkix/ai';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
 import { elementCount, openBoard } from './utils';
@@ -25,6 +26,14 @@ const draw = (drawing: string): UIMessageChunk[] => [
   { type: 'start' },
   { type: 'start-step' },
   { type: 'tool-input-available', input: { drawing }, toolCallId: 'draw', toolName: 'draw' },
+  { type: 'finish-step' },
+  { type: 'finish', finishReason: 'tool-calls' },
+];
+
+const ask = (input: AskInput): UIMessageChunk[] => [
+  { type: 'start' },
+  { type: 'start-step' },
+  { type: 'tool-input-available', input, toolCallId: 'ask', toolName: 'ask' },
   { type: 'finish-step' },
   { type: 'finish', finishReason: 'tool-calls' },
 ];
@@ -94,6 +103,77 @@ test('draws while the reply is still arriving, keeps it when stopped, and undoes
   await expect(drawn).toHaveCount(5);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(drawn).toHaveCount(0);
+});
+
+test('keeps the chat after a reload, and carries on an old one without drawing it again', async ({ page }) => {
+  const bodies: { messages: { role: string }[] }[] = [];
+  await openPane(page, async (route, turn) => {
+    bodies.push(route.request().postDataJSON());
+    await fulfillUIMessageStream(route, turn === 1 ? draw(DRAWING) : say(`Reply ${turn}.`));
+  });
+  const list = page.getByTestId('agent-message-list');
+  await send(page, 'Draw a flow');
+  await expect(list).toContainText('Reply 2.');
+
+  await page.reload();
+  await page.getByTestId('agent-toggle').click();
+  await expect(list).toContainText('Reply 2.');
+  await page.getByRole('button', { name: 'New chat' }).click();
+  await expect(list).toBeEmpty();
+  await send(page, 'Something else');
+  await expect(list).toContainText('Reply 3.');
+
+  await page.getByRole('button', { name: 'Past chats' }).click();
+  const chats = page.getByTestId('chat-history').getByRole('option');
+  await expect(chats).toContainText(['Something else', 'Draw a flow']);
+  await chats.nth(1).click();
+  await expect(list).toContainText('Reply 2.');
+
+  const shape = page.locator('.element-host > g').filter({ hasText: 'Start' });
+  await page.mouse.move(400, 400);
+  await page.mouse.wheel(0, 3000);
+  await expect(shape).not.toBeInViewport();
+  await page.getByRole('button', { name: 'Show on the board' }).click();
+  await expect(shape).toBeInViewport();
+
+  await send(page, 'Carry on');
+  await expect(list).toContainText('Reply 4.');
+  expect(bodies).toHaveLength(4);
+  expect(bodies[3].messages.map(({ role }) => role)).toEqual(['user', 'assistant', 'user']);
+  expect(await elementCount(page)).toBe(5);
+});
+
+test('asks questions that outlive a reload, and carries on with the answers once', async ({ page }) => {
+  const bodies: { messages: { parts: { type: string; output?: unknown }[] }[] }[] = [];
+  const questions = [
+    { question: 'Who is it for?', options: [{ label: 'Customers' }, { label: 'The team' }] },
+    { question: 'Which parts?', options: [{ label: 'Now' }, { label: 'Next' }, { label: 'Later' }], multiple: true },
+    { question: 'How far ahead?', options: [{ label: 'A month' }, { label: 'A year' }] },
+  ];
+  await openPane(page, async (route, turn) => {
+    bodies.push(route.request().postDataJSON());
+    await fulfillUIMessageStream(route, turn === 1 ? ask({ questions }) : say('On it.'));
+  });
+  await page.keyboard.type('Draw our roadmap');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('radio', { name: 'Customers' })).toBeFocused();
+
+  await page.reload();
+  await page.getByTestId('agent-toggle').click();
+  await page.getByRole('radio', { name: 'Customers' }).focus();
+  for (const key of ['2', 'Enter', '1', '3']) await page.keyboard.press(key);
+  await page.getByRole('group', { name: 'Which parts?' }).getByLabel('Your own answer').fill('Risks');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Skip' }).dblclick();
+
+  const list = page.getByTestId('agent-message-list');
+  await expect(list).toContainText('On it.');
+  await expect(list).toContainText('Who is it for?The teamWhich parts?Now, Later, RisksHow far ahead?Skipped');
+  await expect(page.getByTestId('agent-prompt-textarea')).toHaveValue('');
+  expect(bodies).toHaveLength(2);
+  expect(bodies[1].messages.at(-1)?.parts).toContainEqual(
+    expect.objectContaining({ type: 'tool-ask', output: { answers: [['The team'], ['Now', 'Later', 'Risks'], []] } }),
+  );
 });
 
 test('asks about what is selected, with everything inside a selected group', async ({ page }) => {

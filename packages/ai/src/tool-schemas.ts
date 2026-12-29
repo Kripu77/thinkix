@@ -68,4 +68,38 @@ const web_search = {
   }),
 };
 
-export const toolSchemas = { draw, run, web_search } as const;
+const ask = {
+  description:
+    'Ask the person up to three short questions with choices, and wait for the answers. They can also type their own. The answers come back in the order you asked. An empty one was skipped: carry on with your best guess and do not ask again.',
+  parameters: z.object({
+    questions: z
+      .array(
+        z.object({
+          question: z.string().regex(/\S/).max(500).describe('One short question, in plain words'),
+          options: z
+            .array(
+              z.object({
+                label: z.string().regex(/\S/).max(200).describe('The choice, in a few words'),
+                description: z.string().max(300).optional().describe('One short line, only when the label needs it'),
+              }),
+            )
+            .min(2)
+            .max(4)
+            .describe('Different choices, the best guess first. Never add "Other", the person can always type'),
+          multiple: z.boolean().optional().describe('True when more than one choice can be right'),
+        }),
+      )
+      .min(1)
+      .max(3)
+      .describe('Usually one. Add another only when both change what you do'),
+  }),
+};
+
+export type AskInput = z.infer<typeof ask.parameters>;
+
+/** What the person picked or typed for each question. A skipped question has no answers. */
+export interface AskOutput {
+  answers: string[][];
+}
+
+export const toolSchemas = { draw, run, web_search, ask } as const;

@@ -4,7 +4,7 @@ import { MindElement } from '@plait/mind';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { DEFAULT_TOOL, TOOL_SHORTCUTS } from '@/shared/constants';
 
-const KEEPS_ITS_KEYS = 'input, textarea, [contenteditable="true"], [role="dialog"], [role="menu"], [role="slider"]';
+const KEEPS_ITS_KEYS = 'form, input, textarea, [contenteditable="true"], [role="dialog"], [role="menu"], [role="slider"]';
 
 export function useToolShortcuts(): void {
   const { board, state, setActiveTool } = useBoardState();

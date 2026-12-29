@@ -5,7 +5,7 @@ import { toolSchemas } from '@thinkix/ai/tool-schemas';
 
 describe('tool-schemas', () => {
   it('exports the shipped agent tools', () => {
-    expect(Object.keys(toolSchemas)).toEqual(['draw', 'run', 'web_search']);
+    expect(Object.keys(toolSchemas)).toEqual(['draw', 'run', 'web_search', 'ask']);
   });
 
   it('validates run(command=...) input', () => {

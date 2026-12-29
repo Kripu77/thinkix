@@ -1,17 +1,25 @@
 'use client';
  
 import { useChat } from '@ai-sdk/react';
-import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls, type FinishReason } from 'ai';
+import {
+  DefaultChatTransport,
+  isToolUIPart,
+  lastAssistantMessageIsCompleteWithToolCalls,
+  type FinishReason,
+  type UIMessage,
+} from 'ai';
 import type { PlaitBoard } from '@plait/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BoardDrawing } from '../drawing/board-drawing';
 import { executeRun, type RunOptions } from '../tools/run-tool';
-import { useBoardStore, type Board, type BoardMetadata } from '@thinkix/storage';
+import { loadChat, saveChat, useBoardStore, type Board, type BoardMetadata } from '@thinkix/storage';
 import { saveCanvas } from '@/features/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
-import type { BoardContext } from '@thinkix/ai';
+import { focusAndRevealElements } from '@/features/board/utils';
+import type { BoardContext, AskOutput } from '@thinkix/ai';
 import { useAgentStore } from '../agent-store';
 import { describeSelection } from '../selection';
+import type { RunToolOutput } from '../tools/result-types';
 
 const TRANSPORT = new DefaultChatTransport({ api: '/api/agent' });
 
@@ -20,7 +28,21 @@ const FINISH_NOTICES: Partial<Record<FinishReason, string>> = {
   length: 'The answer reached its length limit. Ask Claude to continue.',
 };
 
+const NOT_SAVED = 'This chat could not be saved, so it will be gone after a reload.';
+const SAVE_EVERY_MS = 1000;
+// Kept per tab, so two tabs do not write over the same chat.
+const OPEN_CHAT_KEY = 'thinkix-open-chat';
+
+interface OpenChat {
+  id: string;
+  messages: UIMessage[];
+}
+
+const createChat = (): OpenChat => ({ id: crypto.randomUUID(), messages: [] });
+
 export function useAgentChat() {
+  const [chat, setChat] = useState(createChat);
+  const chatRef = useRef(chat);
   const [notice, setNotice] = useState<string | null>(null);
   const { board } = useBoardState();
   const { boards, currentBoard } = useBoardStore();
@@ -187,7 +209,9 @@ export function useAgentChat() {
     [getDrawing],
   );
 
-  const { messages, sendMessage, status, error, stop, setMessages, addToolOutput, clearError } = useChat({
+  const { messages, sendMessage, status, error, stop, addToolOutput } = useChat({
+    id: chat.id,
+    messages: chat.messages,
     transport: TRANSPORT,
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
     onFinish({ finishReason }) {
@@ -200,8 +224,8 @@ export function useAgentChat() {
 
       if (!toolName) return;
       
-      const serverSideTools = ['web_search'];
-      if (serverSideTools.includes(toolName)) {
+      const answeredElsewhere = ['web_search', 'ask'];
+      if (answeredElsewhere.includes(toolName)) {
         return;
       }
 
@@ -240,6 +264,7 @@ export function useAgentChat() {
           output = `[error] Unknown tool: ${toolName}`;
         }
       } catch (err) {
+        if (chatRef.current.id !== chat.id) return;
         const errorText = err instanceof Error ? err.message : 'Unknown error';
         addToolOutput({
           tool: toolName as never,
@@ -250,6 +275,8 @@ export function useAgentChat() {
         return;
       }
 
+      // Reporting back to a chat that was closed would carry it on out of sight.
+      if (chatRef.current.id !== chat.id) return;
       addToolOutput({
         tool: toolName as never,
         toolCallId,
@@ -259,6 +286,37 @@ export function useAgentChat() {
     },
   });
  
+  useEffect(() => {
+    chatRef.current = { id: chat.id, messages };
+  }, [chat.id, messages]);
+
+  useEffect(() => {
+    const save = async () => {
+      const { messages: latest } = chatRef.current;
+      if (latest === chat.messages) return;
+      sessionStorage.setItem(OPEN_CHAT_KEY, chat.id);
+      const boardId = currentBoardRef.current?.id ?? '';
+      if (!(await saveChat({ id: chat.id, boardId, messages: latest }))) setNotice(NOT_SAVED);
+    };
+
+    void save();
+    if (status !== 'streaming') return;
+    const timer = window.setInterval(save, SAVE_EVERY_MS);
+    return () => window.clearInterval(timer);
+  }, [chat, status]);
+
+  useEffect(() => {
+    let isCurrent = true;
+    const lastId = sessionStorage.getItem(OPEN_CHAT_KEY);
+    if (!lastId) return;
+    void loadChat(lastId).then((saved) => {
+      if (saved && isCurrent && chatRef.current.messages.length === 0) setChat(saved);
+    });
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (status === 'streaming') {
       for (const part of messages.at(-1)?.parts ?? []) {
@@ -282,17 +340,34 @@ export function useAgentChat() {
   }, [board]);
 
   const showDrawing = useCallback((toolCallId: string) => {
-    const drawing = drawingsRef.current.get(toolCallId);
-    if (drawing?.board === boardRef.current) drawing?.reveal();
+    const parts = chatRef.current.messages.flatMap((message) => message.parts).filter(isToolUIPart);
+    const part = parts.find((candidate) => candidate.toolCallId === toolCallId);
+    const liveBoard = boardRef.current;
+    if (!liveBoard || part?.state !== 'output-available') return;
+
+    // The report to the model names every shape, and unlike the drawing itself it outlives a reload.
+    const { text } = part.output as RunToolOutput;
+    focusAndRevealElements(liveBoard, liveBoard.children.filter(({ id }) => text.includes(`:${id} `)));
   }, []);
 
-  const resetChat = useCallback(() => {
-    void stop();
-    clearError();
-    setNotice(null);
-    setMessages([]);
+  const switchChat = useCallback((next: OpenChat) => {
+    drawingsRef.current.forEach((drawing) => drawing.stop());
     drawingsRef.current.clear();
-  }, [clearError, setMessages, stop]);
+    sessionStorage.setItem(OPEN_CHAT_KEY, next.id);
+    setNotice(null);
+    setChat(next);
+  }, []);
+
+  const startChat = useCallback(() => switchChat(createChat()), [switchChat]);
+
+  const openChat = useCallback(
+    async (chatId: string) => {
+      if (chatId === chatRef.current.id) return;
+      const saved = await loadChat(chatId);
+      if (saved) switchChat(saved);
+    },
+    [switchChat],
+  );
 
   const sendPrompt = useCallback(
     (text: string) => {
@@ -320,5 +395,25 @@ export function useAgentChat() {
     [sendMessage],
   );
 
-  return { messages, sendPrompt, status, problem: error?.message ?? notice, stop, resetChat, showDrawing };
+  const answerQuestions = useCallback(
+    (toolCallId: string, answers: string[][]) => {
+      setNotice(null);
+      const output: AskOutput = { answers };
+      void addToolOutput({ tool: 'ask' as never, toolCallId, output: output as never });
+    },
+    [addToolOutput],
+  );
+
+  return {
+    chatId: chat.id,
+    messages,
+    sendPrompt,
+    answerQuestions,
+    status,
+    problem: error?.message ?? notice,
+    stop,
+    startChat,
+    openChat,
+    showDrawing,
+  };
 }

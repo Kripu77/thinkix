@@ -2,6 +2,8 @@ import { createAnthropic, type AnthropicLanguageModelOptions } from '@ai-sdk/ant
 import {
   APICallError,
   convertToModelMessages,
+  isReasoningUIPart,
+  isTextUIPart,
   safeValidateUIMessages,
   stepCountIs,
   streamText,
@@ -9,7 +11,7 @@ import {
   type UIMessage,
 } from 'ai';
 import { z } from 'zod';
-import { MODEL, toolSchemas } from '@thinkix/ai';
+import { MODEL, toolSchemas, type AskOutput } from '@thinkix/ai';
 import { SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
 import { webSearch } from '@thinkix/ai/tools';
 
@@ -41,11 +43,29 @@ const TOOLS = {
     inputSchema: toolSchemas.web_search.parameters,
     execute: ({ query, numResults }) => webSearch(query, numResults),
   }),
+  ask: tool({
+    description: toolSchemas.ask.description,
+    inputSchema: toolSchemas.ask.parameters,
+  }),
 };
 
 const requestSchema = z.object({
   messages: z.array(z.unknown()).min(1),
 });
+
+// Anthropic refuses a turn with nothing in it, which is what a reply cut off this early leaves behind.
+const isCutOff = (part: UIMessage['parts'][number]) =>
+  (isReasoningUIPart(part) && part.state === 'streaming') || (isTextUIPart(part) && !part.text.trim());
+
+const NO_CHOICE: AskOutput & { note: string } = {
+  answers: [],
+  note: 'No choice was picked. The next message may hold the answer.',
+};
+
+const settleQuestions = (part: UIMessage['parts'][number]): UIMessage['parts'][number] =>
+  part.type === 'tool-ask' && part.state === 'input-available'
+    ? { ...part, state: 'output-available', output: NO_CHOICE }
+    : part;
 
 const refuse = (status: number, error: string) => new Response(error, { status });
 
@@ -105,7 +125,11 @@ export async function POST(request: Request) {
     return refuse(400, 'The conversation is not valid. Start a new chat.');
   }
 
-  const messages = await convertToModelMessages(validated.data, {
+  const conversation = validated.data.map((message) => ({
+    ...message,
+    parts: message.parts.filter((part) => !isCutOff(part)).map(settleQuestions),
+  }));
+  const messages = await convertToModelMessages(conversation, {
     tools: TOOLS,
     ignoreIncompleteToolCalls: true,
     convertDataPart: ({ data }) => ({

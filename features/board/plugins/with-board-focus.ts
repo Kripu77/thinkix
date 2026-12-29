@@ -17,8 +17,10 @@ export function withBoardFocus(board: PlaitBoard): PlaitBoard {
     if (!wasResizing && isResizing(board)) PlaitHistoryBoard.setSplittingOnce(board, true);
   };
 
-  // The browser would also undo what was last typed, and put it back on the board.
   board.keyDown = (event) => {
+    // A list outside the board already moved with this arrow key.
+    if (event.defaultPrevented) return;
+    // The browser would also undo what was last typed, and put it back on the board.
     if (isKeyHotkey(['mod+z', 'mod+shift+z'], event)) event.preventDefault();
     keyDown(event);
   };

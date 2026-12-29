@@ -12,6 +12,8 @@ const INTERACTIVE =
 interface TraceProps {
   Icon: PhosphorIcon;
   title: string;
+  /** What came of it, shown after the title. */
+  detail?: string;
   isRunning?: boolean;
   isError?: boolean;
   /** Shown when the row is opened. */
@@ -22,11 +24,22 @@ interface TraceProps {
 }
 
 /** One line for each thing the assistant does: an icon, what happened, and more on request. */
-export function Trace({ Icon, title, isRunning, isError, children, isOpen, onOpenChange, action }: TraceProps) {
+export function Trace({ Icon, title, detail, isRunning, isError, children, isOpen, onOpenChange, action }: TraceProps) {
   const line = (
     <>
       <Icon className="size-4 shrink-0" />
-      {isRunning ? <Shimmer>{title}</Shimmer> : <span className="line-clamp-2 min-w-0">{title}</span>}
+      {isRunning ? (
+        <Shimmer>{title}</Shimmer>
+      ) : (
+        <span className={cn('min-w-0', detail ? 'truncate' : 'line-clamp-2')} title={detail && title}>
+          {title}
+        </span>
+      )}
+      {detail && (
+        <span className="max-w-3/5 shrink-0 truncate text-foreground" title={detail}>
+          {detail}
+        </span>
+      )}
     </>
   );
   const rowClass = cn(ROW, isError && 'text-destructive');

@@ -13,7 +13,6 @@ import { getBoardThemeMode } from '@thinkix/shared';
 import { DrawingParser, MAX_LINES } from 'thinkix-dsl';
 import {
   animateElements,
-  focusAndRevealElements,
   focusBounds,
   getSafeInsertPosition,
   syncElementsForBoardTheme,
@@ -116,10 +115,6 @@ export class BoardDrawing {
     const title = this.getTitle();
     const summary = title ? `Drew “${title}”` : 'Drew on the board';
     return { type: 'run-result', exitCode: 0, text: lines.join('\n'), summary };
-  }
-
-  reveal() {
-    focusAndRevealElements(this.board, this.getElements());
   }
 
   private getElements(): PlaitElement[] {
