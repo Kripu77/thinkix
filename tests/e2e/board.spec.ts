@@ -115,6 +115,8 @@ test('delete, duplicate, undo and redo work from the toolbar and the keyboard', 
 test('keys work right after drawing, and stop reaching the board once a text field has focus', async ({ page }) => {
   await pickTool(page, 'rectangle');
   await drag(page, [500, 250], [700, 400]);
+  await page.keyboard.press(`${MOD}+Shift+j`);
+  await expect(page.getByTestId('agent-toggle')).toHaveAttribute('aria-pressed', 'false');
   await page.keyboard.press(`${MOD}+j`);
   const prompt = page.getByTestId('agent-prompt-textarea');
   await expect(prompt).toBeFocused();

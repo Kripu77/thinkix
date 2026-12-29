@@ -54,10 +54,10 @@ function BoardApp() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'j') {
-        event.preventDefault();
-        if (!event.repeat) toggleAgent();
-      }
+      if (event.shiftKey || event.altKey || !(event.metaKey || event.ctrlKey)) return;
+      if (event.key.toLowerCase() !== 'j') return;
+      event.preventDefault();
+      if (!event.repeat) toggleAgent();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
