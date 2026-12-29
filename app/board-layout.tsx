@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
-import { HintButton, LogoMark, Toaster, cn } from '@thinkix/ui';
+import { LogoMark, Toaster, cn } from '@thinkix/ui';
 import { useAccountStore, useSession } from '@/features/account/account-store';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
@@ -20,6 +20,7 @@ import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
+import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
 import { THEME } from '@/shared/constants';
 import { LoadingScreen } from './loading-screen';
 
@@ -110,36 +111,26 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
           </>
         }
         topRight={
-          <>
-            <HintButton
-              aria-pressed={isAgentOpen}
-              className={cn(THEME.toolbar.floatingButton, 'px-3')}
+          <div className={cn(THEME.toolbar.container, 'h-11')} data-testid="top-right-bar">
+            <ToolbarButton
+              className="w-auto min-w-9 px-2"
               data-testid="agent-toggle"
+              isActive={isAgentOpen}
               label="Ask Thinkix"
               onClick={toggleAgent}
               shortcut="⌘J"
-              size="icon"
             >
               <LogoMark />
-              {!roomId && (
-                <span className="flex items-center gap-2 @max-[1200px]:hidden">
-                  Ask
-                  <kbd className="font-sans text-xs text-muted-foreground">⌘J</kbd>
-                </span>
-              )}
-            </HintButton>
+              {!roomId && <span className="@max-[1200px]:hidden">Ask</span>}
+            </ToolbarButton>
+            <CommentButton />
             {roomId ? (
               <CollaborationStatusBar roomId={roomId} onDisableCollaboration={onLeave} />
             ) : (
-              <>
-                <div className={cn(THEME.toolbar.container, 'h-11')}>
-                  <CommentButton />
-                </div>
-                <CollaborateButton onClick={onShare} />
-              </>
+              <CollaborateButton onClick={onShare} />
             )}
             <PresentButton />
-          </>
+          </div>
         }
       />
     </div>
