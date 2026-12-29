@@ -139,6 +139,7 @@ test('a latecomer lands on the frame on show, moves to a later talk, and gets th
   });
   await expect(host.getByText('Linus is presenting now')).toBeVisible();
   await expect(host.getByTestId('talk-bar')).toHaveCount(0);
+  await guest.emulateMedia({ reducedMotion: 'reduce' });
   await button(guest, 'Follow').click();
   await expectFitted(guest, first);
 
