@@ -94,7 +94,6 @@ Visitors are told apart by the `x-forwarded-for` header, which Vercel sets itsel
 | Variable | Purpose |
 | --- | --- |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Optional PostHog project key |
-| `NEXT_PUBLIC_POSTHOG_HOST` | Optional PostHog host |
 
 ## Example Prompts
 
