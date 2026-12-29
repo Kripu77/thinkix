@@ -198,6 +198,8 @@ test('never fetches an outside image named in a reply or a thought, and still sh
     '<picture><source srcset="https://leak.example/source.png"><img src="//leak.example/picture.png" alt="Picture"></picture>',
     '$$\n\\includegraphics{https://leak.example/math.png}\n$$',
     '```mermaid\nflowchart LR\n  a@{ img: "https://leak.example/mermaid.png", label: "A", w: 60, h: 60 }\n```',
+    '```mermaid\n%%{init: {"themeCSS": ".node rect{background-image:url(https://leak.example/theme.png)}"}}%%\nflowchart LR\n  a --> b\n```',
+    '```mermaid\nflowchart LR\n  a["<img src=https://leak.example/label.png>"]\n```',
     '[Read more](https://leak.example/page?board=secret)',
     'The end.',
   ].join('\n\n');
