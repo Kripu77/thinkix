@@ -17,11 +17,13 @@ interface TraceProps {
   isError?: boolean;
   /** Shown when the row is opened. */
   children?: ReactNode;
+  isOpen?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
   action?: { label: string; Icon: PhosphorIcon; onClick: () => void };
 }
 
 /** One line for each thing the assistant does: an icon, what happened, and more on request. */
-export function Trace({ Icon, title, isRunning, isError, children, action }: TraceProps) {
+export function Trace({ Icon, title, isRunning, isError, children, isOpen, onOpenChange, action }: TraceProps) {
   const line = (
     <>
       <Icon className="size-4 shrink-0" />
@@ -41,7 +43,7 @@ export function Trace({ Icon, title, isRunning, isError, children, action }: Tra
   if (!children) return <div className={rowClass}>{line}</div>;
 
   return (
-    <Collapsible className="w-full">
+    <Collapsible className="w-full" onOpenChange={onOpenChange} open={isOpen}>
       <CollapsibleTrigger className={cn(rowClass, INTERACTIVE)}>
         {line}
         <CaretRightIcon className="size-3 shrink-0 transition-transform duration-150 group-data-[state=open]:rotate-90" />
