@@ -394,6 +394,27 @@ test('a board shared again after a failed try brings its comments to the new roo
   await expect.poll(() => waitingCount(page)).toBe(0);
 });
 
+test('a board whose comments cannot be read is not shared', async ({ page }) => {
+  await openBoard(page);
+  await addComment(page, [400, 300], 'Just for me');
+  await page.addInitScript(() => {
+    const { transaction } = IDBDatabase.prototype;
+    IDBDatabase.prototype.transaction = function (stores, ...options) {
+      if (!('canRead' in window) && String(stores) === 'comments') throw new DOMException('Broken', 'UnknownError');
+      return transaction.call(this, stores, ...options);
+    };
+  });
+  await page.reload();
+  const share = page.getByTestId('collaborate-button');
+  await share.click();
+  await expect(page.getByText('This board isn’t shared')).toBeVisible();
+  await expect(page).not.toHaveURL(/room=/);
+
+  await page.evaluate(() => Object.assign(window, { canRead: true }));
+  await share.click();
+  await expect(page.getByRole('dialog')).toContainText('read its comment');
+});
+
 test('an answer still arrives when the comment it was under is deleted before the room confirmed it', async ({ page }) => {
   const room = await fakeLiveblocks(page);
   await openRoom(page);

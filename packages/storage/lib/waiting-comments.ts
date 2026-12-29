@@ -51,6 +51,15 @@ export async function forgetSentComments(ids: string[]): Promise<void> {
   await db.comments.bulkDelete(ids);
 }
 
+const getStarts = (comments: WaitingComment[]) => comments.filter(({ place }) => place);
+
+/** How many comments sharing the board would hand to its room. Rejects when they cannot be read. */
+export async function countCommentsToShare(boardId: string): Promise<number> {
+  const comments = await db.comments.where({ boardId }).toArray();
+  const threadIds = new Set(getStarts(comments).map(({ threadId }) => threadId));
+  return comments.filter(({ threadId }) => threadIds.has(threadId)).length;
+}
+
 interface IdMakers {
   createThreadId: () => string;
   createCommentId: () => string;
@@ -64,7 +73,7 @@ export async function assignCommentsToRoom(
 ): Promise<void> {
   await db.transaction('rw', db.comments, async () => {
     const comments = await db.comments.where({ boardId }).toArray();
-    for (const start of comments.filter(({ place }) => place)) {
+    for (const start of getStarts(comments)) {
       if (start.roomId === roomId) continue;
       const thread = comments.filter(({ threadId }) => threadId === start.threadId);
       // Another room may already hold these ids, and Liveblocks accepts an id only once anywhere.

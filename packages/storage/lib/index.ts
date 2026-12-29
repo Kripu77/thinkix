@@ -5,6 +5,7 @@ export type { Chat, ChatSummary } from './chats';
 export {
   addWaitingComment,
   assignCommentsToRoom,
+  countCommentsToShare,
   editWaitingComment,
   forgetSentComments,
   removeWaitingComment,

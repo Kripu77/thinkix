@@ -13,10 +13,12 @@ import {
   CollaborativeAppMenu,
   CollaborativeBoard,
   ShareDialog,
+  showShareProblem,
   useRoomSession,
 } from '@/features/collaboration';
-import { BoardComments, CommentButton, PrivateComments, useCommentStore } from '@/features/comments';
+import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
+import { countCommentsToShare } from '@thinkix/storage';
 import { THEME } from '@/shared/constants';
 import { setPageTheme } from './page-theme';
 
@@ -48,8 +50,7 @@ function BoardApp() {
   const { roomId, openRoomId, startRoom, leaveRoom } = useRoomSession();
   const { board } = useBoardState();
   const [isShareOpen, setIsShareOpen] = useState(false);
-  const commentCount = useCommentStore(({ source }) => source?.comments.threads.flatMap(({ comments }) => comments).length ?? 0);
-  const share = () => (commentCount > 0 ? setIsShareOpen(true) : void startRoom());
+  const [commentCount, setCommentCount] = useState(0);
   const themeMode = getBoardThemeMode(currentBoard?.theme);
 
   useEffect(() => {
@@ -70,6 +71,17 @@ function BoardApp() {
   useLayoutEffect(() => {
     if (!isLoading) setPageTheme(themeMode);
   }, [isLoading, themeMode]);
+
+  const share = async () => {
+    const count = currentBoard && (await countCommentsToShare(currentBoard.id).catch(() => null));
+    if (count === null) {
+      showShareProblem('Your browser couldn’t read its comments to tell you how many others would see. Try again.');
+      return;
+    }
+    setCommentCount(count);
+    if (count > 0) setIsShareOpen(true);
+    else await startRoom();
+  };
 
   const isJoining = roomId !== null && !openRoomId && !board;
   if (isLoading || isJoining) return <LoadingScreen />;
