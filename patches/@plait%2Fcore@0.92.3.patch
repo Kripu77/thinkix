@@ -1,0 +1,13 @@
+diff --git a/fesm2022/plait-core.mjs b/fesm2022/plait-core.mjs
+index d717fe8..de01ad9 100644
+--- a/fesm2022/plait-core.mjs
++++ b/fesm2022/plait-core.mjs
+@@ -5415,7 +5415,7 @@ currentIndexForFirstElement = null) => {
+                 }
+             }
+             else {
+-                parentG.append(g);
++                parentG.prepend(g);
+             }
+         }
+     }
