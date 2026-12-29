@@ -39,6 +39,7 @@ const TRANSPORT = new DefaultChatTransport({
 
 const FINISH_NOTICES: Partial<Record<FinishReason, string>> = {
   'content-filter': 'Claude declined this request. Try wording it differently.',
+  interrupted: 'The reply was cut off. Ask Thinkix to carry on.',
   length: 'The answer reached its length limit. Ask Claude to continue.',
 };
 
