@@ -90,6 +90,8 @@ export class FrameComponent
       height,
       fill: getBoardFillColors(theme).surface,
       stroke: getGridColors('blank', theme).primary,
+      // One that came in broken cannot be held, so it should not show either.
+      visibility: isFrame(this.element) ? 'visible' : 'hidden',
     };
     Object.entries(attributes).forEach(([name, value]) => this.slide.setAttribute(name, `${value}`));
   }

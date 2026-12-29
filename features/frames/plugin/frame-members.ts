@@ -1,5 +1,6 @@
 import { PlaitGroupElement, RectangleClient, Transforms, getHighestGroup, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { findFrameFor, isFrame, settleMembers, type Frame } from '@thinkix/frames';
+import { withBoundArrows } from '@/features/board/utils/bound-arrows';
 
 export const getFrames = (board: PlaitBoard): Frame[] => board.children.filter(isFrame);
 
@@ -25,8 +26,9 @@ export function findLandings(board: PlaitBoard, moved: PlaitElement[]): { item: 
     .map((item) => ({ item, frame: findFrameFor(item, getItemRect(board, item), frames) }));
 }
 
+/** Arrows bound to a moved shape were pulled along, so they settle as well. */
 export function settleMoved(board: PlaitBoard, moved: PlaitElement[]): void {
-  for (const { item, frame } of findLandings(board, moved)) {
+  for (const { item, frame } of findLandings(board, withBoundArrows(board, moved))) {
     if (item.frameId !== frame?.id) setFrame(board, item.id, frame?.id);
   }
 }
