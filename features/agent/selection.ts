@@ -2,14 +2,14 @@ import { getRectangleByElements, type PlaitBoard, type PlaitElement } from '@pla
 import type { BoardContext } from '@thinkix/ai';
 import { MAX_SELECTION_LENGTH } from '@thinkix/ai/models';
 import { findElement } from './tools/element-tree';
+import { contains } from './tools/outline';
 import { serializeWithPlace } from './tools/serializer';
 
 function withContents(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
   const area = getRectangleByElements(board, elements, true);
   const inside = board.children.filter((element) => {
     if (elements.includes(element)) return true;
-    const { x, y, width, height } = getRectangleByElements(board, [element], true);
-    return x >= area.x && y >= area.y && x + width <= area.x + area.width && y + height <= area.y + area.height;
+    return contains(area, getRectangleByElements(board, [element], true));
   });
   return [...new Set([...inside, ...elements])];
 }
