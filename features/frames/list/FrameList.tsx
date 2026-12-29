@@ -1,13 +1,8 @@
-import { Suspense, lazy } from 'react';
+import dynamic from 'next/dynamic';
 import { useIsFrameListOpen } from './frame-list-store';
 
-const FramePanel = lazy(() => import('./FramePanel'));
+const FramePanel = dynamic(() => import('./FramePanel'), { ssr: false });
 
 export function FrameList() {
-  if (!useIsFrameListOpen()) return null;
-  return (
-    <Suspense fallback={null}>
-      <FramePanel />
-    </Suspense>
-  );
+  return useIsFrameListOpen() && <FramePanel />;
 }
