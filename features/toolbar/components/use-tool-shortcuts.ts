@@ -18,7 +18,8 @@ export function useToolShortcuts(): void {
       return state.activeTool === DEFAULT_TOOL ? undefined : () => setActiveTool(DEFAULT_TOOL);
     }
     // Typing on a selected mind node writes in it, which keeps mapping on the keyboard quick.
-    if (getSelectedElements(board).some((element) => MindElement.isMindElement(board, element))) return;
+    const isMindSelected = getSelectedElements(board).some((element) => MindElement.isMindElement(board, element));
+    if (isMindSelected && !isCommenting) return;
 
     const letter = key.toLowerCase();
     if (letter === 'c') return shiftKey ? toggleHidden : toggleCommenting;
