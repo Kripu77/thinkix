@@ -1,5 +1,6 @@
 import Dexie from 'dexie';
 import { ThemeColorMode, type PlaitElement, type PlaitTheme, type Viewport } from '@plait/core';
+import { findFreeName } from '@thinkix/shared';
 import { db, type BoardDto, type MetadataDto } from './db';
 
 export interface Board {
@@ -30,10 +31,7 @@ export function createEmptyBoard(name: string): Board {
 }
 
 export async function createFreeName(base: string): Promise<string> {
-  const names = new Set((await db.boards.toArray()).map(({ name }) => name));
-  let name = base;
-  for (let number = 2; names.has(name); number++) name = `${base} ${number}`;
-  return name;
+  return findFreeName(base, new Set((await db.boards.toArray()).map(({ name }) => name)));
 }
 
 export async function addSecondCopy(row: BoardDto): Promise<void> {
