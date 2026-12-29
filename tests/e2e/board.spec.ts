@@ -60,6 +60,32 @@ test('a click places a note ready to type in, and long text stays inside it', as
   await expect.poll(margins).toBeGreaterThan(10);
 });
 
+test('undo takes back a resize, then the words, and redo brings both back', async ({ page }) => {
+  const readShape = async () => {
+    const [shape] = (await savedBoards(page))[0].elements;
+    return shape && [shape.points[1][0] - shape.points[0][0], shape.text.children[0].text];
+  };
+  await pickTool(page, 'rectangle');
+  await drag(page, [500, 250], [700, 350]);
+  await expect.poll(readShape).toEqual([200, '']);
+  await page.mouse.dblclick(600, 300);
+  await expect(page.locator('[contenteditable="true"]')).toBeFocused();
+  await page.keyboard.type('Plan');
+  await page.mouse.click(300, 600);
+  await page.mouse.click(600, 300);
+  await drag(page, [700, 350], [800, 450]);
+  await expect.poll(readShape).toEqual([300, 'Plan']);
+
+  for (const expected of [[200, 'Plan'], [200, '']]) {
+    await page.keyboard.press('ControlOrMeta+z');
+    await expect.poll(readShape).toEqual(expected);
+  }
+  for (const expected of [[200, 'Plan'], [300, 'Plan']]) {
+    await page.keyboard.press('ControlOrMeta+Shift+z');
+    await expect.poll(readShape).toEqual(expected);
+  }
+});
+
 test('delete, duplicate, undo and redo work from the toolbar and the keyboard', async ({ page }) => {
   await pickTool(page, 'rectangle');
   await drag(page, [500, 250], [700, 400]);

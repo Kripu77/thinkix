@@ -1,11 +1,26 @@
-import { deleteTemporaryElements, getTemporaryRef, type PlaitBoard } from '@plait/core';
+import { isKeyHotkey } from 'is-hotkey';
+import { isResizing } from '@plait/common';
+import { PlaitHistoryBoard, deleteTemporaryElements, getTemporaryRef, type PlaitBoard } from '@plait/core';
 
 // Plait takes keys and the clipboard only while `selection` is set, and drawing never sets it.
 export function withBoardFocus(board: PlaitBoard): PlaitBoard {
-  const { pointerUp, deleteFragment } = board;
+  const { pointerMove, pointerUp, keyDown, deleteFragment } = board;
   board.pointerUp = (event) => {
     pointerUp(event);
     board.selection ??= { anchor: [0, 0], focus: [0, 0] };
+  };
+
+  // Plait adds a resize to the step before it, so one undo would take back both.
+  board.pointerMove = (event) => {
+    const wasResizing = isResizing(board);
+    pointerMove(event);
+    if (!wasResizing && isResizing(board)) PlaitHistoryBoard.setSplittingOnce(board, true);
+  };
+
+  // The browser would also undo what was last typed, and put it back on the board.
+  board.keyDown = (event) => {
+    if (isKeyHotkey(['mod+z', 'mod+shift+z'], event)) event.preventDefault();
+    keyDown(event);
   };
 
   // Select all and paste apply their selection a moment later, which must not bring back deleted elements.

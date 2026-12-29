@@ -2,7 +2,7 @@
 
 import { getLineHeightByFontSize } from '@plait/common';
 import type { PlaitTextBoard, TextProps, CustomText, ParagraphElement } from '@plait/common';
-import type { PlaitBoard } from '@plait/core';
+import { PlaitHistoryBoard, type PlaitBoard } from '@plait/core';
 import type { Element as SlateElement, Descendant } from 'slate';
 import { createEditor, Transforms, Range } from 'slate';
 import { withHistory } from 'slate-history';
@@ -14,7 +14,7 @@ import {
   type RenderElementProps,
   type RenderLeafProps,
 } from 'slate-react';
-import { useState, useEffect, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { isKeyHotkey } from 'is-hotkey';
 import { ICON_FONT } from '@/shared/constants';
 import { renderComponent } from './render-component';
@@ -95,11 +95,12 @@ const Element = (props: RenderElementProps) => {
   );
 };
 
-const TextComponent: React.FC<TextProps> = (props) => {
-  const { text, readonly, onChange, onComposition, afterInit } = props;
+const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
+  const { board, text, readonly, onChange, onComposition, afterInit } = props;
 
   const [initialValue] = useState<Descendant[]>(() => [normalizeTextValue(text)]);
   const [editor] = useState(() => withHistory(withSlateReact(createEditor())));
+  const boardText = useRef<SlateElement | null>(null);
 
   useEffect(() => {
     afterInit?.(editor);
@@ -110,6 +111,7 @@ const TextComponent: React.FC<TextProps> = (props) => {
     if (normalizedText === editor.children[0]) {
       return;
     }
+    boardText.current = normalizedText;
     Transforms.removeNodes(editor, { at: [0] });
     Transforms.insertNodes(editor, normalizedText, { at: [0] });
   }, [text, editor]);
@@ -117,6 +119,19 @@ const TextComponent: React.FC<TextProps> = (props) => {
   useEffect(() => {
     if (readonly === false) ReactEditor.focus(editor);
   }, [readonly, editor]);
+
+  const reportChange = () => {
+    onChange?.({ newText: editor.children[0] as ParagraphElement, operations: editor.operations });
+  };
+
+  const handleChange = () => {
+    if (editor.children[0] !== boardText.current) {
+      reportChange();
+      return;
+    }
+    // An undo or another person changed this text, so only its size is news and it is not a step to undo.
+    PlaitHistoryBoard.withMerging(board, () => PlaitHistoryBoard.withoutSaving(board, reportChange));
+  };
 
   const handleComposition: React.CompositionEventHandler = (event) => {
     onComposition?.(event as unknown as CompositionEvent);
@@ -142,12 +157,7 @@ const TextComponent: React.FC<TextProps> = (props) => {
     <Slate
       editor={editor}
       initialValue={initialValue}
-      onChange={() => {
-        onChange?.({
-          newText: editor.children[0] as ParagraphElement,
-          operations: editor.operations
-        });
-      }}
+      onChange={handleChange}
     >
       <Editable
         className="slate-editable-container plait-text-container"
@@ -172,6 +182,7 @@ export function addTextRenderer(board: PlaitBoard) {
 
     const ref = renderComponent(TextComponent, container, {
       ...props,
+      board,
       afterInit: (mountedEditor) => {
         editor = mountedEditor as ReactEditor;
         props.afterInit?.(mountedEditor);
