@@ -18,7 +18,7 @@ import {
   XIcon,
 } from '@phosphor-icons/react';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
-import { describeUsage, formatResetDate, isUsedUp, UsageMeter } from '@/features/usage';
+import { formatResetDate, isUsedUp, UsageButton } from '@/features/usage';
 import { forgetLongChat, readAgentConfig, useAgentStore } from '../agent-store';
 import { isCompaction } from '../compaction';
 import { useAgentChat, type PendingDeletion } from '../hooks/use-agent-chat';
@@ -397,6 +397,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
               {speech === 'off' && model?.name}
             </span>
             <div className="flex gap-1">
+              {usage && !hasNoneLeft && <UsageButton usage={usage} />}
               <SpeechInput onProblem={showNotice} promptRef={promptRef} />
               <PromptInputSubmit
                 disabled={hasNoneLeft}
@@ -408,12 +409,6 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
             </div>
           </div>
         </PromptInput>
-        {usage && !hasNoneLeft && (
-          <div className="flex flex-col gap-1.5 px-1 text-xs text-muted-foreground tabular-nums" data-testid="usage-meter">
-            <UsageMeter usage={usage} />
-            <p>{describeUsage(usage)}</p>
-          </div>
-        )}
       </div>
     </aside>
   );
