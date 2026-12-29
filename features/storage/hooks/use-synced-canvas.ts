@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { BoardTransforms, PlaitBoard } from '@plait/core';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { BoardTransforms, PlaitBoard, type PlaitTheme } from '@plait/core';
 import { isSameElement, useOptionalSyncBus, type BoardElement, type SyncBus } from '@thinkix/collaboration';
 import type { BoardDoc } from '@thinkix/collaboration/board-doc';
 import { getBoardThemeMode } from '@thinkix/shared';
@@ -15,6 +15,12 @@ interface Canvas {
   board: PlaitBoard;
   boardId: string;
   syncBus: SyncBus;
+}
+
+interface LeftRoom {
+  roomId: string;
+  elements: BoardElement[];
+  theme: PlaitTheme;
 }
 
 function fitNewArrival({ board, boardId }: Canvas): void {
@@ -31,9 +37,9 @@ function isShown({ children, theme }: PlaitBoard, doc: BoardDoc): boolean {
   return isSameTheme && elements.length === children.length && elements.every((element, index) => isSameElement(children[index] as BoardElement, element));
 }
 
-async function bindCanvas(canvas: Canvas, signal: AbortSignal, leftRoomId?: string): Promise<void> {
+async function bindCanvas(canvas: Canvas, signal: AbortSignal, leftRoom: RefObject<LeftRoom | undefined>): Promise<void> {
   const { board, boardId, syncBus } = canvas;
-  const opened = await openSyncedDoc(boardId, leftRoomId);
+  const opened = await openSyncedDoc(boardId, leftRoom.current?.roomId);
   if (!opened || signal.aborted) return;
   const { doc, hasLeftRoomBehind } = opened;
 
@@ -44,8 +50,9 @@ async function bindCanvas(canvas: Canvas, signal: AbortSignal, leftRoomId?: stri
     board.history = { undos: [], redos: [] };
   };
 
-  if (hasLeftRoomBehind) doc.markShown(readCanvas(), board.theme);
-  else doc.write(readCanvas(), board.theme);
+  if (hasLeftRoomBehind && leftRoom.current) doc.markShown(leftRoom.current.elements, leftRoom.current.theme);
+  leftRoom.current = undefined;
+  doc.write(readCanvas(), board.theme);
   show();
   fitNewArrival(canvas);
 
@@ -67,7 +74,7 @@ export function useSyncedCanvas(currentCanvas: PlaitBoard | null): void {
   const syncBus = useOptionalSyncBus()?.syncBus;
   const roomId = useBoardStore((state) => state.openRoom?.roomId);
   const docId = useSyncDocId(boardId);
-  const leftRoomId = useRef<string>(undefined);
+  const leftRoom = useRef<LeftRoom>(undefined);
 
   // The room's own effect draws over what was stored.
   useLayoutEffect(() => {
@@ -77,8 +84,14 @@ export function useSyncedCanvas(currentCanvas: PlaitBoard | null): void {
   useEffect(() => (boardId && docId ? holdOpen(boardId) : undefined), [boardId, docId]);
 
   useEffect(() => {
-    const leftRoom = leftRoomId.current;
-    leftRoomId.current = roomId;
+    if (!board || !roomId) return;
+    leftRoom.current = undefined;
+    return () => {
+      leftRoom.current = { roomId, elements: board.children as BoardElement[], theme: board.theme };
+    };
+  }, [board, roomId]);
+
+  useEffect(() => {
     if (!board || !boardId || !syncBus || !docId || roomId) return;
     const controller = new AbortController();
     void bindCanvas({ board, boardId, syncBus }, controller.signal, leftRoom).catch((error) =>
