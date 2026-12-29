@@ -1,8 +1,39 @@
 diff --git a/fesm2022/plait-draw.mjs b/fesm2022/plait-draw.mjs
-index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7be0107ab 100644
+index c66478e071aa029f80ab3ca12a09ca5836612d65..a05c6e81258e46f3d2d9a5e63247fe6f052ff43c 100644
 --- a/fesm2022/plait-draw.mjs
 +++ b/fesm2022/plait-draw.mjs
-@@ -1799,7 +1799,7 @@ const CloudEngine = {
+@@ -1403,6 +1403,20 @@ const getCurvePoints = (board, element) => {
+         return pointsOnBezierCurves(points);
+     }
+ };
++const getRoundedPath = (points, radius) => {
++    let path = `M ${points[0][0]} ${points[0][1]}`;
++    for (let index = 1; index < points.length - 1; index++) {
++        const corner = points[index];
++        const [start, end] = [points[index - 1], points[index + 1]].map((point) => {
++            const length = distanceBetweenPointAndPoint(...corner, ...point);
++            const ratio = length ? Math.min(radius, length / 2) / length : 0;
++            return [corner[0] + (point[0] - corner[0]) * ratio, corner[1] + (point[1] - corner[1]) * ratio];
++        });
++        path += ` L ${start[0]} ${start[1]} Q ${corner[0]} ${corner[1]} ${end[0]} ${end[1]}`;
++    }
++    const last = points[points.length - 1];
++    return `${path} L ${last[0]} ${last[1]}`;
++};
+ const drawArrowLine = (board, element) => {
+     const strokeWidth = getStrokeWidthByElement(element);
+     const strokeColor = getStrokeColorByElement(board, element);
+@@ -1417,6 +1431,9 @@ const drawArrowLine = (board, element) => {
+     }
+     else {
+         line = drawLinearPath(points, options);
++        if (element.shape === ArrowLineShape.elbow) {
++            line.querySelector('path').setAttribute('d', getRoundedPath(points, 10));
++        }
+     }
+     const id = idCreator();
+     line.setAttribute('mask', `url(#${id})`);
+@@ -1799,7 +1816,7 @@ const CloudEngine = {
                  .map((command) => `A ${command.rx} ${command.ry} ${command.xAxisRotation} ${command.largeArcFlag} ${command.sweepFlag} ${command.endX} ${command.endY}`)
                  .join('\n') +
              ' Z';
@@ -11,7 +42,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setPathStrokeLinecap(svgElement, 'round');
          return svgElement;
      },
-@@ -2082,6 +2082,19 @@ const getTextRectangle$1 = (board, element) => {
+@@ -2082,6 +2099,24 @@ const getTextRectangle$1 = (board, element) => {
  };
  const getCustomTextRectangle = (board, element, widthRatio) => {
      const elementRectangle = RectangleClient.getRectangleByPoints(element.points);
@@ -24,14 +55,19 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
 +        height: unwrapped.height
 +    };
 +    const engine = getEngine(getElementShape(element));
-+    const glyphs = { ...unwrappedRectangle, y: unwrappedRectangle.y + 4, height: unwrappedRectangle.height - 8 };
++    const glyphs = {
++        x: unwrappedRectangle.x - 8,
++        y: unwrappedRectangle.y + 4,
++        width: unwrappedRectangle.width + 16,
++        height: unwrappedRectangle.height - 8
++    };
 +    if (RectangleClient.getCornerPoints(glyphs).every((corner) => engine.isInsidePoint(elementRectangle, corner))) {
 +        return unwrappedRectangle;
 +    }
      const width = widthRatio * elementRectangle.width - ShapeDefaultSpace.rectangleAndText * 2 - getStrokeWidthByElement(element) * 2;
      const textSize = getTextSize(board, element.text, width);
      return {
-@@ -2286,7 +2299,8 @@ class GeometryShapeGenerator extends Generator {
+@@ -2286,7 +2321,8 @@ class GeometryShapeGenerator extends Generator {
              stroke: strokeColor,
              strokeWidth,
              fill,
@@ -41,7 +77,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          });
      }
  }
-@@ -2543,7 +2557,8 @@ class TableGenerator extends Generator {
+@@ -2543,7 +2579,8 @@ class TableGenerator extends Generator {
          return getEngine(TableSymbols.table).draw(this.board, rectangle, {
              strokeWidth,
              stroke: strokeColor,
@@ -51,7 +87,41 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          }, {
              element: element
          });
-@@ -4085,7 +4100,7 @@ const CommentEngine = {
+@@ -2811,8 +2848,33 @@ const isSelfLoop = (element) => {
+ const isUseDefaultOrthogonalRoute = (element, options) => {
+     return isSourceAndTargetIntersect(options) && !isSelfLoop(element);
+ };
++// A complete right-angled route is kept as it is, and its ends slide along with the shapes they touch.
++const getStoredElbowRoute = (element, { source, target }) => {
++    const { points } = element;
++    if (points.length < 3) {
++        return null;
++    }
++    const axes = points.slice(1).map((point, index) => [0, 1].findIndex((axis) => Math.abs(point[axis] - points[index][axis]) < 1));
++    if (axes.some((axis, index) => axis < 0 || axis === axes[index - 1])) {
++        return null;
++    }
++    const route = points.map((point) => [...point]);
++    const last = route.length - 1;
++    route[0] = source.point;
++    route[last] = target.point;
++    route[1][axes[0]] = source.point[axes[0]];
++    route[last - 1][axes[last - 1]] = target.point[axes[last - 1]];
++    const leaves = (from, to, vector) => (to[0] - from[0]) * vector[0] + (to[1] - from[1]) * vector[1] > 0;
++    const isClear = (!source.boundElement || leaves(route[0], route[1], source.vector)) &&
++        (!target.boundElement || leaves(route[last], route[last - 1], target.vector));
++    return isClear ? route : null;
++};
+ const getElbowPoints = (board, element) => {
+     const handleRefPair = getArrowLineHandleRefPair(board, element);
++    const storedRoute = getStoredElbowRoute(element, handleRefPair);
++    if (storedRoute) {
++        return storedRoute;
++    }
+     const params = getElbowLineRouteOptions(board, element, handleRefPair);
+     // console.log(params, 'params');
+     if (isUseDefaultOrthogonalRoute(element, params)) {
+@@ -4085,7 +4147,7 @@ const CommentEngine = {
      draw(board, rectangle, options) {
          const points = getCommentPoints(rectangle);
          const rs = PlaitBoard.getRoughSVG(board);
@@ -60,7 +130,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(polygon, 'round');
          return polygon;
      },
-@@ -4132,7 +4147,7 @@ function createPolygonEngine(options) {
+@@ -4132,7 +4194,7 @@ function createPolygonEngine(options) {
          draw(board, rectangle, options) {
              const points = getPoints(rectangle);
              const rs = PlaitBoard.getRoughSVG(board);
@@ -69,7 +139,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
              setStrokeLinecap(polygon, 'round');
              return polygon;
          },
-@@ -4222,7 +4237,7 @@ function createEllipseEngine(createOptions) {
+@@ -4222,7 +4284,7 @@ function createEllipseEngine(createOptions) {
          draw(board, rectangle, options) {
              const centerPoint = [rectangle.x + rectangle.width / 2, rectangle.y + rectangle.height / 2];
              const rs = PlaitBoard.getRoughSVG(board);
@@ -78,7 +148,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
              setStrokeLinecap(shape, 'round');
              return shape;
          },
-@@ -4447,7 +4462,7 @@ const RightArrowEngine = createPolygonEngine({
+@@ -4447,7 +4509,7 @@ const RightArrowEngine = createPolygonEngine({
  
  const RectangleEngine = {
      draw(board, rectangle, options) {
@@ -87,7 +157,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
      },
      isInsidePoint(rectangle, point) {
          const rangeRectangle = RectangleClient.getRectangleByPoints([point, point]);
-@@ -4471,7 +4486,7 @@ const RectangleEngine = {
+@@ -4471,7 +4533,7 @@ const RectangleEngine = {
  
  const RoundRectangleEngine = {
      draw(board, rectangle, options) {
@@ -96,7 +166,16 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
      },
      isInsidePoint(rectangle, point) {
          return isPointInRoundRectangle(point, rectangle, getRoundRectangleRadius(rectangle));
-@@ -4544,7 +4559,7 @@ const RoundCommentEngine = {
+@@ -4492,7 +4554,7 @@ const RoundRectangleEngine = {
+     }
+ };
+ const getRoundRectangleRadius = (rectangle) => {
+-    return Math.min(rectangle.width * 0.1, rectangle.height * 0.1);
++    return Math.min(rectangle.width * 0.2, rectangle.height * 0.2, 12);
+ };
+ function getNearestPointBetweenPointAndRoundRectangle$1(point, rectangle, radius) {
+     const { x: rectX, y: rectY, width, height } = rectangle;
+@@ -4544,7 +4606,7 @@ const RoundCommentEngine = {
          const point9 = [x1 + rectangle.width / 4, y2];
          const point10 = [x1 + rectangle.width / 4, rectangle.y + rectangle.height];
          const point11 = [x1 + rectangle.width / 2, y2];
@@ -105,7 +184,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -4696,7 +4711,7 @@ const StarEngine = createPolygonEngine({
+@@ -4696,7 +4758,7 @@ const StarEngine = createPolygonEngine({
  
  const TerminalEngine = {
      draw(board, rectangle, options) {
@@ -114,7 +193,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
      },
      isInsidePoint(rectangle, point) {
          return isPointInRoundRectangle(point, rectangle, getStartEndRadius(rectangle));
-@@ -4865,7 +4880,7 @@ const DelayEngine = {
+@@ -4865,7 +4927,7 @@ const DelayEngine = {
      draw(board, rectangle, options) {
          const rs = PlaitBoard.getRoughSVG(board);
          const shape = rs.path(`M${rectangle.x} ${rectangle.y} L${rectangle.x + (rectangle.width * 3) / 4} ${rectangle.y} A  ${rectangle.width /
@@ -123,7 +202,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -4906,7 +4921,7 @@ const DelayEngine = {
+@@ -4906,7 +4968,7 @@ const DelayEngine = {
  const StoredDataEngine = {
      draw(board, rectangle, options) {
          const rs = PlaitBoard.getRoughSVG(board);
@@ -132,7 +211,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -4979,7 +4994,7 @@ const PredefinedProcessEngine = {
+@@ -4979,7 +5041,7 @@ const PredefinedProcessEngine = {
          const shape = rs.path(`M${rectangle.x} ${rectangle.y} H${rectangle.x + rectangle.width} V${rectangle.y + rectangle.height} H${rectangle.x} Z M${rectangle.x + rectangle.width * 0.06} ${rectangle.y} L${rectangle.x + rectangle.width * 0.06} ${rectangle.y +
              rectangle.height} M${rectangle.x + rectangle.width - rectangle.width * 0.06} ${rectangle.y} L${rectangle.x +
              rectangle.width -
@@ -141,7 +220,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -5057,7 +5072,7 @@ const OrEngine = createEllipseEngine({
+@@ -5057,7 +5119,7 @@ const OrEngine = createEllipseEngine({
          L${rectangle.x + rectangle.width} ${rectangle.y + rectangle.height / 2}
          M${rectangle.x + rectangle.width / 2} ${rectangle.y}
          L${rectangle.x + rectangle.width / 2} ${rectangle.y + rectangle.height}
@@ -150,7 +229,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      }
-@@ -5078,7 +5093,7 @@ const SummingJunctionEngine = createEllipseEngine({
+@@ -5078,7 +5140,7 @@ const SummingJunctionEngine = createEllipseEngine({
          L${line1Points[1][0]} ${line1Points[1][1]}
          M${line2Points[0][0]} ${line2Points[0][1]}
          L${line2Points[1][0]} ${line2Points[1][1]}
@@ -159,7 +238,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      }
-@@ -5094,7 +5109,7 @@ const DocumentEngine = {
+@@ -5094,7 +5156,7 @@ const DocumentEngine = {
              (rectangle.height / 9) * 3}, ${rectangle.x + rectangle.width / 2} ${rectangle.y +
              rectangle.height -
              rectangle.height / 9} T${rectangle.x} ${rectangle.y + rectangle.height - rectangle.height / 9}           
@@ -168,7 +247,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -5185,7 +5200,7 @@ const MultiDocumentEngine = {
+@@ -5185,7 +5247,7 @@ const MultiDocumentEngine = {
                  M${rectangle.x + 5} ${rectangle.y + 10} H${rectangle.x + rectangle.width - 10} V${rectangle.y + rectangle.height - rectangle.height / 9} 
                      
                  M${rectangle.x + 10} ${rectangle.y + 5} H${rectangle.x + rectangle.width - 5} V${rectangle.y + rectangle.height - rectangle.height / 9 - 10 - 3}
@@ -177,7 +256,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -5261,7 +5276,7 @@ const DatabaseEngine = {
+@@ -5261,7 +5323,7 @@ const DatabaseEngine = {
              A${rectangle.width / 2} ${rectangle.height * 0.15}, 0, 0, 0,${rectangle.x} ${rectangle.y + rectangle.height * 0.15} 
              V${rectangle.y + rectangle.height - rectangle.height * 0.15}
              A${rectangle.width / 2} ${rectangle.height * 0.15}, 0, 0, 0, ${rectangle.x + rectangle.width} ${rectangle.y + rectangle.height - rectangle.height * 0.15}
@@ -186,7 +265,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -5338,7 +5353,7 @@ const HardDiskEngine = {
+@@ -5338,7 +5400,7 @@ const HardDiskEngine = {
              H${rectangle.x + rectangle.width * 0.15}
              A${rectangle.width * 0.15} ${rectangle.height / 2}, 0, 0, 0, ${rectangle.x + rectangle.width * 0.15} ${rectangle.y +
              rectangle.height}
@@ -195,7 +274,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -5414,7 +5429,7 @@ const InternalStorageEngine = {
+@@ -5414,7 +5476,7 @@ const InternalStorageEngine = {
          const shape = rs.path(`M${rectangle.x} ${rectangle.y} h${rectangle.width} v${rectangle.height} h${-rectangle.width} v${-rectangle.height}
              M${rectangle.x} ${rectangle.y + rectangle.height / 10} h${rectangle.width}
              M${rectangle.x + rectangle.width / 10} ${rectangle.y} v${rectangle.height}
@@ -204,7 +283,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -5482,7 +5497,7 @@ const NoteCurlyLeftEngine = {
+@@ -5482,7 +5544,7 @@ const NoteCurlyLeftEngine = {
              ${lowerCurve.controlPoint2[0]} ${lowerCurve.controlPoint2[1]},
              ${lowerCurve.endPoint[0]} ${lowerCurve.endPoint[1]}`
          ].join(' ');
@@ -213,7 +292,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -5555,7 +5570,7 @@ const NoteCurlyRightEngine = {
+@@ -5555,7 +5617,7 @@ const NoteCurlyRightEngine = {
              ${lowerCurve.controlPoint2[0]} ${lowerCurve.controlPoint2[1]},
              ${lowerCurve.endPoint[0]} ${lowerCurve.endPoint[1]}`
          ].join(' ');
@@ -222,7 +301,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -5608,7 +5623,7 @@ const NoteSquareEngine = {
+@@ -5608,7 +5670,7 @@ const NoteSquareEngine = {
          const rs = PlaitBoard.getRoughSVG(board);
          const shape = rs.path(`M${rectangle.x + rectangle.width * 0.075} ${rectangle.y + rectangle.height} H${rectangle.x} V${rectangle.y} H${rectangle.x +
              rectangle.width * 0.075}
@@ -231,7 +310,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -5655,7 +5670,7 @@ const DisplayEngine = {
+@@ -5655,7 +5717,7 @@ const DisplayEngine = {
              H${rectangle.x + rectangle.width * 0.15}
              L${rectangle.x} ${rectangle.y + rectangle.height / 2}
              Z
@@ -240,7 +319,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -5717,7 +5732,7 @@ const TableEngine = {
+@@ -5717,7 +5779,7 @@ const TableEngine = {
                          y: y + ACTIVE_STROKE_WIDTH,
                          width: width - ACTIVE_STROKE_WIDTH * 2,
                          height: height - ACTIVE_STROKE_WIDTH * 2
@@ -249,7 +328,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
                      const cellRightBorder = drawLine(rs, [x + width, y], [x + width, y + height], roughOptions);
                      const cellBottomBorder = drawLine(rs, [x, y + height], [x + width, y + height], roughOptions);
                      g.append(cellRectangle, cellRightBorder, cellBottomBorder);
-@@ -5862,7 +5877,7 @@ const ActorEngine = {
+@@ -5862,7 +5924,7 @@ const ActorEngine = {
              `M${leftLegLine[0][0]} ${leftLegLine[0][1]} L${leftLegLine[1][0]} ${leftLegLine[1][1]}`,
              `M${rightLegLine[0][0]} ${rightLegLine[0][1]} L${rightLegLine[1][0]} ${rightLegLine[1][1]}`
          ].join(' ');
@@ -258,7 +337,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -5934,7 +5949,7 @@ const ActorEngine = {
+@@ -5934,7 +5996,7 @@ const ActorEngine = {
  const ContainerEngine = {
      draw(board, rectangle, options) {
          const rs = PlaitBoard.getRoughSVG(board);
@@ -267,7 +346,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -6005,7 +6020,7 @@ const PackageEngine = {
+@@ -6005,7 +6067,7 @@ const PackageEngine = {
              `V${points.leftMiddle[1]}`,
              `H${points.middlePoint[0]}`
          ].join(' ');
@@ -276,7 +355,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -6085,7 +6100,7 @@ const CombinedFragmentEngine = {
+@@ -6085,7 +6147,7 @@ const CombinedFragmentEngine = {
              H${rectangle.x + rectangle.width / 3 - 8}
              L${rectangle.x + rectangle.width / 3} ${rectangle.y + 16}
              V${rectangle.y}
@@ -285,7 +364,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -6151,7 +6166,7 @@ const DeletionEngine = {
+@@ -6151,7 +6213,7 @@ const DeletionEngine = {
      draw(board, rectangle, options) {
          const rs = PlaitBoard.getRoughSVG(board);
          const lines = getDeletionLines(rectangle);
@@ -294,7 +373,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -6192,7 +6207,7 @@ const ActiveClassEngine = {
+@@ -6192,7 +6254,7 @@ const ActiveClassEngine = {
          const shape = rs.path(`M${rectangle.x} ${rectangle.y} H${rectangle.x + rectangle.width} V${rectangle.y + rectangle.height} H${rectangle.x} Z M${rectangle.x + rectangle.width * 0.125} ${rectangle.y} L${rectangle.x + rectangle.width * 0.125} ${rectangle.y +
              rectangle.height} M${rectangle.x + rectangle.width - rectangle.width * 0.125} ${rectangle.y} L${rectangle.x +
              rectangle.width -
@@ -303,7 +382,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -6241,7 +6256,7 @@ const NoteEngine = {
+@@ -6241,7 +6303,7 @@ const NoteEngine = {
              Z
              M${rectangle.x + rectangle.width - 16} ${rectangle.y} 
              A16 16, 0,0,1, ${rectangle.x + rectangle.width} ${rectangle.y + 16}
@@ -312,7 +391,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -6337,10 +6352,7 @@ const AssemblyEngine = {
+@@ -6337,10 +6399,7 @@ const AssemblyEngine = {
              // 最后一条线
              `M${line2[0][0]} ${line2[0][1]} H${line2[1][0]}`
          ].join(' ');
@@ -324,7 +403,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -6420,7 +6432,6 @@ const RequiredInterfaceEngine = {
+@@ -6420,7 +6479,6 @@ const RequiredInterfaceEngine = {
          ].join(' ');
          const shape = rs.path(pathData, {
              ...options,
@@ -332,7 +411,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
              fill: 'transparent'
          });
          setStrokeLinecap(shape, 'round');
-@@ -6511,10 +6522,7 @@ const ProvidedInterfaceEngine = {
+@@ -6511,10 +6569,7 @@ const ProvidedInterfaceEngine = {
              `H${line.endX}`,
              ...arcCommands.map((command) => `A${command.rx} ${command.ry} ${command.xAxisRotation} ${command.largeArcFlag} ${command.sweepFlag} ${command.endX} ${command.endY}`)
          ].join(' ');
@@ -344,7 +423,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -6602,7 +6610,7 @@ const ComponentEngine = {
+@@ -6602,7 +6657,7 @@ const ComponentEngine = {
              `M${points.bottomBoxEnd[0]} ${points.bottomBoxEnd[1]}`,
              `V${points.mainEnd[1]}`
          ].join(' ');
@@ -353,7 +432,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          setStrokeLinecap(shape, 'round');
          return shape;
      },
-@@ -6685,7 +6693,7 @@ const ComponentBoxEngine = {
+@@ -6685,7 +6740,7 @@ const ComponentBoxEngine = {
              V${rectangle.y + rectangle.height} 
              H${rectangle.x} Z
  
@@ -362,7 +441,7 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..20923edac5a412d26ebe5b26240ec6a7
          const componentShape = ComponentEngine.draw(board, componentRectangle, options);
          shape.append(componentShape);
          setStrokeLinecap(shape, 'round');
-@@ -6730,7 +6738,6 @@ const TemplateEngine = {
+@@ -6730,7 +6785,6 @@ const TemplateEngine = {
          const rs = PlaitBoard.getRoughSVG(board);
          return drawRoundRectangle(rs, rectangle.x, rectangle.y, rectangle.x + rectangle.width, rectangle.y + rectangle.height, {
              ...options,

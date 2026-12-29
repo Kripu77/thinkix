@@ -25,7 +25,6 @@
   "dependencies": {
     "@ai-sdk/anthropic": "3.0.150",
     "@ai-sdk/react": "3.0.357",
-    "@dagrejs/dagre": "3.1.5",
     "@floating-ui/react": "^0.27.17",
     "@liveblocks/node": "3.14.1",
     "@phosphor-icons/react": "2.1.10",
@@ -46,7 +45,9 @@
     "browser-fs-access": "^0.38.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "cmdk": "1.1.1",
     "dexie": "^4.3.0",
+    "elkjs": "0.12.2",
     "immer": "^10.0.4",
     "is-hotkey": "^0.2.0",
     "laser-pen": "^1.0.1",
@@ -93,6 +94,7 @@
   "patchedDependencies": {
     "@plait/core@0.92.3": "patches/@plait%2Fcore@0.92.3.patch",
     "@plait/draw@0.92.3": "patches/@plait%2Fdraw@0.92.3.patch",
-    "@plait/mind@0.92.3": "patches/@plait%2Fmind@0.92.3.patch"
+    "@plait/mind@0.92.3": "patches/@plait%2Fmind@0.92.3.patch",
+    "@plait/common@0.92.3": "patches/@plait%2Fcommon@0.92.3.patch"
   }
 }

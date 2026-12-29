@@ -1,0 +1,96 @@
+diff --git a/fesm2022/plait-common.mjs b/fesm2022/plait-common.mjs
+index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..95d3703bb6af62fbb17c28fbd9be584fea6906d9 100644
+--- a/fesm2022/plait-common.mjs
++++ b/fesm2022/plait-common.mjs
+@@ -10,7 +10,7 @@ const DEFAULT_ROUTE_MARGIN = 30;
+ const TRANSPARENT = 'transparent';
+ const ROTATE_HANDLE_DISTANCE_TO_ELEMENT = 4;
+ const ROTATE_HANDLE_SIZE = 18;
+-const DEFAULT_FONT_FAMILY = `-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Noto Sans', 'Noto Sans CJK SC', 'Microsoft Yahei', 'Hiragino Sans GB', Arial, sans-serif`;
++const DEFAULT_FONT_FAMILY = `Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Noto Sans', 'Noto Sans CJK SC', 'Microsoft Yahei', 'Hiragino Sans GB', Arial, sans-serif`;
+ const DEFAULT_FILL = 'none';
+ 
+ var MediaKeys;
+@@ -2083,16 +2083,17 @@ const getCanvasForBoard = (board) => {
+     return document.createElement('canvas');
+ };
+ const getElementSize = (board, element, options, containerMaxWidth = 10000) => {
+-    let size = ELEMENT_TO_SIZE_MAP.get(element);
+-    if (size) {
+-        return size;
++    const cached = ELEMENT_TO_SIZE_MAP.get(element);
++    // A size taken from the page while typing has no width, and is always right.
++    if (cached && (cached.maxWidth ?? containerMaxWidth) === containerMaxWidth) {
++        return cached.size;
+     }
+-    size = measureElement(board, element, options, containerMaxWidth);
+-    ELEMENT_TO_SIZE_MAP.set(element, size);
++    const size = measureElement(board, element, options, containerMaxWidth);
++    ELEMENT_TO_SIZE_MAP.set(element, { size, maxWidth: containerMaxWidth });
+     return size;
+ };
+ const updateElementSizeCache = (board, element, size) => {
+-    ELEMENT_TO_SIZE_MAP.set(element, size);
++    ELEMENT_TO_SIZE_MAP.set(element, { size });
+ };
+ const clearElementSizeCache = (board, element) => {
+     ELEMENT_TO_SIZE_MAP.delete(element);
+@@ -2124,9 +2125,9 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+     let finalHeight = 0;
+     lines.forEach((lineTexts, index) => {
+         let lineWidth = 0;
++        let wordWidth = 0;
+         let lineHeight = 0;
+         let maxLineHeight = getLineHeightByFontSize(options.fontSize);
+-        let hasBreakLine = false;
+         const lineText = [[]];
+         lineTexts.forEach((text, index) => {
+             const isLast = index === lineTexts.length - 1;
+@@ -2136,17 +2137,22 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+                     maxLineHeight = lineHeight;
+                 }
+             }
+-            const font = getFont(text, { fontFamily: options.fontFamily, fontSize: options.fontSize });
++            const font = getFont(text, { fontFamily: [text['font-family'], board.fontFamily, options.fontFamily].filter(Boolean).join(', '), fontSize: options.fontSize });
+             ctx.font = font;
+             const textString = text.text;
++            // Letters are kerned within a word, so each one adds what it makes the word grow by.
++            let word = '';
++            let measured = 0;
+             for (let i = 0; i < textString.length; i++) {
+                 const char = textString[i];
+-                const width = ctx.measureText(char).width;
+-                if (lineWidth + width > containerMaxWidth) {
+-                    finalWidth = Math.max(finalWidth, lineWidth);
+-                    lineWidth = width;
++                const grown = ctx.measureText(word + char).width;
++                const width = grown - measured;
++                if (char !== ' ' && lineWidth + width > containerMaxWidth) {
++                    // Browsers move the whole word to the next line, unless it fills a line by itself.
++                    wordWidth = wordWidth < lineWidth ? wordWidth : 0;
++                    finalWidth = Math.max(finalWidth, lineWidth - wordWidth);
++                    lineWidth = wordWidth + width;
+                     lineHeight += maxLineHeight;
+-                    hasBreakLine = true;
+                     lineText.push([]);
+                     lineText[lineText.length - 1].push(char);
+                 }
+@@ -2154,13 +2160,15 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+                     lineText[lineText.length - 1].push(char);
+                     lineWidth += width;
+                 }
++                const endsWord = /[\s\-\u3000-\u9fff\uac00-\ud7af]/.test(char);
++                word = endsWord ? '' : word + char;
++                measured = endsWord ? 0 : grown;
++                wordWidth = endsWord ? 0 : wordWidth + width;
+             }
+         });
+         lineHeight += maxLineHeight;
+         finalHeight += lineHeight;
+-        if (!hasBreakLine) {
+-            finalWidth = Math.max(finalWidth, lineWidth);
+-        }
++        finalWidth = Math.max(finalWidth, lineWidth);
+     });
+     return { width: finalWidth, height: finalHeight };
+ }
