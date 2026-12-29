@@ -4,12 +4,14 @@ import {
   RectangleClient,
   Transforms,
   getRectangleByElements,
-  idCreator,
   type PlaitElement,
   type Point,
 } from '@plait/core';
 import { PlaitDrawElement, getArrowLineTextRectangle, type PlaitArrowLine } from '@plait/draw';
 import { getBoardThemeMode } from '@thinkix/shared';
+import { toHexString } from 'lib0/buffer';
+import { digest } from 'lib0/hash/sha256';
+import { encodeUtf8 } from 'lib0/string';
 import { DrawingParser, MAX_LINES } from 'thinkix-dsl';
 import {
   animateElements,
@@ -32,6 +34,7 @@ const FOLLOW_MS = 800;
 const READABLE_ZOOM = 0.75;
 const VIEW_MARGIN = 96;
 const EDGE = 48;
+const ID_HEX_DIGITS = 12;
 const EMPTY_AREA = { width: 420, height: 240 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -58,7 +61,6 @@ function contains(outer: RectangleClient, inner: RectangleClient): boolean {
 export class BoardDrawing {
   private parser = new DrawingParser();
   private origin: Point;
-  private ids = new Map<string, string>();
   private written = new Map<string, PlaitElement>();
   private backgroundCount = 0;
   private firstIndex: number;
@@ -72,7 +74,7 @@ export class BoardDrawing {
   private isFollowing = true;
   private view?: RectangleClient;
 
-  constructor(readonly board: PlaitBoard) {
+  constructor(readonly board: PlaitBoard, private toolCallId: string) {
     this.origin = getSafeInsertPosition(board);
     this.firstIndex = board.children.length;
     if (!PlaitBoard.getHost(board)) return;
@@ -143,10 +145,10 @@ export class BoardDrawing {
     this.isFollowing = false;
   };
 
-  private idOf = (key: string): string => {
-    const id = this.ids.get(key) ?? idCreator();
-    this.ids.set(key, id);
-    return id;
+  // The same id on a second read finds the shape already drawn.
+  private idOf = (key: string) => {
+    const hash = toHexString(digest(encodeUtf8(`${this.toolCallId}/${key}`)));
+    return parseInt(hash.slice(0, ID_HEX_DIGITS), 16).toString(36);
   };
 
   private start(): Promise<void> {
@@ -245,6 +247,14 @@ export class BoardDrawing {
       getBoardThemeMode(this.board.theme),
     );
     this.placed = placed.map((item, index) => ({ ...item, element: themed[index] }));
+
+    for (const { key, element, isBackground } of this.placed) {
+      const existing = !this.written.has(key) && findElement(this.board.children, element.id);
+      if (!existing) continue;
+      this.written.set(key, existing.element);
+      this.firstIndex = Math.min(this.firstIndex, existing.path[0]);
+      if (isBackground) this.backgroundCount += 1;
+    }
 
     const moved: { element: PlaitElement; from?: Point[] }[] = [];
     PlaitHistoryBoard.withMerging(this.board, () => {

@@ -15,12 +15,15 @@ import {
   tool,
   toUIMessageStream,
   type UIMessage,
+  type UIMessageChunk,
 } from 'ai';
+import { after } from 'next/server';
 import { z } from 'zod';
 import { MODEL, USAGE_HEADER, toolSchemas, type AskOutput } from '@thinkix/ai';
 import { COMPACTION_PROMPT, SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
 import { webSearch } from '@thinkix/ai/tools';
 import { resolveVisitor } from '../visitor';
+import { recordReply } from './reply-store';
 import { countStep, isUsageLimitReady, readUsage } from './usage-limit';
 
 // Vercel refuses 4.5 MB itself, with an error nobody can read.
@@ -29,6 +32,7 @@ const MAX_OUTPUT_TOKENS = 32_000;
 const MAX_CONTEXT_TOKENS = 500_000;
 const COMPACT_AT_TOKENS = MAX_CONTEXT_TOKENS * 0.9;
 const MAX_SERVER_STEPS = 10;
+const MAX_REPLY_MS = 285_000;
 
 const ANTHROPIC_OPTIONS = {
   thinking: {
@@ -80,6 +84,7 @@ const TOOLS = {
 
 const requestSchema = z.object({
   messages: z.array(z.looseObject({ role: z.string() })).min(1),
+  replyId: z.uuid().optional(),
 });
 
 const PART_TYPES = new Set(['text', 'reasoning', 'step-start', 'data-context']);
@@ -134,6 +139,7 @@ function parseJson(body: string): unknown {
 }
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 300;
 
 export async function GET(request: Request) {
   const visitor = resolveVisitor(request);
@@ -165,14 +171,27 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
   const parsed = requestSchema.safeParse(parseJson(body));
   if (!parsed.success) return refuse(400, 'The request is not valid.');
 
-  const { messages } = parsed.data;
+  const { messages, replyId } = parsed.data;
   const { refusal, usage } = await countStep(request, visitorId, messages.at(-1)?.role === 'user');
-  const response = refusal ?? (await streamReply(messages, apiKey, request.signal));
+  const response = refusal ?? (await streamReply(messages, apiKey, request.signal, visitorId, replyId));
   if (usage) response.headers.set(USAGE_HEADER, JSON.stringify(usage));
   return response;
 }
 
-async function streamReply(history: unknown[], apiKey: string, abortSignal: AbortSignal): Promise<Response> {
+const endAsCutOff = () =>
+  new TransformStream<UIMessageChunk, UIMessageChunk>({
+    transform(chunk, controller) {
+      controller.enqueue(chunk.type === 'abort' ? { type: 'finish', finishReason: 'interrupted' } : chunk);
+    },
+  });
+
+async function streamReply(
+  history: unknown[],
+  apiKey: string,
+  connection: AbortSignal,
+  visitorId: string,
+  replyId: string | undefined,
+): Promise<Response> {
   const validated = await safeValidateUIMessages({
     messages: history,
     dataSchemas: { context: boardContextSchema },
@@ -195,6 +214,16 @@ async function streamReply(history: unknown[], apiKey: string, abortSignal: Abor
     }),
   });
 
+  const reply = new AbortController();
+  const stop = () => reply.abort();
+  const stopWithConnection = () => {
+    if (connection.aborted) stop();
+    connection.addEventListener('abort', stop);
+  };
+  const recording = replyId && (await recordReply(visitorId, replyId, { onStop: stop, onLost: stopWithConnection }));
+  if (recording === 'refused') return refuse(409, 'This reply was already asked for. Send your message again.');
+  if (!recording) stopWithConnection();
+
   const result = streamText({
     model: createAnthropic({ apiKey })(MODEL.id),
     instructions: INSTRUCTIONS,
@@ -203,7 +232,7 @@ async function streamReply(history: unknown[], apiKey: string, abortSignal: Abor
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     stopWhen: isStepCount(MAX_SERVER_STEPS),
     providerOptions: { anthropic: ANTHROPIC_OPTIONS },
-    abortSignal,
+    abortSignal: AbortSignal.any([reply.signal, AbortSignal.timeout(MAX_REPLY_MS)]),
     onError: () => undefined,
   });
 
@@ -216,6 +245,7 @@ async function streamReply(history: unknown[], apiKey: string, abortSignal: Abor
     }),
   );
   return createUIMessageStreamResponse({
-    stream: toUIMessageStream({ stream, tools: TOOLS, onError: describeError }),
+    stream: toUIMessageStream({ stream, tools: TOOLS, onError: describeError }).pipeThrough(endAsCutOff()),
+    consumeSseStream: recording ? ({ stream: copy }) => after(recording.store(copy)) : undefined,
   });
 }

@@ -22,12 +22,23 @@ export interface MetadataDto {
   isDetached?: true;
 }
 
+export type ToolRun = { output: unknown } | { errorText: string };
+
+export interface OpenReply {
+  id: string;
+  messageCount: number;
+  partCount: number;
+  // Null until the call's result is stored.
+  toolRuns: Record<string, ToolRun | null>;
+}
+
 export interface ChatDto {
   id: string;
   title: string;
   boardId: string;
   messages: UIMessage[];
   updatedAt: number;
+  openReply?: OpenReply;
 }
 
 /** A comment on a board that is not shared, or one its room has not confirmed yet. */

@@ -207,6 +207,7 @@ test('says when it summarises a long chat, never shows the summary, and sends on
   const divider = chat.getByText('Earlier messages summarised');
 
   await send(page, 'Plan the launch');
+  await expect.poll(readSent).toContain('Plan the launch');
   await stream([
     { type: 'start' },
     { type: 'start-step' },
@@ -380,7 +381,6 @@ test('keeps the board when the person stops, reloads or starts another chat inst
   await page.getByTestId('agent-toggle').click();
   await expect(card).toBeVisible();
   await page.reload();
-  await page.getByTestId('agent-toggle').click();
   await expect(list).toContainText('Stopped');
   await expectKept(2);
 

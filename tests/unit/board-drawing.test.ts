@@ -165,10 +165,10 @@ describe('drawing on the board', () => {
     return work;
   };
   const wait = (ms: number) => settle(new Promise((resolve) => setTimeout(resolve, ms)));
-  const draw = (text: string, target = board) => settle(new BoardDrawing(target).finish(text));
+  const draw = (text: string, target = board) => settle(new BoardDrawing(target, crypto.randomUUID()).finish(text));
 
   const stream = async (text: string, chunkSize: number) => {
-    const drawing = new BoardDrawing(board);
+    const drawing = new BoardDrawing(board, 'call');
     for (let end = chunkSize; end < text.length; end += chunkSize) {
       drawing.read(text.slice(0, end));
       await wait(700);
@@ -199,6 +199,30 @@ describe('drawing on the board', () => {
     expect(board.children).toEqual([]);
   });
 
+  it.each([DECISIONS, EVERYTHING, RIDE_SHARING])('ends the same when it is cut after any shape and read again', async (text) => {
+    const describeOrder = () => board.children.map(({ id, type, shape }) => [id, type, shape]);
+    await settle(new BoardDrawing(board, 'call').finish(text));
+    const uncut = describeOrder();
+
+    for (let count = 1; count < uncut.length; count += 1) {
+      board = withHistory(createBoard([], {}));
+      const cut = new BoardDrawing(board, 'call');
+      const reading = cut.finish(text);
+      while (board.children.length < count) await wait(10);
+      cut.stop();
+      await settle(reading);
+      await settle(new BoardDrawing(board, 'call').finish(text));
+      expect(describeOrder(), `cut after ${count}`).toEqual(uncut);
+    }
+  });
+
+  it('keeps shapes with short, similar names apart', async () => {
+    const text = 'flow\n  an: First\n  c0: Second\n';
+    await settle((await stream(text, 5)).finish(text));
+    expect(board.children.map(getElementText)).toEqual(['First', 'Second']);
+    expect(board.children[0].id).not.toBe(board.children[1].id);
+  });
+
   it('leaves alone what someone moved or deleted while it was drawing', async () => {
     const text = 'flow right\n  a: First\n  b: Second\n  a -> b\n';
     const drawing = await stream(`${text} `, 1);
@@ -211,7 +235,7 @@ describe('drawing on the board', () => {
   });
 
   it('stops where it is, without a report, when it is stopped part way', async () => {
-    const drawing = new BoardDrawing(board);
+    const drawing = new BoardDrawing(board, 'call');
     const report = drawing.finish(RIDE_SHARING);
     await wait(400);
     drawing.stop();

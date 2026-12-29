@@ -71,6 +71,7 @@ test('undo takes back a resize, then the words, and redo brings both back', asyn
   await expect(page.locator('[contenteditable="true"]')).toBeFocused();
   await page.keyboard.type('Plan');
   await page.mouse.click(300, 600);
+  await expect(page.locator('[contenteditable="true"]')).toHaveCount(0);
   await page.mouse.click(600, 300);
   await drag(page, [700, 350], [800, 450]);
   await expect.poll(readShape).toEqual([300, 'Plan']);

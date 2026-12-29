@@ -9,10 +9,23 @@ import {
   type UIMessage,
 } from 'ai';
 import type { PlaitBoard } from '@plait/core';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { BoardDrawing } from '../drawing/board-drawing';
 import { executeRun, type RunOptions } from '../tools/run-tool';
-import { loadChat, saveChat, useBoardStore, type Board, type BoardMetadata } from '@thinkix/storage';
+import {
+  claimToolRun,
+  dropReply,
+  endReply,
+  finishToolRun,
+  loadChat,
+  openReply,
+  saveChat,
+  useBoardStore,
+  type Board,
+  type BoardMetadata,
+  type Chat,
+  type ToolRun,
+} from '@thinkix/storage';
 import { saveCanvas } from '@/features/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { focusAndRevealElements } from '@/features/board/utils';
@@ -20,32 +33,34 @@ import type { AssistantUsage, BoardContext, AskOutput } from '@thinkix/ai';
 import { USAGE_HEADER } from '@thinkix/ai/models';
 import { useAgentStore } from '../agent-store';
 import { dropSummarised } from '../compaction';
+import { getReplyStart, hasBegun, holdChat, readReplyAgain, RETRY_MS, stopReplyOnServer } from '../open-reply';
 import { describeSelection } from '../selection';
 import type { BoardDirectory } from '../tools/commands';
 import { findElement } from '../tools/element-tree';
 import type { RunToolOutput } from '../tools/result-types';
 
-const TRANSPORT = new DefaultChatTransport({
-  api: '/api/agent',
-  prepareSendMessagesRequest: ({ messages }) => ({ body: { messages: dropSummarised(messages) } }),
-  fetch: async (input, init) => {
-    const response = await fetch(input, init);
-    const header = response.headers.get(USAGE_HEADER);
-    if (header) {
-      const usage: AssistantUsage = JSON.parse(header);
-      useAgentStore.setState({ usage });
-    }
-    return response;
-  },
-});
+async function fetchReply(...request: Parameters<typeof fetch>): Promise<Response> {
+  const response = await fetch(...request);
+  const header = response.headers.get(USAGE_HEADER);
+  if (header) {
+    const usage: AssistantUsage = JSON.parse(header);
+    useAgentStore.setState({ usage });
+  }
+  return response;
+}
 
+const CUT_OFF = 'The reply was cut off. Ask Thinkix to carry on.';
 const FINISH_NOTICES: Partial<Record<FinishReason, string>> = {
   'content-filter': 'Claude declined this request. Try wording it differently.',
-  interrupted: 'The reply was cut off. Ask Thinkix to carry on.',
+  interrupted: CUT_OFF,
   length: 'The answer reached its length limit. Ask Claude to continue.',
 };
 
 const NOT_SAVED = 'This chat could not be saved, so it will be gone after a reload.';
+const ANSWERED_ELSEWHERE = 'This chat is being answered in another tab.';
+const TAKE_WITHIN_MS = 1000;
+const UNKNOWN_RESULT =
+  'The page was reloaded while this ran, so it may or may not have happened. It was not run again. Look at the board before deciding.';
 const SAVE_EVERY_MS = 1000;
 // Each step is a paid request. A drawing takes 2 to 5, and a long clean-up about a dozen.
 const MAX_STEPS = 20;
@@ -53,10 +68,7 @@ const PAUSED = `Thinkix paused after ${MAX_STEPS} steps. Ask it to carry on if t
 // Kept per tab, so two tabs do not write over the same chat.
 const OPEN_CHAT_KEY = 'thinkix-open-chat';
 
-interface OpenChat {
-  id: string;
-  messages: UIMessage[];
-}
+type OpenChat = Pick<Chat, 'id' | 'messages'> & Partial<Chat>;
 
 export interface PendingDeletion {
   toolCallId: string;
@@ -72,6 +84,8 @@ function hasReachedStepLimit(messages: UIMessage[]): boolean {
   return parts.slice(lastAnswer + 1).filter(({ type }) => type === 'step-start').length >= MAX_STEPS;
 }
 
+const willContinue = (messages: UIMessage[]) => wantsAnotherStep(messages) && !hasReachedStepLimit(messages);
+
 const createChat = (): OpenChat => ({ id: crypto.randomUUID(), messages: [] });
 
 export function useAgentChat() {
@@ -80,6 +94,10 @@ export function useAgentChat() {
   const [notice, setNotice] = useState<string | null>(null);
   const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion | null>(null);
   const replyRef = useRef(new AbortController());
+  const [isResuming, setIsResuming] = useState(false);
+  const openReplyIdRef = useRef<string>(undefined);
+  const releaseChatRef = useRef<() => void>(undefined);
+  const storedReplyRef = useRef<{ toolRuns: Record<string, ToolRun | null>; response?: Response }>({ toolRuns: {} });
   const { board } = useBoardState();
   const { boards, currentBoard } = useBoardStore();
 
@@ -222,8 +240,8 @@ export function useAgentChat() {
 
   const getDrawing = useCallback((toolCallId: string) => {
     const existing = drawingsRef.current.get(toolCallId);
-    if (existing || !boardRef.current) return existing;
-    const drawing = new BoardDrawing(boardRef.current);
+    if (existing || !boardRef.current || storedReplyRef.current.toolRuns[toolCallId]) return existing;
+    const drawing = new BoardDrawing(boardRef.current, toolCallId);
     drawingsRef.current.set(toolCallId, drawing);
     return drawing;
   }, []);
@@ -258,86 +276,187 @@ export function useAgentChat() {
     [],
   );
 
-  const { messages, sendMessage, status, error, stop, addToolOutput } = useChat({
+  const runTool = useCallback(
+    async (toolName: string, toolCallId: string, input: Record<string, unknown>, signal: AbortSignal) => {
+      if (toolName === 'draw') return finishDrawing(toolCallId, String(input.drawing ?? ''));
+      if (toolName !== 'run') return `[error] Unknown tool: ${toolName}`;
+
+      const activeBoard = currentBoardRef.current;
+      const liveBoard = boardRef.current;
+      if (!liveBoard) throw new Error('Board is not ready yet');
+
+      return executeRun(input.command as string, {
+        board: liveBoard,
+        currentBoardId: activeBoard?.id ?? null,
+        currentBoardName: activeBoard?.name ?? '',
+        currentBoardCreatedAt: activeBoard?.createdAt,
+        currentBoardUpdatedAt: activeBoard?.updatedAt,
+        boards: boardsRef.current.map((board: BoardMetadata) => ({
+          id: board.id,
+          name: board.name,
+          elementCount: board.elementCount,
+        })),
+        isShared: new URLSearchParams(window.location.search).has('room'),
+        onBoardSwitch: handleBoardSwitch,
+        onBoardCreate: handleBoardCreate,
+        confirmBoardDelete: (target) => confirmBoardDelete(toolCallId, target, signal),
+        onBoardDelete: handleBoardDelete,
+        onBoardPersist: handleBoardPersist,
+      });
+    },
+    [confirmBoardDelete, finishDrawing, handleBoardCreate, handleBoardDelete, handleBoardPersist, handleBoardSwitch],
+  );
+
+  const releaseChat = useCallback(() => {
+    releaseChatRef.current?.();
+    releaseChatRef.current = undefined;
+  }, []);
+
+  const finishReply = useCallback(async (latest: UIMessage[]) => {
+    const replyId = openReplyIdRef.current;
+    const release = releaseChatRef.current;
+    openReplyIdRef.current = undefined;
+    releaseChatRef.current = undefined;
+    try {
+      const boardId = currentBoardRef.current?.id ?? '';
+      if (replyId) await endReply({ id: chat.id, boardId, messages: latest }, replyId);
+    } catch (err) {
+      console.error('Failed to close the reply:', err);
+    } finally {
+      release?.();
+    }
+  }, [chat.id]);
+
+  const takeChat = useCallback(async () => {
+    try {
+      releaseChatRef.current ??= await holdChat(chat.id, AbortSignal.timeout(TAKE_WITHIN_MS));
+      return true;
+    } catch {
+      setNotice(ANSWERED_ELSEWHERE);
+      return false;
+    }
+  }, [chat.id]);
+
+  const prepareRequest = useCallback(async (id: string, latest: UIMessage[]) => {
+    if (storedReplyRef.current.response) return { body: {} };
+    const previousId = openReplyIdRef.current;
+    const replyId = crypto.randomUUID();
+    let isStored: boolean;
+    try {
+      isStored = await openReply({ id, boardId: currentBoardRef.current?.id ?? '', messages: latest }, replyId, previousId);
+    } catch (error) {
+      // Without a record of this step, a reload would ask for it again.
+      if (previousId) throw error;
+      return { body: { messages: dropSummarised(latest) } };
+    }
+    if (!isStored) throw new DOMException('The chat moved on in another tab', 'AbortError');
+    openReplyIdRef.current = replyId;
+    storedReplyRef.current = { toolRuns: {} };
+    return { body: { messages: dropSummarised(latest), replyId } };
+  }, []);
+
+  const [transport] = useState(
+    () =>
+      new DefaultChatTransport({
+        api: '/api/agent',
+        prepareSendMessagesRequest: ({ id, messages: latest }) => prepareRequest(id, latest),
+        fetch: async (...request) => {
+          const { response } = storedReplyRef.current;
+          storedReplyRef.current.response = undefined;
+          return response ?? fetchReply(...request);
+        },
+      }),
+  );
+
+  const { messages, sendMessage, setMessages, status, error, stop, addToolOutput } = useChat({
     id: chat.id,
     messages: chat.messages,
-    transport: TRANSPORT,
-    sendAutomaticallyWhen: ({ messages: latest }) => wantsAnotherStep(latest) && !hasReachedStepLimit(latest),
-    onFinish({ finishReason }) {
+    transport,
+    sendAutomaticallyWhen: ({ messages: latest }) => willContinue(latest),
+    onFinish({ messages: latest, finishReason, isAbort, isDisconnect, isError }) {
+      if (isAbort) return releaseChat();
+      const isCutShort = isDisconnect || (!isError && !finishReason);
+      if (openReplyIdRef.current && isCutShort) return void resumeReply(latest);
       setNotice((finishReason && FINISH_NOTICES[finishReason]) ?? null);
+      if (isError || finishReason === 'interrupted' || !willContinue(latest)) void finishReply(latest);
     },
     async onToolCall({ toolCall }) {
-      const toolName = (toolCall as { toolName?: string }).toolName;
-      const toolCallId = (toolCall as { toolCallId: string }).toolCallId;
-      const input = ((toolCall as { input?: Record<string, unknown> }).input ?? {}) as Record<string, unknown>;
+      const { toolName, toolCallId } = toolCall;
+      const answeredElsewhere = ['web_search', 'ask'];
+      if (answeredElsewhere.includes(toolName)) return;
 
       const { signal } = replyRef.current;
-
-      if (!toolName) return;
-      
-      const answeredElsewhere = ['web_search', 'ask'];
-      if (answeredElsewhere.includes(toolName)) {
-        return;
-      }
-
-      let output: unknown;
+      const replyId = openReplyIdRef.current;
+      let run: ToolRun;
       try {
-        if (toolName === 'draw') {
-          output = await finishDrawing(toolCallId, String(input.drawing ?? ''));
-          if (!output) return;
-        } else if (toolName === 'run') {
-          const command = input.command as string;
-          const activeBoard = currentBoardRef.current;
-          const liveBoard = boardRef.current;
-          if (!liveBoard) {
-            throw new Error('Board is not ready yet');
-          }
-
-          const runOptions: RunOptions = {
-            board: liveBoard,
-            currentBoardId: activeBoard?.id ?? null,
-            currentBoardName: activeBoard?.name ?? '',
-            currentBoardCreatedAt: activeBoard?.createdAt,
-            currentBoardUpdatedAt: activeBoard?.updatedAt,
-            boards: boardsRef.current.map((board: BoardMetadata) => ({
-              id: board.id,
-              name: board.name,
-              elementCount: board.elementCount,
-            })),
-            isShared: new URLSearchParams(window.location.search).has('room'),
-            onBoardSwitch: handleBoardSwitch,
-            onBoardCreate: handleBoardCreate,
-            confirmBoardDelete: (target) => confirmBoardDelete(toolCallId, target, signal),
-            onBoardDelete: handleBoardDelete,
-            onBoardPersist: handleBoardPersist,
-          };
-          output = await executeRun(command, runOptions);
+        const claim = replyId ? await claimToolRun(chat.id, replyId, toolCallId) : 'new';
+        if (claim === 'lost') return;
+        if (typeof claim === 'object') {
+          run = claim;
+        } else if (claim === 'started' && toolName !== 'draw') {
+          run = { errorText: UNKNOWN_RESULT };
         } else {
-          output = `[error] Unknown tool: ${toolName}`;
+          const output = await runTool(toolName, toolCallId, (toolCall.input ?? {}) as Record<string, unknown>, signal);
+          if (!output) return;
+          run = { output };
         }
       } catch (err) {
-        if (signal.aborted) return;
-        const errorText = err instanceof Error ? err.message : 'Unknown error';
-        addToolOutput({
-          tool: toolName as never,
-          toolCallId,
-          state: 'output-error',
-          errorText,
-        });
-        return;
+        run = { errorText: err instanceof Error ? err.message : 'Unknown error' };
       }
 
       // Reporting back would start the reply again after someone stopped it or left the chat.
       if (signal.aborted) return;
-      addToolOutput({
-        tool: toolName as never,
-        toolCallId,
-        state: 'output-available',
-        output: output as never,
-      });
+      if (replyId) {
+        const boardId = currentBoardRef.current?.id ?? '';
+        const isOpen = await finishToolRun(chat.id, replyId, toolCallId, run, boardId).catch(() => true);
+        if (!isOpen || signal.aborted) return;
+      }
+      const tool = toolName as never;
+      if ('errorText' in run) addToolOutput({ tool, toolCallId, state: 'output-error', errorText: run.errorText });
+      else addToolOutput({ tool, toolCallId, state: 'output-available', output: run.output as never });
     },
   });
- 
+
+  const resumeReply = async (shown?: UIMessage[]) => {
+    const { signal } = replyRef.current;
+    setIsResuming(true);
+    try {
+      if (shown) await new Promise((resolve) => window.setTimeout(resolve, RETRY_MS));
+      releaseChatRef.current ??= await holdChat(chat.id, signal);
+      const saved = await loadChat(chat.id);
+      const stored = saved?.openReply && (await readReplyAgain(saved.openReply.id, signal));
+      if (signal.aborted) return;
+      openReplyIdRef.current = saved?.openReply?.id;
+      if (shown && saved?.openReply && !stored && !hasBegun(saved.openReply, shown)) return void sendMessage();
+      if (!saved?.openReply || !stored) {
+        if (saved) setMessages(saved.messages);
+        if (saved?.openReply) setNotice(CUT_OFF);
+        return await finishReply(saved?.messages ?? []);
+      }
+      drawingsRef.current.clear();
+      storedReplyRef.current = { toolRuns: saved.openReply.toolRuns, response: stored };
+      setMessages(getReplyStart(saved));
+      void sendMessage();
+    } catch (err) {
+      if (!signal.aborted) throw err;
+    } finally {
+      if (!signal.aborted) setIsResuming(false);
+    }
+  };
+
+  const resumeSavedReply = useEffectEvent(() => {
+    useAgentStore.setState({ isOpen: true });
+    void resumeReply();
+  });
+
+  const resumedChatRef = useRef<OpenChat>(undefined);
+  const isOnItsBoard = Boolean(board) && currentBoard?.id === chat.boardId;
+  useEffect(() => {
+    if (!chat.openReply || !isOnItsBoard || resumedChatRef.current === chat) return;
+    resumedChatRef.current = chat;
+    resumeSavedReply();
+  }, [chat, isOnItsBoard]);
+
   useEffect(() => {
     chatRef.current = { id: chat.id, messages };
   }, [chat.id, messages]);
@@ -348,7 +467,8 @@ export function useAgentChat() {
       if (latest === chat.messages) return;
       sessionStorage.setItem(OPEN_CHAT_KEY, chat.id);
       const boardId = currentBoardRef.current?.id ?? '';
-      if (!(await saveChat({ id: chat.id, boardId, messages: latest }))) setNotice(NOT_SAVED);
+      const isSaved = await saveChat({ id: chat.id, boardId, messages: latest }, openReplyIdRef.current);
+      if (!isSaved) setNotice(NOT_SAVED);
     };
 
     void save();
@@ -404,8 +524,14 @@ export function useAgentChat() {
   const stopReply = useCallback(() => {
     replyRef.current.abort();
     replyRef.current = new AbortController();
+    openReplyIdRef.current = undefined;
+    setIsResuming(false);
     void stop();
-  }, [stop]);
+    releaseChat();
+    void dropReply(chat.id)
+      .then((replyId) => replyId && stopReplyOnServer(replyId))
+      .catch(console.error);
+  }, [chat.id, releaseChat, stop]);
 
   const switchChat = useCallback((next: OpenChat) => {
     stopReply();
@@ -428,8 +554,9 @@ export function useAgentChat() {
   );
 
   const sendPrompt = useCallback(
-    (text: string) => {
+    async (text: string) => {
       setNotice(null);
+      if (!(await takeChat())) return false;
       const { askedIds, clearAsked } = useAgentStore.getState();
       const activeBoard = currentBoardRef.current;
       const context: BoardContext = {
@@ -442,24 +569,26 @@ export function useAgentChat() {
       };
       clearAsked();
 
-      return sendMessage({
+      void sendMessage({
         role: 'user',
         parts: [
           { type: 'data-context', data: context },
           { type: 'text', text },
         ],
       });
+      return true;
     },
-    [sendMessage],
+    [sendMessage, takeChat],
   );
 
   const answerQuestions = useCallback(
-    (toolCallId: string, answers: string[][]) => {
+    async (toolCallId: string, answers: string[][]) => {
       setNotice(null);
+      if (!(await takeChat())) return;
       const output: AskOutput = { answers };
       void addToolOutput({ tool: 'ask' as never, toolCallId, output: output as never });
     },
-    [addToolOutput],
+    [addToolOutput, takeChat],
   );
 
   const isPaused = status === 'ready' && wantsAnotherStep(messages) && hasReachedStepLimit(messages);
@@ -469,8 +598,8 @@ export function useAgentChat() {
     messages,
     sendPrompt,
     answerQuestions,
-    status,
-    problem: error?.message ?? (isPaused ? PAUSED : notice),
+    status: isResuming ? 'submitted' : status,
+    problem: isResuming ? null : notice ?? error?.message ?? (isPaused ? PAUSED : null),
     stop: stopReply,
     pendingDeletion,
     startChat,
