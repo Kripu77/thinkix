@@ -45,6 +45,7 @@ export function withFrameMembers(board: PlaitBoard): PlaitBoard {
   const { apply, onChange, afterChange, pointerDown, globalPointerMove, globalPointerUp, keyDown, keyUp } = board;
   let isNudging = false;
   let childrenAtPress = board.children;
+  const regroupedIds = new Set<string>();
 
   const lightUp = (lit: (Frame | undefined)[]) => {
     for (const frame of getFrames(board)) {
@@ -69,6 +70,7 @@ export function withFrameMembers(board: PlaitBoard): PlaitBoard {
     if (operation.type === 'set_node' && operation.path.length === 1 && !isUndoing) {
       const element = board.children[operation.path[0]];
       if ('points' in operation.newProperties && isTakenOut(element)) return;
+      if ('groupId' in { ...operation.properties, ...operation.newProperties }) regroupedIds.add(element.id);
     }
     const adjusted = isUndoing ? operation : adjustToFrames(board, operation);
     const isStill = adjusted.type === 'move_node' && Path.equals(adjusted.path, adjusted.newPath);
@@ -92,6 +94,11 @@ export function withFrameMembers(board: PlaitBoard): PlaitBoard {
       lightUp(findLandings(board, moving).map(({ frame }) => frame));
       // Plait drops the operations of this change once it returns. The board can be saved before the pointer lifts.
       queueMicrotask(() => settleMoved(board, moving));
+    }
+    if (regroupedIds.size > 0) {
+      const regrouped = board.children.filter(({ id }) => regroupedIds.has(id));
+      regroupedIds.clear();
+      queueMicrotask(() => PlaitHistoryBoard.withMerging(board, () => settleMoved(board, regrouped)));
     }
   };
 

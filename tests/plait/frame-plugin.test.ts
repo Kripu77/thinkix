@@ -124,6 +124,26 @@ it('leaves an item alone that someone else takes out of a frame while it moves',
   expect(find(board, 'kept').points?.[0]).toEqual([900, 150]);
 });
 
+it.each([
+  ['joins', [390, 150], 'f'],
+  ['leaves', [900, 150], undefined],
+])('a new group %s the frame as a whole, and its items settle on their own once it is taken apart', async (_, place, frameId) => {
+  const board = await render([frame('f', [100, 100]), stroke('in', [250, 150], 'f'), stroke('out', place as Point)]);
+  const select = () => cacheSelectedElements(board, [find(board, 'in'), find(board, 'out')]);
+  await act(async () => {
+    select();
+    Transforms.addGroup(board);
+  });
+  expect([find(board, 'in').frameId, find(board, 'out').frameId]).toEqual([frameId, frameId]);
+  expect(steps(board)).toBe(1);
+
+  await act(async () => {
+    select();
+    Transforms.removeGroup(board);
+  });
+  expect([find(board, 'in').frameId, find(board, 'out').frameId]).toEqual(['f', undefined]);
+});
+
 it('moves a frame with its contents and never collects what it passes over', async () => {
   const board = await render([frame('f', [100, 100]), stroke('in', [150, 150], 'f'), stroke('loose', [700, 150])]);
   await drag(board, [250, 100], [500, 100], [850, 100]);
