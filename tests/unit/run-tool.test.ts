@@ -415,6 +415,11 @@ describe('command chains', () => {
 });
 
 describe('element commands', () => {
+  it('asks which image to open when none is named', async () => {
+    const output = await run('cat --image', createTestBoard());
+    expect(output).toMatchObject({ exitCode: 1, text: expect.stringContaining('which image') });
+  });
+
   it('removes an element once when it is referenced twice', async () => {
     const board = createTestBoard([shape('a'), shape('b'), shape('c')]);
     const output = await run('rm a shape:a', board);

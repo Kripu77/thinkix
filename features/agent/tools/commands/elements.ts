@@ -88,6 +88,7 @@ Usage: cat <element-id> [element-id ...]
   needsBoard: true,
   async run(args, { board }) {
     const references = args.filter((arg) => arg !== '--image');
+    if (references.length === 0) return fail('cat: say which image to open: cat --image <element-id>');
     const { matches, errors } = findElements('cat', references, board.children);
     const elements = matches.map(({ element }) => element);
     const images: string[] = [];
