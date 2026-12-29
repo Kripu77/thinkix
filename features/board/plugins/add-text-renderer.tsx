@@ -20,8 +20,6 @@ import { renderComponent } from './render-component';
 
 const DEFAULT_CHINESE_TEXT = '文本';
 
-const FOCUS_DELAY_MS = 100;
-
 export function getTextString(text: SlateElement): string {
   return text.children.map((child) => ('text' in child && child.text) || '').join('');
 }
@@ -110,6 +108,10 @@ const TextComponent: React.FC<TextProps> = (props) => {
     Transforms.insertNodes(editor, normalizedText, { at: [0] });
   }, [text, editor]);
 
+  useEffect(() => {
+    if (readonly === false) ReactEditor.focus(editor);
+  }, [readonly, editor]);
+
   const handleComposition: React.CompositionEventHandler = (event) => {
     onComposition?.(event as unknown as CompositionEvent);
   };
@@ -161,7 +163,6 @@ export function addTextRenderer(board: PlaitBoard) {
   textBoard.renderText = (container, props) => {
     let editor: ReactEditor | undefined;
     let isReadonly = props.readonly ?? true;
-    let focusTimer: ReturnType<typeof setTimeout> | undefined;
 
     const ref = renderComponent(TextComponent, container, {
       ...props,
@@ -172,20 +173,12 @@ export function addTextRenderer(board: PlaitBoard) {
     });
 
     return {
-      destroy: () => {
-        clearTimeout(focusTimer);
-        ref.destroy();
-      },
+      destroy: ref.destroy,
       update: (changedProps) => {
         ref.update(changedProps);
         const wasReadonly = isReadonly;
         isReadonly = changedProps.readonly ?? isReadonly;
-        if (isReadonly === wasReadonly) return;
-
-        clearTimeout(focusTimer);
-        if (!isReadonly) {
-          focusTimer = setTimeout(() => editor && ReactEditor.focus(editor), FOCUS_DELAY_MS);
-        } else if (editor) {
+        if (isReadonly && !wasReadonly && editor) {
           ReactEditor.blur(editor);
           ReactEditor.deselect(editor);
         }
