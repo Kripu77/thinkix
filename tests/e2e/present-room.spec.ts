@@ -3,8 +3,6 @@ import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
 import { MOD, drag, elementCount, pickTool } from './utils';
 
 const AMBER = 2;
-// Someone who arrives during a talk follows it without being asked.
-const ARRIVAL_MS = 3000;
 const pin = (page: Page) => page.getByTestId('comment-pin');
 
 async function openRoom(page: Page) {
@@ -28,8 +26,8 @@ test('Present follows a talk that is running, from every place that offers it', 
   await drawFrame(page);
   await expect(page.getByRole('button', { name: 'Present from here' })).toBeVisible();
 
-  await page.waitForTimeout(ARRIVAL_MS);
-  room.addPeer(AMBER, { name: 'Amber Falcon', presenting: { frameId: null, startedAt: Date.now() } });
+  room.addPeer(AMBER, { name: 'Amber Falcon' });
+  room.changePeer(AMBER, { presenting: { frameId: null, startedAt: Date.now() } });
   await expect(page.getByTestId('follow-card')).toContainText('Amber Falcon is presenting');
   await expect(page.getByRole('button', { name: 'Present from here' })).toHaveCount(0);
 
@@ -56,7 +54,7 @@ test('Present follows a talk that is running, from every place that offers it', 
 
   await page.getByTestId('present-button').click();
   await expect(stop).toBeVisible();
-  room.addPeer(AMBER, { name: 'Amber Falcon', presenting: null });
+  room.changePeer(AMBER, { presenting: null });
   await expect(page.getByText('Amber Falcon stopped presenting')).toBeVisible();
   await expect(page.getByTestId('board-toolbar')).toBeVisible();
   expect(await canvas!.evaluate((node) => node.isConnected)).toBe(true);
@@ -82,8 +80,8 @@ test('C shows comments in a talk to someone who keeps them hidden, and they stay
   await expect(page.getByTestId('talk-bar')).toHaveCount(0);
   await expect(pin(page)).toHaveCount(0);
 
-  await page.waitForTimeout(ARRIVAL_MS);
-  room.addPeer(AMBER, { name: 'Amber Falcon', presenting: { frameId: null, startedAt: Date.now() } });
+  room.addPeer(AMBER, { name: 'Amber Falcon' });
+  room.changePeer(AMBER, { presenting: { frameId: null, startedAt: Date.now() } });
   await page.getByTestId('present-button').click();
   const stop = page.getByRole('button', { name: 'Stop following' });
   await expect(stop).toBeVisible();

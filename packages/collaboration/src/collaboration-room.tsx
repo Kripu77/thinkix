@@ -17,6 +17,7 @@ import { LiveblocksYjsProvider } from '@liveblocks/yjs';
 import type { PlaitTheme } from '@plait/core';
 import { BoardDoc } from './board-doc';
 import { keepBrowserCopy } from './browser-copy';
+import { useFollowOnArrival } from './hooks/use-follow-on-arrival';
 import { usePresenters } from './hooks/use-presenters';
 import { readPresence, type Presenting } from './presence';
 import type { Presenter } from './presenters';
@@ -175,6 +176,7 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
     (following: number | null) => updateMyPresence({ following }),
     [updateMyPresence],
   );
+  useFollowOnArrival(setFollowing);
   const [doc, setDoc] = useState<BoardDoc | null>(null);
   const [isRoomLoaded, setIsRoomLoaded] = useState(false);
   const [isKeptInBrowser, setIsKeptInBrowser] = useState(false);

@@ -11,6 +11,7 @@ const UPDATE_PRESENCE = 100;
 const USER_JOINED = 101;
 const ROOM_STATE = 104;
 const YDOC = 300;
+const OWN_ACTOR = 1;
 const EMPTY_YDOC = { update: 'AAA=', stateVector: 'AA==' };
 const VISITOR_ID = 'anon_visitor';
 const SCOPES = ['room:write', 'comments:write'];
@@ -29,7 +30,7 @@ export const texts = ({ comments }: Thread) =>
 
 export async function fakeLiveblocks(page: Page | BrowserContext) {
   const threads: Thread[] = [];
-  const room = { threads, isRefusing: false, isLosingAnswers: false, isNextPageFailing: false, addThread, removeThread, setOffline, addPeer };
+  const room = { threads, isRefusing: false, isLosingAnswers: false, isNextPageFailing: false, addThread, removeThread, setOffline, addPeer, changePeer };
   const sockets = new Set<WebSocketRoute>();
   const usedIds = new Set<string>();
   let isOffline = false;
@@ -46,10 +47,14 @@ export async function fakeLiveblocks(page: Page | BrowserContext) {
     sockets.clear();
   }
 
-  /** Someone else in the room. Call again with the same `actor` to change what they show. */
+  /** Someone else enters the room with `presence`. */
   function addPeer(actor: number, presence: object) {
     send({ type: USER_JOINED, actor, id: `anon_${actor}`, info: {}, scopes: SCOPES });
-    send({ type: UPDATE_PRESENCE, actor, data: presence, targetActor: 1 });
+    send({ type: UPDATE_PRESENCE, actor, data: presence, targetActor: OWN_ACTOR });
+  }
+
+  function changePeer(actor: number, presence: object) {
+    send({ type: UPDATE_PRESENCE, actor, data: presence });
   }
 
   function addThread(id: string, authorName: string, text: string, metadata: object, extra: Partial<Thread> = {}) {
@@ -76,7 +81,7 @@ export async function fakeLiveblocks(page: Page | BrowserContext) {
     if (isOffline) return void ws.close();
     sockets.add(ws);
     ws.onClose(() => void sockets.delete(ws));
-    ws.send(JSON.stringify({ type: ROOM_STATE, actor: 1, nonce: 'n', scopes: SCOPES, users: {}, meta: {} }));
+    ws.send(JSON.stringify({ type: ROOM_STATE, actor: OWN_ACTOR, nonce: 'n', scopes: SCOPES, users: {}, meta: {} }));
     ws.onMessage((message) => {
       if (message === 'ping') return ws.send('pong');
       for (const { type } of JSON.parse(String(message))) {

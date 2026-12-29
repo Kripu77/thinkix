@@ -3,8 +3,6 @@ import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
 import { createSharedRoom } from './helpers/shared-room';
 import { MOD, drag, elementCount, expectView, getView, pickTool, savedBoards } from './utils';
 
-// Someone who arrives during a talk follows it without being asked.
-const ARRIVAL_MS = 3000;
 const PHONE = { width: 500, height: 800 };
 type Frame = { left: number; top: number; right: number; bottom: number };
 
@@ -68,7 +66,6 @@ test('a guest follows a talk on a smaller screen, lets go, rejoins, and stays wh
   const [first, second] = await drawFrames(host);
   const { page: guest } = await room.open('Grace', PHONE);
   await expect.poll(() => elementCount(guest)).toBe(2);
-  await guest.waitForTimeout(ARRIVAL_MS);
   await host.mouse.move(640, 500);
   await expect(cursors(guest)).toHaveText('Ada');
   const before = await getView(guest);
@@ -127,7 +124,6 @@ test('a latecomer lands on the frame on show, moves to a later talk, and gets th
   await guest.mouse.wheel(60, 40);
   await expect.poll(async () => (await getView(guest)).x).not.toBe(opening.x);
   const before = await getView(guest);
-  await rival.waitForTimeout(ARRIVAL_MS);
 
   await room.delayPresence(async () => {
     await host.keyboard.press(`${MOD}+Enter`);

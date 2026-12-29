@@ -11,8 +11,6 @@ import { showFrame } from './show-frame';
 import { useSurroundStore } from './surround-store';
 import { useTalkTool, useTalkView } from './use-talk-view';
 
-/** Whoever shows up this soon after the room opened was already presenting. */
-const ARRIVAL_MS = 3000;
 const MIN_DRAG = 5;
 
 /** Shows what the presenter shows, fitted to this screen, until the person moves the board. */
@@ -95,15 +93,14 @@ function FollowBorder({ leader }: { leader: Presenter }) {
   );
 }
 
-/** Asks people in a room to follow a talk, and follows it. Never on its own, except for someone who arrives during one. */
+// Never follows on its own, except for someone who arrives during a talk: see useFollowOnArrival.
 export function Audience() {
-  const { presenters, following, setFollowing, isConnected } = useYjsCollaboration();
+  const { presenters, following, setFollowing } = useYjsCollaboration();
   const isPresenting = useIsPresenting();
   const [declinedTalk, setDeclinedTalk] = useState<number | null>(null);
   const [newest] = presenters;
   const leader = following === null || isPresenting ? undefined : newest;
   const leaderName = useRef('');
-  const arrivedAt = useRef<number | null>(null);
 
   const newestTalk = newest?.presenting.startedAt;
   const letGo = () => {
@@ -111,32 +108,21 @@ export function Audience() {
     setFollowing(null);
   };
 
-  useEffect(() => {
-    if (isConnected) arrivedAt.current ??= Date.now();
-  }, [isConnected]);
-
   const handleTalkChange = useEffectEvent(() => {
+    if (newest) leaderName.current = newest.name;
+    if (following === null) return;
     if (isPresenting) {
-      if (following !== null) setFollowing(null);
-      return;
-    }
-    if (following === null) {
-      const hasJustArrived = arrivedAt.current !== null && Date.now() - arrivedAt.current < ARRIVAL_MS;
-      if (newestTalk !== undefined && hasJustArrived) setFollowing(newestTalk);
-      return;
-    }
-    if (newestTalk === undefined) {
-      toast(`${leaderName.current} stopped presenting`, { description: 'You can move around freely again.' });
       setFollowing(null);
-    } else if (newestTalk !== following) {
+    } else if (newestTalk !== undefined) {
       setFollowing(newestTalk);
+    } else {
+      setFollowing(null);
+      // Empty for a talk that was over before the board was here.
+      if (!leaderName.current) return;
+      toast(`${leaderName.current} stopped presenting`, { description: 'You can move around freely again.' });
     }
   });
   useEffect(() => handleTalkChange(), [newestTalk, isPresenting]);
-
-  useEffect(() => {
-    if (leader) leaderName.current = leader.name;
-  }, [leader]);
 
   if (!newest || isPresenting) return null;
 

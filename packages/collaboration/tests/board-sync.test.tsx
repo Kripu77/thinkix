@@ -59,6 +59,7 @@ async function liveblocksReact() {
     useUpdateMyPresence: () => noop,
     useErrorListener: noop,
     shallow: Object.is,
+    useOthersListener: noop,
     useOthersMapped: () => nobody,
     useSelf: (select: (self: object) => unknown) => select({ id: 'anon_1', presence: {} }),
   };
