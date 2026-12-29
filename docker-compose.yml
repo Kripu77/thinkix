@@ -1,0 +1,13 @@
+services:
+  redis:
+    image: redis:6.2.24-alpine
+  serverless-redis-http:
+    image: hiett/serverless-redis-http:0.0.10
+    depends_on:
+      - redis
+    ports:
+      - '127.0.0.1:8079:80'
+    environment:
+      SRH_MODE: env
+      SRH_TOKEN: local-only
+      SRH_CONNECTION_STRING: redis://redis:6379
