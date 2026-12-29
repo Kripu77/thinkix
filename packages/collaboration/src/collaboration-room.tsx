@@ -16,7 +16,7 @@ import { LiveblocksYjsProvider } from '@liveblocks/yjs';
 import type { PlaitTheme } from '@plait/core';
 import { BoardDoc } from './board-doc';
 import type { BoardElement, CollaborationUser } from './types';
-import { getOrCreateUser, setStoredUser } from './user-identity';
+import { getOrCreateUser, isUser, setStoredUser } from './user-identity';
 
 const PRESENCE_THROTTLE_MS = 50;
 const NOT_CONFIGURED = 501;
@@ -135,8 +135,9 @@ interface RoomSessionProps {
 function RoomSession({ user, renameUser, onSession, onError, children }: RoomSessionProps) {
   const room = useRoom();
   const status = useStatus();
-  const others = useOthers((peers) => peers.flatMap(({ presence }) => (presence.user as CollaborationUser) ?? []), shallow);
-  const userCount = others.length + 1;
+  const peers = useOthers((everyone) => everyone.map(({ presence }) => presence.user), shallow);
+  const others = useMemo(() => peers.filter(isUser), [peers]);
+  const userCount = peers.length + 1;
   const updateMyPresence = useUpdateMyPresence();
   const [doc, setDoc] = useState<BoardDoc | null>(null);
   const [undoStackSize, setUndoStackSize] = useState(0);

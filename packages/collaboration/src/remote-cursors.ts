@@ -6,6 +6,7 @@ import {
   toViewBoxPoint,
 } from '@plait/core';
 import type { CollaborationUser, Cursor } from './types';
+import { isUser } from './user-identity';
 
 const IDLE_TIMEOUT_MS = 30_000;
 
@@ -25,7 +26,7 @@ interface RemotePeer {
 export function trackRemoteCursors(previous: RemoteCursors, peers: readonly RemotePeer[], now: number): RemoteCursors {
   const next = new Map<number, RemoteCursor>();
   for (const { connectionId, presence: { user, cursor } } of peers) {
-    if (!user || !cursor) continue;
+    if (!isUser(user) || !cursor) continue;
     const known = previous.get(connectionId);
     const hasMoved = known?.cursor.x !== cursor.x || known.cursor.y !== cursor.y;
     next.set(connectionId, { user, cursor, lastMovedAt: hasMoved ? now : known.lastMovedAt });

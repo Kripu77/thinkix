@@ -33,7 +33,7 @@ function createAnonymousUser(): CollaborationUser {
   };
 }
 
-function isUser(value: unknown): value is CollaborationUser {
+export function isUser(value: unknown): value is CollaborationUser {
   const user = value as CollaborationUser | null;
   return [user?.id, user?.name, user?.color].every((field) => typeof field === 'string' && field.length > 0);
 }

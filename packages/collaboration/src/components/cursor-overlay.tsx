@@ -26,7 +26,7 @@ const CursorMarker = memo(function CursorMarker({ user, x, y }: { user: Collabor
         />
       </svg>
       <div
-        className="absolute top-5 left-4 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-white"
+        className="absolute top-5 left-4 max-w-48 truncate rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-white"
         style={{ backgroundColor: user.color }}
       >
         {user.name}

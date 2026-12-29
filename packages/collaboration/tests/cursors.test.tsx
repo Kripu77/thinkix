@@ -99,6 +99,7 @@ describe('cursors', () => {
   it.each([
     ['a cleared cursor', { cursor: null }],
     ['a peer without a profile yet', { user: undefined }],
+    ['a peer whose name is not text', { user: { ...user, name: { a: 1 } } }],
   ])('ignores %s', (_name, presence) => {
     expect(trackRemoteCursors(new Map(), [peer(5, presence)], 0).size).toBe(0);
   });
