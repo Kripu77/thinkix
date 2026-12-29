@@ -96,20 +96,20 @@ export async function saveStripeEvent(event: Stripe.Event): Promise<Outcome> {
 
     const lastPaid = await findLastPaid(subscriptionId);
     const [known] = await tx.select().from(plans).where(isPlan(subscriptionId));
-    let state = readState(subscription);
-    if (!known && state !== 'ended') {
+    const reported = readState(subscription);
+    if (!known && reported !== 'ended') {
       if (!lastPaid) return 'not ready';
       if (!isRightPayment(subscription, lastPaid, checkout.priceId)) return 'refused';
     }
     const [person] = await tx.select({ id: user.id }).from(user).where(eq(user.id, userId));
-    if (!person && state !== 'ended') {
+    const isOrphan = !person && reported !== 'ended';
+    if (isOrphan) {
       await cancelSubscription(subscriptionId);
       console.error('[stripe] cancelled for a deleted account, so refund it', subscriptionId);
-      state = 'ended';
     }
 
     const paidUntil = lastPaid && toDate(Math.max(...lastPaid.lines.data.map(({ period }) => period.end)));
-    const plan = { state, paidUntil, endsAt: toDate(subscription.cancel_at) };
+    const plan = { state: isOrphan ? 'ended' : reported, paidUntil, endsAt: toDate(subscription.cancel_at) };
     await tx.insert(webhookEvents).values({ id: `stripe:${event.id}` }).onConflictDoNothing();
     await tx
       .insert(plans)
