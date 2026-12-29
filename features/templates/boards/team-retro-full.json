@@ -1,0 +1,3356 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "retro-full-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "April retro",
+            "bold": true,
+            "font-size": "28"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          1400,
+          42
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "75 minutes for the whole team. Someone who is not the manager runs it. What is said here stays here, and what is promised gets a name.",
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          48
+        ],
+        [
+          1400,
+          72
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-section-1",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          96
+        ],
+        [
+          960,
+          636
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "retro-full-3",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "1. Check in",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          114
+        ],
+        [
+          132,
+          144
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-4",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "One note each: how did April feel? Nobody has to explain theirs."
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          148
+        ],
+        [
+          436,
+          168
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-5",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "5 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          840,
+          115
+        ],
+        [
+          936,
+          145
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-6",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Tired, but proud of us. Mia",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          24,
+          216
+        ],
+        [
+          224,
+          416
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-7",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Too many small things. Sam",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          261,
+          216
+        ],
+        [
+          461,
+          416
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-8",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "I learned a lot. Ravi",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          498,
+          216
+        ],
+        [
+          698,
+          416
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-9",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Ready for a quiet week. Lena",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          735,
+          216
+        ],
+        [
+          935,
+          416
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-10",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "We did the best we could with what we knew at the time",
+            "bold": true
+          },
+          {
+            "text": "\nRead this out loud before you go on",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          472
+        ],
+        [
+          936,
+          552
+        ]
+      ],
+      "fill": "rgba(59, 130, 246, 0.14)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-section-2",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1000,
+          96
+        ],
+        [
+          1960,
+          636
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "retro-full-11",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "2. Did we keep our promises?",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          114
+        ],
+        [
+          1312,
+          144
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-12",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Start with last month. A promise nobody checks is not a promise."
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          148
+        ],
+        [
+          1441,
+          168
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-13",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "5 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          1840,
+          115
+        ],
+        [
+          1936,
+          145
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-14",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "What we said in March",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1028,
+          192
+        ],
+        [
+          1190,
+          212
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-15",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Who",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1436,
+          192
+        ],
+        [
+          1475,
+          212
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-16",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "What happened",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1614,
+          192
+        ],
+        [
+          1730,
+          212
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-17",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Answer every customer the same day",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          224
+        ],
+        [
+          1424,
+          300
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-18",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Mia"
+          }
+        ]
+      },
+      "points": [
+        [
+          1432,
+          224
+        ],
+        [
+          1602,
+          300
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-19",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Kept. 61 of 63 last month"
+          }
+        ]
+      },
+      "points": [
+        [
+          1610,
+          224
+        ],
+        [
+          1936,
+          300
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-20",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Write down how to close the month",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          308
+        ],
+        [
+          1424,
+          384
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-21",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Ravi"
+          }
+        ]
+      },
+      "points": [
+        [
+          1432,
+          308
+        ],
+        [
+          1602,
+          384
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-22",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Half done. Two pages left"
+          }
+        ]
+      },
+      "points": [
+        [
+          1610,
+          308
+        ],
+        [
+          1936,
+          384
+        ]
+      ],
+      "fill": "rgba(234, 179, 8, 0.16)",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-23",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Stop the Tuesday status meeting",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          392
+        ],
+        [
+          1424,
+          468
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-24",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Sam"
+          }
+        ]
+      },
+      "points": [
+        [
+          1432,
+          392
+        ],
+        [
+          1602,
+          468
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-25",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Not yet. It is still on"
+          }
+        ]
+      },
+      "points": [
+        [
+          1610,
+          392
+        ],
+        [
+          1936,
+          468
+        ]
+      ],
+      "fill": "rgba(236, 72, 153, 0.13)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-26",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Try Friday lunch together",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          476
+        ],
+        [
+          1424,
+          552
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-27",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Lena"
+          }
+        ]
+      },
+      "points": [
+        [
+          1432,
+          476
+        ],
+        [
+          1602,
+          552
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-28",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Kept. Everyone came twice"
+          }
+        ]
+      },
+      "points": [
+        [
+          1610,
+          476
+        ],
+        [
+          1936,
+          552
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-section-3",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          676
+        ],
+        [
+          960,
+          1216
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "retro-full-29",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "3. What happened, in order",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          694
+        ],
+        [
+          289,
+          724
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-30",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Only facts here. It stops the last week from hiding the first three."
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          728
+        ],
+        [
+          439,
+          748
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-31",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "10 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          840,
+          695
+        ],
+        [
+          936,
+          725
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-32",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none"
+      },
+      "target": {
+        "marker": "arrow"
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          24,
+          988
+        ],
+        [
+          936,
+          988
+        ]
+      ],
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 2
+    },
+    {
+      "id": "retro-full-33",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          100,
+          980
+        ],
+        [
+          116,
+          996
+        ]
+      ],
+      "fill": "#3b82f6",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-34",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "New price list",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          32,
+          804
+        ],
+        [
+          184,
+          952
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-35",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "3 April",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          28,
+          1004
+        ],
+        [
+          188,
+          1024
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-36",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          284,
+          980
+        ],
+        [
+          300,
+          996
+        ]
+      ],
+      "fill": "#3b82f6",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-37",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Two people off sick",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          216,
+          1024
+        ],
+        [
+          368,
+          1172
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-38",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "9 April",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          212,
+          952
+        ],
+        [
+          372,
+          972
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-39",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          468,
+          980
+        ],
+        [
+          484,
+          996
+        ]
+      ],
+      "fill": "#3b82f6",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-40",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Biggest order this year",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          400,
+          804
+        ],
+        [
+          552,
+          952
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-41",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "17 April",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          396,
+          1004
+        ],
+        [
+          556,
+          1024
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-42",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          652,
+          980
+        ],
+        [
+          668,
+          996
+        ]
+      ],
+      "fill": "#3b82f6",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-43",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "New phone system",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          584,
+          1024
+        ],
+        [
+          736,
+          1172
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-44",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "24 April",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          580,
+          952
+        ],
+        [
+          740,
+          972
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-45",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          836,
+          980
+        ],
+        [
+          852,
+          996
+        ]
+      ],
+      "fill": "#3b82f6",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-46",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "First late delivery",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          768,
+          804
+        ],
+        [
+          920,
+          952
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-47",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "28 April",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          764,
+          1004
+        ],
+        [
+          924,
+          1024
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-section-4",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1000,
+          676
+        ],
+        [
+          1960,
+          1216
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "retro-full-48",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "4. What we think about it",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          694
+        ],
+        [
+          1272,
+          724
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-49",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Write alone for ten minutes, then put your notes up without comment."
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          728
+        ],
+        [
+          1472,
+          748
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-50",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "20 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          1840,
+          695
+        ],
+        [
+          1936,
+          725
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-51",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          772
+        ],
+        [
+          1240,
+          1200
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1
+    },
+    {
+      "id": "retro-full-52",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Went well",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1040,
+          785
+        ],
+        [
+          1141,
+          809
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-53",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Same day replies",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1042,
+          820
+        ],
+        [
+          1222,
+          1000
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-54",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "We covered for two people",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1042,
+          1010
+        ],
+        [
+          1222,
+          1190
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-55",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1256,
+          772
+        ],
+        [
+          1472,
+          1200
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1
+    },
+    {
+      "id": "retro-full-56",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Slowed us down",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1272,
+          785
+        ],
+        [
+          1415,
+          809
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-57",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Approvals take more than a day",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1274,
+          820
+        ],
+        [
+          1454,
+          1000
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-58",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Phone system on a busy day",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1274,
+          1010
+        ],
+        [
+          1454,
+          1190
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-59",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1488,
+          772
+        ],
+        [
+          1704,
+          1200
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1
+    },
+    {
+      "id": "retro-full-60",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Puzzled us",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1504,
+          785
+        ],
+        [
+          1611,
+          809
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-61",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Who decides on discounts?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1506,
+          820
+        ],
+        [
+          1686,
+          1000
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-62",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Why did repeat orders drop?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1506,
+          1010
+        ],
+        [
+          1686,
+          1190
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-63",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1720,
+          772
+        ],
+        [
+          1936,
+          1200
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1
+    },
+    {
+      "id": "retro-full-64",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Thank you",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1736,
+          785
+        ],
+        [
+          1839,
+          809
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-65",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Lena, for the big order",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1738,
+          820
+        ],
+        [
+          1918,
+          1000
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-66",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Sam, for the late shift",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1738,
+          1010
+        ],
+        [
+          1918,
+          1190
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-67",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1431,
+          973
+        ],
+        [
+          1449,
+          991
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-68",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1409,
+          973
+        ],
+        [
+          1427,
+          991
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-69",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1387,
+          973
+        ],
+        [
+          1405,
+          991
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-70",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1365,
+          973
+        ],
+        [
+          1383,
+          991
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-71",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1343,
+          973
+        ],
+        [
+          1361,
+          991
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-72",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1663,
+          973
+        ],
+        [
+          1681,
+          991
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-73",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1641,
+          973
+        ],
+        [
+          1659,
+          991
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-74",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1619,
+          973
+        ],
+        [
+          1637,
+          991
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-75",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1199,
+          973
+        ],
+        [
+          1217,
+          991
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-76",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1177,
+          973
+        ],
+        [
+          1195,
+          991
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-section-5",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          1256
+        ],
+        [
+          960,
+          1796
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "retro-full-77",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "5. Dig into one",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          1274
+        ],
+        [
+          167,
+          1304
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-78",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Take only the note with the most dots. One real change beats five wishes."
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          1308
+        ],
+        [
+          496,
+          1328
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-79",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "20 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          840,
+          1275
+        ],
+        [
+          936,
+          1305
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-d0",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Approvals take more than a day",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          27,
+          1360
+        ],
+        [
+          231,
+          1440
+        ]
+      ],
+      "fill": "rgba(236, 72, 153, 0.13)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-d1",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Only Mia can approve"
+          }
+        ]
+      },
+      "points": [
+        [
+          261,
+          1360
+        ],
+        [
+          465,
+          1440
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-80",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "retro-full-d0",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "retro-full-d1",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          231,
+          1400
+        ],
+        [
+          261,
+          1400
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-d2",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Mia knew the prices first"
+          }
+        ]
+      },
+      "points": [
+        [
+          495,
+          1360
+        ],
+        [
+          699,
+          1440
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-81",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "retro-full-d1",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "retro-full-d2",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          465,
+          1400
+        ],
+        [
+          495,
+          1400
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-d3",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "We never wrote the limits down",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          729,
+          1360
+        ],
+        [
+          933,
+          1440
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-82",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "retro-full-d2",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "retro-full-d3",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          699,
+          1400
+        ],
+        [
+          729,
+          1400
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-83",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "What could change that?",
+            "bold": true,
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          1476
+        ],
+        [
+          228,
+          1500
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-84",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Write the limits on one page",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          24,
+          1516
+        ],
+        [
+          236,
+          1728
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-85",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Anyone can approve under $200",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          257,
+          1516
+        ],
+        [
+          469,
+          1728
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-86",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Two people can approve the rest",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          490,
+          1516
+        ],
+        [
+          702,
+          1728
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-87",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          723,
+          1516
+        ],
+        [
+          935,
+          1728
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "retro-full-section-6",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1000,
+          1256
+        ],
+        [
+          1960,
+          1796
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "retro-full-88",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "6. Promise two things",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          1274
+        ],
+        [
+          1239,
+          1304
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-89",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Two at most, each with a name, a day and a way to tell. They open the next retro."
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          1308
+        ],
+        [
+          1541,
+          1328
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-90",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "15 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          1840,
+          1275
+        ],
+        [
+          1936,
+          1305
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-91",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "One page of approval limits",
+            "bold": true
+          },
+          {
+            "text": "\n "
+          },
+          {
+            "text": "\n Who: Mia writes, Sam checks"
+          },
+          {
+            "text": "\n By: Friday 8 May"
+          },
+          {
+            "text": "\n Kept if: it hangs by the desk"
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          1352
+        ],
+        [
+          1472,
+          1564
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-92",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Two people can approve",
+            "bold": true
+          },
+          {
+            "text": "\n "
+          },
+          {
+            "text": "\n Who: Mia and Ravi"
+          },
+          {
+            "text": "\n By: Monday 11 May"
+          },
+          {
+            "text": "\n Kept if: nothing waits overnight"
+          }
+        ]
+      },
+      "points": [
+        [
+          1488,
+          1352
+        ],
+        [
+          1936,
+          1564
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-93",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Was this worth our time?",
+            "bold": true,
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          1600
+        ],
+        [
+          1227,
+          1624
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-94",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Put a dot under a number on your way out. Below 3, change how you run the next one."
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          1628
+        ],
+        [
+          1936,
+          1648
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "retro-full-95",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "1",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1056,
+          1668
+        ],
+        [
+          1112,
+          1724
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-96",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "2",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1206,
+          1668
+        ],
+        [
+          1262,
+          1724
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-97",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "3",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1356,
+          1668
+        ],
+        [
+          1412,
+          1724
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-98",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "4",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1506,
+          1668
+        ],
+        [
+          1562,
+          1724
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-99",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "5",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1656,
+          1668
+        ],
+        [
+          1712,
+          1724
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-100",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1536,
+          1735
+        ],
+        [
+          1554,
+          1753
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-101",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1514,
+          1735
+        ],
+        [
+          1532,
+          1753
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-102",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1686,
+          1735
+        ],
+        [
+          1704,
+          1753
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "retro-full-103",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1664,
+          1735
+        ],
+        [
+          1682,
+          1753
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

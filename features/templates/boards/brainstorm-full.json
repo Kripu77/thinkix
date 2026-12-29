@@ -1,0 +1,3295 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "brainstorm-full-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Workshop: more people at the Saturday market",
+            "bold": true,
+            "font-size": "28"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          1400,
+          42
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "50 minutes, four to eight people. One person keeps the time and does not add ideas. Work through the parts in order.",
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          48
+        ],
+        [
+          1400,
+          72
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-section-1",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          96
+        ],
+        [
+          960,
+          636
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "brainstorm-full-3",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "1. Agree on the question",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          114
+        ],
+        [
+          262,
+          144
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-4",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Read it out loud. Change it until nobody asks what it means."
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          148
+        ],
+        [
+          409,
+          168
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-5",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "5 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          840,
+          115
+        ],
+        [
+          936,
+          145
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-6",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "How do we get 100 more people to the market by June?",
+            "bold": true
+          },
+          {
+            "text": "\nIt names who, how many and by when",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          192
+        ],
+        [
+          936,
+          296
+        ]
+      ],
+      "fill": "rgba(59, 130, 246, 0.14)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-7",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "What we know",
+            "bold": true
+          },
+          {
+            "text": "\n "
+          },
+          {
+            "text": "\n 220 people on a normal Saturday"
+          },
+          {
+            "text": "\n Most leave within 20 minutes"
+          },
+          {
+            "text": "\n Half of them walk here"
+          },
+          {
+            "text": "\n Rain cuts it to 90"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          320
+        ],
+        [
+          317.3333333333333,
+          612
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-8",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "What we cannot change",
+            "bold": true
+          },
+          {
+            "text": "\n "
+          },
+          {
+            "text": "\n The square, until next year"
+          },
+          {
+            "text": "\n No cars after 7 AM"
+          },
+          {
+            "text": "\n Our budget, $600"
+          }
+        ]
+      },
+      "points": [
+        [
+          333.3333333333333,
+          320
+        ],
+        [
+          626.6666666666666,
+          612
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-9",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "House rules",
+            "bold": true
+          },
+          {
+            "text": "\n "
+          },
+          {
+            "text": "\n One idea a note"
+          },
+          {
+            "text": "\n No judging before part 4"
+          },
+          {
+            "text": "\n Strange ideas are welcome"
+          },
+          {
+            "text": "\n Phones away"
+          }
+        ]
+      },
+      "points": [
+        [
+          642.6666666666666,
+          320
+        ],
+        [
+          936,
+          612
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-section-2",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1000,
+          96
+        ],
+        [
+          1960,
+          636
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "brainstorm-full-10",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "2. Write alone",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          114
+        ],
+        [
+          1163,
+          144
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-11",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "No talking yet. One idea a note, one colour each. Aim for five."
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          148
+        ],
+        [
+          1415,
+          168
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-12",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "8 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          1840,
+          115
+        ],
+        [
+          1936,
+          145
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-13",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Live music",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1024,
+          200
+        ],
+        [
+          1192,
+          368
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-14",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Free coffee before 9",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1210,
+          200
+        ],
+        [
+          1378,
+          368
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-15",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Bike parking",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1396,
+          200
+        ],
+        [
+          1564,
+          368
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-16",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A kids stall",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1582,
+          200
+        ],
+        [
+          1750,
+          368
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-17",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Signs at the station",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1768,
+          200
+        ],
+        [
+          1936,
+          368
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-18",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Open until 3",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1024,
+          386
+        ],
+        [
+          1192,
+          554
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-19",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Cooking shows",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1210,
+          386
+        ],
+        [
+          1378,
+          554
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-20",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Posters at school",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1396,
+          386
+        ],
+        [
+          1564,
+          554
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-21",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1582,
+          386
+        ],
+        [
+          1750,
+          554
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-22",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1768,
+          386
+        ],
+        [
+          1936,
+          554
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-section-3",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          676
+        ],
+        [
+          960,
+          1216
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "brainstorm-full-23",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "3. Build on each other",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          694
+        ],
+        [
+          239,
+          724
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-24",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Read a note out, then make it stronger with a second note."
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          728
+        ],
+        [
+          401,
+          748
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-25",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "10 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          840,
+          695
+        ],
+        [
+          936,
+          725
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-26",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Live music",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          24,
+          772
+        ],
+        [
+          200,
+          972
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-27",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A school band each week. Parents come too",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          272,
+          772
+        ],
+        [
+          448,
+          972
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-28",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none"
+      },
+      "target": {
+        "marker": "arrow"
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          212,
+          872
+        ],
+        [
+          262,
+          872
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-29",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A kids stall",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          512,
+          772
+        ],
+        [
+          688,
+          972
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-30",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Kids sell what they grew",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          760,
+          772
+        ],
+        [
+          936,
+          972
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-31",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none"
+      },
+      "target": {
+        "marker": "arrow"
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          700,
+          872
+        ],
+        [
+          750,
+          872
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-32",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Free coffee before 9",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          24,
+          992
+        ],
+        [
+          200,
+          1192
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-33",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A stamp card: tenth coffee free",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          272,
+          992
+        ],
+        [
+          448,
+          1192
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-34",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none"
+      },
+      "target": {
+        "marker": "arrow"
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          212,
+          1092
+        ],
+        [
+          262,
+          1092
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-35",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Cooking shows",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          512,
+          992
+        ],
+        [
+          688,
+          1192
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-36",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Cook only what the stalls sell today",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          760,
+          992
+        ],
+        [
+          936,
+          1192
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-37",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none"
+      },
+      "target": {
+        "marker": "arrow"
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          700,
+          1092
+        ],
+        [
+          750,
+          1092
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-section-4",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1000,
+          676
+        ],
+        [
+          1960,
+          1216
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "brainstorm-full-38",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "4. Group and name",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          694
+        ],
+        [
+          1210,
+          724
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-39",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Move notes that belong together. Name a group last, not first."
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          728
+        ],
+        [
+          1420,
+          748
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-40",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "10 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          1840,
+          695
+        ],
+        [
+          1936,
+          725
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-41",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          772
+        ],
+        [
+          1240,
+          1200
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1
+    },
+    {
+      "id": "brainstorm-full-42",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "A reason to stay",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1040,
+          785
+        ],
+        [
+          1184,
+          809
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-43",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A school band each week",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1042,
+          820
+        ],
+        [
+          1222,
+          1000
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-44",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Cook what the stalls sell",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1042,
+          1010
+        ],
+        [
+          1222,
+          1190
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-45",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1256,
+          772
+        ],
+        [
+          1472,
+          1200
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1
+    },
+    {
+      "id": "brainstorm-full-46",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Easy to reach",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1272,
+          785
+        ],
+        [
+          1397,
+          809
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-47",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Bike parking",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1274,
+          820
+        ],
+        [
+          1454,
+          1000
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-48",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Signs at the station",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1274,
+          1010
+        ],
+        [
+          1454,
+          1190
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-49",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1488,
+          772
+        ],
+        [
+          1704,
+          1200
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1
+    },
+    {
+      "id": "brainstorm-full-50",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "A reason to return",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1504,
+          785
+        ],
+        [
+          1661,
+          809
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-51",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A stamp card",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1506,
+          820
+        ],
+        [
+          1686,
+          1000
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-52",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Open until 3",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1506,
+          1010
+        ],
+        [
+          1686,
+          1190
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-53",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1720,
+          772
+        ],
+        [
+          1936,
+          1200
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1
+    },
+    {
+      "id": "brainstorm-full-54",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "For families",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1736,
+          785
+        ],
+        [
+          1850,
+          809
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-55",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Kids sell what they grew",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1738,
+          820
+        ],
+        [
+          1918,
+          1000
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-56",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Posters at school",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1738,
+          1010
+        ],
+        [
+          1918,
+          1190
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-section-5",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          1256
+        ],
+        [
+          960,
+          1796
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "brainstorm-full-57",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "5. Vote",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          1274
+        ],
+        [
+          97,
+          1304
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-58",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Three dots each, all at once. You can put two on one note."
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          1308
+        ],
+        [
+          393,
+          1328
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-59",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "5 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          840,
+          1275
+        ],
+        [
+          936,
+          1305
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-60",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A school band each week",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          24,
+          1352
+        ],
+        [
+          192,
+          1520
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-61",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          143,
+          1535
+        ],
+        [
+          161,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-62",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          121,
+          1535
+        ],
+        [
+          139,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-63",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          99,
+          1535
+        ],
+        [
+          117,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-64",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          77,
+          1535
+        ],
+        [
+          95,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-65",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          55,
+          1535
+        ],
+        [
+          73,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-66",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A stamp card",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          210,
+          1352
+        ],
+        [
+          378,
+          1520
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-67",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          318,
+          1535
+        ],
+        [
+          336,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-68",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          296,
+          1535
+        ],
+        [
+          314,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-69",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          274,
+          1535
+        ],
+        [
+          292,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-70",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          252,
+          1535
+        ],
+        [
+          270,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-71",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Kids sell what they grew",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          396,
+          1352
+        ],
+        [
+          564,
+          1520
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-72",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          482,
+          1535
+        ],
+        [
+          500,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-73",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          460,
+          1535
+        ],
+        [
+          478,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-74",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Bike parking",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          582,
+          1352
+        ],
+        [
+          750,
+          1520
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-75",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          657,
+          1535
+        ],
+        [
+          675,
+          1553
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-76",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Signs at the station",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          768,
+          1352
+        ],
+        [
+          936,
+          1520
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "brainstorm-full-77",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Spare dots, for another round",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          1588
+        ],
+        [
+          234,
+          1608
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-78",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Mia"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          1624
+        ],
+        [
+          232,
+          1680
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-79",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          205,
+          1643
+        ],
+        [
+          223,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-80",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          183,
+          1643
+        ],
+        [
+          201,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-81",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          161,
+          1643
+        ],
+        [
+          179,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-82",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Sam"
+          }
+        ]
+      },
+      "points": [
+        [
+          256,
+          1624
+        ],
+        [
+          464,
+          1680
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-83",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          437,
+          1643
+        ],
+        [
+          455,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-84",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          415,
+          1643
+        ],
+        [
+          433,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-85",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          393,
+          1643
+        ],
+        [
+          411,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-86",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Ravi"
+          }
+        ]
+      },
+      "points": [
+        [
+          488,
+          1624
+        ],
+        [
+          696,
+          1680
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-87",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          669,
+          1643
+        ],
+        [
+          687,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-88",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          647,
+          1643
+        ],
+        [
+          665,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-89",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          625,
+          1643
+        ],
+        [
+          643,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-90",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Lena"
+          }
+        ]
+      },
+      "points": [
+        [
+          720,
+          1624
+        ],
+        [
+          928,
+          1680
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-91",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          901,
+          1643
+        ],
+        [
+          919,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-92",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          879,
+          1643
+        ],
+        [
+          897,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-93",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          857,
+          1643
+        ],
+        [
+          875,
+          1661
+        ]
+      ],
+      "fill": "#8b5cf6",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-94",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "The top two go on to part 6. If two are level, everyone gets one more dot."
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          1708
+        ],
+        [
+          936,
+          1728
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-section-6",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1000,
+          1256
+        ],
+        [
+          1960,
+          1796
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "brainstorm-full-95",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "6. Decide what to try",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          1274
+        ],
+        [
+          1231,
+          1304
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-96",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Give each idea a name and a date, or it will not happen."
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          1308
+        ],
+        [
+          1378,
+          1328
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "brainstorm-full-97",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "12 min"
+          }
+        ]
+      },
+      "points": [
+        [
+          1840,
+          1275
+        ],
+        [
+          1936,
+          1305
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-98",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "A school band each week",
+            "bold": true
+          },
+          {
+            "text": "\n "
+          },
+          {
+            "text": "\n First step: call two schools"
+          },
+          {
+            "text": "\n Who: Mia, by Friday"
+          },
+          {
+            "text": "\n Costs: a tent, $80"
+          },
+          {
+            "text": "\n Worked if: people stay 40 minutes"
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          1352
+        ],
+        [
+          1472,
+          1652
+        ]
+      ],
+      "fill": "rgba(59, 130, 246, 0.14)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-99",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "A stamp card",
+            "bold": true
+          },
+          {
+            "text": "\n "
+          },
+          {
+            "text": "\n First step: ask eight stalls"
+          },
+          {
+            "text": "\n Who: Sam, by Wednesday"
+          },
+          {
+            "text": "\n Costs: printing, $45"
+          },
+          {
+            "text": "\n Worked if: 50 cards come back"
+          }
+        ]
+      },
+      "points": [
+        [
+          1488,
+          1352
+        ],
+        [
+          1936,
+          1652
+        ]
+      ],
+      "fill": "rgba(234, 179, 8, 0.16)",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "brainstorm-full-100",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Meet again on Saturday 9 May, at the coffee stall",
+            "bold": true
+          },
+          {
+            "text": "\nBring the count of people, not opinions",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          1676
+        ],
+        [
+          1936,
+          1748
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

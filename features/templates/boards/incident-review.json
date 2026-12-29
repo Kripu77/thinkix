@@ -1,0 +1,1124 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "incident-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Checkout failed for 38 minutes",
+            "bold": true,
+            "font-size": "22"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          342,
+          33
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Monday 9 March. Written to learn from, not to find who to blame."
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          36
+        ],
+        [
+          420,
+          56
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-3",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "What people saw",
+            "bold": true
+          },
+          {
+            "text": "\n“Payment failed” after they pressed Pay",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          84
+        ],
+        [
+          336,
+          156
+        ]
+      ],
+      "fill": "rgba(236, 72, 153, 0.13)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-4",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Who it hit",
+            "bold": true
+          },
+          {
+            "text": "\nOne in four checkouts, 212 orders",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          352,
+          84
+        ],
+        [
+          688,
+          156
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-5",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "What caused it",
+            "bold": true
+          },
+          {
+            "text": "\nA migration dropped the orders index",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          704,
+          84
+        ],
+        [
+          1040,
+          156
+        ]
+      ],
+      "fill": "rgba(234, 179, 8, 0.16)",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-6",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none"
+      },
+      "target": {
+        "marker": "arrow"
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          0,
+          276
+        ],
+        [
+          1040,
+          276
+        ]
+      ],
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 2
+    },
+    {
+      "id": "incident-7",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          63,
+          267
+        ],
+        [
+          81,
+          285
+        ]
+      ],
+      "fill": "#3b82f6",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-8",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "09:02",
+            "bold": true,
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          -8,
+          232
+        ],
+        [
+          152,
+          256
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-9",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Migration goes out"
+          }
+        ]
+      },
+      "points": [
+        [
+          -18,
+          296
+        ],
+        [
+          162,
+          316
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-10",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          287,
+          267
+        ],
+        [
+          305,
+          285
+        ]
+      ],
+      "fill": "#ec4899",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-11",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "09:08",
+            "bold": true,
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          216,
+          232
+        ],
+        [
+          376,
+          256
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-12",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "First alert"
+          }
+        ]
+      },
+      "points": [
+        [
+          206,
+          296
+        ],
+        [
+          386,
+          316
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-13",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          511,
+          267
+        ],
+        [
+          529,
+          285
+        ]
+      ],
+      "fill": "#f97316",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-14",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "09:17",
+            "bold": true,
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          440,
+          232
+        ],
+        [
+          600,
+          256
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-15",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "On-call joins"
+          }
+        ]
+      },
+      "points": [
+        [
+          430,
+          296
+        ],
+        [
+          610,
+          316
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-16",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          735,
+          267
+        ],
+        [
+          753,
+          285
+        ]
+      ],
+      "fill": "#ca8a04",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-17",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "09:29",
+            "bold": true,
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          664,
+          232
+        ],
+        [
+          824,
+          256
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-18",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Cause found"
+          }
+        ]
+      },
+      "points": [
+        [
+          654,
+          296
+        ],
+        [
+          834,
+          316
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-19",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          959,
+          267
+        ],
+        [
+          977,
+          285
+        ]
+      ],
+      "fill": "#10b981",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-20",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "09:40",
+            "bold": true,
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          888,
+          232
+        ],
+        [
+          1048,
+          256
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-21",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Index is back"
+          }
+        ]
+      },
+      "points": [
+        [
+          878,
+          296
+        ],
+        [
+          1058,
+          316
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-22",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Ask why until the answer is something you can change",
+            "bold": true,
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          368
+        ],
+        [
+          434,
+          392
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-w0",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Payments timed out"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          412
+        ],
+        [
+          176,
+          476
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-w1",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Orders query took 9 seconds"
+          }
+        ]
+      },
+      "points": [
+        [
+          216,
+          412
+        ],
+        [
+          392,
+          476
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-w2",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "The index was gone"
+          }
+        ]
+      },
+      "points": [
+        [
+          432,
+          412
+        ],
+        [
+          608,
+          476
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-w3",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A rename dropped it"
+          }
+        ]
+      },
+      "points": [
+        [
+          648,
+          412
+        ],
+        [
+          824,
+          476
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-w4",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "No check caught it"
+          }
+        ]
+      },
+      "points": [
+        [
+          864,
+          412
+        ],
+        [
+          1040,
+          476
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-23",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "incident-w0",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "incident-w1",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          176,
+          444
+        ],
+        [
+          216,
+          444
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-24",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "incident-w1",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "incident-w2",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          392,
+          444
+        ],
+        [
+          432,
+          444
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-25",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "incident-w2",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "incident-w3",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          608,
+          444
+        ],
+        [
+          648,
+          444
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-26",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "incident-w3",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "incident-w4",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          824,
+          444
+        ],
+        [
+          864,
+          444
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-27",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "So it does not happen again",
+            "bold": true,
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          520
+        ],
+        [
+          225,
+          544
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "incident-28",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Check indexes in CI",
+            "bold": true
+          },
+          {
+            "text": "\nRavi, by Friday",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          560
+        ],
+        [
+          336,
+          632
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-29",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Page at 2% failed payments, not 10%",
+            "bold": true
+          },
+          {
+            "text": "\nMia, by Wednesday",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          352,
+          560
+        ],
+        [
+          688,
+          632
+        ]
+      ],
+      "fill": "rgba(59, 130, 246, 0.14)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-30",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Test migrations on a copy of live",
+            "bold": true
+          },
+          {
+            "text": "\nSam, this sprint",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          704,
+          560
+        ],
+        [
+          1040,
+          632
+        ]
+      ],
+      "fill": "rgba(139, 92, 246, 0.15)",
+      "strokeColor": "#8b5cf6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "incident-31",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "What went right? The steps to undo it were written down.",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          0,
+          656
+        ],
+        [
+          512,
+          736
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "incident-32",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Where did we get lucky? It was Monday, not payday.",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          528,
+          656
+        ],
+        [
+          1040,
+          736
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

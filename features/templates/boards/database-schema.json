@@ -1,0 +1,757 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "schema-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Projects and tasks",
+            "bold": true,
+            "font-size": "22"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          209,
+          33
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "schema-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Arrows go from the one to the many. Blue tables hold the work, and the rest say who can see it."
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          36
+        ],
+        [
+          615,
+          56
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "schema-users",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "users",
+            "bold": true
+          },
+          {
+            "text": "\n id: uuid"
+          },
+          {
+            "text": "\n email: text, unique"
+          },
+          {
+            "text": "\n name: text"
+          },
+          {
+            "text": "\n created_at: timestamp"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          96
+        ],
+        [
+          264,
+          224
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-members",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "members",
+            "bold": true
+          },
+          {
+            "text": "\n team_id: uuid"
+          },
+          {
+            "text": "\n user_id: uuid"
+          },
+          {
+            "text": "\n role: owner, editor or viewer"
+          },
+          {
+            "text": "\n joined_at: timestamp"
+          }
+        ]
+      },
+      "points": [
+        [
+          388,
+          96
+        ],
+        [
+          652,
+          224
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-teams",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "teams",
+            "bold": true
+          },
+          {
+            "text": "\n id: uuid"
+          },
+          {
+            "text": "\n name: text"
+          },
+          {
+            "text": "\n plan: free or pro"
+          },
+          {
+            "text": "\n created_at: timestamp"
+          }
+        ]
+      },
+      "points": [
+        [
+          776,
+          96
+        ],
+        [
+          1040,
+          224
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-comments",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "comments",
+            "bold": true
+          },
+          {
+            "text": "\n id: uuid"
+          },
+          {
+            "text": "\n task_id: uuid"
+          },
+          {
+            "text": "\n author_id: uuid"
+          },
+          {
+            "text": "\n body: text"
+          },
+          {
+            "text": "\n created_at: timestamp"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          372
+        ],
+        [
+          264,
+          520
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-tasks",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "tasks",
+            "bold": true
+          },
+          {
+            "text": "\n id: uuid"
+          },
+          {
+            "text": "\n project_id: uuid"
+          },
+          {
+            "text": "\n assignee_id: uuid, can be empty"
+          },
+          {
+            "text": "\n title: text"
+          },
+          {
+            "text": "\n status: todo, doing or done"
+          },
+          {
+            "text": "\n due_on: date"
+          },
+          {
+            "text": "\n position: numeric"
+          }
+        ]
+      },
+      "points": [
+        [
+          388,
+          332
+        ],
+        [
+          652,
+          520
+        ]
+      ],
+      "fill": "rgba(59, 130, 246, 0.14)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-projects",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " "
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "projects",
+            "bold": true
+          },
+          {
+            "text": "\n id: uuid"
+          },
+          {
+            "text": "\n team_id: uuid"
+          },
+          {
+            "text": "\n name: text"
+          },
+          {
+            "text": "\n archived_at: timestamp"
+          },
+          {
+            "text": "\n created_at: timestamp"
+          }
+        ]
+      },
+      "points": [
+        [
+          776,
+          372
+        ],
+        [
+          1040,
+          520
+        ]
+      ],
+      "fill": "rgba(59, 130, 246, 0.14)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-3",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "schema-users",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "schema-members",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          264,
+          160
+        ],
+        [
+          388,
+          160
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-4",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "schema-teams",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "schema-members",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          776,
+          160
+        ],
+        [
+          652,
+          160
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-5",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "schema-teams",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "schema-projects",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          908,
+          224
+        ],
+        [
+          908,
+          372
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-6",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "schema-projects",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "schema-tasks",
+        "connection": [
+          1,
+          0.6064
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          776,
+          446
+        ],
+        [
+          652,
+          446.0032
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-7",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "schema-tasks",
+        "connection": [
+          0,
+          0.6064
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "schema-comments",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          388,
+          446.0032
+        ],
+        [
+          264,
+          446
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-8",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "schema-users",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "schema-comments",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          132,
+          224
+        ],
+        [
+          132,
+          372
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "schema-9",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "schema-users",
+        "connection": [
+          1,
+          0.85
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "schema-tasks",
+        "connection": [
+          0,
+          0.2
+        ]
+      },
+      "texts": [
+        {
+          "text": {
+            "align": "center",
+            "children": [
+              {
+                "text": "assigned",
+                "font-size": "12"
+              }
+            ]
+          },
+          "position": 0.5
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          264,
+          204.8
+        ],
+        [
+          326,
+          204.8
+        ],
+        [
+          326,
+          369.6
+        ],
+        [
+          388,
+          369.6
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5,
+      "strokeStyle": "dashed"
+    },
+    {
+      "id": "schema-10",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Never delete a project. Set archived_at, so its history stays.",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          0,
+          584
+        ],
+        [
+          332,
+          680
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "schema-11",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Index tasks by project_id and position. Every board view reads both.",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          354,
+          584
+        ],
+        [
+          686,
+          680
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "schema-12",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Someone in two teams is one user with two members rows.",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          708,
+          584
+        ],
+        [
+          1040,
+          680
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

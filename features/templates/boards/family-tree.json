@@ -1,0 +1,1240 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "family-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Our family tree",
+            "bold": true,
+            "font-size": "22"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          170,
+          33
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "family-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Start with yourself and work up. Leave a gap when you do not know, and ask someone who does."
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          36
+        ],
+        [
+          627,
+          56
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "family-rosa",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Rosa",
+            "bold": true
+          },
+          {
+            "text": "\nBorn 1938, Porto",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          12,
+          94
+        ],
+        [
+          188,
+          154
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-tom",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Tom",
+            "bold": true
+          },
+          {
+            "text": "\n1935 to 2011",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          252,
+          94
+        ],
+        [
+          428,
+          154
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-amara",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Amara",
+            "bold": true
+          },
+          {
+            "text": "\nBorn 1944, Lagos",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          772,
+          94
+        ],
+        [
+          948,
+          154
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-joe",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Joe",
+            "bold": true
+          },
+          {
+            "text": "\n1940 to 2019",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          1012,
+          94
+        ],
+        [
+          1188,
+          154
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-peter",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Peter",
+            "bold": true
+          },
+          {
+            "text": "\nBorn 1961",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          12,
+          262
+        ],
+        [
+          188,
+          322
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-elena",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Elena",
+            "bold": true
+          },
+          {
+            "text": "\nBorn 1965",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          392,
+          262
+        ],
+        [
+          568,
+          322
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-daniel",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Daniel",
+            "bold": true
+          },
+          {
+            "text": "\nBorn 1963",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          632,
+          262
+        ],
+        [
+          808,
+          322
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-grace",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Grace",
+            "bold": true
+          },
+          {
+            "text": "\nBorn 1970",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          1012,
+          262
+        ],
+        [
+          1188,
+          322
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-leo",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Leo",
+            "bold": true
+          },
+          {
+            "text": "\nBorn 1992",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          252,
+          430
+        ],
+        [
+          428,
+          490
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-me",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Me",
+            "bold": true
+          },
+          {
+            "text": "\nBorn 1995",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          512,
+          430
+        ],
+        [
+          688,
+          490
+        ]
+      ],
+      "fill": "rgba(59, 130, 246, 0.14)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-noor",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Noor",
+            "bold": true
+          },
+          {
+            "text": "\nBorn 1999",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          772,
+          430
+        ],
+        [
+          948,
+          490
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-u1",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          213,
+          117
+        ],
+        [
+          227,
+          131
+        ]
+      ],
+      "fill": "#94a3b8",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-3",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "family-rosa",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-u1",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          188,
+          124
+        ],
+        [
+          213,
+          124
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-4",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "family-u1",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-tom",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          227,
+          124
+        ],
+        [
+          252,
+          124
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-u2",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          973,
+          117
+        ],
+        [
+          987,
+          131
+        ]
+      ],
+      "fill": "#94a3b8",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-5",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "family-amara",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-u2",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          948,
+          124
+        ],
+        [
+          973,
+          124
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-6",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "family-u2",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-joe",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          987,
+          124
+        ],
+        [
+          1012,
+          124
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-u3",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          593,
+          285
+        ],
+        [
+          607,
+          299
+        ]
+      ],
+      "fill": "#94a3b8",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-7",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "family-elena",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-u3",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          568,
+          292
+        ],
+        [
+          593,
+          292
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-8",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "family-u3",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-daniel",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          607,
+          292
+        ],
+        [
+          632,
+          292
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-9",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "family-u1",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-peter",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          220,
+          131
+        ],
+        [
+          220,
+          208
+        ],
+        [
+          100,
+          208
+        ],
+        [
+          100,
+          262
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-10",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "family-u1",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-elena",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          220,
+          131
+        ],
+        [
+          220,
+          208
+        ],
+        [
+          480,
+          208
+        ],
+        [
+          480,
+          262
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-11",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "family-u2",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-daniel",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          980,
+          131
+        ],
+        [
+          980,
+          208
+        ],
+        [
+          720,
+          208
+        ],
+        [
+          720,
+          262
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-12",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "family-u2",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-grace",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          980,
+          131
+        ],
+        [
+          980,
+          208
+        ],
+        [
+          1100,
+          208
+        ],
+        [
+          1100,
+          262
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-13",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "family-u3",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-leo",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          600,
+          299
+        ],
+        [
+          600,
+          376
+        ],
+        [
+          340,
+          376
+        ],
+        [
+          340,
+          430
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-14",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "family-u3",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-me",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          600,
+          299
+        ],
+        [
+          600,
+          430
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-15",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "family-u3",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "none",
+        "boundId": "family-noor",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          600,
+          299
+        ],
+        [
+          600,
+          376
+        ],
+        [
+          860,
+          376
+        ],
+        [
+          860,
+          430
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "family-16",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          544
+        ],
+        [
+          1200,
+          820
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "family-17",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Ask before the stories are lost",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          16,
+          557
+        ],
+        [
+          256,
+          581
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "family-18",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Rosa: how did you and Tom meet?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          36,
+          600
+        ],
+        [
+          236,
+          800
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "family-19",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Amara: what was school like in Lagos?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          268,
+          600
+        ],
+        [
+          468,
+          800
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "family-20",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Who is the man in the boat photo?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          500,
+          600
+        ],
+        [
+          700,
+          800
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "family-21",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "When did we get this surname?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          732,
+          600
+        ],
+        [
+          932,
+          800
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "family-22",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          964,
+          600
+        ],
+        [
+          1164,
+          800
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

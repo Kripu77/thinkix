@@ -1,0 +1,510 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "kickoff-mind",
+      "type": "mindmap",
+      "points": [
+        [
+          440,
+          360
+        ]
+      ],
+      "isRoot": true,
+      "layout": "standard",
+      "rightNodeCount": 3,
+      "data": {
+        "topic": {
+          "children": [
+            {
+              "text": "Faster sign-up",
+              "font-size": 18
+            }
+          ]
+        }
+      },
+      "children": [
+        {
+          "id": "kickoff-t1",
+          "type": "mind_child",
+          "data": {
+            "topic": {
+              "children": [
+                {
+                  "text": "Goal",
+                  "font-size": 14
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "kickoff-t2",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "From five minutes to one",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t3",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Six in ten people finish",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t4",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "No drop in real accounts",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t5",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "We check on 1 April",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "kickoff-t6",
+          "type": "mind_child",
+          "data": {
+            "topic": {
+              "children": [
+                {
+                  "text": "People",
+                  "font-size": 14
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "kickoff-t7",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Mia decides",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t8",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Sam designs",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t9",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Ravi builds",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t10",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Support reads every draft",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "kickoff-t11",
+          "type": "mind_child",
+          "data": {
+            "topic": {
+              "children": [
+                {
+                  "text": "Plan",
+                  "font-size": 14
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "kickoff-t12",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Week 1: watch five people try",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t13",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Week 2: build the short form",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t14",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Week 3: half of new sign-ups",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t15",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Week 4: everyone, or stop",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "kickoff-t16",
+          "type": "mind_child",
+          "data": {
+            "topic": {
+              "children": [
+                {
+                  "text": "In scope",
+                  "font-size": 14
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "kickoff-t17",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Email link sign-in",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t18",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "One question per screen",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t19",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "The welcome email",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "kickoff-t20",
+          "type": "mind_child",
+          "data": {
+            "topic": {
+              "children": [
+                {
+                  "text": "Not now",
+                  "font-size": 14
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "kickoff-t21",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Company accounts",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t22",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "A new home page",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t23",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Google sign-in",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "kickoff-t24",
+          "type": "mind_child",
+          "data": {
+            "topic": {
+              "children": [
+                {
+                  "text": "Risks",
+                  "font-size": 14
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "kickoff-t25",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "More fake accounts",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t26",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Old links stop working",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t27",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Sam is away in week 3",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            }
+          ]
+        },
+        {
+          "id": "kickoff-t28",
+          "type": "mind_child",
+          "data": {
+            "topic": {
+              "children": [
+                {
+                  "text": "Open questions",
+                  "font-size": 14
+                }
+              ]
+            }
+          },
+          "children": [
+            {
+              "id": "kickoff-t29",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Do we need a phone number?",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t30",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "What do we show on day two?",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            },
+            {
+              "id": "kickoff-t31",
+              "type": "mind_child",
+              "data": {
+                "topic": {
+                  "children": [
+                    {
+                      "text": "Who owns the email text?",
+                      "font-size": 14
+                    }
+                  ]
+                }
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

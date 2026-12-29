@@ -1,0 +1,548 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "system-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "A small web shop",
+            "bold": true,
+            "font-size": "22"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          196,
+          33
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "system-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Five boxes are enough to start. Follow one order from left to right, and ask what happens if a box stops."
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          36
+        ],
+        [
+          666,
+          56
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "system-people",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Customer",
+            "bold": true
+          },
+          {
+            "text": "\nPhone or laptop",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          8,
+          130
+        ],
+        [
+          176,
+          198
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-web",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Website",
+            "bold": true
+          },
+          {
+            "text": "\nWhat people see",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          272,
+          130
+        ],
+        [
+          456,
+          198
+        ]
+      ],
+      "fill": "rgba(59, 130, 246, 0.14)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-api",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Server",
+            "bold": true
+          },
+          {
+            "text": "\nChecks and saves orders",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          560,
+          130
+        ],
+        [
+          744,
+          198
+        ]
+      ],
+      "fill": "rgba(59, 130, 246, 0.14)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-db",
+      "type": "geometry",
+      "shape": "database",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Database",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          856,
+          116
+        ],
+        [
+          1024,
+          212
+        ]
+      ],
+      "fill": "rgba(59, 130, 246, 0.14)",
+      "strokeColor": "#3b82f6",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-mail",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Email service",
+            "bold": true
+          },
+          {
+            "text": "\nSends the receipt",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          560,
+          282
+        ],
+        [
+          744,
+          350
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-3",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-people",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-web",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [
+        {
+          "text": {
+            "align": "center",
+            "children": [
+              {
+                "text": "Opens",
+                "font-size": "12"
+              }
+            ]
+          },
+          "position": 0.5
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          176,
+          164
+        ],
+        [
+          272,
+          164
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-4",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-web",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-api",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [
+        {
+          "text": {
+            "align": "center",
+            "children": [
+              {
+                "text": "Order",
+                "font-size": "12"
+              }
+            ]
+          },
+          "position": 0.5
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          456,
+          164
+        ],
+        [
+          560,
+          164
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-5",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-api",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-db",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [
+        {
+          "text": {
+            "align": "center",
+            "children": [
+              {
+                "text": "Save",
+                "font-size": "12"
+              }
+            ]
+          },
+          "position": 0.5
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          744,
+          164
+        ],
+        [
+          856,
+          164
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-6",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-api",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-mail",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [
+        {
+          "text": {
+            "align": "center",
+            "children": [
+              {
+                "text": "Then",
+                "font-size": "12"
+              }
+            ]
+          },
+          "position": 0.5
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          652,
+          198
+        ],
+        [
+          652,
+          282
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-7",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "What do people do here most?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          8,
+          240
+        ],
+        [
+          208,
+          440
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "system-8",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Which box can we live without for an hour?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          224,
+          240
+        ],
+        [
+          424,
+          440
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "system-9",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "What must we never lose?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          840,
+          240
+        ],
+        [
+          1040,
+          440
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

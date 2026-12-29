@@ -1,0 +1,1133 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "release-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "From merged to live",
+            "bold": true,
+            "font-size": "22"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          222,
+          33
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "release-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Every release goes this way, small ones too. Change the steps to match yours."
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          36
+        ],
+        [
+          505,
+          56
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "release-merged",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Merged to main",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          12,
+          132
+        ],
+        [
+          180,
+          188
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-build",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Build and test",
+            "bold": true
+          },
+          {
+            "text": "\nAbout 8 minutes",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          284,
+          130
+        ],
+        [
+          460,
+          190
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-pass",
+      "type": "geometry",
+      "shape": "diamond",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Do the tests\npass?"
+          }
+        ]
+      },
+      "points": [
+        [
+          556,
+          98
+        ],
+        [
+          740,
+          222
+        ]
+      ],
+      "fill": "rgba(234, 179, 8, 0.16)",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-staging",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Deploy to staging",
+            "bold": true
+          },
+          {
+            "text": "\nSame data shape as live",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          848,
+          130
+        ],
+        [
+          1024,
+          190
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-fix",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Fix and push",
+            "bold": true
+          },
+          {
+            "text": "\nBack to the start",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          560,
+          306
+        ],
+        [
+          736,
+          366
+        ]
+      ],
+      "fill": "rgba(236, 72, 153, 0.13)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-works",
+      "type": "geometry",
+      "shape": "diamond",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Does it work\nthere?"
+          }
+        ]
+      },
+      "points": [
+        [
+          844,
+          274
+        ],
+        [
+          1028,
+          398
+        ]
+      ],
+      "fill": "rgba(234, 179, 8, 0.16)",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-some",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Release to 5%",
+            "bold": true
+          },
+          {
+            "text": "\nWatch for 15 minutes",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          848,
+          482
+        ],
+        [
+          1024,
+          542
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-errors",
+      "type": "geometry",
+      "shape": "diamond",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "More errors\nthan before?"
+          }
+        ]
+      },
+      "points": [
+        [
+          556,
+          450
+        ],
+        [
+          740,
+          574
+        ]
+      ],
+      "fill": "rgba(234, 179, 8, 0.16)",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-all",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Release to all",
+            "bold": true
+          },
+          {
+            "text": "\nAnd watch the graphs",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          284,
+          482
+        ],
+        [
+          460,
+          542
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-tell",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Tell the team",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          12,
+          484
+        ],
+        [
+          180,
+          540
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-back",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Roll back",
+            "bold": true
+          },
+          {
+            "text": "\nOne command, no debate",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          560,
+          650
+        ],
+        [
+          736,
+          710
+        ]
+      ],
+      "fill": "rgba(236, 72, 153, 0.13)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-review",
+      "type": "geometry",
+      "shape": "document",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Incident review",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          284,
+          646
+        ],
+        [
+          460,
+          714
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-3",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-merged",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-build",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          180,
+          160
+        ],
+        [
+          284,
+          160
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-4",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-build",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-pass",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          460,
+          160
+        ],
+        [
+          556,
+          160
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-5",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-pass",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-staging",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [
+        {
+          "text": {
+            "align": "center",
+            "children": [
+              {
+                "text": "Yes",
+                "font-size": "12"
+              }
+            ]
+          },
+          "position": 0.5
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          740,
+          160
+        ],
+        [
+          848,
+          160
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-6",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-pass",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-fix",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [
+        {
+          "text": {
+            "align": "center",
+            "children": [
+              {
+                "text": "No",
+                "font-size": "12"
+              }
+            ]
+          },
+          "position": 0.5
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          648,
+          222
+        ],
+        [
+          648,
+          306
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-7",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "release-fix",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-build",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          560,
+          336
+        ],
+        [
+          372,
+          336
+        ],
+        [
+          372,
+          190
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-8",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-staging",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-works",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          936,
+          190
+        ],
+        [
+          936,
+          274
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-9",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-works",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-fix",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "texts": [
+        {
+          "text": {
+            "align": "center",
+            "children": [
+              {
+                "text": "No",
+                "font-size": "12"
+              }
+            ]
+          },
+          "position": 0.5
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          844,
+          336
+        ],
+        [
+          736,
+          336
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-10",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-works",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-some",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [
+        {
+          "text": {
+            "align": "center",
+            "children": [
+              {
+                "text": "Yes",
+                "font-size": "12"
+              }
+            ]
+          },
+          "position": 0.5
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          936,
+          398
+        ],
+        [
+          936,
+          482
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-11",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-some",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-errors",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          848,
+          512
+        ],
+        [
+          740,
+          512
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-12",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-errors",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-all",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "texts": [
+        {
+          "text": {
+            "align": "center",
+            "children": [
+              {
+                "text": "No",
+                "font-size": "12"
+              }
+            ]
+          },
+          "position": 0.5
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          556,
+          512
+        ],
+        [
+          460,
+          512
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-13",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-all",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-tell",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          284,
+          512
+        ],
+        [
+          180,
+          512
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-14",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-errors",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-back",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [
+        {
+          "text": {
+            "align": "center",
+            "children": [
+              {
+                "text": "Yes",
+                "font-size": "12"
+              }
+            ]
+          },
+          "position": 0.5
+        }
+      ],
+      "opacity": 1,
+      "points": [
+        [
+          648,
+          574
+        ],
+        [
+          648,
+          650
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-15",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "release-back",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "release-review",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          560,
+          680
+        ],
+        [
+          460,
+          680
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "release-16",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Who can press release? Name two people, not one.",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          0,
+          264
+        ],
+        [
+          232,
+          400
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "release-17",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Keep the rollback command on this board.",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          0,
+          616
+        ],
+        [
+          232,
+          744
+        ]
+      ],
+      "fill": "#AED6F1",
+      "strokeColor": "#3498DB",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "release-18",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "No Friday releases after 3 PM, unless it is a rollback.",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          808,
+          616
+        ],
+        [
+          1040,
+          744
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}
