@@ -66,12 +66,23 @@ export function releaseCamera(board: PlaitBoard, held: Camera): void {
 const easeOut = (time: number) => 1 - (1 - time) ** 3;
 const easeInOut = (time: number) => (time < 0.5 ? 4 * time ** 3 : 1 - (2 - 2 * time) ** 3 / 2);
 
+export const mix = (from: number, to: number, progress: number) => from + (to - from) * progress;
+
+export function mixRects(from: RectangleClient, to: RectangleClient, progress: number): RectangleClient {
+  return {
+    x: mix(from.x, to.x, progress),
+    y: mix(from.y, to.y, progress),
+    width: mix(from.width, to.width, progress),
+    height: mix(from.height, to.height, progress),
+  };
+}
+
 function getCameraBetween(from: Camera, to: Camera, progress: number, { width, height }: DOMRect, dip: number): Camera {
   const zoom = from.zoom * (to.zoom / from.zoom) ** progress * (1 - dip);
   const getOrigin = (axis: 0 | 1, size: number) => {
     const start = from.origination[axis] + size / 2 / from.zoom;
     const end = to.origination[axis] + size / 2 / to.zoom;
-    return start + (end - start) * progress - size / 2 / zoom;
+    return mix(start, end, progress) - size / 2 / zoom;
   };
   return { origination: [getOrigin(0, width), getOrigin(1, height)], zoom };
 }
