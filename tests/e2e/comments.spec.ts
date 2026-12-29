@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
+import { FAKE_ROOM, fakeLiveblocks, texts } from './helpers/liveblocks';
 import { MOD, drag, openBoard, pickTool } from './utils';
 
 const pin = (page: Page) => page.getByTestId('comment-pin');
@@ -13,6 +13,35 @@ async function openRoom(page: Page) {
   await expect(page.getByTestId('collaboration-status-text').or(page.getByLabel('Just you')).filter({ visible: true })).toBeVisible();
   await expect(page.locator('[data-board="true"]')).toBeVisible();
 }
+
+async function addComment(page: Page, [x, y]: [number, number], text: string) {
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.keyboard.press('c');
+  await page.mouse.click(x, y);
+  await newComment(page).fill(text);
+  await newComment(page).press('Enter');
+  await expect(reply(page)).toBeFocused();
+}
+
+function waitingComments(page: Page) {
+  return page.evaluate(
+    () =>
+      new Promise<{ place?: { x: number; y: number } }[]>((resolve, reject) => {
+        const opening = indexedDB.open('thinkix-storage-v2');
+        opening.onerror = () => reject(opening.error);
+        opening.onsuccess = () => {
+          const reading = opening.result.transaction('comments').objectStore('comments').getAll();
+          reading.onsuccess = () => {
+            opening.result.close();
+            resolve(reading.result);
+          };
+        };
+      }),
+  );
+}
+
+const waitingCount = async (page: Page) => (await waitingComments(page)).length;
+const savedPlace = async (page: Page) => (await waitingComments(page))[0].place;
 
 async function getCorner(page: Page) {
   const box = (await pin(page).boundingBox())!;
@@ -176,49 +205,193 @@ test('new comments show a dot until they are seen, and Shift+C keeps the pins hi
   await expect(pin(page)).toHaveCount(2);
 });
 
-test('words that cannot be sent are kept', async ({ page }) => {
+test('an answer to a comment someone deletes meanwhile is handed back, once', async ({ page }) => {
   const room = await fakeLiveblocks(page);
   room.addThread('th_1', 'Brave Otter', 'What next?', { x: 0, y: 0 });
   await openRoom(page);
-  await page.keyboard.press('c');
-  await page.mouse.click(400, 400);
-  await newComment(page).fill('Keep me');
-  room.setOffline(true);
-  await expect(page.getByText('You’re offline.')).toBeVisible();
-  await newComment(page).press('Enter');
-  await expect(newComment(page)).toHaveValue('Keep me');
-
-  room.setOffline(false);
-  room.isRefusing = true;
-  await expect(page.getByText('You’re offline.')).toHaveCount(0, { timeout: 15_000 });
-  await newComment(page).press('Enter');
-  await expect(page.getByText('Your comment wasn’t sent')).toBeVisible();
-  await expect(newComment(page)).toHaveValue('Keep me');
-  expect(room.threads).toHaveLength(1);
-
   await page.getByRole('button', { name: 'Comment from Brave Otter' }).click();
-  await reply(page).fill('My answer');
+  await reply(page).fill('Half an answer');
   room.removeThread('th_1');
-  await expect(page.getByRole('listitem').filter({ hasText: 'That comment was deleted' })).toContainText('My answer');
+  const notice = page.getByRole('listitem').filter({ hasText: 'That comment was deleted' });
+  await expect(notice).toContainText('Half an answer');
+
+  room.addThread('th_2', 'Brave Otter', 'And this?', { x: 0, y: 0 });
+  await page.reload();
+  await page.getByRole('button', { name: 'Comment from Brave Otter' }).click();
+  await expect(reply(page)).toBeFocused();
+  room.setOffline(true);
+  await expect(page.getByText('Not connected.')).toBeVisible();
+  await reply(page).fill('A whole answer');
+  await reply(page).press('Enter');
+  await expect(page.getByText('Not sent yet')).toBeVisible();
+  room.threads.length = 0;
+  room.setOffline(false);
+  await expect(notice).toContainText('A whole answer', { timeout: 15_000 });
+  await expect.poll(() => waitingCount(page)).toBe(0);
 });
 
-test('a private board offers to share first, and C closes the list again', async ({ page }) => {
-  await openBoard(page);
-  await page.keyboard.press('c');
-  await expect(panel(page).getByRole('button', { name: 'Share this board' })).toBeVisible();
-  await page.mouse.click(400, 500);
-  await expect(newComment(page)).toHaveCount(0);
-  await page.keyboard.press('c');
+test('comments written offline survive a reload, and are sent once when the room is back', async ({ page }) => {
+  const room = await fakeLiveblocks(page);
+  room.addThread('th_1', 'Brave Otter', 'What next?', { x: 0, y: 0 });
+  await openRoom(page);
+  // An empty board waits for the room instead of opening offline.
+  await pickTool(page, 'rectangle');
+  await drag(page, [900, 500], [1000, 600]);
+  await pin(page).click();
+  room.setOffline(true);
+  await expect(page.getByText('Not connected.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Resolve', exact: true })).toBeDisabled();
+  await reply(page).fill('Ship it');
+  await reply(page).press('Enter');
+  await expect(page.getByText('Not sent yet')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await addComment(page, [400, 400], 'Written on a train');
+  await page.reload();
+  await expect(page.getByRole('button', { name: /^Comment from/ })).toHaveCount(1);
+  expect(room.threads.map(texts)).toEqual([['What next?']]);
 
+  room.isRefusing = true;
+  room.setOffline(false);
+  await expect(page.getByRole('button', { name: /^Comment from/ })).toHaveCount(2, { timeout: 15_000 });
+  await expect.poll(() => waitingCount(page)).toBe(2);
+  room.isRefusing = false;
+  await page.reload();
+  await expect.poll(() => room.threads.map(texts)).toEqual([['What next?', 'Ship it'], ['Written on a train']]);
+  await expect.poll(() => waitingCount(page)).toBe(0);
+  await expect(page.getByRole('button', { name: /^Comment from/ })).toHaveCount(2);
+
+  await page.getByRole('button', { name: /^Comment from/ }).last().click();
+  await page.getByRole('button', { name: 'Comment options' }).click();
+  await page.getByRole('menuitem', { name: 'Edit' }).click();
+  await page.getByRole('textbox', { name: 'Edit comment' }).fill('Written on a slow train');
+  room.isRefusing = true;
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('Your change wasn’t saved')).toBeVisible();
+  room.isRefusing = false;
+  await page.getByRole('textbox', { name: 'Edit comment' }).press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Edit comment' })).toHaveCount(0);
+  await expect.poll(() => room.threads.map(texts)[1]).toEqual(['Written on a slow train']);
+});
+
+test('a private board has comments of its own, which go when it is deleted', async ({ page }) => {
+  await openBoard(page);
+  await addComment(page, [400, 400], 'Note to self');
+  await reply(page).fill('Second thought');
+  await reply(page).press('Enter');
+  await expect(page.getByText('Not sent yet')).toHaveCount(0);
+  const first = page.getByRole('listitem').filter({ hasText: 'Note to self' });
+  await first.getByRole('button', { name: 'Comment options' }).click();
+  await page.getByRole('menuitem', { name: 'Delete' }).click();
+  await expect(first).toHaveCount(0);
+  await expect.poll(() => waitingCount(page)).toBe(1);
+  await page.reload();
+  await pin(page).click();
+  await expect(page.getByRole('listitem').filter({ hasText: 'Second thought' })).toBeVisible();
+  await page.getByRole('button', { name: 'Resolve', exact: true }).click();
+  await expect(pin(page)).toHaveCount(0);
+  await expect(barButton(page)).toHaveAccessibleName('Comments');
+
+  await page.getByRole('button', { name: 'My Board' }).click();
+  await page.getByRole('button', { name: 'New board' }).click();
+  await page.getByRole('textbox', { name: 'Board name' }).fill('Other');
+  await page.getByRole('button', { name: 'Create board' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.keyboard.press('c');
+  await panel(page).getByRole('radio', { name: 'Resolved' }).click();
+  await expect(panel(page)).toContainText('No resolved comments.');
+  expect(await waitingCount(page)).toBe(1);
+  await page.getByRole('button', { name: 'Other' }).click();
+  await page.getByRole('button', { name: 'Delete My Board' }).click();
+  await page.getByRole('button', { name: 'Delete board' }).click();
+  await expect.poll(() => waitingCount(page)).toBe(0);
+});
+
+test('a private comment follows its mind map and stays put once that is deleted', async ({ page }) => {
   await page.setViewportSize({ width: 800, height: 700 });
+  await openBoard(page);
   await pickTool(page, 'Mind map');
   await page.mouse.click(400, 400);
   await pickTool(page, 'Select');
   await page.keyboard.press(`${MOD}+a`);
   await page.getByRole('button', { name: 'Comment on the selection' }).click();
-  await expect(panel(page).getByRole('button', { name: 'Share this board' })).toBeVisible();
-  await page.keyboard.press('c');
+  await page.keyboard.press('Escape');
   await expect(panel(page)).toHaveCount(0);
+  await page.getByRole('button', { name: 'Comment on the selection' }).click();
+  await newComment(page).fill('Too wide');
+  await newComment(page).press('Enter');
+  await expect(reply(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  const place = await savedPlace(page);
+  const [x, y] = await getCorner(page);
+  await page.mouse.click(200, 600);
+  await drag(page, [400, 400], [300, 500]);
+  await expect.poll(() => getCorner(page)).not.toEqual([x, y]);
+  const moved = await getCorner(page);
+  await expect.poll(() => savedPlace(page)).not.toEqual(place);
+  await page.keyboard.press(`${MOD}+a`);
+  await page.keyboard.press('Backspace');
+  await expect(page.locator('[data-element-count="0"]')).toBeVisible();
+  await expect.poll(() => getCorner(page)).toEqual(moved);
+});
+
+test('sharing takes the comments along once, even with two tabs and answers that get lost', async ({ context, page }) => {
+  const room = await fakeLiveblocks(context);
+  await openBoard(page);
+  const startedAt = Date.now();
+  await addComment(page, [400, 300], 'First');
+  for (const text of ['Second', 'Third']) {
+    await reply(page).fill(text);
+    await reply(page).press('Enter');
+    await expect(page.getByRole('listitem').filter({ hasText: text })).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Resolve', exact: true }).click();
+  await addComment(page, [700, 500], 'Fourth');
+  await page.keyboard.press('Escape');
+  const writtenBy = Date.now();
+
+  room.isLosingAnswers = true;
+  await page.getByTestId('collaborate-button').click();
+  await expect(page.getByRole('dialog')).toContainText('its 4 comments');
+  await page.getByRole('button', { name: 'Share and copy link' }).click();
+  await expect.poll(() => room.threads.length).toBe(1);
+  expect(await waitingCount(page)).toBe(4);
+  const other = await context.newPage();
+  room.isLosingAnswers = false;
+  await Promise.all([other.goto(page.url()), page.reload()]);
+
+  await expect.poll(() => waitingCount(page)).toBe(0);
+  expect(room.threads.map(texts).sort()).toEqual([['First', 'Second', 'Third'], ['Fourth']]);
+  expect(room.threads.map(({ resolved }) => resolved).sort()).toEqual([false, true]);
+  const times = room.threads.flatMap(({ comments }) => comments.map(({ metadata }) => Number(metadata.writtenAt)));
+  expect(Math.min(...times)).toBeGreaterThanOrEqual(startedAt);
+  expect(Math.max(...times)).toBeLessThanOrEqual(writtenBy);
+  await expect(pin(other)).toHaveCount(1);
+});
+
+test('a board shared again after a failed try brings its comments to the new room', async ({ page }) => {
+  const room = await fakeLiveblocks(page);
+  await openBoard(page);
+  await addComment(page, [400, 300], 'Do not lose me');
+  await page.keyboard.press('Escape');
+  const share = async () => {
+    await page.getByTestId('collaborate-button').click();
+    await page.getByRole('button', { name: 'Share and copy link' }).click();
+  };
+
+  room.isLosingAnswers = true;
+  await share();
+  await expect.poll(() => room.threads.length).toBe(1);
+  await page.getByTestId('collaboration-leave-button').click();
+  await expect(page.getByTestId('collaborate-button')).toBeVisible();
+  await expect(pin(page)).toHaveCount(1);
+
+  room.isLosingAnswers = false;
+  room.threads.length = 0;
+  await share();
+  await expect.poll(() => room.threads.map(texts)).toEqual([['Do not lose me']]);
+  await expect.poll(() => waitingCount(page)).toBe(0);
 });
 
 test.describe('on a phone', () => {
