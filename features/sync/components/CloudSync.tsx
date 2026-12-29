@@ -75,7 +75,7 @@ export function CloudSync() {
     if (hasOwnerLeft) void stopUnlessOwnerIsBack(syncAccount);
   }, [hasOwnerLeft, syncAccount]);
 
-  useEffect(() => (isLoading ? undefined : keepBoardListFresh()), [isLoading]);
+  useEffect(() => (isOn && !isLoading ? keepBoardListFresh() : undefined), [isLoading, isOn]);
 
   useEffect(() => useSyncStore.setState({ isOn }), [isOn]);
 
