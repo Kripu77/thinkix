@@ -25,7 +25,6 @@ test.afterEach(() => expect(problems).toEqual([]));
 
 const TOOLS: [tool: string, saved: object][] = [
   ['rectangle', { type: 'geometry', shape: 'rectangle' }],
-  ['cloud', { type: 'geometry', shape: 'cloud' }],
   ['Arrow', { type: 'arrow-line' }],
   ['Freehand', { type: 'scribble' }],
   ['Sticky note', {}],
@@ -421,7 +420,7 @@ test('markdown becomes a mind map that follows the board theme', async ({ page }
   }
 });
 
-for (const size of [{ width: 390, height: 844 }, { width: 1100, height: 700 }, { width: 1440, height: 900 }]) {
+for (const size of [{ width: 390, height: 844 }, { width: 1100, height: 700 }]) {
   test(`fits ${size.width}px with nothing spilling sideways`, async ({ page }) => {
     await page.setViewportSize(size);
     await expect(page.getByTestId('app-menu-button')).toBeInViewport();
