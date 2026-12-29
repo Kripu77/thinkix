@@ -53,6 +53,17 @@ const TOOLS = {
   run: tool({
     description: toolSchemas.run.description,
     inputSchema: toolSchemas.run.parameters,
+    toModelOutput: ({ output }) => {
+      if (!output?.images) return { type: 'json', value: output };
+      const { images, ...result } = output;
+      return {
+        type: 'content',
+        value: [
+          { type: 'text', text: JSON.stringify(result) },
+          ...images.map((data: string) => ({ type: 'file', mediaType: 'image', data: { type: 'data', data } })),
+        ],
+      };
+    },
   }),
   web_search: tool({
     description: toolSchemas.web_search.description,
@@ -68,6 +79,16 @@ const requestSchema = z.object({
   messages: z.array(z.looseObject({ role: z.string() })).min(1),
   replyId: z.uuid().optional(),
 });
+
+const openedImagesSchema = z.object({
+  type: z.literal('tool-run'),
+  output: z.object({ images: z.array(z.string()) }),
+});
+
+const findImages = (messages: Record<string, unknown>[]) =>
+  messages
+    .flatMap(({ parts }) => (Array.isArray(parts) ? parts : []))
+    .flatMap((part) => openedImagesSchema.safeParse(part).data?.output.images ?? []);
 
 const PART_TYPES = new Set(['text', 'reasoning', 'step-start', 'data-context']);
 const TOOL_STATES = new Set(['input-streaming', 'input-available', 'output-available', 'output-error']);
@@ -163,7 +184,7 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
   const refusal = await refuseTooMany(address, visitorId, isGuest);
   if (refusal) return refusal;
 
-  const { isLongChat, mostItCanCost } = sizeRequest(MODEL, bodyBytes);
+  const { isLongChat, mostItCanCost } = sizeRequest(MODEL, bodyBytes, findImages(parsed.data.messages));
   const opened = isDatabaseConfigured() ? await openRequest(person, mostItCanCost) : undefined;
   const respond = (response: Response) => {
     if (opened) response.headers.set(USAGE_HEADER, JSON.stringify(toUsage(opened.allowance, isLongChat)));

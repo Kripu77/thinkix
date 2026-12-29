@@ -73,6 +73,10 @@ export function getTextBody(element: PlaitElement): TextBody | undefined {
   return Array.isArray(body?.children) ? body : undefined;
 }
 
+export function getImageUrl(element: PlaitElement): string | undefined {
+  return element.type === 'image' ? element.url : element.data?.image?.url;
+}
+
 export function getElementText(element: PlaitElement): string {
   if (isFrame(element)) return element.name;
   const body = getTextBody(element);
@@ -119,9 +123,11 @@ function serializeGeometry(element: PlaitElement, detail: Detail): string {
   return `${category}:${element.id}${alias}${text && ` "${text}"`}${getPlace(element, detail)}${stickyColor}${formatting}`;
 }
 
+const getImageMark = (element: PlaitElement) => (getImageUrl(element) ? ' with an image' : '');
+
 function serializeMindBranches(children: PlaitElement[] = [], depth = 2): string[] {
   return children.flatMap((child) => [
-    `${'  '.repeat(depth)}- mind:${child.id} "${getElementText(child) || 'Untitled'}"`,
+    `${'  '.repeat(depth)}- mind:${child.id} "${getElementText(child) || 'Untitled'}"${getImageMark(child)}`,
     ...serializeMindBranches(child.children, depth + 1),
   ]);
 }
@@ -136,7 +142,7 @@ function serializeMind(element: PlaitElement, detail: Detail): string {
   }
   return [
     `mind:${element.id}${getPlace(element, detail)}${annotations}`,
-    `  root: "${text}"`,
+    `  root: "${text}"${getImageMark(element)}`,
     ...(childCount > 0 ? [`  children: ${childCount}`] : []),
     ...serializeMindBranches(element.children),
   ].join('\n');
