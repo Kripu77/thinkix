@@ -35,6 +35,8 @@ interface CollaborationContextValue {
   presenters: Presenter[];
   /** How many people follow what this tab presents. */
   followerCount: number;
+  /** The connection this tab follows, which may have left the room. Null when it follows nobody. */
+  following: number | null;
   isConnected: boolean;
   status: Status;
   undoStackSize: number;
@@ -43,6 +45,8 @@ interface CollaborationContextValue {
   renameUser: (name: string) => void;
   /** Tells the room what this tab presents, or null once it stops. */
   setPresenting: (presenting: Presenting | null) => void;
+  /** Tells the room whose view this tab follows, or null once it lets go. */
+  setFollowing: (connectionId: number | null) => void;
   reconnect: () => void;
 }
 
@@ -146,6 +150,7 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
   const id = useSelf((self) => self.id) ?? '';
   const user = useMemo(() => ({ id, name, color: getColor(id) }), [id, name]);
   const connectionId = useSelf((self) => self.connectionId);
+  const following = useSelf((self) => self.presence.following) ?? null;
   const peers = useOthersMapped(
     ({ id, presence: { name, presenting, following } }) => ({ id, name, presenting, following }),
     shallow,
@@ -157,6 +162,10 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
   const updateMyPresence = useUpdateMyPresence();
   const setPresenting = useCallback(
     (presenting: Presenting | null) => updateMyPresence({ presenting }),
+    [updateMyPresence],
+  );
+  const setFollowing = useCallback(
+    (following: number | null) => updateMyPresence({ following }),
     [updateMyPresence],
   );
   const [doc, setDoc] = useState<BoardDoc | null>(null);
@@ -223,6 +232,7 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
     userCount,
     presenters,
     followerCount,
+    following,
     isConnected: status === 'connected',
     status,
     undoStackSize,
@@ -230,6 +240,7 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
     setBoardState: (elements: BoardElement[], theme: PlaitTheme) => doc?.write(elements, theme),
     renameUser,
     setPresenting,
+    setFollowing,
     reconnect: () => room.reconnect(),
   }), [
     doc,
@@ -240,11 +251,13 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
     userCount,
     presenters,
     followerCount,
+    following,
     status,
     undoStackSize,
     redoStackSize,
     renameUser,
     setPresenting,
+    setFollowing,
     room,
   ]);
 
