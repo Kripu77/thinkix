@@ -7,7 +7,6 @@ Thanks for contributing. Thinkix is an AI-native whiteboard, and we want the rep
 - Keep changes focused. A tight PR is easier to review and ship.
 - Prefer improving an existing pattern over introducing a second pattern.
 - Match the existing product language and visual style unless the change is intentionally redesigning that area.
-- If you change the agent DSL grammar, regenerate the parser before opening a PR.
 
 ## Local Setup
 
@@ -41,7 +40,6 @@ bun run lint
 bun run typecheck
 bun run test:run
 bun run test:e2e
-bun run build:parser
 ```
 
 ## Working on the Agent
@@ -50,13 +48,7 @@ The AI pane lives under `features/agent/` and uses:
 
 - `app/api/agent` for streaming responses
 - `features/agent/tools/` for board inspection and mutation commands
-- `features/agent/tools/dsl/thinkix.peggy` for the DSL grammar
 
-If you change the grammar, run:
-
-```bash
-bun run build:parser
-```
 
 Do not manually edit the generated parser output unless you are debugging generation itself.
 

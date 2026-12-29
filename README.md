@@ -19,7 +19,7 @@ Most whiteboards stop at drawing, and most AI tools stop at chat. Thinkix combin
 - Mind maps, freehand drawing, shapes, arrows, text, sticky notes, and images
 - Multiple boards with local persistence
 - Live collaboration with Liveblocks
-- AI agent pane with server defaults or per-user API keys
+- An assistant that runs on Claude (Haiku 5.5 by default, Sonnet and Opus to choose from)
 - Agent tools for board inspection, search, creation, patching, selection, and layout-aware inserts
 - Mermaid and markdown-to-mindmap flows that insert directly onto the board
 - Import/export for `.thinkix`, SVG, PNG, and JPG
@@ -67,32 +67,17 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### AI
 
-Thinkix supports two AI modes:
-
-- local user settings entered in the agent pane
-- server defaults configured through environment variables
-
-Supported variables:
-
 | Variable | Purpose |
 | --- | --- |
-| `AI_PROVIDER` | Optional default provider: `openai` or `anthropic` |
-| `AI_MODEL` | Optional default model |
-| `AI_API_KEY` | Generic fallback API key |
-| `AI_BASE_URL` | Generic server-side fallback base URL |
-| `OPENAI_API_KEY` | Preferred OpenAI server key |
-| `OPENAI_BASE_URL` | Optional OpenAI server base URL |
-| `ANTHROPIC_API_KEY` | Preferred Anthropic server key |
-| `ANTHROPIC_BASE_URL` | Optional Anthropic server base URL |
+| `ANTHROPIC_API_KEY` | Turns on the assistant. Read only on the server, never sent to the browser. |
 
-If only one provider key is configured, Thinkix will use that provider automatically when the user has not saved a local key.
+The assistant route has no login or rate limit of its own. Put both in front of it before you deploy it publicly, or anyone who finds it can spend your key.
 
 ### Collaboration
 
 | Variable | Purpose |
 | --- | --- |
 | `LIVEBLOCKS_SECRET_KEY` | Required for collaboration auth |
-| `NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_KEY` | Client-side collaboration key |
 
 ### Search
 
@@ -124,7 +109,6 @@ bun run lint
 bun run typecheck
 bun run test:run
 bun run test:e2e
-bun run build:parser
 ```
 
 ## Testing
@@ -149,19 +133,18 @@ bun run test:e2e
 
 - `app/page.tsx` hosts the main board experience
 - `app/api/agent` streams AI responses and tool calls
-- `app/api/agent/config` exposes safe client config such as default provider availability
 - `app/api/collaboration/auth` handles collaboration auth
 
 ### Feature Modules
 
 - `features/board/` contains the Plait canvas, plugins, board utilities, and insertion logic
-- `features/agent/` contains the agent pane, tool rendering, tool execution, serializer, and DSL
+- `features/agent/` contains the agent pane, tool rendering, tool execution, and serializer
 - `features/toolbar/` contains app, zoom, selection, and board toolbar controls
 - `features/dialogs/` contains import/transform flows such as Mermaid and markdown-to-mindmap
 
 ### Workspace Packages
 
-- `@thinkix/ai` for provider resolution, prompts, and tool schemas
+- `@thinkix/ai` for models, prompts, and tool schemas
 - `@thinkix/storage` for IndexedDB-backed board persistence
 - `@thinkix/file-utils` for import/export flows
 - `@thinkix/plait-utils` for board helpers
