@@ -72,12 +72,13 @@ export function ZoomToolbar() {
 
       <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
         <DropdownMenuTrigger asChild>
-          <button
-            className="h-9 min-w-12 rounded-md px-1.5 text-xs font-medium tabular-nums outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+          <Button
+            variant="ghost"
+            className="h-9 min-w-12 px-1.5 text-xs tabular-nums"
             title="Zoom options"
           >
             {zoomPercentage}%
-          </button>
+          </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" side="top">
           <DropdownMenuItem onClick={handleFitToScreen}>

@@ -155,7 +155,7 @@ describe('CanvasModePanel', () => {
     render(<CanvasModePanel config={{ type: 'square', density: 24, showMajor: false }} {...handlers} />);
     expect(screen.getByRole('radio', { name: 'Lines' })).toBeChecked();
     await userEvent.click(screen.getByRole('radio', { name: 'Dots' }));
-    await userEvent.click(screen.getByRole('switch', { name: 'Major Grid' }));
+    await userEvent.click(screen.getByRole('switch', { name: 'Major lines' }));
     expect(handlers.onTypeChange).toHaveBeenCalledWith('dot');
     expect(handlers.onShowMajorChange).toHaveBeenCalledWith(true);
   });

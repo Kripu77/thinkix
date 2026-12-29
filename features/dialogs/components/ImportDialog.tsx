@@ -2,7 +2,7 @@
 
 import { useId, type KeyboardEvent, type ReactNode } from 'react';
 import type { PlaitElement, PlaitTheme } from '@plait/core';
-import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@thinkix/ui';
+import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Textarea } from '@thinkix/ui';
 import { BoardPreview } from '@/features/board/components/BoardPreview';
 
 interface ImportDialogProps {
@@ -64,9 +64,9 @@ export function ImportDialog({
               </label>
               {toolbar}
             </div>
-            <textarea
+            <Textarea
               id={sourceId}
-              className="min-h-0 flex-1 resize-none bg-transparent px-5 pb-4 font-mono text-[13px] leading-relaxed outline-none"
+              className="min-h-0 flex-1 px-5 pb-4 font-mono text-[13px] leading-relaxed"
               value={source}
               onChange={(event) => onSourceChange(event.target.value)}
               onKeyDown={handleKeyDown}

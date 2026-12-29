@@ -3,6 +3,7 @@
 import {
   Button,
   cn,
+  Textarea,
 } from '@thinkix/ui';
 import type { ChatStatus, FileUIPart } from 'ai';
 import { ArrowUpIcon, StopIcon } from '@phosphor-icons/react';
@@ -107,9 +108,9 @@ export const PromptInputTextarea = ({
   const { text, setText } = usePromptInputContext();
 
   return (
-    <textarea
+    <Textarea
       className={cn(
-        'min-h-[60px] w-full resize-none border-0 bg-transparent px-3 py-3 text-sm leading-relaxed outline-none placeholder:text-muted-foreground',
+        'min-h-[60px] px-3 py-3 leading-relaxed',
         className,
       )}
       onChange={(event) => {

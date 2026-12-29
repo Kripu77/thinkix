@@ -1,10 +1,9 @@
 'use client';
 
 import { CaretRightIcon, type Icon as PhosphorIcon } from '@phosphor-icons/react';
-import { cn } from '@thinkix/ui';
+import { cn, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@thinkix/ui';
 import type { ReactNode } from 'react';
 import { Shimmer } from './shimmer';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from './ui/collapsible';
 
 const ROW = 'flex min-h-6 max-w-full items-center gap-2 text-left text-xs text-muted-foreground';
 const INTERACTIVE =

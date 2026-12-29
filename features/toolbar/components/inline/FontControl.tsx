@@ -1,6 +1,6 @@
 'use client';
 
-import { cn, Slider } from '@thinkix/ui';
+import { Slider, ToggleGroup, ToggleGroupItem } from '@thinkix/ui';
 import { TextTIcon } from '@phosphor-icons/react';
 import { BOARD_FONTS } from '@/shared/constants';
 import { InlinePopover } from './InlinePopover';
@@ -33,23 +33,23 @@ export function FontControl({
         </>
       }
     >
-      <div className="mb-3 flex flex-col">
+      <ToggleGroup
+        aria-label="Font"
+        className="mb-3 flex flex-col"
+        onValueChange={onFamilyChange}
+        value={currentFontFamily}
+      >
         {BOARD_FONTS.map(({ label, family }) => (
-          <button
+          <ToggleGroupItem
             key={family}
-            type="button"
-            aria-pressed={family === currentFontFamily}
-            className={cn(
-              'h-8 rounded-sm px-2 text-left text-sm outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
-              family === currentFontFamily && 'bg-accent',
-            )}
-            onClick={() => onFamilyChange(family)}
+            className="w-full justify-start rounded-sm px-2 text-sm"
             style={{ fontFamily: family }}
+            value={family}
           >
             {label}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
       <div className="flex w-36 items-center gap-2 px-2 pb-1">
         <Slider
           value={[size]}

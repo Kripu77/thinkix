@@ -1,16 +1,10 @@
 'use client';
 
-import { cn, isNoColor } from '@thinkix/ui';
-import { Slider } from '@thinkix/ui';
-import { CheckIcon, PaintBucketIcon, PencilSimpleIcon } from '@phosphor-icons/react';
+import { Slider, ToggleGroup, ToggleGroupItem } from '@thinkix/ui';
+import { PaintBucketIcon, PencilSimpleIcon } from '@phosphor-icons/react';
 import { StrokeStyle } from '@plait/common';
-import {
-  INLINE_COLORS,
-  NO_COLOR_SWATCH,
-  NO_COLOR_PATTERN,
-  FILL_STYLE_OPTIONS,
-  STROKE_STYLE_OPTIONS,
-} from '@/shared/constants/inline-toolbar';
+import { FILL_STYLE_OPTIONS, STROKE_STYLE_OPTIONS } from '@/shared/constants/inline-toolbar';
+import { ColorSwatches, CurrentColor } from './ColorSwatches';
 import { InlinePopover } from './InlinePopover';
 
 interface ColorDropdownProps {
@@ -45,13 +39,6 @@ export function ColorDropdown({
   const Icon = type === 'fill' ? PaintBucketIcon : PencilSimpleIcon;
   const label = type === 'fill' ? 'Fill' : 'Stroke';
 
-  const isColorSelected = (color: string) => {
-    if (color === NO_COLOR_SWATCH) {
-      return isNoColor(currentColor);
-    }
-    return currentColor === color;
-  };
-
   return (
     <InlinePopover
       label={label}
@@ -60,42 +47,11 @@ export function ColorDropdown({
       trigger={
         <>
           <Icon className="size-4.5" />
-          <div
-            className="size-4.5 rounded-sm border border-edge"
-            style={{
-              backgroundColor: isNoColor(currentColor) ? 'transparent' : currentColor,
-              ...(isNoColor(currentColor) ? NO_COLOR_PATTERN : {}),
-            }}
-          />
+          <CurrentColor color={currentColor} />
         </>
       }
     >
-      <div className="text-xs text-muted-foreground mb-2">{label} color</div>
-      <div className="grid grid-cols-6 gap-1.5 mb-3">
-        {INLINE_COLORS.map((color) => (
-          <button
-            key={color}
-            type="button"
-            data-testid={`color-swatch-${color.replace('#', '')}`}
-            data-color={color}
-            className={cn(
-              'relative size-6 rounded-sm outline-none transition-transform duration-150 hover:scale-110 focus-visible:ring-2 focus-visible:ring-ring',
-              color === NO_COLOR_SWATCH && 'bg-background'
-            )}
-            style={{
-              backgroundColor: isNoColor(color) ? undefined : color,
-              ...(isNoColor(color) ? NO_COLOR_PATTERN : {}),
-              boxShadow: isColorSelected(color) ? '0 0 0 2px var(--ring)' : undefined,
-              border: isColorSelected(color) ? 'none' : '1px solid var(--edge)',
-            }}
-            onClick={() => onColorChange(color)}
-          >
-            {isColorSelected(color) && !isNoColor(color) && (
-              <CheckIcon className="absolute inset-0 h-full w-full p-1 text-white drop-shadow-[0_0_2px_rgba(0,0,0,0.5)]" />
-            )}
-          </button>
-        ))}
-      </div>
+      <ColorSwatches label={`${label} color`} onChange={onColorChange} value={currentColor} />
 
       {showStrokeWidth && onStrokeWidthChange && (
         <>
@@ -120,24 +76,25 @@ export function ColorDropdown({
         <>
           <div className="h-px bg-border my-2" />
           <div className="text-xs text-muted-foreground mb-2">Stroke style</div>
-          <div className="flex items-center gap-1" data-testid="stroke-style-options">
+          <ToggleGroup
+            aria-label="Stroke style"
+            className="flex items-center gap-1"
+            data-testid="stroke-style-options"
+            onValueChange={onStrokeStyleChange}
+            value={strokeStyle as StrokeStyle}
+          >
             {STROKE_STYLE_OPTIONS.map((option) => (
-              <button
+              <ToggleGroupItem
                 key={option.value}
-                type="button"
+                aria-label={option.label}
                 data-testid={`stroke-style-${option.value}`}
-                className={cn(
-                  'size-8 inline-flex items-center justify-center rounded-md transition-colors',
-                  'hover:bg-accent hover:text-accent-foreground',
-                  strokeStyle === option.value && 'bg-accent text-accent-foreground'
-                )}
-                onClick={() => onStrokeStyleChange(option.value)}
                 title={option.label}
+                value={option.value}
               >
                 <option.icon className="size-4.5" />
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         </>
       )}
 
@@ -145,24 +102,25 @@ export function ColorDropdown({
         <>
           <div className="h-px bg-border my-2" />
           <div className="text-xs text-muted-foreground mb-2">Fill pattern</div>
-          <div className="grid grid-cols-6 gap-1" data-testid="fill-style-options">
+          <ToggleGroup
+            aria-label="Fill pattern"
+            className="grid grid-cols-6 gap-1"
+            data-testid="fill-style-options"
+            onValueChange={onFillStyleChange}
+            value={fillStyle}
+          >
             {FILL_STYLE_OPTIONS.map((option) => (
-              <button
+              <ToggleGroupItem
                 key={option.value}
-                type="button"
+                aria-label={option.label}
                 data-testid={`fill-style-${option.value}`}
-                className={cn(
-                  'size-8 inline-flex items-center justify-center rounded-md transition-colors',
-                  'hover:bg-accent hover:text-accent-foreground',
-                  fillStyle === option.value && 'bg-accent text-accent-foreground'
-                )}
-                onClick={() => onFillStyleChange(option.value)}
                 title={option.label}
+                value={option.value}
               >
                 <option.icon className="size-4.5" />
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         </>
       )}
     </InlinePopover>

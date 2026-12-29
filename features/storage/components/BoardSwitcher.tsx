@@ -142,15 +142,14 @@ export function BoardSwitcher({
                     className="group flex items-center gap-1"
                   >
                     {renamingId === board.id ? (
-                      <input
-                        type="text"
+                      <Input
                         value={newName}
                         onChange={(e) => setNewName(e.target.value)}
                         onKeyDown={(e) => handleRenameKeyDown(e, board)}
                         onBlur={() => commitRename(board)}
                         aria-label={`Rename ${board.name}`}
                         autoFocus
-                        className="h-8 min-w-0 flex-1 rounded-sm bg-transparent px-2 text-sm outline-none ring-1 ring-ring"
+                        className="min-w-0 flex-1"
                         onClick={(e) => e.stopPropagation()}
                       />
                     ) : (

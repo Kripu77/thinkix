@@ -1,6 +1,6 @@
 'use client';
 
-import { cn } from '@thinkix/ui';
+import { Button, ToggleGroup, ToggleGroupItem } from '@thinkix/ui';
 import { ArrowRightIcon } from '@phosphor-icons/react';
 import { ArrowLineMarkerType, ArrowLineShape } from '@plait/draw';
 import { LINE_SHAPE_OPTIONS } from '@/shared/constants/inline-toolbar';
@@ -33,6 +33,11 @@ export function ArrowDropdown({
     onMarkerChange(end, newMarker);
   };
 
+  const markers = [
+    { end: 'source', label: 'Start', Icon: StartArrowIcon, marker: sourceMarker },
+    { end: 'target', label: 'End', Icon: ArrowRightIcon, marker: targetMarker },
+  ] as const;
+
   return (
     <InlinePopover
       label="Line"
@@ -41,55 +46,44 @@ export function ArrowDropdown({
       trigger={<CurrentIcon className="size-4.5" />}
     >
       <div className="text-xs text-muted-foreground mb-2">Line type</div>
-      <div className="flex items-center gap-1 mb-3" data-testid="line-shape-options">
+      <ToggleGroup
+        aria-label="Line type"
+        className="flex items-center gap-1 mb-3"
+        data-testid="line-shape-options"
+        onValueChange={onLineShapeChange}
+        value={lineShape}
+      >
         {LINE_SHAPE_OPTIONS.map((option) => (
-          <button
+          <ToggleGroupItem
             key={option.value}
-            type="button"
+            aria-label={option.label}
             data-testid={`line-shape-${option.value}`}
-            className={cn(
-              'size-8 inline-flex items-center justify-center rounded-md transition-colors',
-              'hover:bg-accent hover:text-accent-foreground',
-              lineShape === option.value && 'bg-accent text-accent-foreground'
-            )}
-            onClick={() => onLineShapeChange(option.value)}
             title={option.label}
+            value={option.value}
           >
             <option.icon className="size-4.5" />
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
 
       <div className="h-px bg-border my-2" />
 
       <div className="text-xs text-muted-foreground mb-2">Arrowheads</div>
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          data-testid="arrow-source-marker"
-          className={cn(
-            'h-8 px-3 inline-flex items-center gap-1.5 rounded-md transition-colors text-xs',
-            'hover:bg-accent hover:text-accent-foreground',
-            sourceMarker === ArrowLineMarkerType.arrow && 'bg-accent text-accent-foreground'
-          )}
-          onClick={() => toggleMarker('source')}
-        >
-          <StartArrowIcon className="size-4.5" />
-          Start
-        </button>
-        <button
-          type="button"
-          data-testid="arrow-target-marker"
-          className={cn(
-            'h-8 px-3 inline-flex items-center gap-1.5 rounded-md transition-colors text-xs',
-            'hover:bg-accent hover:text-accent-foreground',
-            targetMarker === ArrowLineMarkerType.arrow && 'bg-accent text-accent-foreground'
-          )}
-          onClick={() => toggleMarker('target')}
-        >
-          <ArrowRightIcon className="size-4.5" />
-          End
-        </button>
+        {markers.map(({ end, label, Icon, marker }) => (
+          <Button
+            key={end}
+            aria-pressed={marker === ArrowLineMarkerType.arrow}
+            className="px-3 aria-pressed:bg-accent"
+            data-testid={`arrow-${end}-marker`}
+            onClick={() => toggleMarker(end)}
+            size="sm"
+            variant="ghost"
+          >
+            <Icon className="size-4.5" />
+            {label}
+          </Button>
+        ))}
       </div>
     </InlinePopover>
   );
