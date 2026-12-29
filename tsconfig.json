@@ -29,6 +29,7 @@
       "@/shared/*": ["./shared/*"],
       "@thinkix/ui": ["./packages/ui/src"],
       "@thinkix/ui/*": ["./packages/ui/src/*"],
+      "@thinkix/ui/sortable-list": ["./packages/ui/src/components/ui/sortable-list"],
       "@thinkix/ai": ["./packages/ai/src"],
       "@thinkix/ai/models": ["./packages/ai/src/models"],
       "@thinkix/ai/tool-schemas": ["./packages/ai/src/tool-schemas"],
