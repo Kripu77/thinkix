@@ -2,6 +2,23 @@
 
 All notable changes to Thinkix will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- Templates: 21 boards in six groups, eight of them with a Simple and a Full version. The assistant can start from one too.
+- Frames, and a present mode that moves through them with a laser, comments and followers on a shared board
+- Comments, on shared boards and on boards you have not shared
+- Diagrams that draw line by line while the assistant is still writing
+- The assistant can rearrange a layout, ask you a question, and work on only what you selected
+- Voice input for the assistant, in browsers that support it
+- Assistant replies that carry on after a reload
+- A phone layout
+
+### Changed
+
+- The assistant runs on Claude Haiku 5.5 with the server's key. Each visitor gets 40 requests a day.
+
 ## 0.1.0-alpha
 
 Initial public release candidate.

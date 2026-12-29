@@ -48,7 +48,8 @@ The AI pane lives under `features/agent/` and uses:
 
 - `app/api/agent` for streaming responses
 - `features/agent/tools/` for board inspection and mutation commands
-- `features/agent/drawing/` for the board language: `parse.ts` reads it, `layout.ts` places it, `board-drawing.ts` puts it on the board as it arrives
+- `packages/thinkix-dsl` for the board language: `parser.ts` reads it as it arrives
+- `features/agent/drawing/` for placing it: `layout.ts` lays it out and `board-drawing.ts` puts it on the board
 
 The model learns the board language from the `draw` tool description in `packages/ai/src/tool-schemas.ts`. Change the two together.
 
