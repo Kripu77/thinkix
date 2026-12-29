@@ -1,6 +1,7 @@
+// Happy DOM drops the cookie headers these tests are about.
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
-import { getOrCreateIdentity } from '@thinkix/collaboration';
 import { POST } from '@/app/api/collaboration/auth/route';
 
 const { allow, prepareSession } = vi.hoisted(() => {
@@ -14,18 +15,20 @@ vi.mock('@liveblocks/node', () => ({
   },
 }));
 
-const valid = {
-  room: '6f9619ff-8b86-4d01-b42d-00cf4fc964ff',
-  userSecret: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
-  userName: '用户 "x"',
-  userColor: '#E57373',
-};
+const room = '6f9619ff-8b86-4d01-b42d-00cf4fc964ff';
 
-const post = (body: unknown) =>
+const post = (body: unknown, cookie?: string) =>
   POST(new NextRequest('http://localhost/api/collaboration/auth', {
     method: 'POST',
     body: typeof body === 'string' ? body : JSON.stringify(body),
+    headers: cookie ? { cookie } : {},
   }));
+
+async function enter(cookie?: string, body: object = {}) {
+  const response = await post({ ...body, room }, cookie);
+  const [id] = prepareSession.mock.lastCall as unknown as [string];
+  return { id, cookie: response.headers.get('set-cookie')!.split(';')[0] };
+}
 
 describe('POST /api/collaboration/auth', () => {
   beforeEach(() => vi.stubEnv('LIVEBLOCKS_SECRET_KEY', 'sk_test'));
@@ -34,33 +37,51 @@ describe('POST /api/collaboration/auth', () => {
     vi.clearAllMocks();
   });
 
-  it('grants access to the requested room only, under the id the browser shows', async () => {
-    const { secret, user } = await getOrCreateIdentity();
-    const response = await post({ ...valid, userSecret: secret });
+  it('grants access to the requested room only', async () => {
+    const response = await post({ room });
     expect(response.status).toBe(200);
-    expect(allow.mock.calls).toEqual([[valid.room, 'full']]);
-    expect(prepareSession).toHaveBeenCalledExactlyOnceWith(user.id, expect.anything());
+    expect(allow.mock.calls).toEqual([[room, 'full']]);
   });
 
-  it('does not let someone who saw a public id become that person', async () => {
-    await post(valid);
-    const [[victimId]] = prepareSession.mock.calls as unknown as [[string]];
-    prepareSession.mockClear();
-
-    await post({ ...valid, userId: victimId, userSecret: victimId });
-    await post({ ...valid, userId: victimId, userSecret: crypto.randomUUID() });
-    expect(prepareSession).not.toHaveBeenCalledWith(victimId, expect.anything());
+  it('knows a returning visitor by the cookie, whatever id the body names', async () => {
+    const first = await enter();
+    const other = await enter();
+    expect(other.id).not.toBe(first.id);
+    expect(await enter(first.cookie, { userId: other.id })).toEqual(first);
   });
 
   it.each([
-    ['a wildcard room', { ...valid, room: '*' }],
-    ['a wildcard prefix', { ...valid, room: 'team-*' }],
-    ['no room', { ...valid, room: undefined }],
-    ['an oversized room', { ...valid, room: 'a'.repeat(129) }],
-    ['a secret that is not a UUID', { ...valid, userSecret: 'admin' }],
-    ['a blank name', { ...valid, userName: '  ' }],
-    ['a non-string name', { ...valid, userName: { toString: 'x' } }],
-    ['a colour that is not hex', { ...valid, userColor: 'url(https://evil.test)' }],
+    ['names someone else’s id', (mine: string, theirs: string) => mine.replace(/anon_[^.]+/, theirs)],
+    ['carries no signature', (_mine: string, theirs: string) => `thinkix_visitor=v1.${theirs}`],
+    ['has another version', (_mine: string, _theirs: string, victim: string) => victim.replace('v1', 'v2')],
+    ['is not a visitor at all', () => 'thinkix_visitor=.'],
+  ])('gives a new identity when the cookie %s', async (_name, forge) => {
+    const victim = await enter();
+    const attacker = await enter();
+    const { id } = await enter(forge(attacker.cookie, victim.id, victim.cookie));
+    expect(id).toMatch(/^anon_[\da-f-]{36}$/);
+    expect([victim.id, attacker.id]).not.toContain(id);
+  });
+
+  it('refuses in production until a long enough secret is set, and then locks the cookie down', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    for (const secret of ['', 'short']) {
+      vi.stubEnv('VISITOR_SECRET', secret);
+      expect((await post({ room })).status).toBe(501);
+    }
+    expect(prepareSession).not.toHaveBeenCalled();
+
+    vi.stubEnv('VISITOR_SECRET', 's'.repeat(32));
+    const cookie = (await post({ room })).headers.get('set-cookie');
+    for (const attribute of ['HttpOnly', 'Secure', 'SameSite=Lax']) expect(cookie).toContain(attribute);
+  });
+
+  it.each([
+    ['a wildcard room', { room: '*' }],
+    ['a wildcard prefix', { room: 'team-*' }],
+    ['no room', {}],
+    ['an oversized room', { room: 'a'.repeat(129) }],
+    ['a room that is not text', { room: { toString: 'x' } }],
     ['null', 'null'],
     ['malformed JSON', '{'],
   ])('rejects %s', async (_name, body) => {
@@ -69,15 +90,8 @@ describe('POST /api/collaboration/auth', () => {
     expect(prepareSession).not.toHaveBeenCalled();
   });
 
-  it('truncates an oversized name', async () => {
-    await post({ ...valid, userName: 'n'.repeat(10_000) });
-    expect(prepareSession).toHaveBeenCalledWith(expect.any(String), {
-      userInfo: { name: 'n'.repeat(50), color: valid.userColor },
-    });
-  });
-
   it('reports 501 when no secret key is configured', async () => {
     vi.stubEnv('LIVEBLOCKS_SECRET_KEY', '');
-    expect((await post(valid)).status).toBe(501);
+    expect((await post({ room })).status).toBe(501);
   });
 });

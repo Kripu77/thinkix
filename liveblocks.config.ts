@@ -1,14 +1,13 @@
-import type { CollaborationUser, Cursor } from '@thinkix/collaboration/types';
+import type { Cursor } from '@thinkix/collaboration/types';
 
 declare global {
   interface Liveblocks {
     Presence: {
       cursor?: Cursor | null;
-      user?: CollaborationUser;
+      name?: string;
     };
     UserMeta: {
       id: string;
-      info: { name: string; color: string };
     };
   }
 }

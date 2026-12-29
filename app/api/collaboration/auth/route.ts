@@ -1,50 +1,30 @@
-import { createHash } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { Liveblocks } from '@liveblocks/node';
+import { z } from 'zod';
+import { resolveVisitor } from '../../visitor';
 
-const FIELD_FORMATS = {
-  // Liveblocks treats `*` as a wildcard, so a loose room name could grant access to every room.
-  room: /^[\w-]{1,128}$/,
-  userSecret: /^[\da-f-]{36}$/,
-  userName: /\S/,
-  userColor: /^#[\da-f]{6}$/i,
-};
-const MAX_NAME_LENGTH = 50;
+// Liveblocks treats `*` as a wildcard, so a loose room name could grant access to every room.
+const requestSchema = z.object({ room: z.string().regex(/^[\w-]{1,128}$/) });
 
-type AuthRequest = Record<keyof typeof FIELD_FORMATS, string>;
-
-function isAuthRequest(body: unknown): body is AuthRequest {
-  return Object.entries(FIELD_FORMATS).every(([field, format]) => {
-    const value = (body as Record<string, unknown> | null)?.[field];
-    return typeof value === 'string' && format.test(value);
-  });
-}
-
-// Everyone in a room sees the ids, so only the secret behind one may claim it.
-function toPublicId(secret: string) {
-  return `anon_${createHash('sha256').update(secret).digest('hex')}`;
-}
+const refuse = (status: number, error: string) => NextResponse.json({ error }, { status });
 
 export async function POST(request: NextRequest) {
   const secret = process.env.LIVEBLOCKS_SECRET_KEY;
-  if (!secret) {
-    return NextResponse.json({ error: 'Add LIVEBLOCKS_SECRET_KEY to the server’s .env.local, then restart it.' }, { status: 501 });
-  }
+  if (!secret) return refuse(501, 'Add LIVEBLOCKS_SECRET_KEY to the server’s .env.local, then restart it.');
 
-  const body: unknown = await request.json().catch(() => null);
-  if (!isAuthRequest(body)) {
-    return NextResponse.json({ error: 'Invalid room or user' }, { status: 400 });
-  }
+  const visitor = resolveVisitor(request);
+  if (!visitor) return refuse(501, 'Set VISITOR_SECRET, at least 32 characters, on the server.');
+
+  const parsed = requestSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return refuse(400, 'Invalid room');
 
   try {
-    const session = new Liveblocks({ secret }).prepareSession(toPublicId(body.userSecret), {
-      userInfo: { name: body.userName.slice(0, MAX_NAME_LENGTH), color: body.userColor },
-    });
-    session.allow(body.room, session.FULL_ACCESS);
+    const session = new Liveblocks({ secret }).prepareSession(visitor.id);
+    session.allow(parsed.data.room, session.FULL_ACCESS);
     const { status, body: token } = await session.authorize();
-    return new NextResponse(token, { status });
+    return new NextResponse(token, { status, headers: { 'Set-Cookie': visitor.setCookie } });
   } catch (error) {
     console.error('Liveblocks auth error:', error);
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+    return refuse(500, 'Internal server error');
   }
 }

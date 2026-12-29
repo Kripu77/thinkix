@@ -12,8 +12,11 @@ vi.mock('@liveblocks/react', () => ({
   useUpdateMyPresence: () => liveblocks.updateMyPresence,
 }));
 
-const user = { id: 'anon_1', name: 'Swift Fox', color: '#E57373' };
-const peer = (x: number, extra = {}) => ({ connectionId: 1, presence: { user, cursor: { x, y: 60 }, ...extra } });
+const peer = (x: number, extra = {}) => ({
+  connectionId: 1,
+  id: 'anon_1',
+  presence: { name: 'Swift Fox', cursor: { x, y: 60 }, ...extra },
+});
 
 interface FakeGeometry {
   frame: DOMRect;
@@ -87,7 +90,7 @@ describe('cursors', () => {
 
   it('hides a cursor that stopped moving, even while others keep updating presence', () => {
     let cursors = trackRemoteCursors(new Map(), [peer(150)], 0);
-    cursors = trackRemoteCursors(cursors, [peer(150, { user: { ...user, name: 'Renamed' } })], 29_000);
+    cursors = trackRemoteCursors(cursors, [peer(150, { name: 'Renamed' })], 29_000);
     const visibleAt = (now: number) => placeRemoteCursors(board, cursors, now);
 
     expect(visibleAt(30_000)[0].user.name).toBe('Renamed');
@@ -98,8 +101,8 @@ describe('cursors', () => {
 
   it.each([
     ['a cleared cursor', { cursor: null }],
-    ['a peer without a profile yet', { user: undefined }],
-    ['a peer whose name is not text', { user: { ...user, name: { a: 1 } } }],
+    ['a peer without a name yet', { name: undefined }],
+    ['a peer whose name is not text', { name: { a: 1 } }],
   ])('ignores %s', (_name, presence) => {
     expect(trackRemoteCursors(new Map(), [peer(5, presence)], 0).size).toBe(0);
   });
@@ -113,7 +116,7 @@ describe('cursors', () => {
     const { board: receiver } = createFakeBoard(receiverGeometry);
     const { frame, zoom, viewBox, scroll: pan = { left: 0, top: 0 } } = { scroll: undefined, ...receiverGeometry };
 
-    const [placed] = placeRemoteCursors(receiver, trackRemoteCursors(new Map(), [{ connectionId: 1, presence: { user, cursor } }], 0), 0);
+    const [placed] = placeRemoteCursors(receiver, trackRemoteCursors(new Map(), [peer(0, { cursor })], 0), 0);
 
     expect(cursor).toEqual({ x: 300, y: 200 });
     expect(placed).toMatchObject({ x: (300 - viewBox.x) * zoom - pan.left, y: (200 - viewBox.y) * zoom - pan.top });

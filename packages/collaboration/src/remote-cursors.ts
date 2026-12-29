@@ -6,7 +6,7 @@ import {
   toViewBoxPoint,
 } from '@plait/core';
 import type { CollaborationUser, Cursor } from './types';
-import { isUser } from './user-identity';
+import { toUser } from './user-identity';
 
 const IDLE_TIMEOUT_MS = 30_000;
 
@@ -20,13 +20,16 @@ export type RemoteCursors = ReadonlyMap<number, RemoteCursor>;
 
 interface RemotePeer {
   connectionId: number;
-  presence: { user?: CollaborationUser; cursor?: Cursor | null };
+  /** Set by the server. Anything in `presence` is only what that browser claims. */
+  id?: string;
+  presence: { name?: string; cursor?: Cursor | null };
 }
 
 export function trackRemoteCursors(previous: RemoteCursors, peers: readonly RemotePeer[], now: number): RemoteCursors {
   const next = new Map<number, RemoteCursor>();
-  for (const { connectionId, presence: { user, cursor } } of peers) {
-    if (!isUser(user) || !cursor) continue;
+  for (const { connectionId, id, presence: { name, cursor } } of peers) {
+    const user = toUser(id, name);
+    if (!user || !cursor) continue;
     const known = previous.get(connectionId);
     const hasMoved = known?.cursor.x !== cursor.x || known.cursor.y !== cursor.y;
     next.set(connectionId, { user, cursor, lastMovedAt: hasMoved ? now : known.lastMovedAt });

@@ -6,8 +6,9 @@ import {
   RoomProvider,
   shallow,
   useErrorListener,
-  useOthers,
+  useOthersMapped,
   useRoom,
+  useSelf,
   useStatus,
   useUpdateMyPresence,
 } from '@liveblocks/react';
@@ -16,7 +17,7 @@ import { LiveblocksYjsProvider } from '@liveblocks/yjs';
 import type { PlaitTheme } from '@plait/core';
 import { BoardDoc } from './board-doc';
 import type { BoardElement, CollaborationUser } from './types';
-import { getOrCreateIdentity, isUser, setStoredUser, type Identity } from './user-identity';
+import { getColor, getOrCreateName, storeName, toUser } from './user-identity';
 
 const PRESENCE_THROTTLE_MS = 50;
 const NOT_CONFIGURED = 501;
@@ -24,6 +25,7 @@ const NOT_CONFIGURED = 501;
 interface CollaborationContextValue {
   /** Null until the room's content has loaded. */
   doc: BoardDoc | null;
+  /** The id is empty until the room has answered. */
   user: CollaborationUser;
   others: CollaborationUser[];
   userCount: number;
@@ -50,11 +52,11 @@ export function useYjsCollaboration(): CollaborationContextValue {
   return context;
 }
 
-async function authenticate({ secret, user }: Identity, room?: string) {
+async function authenticate(room?: string) {
   const response = await fetch('/api/collaboration/auth', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ room, userSecret: secret, userName: user.name, userColor: user.color }),
+    body: JSON.stringify({ room }),
   });
   if (response.ok) return response.json();
   if (response.status >= 500 && response.status !== NOT_CONFIGURED) {
@@ -101,30 +103,21 @@ interface LiveRoomProps {
 }
 
 function LiveRoom({ roomId, onSession, onError, children }: LiveRoomProps) {
-  const [identity, setIdentity] = useState<Identity | null>(null);
+  const [name, setName] = useState(getOrCreateName);
 
-  useEffect(() => {
-    void getOrCreateIdentity().then(setIdentity);
+  const renameUser = useCallback((newName: string) => {
+    setName(newName);
+    storeName(newName);
   }, []);
-
-  const renameUser = useCallback((name: string) => {
-    if (!identity) return;
-    const user = { ...identity.user, name };
-    setIdentity({ ...identity, user });
-    setStoredUser(user);
-  }, [identity]);
-
-  if (!identity) return null;
-  const { user } = identity;
 
   return (
     <LiveblocksProvider
-      authEndpoint={(room) => authenticate(identity, room)}
+      authEndpoint={authenticate}
       badgeLocation="bottom-left"
       throttle={PRESENCE_THROTTLE_MS}
     >
-      <RoomProvider id={roomId} initialPresence={{ user }}>
-        <RoomSession user={user} renameUser={renameUser} onError={onError} onSession={onSession}>
+      <RoomProvider id={roomId} initialPresence={{ name }}>
+        <RoomSession name={name} renameUser={renameUser} onError={onError} onSession={onSession}>
           {children}
         </RoomSession>
       </RoomProvider>
@@ -133,18 +126,20 @@ function LiveRoom({ roomId, onSession, onError, children }: LiveRoomProps) {
 }
 
 interface RoomSessionProps {
-  user: CollaborationUser;
+  name: string;
   renameUser: (name: string) => void;
   onSession: (session: Session) => void;
   onError: (message: string) => void;
   children: ReactNode;
 }
 
-function RoomSession({ user, renameUser, onSession, onError, children }: RoomSessionProps) {
+function RoomSession({ name, renameUser, onSession, onError, children }: RoomSessionProps) {
   const room = useRoom();
   const status = useStatus();
-  const peers = useOthers((everyone) => everyone.map(({ presence }) => presence.user), shallow);
-  const others = useMemo(() => peers.filter(isUser), [peers]);
+  const id = useSelf((self) => self.id) ?? '';
+  const user = useMemo(() => ({ id, name, color: getColor(id) }), [id, name]);
+  const peers = useOthersMapped(({ id, presence }) => ({ id, name: presence.name }), shallow);
+  const others = useMemo(() => peers.flatMap(([, peer]) => toUser(peer.id, peer.name) ?? []), [peers]);
   const userCount = peers.length + 1;
   const updateMyPresence = useUpdateMyPresence();
   const [doc, setDoc] = useState<BoardDoc | null>(null);
@@ -156,8 +151,8 @@ function RoomSession({ user, renameUser, onSession, onError, children }: RoomSes
   });
 
   useEffect(() => {
-    updateMyPresence({ user });
-  }, [user, updateMyPresence]);
+    updateMyPresence({ name });
+  }, [name, updateMyPresence]);
 
   useEffect(() => {
     const roomDoc = new BoardDoc();

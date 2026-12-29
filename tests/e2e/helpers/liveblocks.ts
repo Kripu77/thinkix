@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import type { Page, WebSocketRoute } from '@playwright/test';
 
 export const FAKE_ROOM = 'fake-room';
@@ -7,6 +6,7 @@ const THREAD_UPDATED = 408;
 const ROOM_STATE = 104;
 const YDOC = 300;
 const EMPTY_YDOC = { update: 'AAA=', stateVector: 'AA==' };
+const VISITOR_ID = 'anon_visitor';
 const SCOPES = ['room:write', 'comments:write'];
 
 function createToken(uid: string, room: string) {
@@ -22,7 +22,6 @@ export async function fakeLiveblocks(page: Page) {
   const threads: Thread[] = [];
   const room = { threads, isRefusing: false, addThread };
   let socket: WebSocketRoute | undefined;
-  let userId = '';
 
   const announce = (type: number, threadId: string) => socket?.send(JSON.stringify({ type, threadId }));
 
@@ -38,9 +37,8 @@ export async function fakeLiveblocks(page: Page) {
   }
 
   await page.route('**/api/collaboration/auth', (route) => {
-    const user = route.request().postDataJSON();
-    userId = `anon_${createHash('sha256').update(user.userSecret).digest('hex')}`;
-    return route.fulfill({ json: { token: createToken(userId, user.room) } });
+    const { room } = route.request().postDataJSON();
+    return route.fulfill({ json: { token: createToken(VISITOR_ID, room) } });
   });
   await page.routeWebSocket(/liveblocks\.io/, (ws) => {
     socket = ws;
@@ -72,7 +70,7 @@ export async function fakeLiveblocks(page: Page) {
     const now = new Date().toISOString();
     const stamps = { roomId: FAKE_ROOM, createdAt: now, updatedAt: now };
     const toComment = (input: object, id: string) =>
-      ({ type: 'comment', threadId: id, userId, ...stamps, reactions: [], attachments: [], metadata: {}, ...input }) as unknown as Comment;
+      ({ type: 'comment', threadId: id, userId: VISITOR_ID, ...stamps, reactions: [], attachments: [], metadata: {}, ...input }) as unknown as Comment;
 
     if (!threadId) {
       const created: Thread = { type: 'thread', id: body.id, ...stamps, resolved: false, metadata: body.metadata, comments: [toComment(body.comment, body.id)] };

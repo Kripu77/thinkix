@@ -1,54 +1,44 @@
 import { createElement } from 'react';
 import { render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Avatar, getOrCreateIdentity, setStoredUser, validateBoardElements } from '@thinkix/collaboration';
+import { Avatar, validateBoardElements } from '@thinkix/collaboration';
+import { getOrCreateName } from '../src/user-identity';
 
-const USER_KEY = 'thinkix:collaboration:user';
-const SECRET_KEY = 'thinkix:collaboration:secret';
+const stored = new Map<string, string>();
 
-describe('getOrCreateIdentity', () => {
+describe('getOrCreateName', () => {
   beforeEach(() => {
-    const values = new Map<string, string>();
+    stored.clear();
     vi.stubGlobal('localStorage', {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => void values.set(key, value),
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => void stored.set(key, value),
+      removeItem: (key: string) => void stored.delete(key),
     });
   });
   afterEach(() => vi.unstubAllGlobals());
 
   it.each([
-    ['nothing', null, null],
-    ['corrupt values', '{', 'not a secret'],
-    ['a user missing fields', '{"id":"anon_1"}', null],
-    ['fields of the wrong type', '{"id":1,"name":"a","color":"#fff"}', null],
-  ])('replaces %s in storage with a new user that then sticks', async (_name, user, secret) => {
-    if (user) localStorage.setItem(USER_KEY, user);
-    if (secret) localStorage.setItem(SECRET_KEY, secret);
-    const identity = await getOrCreateIdentity();
-    expect(identity).toEqual({
-      secret: expect.stringMatching(/^[\da-f-]{36}$/),
-      user: {
-        id: expect.stringMatching(/^anon_[\da-f]{64}$/),
-        name: expect.stringMatching(/\S/),
-        color: expect.stringMatching(/^#[\dA-F]{6}$/),
-      },
-    });
-    expect(await getOrCreateIdentity()).toEqual(identity);
+    ['nothing', null],
+    ['corrupt JSON', '{'],
+    ['a name that is not text', '{"id":"anon_1","name":1}'],
+  ])('makes a name that sticks from %s', (_name, oldUser) => {
+    if (oldUser) stored.set('thinkix:collaboration:user', oldUser);
+    const name = getOrCreateName();
+    expect(name).toMatch(/\S/);
+    expect(getOrCreateName()).toBe(name);
   });
 
-  it('keeps the nickname from before ids were private, but not the id everyone saw', async () => {
-    const seen = { id: 'anon_6f9619ff-8b86-4d01-b42d-00cf4fc964ff', name: 'Kai', color: '#C2410C' };
-    setStoredUser(seen);
-    const { secret, user } = await getOrCreateIdentity();
-    expect(user.name).toBe('Kai');
-    expect(user.id).not.toBe(seen.id);
-    expect(seen.id).not.toContain(secret);
+  it('keeps only the nickname from earlier versions', () => {
+    stored.set('thinkix:collaboration:user', '{"id":"anon_1","name":"Kai","color":"#C2410C"}');
+    stored.set('thinkix:collaboration:secret', 'old');
+    expect(getOrCreateName()).toBe('Kai');
+    expect([...stored.values()]).toEqual(['Kai']);
   });
 
-  it('still gives a user when the browser refuses storage', async () => {
+  it('still gives a name when the browser refuses storage', () => {
     const refuse = () => { throw new Error('denied'); };
-    vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse });
-    expect((await getOrCreateIdentity()).user.id).toMatch(/^anon_/);
+    vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse, removeItem: refuse });
+    expect(getOrCreateName()).toMatch(/\S/);
   });
 });
 

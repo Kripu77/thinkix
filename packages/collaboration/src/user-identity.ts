@@ -1,15 +1,10 @@
 import { uniqueNamesGenerator, adjectives, animals } from 'unique-names-generator';
 import type { CollaborationUser } from './types';
 
-const STORAGE_KEY_USER = 'thinkix:collaboration:user';
-const STORAGE_KEY_SECRET = 'thinkix:collaboration:secret';
-const SECRET = /^[\da-f-]{36}$/;
-
-export interface Identity {
-  /** Proves who this browser is to the server. Never shown to the room. */
-  secret: string;
-  user: CollaborationUser;
-}
+const STORAGE_KEY_NAME = 'thinkix:collaboration:name';
+// Earlier versions kept an id here that everyone in a room could see.
+const STORAGE_KEY_OLD_USER = 'thinkix:collaboration:user';
+const STORAGE_KEY_OLD_SECRET = 'thinkix:collaboration:secret';
 
 // Each is dark enough for a white name on top.
 const USER_COLORS = ['#C2410C', '#15803D', '#BE185D', '#0F766E', '#B45309', '#BE123C', '#4D7C0F', '#0E7490'];
@@ -19,53 +14,41 @@ export function getColor(userId = ''): string {
   return USER_COLORS[sum % USER_COLORS.length];
 }
 
-// The auth route derives the same id from the secret.
-async function toPublicId(secret: string): Promise<string> {
-  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(secret));
-  const hex = Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
-  return `anon_${hex}`;
+const isName = (value: unknown): value is string => typeof value === 'string' && value.trim().length > 0;
+
+/** A person in the room under the id the server gave them. Null until they have sent a usable name. */
+export function toUser(id: string | undefined, name: unknown): CollaborationUser | null {
+  return id && isName(name) ? { id, name, color: getColor(id) } : null;
 }
 
-function createName(seed: string): string {
-  return uniqueNamesGenerator({ dictionaries: [adjectives, animals], separator: ' ', style: 'capital', seed });
-}
-
-export function isUser(value: unknown): value is CollaborationUser {
-  const user = value as CollaborationUser | null;
-  return [user?.id, user?.name, user?.color].every((field) => typeof field === 'string' && field.length > 0);
-}
-
-export function setStoredUser(user: CollaborationUser): void {
+function readOldName(): unknown {
   try {
-    localStorage.setItem(STORAGE_KEY_USER, JSON.stringify(user));
+    return JSON.parse(localStorage.getItem(STORAGE_KEY_OLD_USER) ?? 'null')?.name;
+  } catch {
+    return undefined;
+  }
+}
+
+export function storeName(name: string): void {
+  try {
+    localStorage.setItem(STORAGE_KEY_NAME, name);
   } catch {
     return;
   }
 }
 
-function getStoredUser(): CollaborationUser | null {
-  try {
-    const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY_USER) ?? 'null');
-    return isUser(stored) ? stored : null;
-  } catch {
-    return null;
-  }
+function createName(): string {
+  return uniqueNamesGenerator({ dictionaries: [adjectives, animals], separator: ' ', style: 'capital' });
 }
 
-function getOrCreateSecret(): string {
-  const created = crypto.randomUUID();
+export function getOrCreateName(): string {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY_SECRET);
-    if (stored && SECRET.test(stored)) return stored;
-    localStorage.setItem(STORAGE_KEY_SECRET, created);
+    const name = [localStorage.getItem(STORAGE_KEY_NAME), readOldName()].find(isName) ?? createName();
+    storeName(name);
+    localStorage.removeItem(STORAGE_KEY_OLD_USER);
+    localStorage.removeItem(STORAGE_KEY_OLD_SECRET);
+    return name;
   } catch {
-    return created;
+    return createName();
   }
-  return created;
-}
-
-export async function getOrCreateIdentity(): Promise<Identity> {
-  const secret = getOrCreateSecret();
-  const id = await toPublicId(secret);
-  return { secret, user: { id, name: getStoredUser()?.name ?? createName(id), color: getColor(id) } };
 }
