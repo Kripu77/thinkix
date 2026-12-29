@@ -3,7 +3,7 @@ import { fireEvent, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createBoard, Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { SyncBusProvider, useSyncBus, type BoardElement } from '@thinkix/collaboration';
-import { BoardSwitcher, useAutoSave, useBoardStore } from '@/features/storage';
+import { BoardSwitcher, holdViewport, useAutoSave, useBoardStore } from '@/features/storage';
 import type { Board } from '@thinkix/storage';
 
 vi.mock('posthog-js', () => ({ default: { capture: vi.fn() } }));
@@ -59,6 +59,27 @@ describe('useAutoSave', () => {
     vi.runAllTimers();
     expect(saveBoard).toHaveBeenCalledOnce();
     expect(saveBoard.mock.calls[0][0]).toEqual({ id: 'a', viewport: { zoom: 2 } });
+  });
+
+  it('saves a held view in place of the one on screen, and not at all when only that one moves', async () => {
+    const { canvas } = mountAutoSave('a');
+    const move = async (zoom: number) => {
+      Transforms.setViewport(canvas, { zoom });
+      await Promise.resolve();
+    };
+    await move(2);
+    holdViewport(canvas, canvas.viewport);
+    await move(9);
+    vi.runAllTimers();
+    expect(saveBoard).toHaveBeenCalledExactlyOnceWith({ id: 'a', viewport: { zoom: 2 } }, undefined);
+
+    await move(8);
+    vi.runAllTimers();
+    expect(saveBoard).toHaveBeenCalledOnce();
+
+    await draw(canvas);
+    vi.runAllTimers();
+    expect(saveBoard.mock.lastCall?.[0]).toMatchObject({ elements: [shape], viewport: { zoom: 2 } });
   });
 
   it('tries again with the shapes after a save that failed, even if only the view moves', async () => {
