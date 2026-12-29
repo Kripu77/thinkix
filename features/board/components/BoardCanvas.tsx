@@ -33,8 +33,6 @@ import { withGrid } from '../grid';
 import { useBoardState } from '../hooks/use-board-state';
 import { DRAWING_TOOLS } from '@/shared/constants';
 import { ReleaseElements } from './ReleaseElements';
-import { SelectionToolbar } from '@/features/toolbar';
-import { GridToolbar } from '../grid/components';
 import { useCommentMode } from '@/features/comments';
 import { useAutoSave } from '@/features/storage';
 import { PencilModeIndicator } from './PencilModeIndicator';
@@ -60,7 +58,6 @@ export interface BoardCanvasProps {
   boardData?: StorageBoard | null;
   // Run after the shape plugins. Pass the same array on every render.
   plugins: PlaitPlugin[];
-  isInTalk: boolean;
 }
 
 const DEFAULT_BOARD_OPTIONS: PlaitBoardOptions = {
@@ -156,7 +153,6 @@ function BoardCanvasInner({
   children,
   boardData,
   plugins: featurePlugins,
-  isInTalk,
 }: BoardCanvasProps) {
   const { board, setBoard, state, setCurrentBoardId, setPencilMode } = useBoardState();
   const { isPlacing } = useCommentMode();
@@ -244,12 +240,6 @@ function BoardCanvasInner({
         <RemoteSyncHandler onElementsChange={setValue} />
         <HanddrawnSync enabled={state.handdrawn} />
         <PencilModeIndicator />
-        {!isInTalk && (
-          <>
-            <SelectionToolbar />
-            <GridToolbar />
-          </>
-        )}
         {children}
       </Wrapper>
     </div>

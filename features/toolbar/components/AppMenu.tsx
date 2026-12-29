@@ -72,7 +72,7 @@ import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/co
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { CursorMenuItems } from '@/features/collaboration/components/cursor-menu-items';
 import { toggleCursors, useCursorVisibility } from '@/features/collaboration/cursor-store';
-import { usePresentAction } from '@/features/present';
+import { useIsInTalk, usePresentAction } from '@/features/present';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { ALL_TOOLS, SPONSORS_URL, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteAction, type PaletteGroup } from './CommandPalette';
@@ -117,6 +117,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const toggleCommentsHidden = useCommentStore((state) => state.toggleHidden);
   const { isHidden: areCommentsHidden } = useCommentMemory();
   const cursorVisibility = useCursorVisibility();
+  const isInTalk = useIsInTalk();
   const present = usePresentAction();
   const { state: boardState, setActiveTool, toggleHanddrawn } = useBoardState();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -210,10 +211,11 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   });
 
   useEffect(() => {
+    if (isInTalk) return;
     const listener = (event: KeyboardEvent) => handleShortcut(event);
     window.addEventListener('keydown', listener);
     return () => window.removeEventListener('keydown', listener);
-  }, []);
+  }, [isInTalk]);
 
   const currentThemeMode = getBoardThemeMode(board.theme);
   const currentThemeLabel =

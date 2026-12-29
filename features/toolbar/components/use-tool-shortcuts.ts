@@ -5,6 +5,7 @@ import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { toggleCursors } from '@/features/collaboration/cursor-store';
 import { useCommentMode, useCommentStore } from '@/features/comments';
+import { useIsInTalk } from '@/features/present';
 import { DEFAULT_TOOL, TOOL_SHORTCUTS } from '@/shared/constants';
 
 const KEEPS_ITS_KEYS = 'form, input, textarea, [contenteditable="true"], [role="dialog"], [role="menu"], [role="slider"]';
@@ -13,6 +14,7 @@ export function useToolShortcuts(): void {
   const { board, state, setActiveTool } = useBoardState();
   const { isCommenting, toggle: toggleCommenting } = useCommentMode();
   const { stopCommenting, toggleHidden } = useCommentStore.getState();
+  const isInTalk = useIsInTalk();
   const isInRoom = useOptionalYjsCollaboration() !== null;
 
   const findAction = (board: PlaitBoard, { key, shiftKey }: KeyboardEvent) => {
@@ -43,8 +45,9 @@ export function useToolShortcuts(): void {
   });
 
   useEffect(() => {
+    if (isInTalk) return;
     const listener = (event: KeyboardEvent) => handleKeyDown(event);
     window.addEventListener('keydown', listener, { capture: true });
     return () => window.removeEventListener('keydown', listener, { capture: true });
-  }, []);
+  }, [isInTalk]);
 }

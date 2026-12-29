@@ -343,7 +343,7 @@ export function SelectionToolbar() {
         style={floatingStyles}
         data-testid="selection-toolbar"
         data-state={showToolbar ? 'open' : 'closed'}
-        className={cn(THEME.toolbar.container, 'motion-popup z-[70] w-max origin-bottom max-sm:gap-0')}
+        className={cn(THEME.toolbar.container, 'motion-popup pointer-events-auto z-[70] w-max origin-bottom max-sm:gap-0')}
         inert={!showToolbar}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}

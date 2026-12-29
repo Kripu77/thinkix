@@ -28,8 +28,10 @@ const BoardCanvas = dynamic(() => import('@/features/board').then((mod) => mod.B
 });
 const BoardToolbar = dynamic(() => import('@/features/toolbar').then((mod) => mod.BoardToolbar), { ssr: false });
 const UndoRedoButtons = dynamic(() => import('@/features/toolbar').then((mod) => mod.UndoRedoButtons), { ssr: false });
+const SelectionToolbar = dynamic(() => import('@/features/toolbar').then((mod) => mod.SelectionToolbar), { ssr: false });
 const ZoomToolbar = dynamic(() => import('@/features/toolbar').then((mod) => mod.ZoomToolbar), { ssr: false });
 const AppMenu = dynamic(() => import('@/features/toolbar').then((mod) => mod.AppMenu), { ssr: false });
+const GridToolbar = dynamic(() => import('@/features/board/grid/components').then((mod) => mod.GridToolbar), { ssr: false });
 const FrameList = dynamic(() => import('@/features/frames').then((mod) => mod.FrameList), { ssr: false });
 const FrameListButton = dynamic(() => import('@/features/frames').then((mod) => mod.FrameListButton), { ssr: false });
 const PresentButton = dynamic(() => import('@/features/present').then((mod) => mod.PresentButton), { ssr: false });
@@ -64,8 +66,23 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isInTalk, toggleAgent]);
 
-  const chrome = (
-    <>
+  // Hiding waits for the fade. Showing does not, because the keyboard goes back to a button at once.
+  const fade = isInTalk
+    ? 'invisible opacity-0 transition-[opacity,visibility] duration-200'
+    : 'transition-opacity duration-200';
+
+  const bars = (
+    <div
+      className={cn(
+        'pointer-events-none @container absolute inset-0 z-50',
+        fade,
+        // The board takes the pane's place at once. The bars stay where they were while they fade.
+        isInTalk && isAgentOpen && 'sm:right-(--agent-width)',
+      )}
+      inert={isInTalk}
+    >
+      <SelectionToolbar />
+      <GridToolbar />
       <Templates isShared={roomId !== null} />
       <FrameList />
       <BoardLayoutSlots
@@ -129,7 +146,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
           </>
         }
       />
-    </>
+    </div>
   );
 
   return (
@@ -139,15 +156,15 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
     >
       <main className="@container relative isolate h-full" ref={areaRef}>
         <RoomContent onLeave={onLeave} roomId={openRoomId}>
-          <BoardCanvas boardData={currentBoard} isInTalk={isInTalk} plugins={FEATURE_PLUGINS}>
+          <BoardCanvas boardData={currentBoard} plugins={FEATURE_PLUGINS}>
             <BoardComments isShown={showsComments} />
             {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
             <PresentMode />
-            {!isInTalk && chrome}
+            {bars}
           </BoardCanvas>
         </RoomContent>
       </main>
-      <div hidden={isInTalk}>
+      <div className={fade} inert={isInTalk}>
         <AgentPane width={agentWidth} onWidthChange={setAgentWidth} />
       </div>
       <Toaster />

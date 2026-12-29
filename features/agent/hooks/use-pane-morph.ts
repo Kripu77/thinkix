@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useAgentStore } from '../agent-store';
 
-const BOARD_CONTROLS = '.board-wrapper > .absolute, [data-moves-with-pane]';
+const BOARD_CONTROLS = '[data-moves-with-pane]';
 const LONGEST_SLIDE = 500;
 
 export function usePaneMorph(isOpen: boolean) {

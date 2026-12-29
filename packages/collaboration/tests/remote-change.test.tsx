@@ -63,7 +63,7 @@ async function openRoom(elements: PlaitElement[]) {
     <TooltipProvider>
       <BoardProvider>
         <SyncBusProvider>
-          <BoardCanvas isInTalk={false} plugins={NO_PLUGINS} />
+          <BoardCanvas plugins={NO_PLUGINS} />
           <Room />
         </SyncBusProvider>
       </BoardProvider>

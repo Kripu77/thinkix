@@ -30,7 +30,10 @@ export function BoardLayoutSlots({ topLeft, topCenter, topRight, bottomLeft }: B
           </div>
         </div>
       </div>
-      <div className="absolute bottom-4 left-4 z-50 flex items-center gap-2 @max-[1200px]:right-4 @max-[1200px]:left-auto">
+      <div
+        className="pointer-events-auto absolute bottom-4 left-4 z-50 flex items-center gap-2 @max-[1200px]:right-4 @max-[1200px]:left-auto"
+        data-moves-with-pane
+      >
         {bottomLeft}
       </div>
     </>

@@ -10,11 +10,13 @@ import {
   TooltipTrigger,
 } from '@thinkix/ui';
 import { useUndoRedo } from '@thinkix/collaboration';
+import { useIsInTalk } from '@/features/present';
 import { THEME } from '@/shared/constants';
 import posthog from 'posthog-js';
 import { keepBoardFocus } from './keep-board-focus';
 
 export function UndoRedoButtons() {
+  const isInTalk = useIsInTalk();
   const board = useBoard();
   const { canUndo, canRedo, undoStackSize, redoStackSize, isCollaborationMode, undo, redo } = useUndoRedo(board);
 
@@ -29,6 +31,7 @@ export function UndoRedoButtons() {
   };
 
   useEffect(() => {
+    if (isInTalk) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || !(event.metaKey || event.ctrlKey) || event.altKey) {
         return;
@@ -61,7 +64,7 @@ export function UndoRedoButtons() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [canRedo, canUndo, redo, undo]);
+  }, [canRedo, canUndo, isInTalk, redo, undo]);
 
   const buttons = [
     { action: 'undo', label: 'Undo', Icon: ArrowUUpLeftIcon, disabled: !canUndo },

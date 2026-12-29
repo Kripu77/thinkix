@@ -24,10 +24,11 @@ export function GridToolbar() {
 
   return (
     <div
+      data-moves-with-pane
       data-testid="canvas-mode-toolbar"
       className={cn(
         THEME.control.container,
-        'absolute right-4 bottom-4 @max-[1200px]:bottom-18',
+        'pointer-events-auto absolute right-4 bottom-4 @max-[1200px]:bottom-18',
       )}
     >
       <DropdownMenu>
