@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties, type Ref } from 'react';
+import { useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
 import { HintButton, LogoMark, Toaster, cn } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
@@ -13,6 +13,7 @@ import {
 } from '@/features/collaboration';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { withFrames } from '@/features/frames/plugin/with-frames';
+import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { isShortcut } from '@/features/board/utils/keyboard';
 import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
@@ -55,16 +56,14 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
   const isInTalk = useIsInTalk();
   const showsComments = useShowsComments();
 
-  useEffect(() => {
-    if (isInTalk) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
+  useWindowKeys(
+    (event) => {
       if (!isShortcut('j', event)) return;
       event.preventDefault();
       if (!event.repeat) toggleAgent();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isInTalk, toggleAgent]);
+    },
+    { isOff: isInTalk },
+  );
 
   const fade = getFadeClass(!isInTalk);
 

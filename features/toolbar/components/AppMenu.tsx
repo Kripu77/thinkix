@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowClockwiseIcon,
   ChatCircleIcon,
@@ -77,6 +77,7 @@ import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { ALL_TOOLS, SPONSORS_URL, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteAction, type PaletteGroup } from './CommandPalette';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
+import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { redrawBoard, syncElementsForBoardTheme } from '@/features/board/utils';
 import { isShortcut } from '@/features/board/utils/keyboard';
 import posthog from 'posthog-js';
@@ -202,21 +203,15 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       posthog.capture('board_cleared', { element_count: elementCount });
     });
 
-  const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
+  const handleShortcut = (event: KeyboardEvent) => {
     const openPalette = () => setIsPaletteOpen((open) => !open);
     const handlers = { k: openPalette, o: handleOpenFile, s: handleSaveFile };
     const handler = Object.entries(handlers).find(([key]) => isShortcut(key, event))?.[1];
     if (!handler) return;
     event.preventDefault();
     if (!isBusy && !event.repeat) void handler();
-  });
-
-  useEffect(() => {
-    if (isInTalk) return;
-    const listener = (event: KeyboardEvent) => handleShortcut(event);
-    window.addEventListener('keydown', listener);
-    return () => window.removeEventListener('keydown', listener);
-  }, [isInTalk]);
+  };
+  useWindowKeys(handleShortcut, { isOff: isInTalk });
 
   const currentThemeMode = getBoardThemeMode(board.theme);
   const currentThemeLabel =

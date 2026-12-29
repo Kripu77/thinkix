@@ -1,8 +1,8 @@
-import { useEffect, useEffectEvent } from 'react';
 import { getSelectedElements, PlaitBoard } from '@plait/core';
 import { MindElement } from '@plait/mind';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { keepsItsKeys } from '@/features/board/utils/keyboard';
 import { toggleCursors } from '@/features/collaboration/cursor-store';
 import { useCommentMode, useCommentStore } from '@/features/comments';
@@ -31,7 +31,7 @@ export function useToolShortcuts(): void {
     return tool && !shiftKey ? () => setActiveTool(tool) : undefined;
   };
 
-  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+  const handleKeyDown = (event: KeyboardEvent) => {
     if (!board || event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.repeat) return;
     if (keepsItsKeys(event.target)) return;
     if (PlaitBoard.hasBeenTextEditing(board)) return;
@@ -41,12 +41,6 @@ export function useToolShortcuts(): void {
     event.preventDefault();
     event.stopPropagation();
     act();
-  });
-
-  useEffect(() => {
-    if (isInTalk) return;
-    const listener = (event: KeyboardEvent) => handleKeyDown(event);
-    window.addEventListener('keydown', listener, { capture: true });
-    return () => window.removeEventListener('keydown', listener, { capture: true });
-  }, [isInTalk]);
+  };
+  useWindowKeys(handleKeyDown, { isOff: isInTalk, capture: true });
 }

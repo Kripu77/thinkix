@@ -1,7 +1,8 @@
-import { useEffect, useEffectEvent } from 'react';
+import { useEffect } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { isShortcut, keepsItsKeys } from '@/features/board/utils/keyboard';
 import { Audience } from './Audience';
 import { Fade } from './Fade';
@@ -12,19 +13,15 @@ import { usePresentAction } from './use-present-action';
 
 function PresentShortcut() {
   const { run } = usePresentAction();
-  const start = useEffectEvent(run);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
+  useWindowKeys(
+    (event) => {
       if (!isShortcut('enter', event) || keepsItsKeys(event.target)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (!event.repeat) start();
-    };
-    window.addEventListener('keydown', handleKeyDown, { capture: true });
-    return () => window.removeEventListener('keydown', handleKeyDown, { capture: true });
-  }, []);
-
+      if (!event.repeat) run();
+    },
+    { capture: true },
+  );
   return null;
 }
 

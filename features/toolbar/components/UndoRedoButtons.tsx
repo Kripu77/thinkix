@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
 import { ArrowUUpLeftIcon, ArrowUUpRightIcon } from '@phosphor-icons/react';
 import { useBoard } from '@plait-board/react-board';
 import { HintButton } from '@thinkix/ui';
 import { useUndoRedo } from '@thinkix/collaboration';
+import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { isField, isShortcut } from '@/features/board/utils/keyboard';
 import { useIsInTalk } from '@/features/present';
 import { THEME } from '@/shared/constants';
@@ -26,9 +26,8 @@ export function UndoRedoButtons() {
     else redo();
   };
 
-  useEffect(() => {
-    if (isInTalk) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
+  useWindowKeys(
+    (event) => {
       if (event.defaultPrevented || isField(event.target)) return;
       if (isShortcut('z', event) && canUndo) {
         event.preventDefault();
@@ -37,11 +36,9 @@ export function UndoRedoButtons() {
         event.preventDefault();
         redo();
       }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [canRedo, canUndo, isInTalk, redo, undo]);
+    },
+    { isOff: isInTalk },
+  );
 
   const buttons = [
     { action: 'undo', label: 'Undo', Icon: ArrowUUpLeftIcon, disabled: !canUndo },
