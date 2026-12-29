@@ -213,6 +213,12 @@
   touch-action: none;
 }
 
+/* Plait sizes a mind map's main node for ROOT_TOPIC_FONT_SIZE. */
+.plait-board-container .root > .text .plait-text-container {
+  font-size: 18px;
+  line-height: 27px;
+}
+
 .dark .plait-board-container :is(.plait-text-container, .slate-editable-container) {
   color: #f8fafc;
 }
@@ -274,6 +280,17 @@
     0 0 / 200% 100%;
   background-clip: text;
   color: transparent;
+}
+
+.shimmer-glint {
+  animation: glint 1.8s ease-in-out infinite;
+  mask: linear-gradient(110deg, black 40%, rgb(0 0 0 / 30%) 50%, black 60%) 100% 0 / 300% 100%;
+}
+
+@keyframes glint {
+  to {
+    mask-position: 0 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
