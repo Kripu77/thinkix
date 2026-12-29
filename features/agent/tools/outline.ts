@@ -117,7 +117,7 @@ function arrange(drawing: Drawing, elements: PlaitElement[]): Drawing {
   };
 }
 
-const rectOf = ({ points = [], angle = 0 }: PlaitElement) => getRectangleByAngle(RectangleClient.getRectangleByPoints(points), angle);
+export const rectOf = ({ points = [], angle = 0 }: PlaitElement) => getRectangleByAngle(RectangleClient.getRectangleByPoints(points), angle);
 
 export function readOutline(elements: PlaitElement[]): Drawing[] {
   const rectById = new Map(elements.map((element) => [element.id, rectOf(element)]));

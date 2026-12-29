@@ -9,10 +9,10 @@ import {
 } from '@plait/core';
 import { ArrowLineShape, BasicShapes, getArrowLinePoints, getArrowLineTextRectangle, type PlaitGeometry } from '@plait/draw';
 import { attach, positionOnLine } from '@thinkix/mermaid-to-thinkix/elements';
-import { getFitPoints, getFrameRect, getMembers, isFrame, updateElement, type Frame } from '@thinkix/plait-utils';
+import { getFrameRect, getMembers, getPointsAround, isFrame, updateElement, type Frame } from '@thinkix/plait-utils';
 import { animateEdit, focusBounds, getSafeInsertPosition } from '@/features/board/utils';
 import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize } from '../drawing/graph-layout';
-import { contains, readOutline, walkParts, type Join, type Part } from './outline';
+import { contains, readOutline, rectOf, walkParts, type Join, type Part } from './outline';
 import { moveTo } from './placement';
 import { getElementCategory, getElementText } from './serializer';
 
@@ -145,12 +145,15 @@ function findTaken(board: PlaitBoard, elements: PlaitElement[], moving: Set<stri
     .map((element) => getBoundingRectangleByElements(board, [element], true));
 }
 
-function growFrame(board: PlaitBoard, frame: Frame): void {
+function growFrame(board: PlaitBoard, frame: Frame, moved: Map<string, unknown>): void {
   const members = getMembers(board.children, [frame]);
-  const points = getFitPoints(board, members);
-  const rect = RectangleClient.getRectangleByPoints(points);
-  if (contains(getFrameRect(frame), getBoundingRectangleByElements(board, members, true))) return;
+  // Until the board redraws, Plait measures an arrow by its old boxes.
+  const rects = members.map((item) => (moved.has(item.id) ? rectOf(item) : getBoundingRectangleByElements(board, [item], true)));
+  const held = RectangleClient.getBoundingRectangle(rects);
+  if (contains(getFrameRect(frame), held)) return;
 
+  const points = getPointsAround(held);
+  const rect = RectangleClient.getRectangleByPoints(points);
   updateElement(board, frame.id, { points });
   const kept = new Set([frame, ...members].map(({ id }) => id));
   const isTaken = findTaken(board, board.children, kept).some((taken) => RectangleClient.isHit(taken, rect));
@@ -233,7 +236,7 @@ export async function arrange(board: PlaitBoard, direction: 'right' | 'down', co
   before.forEach(({ id }, index) => {
     if (changes.has(id)) Transforms.setNode(board, changes.get(id)!, [index]);
   });
-  if (home) growFrame(board, home);
+  if (home) growFrame(board, home, changes);
   animateEdit(board, before);
   if (PlaitBoard.getHost(board)) {
     const shown = board.children.filter(({ id }) => (home ? id === home.id : changes.has(id)));

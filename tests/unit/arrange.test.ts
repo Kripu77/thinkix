@@ -217,6 +217,13 @@ it.each([
   expect(board.children).toEqual(before);
 });
 
+it('fits a frame that is too small to what it holds now, not to where that was', async () => {
+  const board = createTestBoard([frame('slide', [0, 60], [600, 130]), ...inFrame('slide', chain('a', 50))]);
+  await run(board, 'arrange down');
+  const { x, y, width, height } = RectangleClient.getBoundingRectangle(['a1', 'a2', 'a3'].map((id) => rectOf(board, id)));
+  expect(rectOf(board, 'slide')).toEqual({ x: x - 40, y: y - 40, width: width + 80, height: height + 80 });
+});
+
 it('leaves a frame as it is while the diagram still fits', async () => {
   const slide = frame('slide', [0, 0], [1600, 900]);
   const board = createTestBoard([slide, ...inFrame('slide', chain('a', 50))]);
