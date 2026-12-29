@@ -29,6 +29,13 @@
       "when": 1798545957875,
       "tag": "0003_sponsors",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798547657254,
+      "tag": "0004_stripe",
+      "breakpoints": true
     }
   ]
 }

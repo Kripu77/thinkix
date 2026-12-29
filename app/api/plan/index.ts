@@ -1,12 +1,12 @@
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, or } from 'drizzle-orm';
 import { account } from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
 import { plans } from '../db/plan-schema';
+import { isProOpen } from './is-pro-open';
 import { isLive } from './sponsor';
 
 export { saveSponsor, saveSponsorEvent } from './sponsor';
-
-const isProOpen = () => process.env.PRO_OPEN === 'true';
+export { cancelSubscriptions, saveStripeEvent } from './subscription';
 
 const findGitHubIds = (userId: string) =>
   connectDatabase()
@@ -14,26 +14,44 @@ const findGitHubIds = (userId: string) =>
     .from(account)
     .where(and(eq(account.userId, userId), eq(account.providerId, 'github')));
 
+const isOwnSponsorship = (userId: string) =>
+  and(eq(plans.source, 'sponsor'), inArray(plans.ownerId, findGitHubIds(userId)));
+
 const findLivePlans = (userId: string) =>
   connectDatabase()
     .select()
     .from(plans)
-    .where(and(isLive(), eq(plans.source, 'sponsor'), inArray(plans.ownerId, findGitHubIds(userId))));
+    .where(and(isLive(), or(isOwnSponsorship(userId), eq(plans.userId, userId))));
 
 export interface Pro {
   payer: string;
   since: Date;
+  paidUntil?: Date;
+}
+
+async function findPaidPlans(userId: string) {
+  if (!isProOpen()) return [];
+  const paid = (await findLivePlans(userId)).flatMap((plan) => (plan.proSince ? [{ ...plan, since: plan.proSince }] : []));
+  return paid.sort((a, b) => a.since.getTime() - b.since.getTime());
 }
 
 export async function findPro(userId: string): Promise<Pro | undefined> {
-  if (!isProOpen()) return undefined;
-  const paid = (await findLivePlans(userId)).flatMap(({ source, ownerId, proSince }) =>
-    proSince ? [{ payer: `${source}:${ownerId}`, since: proSince }] : [],
-  );
-  return paid.sort((a, b) => a.since.getTime() - b.since.getTime())[0];
+  const [first] = await findPaidPlans(userId);
+  if (!first) return undefined;
+  const { source, ownerId, since, paidUntil } = first;
+  return { payer: `${source}:${ownerId}`, since, paidUntil: paidUntil ?? undefined };
 }
 
 export async function readSupport(userId: string) {
-  const [gitHubIds, livePlans] = await Promise.all([findGitHubIds(userId), findLivePlans(userId)]);
-  return { hasGitHub: gitHubIds.length > 0, isSupporter: livePlans.length > 0 };
+  const [gitHubIds, livePlans, paidPlans] = await Promise.all([
+    findGitHubIds(userId),
+    findLivePlans(userId),
+    findPaidPlans(userId),
+  ]);
+  const pro = paidPlans.find(({ source }) => source === 'stripe') ?? paidPlans[0];
+  return {
+    hasGitHub: gitHubIds.length > 0,
+    isSupporter: livePlans.some(({ source }) => source === 'sponsor'),
+    pro: pro && { source: pro.source, state: pro.state, paidUntil: pro.paidUntil, endsAt: pro.endsAt },
+  };
 }
