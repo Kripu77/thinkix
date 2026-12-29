@@ -100,6 +100,15 @@ describe('/api/agent', () => {
     ]);
   });
 
+  it('keeps the ids of what was drawn out of what the assistant is sent', async () => {
+    failWith(401);
+    const output = { type: 'run-result', text: 'Start', exitCode: 0, summary: 'Drew on the board' };
+    const draw = { type: 'tool-draw', toolCallId: 'draw', state: 'output-available', input: { drawing: 'flow' }, output: { ...output, elementIds: ['a1'] } };
+    await (await post({ messages: [userMessage('Draw'), { id: '2', role: 'assistant', parts: [{ type: 'step-start' }, draw] }] })).text();
+    const { messages } = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(messages.at(-1).content[0].content).toBe(JSON.stringify(output));
+  });
+
   it.each([
     ['broken JSON', '{', 400],
     ['no messages', { messages: [] }, 400],

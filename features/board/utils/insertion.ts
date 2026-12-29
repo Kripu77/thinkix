@@ -18,7 +18,6 @@ const logger = createLogger('utils:insertion');
 const INSERTION_PADDING = 100;
 const FOCUS_PADDING = 96;
 const MIN_FOCUS_ZOOM = 0.18;
-const MAX_REVEAL_ELEMENTS = 24;
 const VIEWPORT_ANIMATION_DURATION = 360;
 
 const viewportAnimationFrames = new WeakMap<PlaitBoard, number>();
@@ -173,7 +172,7 @@ const GLIDE_MS = 520;
 const prefersStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Draws each line of an arrow from its start to its end. */
-function drawStrokes(group: SVGGElement): void {
+function drawStrokes(group: SVGGElement, delay: number): void {
   for (const path of group.querySelectorAll('path')) {
     if (path.hasAttribute('stroke-dasharray')) continue;
     const length = path.getTotalLength();
@@ -182,27 +181,28 @@ function drawStrokes(group: SVGGElement): void {
         { strokeDasharray: `${length}`, strokeDashoffset: length },
         { strokeDasharray: `${length}`, strokeDashoffset: 0 },
       ],
-      { duration: STROKE_MS, easing: 'ease-in-out', fill: 'backwards' },
+      { duration: STROKE_MS, delay, easing: 'ease-in-out', fill: 'backwards' },
     );
   }
 }
 
 function revealElements(elements: PlaitElement[]): void {
   const isStill = prefersStill();
-  elements.slice(0, MAX_REVEAL_ELEMENTS).forEach((element, index) => {
+  elements.forEach((element, index) => {
     const group = PlaitElementStatic.getContainerG(element, { suppressThrow: true });
     if (!group?.animate) return;
 
     const isLine = element.type?.includes('line') ?? false;
+    const delay = Math.min(index * 28, 220);
     const start = isStill || isLine ? {} : { transform: 'scale(0.9)', transformOrigin: 'center', transformBox: 'fill-box' };
     const end = isStill || isLine ? {} : { transform: 'none', transformOrigin: 'center', transformBox: 'fill-box' };
     group.animate([{ opacity: 0, ...start }, { opacity: 1, ...end }], {
       duration: isLine ? REVEAL_MS / 2 : REVEAL_MS,
-      delay: Math.min(index * 28, 220),
+      delay,
       easing: EASE_OUT,
       fill: 'backwards',
     });
-    if (isLine && !isStill) drawStrokes(group);
+    if (isLine && !isStill) drawStrokes(group, delay);
   });
 }
 

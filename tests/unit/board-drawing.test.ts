@@ -190,8 +190,9 @@ describe('drawing on the board', () => {
     const drawing = await stream('flow\n  a: First\n  a -> b: Then\n  c: Thi', 5);
     expect(board.children.map(getElementText)).toEqual(['First', 'b', '']);
 
-    await settle(drawing.finish('flow\n  a: First\n  a -> b: Then\n  c: Third'));
+    const report = await settle(drawing.finish('flow\n  a: First\n  a -> b: Then\n  c: Third'));
     expect(board.children).toHaveLength(4);
+    expect(new Set(report?.elementIds)).toEqual(new Set(board.children.map(({ id }) => id)));
     const [first, second, arrow] = board.children;
     expect([arrow.source.boundId, arrow.target.boundId]).toEqual([first.id, second.id]);
     board.undo();

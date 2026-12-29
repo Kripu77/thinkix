@@ -36,6 +36,8 @@ const TOOLS = {
   draw: tool({
     description: toolSchemas.draw.description,
     inputSchema: toolSchemas.draw.parameters,
+    // The ids are for the browser, and a big drawing has hundreds.
+    toModelOutput: ({ output }) => ({ type: 'json', value: { ...output, elementIds: undefined } }),
   }),
   run: tool({
     description: toolSchemas.run.description,

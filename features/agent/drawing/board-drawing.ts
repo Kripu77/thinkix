@@ -114,7 +114,7 @@ export class BoardDrawing {
     if (this.parser.isTooLong) lines.push(`[warning] Only the first ${MAX_LINES} lines were drawn.`);
     const title = this.getTitle();
     const summary = title ? `Drew “${title}”` : 'Drew on the board';
-    return { type: 'run-result', exitCode: 0, text: lines.join('\n'), summary };
+    return { type: 'run-result', exitCode: 0, text: lines.join('\n'), summary, elementIds: elements.map(({ id }) => id) };
   }
 
   private getElements(): PlaitElement[] {
