@@ -424,6 +424,15 @@ test('says how to add the key, and shows what went wrong when a request fails', 
   await expect(page.getByTestId('agent-pane').getByRole('alert')).toContainText('too long');
 });
 
+test('says so when a reply is cut off after a drawing, instead of stopping without a word', async ({ page }) => {
+  await openPane(page, (route) =>
+    fulfillUIMessageStream(route, [...draw(DRAWING).slice(0, -1), { type: 'finish', finishReason: 'interrupted' }]),
+  );
+  await send(page, 'Draw a flow');
+  await expect(page.getByTestId('agent-pane').getByRole('alert')).toContainText('cut off');
+  await expect.poll(() => elementCount(page)).toBe(5);
+});
+
 test('stops a reply that is still on its way', async ({ page }) => {
   await openPane(page, () => new Promise(() => {}));
   await send(page, 'Take your time');

@@ -2,13 +2,17 @@ import { createAnthropic, type AnthropicLanguageModelOptions } from '@ai-sdk/ant
 import {
   APICallError,
   convertToModelMessages,
+  createUIMessageStreamResponse,
   isReasoningUIPart,
+  isStaticToolUIPart,
+  isStepCount,
   isTextUIPart,
   RetryError,
   safeValidateUIMessages,
-  stepCountIs,
   streamText,
+  type TextStreamPart,
   tool,
+  toUIMessageStream,
   type UIMessage,
 } from 'ai';
 import { z } from 'zod';
@@ -57,6 +61,13 @@ const TOOLS = {
 const requestSchema = z.object({
   messages: z.array(z.looseObject({ role: z.string() })).min(1),
 });
+
+const PART_TYPES = new Set(['text', 'reasoning', 'step-start', 'data-context']);
+const TOOL_STATES = new Set(['input-streaming', 'input-available', 'output-available', 'output-error']);
+
+// The AI SDK acts on other parts it accepts: it fetches linked files and runs tools the client says were approved.
+const isWrittenHere = (part: UIMessage['parts'][number]) =>
+  isStaticToolUIPart(part) ? TOOL_STATES.has(part.state) && !part.approval : PART_TYPES.has(part.type);
 
 // Anthropic refuses a turn with nothing in it, which is what a reply cut off this early leaves behind.
 const isCutOff = (part: UIMessage['parts'][number]) =>
@@ -146,10 +157,8 @@ async function streamReply(history: unknown[], apiKey: string, abortSignal: Abor
     messages: history,
     dataSchemas: { context: boardContextSchema },
   });
-  // The AI SDK downloads linked files from this server, so a client could reach private addresses.
-  const isForbidden = ({ role, parts }: UIMessage) =>
-    role === 'system' || parts.some(({ type }) => type === 'file');
-  if (!validated.success || validated.data.some(isForbidden)) {
+  const isAllowed = ({ role, parts }: UIMessage) => role !== 'system' && parts.every(isWrittenHere);
+  if (!validated.success || !validated.data.every(isAllowed)) {
     return refuse(400, 'The conversation is not valid. Start a new chat.');
   }
 
@@ -168,15 +177,25 @@ async function streamReply(history: unknown[], apiKey: string, abortSignal: Abor
 
   const result = streamText({
     model: createAnthropic({ apiKey })(MODEL.id),
-    system: SYSTEM_PROMPT,
+    instructions: SYSTEM_PROMPT,
     messages,
     tools: TOOLS,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
-    stopWhen: stepCountIs(MAX_SERVER_STEPS),
+    stopWhen: isStepCount(MAX_SERVER_STEPS),
     providerOptions: { anthropic: ANTHROPIC_OPTIONS },
     abortSignal,
     onError: () => undefined,
   });
 
-  return result.toUIMessageStreamResponse({ onError: describeError });
+  // Chats keep every part, and version 6 of the AI SDK refuses this one, so it would break a rollback and open tabs.
+  const stream = result.stream.pipeThrough(
+    new TransformStream<TextStreamPart<typeof TOOLS>, TextStreamPart<typeof TOOLS>>({
+      transform(part, controller) {
+        if (part.type !== 'custom') controller.enqueue(part);
+      },
+    }),
+  );
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({ stream, tools: TOOLS, onError: describeError }),
+  });
 }

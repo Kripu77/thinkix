@@ -23,8 +23,8 @@
     "test:all": "bun run test:run && bun run test:e2e"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "3.0.150",
-    "@ai-sdk/react": "3.0.357",
+    "@ai-sdk/anthropic": "4.0.129",
+    "@ai-sdk/react": "4.0.218",
     "@floating-ui/react": "^0.27.17",
     "@liveblocks/node": "3.14.1",
     "@phosphor-icons/react": "2.1.10",
@@ -42,7 +42,7 @@
     "@streamdown/math": "1.0.2",
     "@upstash/ratelimit": "2.2.4",
     "@upstash/redis": "1.41.1",
-    "ai": "6.0.354",
+    "ai": "7.1.22",
     "browser-fs-access": "^0.38.0",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
