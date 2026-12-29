@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BoardTransforms, PlaitBoard, Transforms } from '@plait/core';
+import { BoardTransforms, PlaitBoard, Transforms, type PlaitElement } from '@plait/core';
 import { STICKY_NOTE_POINTER } from '@/shared/constants';
 import { withStickyNote } from '@/features/board/plugins/with-sticky-note';
 import { estimateStickySize, isStickyColorName } from '@/features/board/utils/sticky-note';
@@ -45,7 +45,7 @@ describe('withStickyNote', () => {
   beforeEach(() => {
     vi.spyOn(Transforms, 'insertNode').mockImplementation(() => {});
     vi.spyOn(BoardTransforms, 'updatePointerType').mockImplementation(() => {});
-    board = { children: [], pointer: STICKY_NOTE_POINTER, ...handlers } as unknown as PlaitBoard;
+    board = { children: [], pointer: STICKY_NOTE_POINTER, viewport: { zoom: 1 }, ...handlers } as unknown as PlaitBoard;
     withStickyNote(board);
   });
 
@@ -58,6 +58,15 @@ describe('withStickyNote', () => {
       [0],
     );
     expect(BoardTransforms.updatePointerType).toHaveBeenCalledWith(board, 'selection');
+  });
+
+  it('centres a full-size note on a click, and draws one from where a drag starts', () => {
+    board.pointerDown(pointerEvent(300, 300));
+    board.pointerUp(pointerEvent(301, 300));
+    board.pointerDown(pointerEvent(300, 300));
+    board.pointerUp(pointerEvent(150, 220));
+    const placed = vi.mocked(Transforms.insertNode).mock.calls.map(([, note]) => (note as PlaitElement).points);
+    expect(placed).toEqual([[[200, 200], [400, 400]], [[150, 150], [300, 300]]]);
   });
 
   it('ignores a release that did not start on the board', () => {

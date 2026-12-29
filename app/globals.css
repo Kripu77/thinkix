@@ -291,6 +291,10 @@
 .dark .rotate-handle [stroke='#333333'] {
   stroke: var(--foreground);
 }
+.dark .plait-board-container .sticky-note :is(.plait-text-container, .slate-editable-container) {
+  color: inherit;
+}
+
 
 .dark .rotate-handle [fill='#333333'] {
   fill: var(--foreground);

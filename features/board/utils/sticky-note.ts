@@ -1,6 +1,7 @@
+import type { ParagraphElement } from '@plait/common';
 import type { PlaitElement } from '@plait/core';
 import { idCreator } from '@plait/core';
-import { createGeometryElement, BasicShapes } from '@plait/draw';
+import { createGeometryElement, BasicShapes, type PlaitGeometry } from '@plait/draw';
 import {
   DEFAULT_STICKY_COLOR,
   STICKY_COLORS,
@@ -8,50 +9,36 @@ import {
   type StickyColorName,
 } from '@/shared/constants';
 
-const STICKY_TEXT_PADDING = 28;
-const STICKY_LINE_HEIGHT = 22;
-const STICKY_CHAR_WIDTH = 8;
-const MIN_STICKY_SIZE = 130;
-const MAX_STICKY_WIDTH = 280;
+export const STICKY_SIZE = 200;
+export const STICKY_PADDING = 20;
+const STICKY_SIZES = [STICKY_SIZE, 240, 280, 320];
+const STICKY_FONT_SIZE = 16;
+const STICKY_LINE_HEIGHT = 24;
+const STICKY_CHAR_WIDTH = 9;
+
+export type StickyNote = PlaitGeometry & { text: ParagraphElement };
+
+export function isStickyNote(element: PlaitElement): element is StickyNote {
+  return element.subtype === STICKY_SUBTYPE && element.shape === BasicShapes.rectangle && Boolean(element.text);
+}
 
 export function isStickyColorName(value: string): value is StickyColorName {
   return Object.hasOwn(STICKY_COLORS, value);
 }
 
-export function estimateStickySize(text: string): {
-  width: number;
-  height: number;
-} {
-  if (!text) {
-    return { width: MIN_STICKY_SIZE, height: MIN_STICKY_SIZE };
-  }
+function estimateTextHeight(text: string, width: number): number {
+  const charsPerLine = Math.floor((width - STICKY_PADDING * 2) / STICKY_CHAR_WIDTH);
+  const lineCounts = text.split(/\r?\n/).map((line) => Math.max(1, Math.ceil(line.length / charsPerLine)));
+  const lineCount = lineCounts.reduce((total, count) => total + count, 0);
+  return lineCount * STICKY_LINE_HEIGHT + STICKY_PADDING * 2;
+}
 
-  const lines = text.split(/\r?\n/);
-  const longestLineLength = Math.max(...lines.map((line) => line.length), 1);
-
-  const desiredContentWidth = Math.ceil(longestLineLength * STICKY_CHAR_WIDTH * 0.6);
-  const width = Math.min(
-    MAX_STICKY_WIDTH,
-    Math.max(MIN_STICKY_SIZE, desiredContentWidth + STICKY_TEXT_PADDING),
-  );
-
-  const charsPerLine = Math.max(
-    1,
-    Math.floor((width - STICKY_TEXT_PADDING) / (STICKY_CHAR_WIDTH * 0.6)),
-  );
-  const wrappedLineCount = Math.max(
-    1,
-    lines.reduce(
-      (count, line) => count + Math.max(1, Math.ceil(line.length / charsPerLine)),
-      0,
-    ),
-  );
-  const height = Math.max(
-    MIN_STICKY_SIZE,
-    wrappedLineCount * STICKY_LINE_HEIGHT + STICKY_TEXT_PADDING,
-  );
-
-  return { width, height };
+/** The smallest square note that holds the text, or a taller one when none does. */
+export function estimateStickySize(text: string): { width: number; height: number } {
+  const square = STICKY_SIZES.find((size) => estimateTextHeight(text, size) <= size);
+  if (square) return { width: square, height: square };
+  const width = STICKY_SIZES[STICKY_SIZES.length - 1];
+  return { width, height: estimateTextHeight(text, width) };
 }
 
 export function createStickyNoteElement({
@@ -67,7 +54,7 @@ export function createStickyNoteElement({
 }): PlaitElement {
   const palette = STICKY_COLORS[color];
   const textValue = {
-    children: [{ text }],
+    children: [{ text, 'font-size': String(STICKY_FONT_SIZE) }],
     autoSize: true,
   };
   const element = createGeometryElement(

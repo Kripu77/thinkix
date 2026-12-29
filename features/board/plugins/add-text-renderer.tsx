@@ -28,7 +28,7 @@ export function getTextString(text: SlateElement): string {
 export function normalizeTextValue(text: SlateElement | undefined): SlateElement {
   const children = Array.isArray(text?.children) ? text.children.map((child) => child ?? { text: '' }) : [];
   const isBlank = children.length === 0 || getTextString({ children }) === DEFAULT_CHINESE_TEXT;
-  if (isBlank) return { ...text, children: [{ text: '' }] };
+  if (isBlank) return { ...text, children: [{ ...children[0], text: '' }] };
 
   const isUnchanged = children.every((child, index) => child === text?.children[index]);
   return text && isUnchanged ? text : { ...text, children };

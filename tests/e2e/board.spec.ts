@@ -41,6 +41,25 @@ for (const [tool, saved] of TOOLS) {
   });
 }
 
+test('a click places a note ready to type in, and long text stays inside it', async ({ page }) => {
+  await pickTool(page, 'Sticky note');
+  await page.mouse.click(600, 400);
+  await expect(page.locator('[contenteditable="true"]')).toBeFocused();
+  await page.keyboard.type('Everything the team agreed on today. '.repeat(12));
+
+  const margins = () =>
+    page.locator('.sticky-note').evaluate((note) => {
+      const paper = note.querySelector('path')!.getBoundingClientRect();
+      const text = note.querySelector('[data-slate-string]')!.getBoundingClientRect();
+      return Math.min(text.left - paper.left, text.top - paper.top, paper.right - text.right, paper.bottom - text.bottom);
+    });
+  await expect.poll(margins).toBeGreaterThan(10);
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => JSON.stringify((await savedBoards(page))[0].elements)).toContain('today. "');
+  await page.reload();
+  await expect.poll(margins).toBeGreaterThan(10);
+});
+
 test('delete, duplicate, undo and redo work from the toolbar and the keyboard', async ({ page }) => {
   await pickTool(page, 'rectangle');
   await drag(page, [500, 250], [700, 400]);

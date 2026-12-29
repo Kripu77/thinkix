@@ -10,6 +10,7 @@ import {
   STARRY_BOARD_FILLS,
   type BoardThemeMode,
 } from '@thinkix/shared';
+import { STICKY_SUBTYPE } from '@/shared/constants';
 import { getThinkixMindRootFill, isThinkixMindRootFill } from './mind-theme';
 
 type RichTextLeaf = {
@@ -104,7 +105,7 @@ function isLightFill(fill: string): boolean {
     0.2126 * relativeLuminance(rgb.r) +
     0.7152 * relativeLuminance(rgb.g) +
     0.0722 * relativeLuminance(rgb.b);
-  return luminance > 0.5;
+  return luminance > 0.2;
 }
 
 function hasOpaqueFill(fill: string | undefined): fill is string {
@@ -115,7 +116,7 @@ function hasOpaqueFill(fill: string | undefined): fill is string {
   return !!rgb && rgb.a >= MIN_OPAQUE_ALPHA;
 }
 
-function resolveTextInkForFill(
+export function resolveTextInkForFill(
   effectiveFill: string | undefined,
   theme: BoardThemeMode,
 ): string {
@@ -195,6 +196,16 @@ function syncSlateTextValue(
   return changed ? { ...text, children: nextChildren } : text;
 }
 
+/** A sticky note picks its ink from its paper as it is drawn, so only a chosen color is stored. */
+function clearDefaultInk(text: SlateTextValue | undefined) {
+  const defaultInks: unknown[] = [LIGHT_BOARD_INK.text, DARK_BOARD_INK.text];
+  if (!text?.children?.some((leaf) => defaultInks.includes(leaf?.color))) return text;
+  const children = text.children.map((leaf) =>
+    defaultInks.includes(leaf?.color) ? { ...leaf, color: undefined } : leaf,
+  );
+  return { ...text, children };
+}
+
 function syncElementForBoardTheme(
   element: ThemeSyncElement,
   theme: BoardThemeMode,
@@ -202,6 +213,7 @@ function syncElementForBoardTheme(
   let changed = false;
   const next: ThemeSyncElement = { ...element };
   const targetInk = getBoardInkColors(theme);
+  const isSticky = element.subtype === STICKY_SUBTYPE;
   const targetRootFill = isRootMindElement(element) ? getThinkixMindRootFill(theme) : null;
 
   if (typeof element.strokeColor === 'string') {
@@ -211,7 +223,7 @@ function syncElementForBoardTheme(
       changed = true;
     }
   } else if (
-    (element.type === 'geometry' && element.shape !== 'text') ||
+    (element.type === 'geometry' && element.shape !== 'text' && !isSticky) ||
     element.type === 'arrow' ||
     element.type === 'line'
   ) {
@@ -246,7 +258,7 @@ function syncElementForBoardTheme(
     changed = true;
   }
 
-  const text = syncSlateTextValue(element.text, theme, effectiveFill);
+  const text = isSticky ? clearDefaultInk(element.text) : syncSlateTextValue(element.text, theme, effectiveFill);
   if (text !== element.text) {
     next.text = text;
     changed = true;
