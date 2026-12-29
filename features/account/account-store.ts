@@ -10,6 +10,7 @@ export type Session =
 
 interface AccountStore {
   session: Session;
+  hasAskedForSession: boolean;
   isSignInOpen: boolean;
   openSignIn: () => void;
   closeSignIn: () => void;
@@ -17,6 +18,7 @@ interface AccountStore {
 
 export const useAccountStore = create<AccountStore>((set) => ({
   session: { status: 'loading' },
+  hasAskedForSession: false,
   isSignInOpen: false,
   openSignIn: () => set({ isSignInOpen: true }),
   closeSignIn: () => set({ isSignInOpen: false }),
@@ -43,18 +45,17 @@ async function readSession(): Promise<Session> {
   return found ? { status: 'signed-in', name: found.user.name, email: found.user.email } : { status: 'guest' };
 }
 
-let reading: Promise<void> | undefined;
+function askForSession(): void {
+  useAccountStore.setState({ hasAskedForSession: true });
+  void readSession().then(setSession, () => useAccountStore.setState({ hasAskedForSession: false }));
+}
 
 export function loadSession(): void {
-  reading ??= readSession().then(setSession, () => {
-    reading = undefined;
-  });
+  if (!useAccountStore.getState().hasAskedForSession) askForSession();
 }
 
 function refreshSession(): void {
-  if (document.visibilityState === 'hidden') return;
-  reading = undefined;
-  loadSession();
+  if (document.visibilityState !== 'hidden') askForSession();
 }
 
 export function useSession(): Session {
