@@ -11,7 +11,7 @@ const connections = (...peers: [number, { id: string; [sent: string]: unknown }]
 it('puts the talk that started last first', () => {
   expect(connections([1, { ...user, presenting: at(10) }], [2, { ...user, presenting: at(30) }], [3, { ...user, presenting: at(20) }]))
     .toEqual([2, 3, 1]);
-  expect(connections([2, { ...user, presenting: at(10) }], [1, { ...user, presenting: at(10) }])).toEqual([1, 2]);
+  expect(connections([2, { ...user, presenting: at(10) }], [1, { ...user, presenting: at(10) }])).toEqual([2, 1]);
 });
 
 it('keeps a presenter who shows the whole board', () => {

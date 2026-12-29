@@ -24,7 +24,7 @@ export function usePresentAction(): PresentAction {
       label: 'Follow',
       hint: `Follow ${leader.name}`,
       isReady: true,
-      run: () => setFollowing(leader.connectionId),
+      run: () => setFollowing(leader.presenting.startedAt),
     };
   }
   return {

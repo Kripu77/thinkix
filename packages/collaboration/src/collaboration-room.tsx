@@ -17,8 +17,9 @@ import { LiveblocksYjsProvider } from '@liveblocks/yjs';
 import type { PlaitTheme } from '@plait/core';
 import { BoardDoc } from './board-doc';
 import { keepBrowserCopy } from './browser-copy';
+import { usePresenters } from './hooks/use-presenters';
 import { readPresence, type Presenting } from './presence';
-import { toPresenters, type Presenter } from './presenters';
+import type { Presenter } from './presenters';
 import type { BoardElement, CollaborationUser } from './types';
 import { getColor, getOrCreateName, storeName, toUser } from './user-identity';
 
@@ -36,7 +37,7 @@ interface CollaborationContextValue {
   presenters: Presenter[];
   /** How many people follow what this tab presents. */
   followerCount: number;
-  /** The connection this tab follows, which may have left the room. Null when it follows nobody. */
+  /** The `startedAt` of the talk this tab follows, which may be over. Null when it follows none. */
   following: number | null;
   isConnected: boolean;
   status: Status;
@@ -46,8 +47,8 @@ interface CollaborationContextValue {
   renameUser: (name: string) => void;
   /** Tells the room what this tab presents, or null once it stops. */
   setPresenting: (presenting: Presenting | null) => void;
-  /** Tells the room whose view this tab follows, or null once it lets go. */
-  setFollowing: (connectionId: number | null) => void;
+  /** Tells the room which talk this tab follows, by its `startedAt`, or null once it lets go. */
+  setFollowing: (talk: number | null) => void;
   reconnect: () => void;
 }
 
@@ -150,7 +151,7 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
   const status = useStatus();
   const id = useSelf((self) => self.id) ?? '';
   const user = useMemo(() => ({ id, name, color: getColor(id) }), [id, name]);
-  const connectionId = useSelf((self) => self.connectionId);
+  const myTalk = useSelf((self) => self.presence.presenting?.startedAt);
   const following = useSelf((self) => self.presence.following) ?? null;
   // Cursors and lasers are left out, because this renders the whole page again.
   const sentByOthers = useOthersMapped(
@@ -162,8 +163,8 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
     [sentByOthers],
   );
   const others = useMemo(() => peers.flatMap(({ id, name }) => toUser(id, name) ?? []), [peers]);
-  const presenters = useMemo(() => toPresenters(peers), [peers]);
-  const followerCount = peers.filter(({ following }) => following === connectionId).length;
+  const presenters = usePresenters(peers);
+  const followerCount = peers.filter(({ following }) => following && following === myTalk).length;
   const userCount = peers.length + 1;
   const updateMyPresence = useUpdateMyPresence();
   const setPresenting = useCallback(

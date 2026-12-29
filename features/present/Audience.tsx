@@ -105,8 +105,9 @@ export function Audience() {
   const leaderName = useRef('');
   const arrivedAt = useRef<number | null>(null);
 
+  const newestTalk = newest?.presenting.startedAt;
   const letGo = () => {
-    setDeclinedTalk(newest?.presenting.startedAt ?? null);
+    setDeclinedTalk(newestTalk ?? null);
     setFollowing(null);
   };
 
@@ -114,7 +115,6 @@ export function Audience() {
     if (isConnected) arrivedAt.current ??= Date.now();
   }, [isConnected]);
 
-  const newestId = newest?.connectionId;
   const handleTalkChange = useEffectEvent(() => {
     if (isPresenting) {
       if (following !== null) setFollowing(null);
@@ -122,17 +122,17 @@ export function Audience() {
     }
     if (following === null) {
       const hasJustArrived = arrivedAt.current !== null && Date.now() - arrivedAt.current < ARRIVAL_MS;
-      if (newestId !== undefined && hasJustArrived) setFollowing(newestId);
+      if (newestTalk !== undefined && hasJustArrived) setFollowing(newestTalk);
       return;
     }
-    if (newestId === undefined) {
+    if (newestTalk === undefined) {
       toast(`${leaderName.current} stopped presenting`, { description: 'You can move around freely again.' });
       setFollowing(null);
-    } else if (newestId !== following) {
-      setFollowing(newestId);
+    } else if (newestTalk !== following) {
+      setFollowing(newestTalk);
     }
   });
-  useEffect(() => handleTalkChange(), [newestId, isPresenting]);
+  useEffect(() => handleTalkChange(), [newestTalk, isPresenting]);
 
   useEffect(() => {
     if (leader) leaderName.current = leader.name;
@@ -140,7 +140,7 @@ export function Audience() {
 
   if (!newest || isPresenting) return null;
 
-  const isAsking = !leader && declinedTalk !== newest.presenting.startedAt;
+  const isAsking = !leader && declinedTalk !== newestTalk;
   const followLabel = isAsking ? 'Follow' : `Follow ${newest.name}`;
   return (
     <>
@@ -165,7 +165,7 @@ export function Audience() {
           {/* One button for both, so the keyboard stays on it. */}
           <Button
             key="follow"
-            onClick={() => (leader ? letGo() : setFollowing(newest.connectionId))}
+            onClick={() => (leader ? letGo() : setFollowing(newest.presenting.startedAt))}
             variant={isAsking ? 'default' : 'ghost'}
           >
             {leader ? 'Stop following' : followLabel}

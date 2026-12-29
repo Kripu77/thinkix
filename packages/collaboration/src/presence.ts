@@ -16,7 +16,7 @@ const presenceSchema = z.object({
   name: z.string().nullish().catch(null),
   cursor: cursorSchema.nullish().catch(null),
   presenting: presentingSchema.nullish().catch(null),
-  /** The connection of the presenter whose view this tab follows. */
+  /** The `startedAt` of the talk this tab follows. */
   following: z.number().nullish().catch(null),
 });
 
