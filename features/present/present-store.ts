@@ -1,11 +1,13 @@
 import {
   PlaitBoard,
+  SELECTION_RECTANGLE_BOUNDING_CLASS_NAME,
   Transforms,
   clearSelectedElement,
   getElementById,
   getSelectedElements,
   type PlaitElement,
 } from '@plait/core';
+import { getTextManages } from '@plait/common';
 import { useOptionalYjsCollaboration, type Presenting } from '@thinkix/collaboration';
 import { sortFrames, type Camera } from '@thinkix/frames';
 import { toast } from '@thinkix/ui';
@@ -55,9 +57,12 @@ export function enterTalk(board: PlaitBoard): Camera {
   usePresentStore.setState({ showsComments: false });
   // One left from before would cover the bar.
   toast.dismiss();
+  getSelectedElements(board).flatMap(getTextManages).forEach((text) => text.exitCallback?.());
   // Plait takes keys, copy and paste only while the board has a selection.
   clearSelectedElement(board);
   Transforms.setSelection(board, null);
+  // Plait leaves this box drawn while the hand tool is on.
+  PlaitBoard.getActiveHost(board).querySelector(`.${SELECTION_RECTANGLE_BOUNDING_CLASS_NAME}`)?.remove();
   return home;
 }
 

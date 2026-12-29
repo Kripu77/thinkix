@@ -8,6 +8,7 @@ const PHONE = { width: 500, height: 800 };
 const card = (page: Page) => page.getByTestId('follow-card');
 const button = (page: Page, name: string) => card(page).getByRole('button', { name });
 const cursors = (page: Page) => page.getByTestId('remote-cursor');
+const selection = (page: Page) => page.locator('.board-active-svg .selection-rectangle');
 const laser = (page: Page) => page.locator('canvas.laser-pointer');
 
 async function openSharedRoom(browser: Browser) {
@@ -49,7 +50,11 @@ test('a guest follows a talk on a smaller screen, lets go, rejoins, and stays wh
   await expect(card(guest)).not.toContainText('is presenting');
   await expectView(guest, before);
 
+  await guest.mouse.click(250, 650);
+  await guest.keyboard.press(`${MOD}+a`);
+  await expect(selection(guest)).not.toHaveCount(0);
   await button(guest, 'Follow Ada').click();
+  await expect(selection(guest)).toHaveCount(0);
   await expectFitted(card(guest), first);
   await expect(host.getByTestId('talk-bar')).toContainText('1');
   await host.keyboard.press('ArrowRight');
