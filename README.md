@@ -211,6 +211,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 See [SECURITY.md](SECURITY.md).
 
+## Support Thinkix
+
+Thinkix is free and open source. [Sponsors](https://github.com/sponsors/Kripu77) help pay for hosting and the AI everyone uses for free.
+
 ## License
 
 [MIT](LICENSE)
