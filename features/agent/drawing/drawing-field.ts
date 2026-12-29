@@ -1,8 +1,6 @@
 import { PlaitBoard, getViewportOrigination, type Point, type RectangleClient } from '@plait/core';
 
-const RIDGE_SPACING = 22;
-const RIDGE_HEIGHT = 16;
-const STEP = 18;
+const DOT_SPACING = 20;
 const MIN_SCREEN_SPACING = 14;
 const REACH = 200;
 const RIPPLE_SPEED = 0.45;
@@ -22,13 +20,6 @@ function getGlow(x: number, y: number, seconds: number): number {
   const across = Math.sin(x * 0.011 + seconds * 1.3 + 2 * Math.sin(y * 0.008 + seconds * 0.6));
   const down = Math.sin(y * 0.013 - seconds * 1.1 + 1.7 * Math.sin(x * 0.007 - seconds * 0.5));
   return clamp(across * down) ** 1.5;
-}
-
-/** How far a ridge of sand bends away from a straight line. */
-function getDrift(x: number, y: number, seconds: number): number {
-  const swell = Math.sin(x * 0.006 + y * 0.004 + seconds * 0.35);
-  const crest = Math.sin(x * 0.013 - y * 0.009 - seconds * 0.5 + swell);
-  return RIDGE_HEIGHT * (swell + 0.45 * crest);
 }
 
 function getDistance([x, y]: Point, rect: RectangleClient): number {
@@ -123,57 +114,40 @@ export class DrawingField {
       this.shapes.set(key, ease(rect, this.targets.get(key)!, this.isStill ? 1 : FOLLOW));
     }
     const view = { x: originX, y: originY, width: clientWidth / zoom, height: clientHeight / zoom };
-    this.drawRidges(context, view, zoom, now);
+    this.drawDots(context, view, zoom, now);
     this.drawPlaceholders(context, zoom, now);
   };
 
-  private drawRidges(context: CanvasRenderingContext2D, view: RectangleClient, zoom: number, now: number) {
-    let scale = 1;
-    while (RIDGE_SPACING * scale * zoom < MIN_SCREEN_SPACING) scale *= 2;
-    const spacing = RIDGE_SPACING * scale;
-    const step = STEP * scale;
+  private drawDots(context: CanvasRenderingContext2D, view: RectangleClient, zoom: number, now: number) {
+    let spacing = DOT_SPACING;
+    while (spacing * zoom < MIN_SCREEN_SPACING) spacing *= 2;
     const { x, y, width, height } = this.area;
-    const startX = Math.floor(Math.max(x - REACH, view.x) / step) * step;
-    const startY = Math.floor(Math.max(y - REACH, view.y) / spacing) * spacing;
+    const startX = Math.ceil(Math.max(x - REACH, view.x) / spacing) * spacing;
+    const startY = Math.ceil(Math.max(y - REACH, view.y) / spacing) * spacing;
     const endX = Math.min(x + width + REACH, view.x + view.width);
-    const endY = Math.min(y + height + REACH, view.y + view.height) + spacing;
+    const endY = Math.min(y + height + REACH, view.y + view.height);
     const seconds = this.isStill ? 0 : now / 1000;
     const boxes = [...this.shapes].filter(([key]) => !key.endsWith('/frame')).map(([, rect]) => rect);
     const shapes = [...boxes, ...this.labels];
 
-    for (let ridgeY = startY; ridgeY <= endY; ridgeY += spacing) {
-      let from: Point = [startX, ridgeY + getDrift(startX, ridgeY, seconds)];
-      for (let ridgeX = startX + step; ridgeX <= endX; ridgeX += step) {
-        const to: Point = [ridgeX, ridgeY + getDrift(ridgeX, ridgeY, seconds)];
-        this.drawRidge(context, from, to, shapes, zoom, now);
-        from = to;
+    for (let dotX = startX; dotX <= endX; dotX += spacing) {
+      for (let dotY = startY; dotY <= endY; dotY += spacing) {
+        const dot: Point = [dotX, dotY];
+        const reach = clamp(1 - getDistance(dot, this.area) / REACH);
+        if (reach === 0 || shapes.some((rect) => getDistance(dot, rect) < CLEARANCE)) continue;
+
+        const glow = getGlow(dotX, dotY, seconds);
+        const ripple = this.getRipple(dot, now);
+        const light = clamp(glow + ripple);
+        context.fillStyle = this.colors.ochre;
+        if (light > 0.45) context.fillStyle = this.colors.gold;
+        if (ripple > 0.2) context.fillStyle = this.colors.gum;
+        context.globalAlpha = reach * (0.35 + 0.65 * light);
+        context.beginPath();
+        context.arc(dotX, dotY, (1.1 + 2.2 * light) / Math.sqrt(zoom), 0, Math.PI * 2);
+        context.fill();
       }
     }
-  }
-
-  private drawRidge(
-    context: CanvasRenderingContext2D,
-    from: Point,
-    to: Point,
-    shapes: RectangleClient[],
-    zoom: number,
-    now: number,
-  ) {
-    const reach = clamp(1 - getDistance(to, this.area) / REACH);
-    if (reach === 0 || shapes.some((rect) => getDistance(to, rect) < CLEARANCE || getDistance(from, rect) < CLEARANCE)) return;
-
-    const glow = getGlow(to[0], to[1], this.isStill ? 0 : now / 1000);
-    const ripple = this.getRipple(to, now);
-    const light = clamp(glow + ripple);
-    context.strokeStyle = this.colors.ochre;
-    if (light > 0.45) context.strokeStyle = this.colors.gold;
-    if (ripple > 0.2) context.strokeStyle = this.colors.gum;
-    context.globalAlpha = reach * (0.36 + 0.64 * light);
-    context.lineWidth = (1.2 + 2.2 * light) / Math.sqrt(zoom);
-    context.beginPath();
-    context.moveTo(...from);
-    context.lineTo(...to);
-    context.stroke();
   }
 
   private drawPlaceholders(context: CanvasRenderingContext2D, zoom: number, now: number) {
