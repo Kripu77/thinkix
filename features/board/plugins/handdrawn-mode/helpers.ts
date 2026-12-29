@@ -15,8 +15,7 @@ const ROUGH_DRAW_METHODS = new Set([
   'path',
 ]);
 
-// Rough strokes use C commands, so anything else came straight from Plait.
-const CLEAN_PATH_RE = /^[MLQ\s\d.e+-]+Z?$/;
+const UNSKETCHED_PATH_RE = /^[MLQ\s\d.e+-]+Z?$/;
 
 let currentDrawingElement: PlaitElement | null = null;
 
@@ -79,7 +78,7 @@ export function sketchPlainPaths(g: SVGGElement, roughSVG: RoughSVG): void {
   for (const path of g.querySelectorAll('path')) {
     const d = path.getAttribute('d')?.trim();
     const parent = path.parentElement;
-    if (!d || !parent || !CLEAN_PATH_RE.test(d)) continue;
+    if (!d || !parent || !UNSKETCHED_PATH_RE.test(d)) continue;
 
     const dash = path.getAttribute('stroke-dasharray');
     const sketch = roughSVG.path(d, {

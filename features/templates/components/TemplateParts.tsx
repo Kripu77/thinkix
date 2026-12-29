@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { MouseEvent, Ref } from 'react';
 import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import {
   Button,
@@ -18,6 +18,8 @@ import type { TemplateChoice } from '../use-template-choice';
 
 const GROUPS = [...new Set(TEMPLATES.map(({ group }) => group))];
 
+const keepSearchFocused = (event: MouseEvent) => event.preventDefault();
+
 interface TemplateListProps {
   version: Version;
   onSelect?: () => void;
@@ -28,8 +30,7 @@ export function TemplateList({ version, onSelect, ref }: TemplateListProps) {
   return (
     <CommandList
       className="max-h-none min-h-0 flex-1 overscroll-contain"
-      // Search would lose focus before the click.
-      onMouseDown={(event) => event.preventDefault()}
+      onMouseDown={keepSearchFocused}
       ref={ref}
     >
       <CommandEmpty>Nothing found.</CommandEmpty>

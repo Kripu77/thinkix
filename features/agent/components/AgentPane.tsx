@@ -48,7 +48,7 @@ const MAX_WIDTH = 600;
 const RESIZE_STEP = 24;
 export const DEFAULT_AGENT_WIDTH = 384;
 
-const LEGACY_SETTINGS_KEY = 'thinkix-agent-settings';
+const LEGACY_API_KEY_STORAGE = 'thinkix-agent-settings';
 
 const SUGGESTIONS = [
   {
@@ -186,8 +186,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
   const isWaiting = isGenerating && isBetweenSteps(reply?.parts.at(-1));
 
   useEffect(() => {
-    // Older versions kept the API key in the browser.
-    localStorage.removeItem(LEGACY_SETTINGS_KEY);
+    localStorage.removeItem(LEGACY_API_KEY_STORAGE);
   }, []);
 
   useEffect(() => {
@@ -222,8 +221,8 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
   }, [waitingCardId, paneRef]);
 
   const returnToPrompt = () => {
-    // Focusing after a tap would open the phone keyboard.
-    if (document.activeElement?.matches(':focus-visible')) promptRef.current?.focus();
+    const isUsingKeyboard = document.activeElement?.matches(':focus-visible');
+    if (isUsingKeyboard) promptRef.current?.focus();
   };
 
   const submitAnswer = (toolCallId: string, answers: string[][]) => {
