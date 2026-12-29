@@ -19,8 +19,7 @@ const MIN_SWIPE = 48;
 function findReplacement(before: Frame[], after: Frame[], frameId: string): Frame | undefined {
   const at = before.findIndex(({ id }) => id === frameId);
   const nearest = [...before.slice(at + 1), ...before.slice(0, Math.max(at, 0)).reverse()];
-  const ids = nearest.map(({ id }) => id);
-  return ids.flatMap((id) => after.find((frame) => frame.id === id) ?? [])[0];
+  return nearest.find(({ id }) => after.some((frame) => frame.id === id));
 }
 
 /** Moves on when someone deletes the frame on show. */

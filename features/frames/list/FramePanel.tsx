@@ -32,7 +32,7 @@ function moveFrame(board: PlaitBoard, frameId: string, index: number): void {
 
 /** Selects a frame and moves it into the part of the view that the bars and the list leave free. */
 function openFrame(board: PlaitBoard, frame: Frame, panel: HTMLElement): void {
-  Transforms.addSelectionWithTemporaryElements(board, [board.children.find(({ id }) => id === frame.id)!]);
+  Transforms.addSelectionWithTemporaryElements(board, [frame]);
 
   const view = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
   const list = panel.getBoundingClientRect();

@@ -15,7 +15,7 @@ import {
 } from '@plait/core';
 import { buildClipboardData } from '@plait/common';
 import { PlaitDrawElement } from '@plait/draw';
-import { findFrameFor, getMembers, isFrame, sortFrames, type Frame } from '@thinkix/frames';
+import { findFrameFor, getFrameRect, getMembers, isFrame, sortFrames } from '@thinkix/frames';
 import { focusBounds } from '@/features/board/utils';
 import { getFrames } from './frame-members';
 import { insertFrame } from './frame-shape';
@@ -78,7 +78,7 @@ export function withFrameClipboard(board: PlaitBoard): PlaitBoard {
     const context = addOrCreateClipboardContext(clipboardContext, {
       text: '',
       type: WritableClipboardType.elements,
-      elements: buildClipboardData(board, frames, rectangle ? [rectangle.x, rectangle.y] : [0, 0]) as PlaitElement[],
+      elements: buildClipboardData(board, frames, rectangle ? [rectangle.x, rectangle.y] : [0, 0]),
     });
     return withoutRelatedMembers(() => buildFragment(context, rectangle, operationType, everything));
   };
@@ -127,10 +127,10 @@ export function withFrameClipboard(board: PlaitBoard): PlaitBoard {
     const added = getTemporaryRef(board);
     clearTimeout(added?.timeoutId);
     deleteTemporaryElements(board);
-    const frames: Frame[] = getFrames(board).filter(({ id }) => frameIds.has(id));
+    const frames = getFrames(board).filter(({ id }) => frameIds.has(id));
     const loose = (added?.elements ?? []).filter(({ frameId }) => !frameIds.has(frameId));
     Transforms.addSelectionWithTemporaryElements(board, [...frames, ...loose]);
-    if (isInPlace) focusBounds(board, RectangleClient.getBoundingRectangle(frames.map(({ points }) => RectangleClient.getRectangleByPoints(points))));
+    if (isInPlace) focusBounds(board, RectangleClient.getBoundingRectangle(frames.map(getFrameRect)));
   }
 
   return board;

@@ -65,8 +65,10 @@ function FullscreenButton() {
   );
 }
 
+const FOLLOWERS = ['Nobody follows yet', '1 person follows'];
+
 function FollowerCount({ count }: { count: number }) {
-  const label = count === 1 ? '1 person follows' : `${count || 'Nobody'} ${count ? 'people follow' : 'follows yet'}`;
+  const label = FOLLOWERS[count] ?? `${count} people follow`;
   return (
     <Hint label={label}>
       <span
@@ -149,7 +151,7 @@ export function TalkBar({
             </DropdownMenuTrigger>
           </Hint>
           <DropdownMenuContent
-            className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-72 overflow-y-auto"
+            className="max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] w-72"
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               onListClosed();
