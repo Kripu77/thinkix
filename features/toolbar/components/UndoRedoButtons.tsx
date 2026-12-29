@@ -28,10 +28,9 @@ export function UndoRedoButtons() {
     else redo();
   };
 
-
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.altKey) {
+      if (event.defaultPrevented || !(event.metaKey || event.ctrlKey) || event.altKey) {
         return;
       }
 
