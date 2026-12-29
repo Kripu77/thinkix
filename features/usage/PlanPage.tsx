@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { DownloadSimpleIcon, MonitorIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { readAgentConfig, useAgentStore } from '@/features/agent/agent-store';
+import { useSyncing } from '@/features/sync/use-syncing';
 import { describeMessagesLeft, formatResetDate, getUsedPercent, isUsedUp, WAITS_FOR_PAYMENT } from './describe-usage';
 import { UsageMeter } from './UsageMeter';
 
@@ -47,6 +48,7 @@ function MonthlyUsage() {
 function BoardCopy() {
   const [isSaving, setIsSaving] = useState(false);
   const [result, setResult] = useState('');
+  const { isOn } = useSyncing();
 
   const downloadCopy = async () => {
     setIsSaving(true);
@@ -71,9 +73,11 @@ function BoardCopy() {
     <section className="flex flex-wrap items-center gap-x-3 gap-y-4 rounded-xl bg-muted p-4">
       <MonitorIcon className="size-5 shrink-0 self-start text-spark" />
       <div className="flex-1 basis-56">
-        <h2 className="font-semibold">Your boards are only in this browser</h2>
+        <h2 className="font-semibold">{isOn ? 'Keep your own copy' : 'Your boards are only in this browser'}</h2>
         <p className="text-sm text-muted-foreground">
-          Clearing its data deletes them. Download a copy of anything that matters.
+          {isOn
+            ? 'It holds every board as this browser last showed it.'
+            : 'Clearing its data deletes them. Download a copy of anything that matters.'}
         </p>
       </div>
       <Button disabled={isSaving} onClick={downloadCopy} size="lg" variant="outline">

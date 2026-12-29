@@ -1,0 +1,53 @@
+'use client';
+
+import { CloudIcon } from '@phosphor-icons/react';
+import { Button } from '@thinkix/ui';
+import { prepareOffer } from '../prepare-offer';
+import { useSyncStore } from '../sync-store';
+import { useSyncing } from '../use-syncing';
+import { countBoards, describeProblem } from '../words';
+
+const openOffer = async (accountId: string) => useSyncStore.setState({ offer: await prepareOffer(accountId) });
+
+export function SyncCard() {
+  const { account, isPro, isOn, ownMarks, names } = useSyncing();
+  const progress = useSyncStore((state) => state.progress);
+  const boards = ownMarks.filter(({ isDeleted }) => !isDeleted);
+  if (!account || !(isPro || boards.length > 0)) return null;
+
+  const waitingCount = boards.filter(({ unsentId, problem }) => unsentId && !problem).length;
+  const syncedCount = boards.filter(({ unsentId, problem }) => !unsentId && !problem).length;
+
+  let state = `${countBoards(syncedCount)} synced to your account, on every device you sign in to.`;
+  if (syncedCount === 0) state = 'No boards are synced yet.';
+  if (waitingCount > 0) state = `${countBoards(waitingCount)} waiting to sync. Saved in this browser.`;
+  if (progress) state = `Syncing ${progress.done + 1} of ${progress.total}`;
+  if (!isOn) state = 'Sync is off in this browser.';
+  if (!isPro) state = 'Sync has stopped because Pro ended. Nothing was deleted.';
+
+  return (
+    <section className="flex flex-wrap items-center gap-x-3 gap-y-4 rounded-xl border p-4">
+      <CloudIcon className="size-5 shrink-0 self-start text-spark" />
+      <div className="flex-1 basis-56">
+        <h2 className="font-semibold">Synced boards</h2>
+        <p className="text-sm text-muted-foreground" role="status">
+          {state}
+        </p>
+        {boards.map(
+          ({ boardId, problem }) =>
+            problem && (
+              <p className="mt-1 text-sm" key={boardId}>
+                {describeProblem(problem, names.get(boardId) ?? 'A board')}
+              </p>
+            ),
+        )}
+        <p className="mt-1 text-sm text-muted-foreground">Comments, chats and templates stay in this browser for now.</p>
+      </div>
+      {isPro && !isOn && (
+        <Button onClick={() => void openOffer(account.id)} size="lg" variant="outline">
+          Sync boards
+        </Button>
+      )}
+    </section>
+  );
+}

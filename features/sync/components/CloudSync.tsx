@@ -1,0 +1,85 @@
+'use client';
+
+import { useEffect } from 'react';
+import { stopSyncing, useBoardStore, watchBoardNames } from '@thinkix/storage';
+import { confirmSession, useSession, type Session } from '@/features/account/account-store';
+import { useIsProOpen } from '@/features/pro/pro-open';
+import { syncBoards } from '../sync-boards';
+import { useSyncing } from '../use-syncing';
+import { SignOutDialog } from './SignOutDialog';
+import { SyncOffer } from './SyncOffer';
+
+const SEND_DELAY = 3_000;
+
+const isSomeoneElse = (session: Session, accountId: string) =>
+  session.status === 'guest' || (session.status === 'signed-in' && session.id !== accountId);
+
+// This tab may not know yet that they signed in from another one.
+async function stopUnlessOwnerIsBack(accountId: string): Promise<void> {
+  const session = await confirmSession();
+  if (session && isSomeoneElse(session, accountId)) await stopSyncing();
+}
+
+function keepBoardListFresh(): () => void {
+  return watchBoardNames((names) => {
+    const { boards, refreshBoards } = useBoardStore.getState();
+    const isFresh = boards.length === names.size && boards.every(({ id, name }) => names.get(id) === name);
+    if (!isFresh) void refreshBoards();
+  });
+}
+
+function startSending(): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const send = () => {
+    clearTimeout(timer);
+    void syncBoards({ isFull: false });
+  };
+  const syncAll = () => void syncBoards({ isFull: true });
+  const isHidden = () => document.visibilityState === 'hidden';
+
+  const stopWatching = useBoardStore.subscribe(({ boards }, before) => {
+    if (boards === before.boards) return;
+    clearTimeout(timer);
+    if (isHidden()) send();
+    else timer = setTimeout(send, SEND_DELAY);
+  });
+  const handleVisibility = () => (isHidden() ? send() : syncAll());
+  document.addEventListener('visibilitychange', handleVisibility);
+  window.addEventListener('online', syncAll);
+  syncAll();
+
+  return () => {
+    clearTimeout(timer);
+    stopWatching();
+    document.removeEventListener('visibilitychange', handleVisibility);
+    window.removeEventListener('online', syncAll);
+  };
+}
+
+function OpenCloudSync() {
+  const session = useSession();
+  const { isOn, isPro, local } = useSyncing();
+  const boardId = useBoardStore((state) => state.currentBoard?.id);
+  const isLoading = useBoardStore((state) => state.isLoading);
+  const syncAccount = local?.accountId;
+  const hasOwnerLeft = syncAccount !== undefined && isSomeoneElse(session, syncAccount);
+
+  useEffect(() => {
+    if (hasOwnerLeft) void stopUnlessOwnerIsBack(syncAccount);
+  }, [hasOwnerLeft, syncAccount]);
+
+  useEffect(() => (isLoading ? undefined : keepBoardListFresh()), [isLoading]);
+
+  useEffect(() => (isOn ? startSending() : undefined), [isOn, isPro, boardId]);
+
+  return (
+    <>
+      <SyncOffer />
+      <SignOutDialog />
+    </>
+  );
+}
+
+export function CloudSync() {
+  return useIsProOpen() && <OpenCloudSync />;
+}

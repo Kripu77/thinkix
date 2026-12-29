@@ -11,12 +11,15 @@ import {
   DialogTitle,
   toast,
 } from '@thinkix/ui';
+import { forgetAccount } from '@thinkix/storage';
+import { useIsProOpen } from '@/features/pro/pro-open';
 import { deleteAccount, useAccountStore, useSession } from '../account-store';
 
 export function DeleteAccount() {
   const session = useSession();
   const paysWithStripe = useAccountStore((state) => state.support?.pro?.source === 'stripe');
   const openSignIn = useAccountStore((state) => state.openSignIn);
+  const isProOpen = useIsProOpen();
   const [isOpen, setIsOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -27,8 +30,10 @@ export function DeleteAccount() {
     try {
       const result = await deleteAccount();
       setIsOpen(false);
-      if (result === 'deleted') toast('Your account is deleted');
-      else {
+      if (result === 'deleted') {
+        toast('Your account is deleted');
+        await forgetAccount(session.id).catch(console.error);
+      } else {
         toast('Sign in again to delete your account', {
           description: 'It has been a while since you signed in.',
           action: { label: 'Sign in', onClick: openSignIn },
@@ -52,6 +57,7 @@ export function DeleteAccount() {
             <DialogTitle>Delete your account?</DialogTitle>
             <DialogDescription>
               This removes {session.email} from Thinkix and signs you out everywhere. Your boards stay in this browser.
+              {isProOpen && ' Boards synced to your account are deleted from it.'}
               {paysWithStripe && ' Pro stops today, without a refund for the time left.'}
             </DialogDescription>
           </DialogHeader>

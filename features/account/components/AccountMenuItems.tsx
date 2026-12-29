@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { GaugeIcon, SignInIcon, SignOutIcon, TagIcon } from '@phosphor-icons/react';
 import { DropdownMenuItem, DropdownMenuLabelItem, toast } from '@thinkix/ui';
 import { signOut, useAccountStore, useSession } from '../account-store';
+import { useSyncStore } from '@/features/sync/sync-store';
+import { useSyncing } from '@/features/sync/use-syncing';
 import { SupporterBadge } from './SupporterBadge';
 
 const handleSignOut = () =>
@@ -13,6 +15,7 @@ const handleSignOut = () =>
 
 export function AccountMenuItems() {
   const session = useSession();
+  const hasSyncedBoards = useSyncing().ownMarks.some(({ isDeleted }) => !isDeleted);
   const openSignIn = useAccountStore((state) => state.openSignIn);
 
   return (
@@ -42,7 +45,7 @@ export function AccountMenuItems() {
         </DropdownMenuItem>
       )}
       {session.status === 'signed-in' && (
-        <DropdownMenuItem onSelect={() => void handleSignOut()}>
+        <DropdownMenuItem onSelect={() => (hasSyncedBoards ? useSyncStore.setState({ isSigningOut: true }) : void handleSignOut())}>
           <SignOutIcon />
           Sign out
         </DropdownMenuItem>
