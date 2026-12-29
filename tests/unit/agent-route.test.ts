@@ -70,6 +70,23 @@ describe('/api/agent', () => {
     expect(stream).not.toContain(KEY);
   });
 
+  it('shares one cached prompt and tool list between people, boards and days, and nothing of theirs', async () => {
+    failWith(401);
+    const chat = (today: string, boardName: string, text: string) => {
+      const context = { today, boardCount: 1, boardId: boardName, boardName, elementCount: 3 };
+      return { messages: [{ ...userMessage(text), parts: [{ type: 'data-context', data: context }, { type: 'text', text }] }] };
+    };
+    await (await post(chat('2026-01-01', 'Salaries', 'Draw a flow'))).text();
+    await (await post(chat('2026-02-02', 'Holidays', 'Find a hotel'))).text();
+    const [first, second] = fetchMock.mock.calls.map(([, init]) => JSON.parse(String(init?.body)));
+
+    expect(JSON.stringify([second.tools, second.system])).toBe(JSON.stringify([first.tools, first.system]));
+    expect(first.system).toMatchObject([{ cache_control: { type: 'ephemeral', ttl: '1h' } }]);
+    expect(first.cache_control).toEqual({ type: 'ephemeral' });
+    expect(JSON.stringify([first.tools, first.messages])).not.toContain('cache_control');
+    expect(JSON.stringify(first.messages)).toContain('Salaries');
+  });
+
   it.each([
     [429, 'Anthropic is limiting requests right now'],
     [529, 'Anthropic is overloaded right now'],
