@@ -64,6 +64,12 @@
 :root {
   color-scheme: light;
   /* Must match DEFAULT_FONT_FAMILY in patches/@plait%2Fcommon, or text is measured in another font. */
+@font-face {
+  font-family: Phosphor;
+  src: url('./fonts/Phosphor.woff2') format('woff2');
+  font-display: block;
+}
+
   --board-font: Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Noto Sans',
     'Noto Sans CJK SC', 'Microsoft Yahei', 'Hiragino Sans GB', Arial, sans-serif;
   --background: #ffffff;

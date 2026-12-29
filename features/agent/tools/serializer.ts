@@ -21,6 +21,8 @@ export interface TextBody {
   autoSize?: boolean;
 }
 
+// Icons are characters of an icon font, which mean nothing as text.
+const ICON = /[\ue000-\uf8ff]\u2002?/g;
 const MAX_LISTED_ELEMENTS = 100;
 
 const SHAPE_ALIASES: Record<string, string> = {
@@ -75,7 +77,7 @@ export function getTextBody(element: PlaitElement): TextBody | undefined {
 
 export function getElementText(element: PlaitElement): string {
   const body = getTextBody(element);
-  return body ? Node.string(body as unknown as Descendant) : '';
+  return body ? Node.string(body as unknown as Descendant).replace(ICON, '') : '';
 }
 
 function pluralize(count: number, noun: string): string {

@@ -16,6 +16,7 @@ import {
 } from 'slate-react';
 import { useState, useEffect, type CSSProperties } from 'react';
 import { isKeyHotkey } from 'is-hotkey';
+import { ICON_FONT } from '@/shared/constants';
 import { renderComponent } from './render-component';
 
 const DEFAULT_CHINESE_TEXT = '文本';
@@ -62,6 +63,11 @@ const Leaf: React.FC<RenderLeafProps> = ({ children, leaf, attributes }) => {
   const fontFamily = customLeaf['font-family'];
   if (fontFamily) {
     style.fontFamily = `${fontFamily}, var(--board-font)`;
+  }
+  if (fontFamily === ICON_FONT) {
+    // Icons sit higher on the line than capitals do.
+    style.position = 'relative';
+    style.top = '0.1em';
   }
   const fontSize = customLeaf['font-size'];
   if (fontSize) {

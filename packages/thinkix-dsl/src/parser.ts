@@ -1,10 +1,12 @@
 import {
   COLORS,
+  ICONS,
   NODE_SHAPES,
   type Block,
   type Color,
   type FlowNode,
   type GraphBlock,
+  type Icon,
   type NodeShape,
   type Note,
   type Topic,
@@ -18,22 +20,32 @@ const TITLE = /^#+\s+(.+)$/;
 const ARROW = /\s+(<-->|<->|-->|->|--)\s+/;
 const LABEL_START = /:(?=\s|$)/;
 const ATTRIBUTES = /^(.*?)\s*\{([a-z ,]+)\}$/;
+const DETAIL = /\s+\|\s+/;
 const BULLET = /^[-*]\s+/;
 
 const isShape = (word: string): word is NodeShape => (NODE_SHAPES as readonly string[]).includes(word);
+const isIcon = (word: string): word is Icon => (ICONS as readonly string[]).includes(word);
 const isColor = (word: string): word is Color => (COLORS as readonly string[]).includes(word);
 
 function readText(raw: string): string {
   return raw.trim().replace(/^"(.*)"$/, '$1').replaceAll('\\n', '\n');
 }
 
-function readLabel(raw: string): { text: string; shape?: NodeShape; color?: Color } {
+interface Label {
+  text: string;
+  shape?: NodeShape;
+  color?: Color;
+  icon?: Icon;
+}
+
+function readLabel(raw: string): Label {
   const [, body, list] = ATTRIBUTES.exec(raw.trim()) ?? [];
   const words = list?.split(/[\s,]+/).filter(Boolean) ?? [];
   const shape = words.find(isShape);
   const color = words.find(isColor);
-  if (!shape && !color) return { text: readText(raw) };
-  return { text: readText(body), shape, color };
+  const icon = words.find(isIcon);
+  if (!shape && !color && !icon) return { text: readText(raw) };
+  return { text: readText(body), shape, color, icon };
 }
 
 /** Reads a drawing while it is still being written: every finished line adds one thing to `blocks`. */
@@ -129,11 +141,14 @@ export class DrawingParser {
     const isGroup = block.kind === 'flow' && head.startsWith('group ');
     const name = isGroup ? head.slice('group '.length) : head;
     const bare = readLabel(name);
-    const { text, shape, color } = rest.trim() ? readLabel(rest) : bare;
+    const { text, shape, color, icon } = rest.trim() ? readLabel(rest) : bare;
+    const [label, ...detail] = text.split(DETAIL);
     const parentId = this.findParent(indent) as string | undefined;
 
     const node = this.findNode(block, rest.trim() ? name.trim() : bare.text);
-    node.label = text;
+    node.label = label;
+    node.detail = detail.join(' ') || undefined;
+    node.icon = icon ?? node.icon;
     node.shape = shape ?? node.shape;
     node.color = color ?? node.color;
     // A node keeps its first home, so groups can never contain each other.

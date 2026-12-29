@@ -5,10 +5,10 @@ A small language for drawing on a Thinkix board. One line adds one thing, and no
 ```text
 # Checkout
 flow right
-  web: Web app
+  web: Web app | Next.js {desktop}
   auth: Signed in? {diamond}
   group core: Core services
-    orders: Orders API {blue}
+    orders: Orders API {package blue}
   web -> auth: Checks out
   auth -> orders: Yes
 ```
@@ -24,6 +24,6 @@ parser.read(allText, true); // finished, so the last line counts too
 parser.blocks; // title, flow, sequence, mind and notes, ready to lay out
 ```
 
-`LANGUAGE_GUIDE` is the description a model reads to write the language, with every shape and colour.
+`LANGUAGE_GUIDE` is the description a model reads to write the language, with every shape, colour and icon.
 
 The package has no dependencies. Turning blocks into board shapes happens in `features/agent/drawing`.

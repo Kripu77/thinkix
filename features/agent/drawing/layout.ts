@@ -14,9 +14,10 @@ import {
 import { FILLS, HAIRLINE, attach, line, positionOnLine, richText, shape } from '@thinkix/mermaid-to-thinkix/elements';
 import type { Block, FlowEdge, FlowNode, GraphBlock, NodeShape, Topic } from 'thinkix-dsl';
 import { createRootTopic, createTopic } from '@thinkix/plait-utils';
-import { createStickyNoteElement, estimateStickySize } from '@/features/board/utils';
+import { createStickyNoteElement, estimateStickySize, loadBoardFonts } from '@/features/board/utils';
 import type { StickyColorName } from '@/shared/constants';
 import { runElk } from './elk';
+import { getIconLeaves } from './icons';
 
 export interface PlacedElement {
   /** Names the same thing in every layout of one drawing, so it can be moved instead of redrawn. */
@@ -46,6 +47,7 @@ const LABEL_FONT_SIZE = 12;
 const LABEL_ROOM: Size = { width: 24, height: 8 };
 const MIN_STEP = 12;
 const MAX_TEXT_WIDTH = 200;
+const MAX_TITLE_WIDTH = 720;
 const INDENT = '\u2002';
 const PADDING: Size = { width: 40, height: 24 };
 // The least Plait keeps free around the text of a box, both sides together.
@@ -61,10 +63,12 @@ const ACTOR_GAP = 64;
 const MESSAGE_GAP = 52;
 const SELF_MESSAGE: Size = { width: 48, height: 26 };
 const TOPIC_HEIGHT = 58;
-const NOTE_GAP = 20;
+const NOTE_GAP = 32;
 const NOTES_PER_ROW = 4;
 
 const CONNECTOR = '#64748b';
+// Softer than the words above it, on any theme.
+const DETAIL_COLOR = 'color-mix(in srgb, currentColor 65%, transparent)';
 const NODE_STROKE = '#94a3b8';
 const GROUP_STYLE = { fill: 'rgba(100, 116, 139, 0.07)', strokeColor: 'rgba(100, 116, 139, 0.45)', strokeWidth: HAIRLINE };
 
@@ -98,6 +102,7 @@ const ELK_OPTIONS: LayoutOptions = {
   'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
   'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
   'elk.spacing.componentComponent': '48',
+  'elk.padding': '[top=0,left=0,bottom=0,right=0]',
   ...SPACING,
 };
 
@@ -122,11 +127,15 @@ const toEvenSize = ({ width, height }: Size): Size => ({
   height: Math.ceil(height / 2) * 2,
 });
 
-function getLeaves({ label, fields }: FlowNode): CustomText[] {
-  if (fields.length === 0) return [{ text: label }];
+function getLeaves({ label, detail, icon, fields }: FlowNode): CustomText[] {
+  const icons = getIconLeaves(icon);
+  const small = detail ? [{ text: `\n${fields.length > 0 ? INDENT : ''}${detail}`, 'font-size': String(LABEL_FONT_SIZE), color: DETAIL_COLOR }] : [];
+  if (fields.length === 0) return [...icons, { text: label, bold: Boolean(detail) }, ...small];
   const rows = fields.map((field) => `\n${INDENT}${field}`);
-  return [{ text: INDENT + label, bold: true }, { text: rows.join('') }];
+  return [{ text: INDENT }, ...icons, { text: label, bold: true }, ...small, { text: rows.join('') }];
 }
+
+const getGroupTitle = ({ label, icon }: FlowNode): CustomText[] => [...getIconLeaves(icon), { text: label, bold: true }];
 
 // A list of fields needs straight sides, whatever shape was asked for.
 const getShape = ({ shape: name, fields }: FlowNode) => SHAPES[fields.length > 0 ? 'box' : name];
@@ -148,14 +157,15 @@ function getNodeSize(board: PlaitBoard, node: FlowNode): Size {
   return toEvenSize({ width: Math.max(width, MIN_SIZE.width), height: Math.max(height, MIN_SIZE.height) });
 }
 
-function drawText(board: PlaitBoard, text: string, [x, y]: Point, fontSize: number): PlaitGeometry {
-  const leaves = [{ text, bold: true, 'font-size': String(fontSize) }];
-  const { width, height } = measure(board, leaves, fontSize);
-  return createGeometryElement(
+function drawText(board: PlaitBoard, leaves: CustomText[], [x, y]: Point, fontSize: number): PlaitGeometry {
+  const { width, height } = measure(board, leaves, fontSize, MAX_TITLE_WIDTH);
+  const element = createGeometryElement(
     BasicShapes.text,
-    [[x, y], [x + width + TEXT_INSET, y + height]],
+    [[x, y], [x + Math.ceil(width) + TEXT_INSET, y + height]],
     richText(leaves, Alignment.left),
   );
+  // Plait wraps text that sizes itself at 476px, whatever width it was given.
+  return { ...element, autoSize: false } as PlaitGeometry;
 }
 
 function drawNode(node: FlowNode, rect: RectangleClient): PlaitGeometry {
@@ -292,7 +302,7 @@ function toElkNode(
       })),
     };
   }
-  const title = measure(board, [{ text: node.label, bold: true }]);
+  const title = measure(board, getGroupTitle(node));
   // An arrow from above needs room next to the title.
   const headerWidth = title.width * (direction === 'down' ? 2 : 1) + GROUP_INSET * 3;
   const elkChildren = children.map((child) => toElkNode(board, child, childrenOf, direction));
@@ -371,7 +381,7 @@ async function layoutFlow(
     const titleKey = `${group.id}/title`;
     const style = group.color ? { ...GROUP_STYLE, strokeColor: TINTS[group.color].strokeColor } : GROUP_STYLE;
     const frame = create(frameKey, shape(BasicShapes.roundRectangle, rect, style));
-    const title = drawText(board, group.label, [rect.x + GROUP_INSET, rect.y + GROUP_INSET - 2], FONT_SIZE);
+    const title = drawText(board, getGroupTitle(group), [rect.x + GROUP_INSET, rect.y + GROUP_INSET - 2], FONT_SIZE);
     title.points = clearOfLines(title.points, rect.x + rect.width - GROUP_INSET, routes.values());
     drawn.set(group.id, frame as PlaitGeometry);
     placed.push(
@@ -523,7 +533,7 @@ async function layoutBlock(
 ): Promise<PlacedBlock> {
   switch (block.kind) {
     case 'title': {
-      const element = drawText(board, block.text, origin, TITLE_FONT_SIZE);
+      const element = drawText(board, [{ text: block.text, bold: true, 'font-size': String(TITLE_FONT_SIZE) }], origin, TITLE_FONT_SIZE);
       return { placed: [{ key: 'title', element: create('title', element) }], height: element.points[1][1] - origin[1] };
     }
     case 'flow':
@@ -544,6 +554,7 @@ export async function layoutDrawing(
   idOf: (key: string) => string,
 ): Promise<PlacedElement[]> {
   const drawing: PlacedElement[] = [];
+  await loadBoardFonts();
   let y = top;
   for (const [index, block] of blocks.entries()) {
     const nameOf = (key: string) => `${index}/${key}`;

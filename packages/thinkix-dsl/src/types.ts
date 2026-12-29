@@ -4,9 +4,20 @@ export type NodeShape = (typeof NODE_SHAPES)[number];
 export const COLORS = ['yellow', 'blue', 'green', 'pink', 'purple', 'orange'] as const;
 export type Color = (typeof COLORS)[number];
 
+export const ICONS = [
+  'user', 'users', 'desktop', 'phone', 'globe', 'lock', 'key', 'shield', 'server', 'storage',
+  'chip', 'bolt', 'queue', 'layers', 'gear', 'bell', 'mail', 'chat', 'card', 'cart', 'chart',
+  'file', 'folder', 'search', 'brain', 'robot', 'code', 'branch', 'rocket', 'calendar', 'clock',
+  'check', 'warning', 'truck', 'pin', 'package', 'store', 'bank', 'camera',
+] as const;
+export type Icon = (typeof ICONS)[number];
+
 export interface FlowNode {
   id: string;
   label: string;
+  /** A smaller second line. */
+  detail?: string;
+  icon?: Icon;
   shape: NodeShape;
   color?: Color;
   fields: string[];
