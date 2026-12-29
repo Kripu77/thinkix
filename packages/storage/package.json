@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@plait/core": "^0.92.1",
-    "ai": "6.0.354",
+    "ai": "7.1.22",
     "typescript": "^5"
   }
 }

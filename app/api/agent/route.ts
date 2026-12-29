@@ -2,13 +2,15 @@ import { createAnthropic, type AnthropicLanguageModelOptions } from '@ai-sdk/ant
 import {
   APICallError,
   convertToModelMessages,
+  createUIMessageStreamResponse,
   isReasoningUIPart,
+  isStepCount,
   isTextUIPart,
   RetryError,
   safeValidateUIMessages,
-  stepCountIs,
   streamText,
   tool,
+  toUIMessageStream,
   type UIMessage,
 } from 'ai';
 import { z } from 'zod';
@@ -168,15 +170,17 @@ async function streamReply(history: unknown[], apiKey: string, abortSignal: Abor
 
   const result = streamText({
     model: createAnthropic({ apiKey })(MODEL.id),
-    system: SYSTEM_PROMPT,
+    instructions: SYSTEM_PROMPT,
     messages,
     tools: TOOLS,
     maxOutputTokens: MAX_OUTPUT_TOKENS,
-    stopWhen: stepCountIs(MAX_SERVER_STEPS),
+    stopWhen: isStepCount(MAX_SERVER_STEPS),
     providerOptions: { anthropic: ANTHROPIC_OPTIONS },
     abortSignal,
     onError: () => undefined,
   });
 
-  return result.toUIMessageStreamResponse({ onError: describeError });
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({ stream: result.stream, tools: TOOLS, onError: describeError }),
+  });
 }
