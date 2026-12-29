@@ -39,7 +39,7 @@ import {
 
 const MAX_MATCHES = 100;
 
-function findElements(
+export function findElements(
   commandName: string,
   references: string[],
   elements: PlaitElement[],
