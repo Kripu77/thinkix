@@ -52,8 +52,18 @@ export function loadSession(): void {
   });
 }
 
+function refreshSession(): void {
+  if (document.visibilityState === 'hidden') return;
+  reading = undefined;
+  loadSession();
+}
+
 export function useSession(): Session {
-  useEffect(loadSession, []);
+  useEffect(() => {
+    loadSession();
+    document.addEventListener('visibilitychange', refreshSession);
+    return () => document.removeEventListener('visibilitychange', refreshSession);
+  }, []);
   return useAccountStore((state) => state.session);
 }
 

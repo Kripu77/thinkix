@@ -42,3 +42,14 @@ it('explains a failed sign-in once, stays closed and keeps the room in the addre
   expect(location.search).toBe('?room=abc');
   expect(screen.queryByRole('dialog')).toBeNull();
 });
+
+it('notices a sign-out in another tab when this one is looked at again', async () => {
+  answer.mockImplementation(async () => Response.json({ user: { name: 'Sam', email: 'sam@example.com' } }));
+  renderMenu();
+  document.dispatchEvent(new Event('visibilitychange'));
+  await waitFor(() => expect(screen.getByText('Sign out')).toBeInTheDocument());
+
+  answer.mockImplementation(async () => Response.json(null));
+  document.dispatchEvent(new Event('visibilitychange'));
+  await waitFor(() => expect(screen.getByText('Sign in')).toBeInTheDocument());
+});
