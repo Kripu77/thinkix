@@ -12,14 +12,14 @@ import {
 } from '@thinkix/ui/components/ui/drawer';
 import { getReturnFocus, useTemplateStore } from '../template-store';
 import { useTemplateChoice } from '../use-template-choice';
-import { TemplateAbout, TemplateList, TemplatePreview, VersionToggle } from './TemplateParts';
+import { TemplateList, TemplatePreview, VersionToggle } from './TemplateParts';
 
 function DrawerGallery() {
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [isTyping, setIsTyping] = useState(false);
   const choice = useTemplateChoice({ isPaused: isTyping });
-  const { actionLabel, applyTemplate, choose, elements, id, isPending, title, version } = choice;
+  const { about, actionLabel, applyTemplate, choose, elements, id, isPending, template, title, version } = choice;
 
   useEffect(() => {
     if (!isTyping) listRef.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
@@ -61,7 +61,8 @@ function DrawerGallery() {
               <TemplatePreview {...choice} />
             </div>
             <DrawerDescription className="min-h-14 border-b px-4 py-3 text-xs" role="status">
-              <TemplateAbout {...choice} />
+              {template && <span className="sr-only">{template.name}. </span>}
+              {about}
             </DrawerDescription>
           </>
         )}

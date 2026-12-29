@@ -5,12 +5,12 @@ import { Button, Command, CommandInput } from '@thinkix/ui';
 import { PreviewDialog } from '@/features/dialogs/components/PreviewDialog';
 import { getReturnFocus, useTemplateStore } from '../template-store';
 import { useTemplateChoice } from '../use-template-choice';
-import { TemplateAbout, TemplateList, TemplatePreview, VersionToggle } from './TemplateParts';
+import { TemplateList, TemplatePreview, VersionToggle } from './TemplateParts';
 
 export function TemplateDialog() {
   const { isOpen, close } = useTemplateStore();
   const choice = useTemplateChoice();
-  const { actionLabel, applyTemplate, choose, elements, id, isPending, title, version } = choice;
+  const { about, actionLabel, applyTemplate, choose, elements, id, isPending, title, version } = choice;
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
@@ -32,7 +32,7 @@ export function TemplateDialog() {
       columns="md:grid-cols-[16rem_1fr]"
       preview={<TemplatePreview {...choice} />}
       isPending={isPending}
-      status={<TemplateAbout {...choice} />}
+      status={about}
       options={<VersionToggle {...choice} />}
       action={
         <Button size="sm" onClick={applyTemplate} disabled={!elements}>

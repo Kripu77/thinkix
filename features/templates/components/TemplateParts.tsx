@@ -56,15 +56,6 @@ export function TemplateList({ version, onSelect, ref }: TemplateListProps) {
   );
 }
 
-export function TemplateAbout({ about, template }: TemplateChoice) {
-  return (
-    <>
-      <span className="sr-only">{template?.name}. </span>
-      {about}
-    </>
-  );
-}
-
 export function TemplatePreview({ elements, isPending, previewRef, retry, template, theme }: TemplateChoice) {
   if (elements) {
     return (
