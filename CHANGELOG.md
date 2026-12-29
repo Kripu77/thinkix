@@ -15,6 +15,7 @@ All notable changes to Thinkix will be documented in this file.
 - Assistant replies that continue after a page reload
 - A phone layout
 - Sign-in with GitHub or Google, for more messages to the assistant. Everything else works without an account.
+- A Supporter badge for people who sponsor Thinkix on GitHub
 - A monthly usage limit, with a meter in the assistant and a Plan and usage page
 - A copy of every board in one download
 
