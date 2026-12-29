@@ -5,7 +5,10 @@ const EXECUTABLE_URL = /^(javascript|vbscript|data(?!:image\/)):/i;
 
 const COLOR_KEY = /^fill$|color$/i;
 // A drawn colour can fetch an address through url() or an escaped spelling of it, so only colour functions pass.
-const PLAIN_COLOR = /^\s*(#?[\w-]*|(rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\([^()\\]*\))\s*$/i;
+const COLOR_ARGS = String.raw`[\w\s#%.,/+-]*`;
+const COLOR_FUNCTION = String.raw`(?:rgb|hsl|hwb|lab|lch|oklab|oklch|color)a?\(${COLOR_ARGS}\)`;
+const COLOR_MIX = String.raw`color-mix\(${COLOR_ARGS}(?:[\s,]${COLOR_FUNCTION}${COLOR_ARGS}){0,2}\)`;
+const PLAIN_COLOR = new RegExp(String.raw`^(?:#?[\w-]*|${COLOR_FUNCTION}|${COLOR_MIX})$`, 'i');
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -34,7 +37,7 @@ export function isTopLevelElement(value: unknown): value is PlaitElement {
 }
 
 export function isPlainColor(value: string): boolean {
-  return PLAIN_COLOR.test(value);
+  return PLAIN_COLOR.test(value.trim());
 }
 
 export function hasUnsafeUrl(value: unknown): boolean {

@@ -62,6 +62,8 @@ describe('loadBoardFromFile', () => {
     ['an outline that fetches', withElement({ strokeColor: 'URL("//evil.example/x")' })],
     ['a disguised fetching fill', withElement({ fill: 'u\\72l(https://evil.example/x)' })],
     ['a mind map branch that fetches', withElement({ branchColor: 'image-set("https://evil.example/x" 1x)' })],
+    ['a mixed colour that fetches', withElement({ fill: 'color-mix(in srgb, url(//evil.example/x), red)' })],
+    ['a mixed colour that reads a variable', withElement({ fill: 'color-mix(in srgb, rgb(var(--x)), red)' })],
     ['an HTML data link', withElement({ url: 'data:text/html,<script>' })],
   ])('rejects %s', async (_, contents) => {
     await expect(openFile(contents)).rejects.toThrow();
@@ -74,13 +76,20 @@ describe('loadBoardFromFile', () => {
     },
   );
 
-  it.each(['', 'none', 'transparent', '#fff', '#FFEAA780', 'rgba(16, 185, 129, 0.1)', 'rgb(0 0 0 / 50%)'])(
-    'keeps the colour %j, and text about url(…)',
-    async (fill) => {
-      const text = { children: [{ text: 'url(https://a.co)', color: fill }] };
-      expect((await openFile(withElement({ fill, text })))?.elements[0]).toMatchObject({ fill, text });
-    },
-  );
+  it.each([
+    '',
+    'none',
+    'transparent',
+    '#fff',
+    '#FFEAA780',
+    'rgba(16, 185, 129, 0.1)',
+    'rgb(0 0 0 / 50%)',
+    'color-mix(in srgb, currentColor 65%, transparent)',
+    'color-mix(in oklch, rgb(0 0 0 / 50%) 12.5%, #fff)',
+  ])('keeps the colour %j, and text about url(…)', async (fill) => {
+    const text = { children: [{ text: 'url(https://a.co)', color: fill }] };
+    expect((await openFile(withElement({ fill, text })))?.elements[0]).toMatchObject({ fill, text });
+  });
 
   it.each([null, {}, { zoom: 0 }, { zoom: '2' }])('resets the viewport %j', async (viewport) => {
     expect((await openFile(boardFile({ viewport })))?.viewport).toEqual({ zoom: 1 });
