@@ -1,63 +1,44 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Liveblocks } from '@liveblocks/node';
 
-interface AuthRequest {
-  room?: string;
-  userId: string;
-  userName: string;
-  userColor: string;
-}
+const FIELD_FORMATS = {
+  // Liveblocks treats `*` as a wildcard, so a loose room name could grant access to every room.
+  room: /^[\w-]{1,128}$/,
+  userId: /^anon_[\da-f-]{36}$/,
+  userName: /\S/,
+  userColor: /^#[\da-f]{6}$/i,
+};
+const MAX_NAME_LENGTH = 50;
 
-function getLiveblocks() {
-  const secret = process.env.LIVEBLOCKS_SECRET_KEY;
-  if (!secret) {
-    throw new Error('LIVEBLOCKS_SECRET_KEY is not configured');
-  }
-  return new Liveblocks({ secret });
+type AuthRequest = Record<keyof typeof FIELD_FORMATS, string>;
+
+function isAuthRequest(body: unknown): body is AuthRequest {
+  return Object.entries(FIELD_FORMATS).every(([field, format]) => {
+    const value = (body as Record<string, unknown> | null)?.[field];
+    return typeof value === 'string' && format.test(value);
+  });
 }
 
 export async function POST(request: NextRequest) {
+  const secret = process.env.LIVEBLOCKS_SECRET_KEY;
+  if (!secret) {
+    return NextResponse.json({ error: 'Collaboration is not configured' }, { status: 501 });
+  }
+
+  const body: unknown = await request.json().catch(() => null);
+  if (!isAuthRequest(body)) {
+    return NextResponse.json({ error: 'Invalid room or user' }, { status: 400 });
+  }
+
   try {
-    const liveblocks = getLiveblocks();
-    
-    let body: AuthRequest;
-    try {
-      body = (await request.json()) as AuthRequest;
-    } catch {
-      return NextResponse.json(
-        { error: 'Invalid JSON body' },
-        { status: 400 }
-      );
-    }
-    
-    const { room, userId, userName, userColor } = body;
-
-    if (!userId || !userName || !userColor) {
-      return NextResponse.json(
-        { error: 'Missing required fields: userId, userName, userColor' },
-        { status: 400 }
-      );
-    }
-
-    const session = liveblocks.prepareSession(userId, {
-      userInfo: {
-        name: userName,
-        color: userColor,
-      },
+    const session = new Liveblocks({ secret }).prepareSession(body.userId, {
+      userInfo: { name: body.userName.slice(0, MAX_NAME_LENGTH), color: body.userColor },
     });
-
-    if (room) {
-      session.allow(room, session.FULL_ACCESS);
-    }
-
-    const { status, body: responseBody } = await session.authorize();
-    
-    return new NextResponse(responseBody, { status });
+    session.allow(body.room, session.FULL_ACCESS);
+    const { status, body: token } = await session.authorize();
+    return new NextResponse(token, { status });
   } catch (error) {
     console.error('Liveblocks auth error:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

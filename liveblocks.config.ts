@@ -1,39 +1,14 @@
-import type { PlaitElement } from '@plait/core';
+import type { CollaborationUser, Cursor } from '@thinkix/collaboration/types';
 
 declare global {
   interface Liveblocks {
     Presence: {
-      cursor?: { x: number; y: number; pointer?: 'mouse' | 'pen' | 'touch' };
-      selection?: string[];
-      viewport?: { x: number; y: number; zoom: number };
-      user?: {
-        id: string;
-        name: string;
-        color: string;
-        avatar?: string;
-      };
+      cursor?: Cursor | null;
+      user?: CollaborationUser;
     };
-
-    Storage: {
-      elements: PlaitElement[];
-      version: number;
-    };
-
     UserMeta: {
       id: string;
-      info: {
-        name: string;
-        color: string;
-        avatar?: string;
-      };
+      info: { name: string; color: string };
     };
-
-    RoomEvent: Record<string, never>;
-
-    ThreadMetadata: Record<string, never>;
-
-    RoomInfo: Record<string, never>;
   }
 }
-
-export {};

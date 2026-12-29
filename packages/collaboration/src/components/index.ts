@@ -1,4 +1,3 @@
 export { CursorOverlay } from './cursor-overlay';
-export { LiveAvatars, PresenceIndicator } from './avatars';
-export { NicknameDialog, ShareButton, CollaborationPanel } from './ui';
-export { CollaborationErrorBoundary, ConnectionIndicator } from './error-boundary';
+export { copyShareLink, getShareLink, NicknameDialog, ShareButton } from './ui';
+export { CollaborationErrorBoundary } from './error-boundary';

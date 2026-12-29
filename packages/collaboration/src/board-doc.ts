@@ -1,0 +1,79 @@
+import * as Y from 'yjs';
+import type { PlaitBoard, PlaitTheme } from '@plait/core';
+import type { BoardElement } from './types';
+
+const LOCAL_ORIGIN = Symbol('local');
+
+function isSameElement(a: BoardElement | undefined, b: BoardElement): boolean {
+  return a === b || JSON.stringify(a) === JSON.stringify(b);
+}
+
+export class BoardDoc {
+  readonly ydoc = new Y.Doc();
+  private readonly elements = this.ydoc.getMap<BoardElement>('elements');
+  private readonly meta = this.ydoc.getMap<unknown>('meta');
+  readonly undoManager = new Y.UndoManager([this.elements, this.meta], {
+    trackedOrigins: new Set([LOCAL_ORIGIN]),
+  });
+  private boardElements: BoardElement[] = [];
+
+  get theme(): PlaitTheme | null {
+    return (this.meta.get('theme') as PlaitTheme | undefined) ?? null;
+  }
+
+  read(): BoardElement[] {
+    const order = (this.meta.get('order') as string[] | undefined) ?? [];
+    const ordered = new Set(order);
+    const unordered = [...this.elements.keys()].filter((id) => !ordered.has(id));
+    return [...order, ...unordered].flatMap((id) => this.elements.get(id) ?? []);
+  }
+
+  seedIfNew(elements: BoardElement[], theme: PlaitTheme): void {
+    if (this.elements.size > 0 || this.meta.has('order')) return;
+    this.ydoc.transact(() => {
+      elements.forEach((element) => this.elements.set(element.id, element));
+      this.meta.set('order', elements.map(({ id }) => id));
+      this.meta.set('theme', theme);
+    });
+  }
+
+  // Diffs against what the board last showed, so edits by others that it has not seen survive.
+  write(next: BoardElement[], theme?: PlaitTheme): void {
+    const previous = new Map(this.boardElements.map((element) => [element.id, element]));
+    const order = [...new Set(next.map(({ id }) => id))];
+    const kept = new Set(order);
+
+    this.ydoc.transact(() => {
+      for (const element of next) {
+        if (!isSameElement(previous.get(element.id), element)) this.elements.set(element.id, element);
+      }
+      for (const id of previous.keys()) {
+        if (!kept.has(id)) this.elements.delete(id);
+      }
+      if (order.join() !== [...previous.keys()].join()) this.meta.set('order', order);
+      if (theme) this.meta.set('theme', theme);
+    }, LOCAL_ORIGIN);
+
+    this.boardElements = next;
+  }
+
+  markShown(elements: BoardElement[]): void {
+    this.boardElements = elements;
+  }
+
+  onRemoteChange(callback: () => void): () => void {
+    const handler = ({ origin, changed }: Y.Transaction) => {
+      if (origin !== LOCAL_ORIGIN && changed.size > 0) callback();
+    };
+    this.ydoc.on('afterTransaction', handler);
+    return () => this.ydoc.off('afterTransaction', handler);
+  }
+
+  // Plait's own history replays by path, which would hit elements others have since moved.
+  takeOverHistory(board: PlaitBoard): () => void {
+    const { undo, redo } = board;
+    board.undo = () => void this.undoManager.undo();
+    board.redo = () => void this.undoManager.redo();
+    return () => Object.assign(board, { undo, redo });
+  }
+}
