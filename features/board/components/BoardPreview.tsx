@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useImperativeHandle, type Ref } from 'react';
 import { Board, Wrapper, useBoard } from '@plait-board/react-board';
 import { BoardTransforms, PlaitBoard, type PlaitElement, type PlaitPlugin, type PlaitTheme } from '@plait/core';
 import { withGroup, withText } from '@plait/common';
@@ -30,8 +30,9 @@ const OPTIONS = {
   themeColors: THINKIX_MIND_THEME_COLORS,
 };
 
-function FitToFrame() {
+function FitToFrame({ ref }: { ref?: Ref<PlaitBoard> }) {
   const board = useBoard();
+  useImperativeHandle(ref, () => board, [board]);
 
   useEffect(() => {
     const observer = new ResizeObserver(() => BoardTransforms.fitViewport(board));
@@ -42,11 +43,17 @@ function FitToFrame() {
   return null;
 }
 
-export function BoardPreview({ elements, theme }: { elements: PlaitElement[]; theme?: PlaitTheme }) {
+interface BoardPreviewProps {
+  elements: PlaitElement[];
+  theme?: PlaitTheme;
+  ref?: Ref<PlaitBoard>;
+}
+
+export function BoardPreview({ elements, theme, ref }: BoardPreviewProps) {
   return (
     <Wrapper key={theme?.themeColorMode} value={elements} options={OPTIONS} plugins={PLUGINS} theme={theme}>
       <Board className="h-full w-full" />
-      <FitToFrame />
+      <FitToFrame ref={ref} />
       <ReleaseElements />
     </Wrapper>
   );

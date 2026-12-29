@@ -1,10 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useBoard } from '@plait-board/react-board';
-import type { PlaitElement } from '@plait/core';
+import { PlaitBoard, type PlaitElement } from '@plait/core';
 import posthog from 'posthog-js';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { toast } from '@thinkix/ui';
-import { focusAndRevealElements, insertElementsSafely, syncElementsForBoardTheme } from '@/features/board/utils';
+import {
+  focusAndRevealElements,
+  getFittedViewport,
+  insertElementsSafely,
+  syncElementsForBoardTheme,
+} from '@/features/board/utils';
 import { useBoardStore } from '@/features/storage';
 import { getBoardFile, TEMPLATES } from './list';
 import { loadBoard } from './load-board';
@@ -41,6 +46,7 @@ function useBoardFile(file: string | undefined) {
 
 export function useTemplateChoice({ isPaused = false } = {}) {
   const board = useBoard();
+  const previewRef = useRef<PlaitBoard>(null);
   const { purpose, close, chosenId: id = TEMPLATES[0].id, version } = useTemplateStore();
 
   const template = TEMPLATES.find((candidate) => candidate.id === id);
@@ -55,14 +61,18 @@ export function useTemplateChoice({ isPaused = false } = {}) {
     focusAndRevealElements(board, board.children.slice(previousCount));
   };
 
-  const create = (name: string, copied: PlaitElement[]) =>
-    useBoardStore
+  const create = (name: string, copied: PlaitElement[]) => {
+    const drawn = previewRef.current;
+    const container = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
+    const view = drawn && { viewport: getFittedViewport(drawn, container) };
+    return useBoardStore
       .getState()
-      .createBoard(name, { elements: structuredClone(copied), theme: board.theme })
+      .createBoard(name, { elements: structuredClone(copied), theme: board.theme, ...view })
       .catch((error: unknown) => {
         posthog.captureException(error);
         toast.error('The board was not created', { description: 'This browser could not save it.' });
       });
+  };
 
   const applyTemplate = () => {
     // The gallery keeps taking keys while it fades out.
@@ -80,6 +90,7 @@ export function useTemplateChoice({ isPaused = false } = {}) {
     version,
     setVersion: (next: Version) => useTemplateStore.setState({ version: next }),
     elements,
+    previewRef,
     isPending,
     retry,
     theme: board.theme,

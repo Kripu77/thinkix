@@ -2,6 +2,7 @@ import {
   type PlaitBoard,
   type PlaitElement,
   type Point,
+  type Viewport,
   BoardTransforms,
   Transforms,
   PlaitBoard as PlaitBoardStatic,
@@ -18,6 +19,8 @@ const logger = createLogger('utils:insertion');
 const INSERTION_PADDING = 100;
 const FOCUS_PADDING = 96;
 const MIN_FOCUS_ZOOM = 0.18;
+const SCREEN_EDGE = 16;
+const TOOLBAR_HEIGHT = 72;
 const VIEWPORT_ANIMATION_DURATION = 360;
 
 const viewportAnimations = new WeakMap<PlaitBoard, AbortController>();
@@ -237,6 +240,14 @@ function getScale(from: Point[], to: Point[]): string {
   if (from.length !== 2 || to.length !== 2) return '1';
   const [x, y] = [0, 1].map((axis) => (from[1][axis] - from[0][axis]) / (to[1][axis] - to[0][axis]));
   return `${x}, ${y}`;
+}
+
+/** The view that shows all of `drawn` in a board of size `container`, between the toolbars. */
+export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'width' | 'height'>): Viewport {
+  const clear = { width: container.width - SCREEN_EDGE * 2, height: container.height - TOOLBAR_HEIGHT * 2 };
+  const bounds = getElementsRectangle(drawn, drawn.children);
+  const fitted = bounds && calculateFocusedViewport(bounds, clear, 1, 0);
+  return (fitted && calculateFocusedViewport(bounds, container, fitted.zoom, 0)) ?? { zoom: 1 };
 }
 
 /** Glides to `bounds` and returns the part of the board that will be in view. */

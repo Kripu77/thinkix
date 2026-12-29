@@ -17,6 +17,19 @@ async function openFromMenu(page: Page) {
   await expect(preview(page)).toBeVisible();
 }
 
+async function expectWholeBoardInView(page: Page) {
+  const { zoom } = (await savedBoards(page)).find(({ name }) => name !== 'My Board')!.viewport;
+  expect(zoom).toBeLessThanOrEqual(1);
+  const drawing = (await page.locator('[data-board="true"] .element-host').boundingBox())!;
+  const toolbar = (await page.getByRole('button', { name: 'Select', exact: true }).boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  const barHeight = toolbar.y + toolbar.height;
+  expect(drawing.x).toBeGreaterThan(0);
+  expect(drawing.x + drawing.width).toBeLessThan(width);
+  expect(drawing.y).toBeGreaterThan(barHeight);
+  expect(drawing.y + drawing.height).toBeLessThan(height - barHeight);
+}
+
 function watchBoardRequests(page: Page) {
   const files: string[] = [];
   page.on('request', (request) => {
@@ -105,6 +118,7 @@ test('adds a template beside the work with one undo, and makes a new board witho
   await gallery(page).getByRole('button', { name: 'Create board' }).click();
   await expect(page.getByRole('button', { name: 'Team retro' })).toBeVisible();
   await expect.poll(() => elementCount(page)).toBe(46);
+  await expectWholeBoardInView(page);
   const boards = await savedBoards(page);
   expect(boards.map((board) => [board.name, board.elements.length]).sort()).toEqual([['My Board', 1], ['Team retro', 46]]);
 });
@@ -180,7 +194,7 @@ test.describe('on a phone', () => {
     await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   }
 
-  test('chooses with one tap, inserts the Full version, and closes when the preview is dragged down', async ({ page }) => {
+  test('chooses with one tap, inserts the Full version, closes when the preview is dragged down, and makes a board', async ({ page }) => {
     await openBoard(page);
     await startButton(page).tap();
     await expect(preview(page)).toContainText('Saturday market');
@@ -223,5 +237,14 @@ test.describe('on a phone', () => {
     await expect(gallery(page)).toHaveCount(0);
     await expect(page.getByTestId('app-menu-button')).toBeFocused();
     expect(await elementCount(page)).toBe(113);
+
+    await page.getByRole('button', { name: 'My Board' }).tap();
+    await page.getByRole('button', { name: 'New from template' }).tap();
+    await option(page, 'Customer journey').tap();
+    await gallery(page).getByRole('radio', { name: 'Full' }).tap();
+    await gallery(page).getByRole('button', { name: 'Create board' }).tap();
+    await expect(page.getByRole('button', { name: 'Customer journey' })).toBeVisible();
+    await expect.poll(() => elementCount(page)).toBe(113);
+    await expectWholeBoardInView(page);
   });
 });

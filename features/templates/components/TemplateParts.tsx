@@ -65,11 +65,11 @@ export function TemplateAbout({ about, template }: TemplateChoice) {
   );
 }
 
-export function TemplatePreview({ elements, isPending, retry, template, theme }: TemplateChoice) {
+export function TemplatePreview({ elements, isPending, previewRef, retry, template, theme }: TemplateChoice) {
   if (elements) {
     return (
       <div className="h-full" inert>
-        <BoardPreview elements={elements} theme={theme} />
+        <BoardPreview elements={elements} ref={previewRef} theme={theme} />
       </div>
     );
   }
