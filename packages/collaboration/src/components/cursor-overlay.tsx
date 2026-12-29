@@ -7,18 +7,18 @@ import { observeBoardGeometry, placeRemoteCursors, type RemoteCursors } from '..
 import type { CollaborationUser } from '../types';
 
 const IDLE_CHECK_INTERVAL_MS = 5000;
-const ARROW_TIP = { x: 5.5, y: 3.5 };
+const ARROW_TIP = 2.4;
 
 const CursorMarker = memo(function CursorMarker({ user, x, y }: { user: CollaborationUser; x: number; y: number }) {
   return (
     <div
-      className="absolute top-0 left-0 will-change-transform"
+      className="absolute top-0 left-0 transition-transform duration-75 ease-linear motion-reduce:transition-none"
       data-testid="remote-cursor"
-      style={{ transform: `translate(${x - ARROW_TIP.x}px, ${y - ARROW_TIP.y}px)` }}
+      style={{ transform: `translate(${Math.round(x - ARROW_TIP)}px, ${Math.round(y - ARROW_TIP)}px)` }}
     >
-      <svg width={24} height={24} viewBox="0 0 24 24" fill="none" className="drop-shadow-md">
+      <svg width={24} height={24} viewBox="0 0 20 20" fill="none">
         <path
-          d="M5.5 3.5L19 12L12 13L9 20L5.5 3.5Z"
+          d="M2 2L17 7.5L10.5 10.5L7.5 17L2 2Z"
           fill={user.color}
           stroke="white"
           strokeWidth="1.5"
@@ -26,13 +26,10 @@ const CursorMarker = memo(function CursorMarker({ user, x, y }: { user: Collabor
         />
       </svg>
       <div
-        className="absolute left-4 top-4 flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium text-white shadow-sm"
+        className="absolute top-5 left-4 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-white"
         style={{ backgroundColor: user.color }}
       >
-        {user.avatar && (
-          <img src={user.avatar} alt="" className="h-4 w-4 shrink-0 rounded-full bg-white shadow-sm" />
-        )}
-        <span>{user.name}</span>
+        {user.name}
       </div>
     </div>
   );

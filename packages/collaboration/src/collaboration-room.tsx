@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import {
   LiveblocksProvider,
   RoomProvider,
+  shallow,
   useErrorListener,
   useOthers,
   useRoom,
@@ -24,6 +25,7 @@ interface CollaborationContextValue {
   /** Null until the room's content has loaded. */
   doc: BoardDoc | null;
   user: CollaborationUser;
+  others: CollaborationUser[];
   userCount: number;
   isConnected: boolean;
   status: Status;
@@ -133,7 +135,8 @@ interface RoomSessionProps {
 function RoomSession({ user, renameUser, onSession, onError, children }: RoomSessionProps) {
   const room = useRoom();
   const status = useStatus();
-  const userCount = useOthers((others) => others.length) + 1;
+  const others = useOthers((peers) => peers.flatMap(({ presence }) => (presence.user as CollaborationUser) ?? []), shallow);
+  const userCount = others.length + 1;
   const updateMyPresence = useUpdateMyPresence();
   const [doc, setDoc] = useState<BoardDoc | null>(null);
   const [undoStackSize, setUndoStackSize] = useState(0);
@@ -171,6 +174,7 @@ function RoomSession({ user, renameUser, onSession, onError, children }: RoomSes
   const value = useMemo(() => ({
     doc,
     user,
+    others,
     userCount,
     isConnected: status === 'connected',
     status,
@@ -179,7 +183,7 @@ function RoomSession({ user, renameUser, onSession, onError, children }: RoomSes
     setBoardState: (elements: BoardElement[], theme: PlaitTheme) => doc?.write(elements, theme),
     renameUser,
     reconnect: () => room.reconnect(),
-  }), [doc, user, userCount, status, undoStackSize, redoStackSize, renameUser, room]);
+  }), [doc, user, others, userCount, status, undoStackSize, redoStackSize, renameUser, room]);
 
   useEffect(() => {
     onSession(value);

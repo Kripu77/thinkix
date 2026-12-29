@@ -24,7 +24,7 @@ export class CollaborationErrorBoundary extends Component<{ children: ReactNode 
 
     return (
       <div
-        className="absolute bottom-18 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-lg bg-card py-2 pr-2 pl-3 text-sm whitespace-nowrap shadow-float"
+        className="absolute inset-x-0 bottom-18 z-50 mx-auto flex w-fit items-center gap-3 rounded-lg bg-card py-2 pr-2 pl-3 text-sm whitespace-nowrap shadow-float"
         role="alert"
       >
         Live sharing stopped. Your board is safe.

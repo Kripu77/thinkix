@@ -104,7 +104,7 @@ export function BoardToolbar() {
   );
 
   return (
-      <div className="absolute top-4 left-1/2 z-50 max-w-[calc(100cqw-1rem)] -translate-x-1/2">
+      <div className="absolute inset-x-0 top-4 z-50 mx-auto w-fit max-w-[calc(100cqw-1rem)]">
         <div className={cn(THEME.toolbar.container, 'no-scrollbar max-w-full overflow-x-auto')} data-testid="board-toolbar">
           {BASIC_TOOLS.map(renderTool)}
 

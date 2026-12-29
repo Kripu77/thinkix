@@ -87,7 +87,7 @@ function DelayedOfflineWarning() {
   return (
     <div
       role="status"
-      className="absolute bottom-18 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-lg bg-card px-3 py-2 text-sm whitespace-nowrap shadow-float"
+      className="absolute inset-x-0 bottom-18 z-50 mx-auto flex w-fit items-center gap-2 rounded-lg bg-card px-3 py-2 text-sm whitespace-nowrap shadow-float"
     >
       <WarningIcon className="size-4 text-warning" />
       <span>Changes will sync when reconnected</span>

@@ -54,9 +54,9 @@ function BoardApp() {
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key === 'j') {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'j') {
         event.preventDefault();
-        toggleAgent();
+        if (!event.repeat) toggleAgent();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -102,7 +102,7 @@ function BoardApp() {
             <Button
               aria-label="Ask Thinkix"
               aria-pressed={isAgentOpen}
-              className={cn(THEME.surface.floating, 'size-11 hover:bg-accent')}
+              className={cn(THEME.surface.floating, THEME.toolbar.button, 'h-11 w-auto min-w-11 rounded-xl px-3')}
               data-testid="agent-toggle"
               onClick={toggleAgent}
               size="icon"
@@ -110,6 +110,12 @@ function BoardApp() {
               variant="ghost"
             >
               <SparkleIcon />
+              {!roomId && (
+                <span className="flex items-center gap-2 @max-[1100px]:hidden">
+                  Ask
+                  <kbd className="font-sans text-xs text-muted-foreground">⌘J</kbd>
+                </span>
+              )}
             </Button>
             {roomId ? (
               <CollaborationStatusBar roomId={roomId} onDisableCollaboration={leaveRoom} />

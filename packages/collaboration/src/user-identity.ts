@@ -5,15 +5,21 @@ import type { CollaborationUser } from './types';
 
 const STORAGE_KEY_USER = 'thinkix:collaboration:user';
 
-const USER_COLORS = [
-  '#E57373', '#81C784', '#64B5F6', '#FFD54F', '#BA68C8', '#4DD0E1', '#F06292',
-  '#AED581', '#FF8A65', '#7986CB', '#4DB6AC', '#FFB74D', '#F48FB1', '#80CBC4',
-  '#9575CD', '#4FC3F7', '#FFCC80', '#A5D6A7',
-];
+// Each is dark enough for a white name on top.
+const USER_COLORS = ['#C2410C', '#15803D', '#BE185D', '#0F766E', '#B45309', '#BE123C', '#4D7C0F', '#0E7490'];
+
+function getColor(userId: string): string {
+  const sum = [...userId].reduce((total, letter) => total + letter.charCodeAt(0), 0);
+  return USER_COLORS[sum % USER_COLORS.length];
+}
+
+/** The same picture for the same person everywhere, even after they have left. */
+export function getAvatar(userId: string): string {
+  return createAvatar(avataaars, { seed: userId, size: 128 }).toDataUri();
+}
 
 function createAnonymousUser(): CollaborationUser {
-  const uuid = crypto.randomUUID();
-  const id = `anon_${uuid}`;
+  const id = `anon_${crypto.randomUUID()}`;
   return {
     id,
     name: uniqueNamesGenerator({
@@ -22,8 +28,8 @@ function createAnonymousUser(): CollaborationUser {
       style: 'capital',
       seed: id,
     }),
-    color: USER_COLORS[parseInt(uuid.slice(0, 8), 16) % USER_COLORS.length],
-    avatar: createAvatar(avataaars, { seed: id, size: 128 }).toDataUri(),
+    color: getColor(id),
+    avatar: getAvatar(id),
   };
 }
 
@@ -51,7 +57,7 @@ function getStoredUser(): CollaborationUser | null {
 
 export function getOrCreateUser(): CollaborationUser {
   const stored = getStoredUser();
-  if (stored) return stored;
+  if (stored) return { ...stored, color: getColor(stored.id) };
   const user = createAnonymousUser();
   setStoredUser(user);
   return user;

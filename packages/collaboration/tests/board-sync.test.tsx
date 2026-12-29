@@ -40,7 +40,8 @@ async function liveblocksReact() {
     useStatus: () => 'connected',
     useUpdateMyPresence: () => noop,
     useErrorListener: noop,
-    useOthers: (select: (others: never[]) => unknown = (others) => others) => select(nobody),
+    shallow: Object.is,
+    useOthers: () => nobody,
   };
 }
 vi.mock('../src/components/cursor-overlay', () => ({ CursorOverlay: () => null }));
