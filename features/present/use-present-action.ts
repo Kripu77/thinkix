@@ -2,7 +2,7 @@ import { useBoard } from '@plait-board/react-board';
 import { getSelectedElements } from '@plait/core';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import { isFrame } from '@thinkix/plait-utils';
-import { useBoardItems } from '@/features/board/hooks/use-board-items';
+import { useFrames } from '@/features/frames/use-frames';
 import { startPresenting } from './present-store';
 
 interface PresentAction {
@@ -14,7 +14,7 @@ interface PresentAction {
 
 export function usePresentAction(): PresentAction {
   const board = useBoard();
-  const hasFrames = useBoardItems().some(isFrame);
+  const hasFrames = useFrames().length > 0;
   const { presenters = [], setFollowing } = useOptionalYjsCollaboration() ?? {};
   const [leader] = presenters;
 

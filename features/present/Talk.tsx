@@ -1,12 +1,12 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { useOptionalYjsCollaboration, type Presenting } from '@thinkix/collaboration';
-import { sortFrames, type Frame } from '@thinkix/plait-utils';
+import type { Frame } from '@thinkix/plait-utils';
 import { cn, toast } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
 import { isField } from '@/features/board/utils/keyboard';
-import { useBoardItems } from '@/features/board/hooks/use-board-items';
+import { useFrames } from '@/features/frames/use-frames';
 import { DEFAULT_TOOL } from '@/shared/constants';
 import { TalkBar } from './TalkBar';
 import { endPresenting, presentFrame, restoreFocus, toggleComments, usePresentStore } from './present-store';
@@ -59,8 +59,7 @@ function useSharedTalk(presenting: Presenting): void {
 
 export function Talk({ presenting }: { presenting: Presenting }) {
   const board = useBoard();
-  const items = useBoardItems();
-  const frames = useMemo(() => sortFrames(items), [items]);
+  const frames = useFrames();
   const { frameId } = presenting;
   const position = frameId === null ? frames.length : frames.findIndex(({ id }) => id === frameId);
 

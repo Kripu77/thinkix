@@ -2,15 +2,14 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { PlaitBoard } from '@plait/core';
 import type { DrawingTool } from '@thinkix/shared';
-import { isFrame } from '@thinkix/plait-utils';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
-import { useBoardItems } from '@/features/board/hooks/use-board-items';
+import { useFrames } from '@/features/frames/use-frames';
 import { DEFAULT_TOOL } from '@/shared/constants';
 import { refitFrame, showFrame } from './show-frame';
 
 export function useTalkView(frameId: string | null): void {
   const board = useBoard();
-  const frame = useBoardItems().filter(isFrame).find(({ id }) => id === frameId);
+  const frame = useFrames().find(({ id }) => id === frameId);
   const shape = frame?.points.join();
   const isOnBoard = frameId === null || frame !== undefined;
   const shownId = useRef<string | null>(undefined);

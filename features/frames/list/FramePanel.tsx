@@ -2,7 +2,7 @@ import { useMemo, useRef } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { PlaitBoard, PlaitHistoryBoard, Transforms } from '@plait/core';
 import { PlusIcon, XIcon } from '@phosphor-icons/react';
-import { getFrameRect, moveFrame, sortFrames, type Frame } from '@thinkix/plait-utils';
+import { getFrameRect, moveFrame, type Frame } from '@thinkix/plait-utils';
 import { fitCamera } from '@/features/board/utils/camera';
 import { Button, HintButton, cn } from '@thinkix/ui';
 import { SortableList } from '@thinkix/ui/sortable-list';
@@ -11,7 +11,7 @@ import { glideTo } from '@/features/board/utils';
 import { THEME } from '@/shared/constants';
 import { FrameRow } from './FrameRow';
 import { FRAME_LIST_BUTTON_ID, setFrameListOpen } from './frame-list-store';
-import { useBoardItems } from '@/features/board/hooks/use-board-items';
+import { useFrames } from '../use-frames';
 
 const TOP_BARS_HEIGHT = 108;
 const BOTTOM_BARS_HEIGHT = 72;
@@ -44,8 +44,7 @@ function closeList(): void {
 export default function FramePanel() {
   const board = useBoard();
   const { setActiveTool } = useBoardState();
-  const items = useBoardItems();
-  const frames = useMemo(() => sortFrames(items), [items]);
+  const frames = useFrames();
   const panelRef = useRef<HTMLElement>(null);
 
   const list = useMemo(
