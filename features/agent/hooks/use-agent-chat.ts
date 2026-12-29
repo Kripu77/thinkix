@@ -33,7 +33,7 @@ import type { AssistantUsage, BoardContext, AskOutput } from '@thinkix/ai';
 import { USAGE_HEADER } from '@thinkix/ai/models';
 import { useAgentStore } from '../agent-store';
 import { dropSummarised } from '../compaction';
-import { getReplyStart, holdChat, readReplyAgain, RETRY_MS, stopReplyOnServer } from '../open-reply';
+import { getReplyStart, hasBegun, holdChat, readReplyAgain, RETRY_MS, stopReplyOnServer } from '../open-reply';
 import { describeSelection } from '../selection';
 import type { BoardDirectory } from '../tools/commands';
 import { findElement } from '../tools/element-tree';
@@ -378,7 +378,7 @@ export function useAgentChat() {
     onFinish({ messages: latest, finishReason, isAbort, isDisconnect, isError }) {
       if (isAbort) return releaseChat();
       const isCutShort = isDisconnect || (!isError && !finishReason);
-      if (openReplyIdRef.current && isCutShort) return void resumeReply(RETRY_MS);
+      if (openReplyIdRef.current && isCutShort) return void resumeReply(latest);
       setNotice((finishReason && FINISH_NOTICES[finishReason]) ?? null);
       if (isError || finishReason === 'interrupted' || !willContinue(latest)) void finishReply(latest);
     },
@@ -419,16 +419,18 @@ export function useAgentChat() {
     },
   });
 
-  const resumeReply = async (delay = 0) => {
+  /** `shown` is what this page has of a reply whose connection dropped. */
+  const resumeReply = async (shown?: UIMessage[]) => {
     const { signal } = replyRef.current;
     setIsResuming(true);
     try {
-      if (delay) await new Promise((resolve) => window.setTimeout(resolve, delay));
+      if (shown) await new Promise((resolve) => window.setTimeout(resolve, RETRY_MS));
       releaseChatRef.current ??= await holdChat(chat.id, signal);
       const saved = await loadChat(chat.id);
       const stored = saved?.openReply && (await readReplyAgain(saved.openReply.id, signal));
       if (signal.aborted) return;
       openReplyIdRef.current = saved?.openReply?.id;
+      if (shown && saved?.openReply && !stored && !hasBegun(saved.openReply, shown)) return void sendMessage();
       if (!saved?.openReply || !stored) {
         if (saved) setMessages(saved.messages);
         if (saved?.openReply) setNotice(CUT_OFF);
@@ -601,7 +603,7 @@ export function useAgentChat() {
     sendPrompt,
     answerQuestions,
     status: isResuming ? 'submitted' : status,
-    problem: isResuming ? null : error?.message ?? (isPaused ? PAUSED : notice),
+    problem: isResuming ? null : notice ?? error?.message ?? (isPaused ? PAUSED : null),
     stop: stopReply,
     pendingDeletion,
     startChat,

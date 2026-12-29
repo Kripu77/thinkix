@@ -216,6 +216,20 @@ test('carries on by itself after the connection drops, keeping the earlier steps
   expect(server.requests[2].messages.at(-1)!.parts.filter(({ type }) => type === 'step-start')).toHaveLength(2);
 });
 
+test('sends a step again when the connection dropped before the server got it', async ({ page, serve }) => {
+  const server = await serve(copyThenWait);
+  let sent = 0;
+  await page.route('**/api/agent', (route) => (route.request().method() === 'POST' && ++sent === 2 ? route.abort() : route.fallback()));
+  await ask(page);
+  await expect.poll(() => elementCount(page)).toBe(DRAWN + 1);
+  server.release();
+
+  await expect(chat(page)).toContainText('Copied.');
+  await expect(page.getByTestId('agent-pane').getByRole('alert')).toHaveCount(0);
+  expect(await elementCount(page)).toBe(DRAWN + 1);
+  expect(server.requests).toHaveLength(3);
+});
+
 test('keeps what was there and says so when the server no longer has the reply', async ({ page, serve }) => {
   const server = await serve(copyThenWait);
   await ask(page);

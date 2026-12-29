@@ -22,6 +22,10 @@ export function getReplyStart({ messages, openReply }: Chat): UIMessage[] {
     );
 }
 
+/** Whether anything of a reply has reached these messages. */
+export const hasBegun = ({ messageCount, partCount }: NonNullable<Chat['openReply']>, messages: UIMessage[]) =>
+  messages.length > messageCount || (messages.at(-1)?.parts.length ?? 0) > partCount;
+
 const getReplyUrl = (replyId: string) => `/api/agent/replies/${replyId}`;
 
 /** Reads a reply again from its start, waiting for the connection. Undefined when the server no longer has it. */
