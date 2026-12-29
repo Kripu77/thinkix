@@ -164,6 +164,7 @@
       "name": "@thinkix/plait-utils",
       "version": "0.0.1",
       "dependencies": {
+        "@thinkix/frames": "workspace:*",
         "@thinkix/shared": "workspace:*",
       },
       "devDependencies": {

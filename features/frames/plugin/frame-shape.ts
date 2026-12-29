@@ -1,11 +1,10 @@
-import { Transforms, getRectangleByElements, type PlaitBoard, type Point } from '@plait/core';
-import { FRAME_TYPE, getFrameRect, getMembers, placeFrame, type Frame } from '@thinkix/frames';
-import { getFrames, settleFrame } from './frame-members';
+import { Transforms, type PlaitBoard, type Point } from '@plait/core';
+import { getFrameRect, getMembers, type Frame } from '@thinkix/frames';
+import { getFitPoints, settleFrame } from '@thinkix/plait-utils';
 
 const RATIO = 16 / 9;
 const MIN_WIDTH = 80;
 const MIN_HEIGHT = 60;
-const FIT_PADDING = 40;
 
 export function getFramePoints([x, y]: Point, [endX, endY]: Point, isWide: boolean): [Point, Point] {
   const reachX = Math.max(Math.abs(endX - x), MIN_WIDTH);
@@ -17,17 +16,6 @@ export function getFramePoints([x, y]: Point, [endX, endY]: Point, isWide: boole
   return [[left, top], [left + width, top + height]];
 }
 
-export function insertFrame(board: PlaitBoard, fields: Pick<Frame, 'id' | 'name' | 'points'>): void {
-  const frames = getFrames(board);
-  const orders = placeFrame(frames, fields.id, frames.length);
-  board.children.forEach(({ id }, index) => {
-    const order = orders.get(id);
-    if (order) Transforms.setNode(board, { order }, [index]);
-  });
-  const frame: Frame = { ...fields, type: FRAME_TYPE, order: orders.get(fields.id) ?? '' };
-  Transforms.insertNode(board, frame, [frames.length]);
-}
-
 export function resizeFrame(board: PlaitBoard, frameId: string, points: [Point, Point]): void {
   const index = board.children.findIndex(({ id }) => id === frameId);
   if (index === -1) return;
@@ -37,11 +25,7 @@ export function resizeFrame(board: PlaitBoard, frameId: string, points: [Point, 
 export function fitFrame(board: PlaitBoard, frame: Frame): void {
   const members = getMembers(board.children, new Set([frame.id]));
   if (members.length === 0) return;
-  const { x, y, width, height } = getRectangleByElements(board, members, true);
-  resizeFrame(board, frame.id, [
-    [x - FIT_PADDING, y - FIT_PADDING],
-    [x + width + FIT_PADDING, y + height + FIT_PADDING],
-  ]);
+  resizeFrame(board, frame.id, getFitPoints(board, members));
   settleFrame(board, frame.id);
 }
 

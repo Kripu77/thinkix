@@ -17,10 +17,10 @@ import {
 } from '@plait/core';
 import { RESIZE_HANDLE_DIAMETER, getRectangleResizeHandleRefs, withResize } from '@plait/common';
 import { getFrameRect, isFrame } from '@thinkix/frames';
+import { getFrames, insertFrame, settleFrame } from '@thinkix/plait-utils';
 import { FRAME_POINTER } from '@/shared/constants';
 import { editFrameName } from './frame-component';
-import { getFrames, settleFrame } from './frame-members';
-import { getFramePoints, insertFrame, resizeFrame } from './frame-shape';
+import { getFramePoints, resizeFrame } from './frame-shape';
 
 const CLICK_REACH = 24;
 const CLICK_SIZE = [960, 540] as const;

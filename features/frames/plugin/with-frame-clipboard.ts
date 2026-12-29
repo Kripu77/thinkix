@@ -16,9 +16,8 @@ import {
 import { buildClipboardData } from '@plait/common';
 import { PlaitDrawElement } from '@plait/draw';
 import { findFrameFor, getFrameRect, getMembers, isFrame, sortFrames } from '@thinkix/frames';
+import { getFrames, insertFrame } from '@thinkix/plait-utils';
 import { focusBounds } from '@/features/board/utils';
-import { getFrames } from './frame-members';
-import { insertFrame } from './frame-shape';
 
 const COPY_GAP = 80;
 
