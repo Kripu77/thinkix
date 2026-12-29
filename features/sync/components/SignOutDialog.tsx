@@ -45,7 +45,7 @@ export function SignOutDialog() {
           <Button disabled={isBusy} onClick={() => void leave(true)} variant="outline">
             Remove and sign out
           </Button>
-          <Button disabled={isBusy} onClick={() => void leave(false)}>
+          <Button autoFocus disabled={isBusy} onClick={() => void leave(false)}>
             Keep and sign out
           </Button>
         </DialogFooter>
