@@ -35,13 +35,14 @@ test('text that is being typed is finished when a talk starts, and is selected a
   await openBoard(page);
   await drawFrames(page);
   await page.mouse.dblclick(400, 340);
-  const typing = page.locator('[data-board="true"] [contenteditable="true"]');
-  await expect(typing).not.toHaveCount(0);
+  const board = page.locator('[data-board="true"]');
+  const typing = board.locator('[contenteditable="true"]');
+  await expect(typing).toBeFocused();
   await page.keyboard.type('Hello');
 
   await page.getByTestId('present-button').click();
   await expect(typing).toHaveCount(0);
   await page.keyboard.press('Escape');
-  await expect(page.getByText('Hello')).toBeVisible();
+  await expect(board.getByText('Hello')).toBeVisible();
   await expect(page.getByTestId('selection-toolbar')).toBeVisible();
 });
