@@ -6,3 +6,4 @@ export { observeBoardGeometry, toBoardCursor } from './remote-cursors';
 export { logger } from './logger';
 export * from './hooks';
 export * from './components';
+export { getOrCreateName } from './user-identity';

@@ -1,12 +1,13 @@
 import { create } from 'zustand';
-import type { AssistantComments, BoardComments, CommentPlace } from '@thinkix/collaboration/comments';
+import type { AssistantComments, CommentPlace } from '@thinkix/collaboration/comments';
+import type { BoardComments } from './board-comments';
 import { useCommentMemory } from './comment-memory';
 
 export const NEW_COMMENT = 'new';
 
 interface CommentStore {
-  /** Null while no shared room is open. */
-  room: { boardId: string; comments: BoardComments; assistant: AssistantComments } | null;
+  /** The open board's comments. Null until they can be reached. */
+  source: { boardId: string; comments: BoardComments; assistant: AssistantComments | null } | null;
   /** The list is open, and the next click on the board starts a comment. */
   isCommenting: boolean;
   /** Where the comment being written will go. */
@@ -24,13 +25,13 @@ interface CommentStore {
   toggleHidden: () => void;
 }
 
-/** False once the opened thread is deleted, and while there is no room to write a new one in. */
-export function isCommentOpen({ room, openedId }: CommentStore): boolean {
-  return room !== null && (openedId === NEW_COMMENT || room.comments.threads.some(({ id }) => id === openedId));
+/** False once the opened thread is deleted, and while a new one could not be written. */
+export function isCommentOpen({ source, openedId }: CommentStore): boolean {
+  return source !== null && (openedId === NEW_COMMENT || source.comments.threads.some(({ id }) => id === openedId));
 }
 
 export const useCommentStore = create<CommentStore>((set, get) => ({
-  room: null,
+  source: null,
   isCommenting: false,
   newPlace: null,
   openedId: null,

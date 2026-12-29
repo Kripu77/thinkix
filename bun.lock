@@ -89,6 +89,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@liveblocks/client": "3.14.1",
+        "@liveblocks/core": "3.14.1",
         "@liveblocks/node": "3.14.1",
         "@liveblocks/react": "3.14.1",
         "@liveblocks/yjs": "3.14.1",
@@ -172,6 +173,7 @@
       "name": "@thinkix/storage",
       "version": "0.0.1",
       "dependencies": {
+        "@thinkix/shared": "workspace:*",
         "dexie": "^4.3.0",
         "dexie-react-hooks": "^4.4.0",
         "zustand": "^5.0.11",

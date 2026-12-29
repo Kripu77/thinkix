@@ -1,4 +1,4 @@
-import type { CommentBody, ThreadData } from '@liveblocks/client';
+import type { CommentBody, CommentData, ThreadData } from '@liveblocks/client';
 import type { BoardComment, CommentThread } from './types';
 
 export function toCommentBody(text: string): CommentBody {
@@ -8,11 +8,18 @@ export function toCommentBody(text: string): CommentBody {
   };
 }
 
-export function toText({ content }: CommentBody): string {
+function toText({ content }: CommentBody): string {
   return content
     .map(({ children }) => children.map((child) => ('text' in child ? child.text : '')).join(''))
     .join('\n');
 }
+
+function getWrittenAt({ createdAt, metadata: { writtenAt } }: CommentData): Date {
+  const isPlausible = typeof writtenAt === 'number' && writtenAt > 0 && writtenAt <= createdAt.getTime();
+  return isPlausible ? new Date(writtenAt) : createdAt;
+}
+
+export const byTimeWritten = (a: BoardComment, b: BoardComment) => a.createdAt.getTime() - b.createdAt.getTime();
 
 export function toCommentThreads(threads: ThreadData[]): CommentThread[] {
   return threads.flatMap(({ id, resolved, metadata, comments }) => {
@@ -24,10 +31,13 @@ export function toCommentThreads(threads: ThreadData[]): CommentThread[] {
         authorName: String(comment.metadata.authorName || 'Someone'),
         isAssistant: comment.metadata.isAssistant === true,
         text: toText(comment.body),
-        createdAt: comment.createdAt,
+        createdAt: getWrittenAt(comment),
+        arrivedAt: comment.createdAt,
         isEdited: comment.editedAt !== undefined,
+        isWaiting: false,
       }];
     });
-    return first ? [{ id, isResolved: resolved, place: metadata, comments: [first, ...replies] }] : [];
+    if (!first) return [];
+    return [{ id, isResolved: resolved, place: metadata, comments: [first, ...replies.sort(byTimeWritten)] }];
   });
 }

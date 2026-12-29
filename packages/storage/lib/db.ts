@@ -1,4 +1,5 @@
 import type { PlaitTheme, Viewport } from '@plait/core';
+import type { CommentPlace } from '@thinkix/shared';
 import type { UIMessage } from 'ai';
 import Dexie, { Table } from 'dexie';
 
@@ -29,12 +30,29 @@ export interface ChatDto {
   updatedAt: number;
 }
 
+/** A comment on a board that is not shared, or one its room has not confirmed yet. */
+export interface WaitingCommentDto {
+  id: string;
+  boardId: string;
+  /** The room it is for. Its ids are only ever sent there. */
+  roomId?: string;
+  /** Changed after the board left that room, so it stays private until the board is shared again. */
+  isDetached?: true;
+  threadId: string;
+  text: string;
+  createdAt: number;
+  /** On the comment that starts a thread, like `isResolved`. */
+  place?: CommentPlace;
+  isResolved?: boolean;
+}
+
 export const CHAT_SUMMARY_INDEX = '[updatedAt+title+id+boardId]';
 
 export class ThinkixDB extends Dexie {
   boards!: Table<BoardDto, string>;
   metadata!: Table<MetadataDto, string>;
   chats!: Table<ChatDto, string>;
+  comments!: Table<WaitingCommentDto, string>;
 
   constructor() {
     super('thinkix-storage-v2');
@@ -43,6 +61,7 @@ export class ThinkixDB extends Dexie {
       metadata: 'key',
     });
     this.version(2).stores({ chats: `id, ${CHAT_SUMMARY_INDEX}` });
+    this.version(3).stores({ comments: 'id, boardId, roomId, threadId' });
   }
 }
 

@@ -24,17 +24,17 @@ function locate(path: string[], { boards, currentBoardId, currentBoardName }: Co
     throw new Error(`Only the open board’s comments can be reached, and that is “${currentBoardName}”`);
   }
 
-  const { room } = useCommentStore.getState();
-  if (!room || room.boardId !== currentBoardId) {
-    throw new Error('This board is not shared, so it has no comments. The person can share it with Collaborate');
+  const { source } = useCommentStore.getState();
+  if (!source?.assistant || source.boardId !== currentBoardId) {
+    throw new Error('This board is not shared, and only a shared board’s comments can be reached. The person can share it with Collaborate');
   }
-  if (!room.assistant.isConnected()) throw new Error('The shared board is not connected right now. Try again later');
+  if (!source.assistant.isConnected()) throw new Error('The shared board is not connected right now. Try again later');
 
   const rest = board ? path.slice(1) : path;
   const isInResolved = rest[0] === RESOLVED;
   const [threadId, ...extra] = isInResolved ? rest.slice(1) : rest;
   if (extra.length > 0) throw new Error('No such comment');
-  return { room: room.assistant, isInResolved, threadId };
+  return { room: source.assistant, isInResolved, threadId };
 }
 
 async function openThread(path: string[], ctx: CommandContext): Promise<{ room: AssistantComments; thread: CommentThread }> {

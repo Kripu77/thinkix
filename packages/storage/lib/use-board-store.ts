@@ -247,10 +247,14 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
       }
     }
 
-    const links = await db.transaction('rw', db.boards, db.metadata, async () => {
+    const links = await db.transaction('rw', db.boards, db.metadata, db.comments, async () => {
       const metadata = await db.metadata.toArray();
       const roomLinks = metadata.filter(({ key, value }) => value === id && key.startsWith(ROOM_KEY_PREFIX));
-      await Promise.all([db.boards.delete(id), db.metadata.bulkDelete(roomLinks.map(({ key }) => key))]);
+      await Promise.all([
+        db.boards.delete(id),
+        db.metadata.bulkDelete(roomLinks.map(({ key }) => key)),
+        db.comments.where({ boardId: id }).delete(),
+      ]);
       return roomLinks;
     });
     for (const { key } of links) {

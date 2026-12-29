@@ -1,37 +1,25 @@
 import { useState, type ReactNode } from 'react';
 import { XIcon } from '@phosphor-icons/react';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
-import type { BoardComments, CommentThread } from '@thinkix/collaboration/comments';
+import type { CommentThread } from '@thinkix/collaboration/comments';
 import { Button, Hint, ToggleGroup, ToggleGroupItem, cn } from '@thinkix/ui';
 import { THEME } from '@/shared/constants';
+import { isUnsent, type BoardComments } from '../board-comments';
 import { CommentAvatar, CommentByline } from './CommentAuthor';
 
 type CommentFilter = 'open' | 'resolved';
 
 interface CommentPanelProps {
-  /** Null until a shared room is open. */
+  /** Null until they can be reached. */
   comments: BoardComments | null;
   /** Where the list and an open comment do not fit side by side, the list gives way. */
   isCommentOpen: boolean;
   onSelect: (thread: CommentThread) => void;
   onClose: () => void;
-  /** Missing once the board is shared. */
-  onShare?: () => void;
 }
 
 function Message({ children }: { children: ReactNode }) {
   return <p className="px-2 py-1 text-sm text-muted-foreground">{children}</p>;
-}
-
-function ShareFirst({ onShare }: { onShare: () => void }) {
-  return (
-    <>
-      <Message>Comments are for boards you share. Anyone with the link can read them and reply.</Message>
-      <Button className="mx-2 mb-1 self-start" onClick={onShare}>
-        Share this board
-      </Button>
-    </>
-  );
 }
 
 function NotConnected() {
@@ -54,9 +42,9 @@ interface ThreadListProps extends Pick<CommentPanelProps, 'onSelect'> {
 
 function ThreadList({ comments, filter, onSelect }: ThreadListProps) {
   const threads = comments.threads.filter(({ isResolved }) => isResolved === (filter === 'resolved'));
-  if (comments.isLoading) return <Message>Loading comments…</Message>;
-  if (comments.hasLoadError) return <Message>Comments couldn’t load. Check your connection.</Message>;
   if (threads.length === 0) {
+    if (comments.isLoading) return <Message>Loading comments…</Message>;
+    if (comments.hasLoadError) return <Message>Comments couldn’t load. Check your connection.</Message>;
     return <Message>{filter === 'open' ? 'Click the board to add a comment.' : 'No resolved comments.'}</Message>;
   }
 
@@ -73,7 +61,7 @@ function ThreadList({ comments, filter, onSelect }: ThreadListProps) {
             >
               <CommentAvatar {...first} />
               <span className="min-w-0 flex-1">
-                <CommentByline comment={first} />
+                <CommentByline comment={first} isUnsent={isUnsent(comments, first)} />
                 <span className="line-clamp-2 text-sm break-words">{first.text}</span>
                 {replies.length > 0 && (
                   <span className="text-xs text-muted-foreground">
@@ -89,11 +77,10 @@ function ThreadList({ comments, filter, onSelect }: ThreadListProps) {
   );
 }
 
-export function CommentPanel({ comments, isCommentOpen, onSelect, onClose, onShare }: CommentPanelProps) {
+export function CommentPanel({ comments, isCommentOpen, onSelect, onClose }: CommentPanelProps) {
   const [filter, setFilter] = useState<CommentFilter>('open');
 
   const renderBody = () => {
-    if (onShare) return <ShareFirst onShare={onShare} />;
     if (!comments) return <NotConnected />;
     return <ThreadList comments={comments} filter={filter} onSelect={onSelect} />;
   };

@@ -1,28 +1,33 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import saved from './fixtures/saved-by-main.json';
 import { drag, elementCount, openBoard, pickTool, savedBoards } from './utils';
 
-// The fixture is a dump of what the release before chats and shared rooms stored.
-test('opens and saves a board drawn before the database was upgraded', async ({ page }) => {
-  const errors: string[] = [];
-  page.on('pageerror', ({ message }) => errors.push(message));
+interface SavedDatabase {
+  version: number;
+  stores: { name: string; keyPath: string; indexes: (string | string[])[] }[];
+  boards: object[];
+  metadata: object[];
+  chats?: object[];
+}
+
+async function seed(page: Page, saved: SavedDatabase) {
   await page.route('**/seed', (route) => route.fulfill({ contentType: 'text/html', body: '' }));
   await page.goto('/seed');
   await page.evaluate(
-    ({ version, stores, boards, metadata }) =>
+    ({ version, stores, ...rows }) =>
       new Promise<void>((resolve, reject) => {
         const opening = indexedDB.open('thinkix-storage-v2', version);
         opening.onerror = () => reject(opening.error);
         opening.onupgradeneeded = () => {
           for (const { name, keyPath, indexes } of stores) {
             const store = opening.result.createObjectStore(name, { keyPath });
-            for (const index of indexes) store.createIndex(index, index);
+            for (const index of indexes) store.createIndex(Array.isArray(index) ? `[${index.join('+')}]` : index, index);
           }
         };
         opening.onsuccess = () => {
-          const writing = opening.result.transaction(['boards', 'metadata'], 'readwrite');
-          for (const board of boards) writing.objectStore('boards').put(board);
-          for (const row of metadata) writing.objectStore('metadata').put(row);
+          const names = stores.map(({ name }) => name as 'boards' | 'metadata' | 'chats');
+          const writing = opening.result.transaction(names, 'readwrite');
+          for (const name of names) for (const row of rows[name] ?? []) writing.objectStore(name).put(row);
           writing.oncomplete = () => {
             opening.result.close();
             resolve();
@@ -31,6 +36,13 @@ test('opens and saves a board drawn before the database was upgraded', async ({ 
       }),
     saved,
   );
+}
+
+// The fixture is a dump of what the release before chats and shared rooms stored.
+test('opens and saves a board drawn before the database was upgraded', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', ({ message }) => errors.push(message));
+  await seed(page, saved);
 
   await openBoard(page);
   await expect.poll(() => elementCount(page)).toBe(5);
@@ -47,4 +59,29 @@ test('opens and saves a board drawn before the database was upgraded', async ({ 
   await page.getByRole('button', { name: 'Past chats' }).click();
   await expect(page.getByText('Your chats will be kept here.')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test('keeps boards and chats saved before private boards had comments', async ({ page }) => {
+  const [board] = saved.boards;
+  const messages = [{ id: 'm1', role: 'user', parts: [{ type: 'text', text: 'Draw the login flow' }] }];
+  await seed(page, {
+    ...saved,
+    version: 20,
+    stores: [...saved.stores, { name: 'chats', keyPath: 'id', indexes: [['updatedAt', 'title', 'id', 'boardId']] }],
+    chats: [{ id: 'chat-1', title: 'Draw the login flow', boardId: board.id, messages, updatedAt: board.updatedAt }],
+  });
+
+  await openBoard(page);
+  await expect.poll(() => elementCount(page)).toBe(5);
+  await page.keyboard.press('c');
+  await page.mouse.click(300, 600);
+  await page.getByRole('textbox', { name: 'Add a comment' }).fill('Still here');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Still here' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByTestId('comment-pin')).toHaveCount(1);
+  await expect.poll(() => elementCount(page)).toBe(5);
+  await page.getByTestId('agent-toggle').click();
+  await page.getByRole('button', { name: 'Past chats' }).click();
+  await expect(page.getByText('Draw the login flow')).toBeVisible();
 });

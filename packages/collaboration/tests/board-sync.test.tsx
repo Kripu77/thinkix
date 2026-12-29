@@ -36,6 +36,7 @@ vi.mock('@thinkix/storage', async () => {
   const useBoardStore = (selector: (state: object) => unknown) =>
     selector({ ...store, openRoom: useContext(BoardContext).openRoom });
   return {
+    assignCommentsToRoom: async () => {},
     getRoomDatabaseName: (id: string) => id,
     useBoardStore: Object.assign(useBoardStore, { getState: () => store }),
   };

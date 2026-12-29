@@ -28,7 +28,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/agent` | Assistant pane and the board commands Claude calls (`tools/commands`). |
 | `features/collaboration` | Room, invite and status UI. `useRoomSession`: the `?room=` parameter alone decides whether a tab collaborates. |
 | `features/dialogs` | Mermaid and Markdown import. |
-| `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. |
+| `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | Models, system prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
 | `packages/thinkix-dsl` | The language the assistant draws in: streaming parser and the guide the model reads. No dependencies. Its layout is in `features/agent/drawing`. |

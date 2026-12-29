@@ -12,10 +12,13 @@ import {
   CollaborationStatusBar,
   CollaborativeAppMenu,
   CollaborativeBoard,
+  ShareDialog,
+  showShareProblem,
   useRoomSession,
 } from '@/features/collaboration';
-import { BoardComments } from '@/features/comments';
+import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
+import { countCommentsToShare } from '@thinkix/storage';
 import { THEME } from '@/shared/constants';
 import { setPageTheme } from './page-theme';
 
@@ -46,6 +49,8 @@ function BoardApp() {
     useBoardStore();
   const { roomId, openRoomId, startRoom, leaveRoom } = useRoomSession();
   const { board } = useBoardState();
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const [commentCount, setCommentCount] = useState(0);
   const themeMode = getBoardThemeMode(currentBoard?.theme);
 
   useEffect(() => {
@@ -67,13 +72,25 @@ function BoardApp() {
     if (!isLoading) setPageTheme(themeMode);
   }, [isLoading, themeMode]);
 
+  const share = async () => {
+    const count = currentBoard && (await countCommentsToShare(currentBoard.id).catch(() => null));
+    if (count === null) {
+      showShareProblem('Your browser couldn’t read its comments to tell you how many others would see. Try again.');
+      return;
+    }
+    setCommentCount(count);
+    if (count > 0) setIsShareOpen(true);
+    else await startRoom();
+  };
+
   const isJoining = roomId !== null && !openRoomId && !board;
   if (isLoading || isJoining) return <LoadingScreen />;
 
   const canvas = (
     <BoardCanvas boardData={currentBoard}>
       <BoardToolbar />
-      <BoardComments onShare={roomId ? undefined : startRoom} />
+      <BoardComments />
+      {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
       <BoardLayoutSlots
         topLeft={
           <>
@@ -88,7 +105,7 @@ function BoardApp() {
             {roomId ? (
               <CollaborativeAppMenu boardName={currentBoard?.name} onDisableCollaboration={leaveRoom} roomId={roomId} />
             ) : (
-              <AppMenu boardName={currentBoard?.name} onEnableCollaboration={startRoom} />
+              <AppMenu boardName={currentBoard?.name} onEnableCollaboration={share} />
             )}
           </>
         }
@@ -122,7 +139,12 @@ function BoardApp() {
             {roomId ? (
               <CollaborationStatusBar roomId={roomId} onDisableCollaboration={leaveRoom} />
             ) : (
-              <CollaborateButton onClick={startRoom} />
+              <>
+                <div className={cn(THEME.toolbar.container, 'h-11')}>
+                  <CommentButton />
+                </div>
+                <CollaborateButton onClick={share} />
+              </>
             )}
           </>
         }
@@ -139,6 +161,12 @@ function BoardApp() {
         <CollaborativeBoard onLeave={leaveRoom} roomId={openRoomId}>{canvas}</CollaborativeBoard>
       </main>
       <AgentPane width={agentWidth} onWidthChange={setAgentWidth} />
+      <ShareDialog
+        commentCount={commentCount}
+        isOpen={isShareOpen}
+        onOpenChange={setIsShareOpen}
+        onShare={startRoom}
+      />
       <Toaster />
     </div>
   );

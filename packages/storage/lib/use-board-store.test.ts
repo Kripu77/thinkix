@@ -29,8 +29,9 @@ const { mockDb } = vi.hoisted(() => {
       boards: createTable<BoardDto>('id'),
       metadata: createTable<MetadataDto>('key'),
       // IndexedDB runs overlapping read-write transactions one after another.
-      transaction: (_mode: string, _boards: unknown, _metadata: unknown, run: () => Promise<unknown>) => {
-        const result = queue.then(run);
+      comments: { where: () => ({ delete: async () => 0 }) },
+      transaction: (_mode: string, ...tablesAndRun: unknown[]) => {
+        const result = queue.then(tablesAndRun.at(-1) as () => Promise<unknown>);
         queue = result.catch(() => {});
         return result;
       },

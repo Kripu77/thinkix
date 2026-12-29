@@ -1,9 +1,10 @@
-import type { Page, WebSocketRoute } from '@playwright/test';
+import type { BrowserContext, Page, WebSocketRoute } from '@playwright/test';
 
 export const FAKE_ROOM = 'fake-room';
 const PAGE_SIZE = 50;
 const THREAD_METADATA_UPDATED = 401;
 const COMMENT_CREATED = 402;
+const COMMENT_EDITED = 403;
 const THREAD_DELETED = 407;
 const THREAD_UPDATED = 408;
 const ROOM_STATE = 104;
@@ -17,21 +18,31 @@ function createToken(uid: string, room: string) {
   return `h.${Buffer.from(JSON.stringify(payload)).toString('base64')}.s`;
 }
 
-type Comment = { id: string; threadId: string; userId: string; metadata: object; [key: string]: unknown };
+type Body = { content: { children: { text: string }[] }[] };
+type Comment = { id: string; threadId: string; userId: string; metadata: Record<string, unknown>; body?: Body; [key: string]: unknown };
 type Thread = { id: string; resolved: boolean; metadata: Record<string, unknown>; comments: Comment[]; [key: string]: unknown };
 
+export const texts = ({ comments }: Thread) =>
+  comments.map(({ body }) => body?.content.map(({ children }) => children.map(({ text }) => text).join('')).join('\n'));
+
 /** The shared room `/?room=${FAKE_ROOM}`, empty at first, that answers like Liveblocks and never reaches it. */
-export async function fakeLiveblocks(page: Page) {
+export async function fakeLiveblocks(page: Page | BrowserContext) {
   const threads: Thread[] = [];
-  const room = { threads, isRefusing: false, isNextPageFailing: false, addThread, removeThread, setOffline };
-  let socket: WebSocketRoute | undefined;
+  const room = { threads, isRefusing: false, isLosingAnswers: false, isNextPageFailing: false, addThread, removeThread, setOffline };
+  const sockets = new Set<WebSocketRoute>();
+  // Liveblocks accepts an id once, even after what it named was deleted.
+  const usedIds = new Set<string>();
   let isOffline = false;
 
-  const announce = (type: number, threadId: string) => socket?.send(JSON.stringify({ type, threadId }));
+  const announce = (type: number, threadId: string) => {
+    for (const socket of sockets) socket.send(JSON.stringify({ type, threadId }));
+  };
 
   function setOffline(offline: boolean) {
     isOffline = offline;
-    if (offline) void socket?.close();
+    if (!offline) return;
+    for (const socket of sockets) void socket.close();
+    sockets.clear();
   }
 
   function addThread(id: string, authorName: string, text: string, metadata: object, extra: Partial<Thread> = {}) {
@@ -56,7 +67,8 @@ export async function fakeLiveblocks(page: Page) {
 
   await page.routeWebSocket(/liveblocks\.io/, (ws) => {
     if (isOffline) return void ws.close();
-    socket = ws;
+    sockets.add(ws);
+    ws.onClose(() => void sockets.delete(ws));
     ws.send(JSON.stringify({ type: ROOM_STATE, actor: 1, nonce: 'n', scopes: SCOPES, users: {}, meta: {} }));
     ws.onMessage((message) => {
       if (message === 'ping') return ws.send('pong');
@@ -97,14 +109,24 @@ export async function fakeLiveblocks(page: Page) {
 
     const body = request.postDataJSON();
     const now = new Date().toISOString();
-    const stamps = { roomId: FAKE_ROOM, createdAt: now, updatedAt: now };
+    const [, roomId] = /\/rooms\/([^/]+)/.exec(url.pathname) ?? [];
+    const stamps = { roomId, createdAt: now, updatedAt: now };
     const toComment = (input: object, id: string) =>
       ({ type: 'comment', threadId: id, userId: VISITOR_ID, ...stamps, reactions: [], attachments: [], metadata: {}, ...input }) as unknown as Comment;
 
+    const confirm = (json: unknown, id: string) => {
+      if (room.isLosingAnswers) return route.abort('connectionreset');
+      announce(COMMENT_CREATED, id);
+      return reply(json);
+    };
+    const isTaken = (id: string) => usedIds.has(id) || !usedIds.add(id);
+
     if (!threadId) {
+      if (isTaken(body.id)) return reply({ message: 'Conflict' }, 409);
       const created: Thread = { type: 'thread', id: body.id, ...stamps, resolved: false, metadata: body.metadata, comments: [toComment(body.comment, body.id)] };
+      usedIds.add(body.comment.id);
       threads.push(created);
-      return reply(created);
+      return confirm(created, created.id);
     }
     if (!thread) return reply({}, 404);
     if (action?.startsWith('mark-as')) {
@@ -123,11 +145,15 @@ export async function fakeLiveblocks(page: Page) {
       return reply({});
     }
     const existing = thread.comments.find(({ id }) => id === commentId);
-    if (existing) return reply(Object.assign(existing, { body: body.body, editedAt: now }));
+    if (existing) {
+      Object.assign(existing, { body: body.body, editedAt: now });
+      announce(COMMENT_EDITED, threadId);
+      return reply(existing);
+    }
+    if (isTaken(body.id)) return reply({ message: 'Conflict' }, 409);
     const comment = toComment(body, threadId);
     thread.comments.push(comment);
-    announce(COMMENT_CREATED, threadId);
-    return reply(comment);
+    return confirm(comment, threadId);
   });
 
   return room;
