@@ -246,6 +246,14 @@ describe('run-tool mind map flow', () => {
       expect(output.text).toContain('Not deleted. The person chose to keep /hello/');
     });
 
+    it('never offers to delete the only board', async () => {
+      const confirmBoardDelete = vi.fn(async () => true);
+      const boards = [{ id: 'board-1', name: 'My Board', elementCount: 0 }];
+      const output = await run('rmdir "My Board"', createTestBoard(), { boards, confirmBoardDelete, onBoardDelete: vi.fn() });
+      expect(output).toMatchObject({ exitCode: 1, text: expect.stringContaining('cannot delete the last board') });
+      expect(confirmBoardDelete).not.toHaveBeenCalled();
+    });
+
     it.each([
       'pwd && rmdir hello',
       'rmdir hello; rmdir board-1',
