@@ -9,7 +9,7 @@ import {
   type UIMessage,
 } from 'ai';
 import { z } from 'zod';
-import { DEFAULT_MODEL, isModelId, toolSchemas, type ModelId } from '@thinkix/ai';
+import { MODEL, toolSchemas } from '@thinkix/ai';
 import { SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
 import { webSearch } from '@thinkix/ai/tools';
 
@@ -45,7 +45,6 @@ const TOOLS = {
 
 const requestSchema = z.object({
   messages: z.array(z.unknown()).min(1),
-  model: z.custom<ModelId>(isModelId).default(DEFAULT_MODEL),
 });
 
 const refuse = (status: number, error: string) => new Response(error, { status });
@@ -116,7 +115,7 @@ export async function POST(request: Request) {
   });
 
   const result = streamText({
-    model: createAnthropic({ apiKey })(parsed.data.model),
+    model: createAnthropic({ apiKey })(MODEL.id),
     system: SYSTEM_PROMPT,
     messages,
     tools: TOOLS,

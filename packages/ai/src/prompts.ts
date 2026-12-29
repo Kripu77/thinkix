@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MAX_SELECTION_LENGTH } from './models';
 import { COMMAND_REFERENCE } from './command-reference';
 
 export const boardContextSchema = z.object({
@@ -7,6 +8,7 @@ export const boardContextSchema = z.object({
   boardId: z.string().max(200),
   boardName: z.string().max(200),
   elementCount: z.number(),
+  selection: z.object({ count: z.number(), text: z.string().max(MAX_SELECTION_LENGTH) }).optional(),
 });
 
 export type BoardContext = z.infer<typeof boardContextSchema>;
@@ -62,6 +64,7 @@ Use these working rules:
 
 - For a clear new diagram request on an empty board, build without unnecessary clarification.
 - For changes to existing content, inspect first with ls, then cat or grep if needed, then patch/rm/select.
+- When the context has a selection, the message is about those elements. Change them in place by id and leave the rest of the board alone.
 - Prefer evolving existing diagrams over recreating them.
 - If you need another board, use mkdir. It creates the board and switches into it.
 - If you are unsure which board to use, inspect with ls / before switching or deleting boards.

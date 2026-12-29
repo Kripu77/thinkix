@@ -3,20 +3,24 @@
 import { useChat } from '@ai-sdk/react';
 import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls, type FinishReason } from 'ai';
 import type { PlaitBoard } from '@plait/core';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BoardDrawing } from '../drawing/board-drawing';
 import { executeRun, type RunOptions } from '../tools/run-tool';
 import { useBoardStore, type Board, type BoardMetadata } from '@thinkix/storage';
 import { saveCanvas } from '@/features/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
-import type { BoardContext, ModelId } from '@thinkix/ai';
+import type { BoardContext } from '@thinkix/ai';
+import { useAgentStore } from '../agent-store';
+import { describeSelection } from '../selection';
+
+const TRANSPORT = new DefaultChatTransport({ api: '/api/agent' });
 
 const FINISH_NOTICES: Partial<Record<FinishReason, string>> = {
   'content-filter': 'Claude declined this request. Try wording it differently.',
   length: 'The answer reached its length limit. Ask Claude to continue.',
 };
 
-export function useAgentChat(model: ModelId) {
+export function useAgentChat() {
   const [notice, setNotice] = useState<string | null>(null);
   const { board } = useBoardState();
   const { boards, currentBoard } = useBoardStore();
@@ -24,19 +28,12 @@ export function useAgentChat(model: ModelId) {
   const boardRef = useRef(board);
   const boardsRef = useRef(boards);
   const currentBoardRef = useRef(currentBoard);
-  const modelRef = useRef(model);
 
   useEffect(() => {
     boardRef.current = board;
     boardsRef.current = boards;
     currentBoardRef.current = currentBoard;
-    modelRef.current = model;
-  }, [board, boards, currentBoard, model]);
-
-  const transport = useMemo(
-    () => new DefaultChatTransport({ api: '/api/agent', body: () => ({ model: modelRef.current }) }),
-    [],
-  );
+  }, [board, boards, currentBoard]);
 
   const waitForBoardActivation = useCallback(
     async (
@@ -178,9 +175,10 @@ export function useAgentChat(model: ModelId) {
       const drawing = getDrawing(toolCallId);
       const boardId = currentBoardRef.current?.id;
       if (!drawing || !boardId) throw new Error('Board is not ready yet');
-      if (drawing.board !== boardRef.current) throw new Error('The board was switched before the drawing was finished');
 
-      const output = drawing.finish(text);
+      const output = await drawing.finish(text);
+      if (drawing.board !== boardRef.current) throw new Error('The board was switched before the drawing was finished');
+      if (!output) return undefined;
       if ((await saveCanvas(boardId, drawing.board)) === false) {
         throw new Error('The drawing is on the canvas but could not be saved');
       }
@@ -190,7 +188,7 @@ export function useAgentChat(model: ModelId) {
   );
 
   const { messages, sendMessage, status, error, stop, setMessages, addToolOutput, clearError } = useChat({
-    transport,
+    transport: TRANSPORT,
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
     onFinish({ finishReason }) {
       setNotice((finishReason && FINISH_NOTICES[finishReason]) ?? null);
@@ -211,6 +209,8 @@ export function useAgentChat(model: ModelId) {
       try {
         if (toolName === 'draw') {
           output = await finishDrawing(toolCallId, String(input.drawing ?? ''));
+          // Reporting back would start the reply again after someone stopped it.
+          if (!output) return;
         } else if (toolName === 'run') {
           const command = input.command as string;
           const activeBoard = currentBoardRef.current;
@@ -265,8 +265,7 @@ export function useAgentChat(model: ModelId) {
         if (part.type !== 'tool-draw' || part.state !== 'input-streaming') continue;
         const { drawing: text } = (part.input ?? {}) as { drawing?: string };
         const drawing = getDrawing(part.toolCallId);
-        if (drawing?.board !== boardRef.current) drawing?.stop();
-        else if (text) drawing?.read(text);
+        if (text) drawing?.read(text);
       }
       return;
     }
@@ -276,8 +275,11 @@ export function useAgentChat(model: ModelId) {
 
   useEffect(() => {
     const drawings = drawingsRef.current;
-    return () => drawings.forEach((drawing) => drawing.stop());
-  }, []);
+    return () => {
+      drawings.forEach((drawing) => drawing.stop());
+      useAgentStore.getState().clearAsked();
+    };
+  }, [board]);
 
   const showDrawing = useCallback((toolCallId: string) => {
     const drawing = drawingsRef.current.get(toolCallId);
@@ -295,6 +297,7 @@ export function useAgentChat(model: ModelId) {
   const sendPrompt = useCallback(
     (text: string) => {
       setNotice(null);
+      const { askedIds, clearAsked } = useAgentStore.getState();
       const activeBoard = currentBoardRef.current;
       const context: BoardContext = {
         today: new Date().toISOString().slice(0, 10),
@@ -302,7 +305,9 @@ export function useAgentChat(model: ModelId) {
         boardId: activeBoard?.id ?? '',
         boardName: activeBoard?.name.slice(0, 200) ?? '',
         elementCount: boardRef.current?.children.length ?? 0,
+        selection: boardRef.current ? describeSelection(boardRef.current, askedIds) : undefined,
       };
+      clearAsked();
 
       return sendMessage({
         role: 'user',

@@ -1,16 +1,8 @@
 'use client';
 
-import {
-  Button,
-  LogoMark,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-  cn,
-} from '@thinkix/ui';
-import { DEFAULT_MODEL, MODELS, isModelId, type ModelId } from '@thinkix/ai/models';
+import { Button, LogoMark, cn } from '@thinkix/ui';
+import type { BoardContext } from '@thinkix/ai';
+import { MODEL } from '@thinkix/ai/models';
 import {
   isReasoningUIPart,
   isTextUIPart,
@@ -21,11 +13,13 @@ import {
   FlowArrowIcon,
   GitForkIcon,
   NotePencilIcon,
+  SelectionIcon,
   TreeStructureIcon,
   TrendUpIcon,
   XIcon,
 } from '@phosphor-icons/react';
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useAgentStore } from '../agent-store';
 import { useAgentChat } from '../hooks/use-agent-chat';
 import { AgentToolRenderer } from './AgentToolRenderer';
 import {
@@ -46,7 +40,6 @@ const MAX_WIDTH = 600;
 const RESIZE_STEP = 24;
 export const DEFAULT_AGENT_WIDTH = 384;
 
-const MODEL_STORAGE_KEY = 'thinkix-agent-model';
 const LEGACY_SETTINGS_KEY = 'thinkix-agent-settings';
 
 const SUGGESTIONS = [
@@ -76,11 +69,6 @@ const SUGGESTIONS = [
   },
 ];
 
-function readStoredModel(): ModelId {
-  const stored = localStorage.getItem(MODEL_STORAGE_KEY);
-  return isModelId(stored) ? stored : DEFAULT_MODEL;
-}
-
 type MessagePartData = UIMessage['parts'][number];
 
 function isBetweenSteps(part: MessagePartData | undefined): boolean {
@@ -95,6 +83,25 @@ interface MessagePartProps {
   onShowDrawing: (toolCallId: string) => void;
 }
 
+function SelectionNote({ count, onClear }: { count: number; onClear?: () => void }) {
+  return (
+    <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+      <SelectionIcon className="size-3.5 text-spark" />
+      {count === 1 ? '1 item' : `${count} items`} from the board
+      {onClear && (
+        <button
+          aria-label="Remove the selection"
+          className="-mr-1 grid size-5 place-items-center rounded-sm outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          onClick={onClear}
+          type="button"
+        >
+          <XIcon className="size-3" />
+        </button>
+      )}
+    </span>
+  );
+}
+
 function MessagePart({ part, isActive, onShowDrawing }: MessagePartProps) {
   if (isTextUIPart(part)) {
     return (
@@ -106,22 +113,24 @@ function MessagePart({ part, isActive, onShowDrawing }: MessagePartProps) {
   if (isReasoningUIPart(part)) {
     return <Reasoning isStreaming={isActive && part.state === 'streaming'}>{part.text}</Reasoning>;
   }
+  if (part.type === 'data-context') {
+    const { selection } = part.data as BoardContext;
+    return selection ? <SelectionNote count={selection.count} /> : null;
+  }
   if (!isToolUIPart(part)) return null;
   return <AgentToolRenderer isActive={isActive} onShowDrawing={onShowDrawing} part={part} />;
 }
 
 interface AgentPaneProps {
-  open: boolean;
-  onClose: () => void;
   width?: number;
   onWidthChange?: (width: number) => void;
 }
 
-export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentPaneProps) {
-  const [model, setModel] = useState(readStoredModel);
+export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentPaneProps) {
+  const { isOpen: open, askedIds, close, clearAsked } = useAgentStore();
   const [isConfigured, setIsConfigured] = useState(true);
   const promptRef = useRef<HTMLTextAreaElement>(null);
-  const { messages, sendPrompt, status, problem, stop, resetChat, showDrawing } = useAgentChat(model);
+  const { messages, sendPrompt, status, problem, stop, resetChat, showDrawing } = useAgentChat();
 
   const isGenerating = status === 'submitted' || status === 'streaming';
   const lastMessage = messages.at(-1);
@@ -144,10 +153,9 @@ export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthC
     return () => controller.abort();
   }, [open]);
 
-  const changeModel = (next: ModelId) => {
-    setModel(next);
-    localStorage.setItem(MODEL_STORAGE_KEY, next);
-  };
+  useEffect(() => {
+    if (askedIds.length > 0) promptRef.current?.focus({ preventScroll: true });
+  }, [askedIds]);
 
   const submitPrompt = (rawText: string) => {
     const text = rawText.trim();
@@ -204,7 +212,7 @@ export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthC
         >
           <NotePencilIcon />
         </Button>
-        <Button aria-label="Close" onClick={onClose} size="icon-sm" title="Close" variant="ghost">
+        <Button aria-label="Close" onClick={close} size="icon-sm" title="Close" variant="ghost">
           <XIcon />
         </Button>
       </header>
@@ -255,22 +263,22 @@ export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthC
           </p>
         )}
         {messages.length === 0 && isConfigured && (
-          <ul aria-label="Suggestions" className="flex flex-wrap gap-1.5 pb-1">
+          <ul aria-label="Suggestions" className="grid grid-cols-2 gap-2 pb-1">
             {SUGGESTIONS.map(({ Icon, label, prompt }) => (
               <li key={label}>
                 <Button
-                  className="rounded-full px-3 text-xs font-normal"
+                  className="h-20 w-full flex-col items-start justify-between rounded-lg bg-glass p-3 text-left text-xs whitespace-normal"
                   onClick={() => submitPrompt(prompt)}
-                  size="sm"
                   variant="outline"
                 >
-                  <Icon className="size-3.5 text-muted-foreground" />
+                  <Icon className="size-4.5 text-spark" />
                   {label}
                 </Button>
               </li>
             ))}
           </ul>
         )}
+        {askedIds.length > 0 && <SelectionNote count={askedIds.length} onClear={clearAsked} />}
         <PromptInput
           className="space-y-0 rounded-lg border border-input transition-colors duration-150 focus-within:border-ring"
           data-testid="agent-prompt-form"
@@ -281,26 +289,11 @@ export function AgentPane({ open, onClose, width = DEFAULT_AGENT_WIDTH, onWidthC
             aria-label="Message Thinkix"
             className="max-h-48 min-h-16 [field-sizing:content]"
             data-testid="agent-prompt-textarea"
-            placeholder="Ask for a diagram, or a change to this one"
+            placeholder={askedIds.length > 0 ? 'What should change here?' : 'Ask for a diagram, or a change to this one'}
             rows={2}
           />
           <div className="flex items-center justify-between p-1.5">
-            <Select onValueChange={changeModel} value={model}>
-              <SelectTrigger
-                aria-label="Model"
-                className="h-7 w-auto border-none px-1.5 text-xs text-muted-foreground"
-                data-testid="agent-model-select"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent align="start" side="top">
-                {MODELS.map(({ id, name }) => (
-                  <SelectItem key={id} value={id}>
-                    {name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <span className="px-1.5 text-xs text-muted-foreground">{MODEL.name}</span>
             <PromptInputSubmit
               onStop={stop}
               sendTestId="agent-send-button"

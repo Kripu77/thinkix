@@ -7,9 +7,11 @@ const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
 
 const say = (text: string): UIMessageChunk[] => [
   { type: 'start' },
+  { type: 'start-step' },
   { type: 'text-start', id: 'text' },
   { type: 'text-delta', delta: text, id: 'text' },
   { type: 'text-end', id: 'text' },
+  { type: 'finish-step' },
   { type: 'finish', finishReason: 'stop' },
 ];
 
@@ -43,7 +45,7 @@ async function send(page: Page, prompt: string) {
 }
 
 test('draws the diagram the assistant asks for, and reports back what is on the board', async ({ page }) => {
-  const bodies: { model: string; messages: unknown[] }[] = [];
+  const bodies: { messages: unknown[] }[] = [];
   await openPane(page, async (route, turn) => {
     bodies.push(route.request().postDataJSON());
     await fulfillUIMessageStream(route, turn === 1 ? draw(DRAWING) : say('Drawn.'));
@@ -53,7 +55,6 @@ test('draws the diagram the assistant asks for, and reports back what is on the 
   await expect(page.getByTestId('agent-message-list')).toContainText('Drawn.');
   await expect.poll(() => elementCount(page)).toBe(5);
   await expect(page.getByRole('button', { name: 'Drew 5 elements Show on the board' })).toBeVisible();
-  expect(bodies[0].model).toBe('claude-haiku-5-5');
   expect(JSON.stringify(bodies[0])).not.toMatch(/apiKey/i);
   expect(JSON.stringify(bodies[1].messages.slice(0, 1))).toBe(JSON.stringify(bodies[0].messages));
 });
@@ -63,7 +64,7 @@ test('draws while the reply is still arriving, keeps it when stopped, and undoes
     { type: 'start' },
     { type: 'start-step' },
     { type: 'tool-input-start', toolCallId: 'draw', toolName: 'draw' },
-    ...JSON.stringify({ drawing: DRAWING }).slice(0, -8).match(/.{1,6}/g)!.map(
+    ...JSON.stringify({ drawing: `${DRAWING}\n  b -> ` }).slice(0, -2).match(/.{1,6}/g)!.map(
       (inputTextDelta): UIMessageChunk => ({ type: 'tool-input-delta', toolCallId: 'draw', inputTextDelta }),
     ),
   ];
@@ -84,32 +85,41 @@ test('draws while the reply is still arriving, keeps it when stopped, and undoes
   await send(page, 'Draw a flow');
 
   const drawn = page.locator('.element-host > g');
-  await expect(drawn).toHaveText(['', 'App', 'Start', 'Done']);
+  await expect(drawn).toHaveText(['', 'App', 'Start', 'Done', '']);
   await expect(page.getByTestId('drawing-field')).toBeVisible();
 
   await page.getByTestId('agent-stop-button').click();
   await expect(page.getByText('Stopped')).toBeVisible();
   await expect(page.getByTestId('drawing-field')).toHaveCount(0);
-  await expect(drawn).toHaveCount(4);
+  await expect(drawn).toHaveCount(5);
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect(drawn).toHaveCount(0);
 });
 
-test('remembers the chosen model and forgets keys that older versions kept in the browser', async ({ page }) => {
+test('asks about what is selected, with everything inside a selected group', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('thinkix-agent-settings', '{"apiKey":"old"}'));
-  let model = '';
-  await openPane(page, async (route) => {
-    model = route.request().postDataJSON().model;
-    await fulfillUIMessageStream(route, say('Hello.'));
+  const contexts: { selection?: { count: number; text: string } }[] = [];
+  await openPane(page, async (route, turn) => {
+    const { messages } = route.request().postDataJSON();
+    contexts.push(messages.at(-1).parts[0].data ?? {});
+    await fulfillUIMessageStream(route, turn === 1 ? draw(DRAWING) : say('Hello.'));
   });
-  await page.getByTestId('agent-model-select').click();
-  await page.getByRole('option', { name: 'Opus 5.6' }).click();
-  await send(page, 'Hi');
-
+  await send(page, 'Draw a flow');
   await expect(page.getByTestId('agent-message-list')).toContainText('Hello.');
-  expect(model).toBe('claude-opus-5-6');
-  expect(await page.evaluate(() => localStorage.getItem('thinkix-agent-model'))).toBe('claude-opus-5-6');
-  expect(await page.evaluate(() => localStorage.length && localStorage.getItem('thinkix-agent-settings'))).toBeNull();
+  await page.getByRole('button', { name: 'Close' }).click();
+
+  const frame = (await page.locator('.element-host > g').first().boundingBox())!;
+  await page.mouse.click(frame.x + frame.width - 1, frame.y + frame.height / 2);
+  await page.getByTestId('ask-about-selection').click();
+  await expect(page.getByTestId('agent-prompt-textarea')).toBeFocused();
+  await page.keyboard.type('Make it green');
+  await page.keyboard.press('Enter');
+
+  await expect.poll(() => contexts.length).toBe(3);
+  expect(contexts[2].selection?.count).toBe(5);
+  expect(contexts[2].selection?.text).toContain('Start');
+  await expect(page.getByTestId('agent-message-list')).toContainText('5 items from the board');
+  expect(await page.evaluate(() => localStorage.getItem('thinkix-agent-settings'))).toBeNull();
 });
 
 test('says how to add the key, and shows what went wrong when a request fails', async ({ page }) => {

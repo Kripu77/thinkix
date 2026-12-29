@@ -1,13 +1,4 @@
-export const MODELS = [
-  { id: 'claude-haiku-5-5', name: 'Haiku 5.5' },
-  { id: 'claude-sonnet-5-6', name: 'Sonnet 5.6' },
-  { id: 'claude-opus-5-6', name: 'Opus 5.6' },
-] as const;
+export const MAX_SELECTION_LENGTH = 12_000;
 
-export type ModelId = (typeof MODELS)[number]['id'];
-
-export const DEFAULT_MODEL: ModelId = 'claude-haiku-5-5';
-
-export function isModelId(value: unknown): value is ModelId {
-  return MODELS.some(({ id }) => id === value);
-}
+/** The only model the app may use, because larger ones cost far more to run. */
+export const MODEL = { id: 'claude-haiku-5-5', name: 'Haiku 5.5' } as const;

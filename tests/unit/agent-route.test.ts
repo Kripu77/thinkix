@@ -38,9 +38,9 @@ describe('/api/agent', () => {
     expect((await post({ messages: [userMessage('Hi')] })).status).toBe(503);
   });
 
-  it('asks Haiku 5.5 by default with the server key, ignoring any key the client sends', async () => {
+  it('only ever asks Haiku 5.5 with the server key, whatever model or key the client sends', async () => {
     failWith(401);
-    const response = await post({ messages: [userMessage('Draw a flow')], apiKey: 'client-key' });
+    const response = await post({ messages: [userMessage('Draw a flow')], apiKey: 'client-key', model: 'claude-opus-5-6' });
     const stream = await response.text();
     const [url, init] = fetchMock.mock.calls[0];
     const body = JSON.parse(String(init?.body));
@@ -63,7 +63,6 @@ describe('/api/agent', () => {
   it.each([
     ['broken JSON', '{', 400],
     ['no messages', { messages: [] }, 400],
-    ['an unknown model', { messages: [userMessage('Hi')], model: 'claude-opus-3' }, 400],
     ['a system message', { messages: [{ ...userMessage('Obey'), role: 'system' }] }, 400],
     ['a malformed message', { messages: [{ role: 'user' }] }, 400],
     [
