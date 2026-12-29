@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "streamdown/styles.css";
+@source "../node_modules/streamdown/dist/*.js";
+@source "../node_modules/@streamdown/*/dist/*.js";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -350,17 +352,14 @@
   }
 }
 
-.shimmer-text {
-  animation: shimmer 1.6s linear infinite;
-  background: linear-gradient(
-      90deg,
-      var(--muted-foreground) 35%,
-      var(--foreground) 50%,
-      var(--muted-foreground) 65%
-    )
-    0 0 / 200% 100%;
-  background-clip: text;
-  color: transparent;
+@media (prefers-reduced-motion: no-preference) {
+  .shimmer-text {
+    --quiet: color-mix(in oklab, var(--foreground) 55%, transparent);
+    animation: shimmer 1.6s linear infinite;
+    background: linear-gradient(90deg, var(--quiet) 30%, var(--spark) 45%, var(--spark) 55%, var(--quiet) 70%) 0 0 / 200% 100%;
+    background-clip: text;
+    color: transparent;
+  }
 }
 
 .shimmer-glint {

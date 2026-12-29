@@ -55,6 +55,8 @@ const streamdownPlugins = { cjk, code, math, mermaid } as unknown as ComponentPr
 export const MessageResponse = memo(
   ({ className, ...props }: ComponentProps<typeof Streamdown>) => (
     <Streamdown
+      animated={{ animation: 'blurIn', duration: 200, easing: 'ease-out', sep: 'word' }}
+      caret="circle"
       className={cn('size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0', className)}
       plugins={streamdownPlugins}
       {...props}
