@@ -1,4 +1,5 @@
 import type { PlaitBoard } from '@plait/core';
+import { findFreeName } from '@thinkix/shared';
 import type { Zippable } from 'fflate';
 import { FILE_EXTENSION, MIME_TYPE, sanitizeFileName, serializeBoard } from './board-file';
 import { download } from './filesystem';
@@ -21,9 +22,7 @@ async function zipFiles(files: Zippable): Promise<Uint8Array<ArrayBuffer>> {
 function nameFiles(boards: SavedBoard[]): string[] {
   const taken = new Set<string>();
   return boards.map((board) => {
-    const base = sanitizeFileName(board.name);
-    let name = base;
-    for (let number = 2; taken.has(name.toLowerCase()); number++) name = `${base} ${number}`;
+    const name = findFreeName(sanitizeFileName(board.name), taken, (one) => one.toLowerCase());
     taken.add(name.toLowerCase());
     return `${name}.${FILE_EXTENSION}`;
   });

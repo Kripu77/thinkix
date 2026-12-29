@@ -4,6 +4,22 @@
   "source": "web",
   "elements": [
     {
+      "id": "system-full-frame",
+      "type": "frame",
+      "name": "Online store, one region",
+      "order": "a0",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          1120,
+          816
+        ]
+      ]
+    },
+    {
       "id": "system-full-1",
       "type": "geometry",
       "shape": "text",
@@ -21,15 +37,16 @@
       },
       "points": [
         [
-          0,
-          0
+          40,
+          40
         ],
         [
-          263,
-          33
+          303,
+          73
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-2",
@@ -47,15 +64,16 @@
       },
       "points": [
         [
-          0,
-          36
+          40,
+          76
         ],
         [
-          680,
-          56
+          720,
+          96
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-3",
@@ -73,17 +91,18 @@
       },
       "points": [
         [
-          0,
-          88
+          40,
+          128
         ],
         [
-          200,
-          412
+          240,
+          452
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-4",
@@ -110,15 +129,16 @@
       },
       "points": [
         [
-          16,
-          101
+          56,
+          141
         ],
         [
-          97,
-          125
+          137,
+          165
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-5",
@@ -136,17 +156,18 @@
       },
       "points": [
         [
-          264,
-          88
+          304,
+          128
         ],
         [
-          480,
-          332
+          520,
+          372
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-6",
@@ -173,15 +194,16 @@
       },
       "points": [
         [
-          280,
-          101
+          320,
+          141
         ],
         [
-          347,
-          125
+          387,
+          165
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-7",
@@ -199,17 +221,18 @@
       },
       "points": [
         [
-          544,
-          88
+          584,
+          128
         ],
         [
-          760,
-          536
+          800,
+          576
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-8",
@@ -236,15 +259,16 @@
       },
       "points": [
         [
-          560,
-          101
+          600,
+          141
         ],
         [
-          653,
-          125
+          693,
+          165
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-9",
@@ -262,17 +286,18 @@
       },
       "points": [
         [
-          824,
-          88
+          864,
+          128
         ],
         [
-          1040,
-          536
+          1080,
+          576
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
       "strokeColor": "rgba(100, 116, 139, 0.45)",
-      "strokeWidth": 1
+      "strokeWidth": 1,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-10",
@@ -299,15 +324,16 @@
       },
       "points": [
         [
-          840,
-          101
+          880,
+          141
         ],
         [
-          905,
-          125
+          945,
+          165
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-web",
@@ -338,17 +364,18 @@
       },
       "points": [
         [
-          24,
-          250
+          64,
+          290
         ],
         [
-          176,
-          310
+          216,
+          350
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-mobile",
@@ -383,17 +410,18 @@
       },
       "points": [
         [
-          24,
-          338
+          64,
+          378
         ],
         [
-          176,
-          398
+          216,
+          438
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-cdn",
@@ -428,17 +456,18 @@
       },
       "points": [
         [
-          288,
-          146
+          328,
+          186
         ],
         [
-          456,
-          206
+          496,
+          246
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-gateway",
@@ -469,17 +498,18 @@
       },
       "points": [
         [
-          288,
-          250
+          328,
+          290
         ],
         [
-          456,
-          310
+          496,
+          350
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-accounts",
@@ -514,17 +544,18 @@
       },
       "points": [
         [
-          568,
-          146
+          608,
+          186
         ],
         [
-          736,
-          206
+          776,
+          246
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-orders",
@@ -555,17 +586,18 @@
       },
       "points": [
         [
-          568,
-          250
+          608,
+          290
         ],
         [
-          736,
-          310
+          776,
+          350
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-payments",
@@ -596,17 +628,18 @@
       },
       "points": [
         [
-          568,
-          354
+          608,
+          394
         ],
         [
-          736,
-          414
+          776,
+          454
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-notify",
@@ -641,17 +674,18 @@
       },
       "points": [
         [
-          568,
-          458
+          608,
+          498
         ],
         [
-          736,
-          518
+          776,
+          558
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-db",
@@ -670,17 +704,18 @@
       },
       "points": [
         [
-          848,
-          140
+          888,
+          180
         ],
         [
-          1016,
-          212
+          1056,
+          252
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-cache",
@@ -715,17 +750,18 @@
       },
       "points": [
         [
-          848,
-          250
+          888,
+          290
         ],
         [
-          1016,
-          310
+          1056,
+          350
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-queue",
@@ -756,17 +792,18 @@
       },
       "points": [
         [
-          848,
-          354
+          888,
+          394
         ],
         [
-          1016,
-          414
+          1056,
+          454
         ]
       ],
       "fill": "rgba(249, 115, 22, 0.14)",
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-cards",
@@ -785,17 +822,18 @@
       },
       "points": [
         [
-          284,
-          342
+          324,
+          382
         ],
         [
-          460,
-          426
+          500,
+          466
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-mail",
@@ -814,17 +852,18 @@
       },
       "points": [
         [
-          284,
-          446
+          324,
+          486
         ],
         [
-          460,
-          530
+          500,
+          570
         ]
       ],
       "fill": "#ffffff",
       "strokeColor": "#94a3b8",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-11",
@@ -850,20 +889,21 @@
       "opacity": 1,
       "points": [
         [
-          100,
-          250
+          140,
+          290
         ],
         [
-          100,
-          176
+          140,
+          216
         ],
         [
-          288,
-          176
+          328,
+          216
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-13",
@@ -889,24 +929,25 @@
       "opacity": 1,
       "points": [
         [
-          176,
-          368
+          216,
+          408
         ],
         [
-          232,
-          368
+          272,
+          408
         ],
         [
-          232,
-          280
+          272,
+          320
         ],
         [
-          288,
-          280
+          328,
+          320
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-14",
@@ -932,24 +973,25 @@
       "opacity": 1,
       "points": [
         [
-          456,
-          280
+          496,
+          320
         ],
         [
-          512,
-          280
+          552,
+          320
         ],
         [
-          512,
-          176
+          552,
+          216
         ],
         [
-          568,
-          176
+          608,
+          216
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-16",
@@ -975,16 +1017,17 @@
       "opacity": 1,
       "points": [
         [
-          736,
-          176
+          776,
+          216
         ],
         [
-          848,
-          176
+          888,
+          216
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-18",
@@ -1010,16 +1053,17 @@
       "opacity": 1,
       "points": [
         [
-          736,
-          280
+          776,
+          320
         ],
         [
-          848,
-          280
+          888,
+          320
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-20",
@@ -1045,16 +1089,17 @@
       "opacity": 1,
       "points": [
         [
-          568,
-          384
+          608,
+          424
         ],
         [
-          456.48,
-          384
+          496.48,
+          424
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-22",
@@ -1080,21 +1125,22 @@
       "opacity": 1,
       "points": [
         [
-          932,
-          414
+          972,
+          454
         ],
         [
-          932,
-          488
+          972,
+          528
         ],
         [
-          736,
-          488
+          776,
+          528
         ]
       ],
       "strokeColor": "#64748b",
       "strokeWidth": 1.5,
-      "strokeStyle": "dashed"
+      "strokeStyle": "dashed",
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-23",
@@ -1120,16 +1166,17 @@
       "opacity": 1,
       "points": [
         [
-          568,
-          488
+          608,
+          528
         ],
         [
-          456.48,
-          488
+          496.48,
+          528
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-12",
@@ -1155,16 +1202,17 @@
       "opacity": 1,
       "points": [
         [
-          176,
-          280
+          216,
+          320
         ],
         [
-          288,
-          280
+          328,
+          320
         ]
       ],
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-15",
@@ -1190,16 +1238,17 @@
       "opacity": 1,
       "points": [
         [
-          456,
-          280
+          496,
+          320
         ],
         [
-          568,
-          280
+          608,
+          320
         ]
       ],
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-17",
@@ -1225,24 +1274,25 @@
       "opacity": 1,
       "points": [
         [
-          736,
-          280
+          776,
+          320
         ],
         [
-          792,
-          280
+          832,
+          320
         ],
         [
-          792,
-          176
+          832,
+          216
         ],
         [
-          848,
-          176
+          888,
+          216
         ]
       ],
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-19",
@@ -1268,16 +1318,17 @@
       "opacity": 1,
       "points": [
         [
-          652,
-          310
+          692,
+          350
         ],
         [
-          652,
-          354
+          692,
+          394
         ]
       ],
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-21",
@@ -1303,16 +1354,17 @@
       "opacity": 1,
       "points": [
         [
-          736,
-          384
+          776,
+          424
         ],
         [
-          848,
-          384
+          888,
+          424
         ]
       ],
       "strokeColor": "#f97316",
-      "strokeWidth": 1.5
+      "strokeWidth": 1.5,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-24",
@@ -1332,15 +1384,16 @@
       },
       "points": [
         [
-          0,
-          584
+          40,
+          624
         ],
         [
-          235,
-          608
+          275,
+          648
         ]
       ],
-      "autoSize": false
+      "autoSize": false,
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-25",
@@ -1360,19 +1413,20 @@
       },
       "points": [
         [
-          0,
-          624
+          40,
+          664
         ],
         [
-          248,
-          736
+          288,
+          776
         ]
       ],
       "fill": "#FFEAA7",
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-26",
@@ -1392,19 +1446,20 @@
       },
       "points": [
         [
-          264,
-          624
+          304,
+          664
         ],
         [
-          512,
-          736
+          552,
+          776
         ]
       ],
       "fill": "#F5B7B1",
       "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-27",
@@ -1424,19 +1479,20 @@
       },
       "points": [
         [
-          528,
-          624
+          568,
+          664
         ],
         [
-          776,
-          736
+          816,
+          776
         ]
       ],
       "fill": "#FFEAA7",
       "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "system-full-frame"
     },
     {
       "id": "system-full-28",
@@ -1456,19 +1512,20 @@
       },
       "points": [
         [
-          792,
-          624
+          832,
+          664
         ],
         [
-          1040,
-          736
+          1080,
+          776
         ]
       ],
       "fill": "#ABEBC6",
       "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
-      "subtype": "stickyNote"
+      "subtype": "stickyNote",
+      "frameId": "system-full-frame"
     }
   ],
   "viewport": {

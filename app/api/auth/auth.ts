@@ -4,6 +4,7 @@ import { clearPerson, type Person } from '../allowance';
 import * as schema from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
 import { hideValues } from '../db/hide-values';
+import { once } from '../once';
 import { cancelSubscriptions, findPro } from '../plan';
 
 const SETTINGS = [
@@ -33,7 +34,7 @@ async function endAccount(person: { id: string }): Promise<void> {
   await clearUsage(person);
 }
 
-const createAuth = () =>
+export const getAuth = once(() =>
   betterAuth({
     baseURL: process.env.BETTER_AUTH_URL,
     secret: process.env.BETTER_AUTH_SECRET,
@@ -49,11 +50,8 @@ const createAuth = () =>
     },
     onAPIError: { errorURL: '/', throw: true },
     logger: { log: (level, ...details) => console[level]('[auth]', ...details.map(hideValues)) },
-  });
-
-let auth: ReturnType<typeof createAuth> | undefined;
-
-export const getAuth = () => (auth ??= createAuth());
+  }),
+);
 
 export async function readPerson({ headers }: Request, visitorId: string): Promise<Person> {
   // Refreshing here would extend the session but never its cookie.
