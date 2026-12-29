@@ -237,10 +237,19 @@ function getScale(from: Point[], to: Point[]): string {
   return `${x}, ${y}`;
 }
 
-export function focusBounds(board: PlaitBoard, bounds: RectLike, duration?: number): void {
+/** Glides to `bounds` and returns the part of the board that will be in view. */
+export function focusBounds(
+  board: PlaitBoard,
+  bounds: RectLike,
+  duration?: number,
+  maxZoom = board.viewport.zoom,
+): RectLike | undefined {
   const container = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
-  const target = calculateFocusedViewport(bounds, container, board.viewport.zoom);
-  if (target) animateViewport(board, target, duration);
+  const target = calculateFocusedViewport(bounds, container, maxZoom);
+  if (!target) return undefined;
+  animateViewport(board, target, duration);
+  const { origination: [x, y], zoom } = target;
+  return { x, y, width: container.width / zoom, height: container.height / zoom };
 }
 
 function flashBounds(board: PlaitBoard, bounds: RectLike): void {

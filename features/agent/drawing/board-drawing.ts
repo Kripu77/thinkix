@@ -17,7 +17,6 @@ import {
   getSafeInsertPosition,
   syncElementsForBoardTheme,
 } from '@/features/board/utils';
-import { pluralize } from '../tools/commands/command';
 import { findElement } from '../tools/element-tree';
 import type { RunToolOutput } from '../tools/result-types';
 import { serializeWithDiagram } from '../tools/serializer';
@@ -26,14 +25,34 @@ import { layoutDrawing, type PlacedElement } from './layout';
 
 // Boxes glide to a new layout, so leave each glide time to finish before the next one.
 const LAYOUT_EVERY_MS = 640;
-const REVEAL_BUDGET_MS = 4500;
-const REVEAL_STEP_MS = { min: 45, max: 150 };
+const REVEAL_BUDGET_MS = 6000;
+const REVEAL_STEP_MS = { min: 60, max: 150 };
 const FOLLOW_MS = 800;
+// Below this, the words on a drawing are too small to read.
+const READABLE_ZOOM = 0.75;
+const VIEW_MARGIN = 96;
+const EDGE = 48;
 const EMPTY_AREA = { width: 420, height: 240 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
+const isLine = ({ element }: PlacedElement) => element.type === 'arrow-line';
+
+/** Mind map topics have no place of their own, because the map lays itself out. */
+function getRect({ element: { points = [] } }: PlacedElement): RectangleClient | undefined {
+  return points.length > 1 ? RectangleClient.getRectangleByPoints(points) : undefined;
+}
+
+function contains(outer: RectangleClient, inner: RectangleClient): boolean {
+  return (
+    inner.x >= outer.x + EDGE &&
+    inner.y >= outer.y + EDGE &&
+    inner.x + inner.width <= outer.x + outer.width - EDGE &&
+    inner.y + inner.height <= outer.y + outer.height - EDGE
+  );
+}
 
 /** Draws a board-language drawing onto the board while the model is still writing it. */
 export class BoardDrawing {
@@ -51,7 +70,7 @@ export class BoardDrawing {
   private running?: Promise<void>;
   private field?: DrawingField;
   private isFollowing = true;
-  private startedAt = performance.now();
+  private view?: RectangleClient;
 
   constructor(readonly board: PlaitBoard) {
     this.origin = getSafeInsertPosition(board);
@@ -60,7 +79,7 @@ export class BoardDrawing {
 
     const area = { x: this.origin[0], y: this.origin[1], ...EMPTY_AREA };
     this.field = new DrawingField(board, area);
-    focusBounds(board, area);
+    this.view = focusBounds(board, area, FOLLOW_MS, 1);
     const container = PlaitBoard.getBoardContainer(board);
     container.addEventListener('wheel', this.stopFollowing, { passive: true });
     container.addEventListener('pointerdown', this.stopFollowing);
@@ -80,16 +99,22 @@ export class BoardDrawing {
     try {
       await this.start();
       if (this.isStopped) return undefined;
+      this.returnToStart();
     } finally {
       this.stop();
     }
 
     const elements = this.getElements();
-    if (elements.length === 0) return this.report(1, '[error] Nothing was drawn. Start with flow, sequence, mind or notes.');
+    if (elements.length === 0) {
+      const text = '[error] Nothing was drawn. Start with flow, sequence, mind or notes.';
+      return { type: 'run-result', exitCode: 1, text, summary: 'Nothing was drawn' };
+    }
 
     const lines = serializeWithDiagram(elements.filter(({ type }) => type !== 'arrow-line'), this.board.children);
     if (this.parser.isTooLong) lines.push(`[warning] Only the first ${MAX_LINES} lines were drawn.`);
-    return this.report(0, lines.join('\n'), `Drew ${this.getTitle() ?? pluralize(elements.length, 'element')}`);
+    const title = this.getTitle();
+    const summary = title ? `Drew “${title}”` : 'Drew on the board';
+    return { type: 'run-result', exitCode: 0, text: lines.join('\n'), summary };
   }
 
   reveal() {
@@ -105,11 +130,6 @@ export class BoardDrawing {
       if (block.kind === 'title') return block.text;
       if (block.kind === 'mind') return block.topics[0]?.text;
     }
-  }
-
-  private report(exitCode: number, text: string, summary = text): RunToolOutput {
-    const durationMs = performance.now() - this.startedAt;
-    return { type: 'run-result', kind: exitCode ? 'error' : 'element-mutate', exitCode, text, summary, durationMs };
   }
 
   /** Keeps what is already on the board, for a reply that was stopped or failed. */
@@ -149,7 +169,10 @@ export class BoardDrawing {
 
         const waiting = this.placed.filter(({ key, isLoose }) => !this.written.has(key) && (this.isFinished || !isLoose));
         if (waiting.length > 0) {
-          this.add(waiting[0]);
+          const next = this.pickNext(waiting);
+          if (this.moveTo(next, waiting)) await sleep(FOLLOW_MS * 0.6);
+          if (this.isStopped) return;
+          this.add(next);
           await sleep(Math.min(Math.max(REVEAL_BUDGET_MS / waiting.length, REVEAL_STEP_MS.min), REVEAL_STEP_MS.max));
         } else if (this.isStale) {
           await sleep(Math.max(waitForLayout, 0));
@@ -160,6 +183,60 @@ export class BoardDrawing {
     } finally {
       this.running = undefined;
     }
+  }
+
+  /** Finishes the part of the drawing in view before moving on to the next part. */
+  private pickNext(waiting: PlacedElement[]): PlacedElement {
+    if (!this.view || !this.isFollowing) return waiting[0];
+    const waitingIds = new Set(waiting.map(({ element }) => element.id));
+    const isReady = ({ element }: PlacedElement) =>
+      [element.source, element.target].every((end) => !end?.boundId || !waitingIds.has(end.boundId));
+    const isInView = (item: PlacedElement) => {
+      const rect = getRect(item);
+      if (!rect) return false;
+      return item.isBackground ? RectangleClient.isHit(this.view!, rect) : contains(this.view!, rect);
+    };
+    return waiting.find((item) => isInView(item) && isReady(item)) ?? waiting[0];
+  }
+
+  /** Moves the camera when the next shape is out of view, to show as many of the coming ones as stay readable. */
+  private moveTo(next: PlacedElement, waiting: PlacedElement[]): boolean {
+    const rect = getRect(next);
+    if (!this.view || !this.isFollowing || !rect || next.isBackground || isLine(next)) return false;
+    if (contains(this.view, rect)) return false;
+
+    let part = rect;
+    for (const item of waiting) {
+      const other = getRect(item);
+      if (!other || item.isBackground || isLine(item)) continue;
+      const wider = RectangleClient.getBoundingRectangle([part, other]);
+      if (this.isReadable(wider)) part = wider;
+    }
+    this.view = focusBounds(this.board, part, FOLLOW_MS, 1);
+    return true;
+  }
+
+  /** A drawing too big to read at once ends where it begins. */
+  private returnToStart() {
+    if (!this.view || !this.isFollowing) return;
+    const whole = getRectangleByElements(this.board, this.getElements(), true);
+    if (this.isReadable(whole)) return;
+    const limit = this.getReadableSize();
+    const width = Math.min(whole.width, limit.width);
+    const height = Math.min(whole.height, limit.height);
+    const root = this.placed.find(({ element }) => element.type === 'mindmap')?.element.points?.[0];
+    const y = root ? root[1] - height / 2 : whole.y;
+    this.view = focusBounds(this.board, { x: whole.x, y, width, height }, FOLLOW_MS, 1);
+  }
+
+  private getReadableSize() {
+    const { width, height } = PlaitBoard.getBoardContainer(this.board).getBoundingClientRect();
+    return { width: width / READABLE_ZOOM - VIEW_MARGIN * 2, height: height / READABLE_ZOOM - VIEW_MARGIN * 2 };
+  }
+
+  private isReadable({ width, height }: RectangleClient): boolean {
+    const limit = this.getReadableSize();
+    return width <= limit.width && height <= limit.height;
   }
 
   private async layOut() {
@@ -195,8 +272,15 @@ export class BoardDrawing {
       requestAnimationFrame(() => {
         animateElements([item.element], []);
         this.field?.land(item.key);
+        if (!getRect(item)) this.followTopic(item.element);
       });
     });
+  }
+
+  private followTopic(element: PlaitElement) {
+    if (!this.view || !this.isFollowing) return;
+    const rect = getRectangleByElements(this.board, [element], false);
+    if (!contains(this.view, rect)) this.view = focusBounds(this.board, rect, FOLLOW_MS, 1);
   }
 
   /** A box named by an arrow can turn out to be a group, which is drawn differently. */
@@ -247,7 +331,7 @@ export class BoardDrawing {
         ? RectangleClient.getBoundingRectangle([area, getRectangleByElements(this.board, mounted, true)])
         : area;
       this.field?.follow(bounds, rects, landed);
-      if (this.isFollowing) focusBounds(this.board, bounds, FOLLOW_MS);
+      if (this.isFollowing && this.isReadable(bounds)) this.view = focusBounds(this.board, bounds, FOLLOW_MS, 1);
     });
   }
 }

@@ -27,7 +27,7 @@ notes
   - Ship in March {yellow}
 
 - # is a heading above the drawing. Use only the parts the request needs, usually one.
-- flow has boxes and arrows. Use "flow down" for tall processes and "flow right" for systems.
+- flow has boxes and arrows. Use "flow right" for up to about six steps in a row, and "flow down" for anything longer.
 - A box is an id, a colon and its label. Lines starting with - under a box are fields inside it, for tables and classes.
 - Everything indented under a group sits inside it.
 - -> is an arrow, --> is dashed, <-> points both ways and -- is a plain line. The label is optional.
