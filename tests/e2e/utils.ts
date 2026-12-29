@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export const MOD = process.platform === 'darwin' ? 'Meta' : 'Control';
 
@@ -86,3 +86,39 @@ export function savedBoards(page: Page): Promise<SavedBoard[]> {
       }),
   );
 }
+
+interface Corners {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export async function drawFrames(page: Page): Promise<Corners[]> {
+  for (const x of [300, 700]) {
+    await pickTool(page, 'Frame');
+    await drag(page, [x, 250], [x + 320, 430]);
+    await page.keyboard.press('Enter');
+  }
+  const readFrames = async () =>
+    (await savedBoards(page)).flatMap(({ elements }) => elements).filter(({ type }) => type === 'frame');
+  await expect.poll(async () => (await readFrames()).length).toBe(2);
+  return (await readFrames()).map(({ points }) => {
+    const [[left, top], [right, bottom]] = points!;
+    return { left, top, right, bottom };
+  });
+}
+
+/** The frame is whole in the room above the bar, and fills it one way or the other. */
+export const expectFitted = (bar: Locator, frame: Corners) =>
+  expect
+    .poll(() =>
+      bar.evaluate((element, { left, top, right, bottom }) => {
+        const toScreen = document.querySelector<SVGSVGElement>('.board-host-svg')!.getScreenCTM()!;
+        const start = new DOMPoint(left, top).matrixTransform(toScreen);
+        const end = new DOMPoint(right, bottom).matrixTransform(toScreen);
+        const isInside = start.x > -2 && start.y > -2 && end.x < innerWidth + 2 && end.y < element.getBoundingClientRect().top;
+        return isInside && Math.max((end.x - start.x) / innerWidth, (end.y - start.y) / innerHeight) > 0.7;
+      }, frame),
+    )
+    .toBe(true);

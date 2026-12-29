@@ -1,23 +1,19 @@
-import { expect, test, type Page } from '@playwright/test';
-import { MOD, drag, elementCount, expectView, getView, openBoard, pickTool } from './utils';
-
-async function drawTwoFrames(page: Page) {
-  await openBoard(page);
-  for (const x of [300, 700]) {
-    await pickTool(page, 'Frame');
-    await drag(page, [x, 250], [x + 320, 430]);
-    await page.keyboard.press('Enter');
-  }
-}
+import { expect, test } from '@playwright/test';
+import { MOD, drawFrames, elementCount, expectFitted, expectView, getView, openBoard } from './utils';
 
 test('a talk starts at the selected frame, changes nothing on the board and ends where it started', async ({ page }) => {
-  await drawTwoFrames(page);
+  await openBoard(page);
+  const [, second] = await drawFrames(page);
   await expect(page.locator('.frame-name [data-selected]')).toHaveText('2Frame 2');
   const before = await getView(page);
   const bar = page.getByTestId('talk-bar');
 
   await page.keyboard.press(`${MOD}+Enter`);
   await expect(bar).toContainText('2 / 2');
+  await expectFitted(bar, second);
+  await page.setViewportSize({ width: 1440, height: 600 });
+  await expectFitted(bar, second);
+  await page.setViewportSize({ width: 1280, height: 720 });
   await page.keyboard.press('Delete');
   await page.keyboard.press('ArrowRight');
   await expect(bar).toContainText('Whole board');
@@ -32,7 +28,8 @@ test('a talk starts at the selected frame, changes nothing on the board and ends
 });
 
 test('a tab closed during a talk opens again on the view from before it', async ({ page }) => {
-  await drawTwoFrames(page);
+  await openBoard(page);
+  await drawFrames(page);
   await page.mouse.wheel(60, 40);
   await expect.poll(async () => (await getView(page)).x).not.toBe(640);
   const before = await getView(page);

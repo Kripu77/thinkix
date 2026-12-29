@@ -6,26 +6,25 @@ import { surroundOnTheWay, useSurroundStore } from './surround-store';
 const TALK_GLIDE_MS = 720;
 const PULL_BACK = 0.22;
 const BOARD_PADDING = 48;
-// The bar never fades on touch, so there it gets its own strip.
+// Kept free under every frame, so nothing moves when the bar fades.
 const BAR_HEIGHT = 72;
 // Hides the frame's outline, which only helps while editing.
 const OUTLINE = 3;
 
-export const isTouchFirst = () => matchMedia('(hover: none)').matches;
-
 function getView(board: PlaitBoard, frameId: string | null): { camera: Camera; hole: Rect | null } | null {
   const { width, height } = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
+  const room = { width, height: height - BAR_HEIGHT };
   if (frameId === null) {
     if (board.children.length === 0) return null;
     const content = getRectangleByElements(board, board.children, true);
-    return { camera: fitCamera(content, { width, height: height - BAR_HEIGHT }, BOARD_PADDING), hole: null };
+    return { camera: fitCamera(content, room, BOARD_PADDING), hole: null };
   }
 
   const frame = board.children.find(({ id }) => id === frameId);
   if (!isFrame(frame)) return null;
   const rect = getFrameRect(frame);
   return {
-    camera: fitCamera(rect, { width, height: isTouchFirst() ? height - BAR_HEIGHT : height }, 0),
+    camera: fitCamera(rect, room, 0),
     hole: {
       x: rect.x + OUTLINE,
       y: rect.y + OUTLINE,

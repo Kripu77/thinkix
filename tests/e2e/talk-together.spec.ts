@@ -1,10 +1,9 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
 import { createSharedRoom } from './helpers/shared-room';
-import { MOD, drag, elementCount, expectView, getView, pickTool, savedBoards } from './utils';
+import { MOD, drag, drawFrames, elementCount, expectFitted, expectView, getView, savedBoards } from './utils';
 
 const PHONE = { width: 500, height: 800 };
-type Frame = { left: number; top: number; right: number; bottom: number };
 
 const card = (page: Page) => page.getByTestId('follow-card');
 const button = (page: Page, name: string) => card(page).getByRole('button', { name });
@@ -23,35 +22,6 @@ async function openSharedRoom(browser: Browser) {
   }
   return { ...room, open };
 }
-
-async function drawFrames(page: Page): Promise<Frame[]> {
-  for (const x of [300, 700]) {
-    await pickTool(page, 'Frame');
-    await drag(page, [x, 250], [x + 320, 430]);
-    await page.keyboard.press('Enter');
-  }
-  const readFrames = async () =>
-    (await savedBoards(page)).flatMap(({ elements }) => elements).filter(({ type }) => type === 'frame');
-  await expect.poll(async () => (await readFrames()).length).toBe(2);
-  return (await readFrames()).map(({ points }) => {
-    const [[left, top], [right, bottom]] = points!;
-    return { left, top, right, bottom };
-  });
-}
-
-/** The frame is whole on the screen and fills it one way or the other. */
-const expectFitted = (page: Page, frame: Frame) =>
-  expect
-    .poll(() =>
-      page.evaluate(({ left, top, right, bottom }) => {
-        const toScreen = document.querySelector<SVGSVGElement>('.board-host-svg')!.getScreenCTM()!;
-        const start = new DOMPoint(left, top).matrixTransform(toScreen);
-        const end = new DOMPoint(right, bottom).matrixTransform(toScreen);
-        const isInside = start.x > -2 && start.y > -2 && end.x < innerWidth + 2 && end.y < innerHeight + 2;
-        return isInside && Math.max((end.x - start.x) / innerWidth, (end.y - start.y) / innerHeight) > 0.7;
-      }, frame),
-    )
-    .toBe(true);
 
 const countRedPixels = (page: Page) =>
   laser(page).evaluate((canvas: HTMLCanvasElement) => {
@@ -80,16 +50,16 @@ test('a guest follows a talk on a smaller screen, lets go, rejoins, and stays wh
   await expectView(guest, before);
 
   await button(guest, 'Follow Ada').click();
-  await expectFitted(guest, first);
+  await expectFitted(card(guest), first);
   await expect(host.getByTestId('talk-bar')).toContainText('1');
   await host.keyboard.press('ArrowRight');
-  await expectFitted(guest, second);
+  await expectFitted(card(guest), second);
   await expect(cursors(guest)).toHaveCount(0);
 
   await loseConnection();
   await expect(host.getByTestId('talk-bar')).toBeVisible();
   await host.keyboard.press('ArrowLeft');
-  await expectFitted(guest, first);
+  await expectFitted(card(guest), first);
   await expect(button(guest, 'Stop following')).toBeVisible();
   await expect(guest.getByText('Ada stopped presenting')).toHaveCount(0);
 
@@ -104,7 +74,7 @@ test('a guest follows a talk on a smaller screen, lets go, rejoins, and stays wh
   await expect(button(guest, 'Follow Ada')).toBeVisible();
   await expect(laser(guest)).toHaveCount(0);
   await button(guest, 'Follow Ada').click();
-  await expectFitted(guest, first);
+  await expectFitted(card(guest), first);
   await host.keyboard.press('Escape');
   await expect(guest.getByText('Ada stopped presenting')).toBeVisible();
   await expect(card(guest)).toBeHidden();
@@ -139,13 +109,13 @@ test('a latecomer lands on the frame on show, moves to a later talk, and gets th
   await expect(host.getByTestId('talk-bar')).toBeHidden();
   await guest.emulateMedia({ reducedMotion: 'reduce' });
   await button(guest, 'Follow').click();
-  await expectFitted(guest, first);
+  await expectFitted(card(guest), first);
 
   await guest.reload();
   await expect(button(guest, 'Stop following')).toBeVisible();
-  await expectFitted(guest, first);
+  await expectFitted(card(guest), first);
   await rival.keyboard.press('ArrowRight');
-  await expectFitted(guest, second);
+  await expectFitted(card(guest), second);
 
   await rival.close();
   await expect(guest.getByText('Linus stopped presenting')).toBeVisible({ timeout: 10_000 });

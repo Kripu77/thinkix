@@ -1,5 +1,4 @@
 import { useEffect, useState, type RefObject } from 'react';
-import { isTouchFirst } from './show-frame';
 
 const IDLE_MS = 2600;
 
@@ -8,6 +7,7 @@ export function useIsIdle(barRef: RefObject<HTMLElement | null>): boolean {
   const [isIdle, setIsIdle] = useState(false);
 
   useEffect(() => {
+    const isTouchFirst = matchMedia('(hover: none)').matches;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const fade = () => {
       const isInUse = barRef.current?.matches(':hover, :focus-within, :has([aria-expanded="true"])');
@@ -17,7 +17,7 @@ export function useIsIdle(barRef: RefObject<HTMLElement | null>): boolean {
       clearTimeout(timer);
       setIsIdle(false);
       const isTouch = event instanceof PointerEvent && event.pointerType === 'touch';
-      if (!isTouch && !isTouchFirst()) timer = setTimeout(fade, IDLE_MS);
+      if (!isTouch && !isTouchFirst) timer = setTimeout(fade, IDLE_MS);
     };
 
     wake();
