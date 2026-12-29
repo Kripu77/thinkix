@@ -1,7 +1,7 @@
 'use client';
 
 import type { ToolUIPart } from 'ai';
-import { ChatCircleDotsIcon } from '@phosphor-icons/react';
+import { QuestionIcon } from '@phosphor-icons/react';
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -79,7 +79,7 @@ interface AgentQuestionsProps {
 export function AgentQuestions({ part, isActive, onAnswer }: AgentQuestionsProps) {
   const isUnasked = part.state === 'input-streaming' || (part.state === 'input-available' && isActive);
   if (isUnasked && !onAnswer) {
-    return <Trace Icon={ChatCircleDotsIcon} isRunning={isActive} title={isActive ? 'Thinking of a question' : 'Stopped'} />;
+    return <Trace Icon={QuestionIcon} isRunning={isActive} title={isActive ? 'Thinking of a question' : 'Stopped'} />;
   }
 
   const { questions } = (part.input ?? {}) as Partial<AskInput>;
@@ -90,6 +90,6 @@ export function AgentQuestions({ part, isActive, onAnswer }: AgentQuestionsProps
   const { answers } = (part.output ?? {}) as Partial<AskOutput>;
   const noAnswer = answers ? 'Skipped' : 'No choice picked';
   return questions.map(({ question }, index) => (
-    <Trace Icon={ChatCircleDotsIcon} detail={answers?.[index]?.join(', ') || noAnswer} key={index} title={question} />
+    <Trace Icon={QuestionIcon} detail={answers?.[index]?.join(', ') || noAnswer} key={index} title={question} />
   ));
 }

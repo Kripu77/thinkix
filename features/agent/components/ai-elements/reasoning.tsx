@@ -1,6 +1,6 @@
 'use client';
 
-import { BrainIcon } from '@phosphor-icons/react';
+import { LightbulbIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { Markdown } from './markdown';
 import { Trace } from './trace';
@@ -18,7 +18,7 @@ export function Reasoning({ isStreaming, children }: { isStreaming: boolean; chi
   const thought = seconds > 0 ? `Thought for ${seconds}s` : 'Thought';
   return (
     <Trace
-      Icon={BrainIcon}
+      Icon={LightbulbIcon}
       isOpen={chosen ?? isStreaming}
       isRunning={isStreaming}
       onOpenChange={setChosen}

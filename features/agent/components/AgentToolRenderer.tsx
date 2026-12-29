@@ -2,22 +2,21 @@
 
 import { getToolName, type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import {
+  ArrowsLeftRightIcon,
   ChatCircleIcon,
-  CheckCircleIcon,
+  CircleDashedIcon,
   CopyIcon,
-  CornersOutIcon,
+  CrosshairSimpleIcon,
   CursorIcon,
-  FolderIcon,
+  EyeIcon,
   GlobeIcon,
   type Icon as PhosphorIcon,
   MagnifyingGlassIcon,
   PencilSimpleIcon,
-  PencilSimpleLineIcon,
   PlusIcon,
-  StackIcon,
-  TerminalIcon,
+  ShapesIcon,
   TrashIcon,
-  WarningCircleIcon,
+  WarningIcon,
 } from '@phosphor-icons/react';
 import type { WebSearchToolOutput } from '@thinkix/ai/tools';
 import type { RunToolOutput } from '../tools/result-types';
@@ -32,12 +31,14 @@ interface Activity {
   done: string;
 }
 
-const COMMANDS: Record<string, Activity> = {
-  ls: { Icon: StackIcon, running: 'Looking at the board', done: 'Looked at the board' },
-  cat: { Icon: MagnifyingGlassIcon, running: 'Reading an element', done: 'Read an element' },
+const ACTIVITIES: Record<string, Activity> = {
+  draw: { Icon: ShapesIcon, running: 'Drawing', done: 'Drew on the board' },
+  web_search: { Icon: GlobeIcon, running: 'Searching the web', done: 'Searched the web' },
+  ls: { Icon: EyeIcon, running: 'Looking at the board', done: 'Looked at the board' },
+  cat: { Icon: EyeIcon, running: 'Reading an element', done: 'Read an element' },
   grep: { Icon: MagnifyingGlassIcon, running: 'Searching the board', done: 'Searched the board' },
-  pwd: { Icon: FolderIcon, running: 'Checking the board', done: 'Checked the board' },
-  cd: { Icon: FolderIcon, running: 'Switching board', done: 'Switched board' },
+  pwd: { Icon: EyeIcon, running: 'Checking the board', done: 'Checked the board' },
+  cd: { Icon: ArrowsLeftRightIcon, running: 'Switching board', done: 'Switched board' },
   mkdir: { Icon: PlusIcon, running: 'Creating a board', done: 'Created a board' },
   rmdir: { Icon: TrashIcon, running: 'Deleting a board', done: 'Deleted a board' },
   touch: { Icon: PlusIcon, running: 'Adding an element', done: 'Added an element' },
@@ -45,22 +46,20 @@ const COMMANDS: Record<string, Activity> = {
   patch: { Icon: PencilSimpleIcon, running: 'Editing', done: 'Edited an element' },
   rm: { Icon: TrashIcon, running: 'Deleting elements', done: 'Deleted elements' },
   echo: { Icon: ChatCircleIcon, running: 'Replying', done: 'Replied to a comment' },
-  mv: { Icon: CheckCircleIcon, running: 'Updating a comment', done: 'Updated a comment' },
+  mv: { Icon: ChatCircleIcon, running: 'Updating a comment', done: 'Updated a comment' },
   select: { Icon: CursorIcon, running: 'Selecting', done: 'Selected elements' },
 };
-const WEB_SEARCH: Activity = { Icon: GlobeIcon, running: 'Searching the web', done: 'Searched the web' };
-const DRAW: Activity = { Icon: PencilSimpleLineIcon, running: 'Drawing', done: 'Drew on the board' };
-const UNKNOWN: Activity = { Icon: TerminalIcon, running: 'Working', done: 'Done' };
+const UNKNOWN: Activity = { Icon: CircleDashedIcon, running: 'Working', done: 'Done' };
 
 function getCommand(part: ToolPart): string {
   const command = (part.input as { command?: unknown } | undefined)?.command;
   return typeof command === 'string' ? command.trim() : '';
 }
 
-function getActivity(part: ToolPart, command: string): Activity {
-  if (getToolName(part) === 'web_search') return WEB_SEARCH;
-  if (getToolName(part) === 'draw') return DRAW;
-  return COMMANDS[command.split(/\s/, 1)[0]] ?? UNKNOWN;
+function getActivity(part: ToolPart): Activity {
+  const toolName = getToolName(part);
+  const name = toolName === 'run' ? getCommand(part).split(/\s/, 1)[0] : toolName;
+  return ACTIVITIES[name] ?? UNKNOWN;
 }
 
 function getFailure(part: ToolPart, { running }: Activity): string | undefined {
@@ -78,7 +77,7 @@ interface AgentToolRendererProps {
 }
 
 export function AgentToolRenderer({ part, isActive, onShowDrawing }: AgentToolRendererProps) {
-  const activity = getActivity(part, getCommand(part));
+  const activity = getActivity(part);
   const { Icon, running, done } = activity;
   const isUnfinished = part.state === 'input-streaming' || part.state === 'input-available';
   if (isUnfinished) {
@@ -86,13 +85,13 @@ export function AgentToolRenderer({ part, isActive, onShowDrawing }: AgentToolRe
   }
 
   const failure = getFailure(part, activity);
-  if (failure) return <Trace Icon={WarningCircleIcon} isError title={failure} />;
+  if (failure) return <Trace Icon={WarningIcon} isError title={failure} />;
 
   const title = (part.output as Partial<RunToolOutput> | undefined)?.summary || done;
   const toolName = getToolName(part);
   const showDrawing = {
     label: 'Show on the board',
-    Icon: CornersOutIcon,
+    Icon: CrosshairSimpleIcon,
     onClick: () => onShowDrawing(part.toolCallId),
   };
   return (
