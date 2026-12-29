@@ -41,6 +41,7 @@ import { PencilModeIndicator } from './PencilModeIndicator';
 import type { Board as StorageBoard } from '@thinkix/storage';
 import { useOptionalSyncBus, type BoardElement, validateBoardElements, logger } from '@thinkix/collaboration';
 import { canDraw } from '@thinkix/file-utils';
+import { framesFirst } from '@thinkix/frames';
 import { getBoardThemeMode } from '@thinkix/shared';
 import {
   areBoardFontsLoaded,
@@ -57,7 +58,12 @@ export interface BoardCanvasProps {
   className?: string;
   children?: ReactNode;
   boardData?: StorageBoard | null;
+  /** Run after the shape plugins. Pass the same array on every render. */
+  plugins?: PlaitPlugin[];
+  isPresenting?: boolean;
 }
+
+const NO_PLUGINS: PlaitPlugin[] = [];
 
 const DEFAULT_BOARD_OPTIONS: PlaitBoardOptions = {
   readonly: false,
@@ -70,7 +76,10 @@ const DEFAULT_THEME: PlaitTheme = {
   themeColorMode: ThemeColorMode.default,
 };
 
-const createPlugins = (onPencilModeChange?: (isPencilMode: boolean) => void): PlaitPlugin[] => [
+const createPlugins = (
+  featurePlugins: PlaitPlugin[],
+  onPencilModeChange: (isPencilMode: boolean) => void,
+): PlaitPlugin[] => [
   withGrid,
   withDraw,
   withTextNormalization,
@@ -87,6 +96,7 @@ const createPlugins = (onPencilModeChange?: (isPencilMode: boolean) => void): Pl
   withEraser,
   withStickyNote,
   withHanddrawn,
+  ...featurePlugins,
   withTextTyping,
   withBoardFocus,
   withToolSync,
@@ -107,7 +117,8 @@ function RemoteSyncHandler({
 
     return syncBusContext.syncBus.subscribeToRemoteChanges((elements: BoardElement[]) => {
       const drawable = elements.filter((element) => canDraw(board, element));
-      const normalized = syncElementsForBoardTheme(detachMissingShapes(drawable), getBoardThemeMode(board.theme));
+      const themed = syncElementsForBoardTheme(detachMissingShapes(drawable), getBoardThemeMode(board.theme));
+      const normalized = framesFirst(themed);
       onElementsChange(normalized);
       redrawBoard(board, listRender, normalized);
     });
@@ -146,6 +157,8 @@ function BoardCanvasInner({
   className,
   children,
   boardData,
+  plugins: featurePlugins = NO_PLUGINS,
+  isPresenting = false,
 }: BoardCanvasProps) {
   const { board, setBoard, state, setCurrentBoardId, setPencilMode } = useBoardState();
   const { isPlacing } = useCommentMode();
@@ -191,7 +204,7 @@ function BoardCanvasInner({
     syncBusContext.emitLocalChange(valid);
   };
 
-  const plugins = useMemo(() => createPlugins(setPencilMode), [setPencilMode]);
+  const plugins = useMemo(() => createPlugins(featurePlugins, setPencilMode), [featurePlugins, setPencilMode]);
 
   const getCursorClass = () => {
     if (isPlacing) return 'comment-cursor';
@@ -233,8 +246,12 @@ function BoardCanvasInner({
         <RemoteSyncHandler onElementsChange={setValue} />
         <HanddrawnSync enabled={state.handdrawn} />
         <PencilModeIndicator />
-        <SelectionToolbar />
-        <GridToolbar />
+        {!isPresenting && (
+          <>
+            <SelectionToolbar />
+            <GridToolbar />
+          </>
+        )}
         {children}
       </Wrapper>
     </div>
