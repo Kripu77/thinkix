@@ -21,13 +21,14 @@ interface Sending {
   signature?: string;
 }
 
-let gitHubId: number;
+const getGitHubId = vi.fn<() => number>();
+const becomeSomeoneNew = () => getGitHubId.mockReturnValue(randomInt(1, 2 ** 40));
 
 async function send({ action = 'created', cents = FIVE_DOLLARS, isOneTime = false, effectiveDate, delivery = randomUUID(), signature }: Sending) {
   const body = JSON.stringify({
     action,
     effective_date: effectiveDate,
-    sponsorship: { sponsor: { id: gitHubId }, tier: { monthly_price_in_cents: cents, is_one_time: isOneTime } },
+    sponsorship: { sponsor: { id: getGitHubId() }, tier: { monthly_price_in_cents: cents, is_one_time: isOneTime } },
   });
   const headers = {
     'x-github-event': 'sponsorship',
@@ -40,11 +41,11 @@ async function send({ action = 'created', cents = FIVE_DOLLARS, isOneTime = fals
 async function join(): Promise<string> {
   const id = randomUUID();
   await connectDatabase().insert(user).values({ id, name: 'Sam', email: `${id}@example.com` });
-  await connectDatabase().insert(account).values({ id, userId: id, providerId: 'github', accountId: String(gitHubId) });
+  await connectDatabase().insert(account).values({ id, userId: id, providerId: 'github', accountId: String(getGitHubId()) });
   return id;
 }
 
-const readPlans = () => connectDatabase().select().from(plans).where(eq(plans.ownerId, String(gitHubId)));
+const readPlans = () => connectDatabase().select().from(plans).where(eq(plans.ownerId, String(getGitHubId())));
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('sponsors', () => {
   beforeAll(() => {
@@ -53,7 +54,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('sponsors', () => {
   });
   beforeEach(() => {
     vi.stubEnv('PRO_OPEN', 'true');
-    gitHubId = randomInt(1, 2 ** 40);
+    becomeSomeoneNew();
   });
   afterAll(() => {
     vi.unstubAllEnvs();
@@ -67,7 +68,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('sponsors', () => {
   it('finds the sponsorship of someone who joins later, and nobody else', async () => {
     expect(await send({})).toBe(204);
     const sponsor = await join();
-    gitHubId = randomInt(1, 2 ** 40);
+    becomeSomeoneNew();
     const other = await join();
 
     expect(await findPro(sponsor)).toMatchObject({ payer: expect.stringMatching(/^sponsor:/) });
@@ -141,7 +142,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('sponsors', () => {
 
   it('rebuilds from the list without undoing a cancellation, and ends what GitHub says is over', async () => {
     await send({ action: 'pending_cancellation', effectiveDate: '2999-01-01' });
-    const listed = { gitHubId, cents: FIVE_DOLLARS, isOneTime: false };
+    const listed = { gitHubId: getGitHubId(), cents: FIVE_DOLLARS, isOneTime: false };
     await saveSponsor(connectDatabase(), { ...listed, change: 'still_active' });
     expect(await readPlans()).toMatchObject([{ state: 'ending', endsAt: new Date('2999-01-01') }]);
     await saveSponsor(connectDatabase(), { ...listed, change: 'cancelled' });
@@ -150,7 +151,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('sponsors', () => {
 
   it('takes Pro away in a rebuild when only a gift is left, and keeps the badge', async () => {
     await send({});
-    await saveSponsor(connectDatabase(), { gitHubId, cents: 10_000, isOneTime: true, change: 'still_active' });
+    await saveSponsor(connectDatabase(), { gitHubId: getGitHubId(), cents: 10_000, isOneTime: true, change: 'still_active' });
     expect(await readPlans()).toMatchObject([{ state: 'active', proSince: null }]);
   });
 
