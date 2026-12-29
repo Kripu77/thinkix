@@ -12,13 +12,12 @@ import {
   getViewBox,
   type Point,
 } from '@plait/core';
-import { centerCamera } from '@/features/board/utils/camera';
+import { centerCamera, glideTo } from '@/features/board/utils/camera';
 import { observeBoardGeometry, useOptionalSyncBus } from '@thinkix/collaboration';
 import type { CommentPlace, CommentThread } from '@thinkix/collaboration/comments';
 import { cn } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
-import { glideTo } from '@/features/board/utils';
 import type { BoardComments as Comments } from '../board-comments';
 import { useCommentMemory } from '../comment-memory';
 import { NEW_COMMENT, isCommentOpen, useCommentStore } from '../comment-store';

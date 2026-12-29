@@ -1,9 +1,10 @@
-import { useEffect, useEffectEvent, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { useOptionalYjsCollaboration, type Presenting } from '@thinkix/collaboration';
 import type { Frame } from '@thinkix/plait-utils';
 import { cn, toast } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
 import { isField } from '@/features/board/utils/keyboard';
 import { useFrames } from '@/features/frames/use-frames';
@@ -95,7 +96,7 @@ export function Talk({ presenting }: { presenting: Presenting }) {
     if (focusBeforeList.current instanceof HTMLElement) focusBeforeList.current.focus({ preventScroll: true });
   };
 
-  const pressKey = useEffectEvent((event: KeyboardEvent) => {
+  const handleKeyDown = (event: KeyboardEvent) => {
     const { key, target, shiftKey } = event;
     if (event.isComposing || isField(target)) return;
 
@@ -134,14 +135,12 @@ export function Talk({ presenting }: { presenting: Presenting }) {
     if (!action) return;
     event.preventDefault();
     if (!event.repeat) action();
-  });
+  };
+  useWindowKeys(handleKeyDown, { capture: true });
 
   useEffect(() => {
     stageRef.current?.focus({ preventScroll: true });
-    const handleKeyDown = (event: KeyboardEvent) => pressKey(event);
-    window.addEventListener('keydown', handleKeyDown, { capture: true });
     return () => {
-      window.removeEventListener('keydown', handleKeyDown, { capture: true });
       if (document.fullscreenElement) void document.exitFullscreen();
       if (!usePresentStore.getState().presenting) restoreFocus(board);
     };

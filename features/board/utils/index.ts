@@ -1,4 +1,3 @@
-export { glideTo } from './camera';
 export { LaserPointer, LaserTrail } from './laser-pointer';
 export {
   animateElements,

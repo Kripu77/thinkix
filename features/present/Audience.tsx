@@ -5,6 +5,7 @@ import { useYjsCollaboration, type Presenter } from '@thinkix/collaboration';
 import { Button, cn, toast } from '@thinkix/ui';
 import { prefersStill, releaseCamera, stopGlide } from '@/features/board/utils/camera';
 import { isField } from '@/features/board/utils/keyboard';
+import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
 import { THEME } from '@/shared/constants';
 import { Fade } from './Fade';
@@ -32,6 +33,14 @@ function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: (
 
   useTalkView(frameId);
   useTalkTool('hand');
+  useWindowKeys(
+    ({ key, metaKey, ctrlKey, altKey, shiftKey, repeat, target }) => {
+      if (key === 'Escape' && !isCommentOpen(useCommentStore.getState())) onLetGo();
+      const hasModifier = metaKey || ctrlKey || altKey || shiftKey;
+      if (key.toLowerCase() === 'c' && !hasModifier && !repeat && !isField(target)) toggleComments();
+    },
+    { capture: true },
+  );
 
   useEffect(() => {
     const container = PlaitBoard.getBoardContainer(board);
@@ -57,15 +66,6 @@ function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: (
         board.selection = null;
       },
       { signal },
-    );
-    window.addEventListener(
-      'keydown',
-      ({ key, metaKey, ctrlKey, altKey, shiftKey, repeat, target }) => {
-        if (key === 'Escape' && !isCommentOpen(useCommentStore.getState())) letGo();
-        const hasModifier = metaKey || ctrlKey || altKey || shiftKey;
-        if (key.toLowerCase() === 'c' && !hasModifier && !repeat && !isField(target)) toggleComments();
-      },
-      { capture: true, signal },
     );
     return () => watch.abort();
   }, [board]);
