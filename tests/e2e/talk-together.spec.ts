@@ -124,6 +124,8 @@ test('a latecomer lands on the frame on show, moves to a later talk, and gets th
   await guest.mouse.wheel(60, 40);
   await expect.poll(async () => (await getView(guest)).x).not.toBe(opening.x);
   const before = await getView(guest);
+  const savedX = async () => (await savedBoards(guest)).map(({ viewport }) => viewport.origination?.[0]);
+  await expect.poll(savedX).toContain(-before.x);
 
   await room.delayPresence(async () => {
     await host.keyboard.press(`${MOD}+Enter`);
