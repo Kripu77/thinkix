@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createBoard, type PlaitElement } from '@plait/core';
-import type { BoardComments, CommentThread } from '@thinkix/collaboration/comments';
+import type { CommentThread } from '@thinkix/collaboration/comments';
 import { useCommentStore } from '@/features/comments';
+import type { BoardComments } from '@/features/comments/board-comments';
 import { executeRun } from '@/features/agent/tools/run-tool';
 
 const checkout = {
@@ -20,7 +21,9 @@ function thread(id: string, text: string, extra: Partial<CommentThread> = {}): C
     isAssistant: false,
     text,
     createdAt: new Date('2026-01-02T03:04:05Z'),
+    arrivedAt: new Date('2026-01-02T03:04:05Z'),
     isEdited: false,
+    isWaiting: false,
   };
   return { id, isResolved: false, place: { x: 10.4, y: 20 }, comments: [comment], ...extra };
 }
@@ -39,7 +42,7 @@ function openRoom(threads: CommentThread[]) {
       threads.find(({ id }) => id === threadId)!.isResolved = isResolved;
     },
   };
-  useCommentStore.setState({ room: { boardId: 'board-1', comments: {} as BoardComments, assistant } });
+  useCommentStore.setState({ source: { boardId: 'board-1', comments: {} as BoardComments, assistant } });
   return { threads, disconnect: () => (isConnected = false) };
 }
 
@@ -64,7 +67,7 @@ describe('comments folder', () => {
       thread('th_3', 'Gone', { place: { x: 0, y: 0, elementId: 'missing' } }),
     ]);
   });
-  afterEach(() => useCommentStore.setState({ room: null }));
+  afterEach(() => useCommentStore.setState({ source: null }));
 
   it('lists open comments and says where the resolved ones are', async () => {
     const { text } = await run('ls comments/board-1');
@@ -118,7 +121,7 @@ describe('comments folder', () => {
 
   it('reopens a comment that the lagging list still shows as open', async () => {
     const stale = structuredClone(room.threads);
-    useCommentStore.getState().room!.assistant.list = async () => stale;
+    useCommentStore.getState().source!.assistant!.list = async () => stale;
     await run('mv comments/th_1 comments/resolved/');
     await run('mv comments/resolved/th_1 comments/');
     expect(room.threads[0].isResolved).toBe(false);
@@ -154,7 +157,7 @@ describe('comments folder', () => {
     room.disconnect();
     expect(await run('ls comments')).toMatchObject({ exitCode: 1, text: expect.stringContaining('not connected right now') });
     expect(await run('ls comments', 'board-2')).toMatchObject({ exitCode: 1, text: expect.stringContaining('not shared') });
-    useCommentStore.setState({ room: null });
+    useCommentStore.setState({ source: null });
     expect(await run('ls comments')).toMatchObject({ exitCode: 1, text: expect.stringContaining('not shared') });
   });
 });

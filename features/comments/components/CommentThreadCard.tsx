@@ -5,7 +5,7 @@ import {
   PencilSimpleIcon,
   TrashIcon,
 } from '@phosphor-icons/react';
-import type { BoardComment, BoardComments, CommentThread } from '@thinkix/collaboration/comments';
+import type { BoardComment, CommentThread } from '@thinkix/collaboration/comments';
 import {
   Button,
   DropdownMenu,
@@ -13,27 +13,32 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   Hint,
+  toast,
 } from '@thinkix/ui';
+import { canChange, isUnsent, type BoardComments } from '../board-comments';
 import { useCommentStore } from '../comment-store';
 import { CommentAvatar, CommentByline } from './CommentAuthor';
 import { CommentComposer } from './CommentComposer';
 
 interface CommentItemProps {
   comment: BoardComment;
-  isOwn: boolean;
+  comments: BoardComments;
   draft?: string;
   onDraftChange: (text?: string) => void;
   onEdit: (text: string) => void;
   onDelete: () => void;
 }
 
-function CommentItem({ comment, isOwn, draft, onDraftChange, onEdit, onDelete }: CommentItemProps) {
+function CommentItem({ comment, comments, draft, onDraftChange, onEdit, onDelete }: CommentItemProps) {
+  const isOwn = comment.authorId === comments.user.id;
+  const isLocked = !canChange(comments, comment);
+
   return (
     <li className="flex gap-2.5">
       <CommentAvatar {...comment} />
       <div className="min-w-0 flex-1">
         <div className="flex h-6 items-center gap-1">
-          <CommentByline comment={comment} />
+          <CommentByline comment={comment} isUnsent={isUnsent(comments, comment)} />
           {isOwn && (
             <DropdownMenu>
               <Hint label="More">
@@ -45,12 +50,12 @@ function CommentItem({ comment, isOwn, draft, onDraftChange, onEdit, onDelete }:
               </Hint>
               <DropdownMenuContent align="end">
                 {!comment.isAssistant && (
-                  <DropdownMenuItem onClick={() => onDraftChange(comment.text)}>
+                  <DropdownMenuItem disabled={isLocked} onClick={() => onDraftChange(comment.text)}>
                     <PencilSimpleIcon />
                     Edit
                   </DropdownMenuItem>
                 )}
-                <DropdownMenuItem onClick={onDelete}>
+                <DropdownMenuItem disabled={isLocked} onClick={onDelete}>
                   <TrashIcon />
                   Delete
                 </DropdownMenuItem>
@@ -63,12 +68,10 @@ function CommentItem({ comment, isOwn, draft, onDraftChange, onEdit, onDelete }:
         ) : (
           <CommentComposer
             autoFocus
+            isDisabled={isLocked}
             label="Edit comment"
             onCancel={() => onDraftChange()}
-            onSend={(text) => {
-              onDraftChange();
-              if (text !== comment.text) onEdit(text);
-            }}
+            onSend={(text) => (text === comment.text ? onDraftChange() : onEdit(text))}
             onTextChange={onDraftChange}
             text={draft}
           />
@@ -92,11 +95,21 @@ export function CommentThreadCard({ thread, comments }: CommentThreadCardProps) 
     if (!thread.isResolved) close();
   };
 
+  // The words stay in their box until they are saved.
+  const saveEdit = async (commentId: string, text: string) => {
+    try {
+      await comments.edit(thread.id, commentId, text);
+      setDraft(commentId);
+    } catch {
+      toast.error('Your change wasn’t saved. Try again.');
+    }
+  };
+
   return (
     <>
       <div className="flex items-center justify-between border-b py-1.5 pr-1.5 pl-3">
         <h2 className="text-sm font-medium">{thread.isResolved ? 'Resolved' : 'Comment'}</h2>
-        <Button onClick={toggleResolved} size="sm" variant="ghost">
+        <Button disabled={!canChange(comments, thread.comments[0])} onClick={toggleResolved} size="sm" variant="ghost">
           <ResolveIcon />
           {thread.isResolved ? 'Reopen' : 'Resolve'}
         </Button>
@@ -105,12 +118,12 @@ export function CommentThreadCard({ thread, comments }: CommentThreadCardProps) 
         {thread.comments.map((comment) => (
           <CommentItem
             comment={comment}
+            comments={comments}
             draft={drafts[comment.id]}
-            isOwn={comment.authorId === comments.userId}
             key={comment.id}
             onDelete={() => comments.remove(thread.id, comment.id)}
             onDraftChange={(text) => setDraft(comment.id, text)}
-            onEdit={(text) => comments.edit(thread.id, comment.id, text)}
+            onEdit={(text) => void saveEdit(comment.id, text)}
           />
         ))}
       </ul>
@@ -125,6 +138,11 @@ export function CommentThreadCard({ thread, comments }: CommentThreadCardProps) 
           onTextChange={(text) => setDraft(thread.id, text)}
           text={drafts[thread.id] ?? ''}
         />
+        {!comments.isPrivate && !comments.isOnline && (
+          <p className="pt-1 text-xs text-muted-foreground" role="status">
+            Not connected. Replies wait here until they can be sent. Resolving and editing need a connection.
+          </p>
+        )}
       </div>
     </>
   );

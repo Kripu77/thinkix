@@ -12,12 +12,13 @@ import {
   getViewBox,
   type Point,
 } from '@plait/core';
-import { observeBoardGeometry, useOptionalSyncBus, useOptionalYjsCollaboration } from '@thinkix/collaboration';
-import type { BoardComments as Comments, CommentPlace, CommentThread } from '@thinkix/collaboration/comments';
+import { observeBoardGeometry, useOptionalSyncBus } from '@thinkix/collaboration';
+import type { CommentPlace, CommentThread } from '@thinkix/collaboration/comments';
 import { cn } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { animateViewport } from '@/features/board/utils';
+import type { BoardComments as Comments } from '../board-comments';
 import { useCommentMemory } from '../comment-memory';
 import { NEW_COMMENT, isCommentOpen, useCommentStore } from '../comment-store';
 import { canScrollTo, groupByDistance, toPlace, toPoint, type View } from '../place';
@@ -139,12 +140,12 @@ function useSavedPins(board: PlaitBoard, comments: Comments | null) {
 
 /** Opening the list shows everything. Opening a comment is enough when nothing else is new. */
 function useSeenComments() {
-  const { room, isCommenting, openedId } = useCommentStore();
+  const { source, isCommenting, openedId } = useCommentStore();
   const { seenAt } = useCommentMemory();
 
   useEffect(() => {
-    if (!room) return;
-    const { boardId, comments } = room;
+    if (!source) return;
+    const { boardId, comments } = source;
     const lastSeen = seenAt[boardId] ?? 0;
     const unopened = comments.threads.filter(({ id }) => id !== openedId);
     const isAllShown = isCommenting || getNewestTime(unopened, comments) <= lastSeen;
@@ -152,18 +153,17 @@ function useSeenComments() {
     if (isAllShown && newest > lastSeen) {
       useCommentMemory.setState({ seenAt: { ...seenAt, [boardId]: newest } });
     }
-  }, [room, isCommenting, openedId, seenAt]);
+  }, [source, isCommenting, openedId, seenAt]);
 }
 
-function CommentLayer({ onShare }: { onShare?: () => void }) {
+function CommentLayer() {
   const board = useBoard();
-  const { user } = useOptionalYjsCollaboration() ?? {};
   const isAgentOpen = useAgentStore((state) => state.isOpen);
   const { isCommenting, isPlacing, start } = useCommentMode();
-  const { room, newPlace, openedId, drafts, open, close, setDraft, stopCommenting } = useCommentStore();
+  const { source, newPlace, openedId, drafts, open, close, setDraft, stopCommenting } = useCommentStore();
   const hasOpenComment = useCommentStore(isCommentOpen);
   const { isHidden } = useCommentMemory();
-  const comments = room?.comments ?? null;
+  const comments = source?.comments ?? null;
   const layer = usePinLayer(board);
   const [area, setArea] = useState<HTMLElement | null>(null);
 
@@ -250,10 +250,10 @@ function CommentLayer({ onShare }: { onShare?: () => void }) {
                 </CommentPin>
               );
             })}
-            {isCommenting && newPlace && user && (
+            {isCommenting && newPlace && (
               <CommentPin
                 area={area}
-                author={{ authorId: user.id, authorName: user.name, isAssistant: false }}
+                author={{ authorId: comments.user.id, authorName: comments.user.name, isAssistant: false }}
                 isOpen={openedId === NEW_COMMENT}
                 label="New comment"
                 onEscape={stopCommenting}
@@ -280,16 +280,14 @@ function CommentLayer({ onShare }: { onShare?: () => void }) {
           isCommentOpen={hasOpenComment}
           onClose={stopCommenting}
           onSelect={showThread}
-          onShare={onShare}
         />
       )}
     </>
   );
 }
 
-/** `onShare` is missing once the board is shared. */
-export function BoardComments({ onShare }: { onShare?: () => void }) {
+export function BoardComments() {
   const board = useBoard();
   const { board: mountedBoard } = useBoardState();
-  return mountedBoard === board ? <CommentLayer onShare={onShare} /> : null;
+  return mountedBoard === board ? <CommentLayer /> : null;
 }

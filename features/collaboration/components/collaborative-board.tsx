@@ -12,7 +12,8 @@ import {
   useYjsCollaboration,
   type BoardElement,
 } from '@thinkix/collaboration';
-import { getRoomDatabaseName, useBoardStore } from '@thinkix/storage';
+import { createCommentId, createThreadId } from '@thinkix/collaboration/comments';
+import { assignCommentsToRoom, getRoomDatabaseName, useBoardStore } from '@thinkix/storage';
 import { Button, LoadingLogo } from '@thinkix/ui';
 import { getBoardThemeMode } from '@thinkix/shared';
 import type { PlaitBoard, PlaitTheme } from '@plait/core';
@@ -37,6 +38,12 @@ function applyTheme(board: PlaitBoard, theme: PlaitTheme) {
   }
 }
 
+/** The comments first: once the room is marked as filled, a reload would not hand them over again. */
+async function fillRoom({ roomId, boardId }: { roomId: string; boardId: string }) {
+  await assignCommentsToRoom(boardId, roomId, { createThreadId, createCommentId });
+  await useBoardStore.getState().markRoomFilled(roomId);
+}
+
 function BoardSync() {
   const { board } = useBoardState();
   const { doc, isRoomLoaded } = useYjsCollaboration();
@@ -54,7 +61,7 @@ function BoardSync() {
 
     if (openRoom?.isUnfilled) {
       doc.seedIfNew(board.children as BoardElement[], board.theme);
-      void useBoardStore.getState().markRoomFilled(openRoom.roomId);
+      void fillRoom(openRoom);
     }
     showDoc();
     const stopRemote = doc.onRemoteChange(showDoc);

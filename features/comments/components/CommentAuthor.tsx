@@ -10,7 +10,12 @@ export function CommentAvatar({ authorId, authorName, isAssistant }: CommentAuth
   return <LogoMark className="size-6 shrink-0" />;
 }
 
-export function CommentByline({ comment }: { comment: BoardComment }) {
+interface CommentBylineProps {
+  comment: BoardComment;
+  isUnsent: boolean;
+}
+
+export function CommentByline({ comment, isUnsent }: CommentBylineProps) {
   const { authorName, createdAt, isAssistant, isEdited } = comment;
   return (
     <span className="flex min-w-0 flex-1 items-baseline gap-1.5 text-xs text-muted-foreground">
@@ -20,6 +25,7 @@ export function CommentByline({ comment }: { comment: BoardComment }) {
         {formatAge(createdAt)}
       </time>
       {isEdited && <span className="shrink-0">edited</span>}
+      {isUnsent && <span className="shrink-0 text-foreground">Not sent yet</span>}
     </span>
   );
 }

@@ -9,9 +9,9 @@ import { useCommentMode } from '../use-comment-mode';
 
 export function CommentButton() {
   const { isCommenting, toggle } = useCommentMode();
-  const { room } = useCommentStore();
+  const { source } = useCommentStore();
   const { seenAt } = useCommentMemory();
-  const hasUnread = room !== null && getNewestTime(room.comments.threads, room.comments) > (seenAt[room.boardId] ?? 0);
+  const hasUnread = source !== null && getNewestTime(source.comments.threads, source.comments) > (seenAt[source.boardId] ?? 0);
 
   return (
     <Hint label="Comments" shortcut="C">

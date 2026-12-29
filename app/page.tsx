@@ -12,9 +12,10 @@ import {
   CollaborationStatusBar,
   CollaborativeAppMenu,
   CollaborativeBoard,
+  ShareDialog,
   useRoomSession,
 } from '@/features/collaboration';
-import { BoardComments } from '@/features/comments';
+import { BoardComments, CommentButton, PrivateComments, useCommentStore } from '@/features/comments';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
 import { THEME } from '@/shared/constants';
 import { setPageTheme } from './page-theme';
@@ -46,6 +47,9 @@ function BoardApp() {
     useBoardStore();
   const { roomId, openRoomId, startRoom, leaveRoom } = useRoomSession();
   const { board } = useBoardState();
+  const [isShareOpen, setIsShareOpen] = useState(false);
+  const commentCount = useCommentStore(({ source }) => source?.comments.threads.flatMap(({ comments }) => comments).length ?? 0);
+  const share = () => (commentCount > 0 ? setIsShareOpen(true) : void startRoom());
   const themeMode = getBoardThemeMode(currentBoard?.theme);
 
   useEffect(() => {
@@ -73,7 +77,8 @@ function BoardApp() {
   const canvas = (
     <BoardCanvas boardData={currentBoard}>
       <BoardToolbar />
-      <BoardComments onShare={roomId ? undefined : startRoom} />
+      <BoardComments />
+      {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
       <BoardLayoutSlots
         topLeft={
           <>
@@ -88,7 +93,7 @@ function BoardApp() {
             {roomId ? (
               <CollaborativeAppMenu boardName={currentBoard?.name} onDisableCollaboration={leaveRoom} roomId={roomId} />
             ) : (
-              <AppMenu boardName={currentBoard?.name} onEnableCollaboration={startRoom} />
+              <AppMenu boardName={currentBoard?.name} onEnableCollaboration={share} />
             )}
           </>
         }
@@ -122,7 +127,12 @@ function BoardApp() {
             {roomId ? (
               <CollaborationStatusBar roomId={roomId} onDisableCollaboration={leaveRoom} />
             ) : (
-              <CollaborateButton onClick={startRoom} />
+              <>
+                <div className={cn(THEME.toolbar.container, 'h-11')}>
+                  <CommentButton />
+                </div>
+                <CollaborateButton onClick={share} />
+              </>
             )}
           </>
         }
@@ -139,6 +149,12 @@ function BoardApp() {
         <CollaborativeBoard onLeave={leaveRoom} roomId={openRoomId}>{canvas}</CollaborativeBoard>
       </main>
       <AgentPane width={agentWidth} onWidthChange={setAgentWidth} />
+      <ShareDialog
+        commentCount={commentCount}
+        isOpen={isShareOpen}
+        onOpenChange={setIsShareOpen}
+        onShare={startRoom}
+      />
       <Toaster />
     </div>
   );
