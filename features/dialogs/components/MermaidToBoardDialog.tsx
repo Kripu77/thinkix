@@ -5,7 +5,7 @@ import { useBoard } from '@plait-board/react-board';
 import posthog from 'posthog-js';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@thinkix/ui';
 import { useMermaidElements } from '@/features/board/hooks/use-mermaid-elements';
-import { focusAndRevealElements, insertElementsSafely } from '@/features/board/utils';
+import { insertElementsSafely } from '@/features/board/utils';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { ImportDialog } from './ImportDialog';
 import { MERMAID_EXAMPLES, type MermaidExample } from './mermaid-examples';
@@ -33,9 +33,7 @@ export function MermaidToBoardDialog({ open, onOpenChange }: MermaidToBoardDialo
   };
 
   const handleInsert = () => {
-    const previousCount = board.children.length;
     insertElementsSafely(board, elements);
-    focusAndRevealElements(board, board.children.slice(previousCount));
     posthog.capture('mermaid_to_board_inserted', {
       element_count: elements.length,
       diagram_length: text.trim().length,

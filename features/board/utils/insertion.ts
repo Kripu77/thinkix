@@ -372,11 +372,13 @@ export function getSafeInsertPosition(board: PlaitBoard): [number, number] {
 export function insertElementsSafely(board: PlaitBoard, elements: PlaitElement[]): void {
   if (!elements.length) return;
 
+  const previousCount = board.children.length;
   board.insertFragment(
     { elements: structuredClone(elements) },
     getSafeInsertPosition(board),
     WritableClipboardOperationType.paste
   );
+  focusAndRevealElements(board, board.children.slice(previousCount));
 }
 
 export function insertElementDirect(board: PlaitBoard, element: PlaitElement): void {

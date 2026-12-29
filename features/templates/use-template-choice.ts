@@ -5,7 +5,6 @@ import posthog from 'posthog-js';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { toast } from '@thinkix/ui';
 import {
-  focusAndRevealElements,
   getFittedViewport,
   insertElementsSafely,
   syncElementsForBoardTheme,
@@ -55,12 +54,6 @@ export function useTemplateChoice({ isPaused = false } = {}) {
   const themeMode = getBoardThemeMode(board.theme);
   const elements = useMemo(() => source && syncElementsForBoardTheme(source, themeMode), [source, themeMode]);
 
-  const insert = (added: PlaitElement[]) => {
-    const previousCount = board.children.length;
-    insertElementsSafely(board, added);
-    focusAndRevealElements(board, board.children.slice(previousCount));
-  };
-
   const create = (name: string, copied: PlaitElement[]) => {
     const drawn = previewRef.current;
     const container = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
@@ -79,7 +72,7 @@ export function useTemplateChoice({ isPaused = false } = {}) {
     if (!template || !elements || !useTemplateStore.getState().isOpen) return;
     close();
     if (purpose === 'create') void create(template.name, elements);
-    else insert(elements);
+    else insertElementsSafely(board, elements);
     posthog.capture('template_used', { template: file, purpose });
   };
 
