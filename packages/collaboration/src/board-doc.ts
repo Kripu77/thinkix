@@ -17,6 +17,11 @@ function isSafe(id: string, element: unknown): element is BoardElement {
   }
 }
 
+interface Shown {
+  elements: BoardElement[];
+  theme?: PlaitTheme;
+}
+
 export class BoardDoc {
   readonly ydoc = new Y.Doc();
   private readonly elements = this.ydoc.getMap<BoardElement>('elements');
@@ -25,10 +30,34 @@ export class BoardDoc {
     trackedOrigins: new Set([LOCAL_ORIGIN]),
     captureTimeout: Infinity,
   });
-  private boardElements: BoardElement[] = [];
-  private boardTheme: PlaitTheme | undefined;
+  shown: Shown = { elements: [] };
   private board: PlaitBoard | null = null;
   private lastAction: { undos?: unknown[]; step?: unknown } = {};
+
+  static from(...updates: Uint8Array[]): BoardDoc {
+    const doc = new BoardDoc();
+    // An undo manager keeps deleted pictures in the document.
+    doc.undoManager.destroy();
+    updates.forEach((update) => doc.receive(update));
+    return doc;
+  }
+
+  receive(update: Uint8Array): void {
+    Y.applyUpdate(this.ydoc, update);
+  }
+
+  encode(): Uint8Array {
+    return Y.encodeStateAsUpdate(this.ydoc);
+  }
+
+  get name(): string | undefined {
+    const name = this.meta.get('name');
+    return typeof name === 'string' ? name : undefined;
+  }
+
+  set name(name: string) {
+    this.meta.set('name', name);
+  }
 
   get theme(): PlaitTheme | null {
     const theme = this.meta.get('theme') as PlaitTheme | undefined;
@@ -66,12 +95,11 @@ export class BoardDoc {
     });
   }
 
-  // Diffs against what the board last showed, so unseen edits survive.
   write(next: BoardElement[], theme?: PlaitTheme): void {
-    const previous = new Map(this.boardElements.map((element) => [element.id, element]));
+    const previous = new Map(this.shown.elements.map((element) => [element.id, element]));
     const order = [...new Set(next.map(({ id }) => id))];
     const kept = new Set(order);
-    const isNewTheme = theme !== undefined && getBoardThemeMode(theme) !== getBoardThemeMode(this.boardTheme);
+    const isNewTheme = theme !== undefined && getBoardThemeMode(theme) !== getBoardThemeMode(this.shown.theme);
     this.markShown(next, theme);
     if (isNewTheme || this.isNewAction()) this.undoManager.stopCapturing();
 
@@ -95,9 +123,8 @@ export class BoardDoc {
     return isNew;
   }
 
-  markShown(elements: BoardElement[], theme = this.boardTheme): void {
-    this.boardElements = elements;
-    this.boardTheme = theme;
+  markShown(elements: BoardElement[], theme = this.shown.theme): void {
+    this.shown = { elements, theme };
   }
 
   onRemoteChange(callback: () => void): () => void {
