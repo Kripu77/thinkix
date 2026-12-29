@@ -47,6 +47,7 @@ describe('cursors', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.spyOn(PlaitBoard, 'isAlive').mockReturnValue(true);
     vi.spyOn(PlaitBoard, 'getBoardContainer').mockImplementation((b) => geometry.get(b)!.container as HTMLDivElement);
     vi.spyOn(PlaitBoard, 'getViewportContainer').mockImplementation((b) => geometry.get(b)!.container);
     vi.spyOn(PlaitBoard, 'getHost').mockImplementation((b) => geometry.get(b)!.host);
