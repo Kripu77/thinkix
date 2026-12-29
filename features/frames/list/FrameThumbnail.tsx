@@ -3,7 +3,7 @@ import { useBoard } from '@plait-board/react-board';
 import { HOST_CLASS_NAME, PlaitElement } from '@plait/core';
 import { getFrameRect, getMembers, type Frame } from '@thinkix/frames';
 import { getBoardFillColors, getBoardThemeMode } from '@thinkix/shared';
-import { useBoardItems } from './use-board-items';
+import { useBoardItems } from '@/features/board/hooks/use-board-items';
 
 const REDRAW_PAUSE_MS = 150;
 const DRAWING_CHANGES = { attributes: true, characterData: true, childList: true, subtree: true };

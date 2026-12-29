@@ -11,7 +11,7 @@ import { useCommentStore } from '@/features/comments';
 import { THEME } from '@/shared/constants';
 import { FrameRow } from './FrameRow';
 import { FRAME_LIST_BUTTON_ID, setFrameListOpen } from './frame-list-store';
-import { useBoardItems } from './use-board-items';
+import { useBoardItems } from '@/features/board/hooks/use-board-items';
 
 // The toolbar, and below it the bar and name of the frame that opens.
 const TOP_BARS_HEIGHT = 108;

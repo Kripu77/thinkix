@@ -4,7 +4,7 @@ import { PlaitBoard } from '@plait/core';
 import type { DrawingTool } from '@thinkix/shared';
 import { isFrame } from '@thinkix/frames';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
-import { useBoardItems } from '@/features/frames/list/use-board-items';
+import { useBoardItems } from '@/features/board/hooks/use-board-items';
 import { DEFAULT_TOOL } from '@/shared/constants';
 import { refitFrame, showFrame } from './show-frame';
 

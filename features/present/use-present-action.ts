@@ -2,7 +2,7 @@ import { useBoard } from '@plait-board/react-board';
 import { getSelectedElements } from '@plait/core';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import { isFrame } from '@thinkix/frames';
-import { useBoardItems } from '@/features/frames/list/use-board-items';
+import { useBoardItems } from '@/features/board/hooks/use-board-items';
 import { startPresenting } from './present-store';
 
 interface PresentAction {

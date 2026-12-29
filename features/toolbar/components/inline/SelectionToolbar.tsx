@@ -41,13 +41,13 @@ import {
 } from '@phosphor-icons/react';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { isCommentOpen, toSelectionPlace, useCommentMode, useCommentStore } from '@/features/comments';
-import { FrameActions } from '@/features/frames';
 import { FRAME_NAME_HEIGHT } from '@/features/frames/plugin/frame-name';
 import { THEME } from '@/shared/constants';
 import { ColorDropdown } from './ColorDropdown';
 import { ArrowDropdown } from './ArrowDropdown';
 import { TextColorDropdown } from './TextColorDropdown';
 import { FontControl } from './FontControl';
+import { FrameActions } from './FrameActions';
 import {
   getElementColors,
   hasClosedShape,

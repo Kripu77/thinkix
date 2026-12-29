@@ -5,7 +5,7 @@ import { sortFrames, type Frame } from '@thinkix/frames';
 import { cn, toast } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
-import { useBoardItems } from '@/features/frames/list/use-board-items';
+import { useBoardItems } from '@/features/board/hooks/use-board-items';
 import { DEFAULT_TOOL } from '@/shared/constants';
 import { TalkBar } from './TalkBar';
 import { endPresenting, presentFrame, restoreFocus, toggleComments } from './present-store';

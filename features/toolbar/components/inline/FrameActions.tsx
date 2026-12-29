@@ -5,10 +5,10 @@ import { useBoard } from '@plait-board/react-board';
 import { BoundingBoxIcon, PencilSimpleIcon, PlayIcon } from '@phosphor-icons/react';
 import { isFrame } from '@thinkix/frames';
 import { Button, Hint, cn } from '@thinkix/ui';
+import { editFrameName } from '@/features/frames/plugin/frame-component';
+import { fitFrame, widenFrame } from '@/features/frames/plugin/frame-shape';
 import { usePresentAction } from '@/features/present/use-present-action';
 import { THEME } from '@/shared/constants';
-import { editFrameName } from './frame-component';
-import { fitFrame, widenFrame } from './frame-shape';
 
 interface FrameActionsProps {
   /** Whatever is selected. The actions show only for a single frame. */
