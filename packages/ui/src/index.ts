@@ -10,4 +10,3 @@ export * from './components/ui/loading-logo';
 
 export * from './lib/utils';
 export * from './lib/color';
-export * from './hooks/use-dropdown-open';

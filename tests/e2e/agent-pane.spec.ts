@@ -54,7 +54,7 @@ test('draws the diagram the assistant asks for, and reports back what is on the 
 
   await expect(page.getByTestId('agent-message-list')).toContainText('Drawn.');
   await expect.poll(() => elementCount(page)).toBe(5);
-  await expect(page.getByRole('button', { name: 'Drew 5 elements Show on the board' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Drew on the board Show on the board' })).toBeVisible();
   expect(JSON.stringify(bodies[0])).not.toMatch(/apiKey/i);
   expect(JSON.stringify(bodies[1].messages.slice(0, 1))).toBe(JSON.stringify(bodies[0].messages));
 });
@@ -144,4 +144,29 @@ test('stops a reply that is still on its way', async ({ page }) => {
   await send(page, 'Take your time');
   await page.getByTestId('agent-stop-button').click();
   await expect(page.getByTestId('agent-send-button')).toBeVisible();
+});
+
+test('starts the controls and the canvas where they were when it opens', async ({ page }) => {
+  await page.route('**/api/agent', (route) => route.fulfill({ json: { isConfigured: true } }));
+  await openBoard(page);
+  await expect(page.getByTestId('agent-pane')).toBeAttached();
+
+  const [before, after] = await page.evaluate(async () => {
+    const measure = () =>
+      ['[data-testid="agent-toggle"]', '[data-testid="board-toolbar"]', '[data-board]'].map((selector) => {
+        const { left, top } = document.querySelector(selector)!.getBoundingClientRect();
+        return [Math.round(left), Math.round(top)];
+      }).concat([[document.querySelector('[data-board]')!.clientWidth]]);
+
+    const start = measure();
+    document.querySelector<HTMLElement>('[data-testid="agent-toggle"]')!.click();
+    await Promise.resolve();
+    for (const animation of document.getAnimations()) {
+      animation.pause();
+      animation.currentTime = 0;
+    }
+    return [start, measure()];
+  });
+
+  expect(after).toEqual(before);
 });

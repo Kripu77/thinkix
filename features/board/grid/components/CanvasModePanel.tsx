@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { cn } from '@thinkix/ui';
 import type { BoardBackground, GridDensity, GridType } from '@thinkix/shared';
 import { CanvasModeCard } from './CanvasModeCard';
@@ -14,15 +15,27 @@ interface CanvasModePanelProps {
   readonly onShowMajorChange: (showMajor: boolean) => void;
 }
 
+function Reveal({ isOpen, testId, children }: { isOpen: boolean; testId: string; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        'grid grid-rows-[1fr] transition-[grid-template-rows,opacity] duration-200 ease-settle',
+        !isOpen && 'grid-rows-[0fr] opacity-0',
+      )}
+      data-testid={testId}
+      inert={!isOpen}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  );
+}
+
 export function CanvasModePanel({
   config: { type, density, showMajor },
   onTypeChange,
   onDensityChange,
   onShowMajorChange,
 }: CanvasModePanelProps) {
-  const isBlankMode = type === 'blank';
-  const hasMajorGrid = supportsMajorGrid(type);
-
   return (
     <div className="w-64 p-2" data-testid="canvas-mode-panel">
       <h2 className="mb-2 px-1 text-xs text-muted-foreground">Canvas</h2>
@@ -42,38 +55,17 @@ export function CanvasModePanel({
         ))}
       </div>
 
-      <div
-        className={cn(
-          'mt-2 px-1 pt-3 border-t border-border transition-opacity duration-150',
-          isBlankMode && 'opacity-0 pointer-events-none'
-        )}
-        aria-hidden={isBlankMode}
-        inert={isBlankMode || undefined}
-        data-testid="grid-settings-container"
-      >
-        <div className="mb-3">
+      <Reveal isOpen={type !== 'blank'} testId="grid-settings-container">
+        <div className="mt-2 border-t px-1 pt-3 pb-1">
           <h3 className="mb-2 text-xs text-muted-foreground">Grid spacing</h3>
-          <GridSpacingSelector
-            value={density}
-            onChange={onDensityChange}
-          />
+          <GridSpacingSelector value={density} onChange={onDensityChange} />
+          <Reveal isOpen={supportsMajorGrid(type)} testId="major-grid-container">
+            <div className="p-0.5 pt-3">
+              <MajorGridSelect checked={showMajor} onChange={onShowMajorChange} />
+            </div>
+          </Reveal>
         </div>
-
-        <div
-          className={cn(
-            'mt-3 transition-opacity duration-150',
-            !hasMajorGrid && 'opacity-0 pointer-events-none'
-          )}
-          aria-hidden={!hasMajorGrid}
-          inert={!hasMajorGrid || undefined}
-          data-testid="major-grid-container"
-        >
-          <MajorGridSelect
-            checked={showMajor}
-            onChange={onShowMajorChange}
-          />
-        </div>
-      </div>
+      </Reveal>
     </div>
   );
 }

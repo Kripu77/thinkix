@@ -124,7 +124,7 @@ function BoardApp() {
 
   return (
     <div
-      className={cn('h-dvh overflow-hidden bg-background', isAgentOpen && 'sm:pr-(--agent-width)')}
+      className={cn('h-dvh overflow-hidden bg-background', isAgentOpen && 'agent-docked sm:pr-(--agent-width)')}
       style={{ '--agent-width': `${agentWidth}px` } as CSSProperties}
     >
       <main className="@container relative isolate h-full">

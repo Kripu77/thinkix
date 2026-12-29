@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import {
   getSelectedElements,
@@ -29,6 +29,7 @@ import {
 import { MindElement } from '@plait/mind';
 import { isNoColor, cn, Button } from '@thinkix/ui';
 import { useFloating, flip, offset, shift } from '@floating-ui/react';
+import { Presence } from 'radix-ui/internal';
 import { getMemorizeKey } from '@plait/draw';
 import {
   SparkleIcon,
@@ -64,6 +65,13 @@ const TEXT_MARKS = [
 
 const SEPARATOR = cn(THEME.toolbar.separator, 'max-sm:hidden');
 
+// Nothing is selected while the toolbar leaves, so it keeps what it last showed.
+const HeldContent = memo(
+  ({ children }: { isHeld: boolean; children: ReactNode }) => children,
+  (_, next) => next.isHeld,
+);
+HeldContent.displayName = 'HeldContent';
+
 export function SelectionToolbar() {
   const board = useBoard();
   const askAbout = useAgentStore((state) => state.askAbout);
@@ -71,6 +79,7 @@ export function SelectionToolbar() {
 
   const { refs, floatingStyles } = useFloating({
     placement: 'top',
+    transform: false,
     middleware: useMemo(() => [offset(8), flip(), shift({ padding: 8 })], []),
   });
 
@@ -208,24 +217,12 @@ export function SelectionToolbar() {
     applyTextColor(board, newColor);
   };
 
-  if (!colors) return null;
-
   const hasFill = hasClosedShape(board, selectedElements);
   const hasStroke = hasStrokeProperty(board, selectedElements);
   const hasText = hasTextProperty(board, selectedElements);
 
-  return (
-    <div
-      ref={refs.setFloating}
-      style={floatingStyles}
-      data-testid="selection-toolbar"
-      className={cn(
-        THEME.toolbar.container,
-        'z-[70] max-sm:gap-0',
-      )}
-      onMouseDown={(e) => e.stopPropagation()}
-      onClick={(e) => e.stopPropagation()}
-    >
+  const controls = colors && (
+    <>
       <Button
         variant="ghost"
         size="sm"
@@ -317,6 +314,23 @@ export function SelectionToolbar() {
           </div>
         </>
       )}
-    </div>
+    </>
+  );
+
+  return (
+    <Presence.Presence present={showToolbar}>
+      <div
+        ref={refs.setFloating}
+        style={floatingStyles}
+        data-testid="selection-toolbar"
+        data-state={showToolbar ? 'open' : 'closed'}
+        className={cn(THEME.toolbar.container, 'motion-popup z-[70] w-max origin-bottom max-sm:gap-0')}
+        inert={!showToolbar}
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <HeldContent isHeld={!showToolbar}>{controls}</HeldContent>
+      </div>
+    </Presence.Presence>
   );
 }
