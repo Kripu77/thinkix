@@ -3,8 +3,9 @@
 import { Suspense, useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
 import { SparkleIcon } from '@phosphor-icons/react';
-import { getBoardThemeMode, isDarkBoardTheme } from '@thinkix/shared';
+import { getBoardThemeMode } from '@thinkix/shared';
 import { Button, LoadingLogo, TooltipProvider, cn } from '@thinkix/ui';
+import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
 import { BoardProvider } from '@/features/board/hooks/use-board-state';
 import {
@@ -18,6 +19,7 @@ import {
 } from '@/features/collaboration';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
 import { THEME } from '@/shared/constants';
+import { setPageTheme } from './page-theme';
 
 const DEFAULT_AGENT_WIDTH = 384;
 
@@ -40,7 +42,7 @@ const AppMenu = dynamic(() => import('@/features/toolbar').then((mod) => mod.App
 const AgentPane = dynamic(() => import('@/features/agent').then((mod) => mod.AgentPane), { ssr: false });
 
 function BoardApp() {
-  const [isAgentOpen, setIsAgentOpen] = useState(false);
+  const { isOpen: isAgentOpen, toggle: toggleAgent } = useAgentStore();
   const [agentWidth, setAgentWidth] = useState(DEFAULT_AGENT_WIDTH);
   const { initialize, boards, currentBoard, isLoading, createBoard, switchBoard, deleteBoard, renameBoard } =
     useBoardStore();
@@ -55,17 +57,16 @@ function BoardApp() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key === 'j') {
         event.preventDefault();
-        setIsAgentOpen((open) => !open);
+        toggleAgent();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [toggleAgent]);
 
   useLayoutEffect(() => {
-    document.documentElement.dataset.boardTheme = themeMode;
-    document.documentElement.classList.toggle('dark', isDarkBoardTheme(themeMode));
-  }, [themeMode]);
+    if (!isLoading) setPageTheme(themeMode);
+  }, [isLoading, themeMode]);
 
   if (isLoading || isOpening) return <LoadingScreen />;
 
@@ -103,7 +104,7 @@ function BoardApp() {
               aria-pressed={isAgentOpen}
               className={cn(THEME.surface.floating, 'size-11 hover:bg-accent')}
               data-testid="agent-toggle"
-              onClick={() => setIsAgentOpen((open) => !open)}
+              onClick={toggleAgent}
               size="icon"
               title="Ask Thinkix (⌘J)"
               variant="ghost"
@@ -135,12 +136,7 @@ function BoardApp() {
           canvas
         )}
       </main>
-      <AgentPane
-        open={isAgentOpen}
-        onClose={() => setIsAgentOpen(false)}
-        width={agentWidth}
-        onWidthChange={setAgentWidth}
-      />
+      <AgentPane width={agentWidth} onWidthChange={setAgentWidth} />
       <CollaborationStartDialog open={isInviteOpen} onOpenChange={closeInvite} roomId={roomId ?? ''} />
     </div>
   );
