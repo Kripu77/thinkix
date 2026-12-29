@@ -67,6 +67,7 @@ import {
   type BoardElement,
   logger,
 } from '@thinkix/collaboration';
+import { AccountMenuItems, SignInDialog } from '@/features/account';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
@@ -504,6 +505,10 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
 
           <DropdownMenuSeparator />
 
+          <AccountMenuItems />
+
+          <DropdownMenuSeparator />
+
           <DropdownMenuItem asChild>
             <a href={SPONSORS_URL} target="_blank" rel="noreferrer">
               <HeartIcon />
@@ -512,6 +517,8 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+
+      <SignInDialog />
 
       <CommandPalette groups={paletteGroups} open={isPaletteOpen} onOpenChange={setIsPaletteOpen} />
 
