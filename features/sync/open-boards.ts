@@ -1,3 +1,5 @@
+export const canSync = () => navigator.locks !== undefined;
+
 const RELEASE_MS = 1_000;
 const lockName = (boardId: string) => `thinkix-open-${boardId}`;
 

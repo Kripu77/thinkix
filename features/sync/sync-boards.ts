@@ -17,7 +17,7 @@ import {
 } from '@thinkix/storage';
 import { toast } from '@thinkix/ui';
 import { readSupport, refreshSession, useAccountStore } from '@/features/account/account-store';
-import { whileClosed } from './open-boards';
+import { canSync, whileClosed } from './open-boards';
 import { deleteCloudBoard, listCloudBoards, postBoard, readCloudBoard, SyncRefusal } from './sync-api';
 import { useSyncStore, type CloudBoard } from './sync-store';
 
@@ -118,7 +118,7 @@ function explainStop(error: unknown): void {
 export async function syncBoards({ isFull }: { isFull: boolean }): Promise<{ hasSentTooMany: boolean }> {
   const { session } = useAccountStore.getState();
   let hasSentTooMany = false;
-  if (session.status !== 'signed-in' || (await readSyncAccount()) !== session.id) return { hasSentTooMany };
+  if (!canSync() || session.status !== 'signed-in' || (await readSyncAccount()) !== session.id) return { hasSentTooMany };
   try {
     // Each pass sees what the last one sent, from any tab.
     await navigator.locks.request('thinkix-sync', () => runPass(session.id, isFull));

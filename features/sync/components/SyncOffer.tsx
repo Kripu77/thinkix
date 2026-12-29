@@ -12,6 +12,7 @@ import {
   DialogTitle,
   toast,
 } from '@thinkix/ui';
+import { canSync } from '../open-boards';
 import { prepareOffer } from '../prepare-offer';
 import { useSyncStore, type Offer } from '../sync-store';
 import { useSyncing } from '../use-syncing';
@@ -53,7 +54,7 @@ export function SyncOffer() {
   const { account, isPro, isOn, local } = useSyncing();
   const offer = useSyncStore((state) => state.offer);
   const accountId = account?.id;
-  const isWaiting = isPro && local !== undefined && !isOn && local.declinedId !== accountId;
+  const isWaiting = isPro && canSync() && local !== undefined && !isOn && local.declinedId !== accountId;
 
   useEffect(() => {
     if (!accountId || !isWaiting) return;

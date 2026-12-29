@@ -2,6 +2,7 @@
 
 import { CloudIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
+import { canSync } from '../open-boards';
 import { prepareOffer } from '../prepare-offer';
 import { useSyncStore } from '../sync-store';
 import { useSyncing } from '../use-syncing';
@@ -23,6 +24,7 @@ export function SyncCard() {
   if (waitingCount > 0) state = `${countBoards(waitingCount)} waiting to sync. Saved in this browser.`;
   if (progress) state = `Syncing ${progress.done + 1} of ${progress.total}`;
   if (!isOn) state = 'Sync is off in this browser.';
+  if (!canSync()) state = 'Nothing is synced from this browser. Update it to sync your boards.';
   if (!isPro) state = 'Sync has stopped because Pro ended. Nothing was deleted.';
 
   return (
@@ -43,7 +45,7 @@ export function SyncCard() {
         )}
         <p className="mt-1 text-sm text-muted-foreground">Comments, chats and templates stay in this browser for now.</p>
       </div>
-      {isPro && !isOn && (
+      {isPro && !isOn && canSync() && (
         <Button onClick={() => void openOffer(account.id)} size="lg" variant="outline">
           Sync boards
         </Button>
