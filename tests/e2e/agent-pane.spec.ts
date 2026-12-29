@@ -3,7 +3,7 @@ import type { AskInput } from '@thinkix/ai';
 import { USAGE_HEADER } from '@thinkix/ai/models';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
-import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
+import { fakeLiveblocks, openRoom } from './helpers/liveblocks';
 import { elementCount, openBoard, savedBoards } from './utils';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
@@ -425,7 +425,7 @@ test('cannot name the other boards while this one is shared', async ({ page }) =
   await send(page, 'Make a board');
   await expect(page.getByTestId('agent-message-list')).toContainText('Made it.');
 
-  await page.goto(`/?room=${FAKE_ROOM}`);
+  await openRoom(page);
   await page.getByTestId('agent-toggle').click();
   await page.getByRole('button', { name: 'New chat' }).click();
   await send(page, 'What boards do I have?');
@@ -453,7 +453,7 @@ test('lists every page of a shared board’s comments', async ({ page }) => {
     lastRequest = JSON.stringify(route.request().postDataJSON().messages.at(-1));
     await fulfillUIMessageStream(route, turn === 1 ? run('ls comments') : say('Read them.'));
   });
-  await page.goto(`/?room=${FAKE_ROOM}`);
+  await openRoom(page);
   await page.getByTestId('agent-toggle').click();
   await send(page, 'What do people say?');
   await expect(page.getByTestId('agent-message-list')).toContainText('Read them.');

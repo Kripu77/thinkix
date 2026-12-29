@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
+import { fakeLiveblocks, openRoom } from './helpers/liveblocks';
 import { createSharedRoom } from './helpers/shared-room';
 import { MOD, drag, drawFrames, elementCount, expectFitted, expectView, getView, savedBoards } from './utils';
 
@@ -17,8 +17,7 @@ async function openSharedRoom(browser: Browser) {
     const page = await (await browser.newContext({ viewport })).newPage();
     await page.addInitScript((own) => localStorage.setItem('thinkix:collaboration:name', own), name);
     const { loseConnection } = await room.join(page);
-    await page.goto(`/?room=${FAKE_ROOM}`);
-    await expect(page.locator('[data-board="true"]')).toBeVisible();
+    await openRoom(page);
     return { page, loseConnection };
   }
   return { ...room, open };
@@ -152,8 +151,7 @@ test('hiding the others’ cursors is remembered, and never hides mine from them
 
 test('a crowd shows pointers without names until mine comes close, and one broken visitor harms nobody', async ({ page }) => {
   const room = await fakeLiveblocks(page);
-  await page.goto(`/?room=${FAKE_ROOM}`);
-  await expect(page.getByText('Just you')).toBeVisible();
+  await openRoom(page);
   const add = (actor: number) => room.addPeer(actor, { name: `Guest ${actor}`, cursor: { x: actor * 100 - 500, y: 0 } });
   for (const actor of [2, 3, 4, 5, 6, 7]) add(actor);
   room.addPeer(8, { name: 'Broken', cursor: 'here', presenting: { frameId: 1 }, following: {}, laser: [['x']] });

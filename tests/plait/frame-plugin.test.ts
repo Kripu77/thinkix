@@ -85,12 +85,6 @@ it('joins a dropped item to the frame, in the same undo step as the move', async
   expect(find(board, 'a')).toEqual(stroke('a', [600, 100]));
 });
 
-it('frees an item that is dragged out', async () => {
-  const board = await render([frame('f', [100, 100]), stroke('a', [200, 150], 'f')]);
-  await drag(board, [225, 150], [700, 170]);
-  expect(find(board, 'a').frameId).toBeUndefined();
-});
-
 it('frees an item as soon as it is out, because the board is saved during the drag as well', async () => {
   const board = await render([frame('f', [100, 100]), stroke('a', [200, 150], 'f')]);
   await point(board, 'pointerdown', [225, 150]);

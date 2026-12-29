@@ -1,20 +1,20 @@
-import type { BrowserContext, Page, WebSocketRoute } from '@playwright/test';
+import { expect, type BrowserContext, type Page, type WebSocketRoute } from '@playwright/test';
 
-export const FAKE_ROOM = 'fake-room';
+const FAKE_ROOM = 'fake-room';
 const PAGE_SIZE = 50;
 const THREAD_METADATA_UPDATED = 401;
 const COMMENT_CREATED = 402;
 const COMMENT_EDITED = 403;
 const THREAD_DELETED = 407;
 const THREAD_UPDATED = 408;
-const UPDATE_PRESENCE = 100;
-const USER_JOINED = 101;
-const ROOM_STATE = 104;
-const YDOC = 300;
+export const UPDATE_PRESENCE = 100;
+export const USER_JOINED = 101;
+export const ROOM_STATE = 104;
+export const YDOC = 300;
 const OWN_ACTOR = 1;
 const EMPTY_YDOC = { update: 'AAA=', stateVector: 'AA==' };
 const VISITOR_ID = 'anon_visitor';
-const SCOPES = ['room:write', 'comments:write'];
+export const SCOPES = ['room:write', 'comments:write'];
 
 function createToken(uid: string, room: string) {
   const payload = { k: 'acc', uid, perms: { [room]: SCOPES }, iat: 0, exp: 4_000_000_000 };
@@ -27,6 +27,13 @@ type Thread = { id: string; resolved: boolean; metadata: Record<string, unknown>
 
 export const texts = ({ comments }: Thread) =>
   comments.map(({ body }) => body?.content.map(({ children }) => children.map(({ text }) => text).join('')).join('\n'));
+
+export async function openRoom(page: Page) {
+  await page.goto(`/?room=${FAKE_ROOM}`);
+  const status = page.getByTestId('collaboration-status-text').or(page.getByLabel(/Just you|online/));
+  await expect(status.filter({ visible: true })).toBeVisible();
+  await expect(page.locator('[data-board="true"]')).toBeVisible();
+}
 
 export async function fakeLiveblocks(page: Page | BrowserContext) {
   const threads: Thread[] = [];

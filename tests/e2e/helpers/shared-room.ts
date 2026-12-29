@@ -1,14 +1,8 @@
 import type { Page, WebSocketRoute } from '@playwright/test';
 import * as Y from 'yjs';
-import { fakeLiveblocks } from './liveblocks';
+import { ROOM_STATE, SCOPES, UPDATE_PRESENCE, USER_JOINED, YDOC, fakeLiveblocks } from './liveblocks';
 
-const SCOPES = ['room:write', 'comments:write'];
-const UPDATE_PRESENCE = 100;
-const USER_JOINED = 101;
 const USER_LEFT = 102;
-const ROOM_STATE = 104;
-const SERVER_YDOC = 300;
-const FETCH_YDOC = 300;
 const UPDATE_YDOC = 301;
 
 const encode = (bytes: Uint8Array) => Buffer.from(bytes).toString('base64');
@@ -66,13 +60,13 @@ export function createSharedRoom() {
             if (held) held.push(pass);
             else pass();
           }
-          if (type === FETCH_YDOC) {
+          if (type === YDOC) {
             const missing = Y.encodeStateAsUpdate(doc, decode(vector));
-            send(ws, { type: SERVER_YDOC, update: encode(missing), stateVector: encode(Y.encodeStateVector(doc)), isSync: true });
+            send(ws, { type: YDOC, update: encode(missing), stateVector: encode(Y.encodeStateVector(doc)), isSync: true });
           }
           if (type === UPDATE_YDOC) {
             Y.applyUpdate(doc, decode(update));
-            sendToOthers(ws, { type: SERVER_YDOC, update });
+            sendToOthers(ws, { type: YDOC, update });
           }
         }
       });

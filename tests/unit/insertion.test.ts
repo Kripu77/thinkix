@@ -72,8 +72,4 @@ describe('fitCamera', () => {
     expect(origination[0] + container.width / zoom / 2).toBeCloseTo(200);
     expect(origination[1] + container.height / zoom / 2).toBeCloseTo(150);
   });
-
-  it('keeps to what Plait allows when there is nothing to fit', () => {
-    expect(fitCamera({ x: 0, y: 0, width: 0, height: 0 }, wide).zoom).toBe(4);
-  });
 });

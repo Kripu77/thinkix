@@ -1,17 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
-import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
+import { fakeLiveblocks, openRoom } from './helpers/liveblocks';
 import { MOD, drag, elementCount, pickTool } from './utils';
 
 const AMBER = 2;
 const pin = (page: Page) => page.getByTestId('comment-pin');
-
-async function openRoom(page: Page) {
-  const room = await fakeLiveblocks(page);
-  await page.goto(`/?room=${FAKE_ROOM}`);
-  await expect(page.getByLabel('Just you').or(page.getByText('Just you')).filter({ visible: true })).toBeVisible();
-  await expect(page.getByTestId('board-toolbar')).toBeVisible();
-  return room;
-}
 
 async function drawFrame(page: Page) {
   await pickTool(page, 'Frame');
@@ -21,7 +13,8 @@ async function drawFrame(page: Page) {
 }
 
 test('Present follows a talk that is running, from every place that offers it', async ({ page }) => {
-  const room = await openRoom(page);
+  const room = await fakeLiveblocks(page);
+  await openRoom(page);
   const canvas = await page.locator('.board-host-svg').elementHandle();
   await drawFrame(page);
   await expect(page.getByRole('button', { name: 'Present from here' })).toBeVisible();
@@ -59,7 +52,8 @@ test('Present follows a talk that is running, from every place that offers it', 
 });
 
 test('C shows comments in a talk to someone who keeps them hidden, and they stay hidden after', async ({ page }) => {
-  const room = await openRoom(page);
+  const room = await fakeLiveblocks(page);
+  await openRoom(page);
   room.addThread('th_1', 'Ada', 'Bigger?', { x: 500, y: 300, resolved: false });
   await page.reload();
   await expect(page.getByTestId('board-toolbar')).toBeVisible();
@@ -93,7 +87,8 @@ test('C shows comments in a talk to someone who keeps them hidden, and they stay
 
 test('the offline warning stays in the middle of the board beside the assistant', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const room = await openRoom(page);
+  const room = await fakeLiveblocks(page);
+  await openRoom(page);
   await page.keyboard.press(`${MOD}+j`);
   await expect(page.getByTestId('agent-pane')).toBeInViewport();
   room.setOffline(true);
@@ -108,18 +103,24 @@ test('the offline warning stays in the middle of the board beside the assistant'
     .toBeLessThan(2);
 });
 
-for (const width of [1024, 1200, 1280, 1440]) {
-  test(`the toolbar keeps clear of the corners at ${width}px`, async ({ page }) => {
+test('the toolbar keeps clear of the corners at every width', async ({ page }) => {
+  const room = await fakeLiveblocks(page);
+  await openRoom(page);
+  for (const actor of [2, 3, 4, 5]) room.addPeer(actor, { name: `Guest ${actor}` });
+  await drawFrame(page);
+  const getBox = async (id: string) => (await page.getByTestId(id).boundingBox())!;
+
+  for (const width of [1024, 1200, 1280, 1440]) {
     await page.setViewportSize({ width, height: 800 });
-    const room = await openRoom(page);
-    for (const actor of [2, 3, 4, 5]) room.addPeer(actor, { name: `Guest ${actor}` });
-    await drawFrame(page);
-    const toolbar = (await page.getByTestId('board-toolbar').boundingBox())!;
     for (const id of ['app-menu-button', 'agent-toggle']) {
-      const corner = (await page.getByTestId(id).boundingBox())!;
-      const isApart =
-        corner.x >= toolbar.x + toolbar.width || corner.x + corner.width <= toolbar.x || corner.y >= toolbar.y + toolbar.height;
-      expect(isApart).toBe(true);
+      await expect
+        .poll(async () => {
+          const [toolbar, corner] = [await getBox('board-toolbar'), await getBox(id)];
+          return (
+            corner.x >= toolbar.x + toolbar.width || corner.x + corner.width <= toolbar.x || corner.y >= toolbar.y + toolbar.height
+          );
+        })
+        .toBe(true);
     }
-  });
-}
+  }
+});

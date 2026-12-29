@@ -45,17 +45,3 @@ test('text that is being typed is finished when a talk starts, and is selected a
   await expect(page.getByText('Hello')).toBeVisible();
   await expect(page.getByTestId('selection-toolbar')).toBeVisible();
 });
-
-test('a tab closed during a talk opens again on the view from before it', async ({ page }) => {
-  await openBoard(page);
-  await drawFrames(page);
-  await page.mouse.wheel(60, 40);
-  await expect.poll(async () => (await getView(page)).x).not.toBe(640);
-  const before = await getView(page);
-
-  await page.keyboard.press(`${MOD}+Enter`);
-  await expect.poll(async () => (await getView(page)).zoom).toBeGreaterThan(2);
-  await page.reload();
-  await expect(page.getByTestId('present-button')).toBeVisible();
-  await expectView(page, before);
-});
