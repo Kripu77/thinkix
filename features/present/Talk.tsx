@@ -143,7 +143,6 @@ export function Talk({ presenting }: { presenting: Presenting }) {
     return () => {
       window.removeEventListener('keydown', handleKeyDown, { capture: true });
       if (document.fullscreenElement) void document.exitFullscreen();
-      // Strict Mode also cleans up while the talk goes on.
       if (!usePresentStore.getState().presenting) restoreFocus(board);
     };
   }, [board]);

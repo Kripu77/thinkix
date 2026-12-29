@@ -97,7 +97,6 @@ export function sortFrames(items: readonly PlaitElement[]): Frame[] {
 function findOrderBetween(before: Frame | undefined, after: Frame | undefined): string | undefined {
   try {
     const order = generateKeyBetween(before?.order, after?.order);
-    // The package accepts some malformed keys, and swaps a reversed pair.
     const isBetween = (!before || before.order < order) && (!after || order < after.order);
     return isBetween ? order : undefined;
   } catch {

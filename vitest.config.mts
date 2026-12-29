@@ -7,7 +7,6 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'happy-dom',
-    // It imports roughjs without a file extension, which Node refuses.
     server: { deps: { inline: ['@plait-board/react-board'] } },
     projects: [
       {

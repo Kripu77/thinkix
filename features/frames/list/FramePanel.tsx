@@ -19,7 +19,6 @@ const FRAME_PADDING = 32;
 
 function reorderFrame(board: PlaitBoard, frameId: string, index: number): void {
   PlaitHistoryBoard.withNewBatch(board, () => moveFrame(board, frameId, index));
-  // Plait takes undo keys only while it has a selection.
   board.selection ??= { anchor: [0, 0], focus: [0, 0] };
 }
 

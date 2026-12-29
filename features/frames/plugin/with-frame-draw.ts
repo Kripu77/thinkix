@@ -78,7 +78,6 @@ export function withFrameDraw(board: PlaitBoard): PlaitBoard {
     insertFrame(board, { id, name: `Frame ${getFrames(board).length + 1}`, points });
     settleFrame(board, id);
     BoardTransforms.updatePointerType(board, PlaitPointerType.selection);
-    // Plait draws the frame in its own microtask, queued by the insert above.
     queueMicrotask(() => {
       const frame = getFrames(board).find((element) => element.id === id);
       if (frame) editFrameName(frame);

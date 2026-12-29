@@ -5,7 +5,6 @@ import { detectDiagrams } from '../connection-graph';
 import { fail, succeed, type CommandSpec } from './command';
 import { findElements } from './elements';
 
-// A diagram is listed under the id of one of its boxes.
 function findWholeDiagrams(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
   const named = new Set(elements.map(({ id }) => id));
   const ids = detectDiagrams(board.children)

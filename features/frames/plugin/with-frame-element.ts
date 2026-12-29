@@ -55,7 +55,6 @@ export function withFrameElement(board: PlaitBoard): PlaitBoard {
   board.isAlign = (element) => isFrame(element) || isAlign(element);
   board.canAddToGroup = (element) => !isFrame(element) && canAddToGroup(element);
 
-  // Plait drags a selection by any empty place inside it.
   board.pointerDown = (event) => {
     const point = toPoint(event);
     const hasFrame = getSelectedElements(board).some(isFrame);

@@ -11,7 +11,6 @@ function addArrows(board: PlaitBoard, elements: PlaitElement[], match: 'some' | 
   return [...elements, ...arrows];
 }
 
-// Plait throws on an arrow whose shape is gone.
 export const withBoundArrows = (board: PlaitBoard, elements: PlaitElement[]) => addArrows(board, elements, 'some');
 
 export const withArrowsBetween = (board: PlaitBoard, elements: PlaitElement[]) => addArrows(board, elements, 'every');

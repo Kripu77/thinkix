@@ -14,7 +14,6 @@ export function useTalkView(frameId: string | null): void {
   const isOnBoard = frameId === null || frame !== undefined;
   const shownId = useRef<string | null>(undefined);
 
-  // Strict Mode mounts twice, and the second time has to glide as well.
   useLayoutEffect(
     () => () => {
       shownId.current = undefined;

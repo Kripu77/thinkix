@@ -55,10 +55,8 @@ export function enterTalk(board: PlaitBoard): Camera {
   usePresentStore.setState({ showsComments: false });
   toast.dismiss();
   getSelectedElements(board).flatMap(getTextManages).forEach((text) => text.exitCallback?.());
-  // Plait takes keys, copy and paste only while the board has a selection.
   clearSelectedElement(board);
   Transforms.setSelection(board, null);
-  // Plait leaves this box drawn while the hand tool is on.
   PlaitBoard.getActiveHost(board).querySelector(`.${SELECTION_RECTANGLE_BOUNDING_CLASS_NAME}`)?.remove();
   return home;
 }

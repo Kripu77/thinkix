@@ -53,7 +53,6 @@ const heldCameras = new WeakMap<PlaitBoard, Camera>();
 export const getHeldCamera = (board: PlaitBoard) => heldCameras.get(board);
 
 export function holdCamera(board: PlaitBoard): Camera {
-  // A copy, so that releasing an earlier hold does not end this one.
   const held = { ...(getHeldCamera(board) ?? getCamera(board)) };
   heldCameras.set(board, held);
   return held;

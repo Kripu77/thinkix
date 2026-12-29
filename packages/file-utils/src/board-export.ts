@@ -48,7 +48,6 @@ function getSelectedWithContents(board: PlaitBoard): PlaitElement[] {
 
 async function renderElements(board: PlaitBoard): Promise<string> {
   const elements = getSelectedWithContents(board);
-  // Plait never settles when an image fails to load.
   await assertImagesLoad(
     elements.length > 0 ? elements.map(PlaitElement.getElementG) : [PlaitBoard.getHost(board)],
   );
