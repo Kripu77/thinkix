@@ -81,6 +81,30 @@ test('draws the diagram the assistant asks for, reports back what is on the boar
   expect(JSON.stringify(bodies[1].messages.slice(0, 1))).toBe(JSON.stringify(bodies[0].messages));
 });
 
+test('centres a label that nearly fits on fewer lines, in a box that is no taller than its words', async ({ page }) => {
+  const labels = `flow right
+  a: Late decisions decisions and five them
+  b: reports arrive late and owns | tools late because because five a nobody {hexagon}`;
+  await openPane(page, (route, turn) => fulfillUIMessageStream(route, turn === 1 ? draw(labels) : say('Drawn.')));
+  await send(page, 'Draw two boxes');
+  await expect(page.getByTestId('agent-message-list')).toContainText('Drawn.');
+
+  const texts = await page.locator('.board-host-svg .plait-text-container').evaluateAll((containers) =>
+    containers.map((container) => {
+      const words = document.createRange();
+      words.selectNodeContents(container);
+      const lines = [...words.getClientRects()];
+      const top = Math.min(...lines.map((line) => line.top));
+      const bottom = Math.max(...lines.map((line) => line.bottom));
+      const room = container.parentElement!.getBoundingClientRect();
+      return { offset: Math.abs(top + bottom - room.top - room.bottom) / 2, spare: room.height - (bottom - top) };
+    }),
+  );
+  expect(texts).toHaveLength(2);
+  for (const { offset } of texts) expect(offset).toBeLessThan(2);
+  expect(Math.min(...texts.map(({ spare }) => spare))).toBeLessThan(8);
+});
+
 test('draws while the reply is still arriving, keeps it when stopped, and undoes it in one go', async ({ page }) => {
   const chunks: UIMessageChunk[] = [
     { type: 'start' },
