@@ -1,6 +1,8 @@
 import { PlaitBoard, getViewportOrigination, type Point, type RectangleClient } from '@plait/core';
 
-const DOT_SPACING = 20;
+const RIDGE_SPACING = 22;
+const RIDGE_HEIGHT = 16;
+const STEP = 18;
 const MIN_SCREEN_SPACING = 14;
 const REACH = 200;
 const RIPPLE_SPEED = 0.45;
@@ -11,6 +13,7 @@ const SHEEN_WIDTH = 360;
 const SHEEN_SPEED = 0.55;
 const FOLLOW = 0.16;
 const PLACEHOLDER_RADIUS = 10;
+const CLEARANCE = 8;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -19,6 +22,13 @@ function getGlow(x: number, y: number, seconds: number): number {
   const across = Math.sin(x * 0.011 + seconds * 1.3 + 2 * Math.sin(y * 0.008 + seconds * 0.6));
   const down = Math.sin(y * 0.013 - seconds * 1.1 + 1.7 * Math.sin(x * 0.007 - seconds * 0.5));
   return clamp(across * down) ** 1.5;
+}
+
+/** How far a ridge of sand bends away from a straight line. */
+function getDrift(x: number, y: number, seconds: number): number {
+  const swell = Math.sin(x * 0.006 + y * 0.004 + seconds * 0.35);
+  const crest = Math.sin(x * 0.013 - y * 0.009 - seconds * 0.5 + swell);
+  return RIDGE_HEIGHT * (swell + 0.45 * crest);
 }
 
 function getDistance([x, y]: Point, rect: RectangleClient): number {
@@ -46,7 +56,7 @@ export class DrawingField {
   private landed = new Set<string>();
   private ripple: { at: Point; startedAt: number } | null = null;
   private frame = 0;
-  private colors: [string, string];
+  private colors: { ochre: string; gold: string; gum: string };
 
   constructor(
     private board: PlaitBoard,
@@ -57,7 +67,11 @@ export class DrawingField {
     this.canvas.className = 'drawing-field';
     PlaitBoard.getBoardContainer(board).append(this.canvas);
     const style = getComputedStyle(this.canvas);
-    this.colors = [style.getPropertyValue('--spark'), style.getPropertyValue('--spark-alt')];
+    this.colors = {
+      ochre: style.getPropertyValue('--spark'),
+      gold: style.getPropertyValue('--spark-glow'),
+      gum: style.getPropertyValue('--spark-alt'),
+    };
     this.frame = requestAnimationFrame(this.draw);
   }
 
@@ -106,37 +120,56 @@ export class DrawingField {
       this.shapes.set(key, ease(rect, this.targets.get(key)!, this.isStill ? 1 : FOLLOW));
     }
     const view = { x: originX, y: originY, width: clientWidth / zoom, height: clientHeight / zoom };
-    this.drawDots(context, view, zoom, now);
+    this.drawRidges(context, view, zoom, now);
     this.drawPlaceholders(context, zoom, now);
   };
 
-  private drawDots(context: CanvasRenderingContext2D, view: RectangleClient, zoom: number, now: number) {
-    let spacing = DOT_SPACING;
-    while (spacing * zoom < MIN_SCREEN_SPACING) spacing *= 2;
+  private drawRidges(context: CanvasRenderingContext2D, view: RectangleClient, zoom: number, now: number) {
+    let scale = 1;
+    while (RIDGE_SPACING * scale * zoom < MIN_SCREEN_SPACING) scale *= 2;
+    const spacing = RIDGE_SPACING * scale;
+    const step = STEP * scale;
     const { x, y, width, height } = this.area;
-    const startX = Math.ceil(Math.max(x - REACH, view.x) / spacing) * spacing;
-    const startY = Math.ceil(Math.max(y - REACH, view.y) / spacing) * spacing;
+    const startX = Math.floor(Math.max(x - REACH, view.x) / step) * step;
+    const startY = Math.floor(Math.max(y - REACH, view.y) / spacing) * spacing;
     const endX = Math.min(x + width + REACH, view.x + view.width);
-    const endY = Math.min(y + height + REACH, view.y + view.height);
+    const endY = Math.min(y + height + REACH, view.y + view.height) + spacing;
     const seconds = this.isStill ? 0 : now / 1000;
     const shapes = [...this.shapes].filter(([key]) => !key.endsWith('/frame')).map(([, rect]) => rect);
 
-    for (let dotX = startX; dotX <= endX; dotX += spacing) {
-      for (let dotY = startY; dotY <= endY; dotY += spacing) {
-        const dot: Point = [dotX, dotY];
-        const reach = clamp(1 - getDistance(dot, this.area) / REACH);
-        if (reach === 0 || shapes.some((rect) => getDistance(dot, rect) < 6)) continue;
-
-        const glow = getGlow(dotX, dotY, seconds);
-        const ripple = this.getRipple(dot, now);
-        const light = clamp(reach * (0.2 + 0.8 * glow) + ripple);
-        context.fillStyle = this.colors[ripple > glow ? 1 : 0];
-        context.globalAlpha = 0.2 + 0.75 * light;
-        context.beginPath();
-        context.arc(dotX, dotY, (0.9 + 2.1 * light) / Math.sqrt(zoom), 0, Math.PI * 2);
-        context.fill();
+    for (let ridgeY = startY; ridgeY <= endY; ridgeY += spacing) {
+      let from: Point = [startX, ridgeY + getDrift(startX, ridgeY, seconds)];
+      for (let ridgeX = startX + step; ridgeX <= endX; ridgeX += step) {
+        const to: Point = [ridgeX, ridgeY + getDrift(ridgeX, ridgeY, seconds)];
+        this.drawRidge(context, from, to, shapes, zoom, now);
+        from = to;
       }
     }
+  }
+
+  private drawRidge(
+    context: CanvasRenderingContext2D,
+    from: Point,
+    to: Point,
+    shapes: RectangleClient[],
+    zoom: number,
+    now: number,
+  ) {
+    const reach = clamp(1 - getDistance(to, this.area) / REACH);
+    if (reach === 0 || shapes.some((rect) => getDistance(to, rect) < CLEARANCE || getDistance(from, rect) < CLEARANCE)) return;
+
+    const glow = getGlow(to[0], to[1], this.isStill ? 0 : now / 1000);
+    const ripple = this.getRipple(to, now);
+    const light = clamp(glow + ripple);
+    context.strokeStyle = this.colors.ochre;
+    if (light > 0.45) context.strokeStyle = this.colors.gold;
+    if (ripple > 0.2) context.strokeStyle = this.colors.gum;
+    context.globalAlpha = reach * (0.36 + 0.64 * light);
+    context.lineWidth = (1.2 + 2.2 * light) / Math.sqrt(zoom);
+    context.beginPath();
+    context.moveTo(...from);
+    context.lineTo(...to);
+    context.stroke();
   }
 
   private drawPlaceholders(context: CanvasRenderingContext2D, zoom: number, now: number) {
@@ -144,10 +177,12 @@ export class DrawingField {
     const travelled = this.isStill ? span / 2 : (now * SHEEN_SPEED) % span;
     const at = this.area.x - SHEEN_WIDTH + travelled;
     const sheen = context.createLinearGradient(at - SHEEN_WIDTH / 2, this.area.y, at + SHEEN_WIDTH / 2, this.area.y + SHEEN_WIDTH * 0.4);
-    sheen.addColorStop(0, 'transparent');
-    sheen.addColorStop(0.35, this.colors[0]);
-    sheen.addColorStop(0.65, this.colors[1]);
-    sheen.addColorStop(1, 'transparent');
+    // Plain transparent is see-through black, which leaves grey edges.
+    sheen.addColorStop(0, `rgb(from ${this.colors.ochre} r g b / 0)`);
+    sheen.addColorStop(0.3, this.colors.ochre);
+    sheen.addColorStop(0.55, this.colors.gold);
+    sheen.addColorStop(0.75, this.colors.gum);
+    sheen.addColorStop(1, `rgb(from ${this.colors.gum} r g b / 0)`);
 
     context.lineWidth = 1 / zoom;
     for (const [key, { x, y, width, height }] of this.shapes) {
@@ -155,13 +190,13 @@ export class DrawingField {
       context.beginPath();
       context.roundRect(x, y, width, height, PLACEHOLDER_RADIUS);
       const isFrame = key.endsWith('/frame');
-      context.fillStyle = context.strokeStyle = this.colors[0];
-      context.globalAlpha = isFrame ? 0.03 : 0.1;
+      context.fillStyle = context.strokeStyle = this.colors.ochre;
+      context.globalAlpha = isFrame ? 0.04 : 0.14;
       context.fill();
-      context.globalAlpha = 0.3;
+      context.globalAlpha = 0.45;
       context.stroke();
       context.fillStyle = context.strokeStyle = sheen;
-      context.globalAlpha = isFrame ? 0.06 : 0.4;
+      context.globalAlpha = isFrame ? 0.1 : 0.55;
       context.fill();
       context.globalAlpha = 0.9;
       context.stroke();

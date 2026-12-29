@@ -86,9 +86,10 @@
   --warning: oklch(0.7 0.15 75);
   --border: #e4e6ee;
   --input: #d5d8e3;
-  --ring: #6366f1;
-  --spark: #6366f1;
-  --spark-alt: #06b6d4;
+  --ring: var(--spark);
+  --spark: #c2501a;
+  --spark-alt: #2f7d5b;
+  --spark-glow: #e8920c;
   --edge: rgb(17 19 27 / 11%);
   --shade: rgb(17 19 27 / 8%);
   --overlay: rgb(17 19 27 / 32%);
@@ -112,9 +113,10 @@
   --warning: oklch(0.8 0.14 80);
   --border: rgb(255 255 255 / 8%);
   --input: rgb(255 255 255 / 14%);
-  --ring: #6366f1;
-  --spark: #818cf8;
-  --spark-alt: #22d3ee;
+  --ring: var(--spark);
+  --spark: #f0793f;
+  --spark-alt: #6fc79a;
+  --spark-glow: #fbbf4d;
   --edge: rgb(255 255 255 / 10%);
   --shade: rgb(0 0 0 / 40%);
   --overlay: rgb(0 0 0 / 60%);
@@ -138,8 +140,9 @@
   --border: #d8cebf;
   --input: #ddd4c7;
   --ring: #b8aa97;
-  --spark: #96643c;
-  --spark-alt: #5d8069;
+  --spark: #a8572a;
+  --spark-alt: #4f7a5f;
+  --spark-glow: #c98a1b;
 }
 
 :root[data-board-theme='retro'] {
@@ -171,6 +174,7 @@
   --card-foreground: #edf6ff;
   --popover: #13293d;
   --popover-foreground: #edf6ff;
+  --spark-glow: #d18a12;
   --primary: #d9ecff;
   --primary-foreground: #0f2130;
   --secondary: #183248;
@@ -184,8 +188,9 @@
   --border: rgba(189, 213, 233, 0.18);
   --input: rgba(189, 213, 233, 0.16);
   --ring: #7fb4d6;
-  --spark: #8cc4ea;
-  --spark-alt: #f2d58a;
+  --spark: #f2a65a;
+  --spark-alt: #7fd1c7;
+  --spark-glow: #f2d58a;
 }
 
 :root[data-board-theme='colorful'] {
@@ -206,8 +211,32 @@
   --border: #b9e4f6;
   --input: #c7ebf8;
   --ring: #77b6d6;
-  --spark: #a03fd0;
-  --spark-alt: #0891b2;
+  --spark: #d2552b;
+  --spark-alt: #0a8f8a;
+  --spark-glow: #ef9f1c;
+}
+
+@utility motion-popup {
+  @apply animate-in fade-in-0 zoom-in-95 duration-150 ease-settle;
+  transform-origin: var(--radix-popper-transform-origin, center);
+
+  &[data-state='closed'] {
+    @apply animate-out fade-out-0 zoom-out-95 duration-100 ease-out;
+  }
+}
+
+/* The canvas keeps its size until the pane covers the strip it gives up, so it resizes once and out of sight. */
+@keyframes hold-canvas {
+  from,
+  to {
+    width: calc(100% + var(--agent-width));
+  }
+}
+
+.agent-docked [data-board] {
+  @variant sm {
+    animation: hold-canvas 260ms;
+  }
 }
 
 @layer base {
