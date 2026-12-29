@@ -2,12 +2,22 @@ import { getElementsInGroupByElement, idCreator, type PlaitBoard, type PlaitElem
 import { PlaitDrawElement } from '@plait/draw';
 import { isFrame } from '@thinkix/frames';
 import { getFitPoints, getFrames, insertFrame, settleFrame } from '@thinkix/plait-utils';
+import { detectDiagrams } from '../connection-graph';
 import { fail, succeed, type CommandSpec } from './command';
 import { findElements } from './elements';
 
-// Whole groups, and the arrows that run between the items.
+// A diagram is listed under the id of one of its boxes.
+function findWholeDiagrams(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
+  const named = new Set(elements.map(({ id }) => id));
+  const ids = detectDiagrams(board.children)
+    .filter(({ id, elementIds }) => named.has(id) && named.intersection(elementIds).size === 1)
+    .flatMap(({ elementIds }) => [...elementIds]);
+  return board.children.filter(({ id }) => ids.includes(id));
+}
+
 function collect(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
-  const items = elements.flatMap((element) => getElementsInGroupByElement(board, element));
+  const items = [...elements, ...findWholeDiagrams(board, elements)]
+    .flatMap((element) => getElementsInGroupByElement(board, element));
   const ids = new Set(items.map(({ id }) => id));
   const arrows = board.children.filter(
     (element) =>

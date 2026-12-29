@@ -65,7 +65,8 @@ beforeEach(() => {
 it.each([
   ['frame "Both" a b', [OLD, ['Both', ['a', 'b', 'ab']]]],
   ['frame "Pair" left', [OLD, ['Pair', ['left', 'right']]]],
-  ['frame "One" c && frame "Two" a', [OLD, ['One', ['c']], ['Two', ['a']]]],
+  ['frame "One" c && frame "Two" b', [OLD, ['One', ['c']], ['Two', ['b']]]],
+  ['frame "Whole diagram" a', [OLD, ['Whole diagram', ['a', 'b', 'c', 'ab', 'bc']]]],
 ])('%s', async (command, frames) => {
   const { board, output } = await run(command);
   expect(output).toMatchObject({ exitCode: 0 });
