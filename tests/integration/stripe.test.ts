@@ -44,11 +44,9 @@ interface Session {
   metadata: Record<string, string>;
 }
 
-let sessions: Session[];
-let subscriptions: Record<string, unknown>[];
-let answers: Map<string, { params: string; result: unknown }>;
-let invoices: ReturnType<typeof createInvoice>[];
-let charge: { refunded: boolean; payment_intent: string };
+const sessions: Session[] = [];
+const subscriptions: Record<string, unknown>[] = [];
+const answers = new Map<string, { params: string; result: unknown }>();
 
 const PAID_UNTIL = Date.UTC(2028, 0, 5) / 1000;
 
@@ -103,8 +101,8 @@ function createFakeStripe() {
         Object.assign(find(id), { status: 'canceled' });
       }),
     },
-    invoices: { list: async () => ({ data: invoices }) },
-    charges: { retrieve: async () => charge },
+    invoices: { list: vi.fn(async () => ({ data: [createInvoice()] })) },
+    charges: { retrieve: vi.fn(async () => ({ refunded: false, payment_intent: 'pi_test' })) },
     invoicePayments: {
       list: () =>
         list([{ invoice: { id: 'in_paid', parent: { subscription_details: { subscription: subscriptions[0].id } } } }]),
@@ -164,10 +162,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Pro on Stripe', () => {
     vi.stubEnv('PRO_OPEN', 'true');
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await join();
-    invoices = [createInvoice()];
-    sessions = [];
-    subscriptions = [];
-    answers = new Map();
+    sessions.length = 0;
+    subscriptions.length = 0;
+    answers.clear();
     fake.current = createFakeStripe() as unknown as Stripe;
   });
   afterAll(() => {
@@ -263,7 +260,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Pro on Stripe', () => {
     ['the US amount', {}, { subtotal: 5000, currency: 'usd' }, 204],
     ['nothing paid yet', {}, { amount_paid: 0 }, 409],
   ])('checks the first payment: %s', async (_, changes, invoice, status) => {
-    invoices = [createInvoice(invoice)];
+    connect().invoices.list.mockResolvedValue({ data: [createInvoice(invoice)] });
     const subscription = pay((await pressPay()).id, changes);
     expect(await send(subscription)).toBe(status);
     expect(await readState()).toBe(status === 204 ? 'active' : undefined);
@@ -271,7 +268,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Pro on Stripe', () => {
 
   it('counts the longest paid time when a switch to yearly also credits the old month', async () => {
     const lines = { data: [{ period: { end: START } }, { period: { end: PAID_UNTIL } }] };
-    invoices = [createInvoice({ billing_reason: 'subscription_update', subtotal: 7200, lines })];
+    const invoice = createInvoice({ billing_reason: 'subscription_update', subtotal: 7200, lines });
+    connect().invoices.list.mockResolvedValue({ data: [invoice] });
     await send(pay((await pressPay()).id));
     expect((await findPro(person.current!.id))?.paidUntil).toEqual(new Date(PAID_UNTIL * 1000));
   });
@@ -313,8 +311,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Pro on Stripe', () => {
   ])('%s', async (_, { refunded }, lastPaid, status) => {
     const subscription = pay((await pressPay()).id);
     await send(subscription);
-    invoices = [createInvoice({ id: 'in_unpaid', amount_paid: 0 }), createInvoice({ id: lastPaid })];
-    charge = { refunded, payment_intent: 'pi_test' };
+    const invoices = [createInvoice({ id: 'in_unpaid', amount_paid: 0 }), createInvoice({ id: lastPaid })];
+    connect().invoices.list.mockResolvedValue({ data: invoices });
+    connect().charges.retrieve.mockResolvedValue({ refunded, payment_intent: 'pi_test' });
     await send({ id: 'ch_test' }, { type: 'charge.refunded' });
     expect(subscription.status).toBe(status);
     expect(await readState()).toBe(status === 'active' ? 'active' : undefined);
@@ -322,7 +321,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Pro on Stripe', () => {
 
   it('never cancels a refunded subscription that is not ours', async () => {
     const subscription = pay((await pressPay()).id, { metadata: {} });
-    charge = { refunded: true, payment_intent: 'pi_test' };
+    connect().charges.retrieve.mockResolvedValue({ refunded: true, payment_intent: 'pi_test' });
     expect(await send({ id: 'ch_test' }, { type: 'charge.refunded' })).toBe(204);
     expect(subscription.status).toBe('active');
   });
