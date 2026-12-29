@@ -8,7 +8,6 @@ import { listBoardFiles } from '@/features/templates/list';
 function createTestBoard(): PlaitBoard {
   const board = createBoard([], {});
   board.getRectangle = ({ points }) => RectangleClient.getRectangleByPoints(points!);
-  // Like Plait, pasting gives every element a new id.
   board.insertFragment = (fragment) => {
     fragment?.elements?.forEach((element) => {
       board.apply({ type: 'insert_node', node: { ...element, id: idCreator() }, path: [board.children.length] });
@@ -22,7 +21,6 @@ const run = (command: string, options: Partial<RunOptions> = {}) =>
 
 describe('templates folder', () => {
   beforeEach(() => {
-    // There is no page here, so there is no view to move.
     vi.stubGlobal('requestAnimationFrame', undefined);
     vi.stubGlobal('fetch', async (path: string) => {
       const file = path.replace('/templates/', '');

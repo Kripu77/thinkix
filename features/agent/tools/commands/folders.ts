@@ -9,7 +9,6 @@ async function refuseWithReason(label: string, run: () => Promise<CommandResult>
   }
 }
 
-/** Sends a command to a folder when it names a path into one, and to the board otherwise. */
 export function withFolders(command: CommandSpec, action: 'list' | 'read' | 'search' | 'copy'): CommandSpec {
   return {
     ...command,

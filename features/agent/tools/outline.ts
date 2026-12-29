@@ -2,20 +2,16 @@ import { RectangleClient, getRectangleByAngle, type PlaitElement } from '@plait/
 import { BasicShapes } from '@plait/draw';
 import { resolveLineEnds } from './connection-graph';
 
-// Parts of one drawing sit closer than this, and separate drawings are placed further apart.
 const DRAWING_GAP = 80;
 
 export interface Part {
   element: PlaitElement;
   rect: RectangleClient;
-  /** The smallest box that holds all of it. */
   inside?: Part;
-  /** The loose label that names the row it is lined up in. */
   row?: Part;
   parts: Part[];
 }
 
-/** What sits together on the board: boxes with what they hold, then the arrows that join them. */
 export interface Drawing {
   rect: RectangleClient;
   parts: Part[];
@@ -68,9 +64,7 @@ function gatherDrawings(parts: Part[]): Drawing[] {
   return drawings;
 }
 
-// Only what is wholly inside a box is in it, and not when it also lies on a box beside that one.
 function findBox(part: Part, parts: Part[]): Part | undefined {
-  // A point has no size to be inside with, and a turned box does not cover its own rectangle.
   if (part.rect.width + part.rect.height === 0) return undefined;
   const under = parts.filter((other) => area(other.rect) > area(part.rect) && overlaps(other.rect, part.rect));
   return under
@@ -79,7 +73,6 @@ function findBox(part: Part, parts: Part[]): Part | undefined {
     .find((box) => under.every((other) => contains(box.rect, other.rect) || contains(other.rect, box.rect)));
 }
 
-// A row is two or more things lined up along the top, level with one loose label on their left.
 function nameRows(placed: Part[], labels: Part[]): void {
   const isLevel = ({ rect }: Part, part: Part) =>
     right(rect) <= part.rect.x && rect.y >= part.rect.y && bottom(rect) <= bottom(part.rect);

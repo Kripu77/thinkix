@@ -59,7 +59,6 @@ export function panToElement(board: PlaitBoard, element: PlaitElement): void {
   }
 }
 
-/** Moves what a drag would: the whole group it is in, or only this element. */
 export function moveTo(board: PlaitBoard, element: PlaitElement, [x, y]: Point) {
   const from = RectangleClient.getRectangleByPoints(element.points!);
   for (const { id, points } of getElementsInGroupByElement(board, element)) {
@@ -75,7 +74,6 @@ export function resize(element: PlaitElement, width: number, height: number): Pa
   return { points: [[x, y], [x + width, y + height]], ...('autoSize' in element && { autoSize: false }) };
 }
 
-/** Joins one end of an arrow to the nearest side of `box`, off the sides where arrows run the other way. */
 export function attachEnd(
   board: PlaitBoard,
   arrow: PlaitElement,

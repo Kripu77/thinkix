@@ -74,7 +74,6 @@ async function openTemplate(path: string[]): Promise<{ name: string; elements: P
   return { name, elements: elements.filter(({ isExample }) => !isExample) };
 }
 
-/** Puts the new words in before anything is added, so the board never shows the examples. */
 function fillIn(board: PlaitBoard, elements: PlaitElement[], assignments: string[]): PlaitElement[] {
   const wordsById = new Map(
     assignments.map((assignment) => {
@@ -124,7 +123,7 @@ export const templates: Folder = {
     const { name, elements } = await openTemplate(path);
     const filled = syncElementsForBoardTheme(fillIn(board, elements, words), getBoardThemeMode(board.theme));
     insertElementsSafely(board, filled);
-    // Plait selects what it inserts a tick later, which would cover the board in outlines.
+    // Plait selects what it inserts a tick later.
     setTimeout(() => Transforms.addSelectionWithTemporaryElements(board, []));
     return succeed(`Added ${pluralize(filled.length, 'element')} to the board. Use ls for their new ids.`, {
       summary: `Added “${name}”`,

@@ -243,7 +243,7 @@
   }
 }
 
-/* It runs on the page, because a board that opens later has nothing to wait for. */
+/* On the page, so that a board opened later does not wait. */
 .agent-docked {
   @variant sm {
     animation: hold-canvas 200ms;

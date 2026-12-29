@@ -240,11 +240,10 @@ function getScale(from: Point[], to: Point[]): string {
   return `${x}, ${y}`;
 }
 
-/** Lets an edit settle: what moved since `before` glides with its arrows, and a new look fades in. */
 export function animateEdit(board: PlaitBoard, before: PlaitElement[], edited: PlaitElement): void {
   const previous = new Map(before.map(({ id, points }) => [id, points]));
   const moved = board.children.filter(({ id, points }) => previous.has(id) && previous.get(id) !== points);
-  // Plait draws the change after this, and the glide has to start before it is on screen.
+  // The glide has to start before Plait shows the change.
   requestAnimationFrame(() => {
     animateElements([], withBoundArrows(board.children, moved).map((element) => ({ element, from: previous.get(element.id) })));
     if (moved.includes(edited) || !PlaitElementStatic.hasMounted(edited)) return;
@@ -252,7 +251,6 @@ export function animateEdit(board: PlaitBoard, before: PlaitElement[], edited: P
   });
 }
 
-/** The view that shows all of `drawn` in a board of size `container`, between the toolbars. */
 export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'width' | 'height'>): Viewport {
   const clear = { width: container.width - SCREEN_EDGE * 2, height: container.height - TOOLBAR_HEIGHT * 2 };
   const bounds = getElementsRectangle(drawn, drawn.children);

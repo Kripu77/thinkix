@@ -6,7 +6,6 @@ export interface Size {
   height: number;
 }
 
-/** The shapes of the board language, which every tool names the same way. */
 export const SHAPES: Record<NodeShape, { kind: GeometryShapes; textWidth?: number; grow?: Partial<Size>; scale?: Size }> = {
   box: { kind: BasicShapes.roundRectangle },
   pill: { kind: FlowchartSymbols.terminal, grow: { width: 16 } },

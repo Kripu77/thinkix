@@ -91,7 +91,7 @@ test('puts templates beside the work, one with new words, takes each step back w
       say('Made a board.'),
     ][turn - 1]);
   });
-  // A box that has just been drawn stays selected, and a mind map must not go inside it.
+  // The new box stays selected, and a mind map must not go inside it.
   await pickTool(page, 'rectangle');
   await drag(page, [300, 200], [400, 280]);
   await send(page, 'Plan my essay');

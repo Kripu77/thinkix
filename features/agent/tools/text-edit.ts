@@ -24,7 +24,6 @@ function withTextBody(element: PlaitElement, body: TextBody): Properties {
 
 const ONLY_ICONS = /^[\ue000-\uf8ff\u2002]+$/;
 
-/** Keeps an icon in front, and the look of the first line and of the lines below it. */
 function replaceWords(leaves: TextLeaf[], text: string): TextLeaf[] {
   const iconCount = leaves.findIndex((leaf) => !ONLY_ICONS.test(leaf.text));
   const icons = iconCount < 0 ? leaves : leaves.slice(0, iconCount);
@@ -54,7 +53,6 @@ function editText(element: PlaitElement, edit: (leaves: TextLeaf[]) => TextLeaf[
 export const styleText = (element: PlaitElement, style: Properties) =>
   editText(element, (leaves) => leaves.map((leaf) => ({ ...leaf, ...style })));
 
-/** A label on the bare board keeps its width, so longer words would wrap over what is below it. */
 function widenLabel({ shape, autoSize, points, text }: PlaitElement, board: PlaitBoard): Properties {
   if (shape !== BasicShapes.text || autoSize || !points) return {};
   const { width } = measureElement(board, text, { fontSize: LABEL_FONT_SIZE, fontFamily: DEFAULT_FONT_FAMILY }, MAX_LABEL_WIDTH);
@@ -62,7 +60,6 @@ function widenLabel({ shape, autoSize, points, text }: PlaitElement, board: Plai
   return { points: [start, [Math.max(endX, start[0] + Math.ceil(width) + LABEL_INSET), endY]] };
 }
 
-/** Changes the words and keeps their look. Null when the element holds no words. */
 export function rewrite(board: PlaitBoard, element: PlaitElement, words: string): Properties | null {
   const update = editText(element, (leaves) => replaceWords(leaves, words));
   return update && { ...update, ...widenLabel({ ...element, ...update }, board) };
