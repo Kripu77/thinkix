@@ -2,6 +2,7 @@ import { act, fireEvent } from '@testing-library/react';
 import {
   BoardTransforms,
   PlaitBoard,
+  PlaitGroupElement,
   Transforms,
   cacheSelectedElements,
   deleteFragment,
@@ -129,6 +130,26 @@ it('points the contents of a copied frame at the copy', async () => {
   expect(copy).toMatchObject({ type: 'frame', name: 'f copy', points: [[1000, 100], [1300, 300]] });
   expect(item).toMatchObject({ frameId: copy.id, points: [[1050, 150], [1100, 150], [1100, 200]] });
   expect(steps(board)).toBe(1);
+});
+
+it('puts the copies of grouped strokes in a group of their own', async () => {
+  const grouped = (id: string, at: Point) => ({ ...stroke(id, at, 'f'), groupId: 'g' });
+  const board = await render([
+    frame('f', [100, 100]),
+    grouped('a', [150, 150]),
+    grouped('b', [250, 150]),
+    { id: 'g', type: 'group' },
+  ]);
+  await act(async () => {
+    duplicateElements(board, [find(board, 'f')], [1000, 100]);
+    // Plait selects the copies in a timeout.
+    await new Promise((resolve) => setTimeout(resolve));
+  });
+
+  const [original, copy] = board.children.filter(PlaitGroupElement.isGroup);
+  expect(original.id).toBe('g');
+  expect(board.children.filter(({ groupId }) => groupId === 'g')).toHaveLength(2);
+  expect(board.children.filter(({ groupId }) => groupId === copy.id)).toHaveLength(2);
 });
 
 it('draws a frame around loose items in one undo step', async () => {
