@@ -36,6 +36,8 @@ export interface WaitingCommentDto {
   boardId: string;
   /** The room it is for. Its ids are only ever sent there. */
   roomId?: string;
+  /** Changed after the board left that room, so it stays private until the board is shared again. */
+  isDetached?: true;
   threadId: string;
   text: string;
   createdAt: number;

@@ -6,6 +6,7 @@ export {
   addWaitingComment,
   assignCommentsToRoom,
   countCommentsToShare,
+  detachFromRoom,
   editWaitingComment,
   forgetSentComments,
   removeWaitingComment,

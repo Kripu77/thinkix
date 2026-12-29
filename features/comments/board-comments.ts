@@ -8,6 +8,7 @@ import {
 } from '@thinkix/collaboration/comments';
 import {
   addWaitingComment,
+  detachFromRoom,
   editWaitingComment,
   removeWaitingComment,
   updateWaitingThread,
@@ -47,30 +48,45 @@ export const canChange = ({ isOnline }: BoardComments, { isWaiting }: BoardComme
 export const isUnsent = ({ isPrivate, isOnline }: BoardComments, { isWaiting }: BoardComment) =>
   isWaiting && !isPrivate && !isOnline;
 
-const keep = (comment: Omit<WaitingComment, 'id' | 'createdAt'>) => {
-  addWaitingComment({ ...comment, id: createCommentId(), createdAt: Date.now() }).catch(() =>
-    toast.error('Your browser couldn’t keep this comment', { ...STICKY, description: comment.text }),
-  );
-};
+async function keep(comment: Omit<WaitingComment, 'id' | 'createdAt'>) {
+  try {
+    if (!comment.roomId) await detachFromRoom(comment.threadId);
+    await addWaitingComment({ ...comment, id: createCommentId(), createdAt: Date.now() });
+  } catch {
+    toast.error('Your browser couldn’t keep this comment', { ...STICKY, description: comment.text });
+  }
+}
 
-/** Changes to what waits in this browser. `roomId` is where new comments are to go, if the board is shared. */
+/** Changes to what waits in this browser. Without a `roomId` the board is private, and so is every change. */
 export function createWaitingChanges(waiting: WaitingComment[], boardId: string, roomId?: string) {
+  const detachIfPrivate = async (threadId: string) => {
+    if (!roomId) await detachFromRoom(threadId);
+  };
+
   return {
     createThread: (place: CommentPlace, text: string) => {
       const threadId = createThreadId();
-      keep({ boardId, roomId, threadId, place, text });
+      void keep({ boardId, roomId, threadId, place, text });
       return threadId;
     },
-    reply: (threadId: string, text: string) => {
-      const thread = waiting.find((comment) => comment.threadId === threadId);
-      keep({ boardId, roomId: thread?.roomId ?? roomId, threadId, text });
+    reply: (threadId: string, text: string) => void keep({ boardId, roomId, threadId, text }),
+    edit: async (threadId: string, commentId: string, text: string) => {
+      await detachIfPrivate(threadId);
+      await editWaitingComment(commentId, text);
     },
-    edit: (_threadId: string, commentId: string, text: string) => editWaitingComment(commentId, text),
-    remove: (_threadId: string, commentId: string) => void removeWaitingComment(commentId),
-    setResolved: (threadId: string, isResolved: boolean) => void updateWaitingThread(threadId, { isResolved }),
-    movePin: (threadId: string, x: number, y: number) => {
+    remove: async (threadId: string, commentId: string) => {
+      await detachIfPrivate(threadId);
+      await removeWaitingComment(commentId);
+    },
+    setResolved: async (threadId: string, isResolved: boolean) => {
+      await detachIfPrivate(threadId);
+      await updateWaitingThread(threadId, { isResolved });
+    },
+    movePin: async (threadId: string, x: number, y: number) => {
       const place = waiting.find((comment) => comment.threadId === threadId && comment.place)?.place;
-      if (place) void updateWaitingThread(threadId, { place: { ...place, x, y } });
+      if (!place) return;
+      await detachIfPrivate(threadId);
+      await updateWaitingThread(threadId, { place: { ...place, x, y } });
     },
   };
 }

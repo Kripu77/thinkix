@@ -5,11 +5,14 @@ import { db, type WaitingCommentDto } from './db';
 
 export type WaitingComment = WaitingCommentDto;
 
+const isAttached = ({ isDetached }: WaitingComment) => !isDetached;
+
 /** Comments that no room has yet, oldest first. Undefined while loading. */
 export function useWaitingComments(owner: 'boardId' | 'roomId', id: string): WaitingComment[] | undefined {
   return useLiveQuery(async () => {
     try {
-      return await db.comments.where(owner).equals(id).sortBy('createdAt');
+      const comments = await db.comments.where(owner).equals(id).sortBy('createdAt');
+      return owner === 'roomId' ? comments.filter(isAttached) : comments;
     } catch (error) {
       console.error('Failed to read comments:', error);
       return [];
@@ -47,8 +50,16 @@ export async function updateWaitingThread(
     .modify(changes);
 }
 
+/** Call before changing a thread in private, so that nothing of it reaches the room it was for. */
+export async function detachFromRoom(threadId: string): Promise<void> {
+  await db.comments
+    .where({ threadId })
+    .and(({ roomId }) => roomId !== undefined)
+    .modify({ isDetached: true });
+}
+
 export async function forgetSentComments(ids: string[]): Promise<void> {
-  await db.comments.bulkDelete(ids);
+  await db.comments.where('id').anyOf(ids).and(isAttached).delete();
 }
 
 const getStarts = (comments: WaitingComment[]) => comments.filter(({ place }) => place);
@@ -81,7 +92,13 @@ export async function assignCommentsToRoom(
       const threadId = wasTried ? createThreadId() : start.threadId;
       await db.comments.bulkDelete(thread.map(({ id }) => id));
       await db.comments.bulkAdd(
-        thread.map((comment) => ({ ...comment, id: wasTried ? createCommentId() : comment.id, threadId, roomId })),
+        thread.map((comment) => ({
+          ...comment,
+          id: wasTried ? createCommentId() : comment.id,
+          threadId,
+          roomId,
+          isDetached: undefined,
+        })),
       );
     }
   });

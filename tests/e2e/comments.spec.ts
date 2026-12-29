@@ -415,6 +415,34 @@ test('a board whose comments cannot be read is not shared', async ({ page }) => 
   await expect(page.getByRole('dialog')).toContainText('read its comment');
 });
 
+test('what is written after sharing stops stays out of the old room until the board is shared again', async ({ page }) => {
+  const room = await fakeLiveblocks(page);
+  await openBoard(page);
+  await addComment(page, [400, 300], 'For everyone');
+  await page.keyboard.press('Escape');
+  room.isLosingAnswers = true;
+  await shareWithComments(page);
+  await expect.poll(() => room.threads.map(texts)).toEqual([['For everyone']]);
+  const oldRoom = page.url();
+  await page.getByTestId('collaboration-leave-button').click();
+  await pin(page).click();
+  await reply(page).fill('Between us');
+  await reply(page).press('Enter');
+  await expect(page.getByRole('listitem').filter({ hasText: 'Between us' })).toBeVisible();
+
+  room.isLosingAnswers = false;
+  await page.goto(oldRoom);
+  await pin(page).click();
+  await reply(page).fill('Back again');
+  await reply(page).press('Enter');
+  await expect.poll(() => room.threads.map(texts)).toEqual([['For everyone', 'Back again']]);
+
+  await page.keyboard.press('Escape');
+  await page.getByTestId('collaboration-leave-button').click();
+  await shareWithComments(page);
+  await expect.poll(() => room.threads.map(texts)).toEqual([['For everyone', 'Back again'], ['For everyone', 'Between us']]);
+});
+
 test('an answer still arrives when the comment it was under is deleted before the room confirmed it', async ({ page }) => {
   const room = await fakeLiveblocks(page);
   await openRoom(page);
