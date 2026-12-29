@@ -14,7 +14,7 @@ export class SyncRefusal extends Error {
 }
 
 async function call(accountId: string, path: string, method = 'GET', body?: Uint8Array): Promise<Response> {
-  const response = await fetch(`/api/sync${path}`, {
+  const request = fetch(`/api/sync${path}`, {
     method,
     headers: { 'x-thinkix-account': accountId },
     body: body as BodyInit | undefined,
@@ -22,9 +22,12 @@ async function call(accountId: string, path: string, method = 'GET', body?: Uint
     keepalive: method !== 'GET' && (body?.byteLength ?? 0) < MAX_KEEPALIVE_BYTES,
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+  const response = await request.catch((error) => {
+    throw error instanceof TypeError ? new SyncRefusal('offline') : error;
+  });
   if (response.ok) return response;
   const { reason }: { reason?: string } = await response.json().catch(() => ({}));
-  throw new SyncRefusal(reason ?? (response.status === 413 ? 'too-big' : 'busy'));
+  throw new SyncRefusal(reason ?? (response.status === 413 ? 'too-big' : 'failed'));
 }
 
 const readBytes = async (response: Response) => decoding.createDecoder(new Uint8Array(await response.arrayBuffer()));

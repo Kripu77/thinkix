@@ -51,6 +51,17 @@ async function dropDeletedBoard(boardId: string): Promise<void> {
   toast(`“${kept.before}” was deleted on another device`, { description: `Your copy stays here as “${kept.name}”.` });
 }
 
+const STOPS = ['signed-out', 'needs-pro', 'too-many', 'busy', 'offline'];
+
+async function carryOnAfter(step: Promise<void>): Promise<void> {
+  try {
+    await step;
+  } catch (error) {
+    if (error instanceof SyncRefusal && STOPS.includes(error.reason)) throw error;
+    console.error('A board did not sync:', error);
+  }
+}
+
 async function syncBoard(accountId: string, boardId: string): Promise<void> {
   try {
     await exchangeBoard(accountId, boardId);
@@ -74,7 +85,7 @@ async function runPass(accountId: string, isFull: boolean): Promise<void> {
   const isPro = useAccountStore.getState().support?.pro !== undefined;
   const cloudBoards = isFull ? await listCloudBoards(accountId) : [];
   const cloud = new Map(cloudBoards.map((board) => [board.id, board]));
-  if (isPro) for (const { id } of await listUnsyncedBoards()) await createSyncedDoc(accountId, id);
+  if (isPro) for (const { id } of await listUnsyncedBoards()) await carryOnAfter(createSyncedDoc(accountId, id));
 
   const marks = await readMarks(accountId);
   if (isFull) showCloudBoards(cloudBoards, marks);
@@ -85,9 +96,9 @@ async function runPass(accountId: string, isFull: boolean): Promise<void> {
   const waiting = marks.filter((mark) => mark.isDeleted || cloud.get(mark.boardId)?.isDeleted || (isPro && isBehind(mark)));
   for (const [done, { boardId, isDeleted }] of waiting.entries()) {
     if (waiting.length > 1) useSyncStore.setState({ progress: { done, total: waiting.length } });
-    if (isDeleted) await sendDeletion(accountId, boardId);
-    else if (cloud.get(boardId)?.isDeleted) await dropDeletedBoard(boardId);
-    else await syncBoard(accountId, boardId);
+    if (isDeleted) await carryOnAfter(sendDeletion(accountId, boardId));
+    else if (cloud.get(boardId)?.isDeleted) await carryOnAfter(dropDeletedBoard(boardId));
+    else await carryOnAfter(syncBoard(accountId, boardId));
   }
 }
 
@@ -100,7 +111,7 @@ function explainStop(error: unknown): void {
   const reason = error instanceof SyncRefusal ? error.reason : undefined;
   if (reason === 'signed-out') refreshSession();
   if (reason === 'needs-pro') void readSupport();
-  if (!reason && !(error instanceof TypeError)) console.error('Sync stopped:', error);
+  if (!reason) console.error('Sync stopped:', error);
 }
 
 export async function syncBoards({ isFull }: { isFull: boolean }): Promise<void> {
