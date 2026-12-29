@@ -129,6 +129,16 @@
         "@plait/core": "^0.92.1",
       },
     },
+    "packages/frames": {
+      "name": "@thinkix/frames",
+      "version": "0.0.1",
+      "dependencies": {
+        "fractional-indexing": "4.0.0",
+      },
+      "devDependencies": {
+        "typescript": "^5",
+      },
+    },
     "packages/mermaid-to-thinkix": {
       "name": "@thinkix/mermaid-to-thinkix",
       "version": "0.1.0",
@@ -847,6 +857,8 @@
 
     "@thinkix/file-utils": ["@thinkix/file-utils@workspace:packages/file-utils"],
 
+    "@thinkix/frames": ["@thinkix/frames@workspace:packages/frames"],
+
     "@thinkix/mermaid-to-thinkix": ["@thinkix/mermaid-to-thinkix@workspace:packages/mermaid-to-thinkix"],
 
     "@thinkix/plait-utils": ["@thinkix/plait-utils@workspace:packages/plait-utils"],
@@ -1432,6 +1444,8 @@
     "flatted": ["flatted@3.3.3", "", {}, "sha512-GX+ysw4PBCz0PzosHDepZGANEuFCMLrnRTiEy9McGjmkCQYwRq4A/X786G/fjM/+OjsWSU1ZrY5qyARZmO/uwg=="],
 
     "for-each": ["for-each@0.3.5", "", { "dependencies": { "is-callable": "^1.2.7" } }, "sha512-dKx12eRCVIzqCxFGplyFKJMPvLEWgmNtUrpTiJIR5u97zEhRG8ySrtboPHZXx7daLxQVrl643cTzbab2tkQjxg=="],
+
+    "fractional-indexing": ["fractional-indexing@4.0.0", "", {}, "sha512-Nr2P1Yyaj2sy1Qdt/wI3GcByxrUdbSKg5+cGvw8f18hT2SkQt6V72iOjBpk7IO3UkzBsdlGRs2a4z6dLrJprgw=="],
 
     "fsevents": ["fsevents@2.3.2", "", { "os": "darwin" }, "sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA=="],
 
