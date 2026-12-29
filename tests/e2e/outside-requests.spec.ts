@@ -39,6 +39,6 @@ test('a pasted shape whose colour would fetch an address never lands, and a plai
   await paste('url(https://outside.example/pasted?board=secret)');
   await paste('#ffeaa7');
   await expect(page.locator('.element-host path[fill="#ffeaa7"]')).toHaveCount(1);
-  expect(await elementCount(page)).toBe(1);
+  await expect.poll(() => elementCount(page)).toBe(1);
   await expect(page.getByText('Nothing was added')).toBeVisible();
 });
