@@ -34,7 +34,7 @@ function loadGallery(): Promise<ComponentType> {
     : import('./components/TemplateDialog').then((module) => module.TemplateDialog);
 }
 
-export function preloadTemplates(): void {
+function preloadTemplates(): void {
   loadGallery().catch(() => {});
 }
 

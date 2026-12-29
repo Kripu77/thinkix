@@ -68,7 +68,7 @@ import {
 } from '@thinkix/collaboration';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
-import { openTemplates, preloadTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
+import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { ALL_TOOLS, SPONSORS_URL, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteGroup } from './CommandPalette';
@@ -235,7 +235,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           keywords: ['sketch', 'rough'],
           run: toggleHanddrawn,
         },
-        { id: 'templates', label: 'Templates', icon: <LayoutIcon />, keywords: ['start', 'example'], preload: preloadTemplates, run: handleTemplates },
+        { id: 'templates', label: 'Templates', icon: <LayoutIcon />, keywords: ['start', 'example'], run: handleTemplates },
         { id: 'open', label: 'Open file', icon: <FolderOpenIcon />, hint: '⌘O', run: handleOpenFile },
         { id: 'save', label: 'Save file', icon: <FloppyDiskIcon />, hint: '⌘S', run: handleSaveFile },
         { id: 'svg', label: 'Export SVG', icon: <FileImageIcon />, run: () => handleExport('svg') },
