@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from 'react';
 import { act, render, renderHook } from '@testing-library/react';
 import { BoardContext } from '@plait-board/react-board';
-import { Transforms, getSelectedElements, type PlaitBoard, type PlaitElement } from '@plait/core';
+import { PlaitBoard, Transforms, type PlaitElement } from '@plait/core';
 import { TooltipProvider } from '@thinkix/ui';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { BoardDrawing } from '@/features/agent/drawing/board-drawing';
@@ -70,17 +70,28 @@ it('glides to the first frame when effects run twice, as they do in development'
   stopGlide(board);
 });
 
-it('keeps nothing selected in a talk when effects run twice', async () => {
+it('draws no selection in a talk when effects run twice, and draws it again after', async () => {
   const atOrigin = { ...frame, points: [[0, 0], [300, 200]] };
   const board = await renderBoard([atOrigin], [withFrames]);
+  const countDrawn = () => PlaitBoard.getActiveHost(board).querySelectorAll('.selection-rectangle, .resize-handle').length;
+  const settle = () => new Promise((resolve) => setTimeout(resolve));
   await act(async () => Transforms.setSelection(board, { anchor: [0, 0], focus: [0, 0] }));
-  expect(getSelectedElements(board)).toEqual([atOrigin]);
+  const drawnBefore = countDrawn();
+  expect(drawnBefore).toBeGreaterThan(0);
 
+  let endTalk = () => {};
   await act(async () => {
     startPresenting(board);
     const talk = createElement(Talk, { presenting: usePresentStore.getState().presenting! });
-    render(createElement(TooltipProvider, null, talk), { wrapper: wrapWith(board), reactStrictMode: true });
-    await new Promise((resolve) => setTimeout(resolve));
+    endTalk = render(createElement(TooltipProvider, null, talk), { wrapper: wrapWith(board), reactStrictMode: true }).unmount;
+    await settle();
   });
-  expect(getSelectedElements(board)).toEqual([]);
+  expect(countDrawn()).toBe(0);
+
+  await act(async () => {
+    endPresenting(board);
+    endTalk();
+    await settle();
+  });
+  expect(countDrawn()).toBe(drawnBefore);
 });
