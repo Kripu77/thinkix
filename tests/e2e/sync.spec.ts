@@ -343,7 +343,7 @@ test('a damaged board edited while signed out still syncs for its owner', async 
   await expect.poll(() => [...server.boardsOf('sam').keys()].flatMap((id) => server.shapesOf('sam', id))).toContain('star');
 });
 
-test('deleting the account keeps what came from other devices', async ({ browser }) => {
+test('deleting the account keeps its boards here, and out of the next account', async ({ browser }) => {
   const { server, first, boardId } = await startWithBoard(browser);
   await first.page.route('**/api/auth/delete-user', (route) => route.fulfill({ json: { success: true } }));
   server.change('sam', boardId, (ydoc) => {
@@ -356,6 +356,18 @@ test('deleting the account keeps what came from other devices', async ({ browser
   await first.page.getByRole('dialog').getByRole('button', { name: /^Delete/ }).click();
   await expect.poll(async () => (await readTable(first.page, 'syncMarks')).length).toBe(0);
   expect(await shapesOn(first.page)).toEqual(['cloud', 'rectangle']);
+
+  first.account = null;
+  await openBoard(first.page);
+  await addBoard(first.page, 'Kim’s');
+  await draw(first.page, 'star', [300, 200]);
+  await expect.poll(() => shapesOn(first.page, 'Kim’s')).toEqual(['star']);
+  first.account = 'kim';
+  await first.page.reload();
+  await expect(first.page.getByRole('dialog')).toContainText('1 board is only in this browser');
+  await accept(first.page);
+  await expect.poll(() => server.boardsOf('kim').size).toBe(1);
+  expect(server.boardsOf('kim').has(boardId)).toBe(false);
 });
 
 test('signing out can remove synced boards here without deleting them from the account', async ({ browser }) => {

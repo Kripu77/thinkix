@@ -163,6 +163,7 @@ export const forgetAccount = (accountId: string) =>
   db.transaction('rw', TABLES, async () => {
     const boardIds = await db.syncMarks.where({ accountId }).primaryKeys();
     for (const boardId of boardIds) await bringRowUpToDate(boardId);
+    await db.boards.where('id').anyOf(boardIds).modify({ ownerId: accountId });
     await Promise.all([db.syncMarks.bulkDelete(boardIds), db.syncDocs.bulkDelete(boardIds), stopSyncing()]);
   });
 
