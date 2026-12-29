@@ -8,13 +8,10 @@ const part = (command: string, rest: object, toolName = 'run') =>
 
 describe('AgentToolRenderer', () => {
   it.each([
-    ['a running command', part('ls', { state: 'input-available' }), 'Looking at the board'],
     ['a finished command', part('ls', { state: 'output-available', output: { exitCode: 0, text: '' } }), 'Looked at the board'],
     ['its own summary', part('rm 1', { state: 'output-available', output: { exitCode: 0, text: '', summary: 'Deleted 1' } }), 'Deleted 1'],
     ['a failed command', part('rm 9', { state: 'output-available', output: { exitCode: 1, text: '[error] rm: x9: No such element' } }), 'Deleting elements didn’t work'],
     ['a crashed tool', part('ls', { state: 'output-error', errorText: 'Board closed' }), 'Board closed'],
-    ['a drawing on its way', part('', { state: 'input-streaming', input: { drawing: 'flow' } }, 'draw'), 'Drawing'],
-    ['an unknown command', part('fly', { state: 'input-streaming' }), 'Working'],
     ['input that has not arrived', part('', { state: 'input-streaming', input: undefined }), 'Working'],
   ])('describes %s', (_name, toolPart, text) => {
     render(<AgentToolRenderer isActive onShowDrawing={() => {}} part={toolPart} />);

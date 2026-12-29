@@ -12,14 +12,12 @@ function renderIndicator(isPencilMode: boolean) {
   return setPencilMode;
 }
 
-it('announces pencil mode and lets the user leave it', () => {
+it('shows only in pencil mode, and lets the user leave it', () => {
+  renderIndicator(false);
+  expect(screen.queryByRole('status')).toBeNull();
+
   const setPencilMode = renderIndicator(true);
   expect(screen.getByRole('status')).toHaveAccessibleName(/touch input is disabled/i);
   fireEvent.click(screen.getByRole('button', { name: 'Exit pencil mode' }));
   expect(setPencilMode).toHaveBeenCalledWith(false);
-});
-
-it('stays hidden outside pencil mode', () => {
-  renderIndicator(false);
-  expect(screen.queryByRole('status')).toBeNull();
 });

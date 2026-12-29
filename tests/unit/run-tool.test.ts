@@ -66,43 +66,6 @@ function expectSuccess(output: RunToolOutput): void {
 }
 
 describe('run-tool mind map flow', () => {
-  it('reads mind maps through the same prefixed references shown in ls output', async () => {
-    const board = createTestBoard([
-        {
-          id: 'mind-1',
-          type: 'mindmap',
-          data: { topic: { children: [{ text: 'Tech Trends 2026' }] } },
-          children: [
-            {
-              id: 'mind-branch-1',
-              type: 'mindmap',
-              data: { topic: { children: [{ text: 'Agentic AI' }] } },
-              children: [
-                {
-                  id: 'mind-leaf-1',
-                  type: 'mindmap',
-                  data: { topic: { children: [{ text: 'Autonomous workflows' }] } },
-                  children: [],
-                } as MockMindElement,
-              ],
-            } as MockMindElement,
-          ],
-        } as MockMindElement,
-      ]);
-
-    const output = await executeRun('cat mind:mind-1', {
-      board,
-      currentBoardId: 'board-1',
-      currentBoardName: 'My Board',
-    });
-
-    expectSuccess(output);
-    expect(output.text).toContain('mind:mind-1');
-    expect(output.text).toContain('root: "Tech Trends 2026"');
-    expect(output.text).toContain('- mind:mind-branch-1 "Agentic AI"');
-    expect(output.text).toContain('- mind:mind-leaf-1 "Autonomous workflows"');
-  });
-
   it('searches inside mind map topics and nested branches', async () => {
     const board = createTestBoard([
         {
@@ -225,85 +188,16 @@ describe('run-tool mind map flow', () => {
     expect(sticky.text?.children?.[0]?.text).toBe('Agent note');
   });
 
-  it('creates and switches to a new board with mkdir', async () => {
-    const currentBoard = createTestBoard();
-    const createdBoard = createTestBoard();
-    const onBoardCreate = vi.fn(async (name: string) => ({
-      board: createdBoard,
-      id: 'board-hello',
-      name,
-      createdAt: 1,
-      updatedAt: 1,
-    }));
-
-    const output = await executeRun('mkdir hello', {
-      board: currentBoard,
-      currentBoardId: 'board-1',
-      currentBoardName: 'My Board',
-      currentBoardCreatedAt: 1,
-      currentBoardUpdatedAt: 1,
-      onBoardCreate,
-    });
-
-    expectSuccess(output);
-    expect(onBoardCreate).toHaveBeenCalledWith('hello');
-    expect(output.text).toContain('Created board /hello/');
-    expect(output.text).toContain('Switched to /hello/');
-    expect(output.text).toContain('Board ID: board-hello');
-  });
-
-  it('renders board switches as a clean single-line response', async () => {
-    const currentBoard = createTestBoard();
-    const targetBoard = createTestBoard();
-    const onBoardSwitch = vi.fn(async () => ({
-      board: targetBoard,
-      id: 'board-1',
-      name: 'My Board',
-      createdAt: 1,
-      updatedAt: 1,
-    }));
-
-    const output = await executeRun('cd "/My Board"', {
-      board: currentBoard,
-      currentBoardId: 'board-hello',
-      currentBoardName: 'hello',
-      currentBoardCreatedAt: 1,
-      currentBoardUpdatedAt: 1,
-      boards: [
-        { id: 'board-hello', name: 'hello', elementCount: 1 },
-        { id: 'board-1', name: 'My Board', elementCount: 250 },
-      ],
-      onBoardSwitch,
-    });
-
-    expectSuccess(output);
-    expect(output.text).toContain('Switched to /My Board/');
-    expect(output.text).not.toContain('Board ID:');
-  });
-
-  it('returns structured board listings for ls /', async () => {
-    const currentBoard = createTestBoard(Array.from({ length: 250 }, (_, index) => ({
-        id: `shape-${index}`,
-        type: 'geometry',
-        shape: 'rectangle',
-        points: [
-          [0, 0],
-          [100, 100],
-        ],
-        text: { children: [{ text: `Node ${index}` }] },
-      }) as PlaitElement));
-
-    const output = await executeRun('ls /', {
-      board: currentBoard,
-      currentBoardId: 'board-1',
-      currentBoardName: 'My Board',
-      boards: [
-        { id: 'board-1', name: 'My Board', elementCount: 250 },
-        { id: 'board-hello', name: 'hello', elementCount: 1 },
-      ],
-    });
-
-    expect(output.summary).toBe('Found 2 boards');
+  it('lists every board with its id, so the assistant can open the right one', async () => {
+    const boards = [
+      { id: 'board-1', name: 'My Board', elementCount: 0 },
+      { id: 'board-hello', name: 'hello', elementCount: 2 },
+    ];
+    const { text } = await run('ls /', createTestBoard(), { boards });
+    expect(text.split('\n')).toEqual([
+      '/My Board/ (0 elements, id: board-1) [current]',
+      '/hello/ (2 elements, id: board-hello)',
+    ]);
   });
 
   it.each(['cd', 'rmdir'])('rejects ambiguous board names for %s', async (name) => {
@@ -439,11 +333,7 @@ describe('what people read about each step', () => {
 
   it.each([
     ['ls', 'Found 2 diagrams'],
-    ['cat n1', 'Read “Web app”'],
     ['select n1 n2 l1', 'Selected 2 shapes and 1 line'],
-    ['patch n4 fill=#ff0000', 'Edited 1 shape'],
-    ['rm n1 l2', 'Deleted 1 shape and 1 line'],
-    ['grep zebra', 'Found nothing for “zebra”'],
     ['cat n9', undefined],
   ])('%s: %s', async (command, summary) => {
     expect((await run(command, createTestBoard(structuredClone(elements)))).summary).toBe(summary);

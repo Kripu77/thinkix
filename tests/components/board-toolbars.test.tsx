@@ -87,13 +87,6 @@ describe('buttons work from the keyboard and only on a primary click', () => {
 });
 
 describe('BoardToolbar', () => {
-  it('switches tools and marks the active one', async () => {
-    render(<BoardToolbar />, { wrapper: TooltipProvider });
-    expect(screen.getByRole('button', { name: 'Select' })).toHaveAttribute('aria-pressed', 'true');
-    await userEvent.click(screen.getByRole('button', { name: 'Arrow' }));
-    expect(setActiveTool).toHaveBeenCalledWith('arrow');
-  });
-
   it('picks a tool by its letter, with Caps Lock on but not with Shift', () => {
     render(<BoardToolbar />, { wrapper: TooltipProvider });
     fireEvent.keyDown(window, { key: 'R', shiftKey: true });

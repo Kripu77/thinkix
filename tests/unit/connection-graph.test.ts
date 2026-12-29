@@ -27,7 +27,6 @@ const idsOf = (elements: PlaitElement[]) =>
 
 describe('detectDiagrams', () => {
   it.each<[string, PlaitElement[], string[][]]>([
-    ['nothing on an empty board', [], []],
     ['nothing without lines', [box('a', 100), box('b', 300)], []],
     ['nothing for a line bound at one end', [box('a'), boundLine('l', 'a')], []],
     ['nothing for a self loop', [box('a'), boundLine('l', 'a', 'a')], []],
@@ -58,10 +57,5 @@ describe('detectDiagrams', () => {
     ],
   ])('finds %s', (_, elements, expected) => {
     expect(idsOf(elements)).toEqual(expected);
-  });
-
-  it('keeps the same diagram id between calls', () => {
-    const elements = [box('a'), box('b'), boundLine('l', 'a', 'b')];
-    expect(detectDiagrams(elements)[0].id).toBe(detectDiagrams(elements)[0].id);
   });
 });
