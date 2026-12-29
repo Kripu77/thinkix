@@ -18,7 +18,7 @@ async function payAsSam(page: Page, { isConfirmed }: { isConfirmed: () => boolea
   );
   await page.route('**/api/plan/checkout', (route) => {
     sent.push(route.request().postData() ?? '');
-    return route.fulfill({ status: 303, headers: { location: '/?pro=paid' } });
+    return route.fulfill({ contentType: 'text/html', body: '<script>location.replace("/?pro=paid")</script>' });
   });
   await page.route('**/api/agent', (route) => {
     if (route.request().method() === 'POST') {
@@ -47,4 +47,23 @@ test('sends the waiting message once Stripe has confirmed the payment', async ({
   isConfirmed = true;
   await expect(page.getByText('Pro is on')).toBeVisible();
   await expect.poll(() => sent.slice(1)).toEqual([expect.stringContaining(WAITING)]);
+});
+
+test('lets someone who paid but was signed out sign in, instead of selling Pro again', async ({ page }) => {
+  await payAsSam(page, { isConfirmed: () => true });
+  let isSignedIn = false;
+  await page.route('**/api/auth/get-session', (route) => (isSignedIn ? route.fallback() : route.fulfill({ json: null })));
+  await page.goto('/plan?pro=paid');
+  await expect(page.getByRole('dialog', { name: 'Sign in to Thinkix' })).toBeVisible();
+  isSignedIn = true;
+  await page.reload();
+  await expect(page.getByText('Pro is on')).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('shows nothing of Pro from a link while Pro is closed', async ({ page }) => {
+  await page.goto('/pricing?pro=paid');
+  await page.waitForLoadState('networkidle');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText(/Setting up Pro|A\$8/)).toHaveCount(0);
 });

@@ -8,7 +8,7 @@ import { isStripeReady } from '../stripe';
 const formSchema = z.object({
   id: z.uuid(),
   billing: z.enum(['monthly', 'yearly']),
-  returnTo: z.enum(['/', '/plan', '/pricing']),
+  returnTo: z.enum(['/', '/plan', '/pricing']).catch('/'),
 });
 
 export async function POST(request: Request) {

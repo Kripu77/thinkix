@@ -4,7 +4,15 @@ import { useEffect } from 'react';
 import { toast } from '@thinkix/ui';
 import { readAgentConfig, useAgentStore } from '@/features/agent/agent-store';
 import { readSupport, useAccountStore, useSession } from '@/features/account';
-import { openUpgrade, openUpgradeAfterSignIn, SEND_LATER_KEY, takeResult, useProStore } from './pro-store';
+import { useIsProOpen } from './pro-open';
+import {
+  openUpgradeUnlessPro,
+  SEND_LATER_KEY,
+  signInFirst,
+  takeAfterSignIn,
+  takeResult,
+  useProStore,
+} from './pro-store';
 import { UpgradeDialog } from './UpgradeDialog';
 
 const CHECK_EVERY_MS = 2_000;
@@ -27,28 +35,32 @@ async function waitForPro(): Promise<void> {
   }
   toast('Stripe has not confirmed your payment yet', {
     ...TOAST,
-    description: 'Pro turns on by itself once it does. You will not be charged twice.',
+    description: 'Pro turns on by itself once it does. If you paid from another account, sign in to that one.',
   });
 }
 
+function continuePurchase(isGuest: boolean): void {
+  const result = takeResult();
+  if (result === 'failed') toast.error('Stripe’s page did not open', { description: 'Check your plan, then try again.' });
+  if (isGuest) {
+    if (result === 'paid') signInFirst('wait');
+    if (result === 'failed') signInFirst('upgrade');
+    return;
+  }
+  const next = result === 'paid' ? 'wait' : takeAfterSignIn();
+  if (next === 'upgrade') void openUpgradeUnlessPro();
+  if (next !== 'wait') return;
+  if (sessionStorage.getItem(SEND_LATER_KEY)) useAgentStore.setState({ isOpen: true });
+  void waitForPro();
+}
+
 export function ProSetup() {
+  const isProOpen = useIsProOpen();
   const { status } = useSession();
 
   useEffect(() => {
-    if (status !== 'signed-in' && status !== 'guest') return;
-    const result = takeResult();
-    if (status === 'guest') {
-      if (result) openUpgrade();
-      return;
-    }
-    void openUpgradeAfterSignIn();
-    if (result === 'failed') {
-      toast.error('The payment page did not open', { description: 'Check your plan, then try again.' });
-    }
-    if (result !== 'paid') return;
-    if (sessionStorage.getItem(SEND_LATER_KEY)) useAgentStore.setState({ isOpen: true });
-    void waitForPro();
-  }, [status]);
+    if (isProOpen && (status === 'signed-in' || status === 'guest')) continuePurchase(status === 'guest');
+  }, [isProOpen, status]);
 
-  return <UpgradeDialog />;
+  return isProOpen && <UpgradeDialog />;
 }

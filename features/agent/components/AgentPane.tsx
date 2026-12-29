@@ -261,7 +261,8 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
 
   const upgrade = () => {
     // Marked shapes do not survive the trip to Stripe, so that message waits.
-    if (askedIds.length === 0) sessionStorage.setItem(SEND_LATER_KEY, promptRef.current?.value ?? '');
+    const isBlocked = hasNoneLeft && askedIds.length === 0;
+    sessionStorage.setItem(SEND_LATER_KEY, isBlocked ? (promptRef.current?.value ?? '') : '');
     onUpgrade?.();
   };
 

@@ -104,6 +104,7 @@ export async function saveStripeEvent(event: Stripe.Event): Promise<Outcome> {
     const [person] = await tx.select({ id: user.id }).from(user).where(eq(user.id, userId));
     if (!person && state !== 'ended') {
       await cancelSubscription(subscriptionId);
+      console.error('[stripe] cancelled for a deleted account, so refund it', subscriptionId);
       state = 'ended';
     }
 

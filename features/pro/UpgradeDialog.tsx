@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@thinkix/ui';
+import { useAgentStore } from '@/features/agent/agent-store';
 import { BillingSwitch } from './BillingSwitch';
 import { FeatureList } from './FeatureList';
 import { PRO_FEATURES } from './included';
@@ -9,6 +10,7 @@ import { ProPrice } from './ProPrice';
 
 export function UpgradeDialog() {
   const { isUpgradeOpen, checkoutId, billing } = useProStore();
+  const model = useAgentStore((state) => state.model);
 
   return (
     <Dialog open={isUpgradeOpen} onOpenChange={closeUpgrade}>
@@ -32,7 +34,7 @@ export function UpgradeDialog() {
         </form>
         <p className="text-xs text-muted-foreground">
           You pay on Stripe’s page. Cancel any time and keep Pro until the end of what you paid for.
-          Message counts are for the model Thinkix uses now.
+          Message counts are for {model?.name ?? 'the model Thinkix uses now'}.
         </p>
       </DialogContent>
     </Dialog>

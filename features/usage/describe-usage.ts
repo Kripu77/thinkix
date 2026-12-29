@@ -17,5 +17,7 @@ export function describeUsage(usage: AssistantUsage): string {
   return `${used} · ${describeMessagesLeft(usage)} left`;
 }
 
+export const WAITS_FOR_PAYMENT = 'Your next month starts once your payment goes through.';
+
 export const formatResetDate = (resetsAt: number) =>
   new Date(resetsAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long' });

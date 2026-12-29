@@ -36,6 +36,7 @@ const { webhooks } = new RealStripe('sk_test_only_for_tests');
 const YEARLY = { id: 'price_year', currency: 'aud', unit_amount: 8000, currency_options: { usd: { unit_amount: 5000 } } };
 
 interface Session {
+  success_url: string;
   id: string;
   status: 'open' | 'complete' | 'expired';
   url: string | null;
@@ -84,7 +85,7 @@ function createFakeStripe() {
           once(idempotencyKey, params, () => {
             const id = `cs_${randomUUID()}`;
             const { customer, metadata } = params;
-            const session: Session = { id, status: 'open', url: `https://checkout.stripe.com/${id}`, customer, metadata };
+            const session: Session = { id, status: 'open', url: `https://checkout.stripe.com/${id}`, customer, metadata, success_url: params.success_url };
             sessions.push(session);
             return session;
           }),
@@ -210,8 +211,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Pro on Stripe', () => {
     expect((await pressPay({ id })).landedOn).toContain('pro=failed');
     person.current = undefined;
     expect((await pressPay()).landedOn).toContain('pro=failed');
-    expect((await pressPay({ returnTo: '//evil.example' })).status).toBe(400);
     expect(sessions).toHaveLength(1);
+    person.current = { id: randomUUID(), email: 'sam@example.com' };
+    await pressPay({ returnTo: '//evil.example' });
+    expect(sessions[1].success_url).toBe(`${ORIGIN}/?pro=paid`);
   });
 
   it('turns Pro on from the first day, and sends a second purchase to the portal', async () => {
@@ -264,6 +267,20 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Pro on Stripe', () => {
     const subscription = pay((await pressPay()).id, changes);
     expect(await send(subscription)).toBe(status);
     expect(await readState()).toBe(status === 204 ? 'active' : undefined);
+  });
+
+  it('counts the longest paid time when a switch to yearly also credits the old month', async () => {
+    const lines = { data: [{ period: { end: START } }, { period: { end: PAID_UNTIL } }] };
+    invoices = [createInvoice({ billing_reason: 'subscription_update', subtotal: 7200, lines })];
+    await send(pay((await pressPay()).id));
+    expect((await findPro(person.current!.id))?.paidUntil).toEqual(new Date(PAID_UNTIL * 1000));
+  });
+
+  it('still shows a paying person their billing once Pro is closed', async () => {
+    await send(pay((await pressPay()).id));
+    vi.stubEnv('PRO_OPEN', '');
+    expect(await findPro(person.current!.id)).toBeUndefined();
+    expect(await readSupport(person.current!.id)).toMatchObject({ pro: { source: 'stripe', state: 'active' } });
   });
 
   it('keeps following someone whose price is no longer sold', async () => {

@@ -29,26 +29,20 @@ export interface Pro {
   paidUntil?: Date;
 }
 
-async function findPaidPlans(userId: string) {
-  if (!isProOpen()) return [];
-  const paid = (await findLivePlans(userId)).flatMap((plan) => (plan.proSince ? [{ ...plan, since: plan.proSince }] : []));
-  return paid.sort((a, b) => a.since.getTime() - b.since.getTime());
-}
-
 export async function findPro(userId: string): Promise<Pro | undefined> {
-  const [first] = await findPaidPlans(userId);
+  if (!isProOpen()) return undefined;
+  const paid = (await findLivePlans(userId)).flatMap((plan) => (plan.proSince ? [{ ...plan, since: plan.proSince }] : []));
+  const [first] = paid.sort((a, b) => a.since.getTime() - b.since.getTime());
   if (!first) return undefined;
   const { source, ownerId, since, paidUntil } = first;
   return { payer: `${source}:${ownerId}`, since, paidUntil: paidUntil ?? undefined };
 }
 
 export async function readSupport(userId: string) {
-  const [gitHubIds, livePlans, paidPlans] = await Promise.all([
-    findGitHubIds(userId),
-    findLivePlans(userId),
-    findPaidPlans(userId),
-  ]);
-  const pro = paidPlans.find(({ source }) => source === 'stripe') ?? paidPlans[0];
+  const [gitHubIds, livePlans] = await Promise.all([findGitHubIds(userId), findLivePlans(userId)]);
+  // Whoever pays through Stripe must be able to cancel, even with Pro closed.
+  const stripe = livePlans.find(({ source }) => source === 'stripe');
+  const pro = stripe ?? (isProOpen() ? livePlans.find(({ proSince }) => proSince) : undefined);
   return {
     hasGitHub: gitHubIds.length > 0,
     isSupporter: livePlans.some(({ source }) => source === 'sponsor'),

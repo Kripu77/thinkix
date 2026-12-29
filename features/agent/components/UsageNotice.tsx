@@ -1,14 +1,16 @@
 import type { AssistantUsage } from '@thinkix/ai';
 import { WarningIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
-import { formatResetDate, getUsedPercent, isUsedUp, SupportButton } from '@/features/usage';
+import { formatResetDate, getUsedPercent, isUsedUp, SupportButton, WAITS_FOR_PAYMENT } from '@/features/usage';
 
 const LOW_AT = 0.85;
 const VERY_LOW_AT = 0.95;
 const USED_UP = 'You’ve reached your usage limit';
 
-const describeReset = ({ resetsAt }: AssistantUsage) =>
-  resetsAt ? `It resets on ${formatResetDate(resetsAt)}.` : '';
+function describeReset({ plan, resetsAt }: AssistantUsage): string {
+  if (resetsAt) return `It resets on ${formatResetDate(resetsAt)}.`;
+  return plan === 'pro' ? WAITS_FOR_PAYMENT : '';
+}
 
 function announce(usage: AssistantUsage) {
   if (isUsedUp(usage)) return `${USED_UP}. ${describeReset(usage)}`;

@@ -5,7 +5,7 @@ import { readSupport, useAccountStore } from '@/features/account/account-store';
 import type { Billing } from './pro-price';
 
 const SEARCH_KEY = 'thinkix-return-to';
-const WANTS_PRO_KEY = 'thinkix-wants-pro';
+const AFTER_SIGN_IN_KEY = 'thinkix-pro-after-sign-in';
 export const SEND_LATER_KEY = 'thinkix-send-when-pro';
 
 // One id per choice, so a double click opens the same payment page.
@@ -17,16 +17,29 @@ export const chooseBilling = (billing: Billing) => useProStore.setState(startChe
 
 export const closeUpgrade = () => useProStore.setState({ isUpgradeOpen: false });
 
-export function openUpgrade(): void {
-  const { session, openSignIn } = useAccountStore.getState();
-  if (session.status === 'signed-in') return useProStore.setState({ isUpgradeOpen: true });
-  sessionStorage.setItem(WANTS_PRO_KEY, 'yes');
-  openSignIn();
+type AfterSignIn = 'upgrade' | 'wait';
+
+export function signInFirst(next: AfterSignIn): void {
+  sessionStorage.setItem(AFTER_SIGN_IN_KEY, next);
+  useAccountStore.getState().openSignIn();
 }
 
-export async function openUpgradeAfterSignIn(): Promise<void> {
-  if (!sessionStorage.getItem(WANTS_PRO_KEY)) return;
-  sessionStorage.removeItem(WANTS_PRO_KEY);
+export function takeAfterSignIn(): string | null {
+  const next = sessionStorage.getItem(AFTER_SIGN_IN_KEY);
+  sessionStorage.removeItem(AFTER_SIGN_IN_KEY);
+  return next;
+}
+
+useAccountStore.subscribe(({ isSignInOpen }, before) => {
+  if (before.isSignInOpen && !isSignInOpen) takeAfterSignIn();
+});
+
+export function openUpgrade(): void {
+  if (useAccountStore.getState().session.status === 'guest') signInFirst('upgrade');
+  else useProStore.setState({ isUpgradeOpen: true });
+}
+
+export async function openUpgradeUnlessPro(): Promise<void> {
   await readSupport();
   if (!useAccountStore.getState().support?.pro) openUpgrade();
 }

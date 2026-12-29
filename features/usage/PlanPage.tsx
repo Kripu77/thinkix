@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { DownloadSimpleIcon, MonitorIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { readAgentConfig, useAgentStore } from '@/features/agent/agent-store';
-import { describeMessagesLeft, formatResetDate, getUsedPercent, isUsedUp } from './describe-usage';
+import { describeMessagesLeft, formatResetDate, getUsedPercent, isUsedUp, WAITS_FOR_PAYMENT } from './describe-usage';
 import { UsageMeter } from './UsageMeter';
 
 function MonthlyUsage() {
@@ -26,6 +26,9 @@ function MonthlyUsage() {
     return <p className="text-muted-foreground">{text}</p>;
   }
 
+  let reset = usage.plan === 'pro' ? WAITS_FOR_PAYMENT : 'Your month starts with your first message.';
+  if (usage.resetsAt) reset = `Resets on ${formatResetDate(usage.resetsAt)}.`;
+
   return (
     <>
       <p className="flex flex-wrap items-baseline gap-x-2.5">
@@ -35,9 +38,7 @@ function MonthlyUsage() {
       <UsageMeter usage={usage} />
       <p className="text-sm text-muted-foreground">
         {!isUsedUp(usage) && `Enough for ${describeMessagesLeft(usage)}. `}
-        {usage.resetsAt
-          ? `Resets on ${formatResetDate(usage.resetsAt)}.`
-          : 'Your month starts with your first message.'}
+        {reset}
       </p>
     </>
   );
