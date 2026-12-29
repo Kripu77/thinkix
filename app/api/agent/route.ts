@@ -28,8 +28,8 @@ import { countStep, isUsageLimitReady, readUsage } from './usage-limit';
 
 const MAX_BODY_BYTES = 4_300_000;
 const MAX_OUTPUT_TOKENS = 32_000;
-const MAX_CONTEXT_TOKENS = 500_000;
-const COMPACT_AT_TOKENS = MAX_CONTEXT_TOKENS * 0.9;
+const MAX_CONTEXT_TOKENS = 318_000;
+const COMPACT_AT_TOKENS = MAX_CONTEXT_TOKENS * 0.85;
 const MAX_SERVER_STEPS = 10;
 const MAX_REPLY_MS = 285_000;
 
