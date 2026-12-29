@@ -2,9 +2,8 @@ export {
   validateBoardElements,
   type BoardElement,
   type CollaborationUser,
-  type LaserPoint,
-  type Presenting,
 } from './types';
+export type { Presenting, RoomPresence } from './presence';
 export type { Presenter } from './presenters';
 export { CollaborationProvider, useOptionalYjsCollaboration, useYjsCollaboration } from './collaboration-room';
 export { isSameElement } from './board-doc';

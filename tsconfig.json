@@ -45,7 +45,6 @@
       "@thinkix/mermaid-to-thinkix/elements": ["./packages/mermaid-to-thinkix/src/elements"],
       "@thinkix/collaboration": ["./packages/collaboration/src"],
       "@thinkix/collaboration/comments": ["./packages/collaboration/src/comments"],
-      "@thinkix/collaboration/types": ["./packages/collaboration/src/types"]
     }
   },
   "include": [

@@ -17,8 +17,9 @@ import { LiveblocksYjsProvider } from '@liveblocks/yjs';
 import type { PlaitTheme } from '@plait/core';
 import { BoardDoc } from './board-doc';
 import { keepBrowserCopy } from './browser-copy';
+import { readPresence, type Presenting } from './presence';
 import { toPresenters, type Presenter } from './presenters';
-import type { BoardElement, CollaborationUser, Presenting } from './types';
+import type { BoardElement, CollaborationUser } from './types';
 import { getColor, getOrCreateName, storeName, toUser } from './user-identity';
 
 const PRESENCE_THROTTLE_MS = 50;
@@ -151,13 +152,18 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
   const user = useMemo(() => ({ id, name, color: getColor(id) }), [id, name]);
   const connectionId = useSelf((self) => self.connectionId);
   const following = useSelf((self) => self.presence.following) ?? null;
-  const peers = useOthersMapped(
+  // Cursors and lasers are left out, because this renders the whole page again.
+  const sentByOthers = useOthersMapped(
     ({ id, presence: { name, presenting, following } }) => ({ id, name, presenting, following }),
     shallow,
   );
-  const others = useMemo(() => peers.flatMap(([, peer]) => toUser(peer.id, peer.name) ?? []), [peers]);
+  const peers = useMemo(
+    () => sentByOthers.map(([connectionId, { id, ...presence }]) => ({ connectionId, id, ...readPresence(presence) })),
+    [sentByOthers],
+  );
+  const others = useMemo(() => peers.flatMap(({ id, name }) => toUser(id, name) ?? []), [peers]);
   const presenters = useMemo(() => toPresenters(peers), [peers]);
-  const followerCount = peers.filter(([, { following }]) => following === connectionId).length;
+  const followerCount = peers.filter(({ following }) => following === connectionId).length;
   const userCount = peers.length + 1;
   const updateMyPresence = useUpdateMyPresence();
   const setPresenting = useCallback(

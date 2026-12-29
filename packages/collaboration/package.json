@@ -7,8 +7,7 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./comments": "./src/comments/index.ts",
-    "./types": "./src/types.ts"
+    "./comments": "./src/comments/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
@@ -23,7 +22,8 @@
     "@phosphor-icons/react": "2.1.10",
     "unique-names-generator": "4.7.1",
     "y-indexeddb": "9.0.12",
-    "yjs": "13.6.29"
+    "yjs": "13.6.29",
+    "zod": "^4.3.6"
   },
   "peerDependencies": {
     "@plait/core": "^0.92.1",

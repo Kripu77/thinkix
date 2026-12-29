@@ -1,4 +1,4 @@
-import type { RoomPresence } from '@thinkix/collaboration/types';
+import type { RoomPresence } from '@thinkix/collaboration';
 
 declare global {
   interface Liveblocks {

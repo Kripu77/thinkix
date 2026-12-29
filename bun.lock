@@ -100,6 +100,7 @@
         "unique-names-generator": "4.7.1",
         "y-indexeddb": "9.0.12",
         "yjs": "13.6.29",
+        "zod": "^4.3.6",
       },
       "devDependencies": {
         "@types/react": "^19",

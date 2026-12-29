@@ -5,7 +5,8 @@ import {
   toScreenPointFromHostPoint,
   toViewBoxPoint,
 } from '@plait/core';
-import type { CollaborationUser, Cursor } from './types';
+import { readPresence, type Cursor } from './presence';
+import type { CollaborationUser } from './types';
 import { toUser } from './user-identity';
 
 const IDLE_TIMEOUT_MS = 30_000;
@@ -21,12 +22,13 @@ export type RemoteCursors = ReadonlyMap<number, RemoteCursor>;
 interface RemotePeer {
   connectionId: number;
   id?: string;
-  presence: { name?: string; cursor?: Cursor | null };
+  presence: unknown;
 }
 
 export function trackRemoteCursors(previous: RemoteCursors, peers: readonly RemotePeer[], now: number): RemoteCursors {
   const next = new Map<number, RemoteCursor>();
-  for (const { connectionId, id, presence: { name, cursor } } of peers) {
+  for (const { connectionId, id, presence } of peers) {
+    const { name, cursor } = readPresence(presence);
     const user = toUser(id, name);
     if (!user || !cursor) continue;
     const known = previous.get(connectionId);

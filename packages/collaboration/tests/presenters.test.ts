@@ -1,10 +1,12 @@
 import { expect, it } from 'vitest';
+import { readPresence, type Presenting } from '../src/presence';
 import { toPresenters } from '../src/presenters';
-import type { Presenting } from '../src/types';
 
 const user = { id: 'anon_1', name: 'Swift Fox' };
 const at = (startedAt: number): Presenting => ({ frameId: 'a', startedAt });
-const connections = (...peers: [number, object][]) => toPresenters(peers).map(({ connectionId }) => connectionId);
+const connections = (...peers: [number, { id: string; [sent: string]: unknown }][]) =>
+  toPresenters(peers.map(([connectionId, { id, ...sent }]) => ({ connectionId, id, ...readPresence(sent) })))
+    .map(({ connectionId }) => connectionId);
 
 it('puts the talk that started last first', () => {
   expect(connections([1, { ...user, presenting: at(10) }], [2, { ...user, presenting: at(30) }], [3, { ...user, presenting: at(20) }]))

@@ -102,6 +102,7 @@ describe('cursors', () => {
     ['a cleared cursor', { cursor: null }],
     ['a peer without a name yet', { name: undefined }],
     ['a peer whose name is not text', { name: { a: 1 } }],
+    ['a cursor that is not a point', { cursor: { x: '5', y: null } }],
   ])('ignores %s', (_name, presence) => {
     expect(trackRemoteCursors(new Map(), [peer(5, presence)], 0).size).toBe(0);
   });

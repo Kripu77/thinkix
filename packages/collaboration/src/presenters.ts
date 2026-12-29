@@ -1,4 +1,4 @@
-import type { Presenting, RoomPresence } from './types';
+import type { Presenting } from './presence';
 import { toUser } from './user-identity';
 
 /** Someone else in the room who is presenting. One person with two tabs open is two connections. */
@@ -9,24 +9,20 @@ export interface Presenter {
   presenting: Presenting;
 }
 
-interface Peer extends Pick<RoomPresence, 'name' | 'presenting'> {
+interface Peer {
+  connectionId: number;
   /** From the server, so nobody can claim it. */
   id?: string;
-}
-
-function isPresenting(value: Presenting | null | undefined): value is Presenting {
-  if (!value || !Number.isFinite(value.startedAt)) return false;
-  return value.frameId === null || typeof value.frameId === 'string';
+  name?: string | null;
+  presenting?: Presenting | null;
 }
 
 /** The newest first, because that is the one to follow. */
-export function toPresenters(peers: readonly (readonly [connectionId: number, peer: Peer])[]): Presenter[] {
+export function toPresenters(peers: readonly Peer[]): Presenter[] {
   return peers
-    .flatMap(([connectionId, { id, name, presenting }]) => {
+    .flatMap(({ connectionId, id, name, presenting }) => {
       const user = toUser(id, name);
-      return user && isPresenting(presenting)
-        ? [{ connectionId, name: user.name, color: user.color, presenting }]
-        : [];
+      return user && presenting ? [{ connectionId, name: user.name, color: user.color, presenting }] : [];
     })
     .sort((a, b) => b.presenting.startedAt - a.presenting.startedAt || a.connectionId - b.connectionId);
 }
