@@ -112,7 +112,7 @@ Each person has a monthly allowance in US dollars. Model calls and web searches 
 | Guest | $0.10 a month | With their first message |
 | Signed in | $0.35 a month | On the day they signed up |
 
-Guests at one network address share $0.40 a day. The limits are in `app/api/allowance/limits.ts`.
+Guests at one network address share $0.40 a day. Replies already running can go over it. The limits are in `app/api/allowance/limits.ts`.
 
 The assistant usually takes 2 to 5 steps to answer a message. A visitor can take 60 steps every 10 minutes, and a network address 180.
 

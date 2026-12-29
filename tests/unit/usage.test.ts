@@ -1,4 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { MODEL } from '@/app/api/agent/models';
+import { MONTHLY_LIMITS } from '@/app/api/allowance/limits';
+import { MONTHLY_MESSAGES } from '@/features/usage';
 import { describeUsage, formatResetDate } from '@/features/usage/describe-usage';
 
 afterEach(() => vi.unstubAllEnvs());
@@ -15,6 +18,11 @@ it.each([
   ],
 ])('describes %s', (_, usage, expected) => {
   expect(describeUsage({ plan: 'free', ...usage })).toMatch(expected);
+});
+
+it.each(['guest', 'free'] as const)('promises the messages a %s month really buys', (plan) => {
+  const messages = Number(MONTHLY_LIMITS[plan]) / Number(MODEL.typicalMessageCost);
+  expect(Math.abs(MONTHLY_MESSAGES[plan] / messages - 1)).toBeLessThan(0.05);
 });
 
 it.each([
