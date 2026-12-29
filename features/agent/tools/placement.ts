@@ -8,6 +8,8 @@ import {
 } from '@plait/core';
 import { PlaitDrawElement } from '@plait/draw';
 import { attach } from '@thinkix/mermaid-to-thinkix/elements';
+import { getMembers } from '@thinkix/plait-utils';
+import { settleMoved } from '@/features/frames/plugin/frame-members';
 import { findElement } from './element-tree';
 
 const GAP = 30;
@@ -45,11 +47,13 @@ export function findFreePosition(board: PlaitBoard, width: number, height: numbe
 
 export function moveTo(board: PlaitBoard, element: PlaitElement, [x, y]: Point) {
   const from = RectangleClient.getRectangleByPoints(element.points!);
-  for (const { id, points } of getElementsInGroupByElement(board, element)) {
+  const moved = [...getElementsInGroupByElement(board, element), ...getMembers(board.children, [element])];
+  for (const { id, points } of moved) {
     const match = points && findElement(board.children, id);
     if (!match) continue;
     Transforms.setNode(board, { points: points.map(([px, py]) => [px + x - from.x, py + y - from.y]) }, match.path);
   }
+  settleMoved(board, moved);
 }
 
 export function resize(element: PlaitElement, width: number, height: number): Partial<PlaitElement> | null {
