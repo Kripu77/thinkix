@@ -23,6 +23,7 @@ import {
 } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { MobileGridMenu } from '@/features/board/grid/components';
+import { useCommentMode } from '@/features/comments';
 import type { ToolConfig } from '@thinkix/shared';
 import {
   BASIC_TOOLS,
@@ -32,7 +33,6 @@ import {
   ARROW_TOOL,
   DRAWING_SECTION_TOOLS,
   THEME,
-  pickTool,
 } from '@/shared/constants';
 import { keepBoardFocus } from './keep-board-focus';
 import { useToolShortcuts } from './use-tool-shortcuts';
@@ -85,6 +85,7 @@ export function BoardToolbar() {
   const board = useBoard();
   const { state, setActiveTool, toggleHanddrawn } = useBoardState();
   const { activeTool, handdrawn, isMobile } = state;
+  const { isPlacing } = useCommentMode();
   useToolShortcuts();
 
   const selectedElements = getSelectedElements(board);
@@ -97,8 +98,8 @@ export function BoardToolbar() {
       label={tool.label}
       shortcut={tool.shortcut}
       isMobile={isMobile}
-      isActive={activeTool === tool.id}
-      onClick={() => setActiveTool(pickTool(tool.id, activeTool))}
+      isActive={activeTool === tool.id && !isPlacing}
+      onClick={() => setActiveTool(tool.id)}
     >
       {tool.icon}
     </ToolbarButton>

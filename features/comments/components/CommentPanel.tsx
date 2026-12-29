@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { XIcon } from '@phosphor-icons/react';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import type { BoardComments, CommentThread } from '@thinkix/collaboration/comments';
@@ -6,13 +6,13 @@ import { Button, Hint, ToggleGroup, ToggleGroupItem, cn } from '@thinkix/ui';
 import { THEME } from '@/shared/constants';
 import { CommentAvatar, CommentByline } from './CommentAuthor';
 
-export type CommentFilter = 'open' | 'resolved';
+type CommentFilter = 'open' | 'resolved';
 
 interface CommentPanelProps {
   /** Null until a shared room is open. */
   comments: BoardComments | null;
-  filter: CommentFilter;
-  onFilterChange: (filter: CommentFilter) => void;
+  /** Where the list and an open comment do not fit side by side, the list gives way. */
+  isCommentOpen: boolean;
   onSelect: (thread: CommentThread) => void;
   onClose: () => void;
   /** Missing once the board is shared. */
@@ -47,7 +47,10 @@ function NotConnected() {
   );
 }
 
-type ThreadListProps = Pick<CommentPanelProps, 'filter' | 'onSelect'> & { comments: BoardComments };
+interface ThreadListProps extends Pick<CommentPanelProps, 'onSelect'> {
+  comments: BoardComments;
+  filter: CommentFilter;
+}
 
 function ThreadList({ comments, filter, onSelect }: ThreadListProps) {
   const threads = comments.threads.filter(({ isResolved }) => isResolved === (filter === 'resolved'));
@@ -86,7 +89,9 @@ function ThreadList({ comments, filter, onSelect }: ThreadListProps) {
   );
 }
 
-export function CommentPanel({ comments, filter, onFilterChange, onSelect, onClose, onShare }: CommentPanelProps) {
+export function CommentPanel({ comments, isCommentOpen, onSelect, onClose, onShare }: CommentPanelProps) {
+  const [filter, setFilter] = useState<CommentFilter>('open');
+
   const renderBody = () => {
     if (onShare) return <ShareFirst onShare={onShare} />;
     if (!comments) return <NotConnected />;
@@ -100,6 +105,7 @@ export function CommentPanel({ comments, filter, onFilterChange, onSelect, onClo
         THEME.surface.floating,
         'absolute top-18 right-4 z-40 flex max-h-[60%] w-72 flex-col gap-1 p-2',
         '@max-2xl:top-auto @max-2xl:right-2 @max-2xl:bottom-18 @max-2xl:left-2 @max-2xl:max-h-[40%] @max-2xl:w-auto',
+        isCommentOpen && '@max-5xl:hidden',
       )}
     >
       <div className="flex items-center justify-between pl-2">
@@ -109,7 +115,7 @@ export function CommentPanel({ comments, filter, onFilterChange, onSelect, onClo
             <ToggleGroup
               aria-label="Which comments to show"
               className="flex gap-0.5"
-              onValueChange={onFilterChange}
+              onValueChange={setFilter}
               value={filter}
             >
               <ToggleGroupItem className="h-7 w-auto px-2 text-xs" value="open">

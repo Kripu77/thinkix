@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Avatar, NicknameDialog, useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import { Button, Hint, cn } from '@thinkix/ui';
 import { LinkSimpleIcon, XIcon } from '@phosphor-icons/react';
+import { CommentButton } from '@/features/comments';
 import { THEME } from '@/shared/constants';
 import { shareLink } from '../share-link';
 
@@ -73,6 +74,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
             Retry
           </Button>
         )}
+        <CommentButton />
         <Hint label="Copy link">
           <Button
             aria-label="Copy link"
@@ -100,12 +102,13 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
       </div>
 
       <div
-        className={cn(THEME.toolbar.container, 'h-11 gap-2 px-3 @min-[1100px]:hidden')}
+        className={cn(THEME.toolbar.container, 'h-11 gap-2 pl-3 @min-[1100px]:hidden')}
         aria-label={statusText}
         data-testid="collaboration-status-bar-mobile"
       >
         {statusDot}
         {isConnected && <span className={STATUS_TEXT}>{userCount}</span>}
+        <CommentButton />
       </div>
 
       {session && (

@@ -35,6 +35,7 @@ import { DRAWING_TOOLS } from '@/shared/constants';
 import { ReleaseElements } from './ReleaseElements';
 import { SelectionToolbar } from '@/features/toolbar';
 import { GridToolbar } from '../grid/components';
+import { useCommentMode } from '@/features/comments';
 import { useAutoSave } from '@/features/storage';
 import { PencilModeIndicator } from './PencilModeIndicator';
 import type { Board as StorageBoard } from '@thinkix/storage';
@@ -148,6 +149,7 @@ function BoardCanvasInner({
   boardData,
 }: BoardCanvasProps) {
   const { board, setBoard, state, setCurrentBoardId, setPencilMode } = useBoardState();
+  const { isPlacing } = useCommentMode();
   const syncBusContext = useOptionalSyncBus();
 
   const boardTheme = boardData?.theme ?? DEFAULT_THEME;
@@ -192,12 +194,11 @@ function BoardCanvasInner({
   const plugins = useMemo(() => createPlugins(setPencilMode), [setPencilMode]);
 
   const getCursorClass = () => {
+    if (isPlacing) return 'comment-cursor';
     const tool = state.activeTool;
     if (tool === 'eraser') return 'eraser-cursor';
     if (tool === 'hand') return 'pan-cursor';
-    if (DRAWING_TOOLS.has(tool) || tool === 'text' || tool === 'stickyNote' || tool === 'comment') {
-      return 'crosshair-cursor';
-    }
+    if (DRAWING_TOOLS.has(tool) || tool === 'text' || tool === 'stickyNote') return 'crosshair-cursor';
     return '';
   };
 

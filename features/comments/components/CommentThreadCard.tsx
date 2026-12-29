@@ -14,11 +14,9 @@ import {
   DropdownMenuTrigger,
   Hint,
 } from '@thinkix/ui';
+import { useCommentStore } from '../comment-store';
 import { CommentAvatar, CommentByline } from './CommentAuthor';
 import { CommentComposer } from './CommentComposer';
-
-/** Unsent text by the id of the thread it answers or the comment it changes. */
-export type CommentDrafts = Record<string, string | undefined>;
 
 interface CommentItemProps {
   comment: BoardComment;
@@ -83,17 +81,15 @@ function CommentItem({ comment, isOwn, draft, onDraftChange, onEdit, onDelete }:
 interface CommentThreadCardProps {
   thread: CommentThread;
   comments: BoardComments;
-  drafts: CommentDrafts;
-  onDraftChange: (id: string, text?: string) => void;
-  onClose: () => void;
 }
 
-export function CommentThreadCard({ thread, comments, drafts, onDraftChange, onClose }: CommentThreadCardProps) {
+export function CommentThreadCard({ thread, comments }: CommentThreadCardProps) {
+  const { drafts, setDraft, close } = useCommentStore();
   const ResolveIcon = thread.isResolved ? ArrowCounterClockwiseIcon : CheckCircleIcon;
 
   const toggleResolved = () => {
     comments.setResolved(thread.id, !thread.isResolved);
-    if (!thread.isResolved) onClose();
+    if (!thread.isResolved) close();
   };
 
   return (
@@ -113,19 +109,20 @@ export function CommentThreadCard({ thread, comments, drafts, onDraftChange, onC
             isOwn={comment.authorId === comments.userId}
             key={comment.id}
             onDelete={() => comments.remove(thread.id, comment.id)}
-            onDraftChange={(text) => onDraftChange(comment.id, text)}
+            onDraftChange={(text) => setDraft(comment.id, text)}
             onEdit={(text) => comments.edit(thread.id, comment.id, text)}
           />
         ))}
       </ul>
       <div className="border-t p-2 pl-3">
         <CommentComposer
+          autoFocus
           label="Reply"
           onSend={(text) => {
-            onDraftChange(thread.id);
+            setDraft(thread.id);
             comments.reply(thread.id, text);
           }}
-          onTextChange={(text) => onDraftChange(thread.id, text)}
+          onTextChange={(text) => setDraft(thread.id, text)}
           text={drafts[thread.id] ?? ''}
         />
       </div>

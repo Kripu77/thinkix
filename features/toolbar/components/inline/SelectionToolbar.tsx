@@ -39,8 +39,7 @@ import {
   TextUnderlineIcon,
 } from '@phosphor-icons/react';
 import { useAgentStore } from '@/features/agent/agent-store';
-import { useBoardState } from '@/features/board/hooks/use-board-state';
-import { toSelectionPlace, useCommentStore } from '@/features/comments';
+import { toSelectionPlace, useCommentMode, useCommentStore } from '@/features/comments';
 import { THEME } from '@/shared/constants';
 import { ColorDropdown } from './ColorDropdown';
 import { ArrowDropdown } from './ArrowDropdown';
@@ -77,8 +76,8 @@ HeldContent.displayName = 'HeldContent';
 export function SelectionToolbar() {
   const board = useBoard();
   const askAbout = useAgentStore((state) => state.askAbout);
-  const startComment = useCommentStore((state) => state.startComment);
-  const { state, setActiveTool } = useBoardState();
+  const { isCommenting, start: startCommenting } = useCommentMode();
+  const isCommentOpen = useCommentStore((state) => state.openedId !== null);
   const [movingOrDragging, setMovingOrDragging] = useState(false);
 
   const { refs, floatingStyles } = useFloating({
@@ -111,7 +110,8 @@ export function SelectionToolbar() {
   const selectedElements = getSelectedElements(board);
   const showToolbar =
     selectedElements.length > 0 &&
-    state.activeTool !== 'comment' &&
+    !isCommenting &&
+    !isCommentOpen &&
     !isSelectionMoving(board) &&
     !movingOrDragging &&
     !PlaitBoard.hasBeenTextEditing(board);
@@ -244,10 +244,7 @@ export function SelectionToolbar() {
           variant="ghost"
           size="icon-sm"
           aria-label="Comment on the selection"
-          onClick={() => {
-            startComment(toSelectionPlace(board, selectedElements));
-            setActiveTool('comment');
-          }}
+          onClick={() => startCommenting(toSelectionPlace(board, selectedElements))}
         >
           <ChatCircleIcon className="size-4.5" />
         </Button>

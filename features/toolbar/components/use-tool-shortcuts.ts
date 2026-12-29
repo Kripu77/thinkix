@@ -1,35 +1,46 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { getSelectedElements, PlaitBoard } from '@plait/core';
 import { MindElement } from '@plait/mind';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
-import { DEFAULT_TOOL, TOOL_SHORTCUTS, pickTool } from '@/shared/constants';
+import { useCommentMode, useCommentStore } from '@/features/comments';
+import { DEFAULT_TOOL, TOOL_SHORTCUTS } from '@/shared/constants';
 
 const KEEPS_ITS_KEYS = 'form, input, textarea, [contenteditable="true"], [role="dialog"], [role="menu"], [role="slider"]';
 
 export function useToolShortcuts(): void {
   const { board, state, setActiveTool } = useBoardState();
-  const { activeTool } = state;
+  const { isCommenting, toggle: toggleCommenting } = useCommentMode();
+  const { stopCommenting, toggleHidden } = useCommentStore.getState();
+
+  const findAction = (board: PlaitBoard, { key, shiftKey }: KeyboardEvent) => {
+    if (key === 'Escape') {
+      if (isCommenting) return stopCommenting;
+      return state.activeTool === DEFAULT_TOOL ? undefined : () => setActiveTool(DEFAULT_TOOL);
+    }
+    // Typing on a selected mind node writes in it, which keeps mapping on the keyboard quick.
+    if (getSelectedElements(board).some((element) => MindElement.isMindElement(board, element))) return;
+
+    const letter = key.toLowerCase();
+    if (letter === 'c') return shiftKey ? toggleHidden : toggleCommenting;
+    const tool = TOOL_SHORTCUTS.get(letter);
+    return tool && !shiftKey ? () => setActiveTool(tool) : undefined;
+  };
+
+  const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (!board || event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.repeat) return;
+    if (event.target instanceof Element && event.target.closest(KEEPS_ITS_KEYS)) return;
+    if (PlaitBoard.hasBeenTextEditing(board)) return;
+
+    const act = findAction(board, event);
+    if (!act) return;
+    event.preventDefault();
+    event.stopPropagation();
+    act();
+  });
 
   useEffect(() => {
-    if (!board) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.isComposing) return;
-      if (event.target instanceof Element && event.target.closest(KEEPS_ITS_KEYS)) return;
-      if (PlaitBoard.hasBeenTextEditing(board)) return;
-
-      const isLeavingTool = event.key === 'Escape' && activeTool !== DEFAULT_TOOL;
-      const tool = isLeavingTool ? DEFAULT_TOOL : TOOL_SHORTCUTS.get(event.key.toLowerCase());
-      // Typing on a selected mind node writes in it, which keeps mapping on the keyboard quick.
-      const isWritingInMind = getSelectedElements(board).some((element) => MindElement.isMindElement(board, element));
-      if (!tool || (isWritingInMind && !isLeavingTool)) return;
-
-      event.preventDefault();
-      event.stopPropagation();
-      setActiveTool(pickTool(tool, activeTool));
-    };
-
-    window.addEventListener('keydown', handleKeyDown, { capture: true });
-    return () => window.removeEventListener('keydown', handleKeyDown, { capture: true });
-  }, [board, activeTool, setActiveTool]);
+    const listener = (event: KeyboardEvent) => handleKeyDown(event);
+    window.addEventListener('keydown', listener, { capture: true });
+    return () => window.removeEventListener('keydown', listener, { capture: true });
+  }, []);
 }

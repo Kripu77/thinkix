@@ -22,6 +22,7 @@ import {
 } from '@/shared/constants';
 import type { BoardState, BoardContextValue, DrawingTool } from '@thinkix/shared';
 import type { SaveStatus } from '@thinkix/storage';
+import { useCommentStore } from '@/features/comments/comment-store';
 import { readFileAsURL } from '../plugins/add-image-interactions';
 import { LaserPointer } from '../utils';
 import { getStoredHanddrawn, storeHanddrawn } from '../plugins/handdrawn-mode';
@@ -87,7 +88,8 @@ export function BoardProvider({ children }: BoardProviderProps) {
   const setActiveTool = useCallback(
     (tool: DrawingTool) => {
       const currentBoard = boardRef.current;
-      
+      if (tool !== 'hand') useCommentStore.getState().stopCommenting();
+
       setState((prev) => ({ ...prev, activeTool: tool }));
  
       if (!currentBoard) return;
