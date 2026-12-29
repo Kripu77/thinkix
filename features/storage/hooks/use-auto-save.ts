@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { PlaitOperation, type PlaitBoard } from '@plait/core';
+import { PlaitOperation, type PlaitBoard, type Viewport } from '@plait/core';
 import { isSameElement, useOptionalSyncBus, type BoardElement } from '@thinkix/collaboration';
 import { useBoardStore } from '@thinkix/storage';
 
@@ -12,11 +12,23 @@ interface UseAutoSaveOptions {
   enabled?: boolean;
 }
 
+const heldViewports = new WeakMap<PlaitBoard, Viewport>();
+
+export const getHeldViewport = (board: PlaitBoard) => heldViewports.get(board);
+
+/** Saves `viewport` in place of what is on screen, until it is given null. */
+export function holdViewport(board: PlaitBoard, viewport: Viewport | null): void {
+  if (viewport) heldViewports.set(board, viewport);
+  else heldViewports.delete(board);
+}
+
+const getViewportToSave = (board: PlaitBoard) => getHeldViewport(board) ?? board.viewport;
+
 export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: string) {
   return useBoardStore.getState().saveBoard({
     id: boardId,
     elements: board.children,
-    viewport: board.viewport,
+    viewport: getViewportToSave(board),
     theme: board.theme,
   }, editedInRoomId);
 }
@@ -32,7 +44,10 @@ function onBoardChange(board: PlaitBoard, listener: (isOnlyView: boolean) => voi
   const { afterChange } = board;
   board.afterChange = () => {
     afterChange();
-    const changes = board.operations.filter(changesBoard);
+    const isViewHeld = heldViewports.has(board);
+    const changes = board.operations.filter(
+      (operation) => changesBoard(operation) && !(isViewHeld && PlaitOperation.isSetViewportOperation(operation)),
+    );
     if (changes.length > 0) listener(changes.every(PlaitOperation.isSetViewportOperation));
   };
   return () => {
@@ -61,7 +76,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
       clearTimeout(timer);
       timer = undefined;
       if (!hasNewContent) {
-        void useBoardStore.getState().saveBoard({ id: boardId, viewport: board.viewport }, editedInRoomId);
+        void useBoardStore.getState().saveBoard({ id: boardId, viewport: getViewportToSave(board) }, editedInRoomId);
         return;
       }
       hasNewContent = false;
