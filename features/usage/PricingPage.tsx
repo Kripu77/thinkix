@@ -8,7 +8,7 @@ import { MONTHLY_MESSAGES } from './monthly-messages';
 const INCLUDED = [
   'Every drawing tool, frames and present mode',
   'Live editing and comments with a link',
-  `About ${MONTHLY_MESSAGES.guest} AI messages a month, or ${MONTHLY_MESSAGES.free} with an account`,
+  `About ${MONTHLY_MESSAGES.guest} messages a month to the assistant, or ${MONTHLY_MESSAGES.free} with an account`,
   'All Thinkix templates',
   'Boards and chats kept in your browser',
   'Export to PNG, SVG and .thinkix',
@@ -37,7 +37,7 @@ export function PricingPage({ account }: { account?: ReactNode }) {
           </Suspense>
           {account}
           <p className="mt-1 text-sm text-muted-foreground">
-            No account needed. Sign in only if you want more AI.
+            No account needed. Sign in only if you want more messages.
           </p>
         </div>
         <ul className="flex flex-col gap-3">

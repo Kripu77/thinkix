@@ -93,7 +93,7 @@ cp .env.example .env.local
 | `ANTHROPIC_API_KEY` | Turns on the assistant. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis, which counts assistant requests and today's cost, and stores a running reply, so that it continues after a page reload. The Upstash integration on the Vercel Marketplace sets both. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. |
 | `DAILY_AI_LIMIT_USD` | The most the assistant may cost the whole site in a day, in US dollars, such as `3`. |
-| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Postgres, which holds accounts and the monthly AI allowance. Migrations use the unpooled address. |
+| `DATABASE_URL`, `DATABASE_URL_UNPOOLED` | Postgres, which holds accounts and each person's monthly usage. Migrations use the unpooled address. |
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Sign-in. The URL is the address people open, such as `http://localhost:3000`. |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The two ways to sign in. Sign-in stays off until all four and the settings above are set. |
 | `VISITOR_SECRET` | Signs the cookie that identifies a visitor. In production, the assistant and shared boards both need one of at least 32 characters (`openssl rand -base64 32`). If you change it, every visitor counts as a new one. |
@@ -105,9 +105,9 @@ The server reads every key except the PostHog one, and never sends them to the b
 
 ### Assistant limits
 
-Each person has a monthly allowance in US dollars. Model calls and web searches come out of it.
+Each person has a monthly usage limit in US dollars. Model calls and web searches come out of it.
 
-| Who | Allowance | The month starts |
+| Who | Usage limit | The month starts |
 | --- | --- | --- |
 | Guest | $0.10 a month | With their first message |
 | Signed in | $0.35 a month | On the day they signed up |

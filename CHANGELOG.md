@@ -14,8 +14,8 @@ All notable changes to Thinkix will be documented in this file.
 - Voice input for the assistant, in browsers that support it
 - Assistant replies that continue after a page reload
 - A phone layout
-- Sign-in with GitHub or Google, for more AI messages. Everything else works without an account.
-- A monthly AI allowance, with a meter in the assistant and a Plan and usage page
+- Sign-in with GitHub or Google, for more messages to the assistant. Everything else works without an account.
+- A monthly usage limit, with a meter in the assistant and a Plan and usage page
 - A copy of every board in one download
 
 ### Changed

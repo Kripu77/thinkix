@@ -173,7 +173,7 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
     return respond(
       opened.status === 'busy'
         ? refuse(409, 'Another reply is still running. Wait for it to finish, then send this again.')
-        : refuseUntil(opened.allowance.resetsAt, 'That was not sent, because this month’s AI is used up.'),
+        : refuseUntil(opened.allowance.resetsAt, 'That was not sent, because you’ve reached your usage limit.'),
     );
   }
 

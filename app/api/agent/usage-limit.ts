@@ -93,7 +93,7 @@ export async function refuseTooMany(address: string, visitorId: string, isGuest:
       return refuseUntil(midnight, 'Today’s limit for everyone is used up. Try again after midnight UTC.');
     }
     if (isGuest && (addressTotal ?? 0) >= GUEST_ADDRESS_DAILY_LIMIT) {
-      return refuseUntil(midnight, 'Guests on your network have used today’s AI. Sign in, or try again after midnight UTC.', 401);
+      return refuseUntil(midnight, 'Your network has reached today’s limit for guests. Sign in, or try again after midnight UTC.', 401);
     }
   } catch (error) {
     console.error('[agent] usage limit', error);

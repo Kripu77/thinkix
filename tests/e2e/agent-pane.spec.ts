@@ -636,7 +636,7 @@ test.describe('monthly allowance', () => {
     await expect(notice).toBeHidden();
 
     await sendWith(0.86, 5);
-    await expect(notice).toHaveText('You have used 86% of this month’s AI. It starts again on 14 March.');
+    await expect(notice).toHaveText('You have used 86% of your usage limit. It resets on 14 March.');
     await expect(announced.filter({ hasText: '85%' })).toHaveCount(1);
 
     await sendWith(0.96, 1);
@@ -644,7 +644,7 @@ test.describe('monthly allowance', () => {
     await expect(meter).toHaveText('96% used · about 1 message left');
 
     await sendWith(1, 0);
-    await expect(notice).toContainText('That’s all your AI for this month');
+    await expect(notice).toContainText('You’ve reached your usage limit');
     const prompt = page.getByTestId('agent-prompt-textarea');
     await expect(prompt).toHaveAttribute('placeholder', 'Ask again on 14 March');
     await prompt.fill('One more');

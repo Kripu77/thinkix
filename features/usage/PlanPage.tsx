@@ -31,13 +31,13 @@ function MonthlyUsage() {
     <>
       <p className="flex flex-wrap items-baseline gap-x-2.5">
         <b className="text-5xl font-semibold tracking-tight tabular-nums">{getUsedPercent(usage)}%</b>
-        of this month’s AI used
+        of your monthly limit used
       </p>
       <UsageMeter usage={usage} />
       <p className="text-sm text-muted-foreground">
         {!isUsedUp(usage) && `Enough for ${describeMessagesLeft(usage)}. `}
         {usage.resetsAt
-          ? `Starts again on ${formatResetDate(usage.resetsAt)}.`
+          ? `Resets on ${formatResetDate(usage.resetsAt)}.`
           : 'Your month starts with your first message.'}
       </p>
     </>
@@ -98,7 +98,7 @@ export function PlanPage({ account }: { account?: ReactNode }) {
         </div>
         <SupportButton />
       </section>
-      <section aria-label="AI this month" className="flex min-h-30 flex-col sm:min-h-24 gap-2.5">
+      <section aria-label="Usage this month" className="flex min-h-30 flex-col sm:min-h-24 gap-2.5">
         <MonthlyUsage />
       </section>
       <BoardCopy />

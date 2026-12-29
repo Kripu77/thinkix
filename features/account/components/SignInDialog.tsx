@@ -64,8 +64,8 @@ export function SignInDialog() {
         <DialogHeader>
           <DialogTitle>Sign in to Thinkix</DialogTitle>
           <DialogDescription>
-            You get about {MONTHLY_MESSAGES.free} AI messages a month instead of {MONTHLY_MESSAGES.guest}. Everything
-            else works without an account.
+            Send the assistant about {MONTHLY_MESSAGES.free} messages a month instead of {MONTHLY_MESSAGES.guest}.
+            Everything else works without an account.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
