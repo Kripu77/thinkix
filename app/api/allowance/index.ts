@@ -9,7 +9,16 @@ import { findMonth, type Month } from './month';
 import type { StepRecord } from '../agent/models';
 
 export type Plan = 'guest' | 'free' | 'pro';
-export type Person = { plan: 'guest'; id: string } | { plan: 'free' | 'pro'; id: string; userId: string; since: Date };
+interface Member {
+  id: string;
+  userId: string;
+  since: Date;
+}
+
+export type Person =
+  | { plan: 'guest'; id: string }
+  | ({ plan: 'free' } & Member)
+  | ({ plan: 'pro'; name: string } & Member);
 
 export interface Allowance {
   plan: Plan;

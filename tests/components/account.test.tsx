@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { AccountMenuItems, SignInDialog, useAccountStore } from '@/features/account';
+import { useAgentStore } from '@/features/agent/agent-store';
 import { DropdownMenu, DropdownMenuContent, Toaster } from '@thinkix/ui';
 
 const answer = vi.fn();
@@ -50,9 +51,11 @@ it('notices a sign-out in another tab when this one is looked at again', async (
   document.dispatchEvent(new Event('visibilitychange'));
   await waitFor(() => expect(screen.getByText('Sign out')).toBeInTheDocument());
 
+  useAgentStore.setState({ city: 'Sydney, AU' });
   answer.mockClear();
   answer.mockImplementation(async () => Response.json(null));
   document.dispatchEvent(new Event('visibilitychange'));
   await waitFor(() => expect(screen.getByText('Sign in')).toBeInTheDocument());
   expect(answer.mock.calls.map(([url]) => url)).toEqual(['/api/auth/get-session', '/api/agent']);
+  expect(useAgentStore.getState().city).toBeUndefined();
 });

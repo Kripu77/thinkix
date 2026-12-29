@@ -228,7 +228,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
     const payer = createId();
     const createPro = async (since: string): Promise<Person> => {
       const { id } = await createMember();
-      return { plan: 'pro', id: payer, userId: id, since: new Date(since) };
+      return { plan: 'pro', id: payer, userId: id, name: 'Ada', since: new Date(since) };
     };
     await spend(await createPro('2027-02-05'), cents(200));
     const returned = await createPro('2027-02-10');

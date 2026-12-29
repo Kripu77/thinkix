@@ -22,27 +22,34 @@ import {
 import { after } from 'next/server';
 import { z } from 'zod';
 import { USAGE_HEADER, toolSchemas, type AskOutput } from '@thinkix/ai';
-import { SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
+import { SYSTEM_PROMPT, boardContextSchema, describePerson, formatBoardContext } from '@thinkix/ai/prompts';
 import { webSearch } from '@thinkix/ai/tools';
-import { openRequest, type OpenRequest } from '../allowance';
+import { openRequest, type OpenRequest, type Person } from '../allowance';
 import { readPerson } from '../auth/auth';
 import { isDatabaseConfigured } from '../db/client';
 import { hideValues } from '../db/hide-values';
 import { resolveVisitor } from '../visitor';
 import { createMeter, MODEL, sizeRequest, type StepRecord } from './models';
 import { recordReply } from './reply-store';
-import { readUsage, toUsage } from './usage';
+import { readStatus, toUsage } from './usage';
 import { addToDailyTotals, hashAddress, isUsageLimitReady, refuseTooMany, refuseUntil } from './usage-limit';
 
 const MAX_BODY_BYTES = 4_300_000;
 const MAX_SERVER_STEPS = 10;
 const MAX_REPLY_MS = 285_000;
 
-const INSTRUCTIONS: SystemModelMessage = {
+const toInstruction = (content: string): SystemModelMessage => ({
   role: 'system',
-  content: SYSTEM_PROMPT,
+  content,
   providerOptions: MODEL.instructionOptions,
-};
+});
+
+const FOR_EVERYONE = toInstruction(SYSTEM_PROMPT);
+
+function writeInstructions(person: Person): SystemModelMessage[] {
+  if (person.plan !== 'pro' || !person.name.trim()) return [FOR_EVERYONE];
+  return [FOR_EVERYONE, toInstruction(describePerson(person.name))];
+}
 
 const TOOLS = {
   draw: tool({
@@ -126,7 +133,7 @@ export async function GET(request: Request) {
   const model = { name: MODEL.name };
   if (!visitor || !readApiKey() || !isUsageLimitReady()) return Response.json({ isConfigured: false, model });
 
-  const response = Response.json({ isConfigured: true, model, usage: await readUsage(request, visitor.id) });
+  const response = Response.json({ isConfigured: true, model, ...(await readStatus(request, visitor.id)) });
   response.headers.append('Set-Cookie', visitor.setCookie);
   return response;
 }
@@ -180,7 +187,7 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
   const charge = createCharge(opened?.request, isGuest ? address : undefined, parsed.data.replyId);
   let isStreaming = false;
   try {
-    const response = await streamReply({ ...parsed.data, apiKey, connection: request.signal, visitorId, charge });
+    const response = await streamReply({ ...parsed.data, apiKey, connection: request.signal, visitorId, person, charge });
     isStreaming = response.ok;
     return respond(response);
   } finally {
@@ -238,11 +245,12 @@ interface ReplyRequest {
   apiKey: string;
   connection: AbortSignal;
   visitorId: string;
+  person: Person;
   charge: ReturnType<typeof createCharge>;
 }
 
 async function streamReply(request: ReplyRequest): Promise<Response> {
-  const { apiKey, connection, visitorId, replyId, charge } = request;
+  const { apiKey, connection, visitorId, person, replyId, charge } = request;
   const validated = await safeValidateUIMessages({
     messages: request.messages,
     dataSchemas: { context: boardContextSchema },
@@ -291,7 +299,7 @@ async function streamReply(request: ReplyRequest): Promise<Response> {
 
   const result = streamText({
     model: wrapLanguageModel({ model: createAnthropic({ apiKey })(MODEL.id), middleware: meter.middleware }),
-    instructions: INSTRUCTIONS,
+    instructions: writeInstructions(person),
     messages,
     tools,
     maxOutputTokens: MODEL.maxOutputTokens,
