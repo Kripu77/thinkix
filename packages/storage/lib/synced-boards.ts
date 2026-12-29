@@ -42,8 +42,15 @@ function openCanvasDoc(row: BoardDto, { docId }: SyncMark, stored: Uint8Array): 
 // A tab with older code saves the row and leaves the document behind.
 async function keepStrayRow(row: BoardDto, mark: SyncMark, doc: BoardDoc): Promise<void> {
   if (mark.rowUpdatedAt === row.updatedAt || isSameContent(row.elements, doc.read())) return;
-  await addSecondCopy(row);
+  await addSecondCopy((await isOfThisAccount(mark)) ? row : { ...row, isLocalOnly: true });
 }
+
+async function stopSyncingBoard(mark: SyncMark): Promise<void> {
+  await Promise.all([db.syncMarks.delete(mark.boardId), db.syncDocs.delete(mark.boardId)]);
+  if (!(await isOfThisAccount(mark))) await db.boards.update(mark.boardId, { isLocalOnly: true });
+}
+
+const isOfThisAccount = async ({ accountId }: SyncMark) => accountId === (await readSyncAccount());
 
 export async function recordSave(
   row: BoardDto,
@@ -57,7 +64,7 @@ export async function recordSave(
   }
   const stored = (await db.syncDocs.get(row.id))?.doc;
   if (!stored) {
-    await db.syncMarks.delete(row.id);
+    await stopSyncingBoard(mark);
     return;
   }
 
@@ -86,7 +93,7 @@ export const openSyncedDoc = (boardId: string, leftRoomId?: string) =>
     if (!row || !mark || !stored) return undefined;
     const merged = BoardDoc.from(stored.doc);
     if (!merged.isSeeded) {
-      await Promise.all([db.syncMarks.delete(boardId), db.syncDocs.delete(boardId)]);
+      await stopSyncingBoard(mark);
       return undefined;
     }
 

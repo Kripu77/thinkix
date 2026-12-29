@@ -74,8 +74,8 @@ async function saveContent(
     const openKey = roomId && roomKey(roomId);
     if (openKey && !rooms.some(({ key, isDetached }) => key === openKey && !isDetached)) return false;
 
-    await recordSave(stored, content);
     await db.boards.put({ ...stored, ...content });
+    await recordSave(stored, content);
     const isEdited = rooms.length > 0 && content.elements && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
     if (isEdited) await detachRooms(id, openKey);
     return true;
@@ -87,8 +87,8 @@ const updateRow = (id: string, changes: Partial<BoardDto> & { updatedAt: number 
   db.transaction('rw', BOARD_TABLES, async () => {
     const stored = await db.boards.get(id);
     if (!stored) return;
-    await recordSave(stored, changes);
     await db.boards.put({ ...stored, ...changes });
+    await recordSave(stored, changes);
   });
 
 function mapBoardDtoToBoard(boardDto: BoardDto): Board {
