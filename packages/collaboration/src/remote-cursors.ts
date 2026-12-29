@@ -1,10 +1,5 @@
-import {
-  PlaitBoard,
-  toHostPoint,
-  toHostPointFromViewBoxPoint,
-  toScreenPointFromHostPoint,
-  toViewBoxPoint,
-} from '@plait/core';
+import { PlaitBoard } from '@plait/core';
+import { toClientPoint } from '@thinkix/plait-utils';
 import { readPresence, type Cursor } from './presence';
 import type { CollaborationUser } from './types';
 import { toUser } from './user-identity';
@@ -36,15 +31,6 @@ export function trackRemoteCursors(previous: RemoteCursors, peers: readonly Remo
     next.set(connectionId, { user, cursor, lastMovedAt: hasMoved ? now : known.lastMovedAt });
   }
   return next;
-}
-
-export function toBoardCursor(board: PlaitBoard, clientX: number, clientY: number): Cursor {
-  const [x, y] = toViewBoxPoint(board, toHostPoint(board, clientX, clientY));
-  return { x, y };
-}
-
-export function toClientPoint(board: PlaitBoard, x: number, y: number) {
-  return toScreenPointFromHostPoint(board, toHostPointFromViewBoxPoint(board, [x, y]));
 }
 
 export function placeRemoteCursors(board: PlaitBoard, cursors: RemoteCursors, now: number) {

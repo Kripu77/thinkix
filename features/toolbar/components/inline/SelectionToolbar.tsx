@@ -6,14 +6,11 @@ import {
   getSelectedElements,
   PlaitElement,
   getRectangleByElements,
-  toHostPointFromViewBoxPoint,
-  toScreenPointFromHostPoint,
   isDragging,
   isMovingElements,
   isSelectionMoving,
   PlaitBoard,
   Path,
-  type Point,
   Transforms,
 } from '@plait/core';
 import { PropertyTransforms, StrokeStyle } from '@plait/common';
@@ -26,7 +23,7 @@ import {
   DrawTransforms,
 } from '@plait/draw';
 import { MindElement } from '@plait/mind';
-import { applyFontFamily, applyFontSize, applyTextColor, applyTextMark, isFrame } from '@thinkix/plait-utils';
+import { applyFontFamily, applyFontSize, applyTextColor, applyTextMark, isFrame, toClientPoint } from '@thinkix/plait-utils';
 import { isNoColor, cn, Button, HeldContent, Hint, LogoMark } from '@thinkix/ui';
 import { useFloating, flip, offset, shift } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';
@@ -119,10 +116,8 @@ export function SelectionToolbar() {
   useEffect(() => {
     if (!showToolbar) return;
 
-    const toScreenPoint = (point: Point) =>
-      toScreenPointFromHostPoint(board, toHostPointFromViewBoxPoint(board, point));
-    const [left, top] = toScreenPoint([x, y]);
-    const [right, bottom] = toScreenPoint([x + width, y + height]);
+    const [left, top] = toClientPoint(board, x, y);
+    const [right, bottom] = toClientPoint(board, x + width, y + height);
 
     refs.setPositionReference({
       getBoundingClientRect: () => new DOMRect(left, top - nameHeight, right - left, bottom - top + nameHeight),

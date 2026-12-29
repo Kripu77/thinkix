@@ -96,6 +96,7 @@
         "@liveblocks/react": "3.14.1",
         "@liveblocks/yjs": "3.14.1",
         "@phosphor-icons/react": "2.1.10",
+        "@thinkix/plait-utils": "workspace:*",
         "@thinkix/shared": "workspace:*",
         "unique-names-generator": "4.7.1",
         "y-indexeddb": "9.0.12",

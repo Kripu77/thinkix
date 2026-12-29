@@ -10,8 +10,8 @@ import {
   type Point,
 } from '@plait/core';
 import type { Camera } from '@/features/board/utils/camera';
-import { toBoardCursor } from '@thinkix/collaboration';
 import type { CommentPlace } from '@thinkix/collaboration/comments';
+import { toBoardPoint } from '@thinkix/plait-utils';
 
 function attach(board: PlaitBoard, point: Point, element?: PlaitElement): CommentPlace {
   const [x, y] = point;
@@ -23,7 +23,7 @@ function attach(board: PlaitBoard, point: Point, element?: PlaitElement): Commen
 }
 
 export function toPlace(board: PlaitBoard, clientX: number, clientY: number): CommentPlace {
-  const { x, y } = toBoardCursor(board, clientX, clientY);
+  const [x, y] = toBoardPoint(board, clientX, clientY);
   return attach(board, [x, y], getHitElementByPoint(board, [x, y], undefined, false));
 }
 

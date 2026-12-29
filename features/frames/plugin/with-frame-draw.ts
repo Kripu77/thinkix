@@ -11,12 +11,10 @@ import {
   getSelectedElements,
   idCreator,
   isMainPointer,
-  toHostPoint,
-  toViewBoxPoint,
   type Point,
 } from '@plait/core';
 import { RESIZE_HANDLE_DIAMETER, getRectangleResizeHandleRefs, withResize } from '@plait/common';
-import { getFrameRect, getFrames, insertFrame, isFrame, settleFrame, updateElement } from '@thinkix/plait-utils';
+import { getFrameRect, getFrames, insertFrame, isFrame, settleFrame, toBoardPoint, updateElement } from '@thinkix/plait-utils';
 import { FRAME_POINTER } from '@/shared/constants';
 import { editFrameName } from './frame-component';
 import { getFramePoints } from './frame-shape';
@@ -62,7 +60,7 @@ export function withFrameDraw(board: PlaitBoard): PlaitBoard {
   let preview: SVGGElement | null = null;
 
   const isActive = () => PlaitBoard.isPointer(board, FRAME_POINTER) && !PlaitBoard.isReadonly(board);
-  const toPoint = ({ x, y }: PointerEvent) => toViewBoxPoint(board, toHostPoint(board, x, y));
+  const toPoint = ({ x, y }: PointerEvent) => toBoardPoint(board, x, y);
 
   const getPoints = ({ start, end, isWide }: Drawing): [Point, Point] | null => {
     const reach = distanceBetweenPointAndPoint(...start, ...end) * board.viewport.zoom;

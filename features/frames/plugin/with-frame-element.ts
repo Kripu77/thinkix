@@ -5,12 +5,10 @@ import {
   getHitElementByPoint,
   getSelectedElements,
   isHitSelectedRectangle,
-  toHostPoint,
-  toViewBoxPoint,
   type PlaitElement,
   type Point,
 } from '@plait/core';
-import { FRAME_TYPE, getFrameRect, isFrame, type Frame } from '@thinkix/plait-utils';
+import { FRAME_TYPE, getFrameRect, isFrame, toBoardPoint, type Frame } from '@thinkix/plait-utils';
 import { ERASER_POINTER } from '@/shared/constants';
 import { FrameComponent, editFrameName, isOnFrameName } from './frame-component';
 
@@ -29,7 +27,7 @@ export function withFrameElement(board: PlaitBoard): PlaitBoard {
   const {
     drawElement, getRectangle, isHit, isRectangleHit, getOneHitElement, isMovable, isAlign, canAddToGroup, pointerDown, dblClick,
   } = board;
-  const toPoint = ({ x, y }: MouseEvent) => toViewBoxPoint(board, toHostPoint(board, x, y));
+  const toPoint = ({ x, y }: MouseEvent) => toBoardPoint(board, x, y);
 
   board.drawElement = (context) => (isFrameType(context.element) ? FrameComponent : drawElement(context));
 

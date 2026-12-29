@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import { useUpdateMyPresence } from '@liveblocks/react';
 import { PlaitBoard } from '@plait/core';
-import { observeBoardGeometry, toBoardCursor } from '../remote-cursors';
+import { toBoardPoint } from '@thinkix/plait-utils';
+import { observeBoardGeometry } from '../remote-cursors';
 
 export function useSharedCursor(board: PlaitBoard | null): void {
   const updateMyPresence = useUpdateMyPresence();
@@ -17,7 +18,9 @@ export function useSharedCursor(board: PlaitBoard | null): void {
     const publish = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
-        if (pointer) updateMyPresence({ cursor: toBoardCursor(board, pointer.clientX, pointer.clientY) });
+        if (!pointer) return;
+        const [x, y] = toBoardPoint(board, pointer.clientX, pointer.clientY);
+        updateMyPresence({ cursor: { x, y } });
       });
     };
     const handlePointerMove = ({ target, clientX, clientY }: PointerEvent) => {

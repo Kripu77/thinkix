@@ -2,7 +2,8 @@ import { act, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlaitBoard } from '@plait/core';
 import { CursorOverlay, useSharedCursor } from '@thinkix/collaboration';
-import { placeRemoteCursors, toBoardCursor, trackRemoteCursors } from '../src/remote-cursors';
+import { toBoardPoint } from '@thinkix/plait-utils';
+import { placeRemoteCursors, trackRemoteCursors } from '../src/remote-cursors';
 
 const { liveblocks } = vi.hoisted(() => ({
   liveblocks: { others: [] as unknown[], updateMyPresence: vi.fn() },
@@ -112,15 +113,15 @@ describe('cursors', () => {
     ['a zoomed desktop', { frame: new DOMRect(0, 60, 1600, 900), zoom: 0.5, viewBox: { x: -300, y: -40 } }],
     ['a panned board', { frame: new DOMRect(8, 8, 900, 700), zoom: 1, viewBox: { x: 0, y: 0 }, scroll: { left: 150, top: 80 } }],
   ])('shows the peer at the same board point on %s', (_name, receiverGeometry) => {
-    const cursor = toBoardCursor(board, 410, 320);
+    const [x, y] = toBoardPoint(board, 410, 320);
     const { board: receiver } = createFakeBoard(receiverGeometry);
     const { frame, zoom, viewBox, scroll: pan = { left: 0, top: 0 } } = { scroll: undefined, ...receiverGeometry };
 
-    const [placed] = placeRemoteCursors(receiver, trackRemoteCursors(new Map(), [peer(0, { cursor })], 0), 0);
+    const [placed] = placeRemoteCursors(receiver, trackRemoteCursors(new Map(), [peer(0, { cursor: { x, y } })], 0), 0);
 
-    expect(cursor).toEqual({ x: 300, y: 200 });
+    expect([x, y]).toEqual([300, 200]);
     expect(placed).toMatchObject({ x: (300 - viewBox.x) * zoom - pan.left, y: (200 - viewBox.y) * zoom - pan.top });
-    expect(toBoardCursor(receiver, placed.x + frame.x, placed.y + frame.y)).toEqual(cursor);
+    expect(toBoardPoint(receiver, placed.x + frame.x, placed.y + frame.y)).toEqual([x, y]);
   });
 
   it('leaves out cursors outside the visible board', () => {

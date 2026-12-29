@@ -1,5 +1,6 @@
 import type { PlaitBoard } from '@plait/core';
-import { toClientPoint, type LaserPoint } from '@thinkix/collaboration';
+import type { LaserPoint } from '@thinkix/collaboration';
+import { toClientPoint } from '@thinkix/plait-utils';
 import { LaserTrail } from '@/features/board/utils';
 
 const BUFFER_MS = 100;
