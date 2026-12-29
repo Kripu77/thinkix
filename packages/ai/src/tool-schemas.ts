@@ -79,7 +79,7 @@ const web_search = {
 
 const ask = {
   description:
-    'Ask the person up to three short questions with choices, and wait for the answers. They can also type their own. The answers come back in the order you asked. An empty one was skipped: carry on with your best guess and do not ask again.',
+    'Ask the person up to three short questions with choices, and wait for the answers. They can also type their own. The answers come back in the order you asked. An empty one was skipped, so do not ask again. If you were asking permission, that means no. Otherwise carry on with your best guess.',
   parameters: z.object({
     questions: z
       .array(
