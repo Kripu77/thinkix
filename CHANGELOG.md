@@ -18,6 +18,8 @@ All notable changes to Thinkix will be documented in this file.
 ### Changed
 
 - The assistant runs on Claude Haiku 5.5 with the server's key. Each visitor gets 40 requests a day.
+- The assistant rests until midnight UTC once the whole site has cost `DAILY_AI_LIMIT_USD` that day.
+- The assistant knows your local date, time and time zone.
 
 ## 0.1.0-alpha
 
