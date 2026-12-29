@@ -65,7 +65,6 @@ it.each([
   ['frame "Both" a b', [OLD, ['Both', ['a', 'b', 'ab']]]],
   ['frame "Pair" left', [OLD, ['Pair', ['left', 'right']]]],
   ['frame "One" c && frame "Two" b', [OLD, ['One', ['c']], ['Two', ['b']]]],
-  ['frame "Whole diagram" a', [OLD, ['Whole diagram', ['a', 'b', 'c', 'ab', 'bc']]]],
 ])('%s', async (command, frames) => {
   const { board, output } = await run(command);
   expect(output).toMatchObject({ exitCode: 0 });
@@ -86,4 +85,17 @@ it.each([
   const { board, output } = await run(command);
   expect(output).toMatchObject({ exitCode: 1, text: expect.stringContaining(reason) });
   expect(board.children).toEqual(ELEMENTS);
+});
+
+it.each([
+  ['patch b at=2150,50', [['Old', ['held', 'b']]]],
+  ['patch held at=600,600', [['Old', []]]],
+  ['patch old at=3000,0', [['Old', ['held']]]],
+])('%s keeps each frame with what is in it', async (command, frames) => {
+  const { board, output } = await run(command);
+  expect(output).toMatchObject({ exitCode: 0 });
+  expect(listFrames(board)).toEqual(frames);
+  const [frame, held] = ['old', 'held'].map((id) => board.children.find((item) => item.id === id)!);
+  if (command.includes('old')) expect([frame.points![0], held.points![0]]).toEqual([[3000, 0], [3100, 0]]);
+  expect(board.history.undos).toHaveLength(1);
 });

@@ -21,7 +21,7 @@ import {
 } from '@/features/board/utils';
 import { findElement } from '../tools/element-tree';
 import type { RunToolOutput } from '../tools/result-types';
-import { serializeWithDiagram } from '../tools/serializer';
+import { serializeWithPlace } from '../tools/serializer';
 import { DrawingField } from './drawing-field';
 import { layoutDrawing, type PlacedElement } from './layout';
 
@@ -105,7 +105,7 @@ export class BoardDrawing {
       return { type: 'run-result', exitCode: 1, text, summary: 'Nothing was drawn' };
     }
 
-    const lines = serializeWithDiagram(elements.filter(({ type }) => type !== 'arrow-line'), this.board.children);
+    const lines = serializeWithPlace(elements.filter(({ type }) => type !== 'arrow-line'), this.board.children);
     if (this.parser.isTooLong) lines.push(`[warning] Only the first ${MAX_LINES} lines were drawn.`);
     const title = this.getTitle();
     const summary = title ? `Drew “${title}”` : 'Drew on the board';

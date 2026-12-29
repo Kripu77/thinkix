@@ -10,11 +10,6 @@ interface LineEnds {
   targetId: string | null;
 }
 
-export interface DiagramGroup {
-  id: string;
-  elementIds: Set<string>;
-}
-
 const PROXIMITY_BUFFER = 20;
 
 function findNearbyGeometry(
@@ -47,44 +42,4 @@ export function resolveLineEnds(line: LineElement, elements: PlaitElement[]): Li
   }
 
   return { sourceId, targetId };
-}
-
-function collectConnected(
-  startId: string,
-  neighbours: Map<string, Set<string>>,
-): Set<string> {
-  const connected = new Set([startId]);
-  for (const id of connected) {
-    neighbours.get(id)?.forEach((neighbour) => connected.add(neighbour));
-  }
-  return connected;
-}
-
-export function detectDiagrams(elements: PlaitElement[]): DiagramGroup[] {
-  const connections = elements
-    .filter((element) => element.type === 'arrow-line')
-    .map((line) => ({ lineId: line.id, ...resolveLineEnds(line, elements) }));
-
-  const neighbours = new Map<string, Set<string>>();
-  const connect = (from: string, to: string) => {
-    neighbours.set(from, (neighbours.get(from) ?? new Set()).add(to));
-  };
-  for (const { sourceId, targetId } of connections) {
-    if (!sourceId || !targetId || sourceId === targetId) continue;
-    connect(sourceId, targetId);
-    connect(targetId, sourceId);
-  }
-
-  const diagramByNodeId = new Map<string, DiagramGroup>();
-  for (const nodeId of neighbours.keys()) {
-    if (diagramByNodeId.has(nodeId)) continue;
-    const diagram = { id: nodeId, elementIds: collectConnected(nodeId, neighbours) };
-    diagram.elementIds.forEach((id) => diagramByNodeId.set(id, diagram));
-  }
-
-  for (const { lineId, sourceId, targetId } of connections) {
-    if (sourceId && targetId) diagramByNodeId.get(sourceId)?.elementIds.add(lineId);
-  }
-
-  return [...new Set(diagramByNodeId.values())];
 }

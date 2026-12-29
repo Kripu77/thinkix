@@ -1,4 +1,4 @@
-type ChainOperator = '|' | '&&' | '||' | ';';
+type ChainOperator = '|' | '&&' | '||' | ';' | '\n';
 
 interface ChainStep {
   command: string;
@@ -6,7 +6,7 @@ interface ChainStep {
 }
 
 const QUOTED = String.raw`"[^"\\]*(?:\\[\s\S][^"\\]*)*"?|(?<!\w)'[^'\\]*(?:\\[\s\S][^'\\]*)*'?`;
-const CHAIN_TOKEN = new RegExp(String.raw`${QUOTED}|(\|\||&&|\||;)`, 'g');
+const CHAIN_TOKEN = new RegExp(String.raw`${QUOTED}|(\|\||&&|\||;|\n)`, 'g');
 const ARGUMENT = new RegExp(String.raw`(?:${QUOTED}|[^ \t])+`, 'g');
 const QUOTED_ARGUMENT = /^([\w-]+=)?(["'])([\s\S]*)\2$/;
 

@@ -1,13 +1,15 @@
-import type { PlaitElement } from '@plait/core';
+import { RectangleClient, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { Node, type Descendant } from 'slate';
 import { getFrameRect, isFrame } from '@thinkix/plait-utils';
 import { STICKY_FILL_TO_COLOR } from '@/shared/constants';
-import { detectDiagrams, resolveLineEnds } from './connection-graph';
+import { getShapeName } from '../drawing/shapes';
+import { resolveLineEnds } from './connection-graph';
+import { readOutline, walkParts, type Part } from './outline';
 
 type Detail = 'summary' | 'full';
 
-interface TextLeaf {
+export interface TextLeaf {
   text: string;
   bold?: boolean;
   italic?: boolean;
@@ -24,11 +26,6 @@ export interface TextBody {
 
 const ICON = /[\ue000-\uf8ff]\u2002?/g;
 const MAX_LISTED_ELEMENTS = 100;
-
-const SHAPE_ALIASES: Record<string, string> = {
-  [BasicShapes.rectangle]: 'rect',
-  [BasicShapes.roundRectangle]: 'roundRect',
-};
 
 const ELEMENT_REFERENCE_PREFIXES = new Set([
   'shape',
@@ -72,7 +69,7 @@ function getStickyColor(element: PlaitElement): string | undefined {
 }
 
 export function getTextBody(element: PlaitElement): TextBody | undefined {
-  const body = getElementCategory(element) === 'mind' ? element.data?.topic : element.text;
+  const body = { mind: element.data?.topic, line: element.texts?.[0]?.text }[getElementCategory(element)] ?? element.text;
   return Array.isArray(body?.children) ? body : undefined;
 }
 
@@ -80,10 +77,6 @@ export function getElementText(element: PlaitElement): string {
   if (isFrame(element)) return element.name;
   const body = getTextBody(element);
   return body ? Node.string(body as unknown as Descendant).replace(ICON, '') : '';
-}
-
-function pluralize(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? '' : 's'}`;
 }
 
 function getAnnotations(element: PlaitElement, detail: Detail): string {
@@ -109,23 +102,21 @@ function getTextFormatting(element: PlaitElement): string {
     .join('');
 }
 
+function getPlace({ points }: PlaitElement, detail: Detail): string {
+  if (detail === 'summary' || !points?.length) return '';
+  const { x, y, width, height } = RectangleClient.getRectangleByPoints(points);
+  const size = points.length > 1 ? ` size ${Math.round(width)}x${Math.round(height)}` : '';
+  return ` at ${Math.round(x)},${Math.round(y)}${size}`;
+}
+
 function serializeGeometry(element: PlaitElement, detail: Detail): string {
   const category = getElementCategory(element);
-  const isShape = category === 'shape';
-  const alias = isShape ? ` ${SHAPE_ALIASES[element.shape] ?? element.shape ?? 'rect'}` : '';
+  const alias = category === 'shape' ? ` ${getShapeName(element.shape) ?? element.shape}` : '';
   const stickyColor = category === 'sticky' ? ` color:${getStickyColor(element)}` : '';
 
-  let layout = '';
-  if (detail === 'full') {
-    const [[x1, y1], [x2, y2]] = element.points ?? [[0, 0], [0, 0]];
-    layout = ` at ${Math.round(Math.min(x1, x2))},${Math.round(Math.min(y1, y2))}`;
-    if (isShape) {
-      layout += ` size ${Math.round(Math.abs(x2 - x1))}x${Math.round(Math.abs(y2 - y1))}`;
-    }
-  }
-
   const formatting = detail === 'full' ? getTextFormatting(element) : '';
-  return `${category}:${element.id}${alias} "${getElementText(element)}"${layout}${stickyColor}${formatting}`;
+  const text = getElementText(element);
+  return `${category}:${element.id}${alias}${text && ` "${text}"`}${getPlace(element, detail)}${stickyColor}${formatting}`;
 }
 
 function serializeMindBranches(children: PlaitElement[] = [], depth = 2): string[] {
@@ -144,7 +135,7 @@ function serializeMind(element: PlaitElement, detail: Detail): string {
     return `mind:${element.id} "${text}" children:${childCount}${annotations}`;
   }
   return [
-    `mind:${element.id}${annotations}`,
+    `mind:${element.id}${getPlace(element, detail)}${annotations}`,
     `  root: "${text}"`,
     ...(childCount > 0 ? [`  children: ${childCount}`] : []),
     ...serializeMindBranches(element.children),
@@ -174,107 +165,59 @@ export function serializeElement(
     case 'line': {
       const { sourceId, targetId } = resolveLineEnds(element, allElements);
       const ends = sourceId && targetId ? `id:${sourceId} -> id:${targetId}` : '(unconnected)';
-      return `line:${element.id} ${ends}${annotations}`;
+      const label = getElementText(element);
+      return `line:${element.id}${label && ` "${label}"`} ${ends}${annotations}`;
     }
     default:
-      return `${element.type}:${element.id}${annotations}`;
+      return `${element.type}:${element.id}${getPlace(element, detail)}${annotations}`;
   }
 }
 
-interface GroupedElements {
-  diagrams: Array<{
-    id: string;
-    shapes: PlaitElement[];
-    lines: PlaitElement[];
-    other: PlaitElement[];
-  }>;
-  standalone: PlaitElement[];
-  minds: PlaitElement[];
+export function getElementName(element: PlaitElement): string {
+  return getElementText(element).replace(/\s+/g, ' ').trim();
 }
 
-export function groupElementsByDiagram(elements: PlaitElement[]): GroupedElements {
-  const diagrams: GroupedElements['diagrams'] = [];
-  const diagramByElementId = new Map<string, GroupedElements['diagrams'][number]>();
-  for (const { id, elementIds } of detectDiagrams(elements)) {
-    const diagram = { id, shapes: [], lines: [], other: [] };
-    diagrams.push(diagram);
-    elementIds.forEach((elementId) => diagramByElementId.set(elementId, diagram));
-  }
-
-  const grouped: GroupedElements = { diagrams, standalone: [], minds: [] };
-  for (const element of elements) {
-    const category = getElementCategory(element);
-    const diagram = diagramByElementId.get(element.id);
-    if (category === 'mind') grouped.minds.push(element);
-    else if (!diagram) grouped.standalone.push(element);
-    else if (category === 'shape' || category === 'text') diagram.shapes.push(element);
-    else if (category === 'line') diagram.lines.push(element);
-    else diagram.other.push(element);
-  }
-
-  grouped.diagrams = diagrams.filter(
-    ({ shapes, lines, other }) => shapes.length + lines.length + other.length > 0,
-  );
-  return grouped;
+function getHeading({ element, parts }: Part): string {
+  const [first] = parts;
+  const isHeaded =
+    first && getElementCategory(first.element) === 'text' && parts.every(({ rect }) => rect.x >= first.rect.x);
+  return getElementName(element) || (isHeaded ? getElementName(first.element) : '');
 }
 
-export function describeDiagram(shapeCount: number, lineCount: number): string {
-  return `${pluralize(shapeCount, 'shape')}, ${pluralize(lineCount, 'line')}`;
+function getRow({ row, inside }: Part): string {
+  return row && row !== inside?.row ? ` row:"${getElementName(row.element)}"` : '';
 }
 
-export function serializeElementsGrouped(elements: PlaitElement[]): string {
-  const { diagrams, standalone, minds } = groupElementsByDiagram(elements);
-  const output: string[] = [];
+export function serializeOutline(elements: PlaitElement[]): string {
+  const summarize = (element: PlaitElement) => serializeElement(element, 'summary', elements);
+  const drawings = readOutline(elements).map(({ parts, arrows }) => [
+    ...[...walkParts(parts)].map(({ part, depth }) => '  '.repeat(depth) + summarize(part.element) + getRow(part)),
+    ...arrows.map(summarize),
+  ]);
+
   let remaining = MAX_LISTED_ELEMENTS;
-
-  const list = (group: PlaitElement[], indent = '') => {
-    const listed = group.slice(0, remaining);
-    remaining -= listed.length;
-    output.push(
-      ...listed.map((element) => indent + serializeElement(element, 'summary', elements)),
-    );
-  };
-
-  for (const { id, shapes, lines, other } of diagrams) {
-    if (remaining === 0) break;
-    output.push(`diagram:${id} (${describeDiagram(shapes.length, lines.length)})`);
-    for (const [name, group] of Object.entries({ shapes, lines, other })) {
-      if (group.length === 0 || remaining === 0) continue;
-      output.push(`  ${name}:`);
-      list(group, '    ');
-    }
-  }
-  list(standalone);
-  list(minds);
-
+  const listed = drawings.flatMap((lines) => {
+    const shown = lines.slice(0, remaining);
+    remaining -= shown.length;
+    return shown.length > 0 ? [shown.join('\n')] : [];
+  });
   const hiddenCount = elements.length - (MAX_LISTED_ELEMENTS - remaining);
-  if (hiddenCount > 0) output.push(`... (${hiddenCount} more elements)`);
-  return output.join('\n');
+  if (hiddenCount > 0) listed.push(`... (${hiddenCount} more elements)`);
+  return listed.join('\n\n');
 }
 
-function createDiagramLabels(elements: PlaitElement[]): Map<string, string> {
-  const elementById = new Map(elements.map((element) => [element.id, element]));
-  const labels = new Map<string, string>();
-
-  for (const { id, elementIds } of detectDiagrams(elements)) {
-    const types = [...elementIds].map((elementId) => elementById.get(elementId)?.type);
-    const shapeCount = types.filter((type) => type === 'geometry').length;
-    const lineCount = types.filter((type) => type === 'arrow-line').length;
-    const label = `in diagram:${id} (${describeDiagram(shapeCount, lineCount)})`;
-    elementIds.forEach((elementId) => labels.set(elementId, label));
-  }
-  return labels;
-}
-
-export function serializeWithDiagram(
+export function serializeWithPlace(
   targets: PlaitElement[],
   allElements: PlaitElement[],
   detail: Detail = 'summary',
 ): string[] {
-  const labels = createDiagramLabels(allElements);
+  const placed = readOutline(allElements).flatMap(({ parts }) => [...walkParts(parts)].map(({ part }) => part));
   return targets.map((element) => {
-    const label = labels.get(element.id);
-    const serialized = serializeElement(element, detail, allElements);
-    return label ? `${serialized}\n  ${label}` : serialized;
+    const part = placed.find((other) => other.element === element);
+    const serialized = serializeElement(element, detail, allElements) + (part ? getRow(part) : '');
+    if (!part?.inside) return serialized;
+    const { inside } = part;
+    const heading = getHeading(inside);
+    return `${serialized}\n  in ${getElementCategory(inside.element)}:${inside.element.id}${heading && ` "${heading}"`}`;
   });
 }

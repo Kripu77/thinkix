@@ -72,7 +72,7 @@ describe('comments folder', () => {
   it('lists open comments and says where the resolved ones are', async () => {
     const { text } = await run('ls comments/board-1');
     expect(text.split('\n')).toEqual([
-      'th_1 | open | by "Brave Otter" | "Is this the right step?" | on shape:shape-1 rect "Checkout"',
+      'th_1 | open | by "Brave Otter" | "Is this the right step?" | on shape:shape-1 rectangle "Checkout"',
       'th_3 | open | by "Brave Otter" | "Gone" | on a deleted element',
       'resolved/ (1 comment)',
     ]);

@@ -102,7 +102,8 @@ export const comments: Folder = {
     });
   },
 
-  async search(path, ctx, pattern) {
+  async search(path, ctx, words) {
+    const pattern = words.join(' ');
     const { room, isInResolved, threadId } = locate(path, ctx);
     const matches = (await room.list()).filter(
       ({ id, isResolved, comments: entries }) =>
@@ -133,5 +134,9 @@ export const comments: Folder = {
     await room.setResolved(thread.id, target.isInResolved);
     const verb = target.isInResolved ? 'Resolved' : 'Reopened';
     return succeed(`${verb} ${thread.id}`, { summary: `${verb} a comment by ${describeAuthor(thread.comments[0])}` });
+  },
+
+  async copy() {
+    throw new Error('Comments cannot be copied');
   },
 };

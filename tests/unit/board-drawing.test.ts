@@ -10,7 +10,14 @@ import { getElementText } from '@/features/agent/tools/serializer';
 
 vi.mock('@/features/agent/drawing/elk', () => {
   const elk = new ELK();
-  return { runElk: (graph: ElkNode) => elk.layout(graph) };
+  const layouts = new Map<string, Promise<ElkNode>>();
+  return {
+    runElk: async (graph: ElkNode) => {
+      const key = JSON.stringify(graph);
+      if (!layouts.has(key)) layouts.set(key, elk.layout(graph));
+      return structuredClone(await layouts.get(key));
+    },
+  };
 });
 
 const RIDE_SHARING = `flow right
@@ -193,7 +200,7 @@ describe('drawing on the board', () => {
 
   it('draws finished lines before the rest arrives, and undoes as one step', async () => {
     const drawing = await stream('flow\n  a: First\n  a -> b: Then\n  c: Thi', 5);
-    expect(board.children.map(getElementText)).toEqual(['First', 'b', '']);
+    expect(board.children.map(getElementText)).toEqual(['First', 'b', 'Then']);
 
     const report = await settle(drawing.finish('flow\n  a: First\n  a -> b: Then\n  c: Third'));
     expect(board.children).toHaveLength(4);

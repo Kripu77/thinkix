@@ -12,6 +12,7 @@ import {
   WritableClipboardOperationType,
 } from '@plait/core';
 import { createLogger } from '@thinkix/shared';
+import { withBoundArrows } from './bound-arrows';
 import { centerCamera, fitCamera, getHeldCamera, glideTo, prefersStill } from './camera';
 
 const logger = createLogger('utils:insertion');
@@ -117,6 +118,17 @@ function getScale(from: Point[], to: Point[]): string {
   if (from.length !== 2 || to.length !== 2) return '1';
   const [x, y] = [0, 1].map((axis) => (from[1][axis] - from[0][axis]) / (to[1][axis] - to[0][axis]));
   return `${x}, ${y}`;
+}
+
+export function animateEdit(board: PlaitBoard, before: PlaitElement[], edited: PlaitElement): void {
+  const previous = new Map(before.map(({ id, points }) => [id, points]));
+  const moved = board.children.filter(({ id, points }) => previous.has(id) && previous.get(id) !== points);
+  // The glide has to start before Plait shows the change.
+  requestAnimationFrame(() => {
+    animateElements([], withBoundArrows(board, moved).map((element) => ({ element, from: previous.get(element.id) })));
+    if (moved.includes(edited) || !PlaitElementStatic.hasMounted(edited)) return;
+    PlaitElementStatic.getElementG(edited).animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: REVEAL_MS / 2, easing: EASE_OUT });
+  });
 }
 
 export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'width' | 'height'>): Viewport {
@@ -257,7 +269,8 @@ export function insertElementsSafely(board: PlaitBoard, elements: PlaitElement[]
   board.insertFragment(
     { elements: structuredClone(elements) },
     getSafeInsertPosition(board),
-    WritableClipboardOperationType.paste
+    // A paste would put a mind map inside whatever is selected.
+    WritableClipboardOperationType.duplicate
   );
   focusAndRevealElements(board, board.children.slice(previousCount));
 }

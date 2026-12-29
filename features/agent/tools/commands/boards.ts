@@ -1,3 +1,4 @@
+import { findFolder } from '../folders';
 import {
   fail,
   pluralize,
@@ -89,6 +90,7 @@ Usage: mkdir <name>`,
   async run(args, ctx) {
     const name = args.join(' ').trim();
     if (!name) return fail('mkdir: board name is required');
+    if (findFolder(name)?.path.length) return fail(`mkdir: ${name}: a board cannot be made in here`);
     if (!ctx.onBoardCreate) return fail('mkdir: board creation not available');
 
     const nextBoard = await ctx.onBoardCreate(name);

@@ -1,21 +1,11 @@
 import { getElementsInGroupByElement, idCreator, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { getFitPoints, getFrames, insertFrame, isFrame, settleFrame } from '@thinkix/plait-utils';
 import { withArrowsBetween } from '@/features/board/utils/bound-arrows';
-import { detectDiagrams } from '../connection-graph';
 import { fail, succeed, type CommandSpec } from './command';
 import { findElements } from './elements';
 
-function findWholeDiagrams(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
-  const named = new Set(elements.map(({ id }) => id));
-  const ids = detectDiagrams(board.children)
-    .filter(({ id, elementIds }) => named.has(id) && named.intersection(elementIds).size === 1)
-    .flatMap(({ elementIds }) => [...elementIds]);
-  return board.children.filter(({ id }) => ids.includes(id));
-}
-
 function collect(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
-  const items = [...elements, ...findWholeDiagrams(board, elements)]
-    .flatMap((element) => getElementsInGroupByElement(board, element));
+  const items = elements.flatMap((element) => getElementsInGroupByElement(board, element));
   return withArrowsBetween(board, items);
 }
 

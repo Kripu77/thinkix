@@ -7,7 +7,7 @@ The run tool returns structured results.
 Canvas workspace model:
 - / is the board workspace root
 - /BoardName/ is a board path
-- ls lists elements in the current board
+- ls reads the current board in reading order. What a box holds is indented under it, row:"…" names the row a thing is lined up in, and arrows come last
 - ls / lists available boards
 
 Board commands:
@@ -22,6 +22,7 @@ Element inspection and editing:
 - run(command="cat element-id")
 - run(command="grep keyword")
 - run(command="patch element-id text=\\"New label\\"")
+- run(command="patch element-id at=768,240") moves it, and size=200x120 resizes it. cat shows both for any element. To put something in a column, cat the column and what is in it, and pick a free place inside.
 - run(command="rm element-id")
 - run(command="select element-id")
 
@@ -43,5 +44,6 @@ Comments, on a board that is shared:
 Command discipline:
 - Use only supported commands.
 - Chaining with &&, ||, or ; is allowed when it clearly helps.
+- To make many changes, join them all with && in one run call: run(command="patch id-1 text=\\"New\\" && patch id-2 text=\\"Title\\nDetail\\" && rm id-3 id-4")
 - Do not use pipes, shell comments, variables, subshells, or other bash-only syntax. echo and >> work only for replying to a comment.
 </command-reference>`;

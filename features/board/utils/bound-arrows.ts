@@ -1,9 +1,11 @@
 import { depthFirstRecursion, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { PlaitDrawElement, type PlaitArrowLine } from '@plait/draw';
 
+type Children = Pick<PlaitBoard, 'children'>;
+
 const ENDS = ['source', 'target'] as const;
 
-function addArrows(board: PlaitBoard, elements: PlaitElement[], match: 'some' | 'every'): PlaitElement[] {
+function addArrows(board: Children, elements: PlaitElement[], match: 'some' | 'every'): PlaitElement[] {
   const ids = new Set(elements.map(({ id }) => id));
   const arrows = board.children
     .filter(PlaitDrawElement.isArrowLine)
@@ -11,7 +13,7 @@ function addArrows(board: PlaitBoard, elements: PlaitElement[], match: 'some' | 
   return [...elements, ...arrows];
 }
 
-export const withBoundArrows = (board: PlaitBoard, elements: PlaitElement[]) => addArrows(board, elements, 'some');
+export const withBoundArrows = (board: Children, elements: PlaitElement[]) => addArrows(board, elements, 'some');
 
 export const withArrowsBetween = (board: PlaitBoard, elements: PlaitElement[]) => addArrows(board, elements, 'every');
 

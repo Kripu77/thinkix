@@ -37,11 +37,17 @@ Element operations:
   touch <type> [text] create a simple shape, sticky, or text element
   rm <id...>      delete elements
   cp <id>         duplicate an element
-  patch <id> key=value
+  patch <id> key=value    change it in place: text, at=x,y, size=WxH, shape, from and to of an arrow, fill, stroke, color, textColor, fontSize, bold, italic
   grep <pattern>  search elements by text
   select <id...>  highlight elements
   frame <name> <id...>  put elements in a named frame, after the frames there are
   select --clear  clear selection
+
+Templates, read only:
+  ls /templates                 list the groups and the names in each
+  ls /templates/<group>         say what each one in a group is for
+  cat /templates/<group>/<name> read its parts, and how to fill them in
+  cp /templates/<group>/<name> <id>="new words" ...  add it to the current board with your words in it
 
 Comments on a shared board:
   ls comments/<board-id>                  list open comments
@@ -58,7 +64,7 @@ Preferred usage:
 - use mkdir when you need a fresh board
 
 Chaining:
-- &&, ||, and ; are supported when useful, but never with rmdir
+- &&, ||, ; and line breaks are supported when useful, but never with rmdir
 - do not use pipes, shell comments, env vars or subshells, and use echo and >> only to reply to a comment`,
   parameters: z.object({
     command: z.string().describe('Canvas workspace command to execute'),

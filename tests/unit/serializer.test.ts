@@ -1,11 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import type { PlaitElement } from '@plait/core';
+import { describeBoard } from '@/features/agent/tools/describe';
 import {
-  groupElementsByDiagram,
   normalizeElementReference,
+  serializeOutline,
   serializeElement,
-  serializeElementsGrouped,
-  serializeWithDiagram,
+  serializeWithPlace,
 } from '@/features/agent/tools/serializer';
 
 const element = (id: string, type: string, props: Record<string, unknown> = {}) =>
@@ -27,18 +27,18 @@ describe('serializeElement', () => {
   it.each<[PlaitElement, string, string]>([
     [
       shape('s', 'Box', { points: POINTS }),
-      'shape:s rect "Box"',
-      'shape:s rect "Box" at 100,200 size 200x200',
+      'shape:s rectangle "Box"',
+      'shape:s rectangle "Box" at 100,200 size 200x200',
     ],
     [
       shape('s', 'Go', { shape: 'terminal', points: POINTS }),
-      'shape:s terminal "Go"',
-      'shape:s terminal "Go" at 100,200 size 200x200',
+      'shape:s pill "Go"',
+      'shape:s pill "Go" at 100,200 size 200x200',
     ],
     [
       shape('n', 'Note', { fill: '#FFEAA7', points: POINTS }),
       'sticky:n "Note" color:yellow',
-      'sticky:n "Note" at 100,200 color:yellow',
+      'sticky:n "Note" at 100,200 size 200x200 color:yellow',
     ],
     [
       element('t', 'geometry', {
@@ -49,7 +49,7 @@ describe('serializeElement', () => {
         metadata: { classId: 'Trip' },
       }),
       'text:t "Bold plain" class:Trip',
-      'text:t "Bold plain" at 100,200 bold fontSize:20 class:Trip group:g',
+      'text:t "Bold plain" at 100,200 size 200x200 bold fontSize:20 class:Trip group:g',
     ],
     [
       mind('m1', 'mindmap', 'Root', [branch]),
@@ -57,6 +57,7 @@ describe('serializeElement', () => {
       'mind:m1\n  root: "Root"\n  children: 1\n    - mind:m2 "Branch"\n      - mind:m3 "Leaf"',
     ],
     [branch, 'mind:m2 "Branch" children:1', 'mind:m2\n  root: "Branch"\n  children: 1\n    - mind:m3 "Leaf"'],
+    [element('i', 'image', { points: POINTS }), 'image:i', 'image:i at 100,200 size 200x200'],
     [
       element('f', 'frame', { name: 'Kick off', order: 'a0', points: POINTS }),
       'frame:f "Kick off"',
@@ -64,8 +65,8 @@ describe('serializeElement', () => {
     ],
     [
       shape('s', 'In', { points: POINTS, frameId: 'f' }),
-      'shape:s rect "In" frame:f',
-      'shape:s rect "In" at 100,200 size 200x200 frame:f',
+      'shape:s rectangle "In" frame:f',
+      'shape:s rectangle "In" at 100,200 size 200x200 frame:f',
     ],
     [line('l', 'a', 'b'), 'line:l id:a -> id:b', 'line:l id:a -> id:b'],
     [line('l'), 'line:l (unconnected)', 'line:l (unconnected)'],
@@ -86,52 +87,123 @@ describe('normalizeElementReference', () => {
   });
 });
 
-describe('grouped output', () => {
-  const connected = [shape('a'), shape('b'), line('l', 'a', 'b')];
+const at = (x: number, y: number, width: number, height: number) => ({
+  points: [[x, y], [x + width, y + height]],
+});
+const label = (id: string, text: string, place: object, marks: object = {}) =>
+  element(id, 'geometry', { shape: 'text', text: { children: [{ text, ...marks }] }, ...place });
+const note = (id: string, text: string, place: object) => shape(id, text, { fill: '#FFEAA7', ...place });
 
-  it('lists diagrams, then standalone elements, then mind maps', () => {
-    const output = serializeElementsGrouped([
-      mind('m', 'mindmap', 'Root'),
-      shape('n', 'Note', { fill: '#FFEAA7' }),
-      ...connected,
-    ]);
-    expect(output.split('\n')).toEqual([
-      'diagram:a (2 shapes, 1 line)',
-      '  shapes:',
-      '    shape:a rect "a"',
-      '    shape:b rect "b"',
-      '  lines:',
-      '    line:l id:a -> id:b',
-      'sticky:n "Note" color:yellow',
-      'mind:m "Root" children:0',
-    ]);
-  });
+const plan = [
+  note('late', 'Dinner', at(110, 300, 180, 120)),
+  label('evening', 'Evening', at(0, 350, 60, 20)),
+  shape('day2', 'Day 2', at(320, 50, 200, 500)),
+  note('zoo', 'Zoo', at(330, 100, 180, 120)),
+  label('morning', 'Morning', at(0, 150, 60, 20)),
+  shape('day1', '', at(100, 50, 200, 500)),
+  note('ferry', 'Ferry', at(110, 100, 180, 120)),
+  label('heading', '\ue108\u2002Day 1', at(110, 60, 50, 20)),
+  note('half', 'Half in', at(450, 300, 180, 120)),
+  element('title', 'geometry', { shape: 'text', text: { children: [{ text: '\ue108\u2002' }, { text: 'Trip', bold: true }] }, ...at(0, 0, 100, 30) }),
+];
 
-  it('puts a sticky connected to a shape in the diagram', () => {
-    const { diagrams, standalone } = groupElementsByDiagram([
-      shape('a'),
-      shape('n', 'Note', { fill: '#FFEAA7' }),
-      line('l', 'a', 'n'),
-    ]);
-    expect(diagrams[0].other.map(({ id }) => id)).toEqual(['n']);
-    expect(standalone).toEqual([]);
+const flow = [
+  shape('a', 'a', at(2000, 0, 100, 100)),
+  shape('b', 'b', at(2200, 0, 100, 100)),
+  element('l', 'arrow-line', { source: { boundId: 'a' }, target: { boundId: 'b' }, points: [[2100, 50], [2200, 50]] }),
+];
+
+const messy = [
+  shape('tilted', 'Tilted', { ...at(0, 0, 400, 100), angle: 1 }),
+  note('over', 'Over it', at(150, 30, 60, 40)),
+  shape('twin1', 'Twin', at(0, 400, 100, 100)),
+  shape('twin2', 'Twin', at(0, 400, 100, 100)),
+  shape('outer', '', at(200, 300, 400, 400)),
+  shape('inner', '', at(220, 320, 200, 200)),
+  note('deep', 'Deep', at(230, 330, 50, 50)),
+  mind('map', 'mindmap', 'Ideas', []),
+  element('stroke', 'vector-line', { points: [[440, 350], [460, 400]] }),
+  label('left', 'Left', at(100, 600, 40, 20)),
+  label('alsoLeft', 'Also left', at(150, 600, 40, 20)),
+  note('unclear', 'Which row?', at(450, 560, 100, 100)),
+  shape('beside', '', at(500, 320, 300, 100)),
+  note('between', 'On both', at(520, 340, 60, 40)),
+];
+(messy[7] as PlaitElement).points = [[300, 650]];
+
+describe('a board read as laid out', () => {
+  it.each<[string, PlaitElement[], string, string[]]>([
+    [
+      'a titled plan: what each box holds, in reading order, and the row each note is level with',
+      plan,
+      '“Trip”',
+      [
+        'text:title "Trip"',
+        'text:morning "Morning"',
+        'shape:day1 rectangle',
+        '  text:heading "Day 1"',
+        '  sticky:ferry "Ferry" color:yellow row:"Morning"',
+        '  sticky:late "Dinner" color:yellow row:"Evening"',
+        'shape:day2 rectangle "Day 2"',
+        '  sticky:zoo "Zoo" color:yellow row:"Morning"',
+        'text:evening "Evening"',
+        'sticky:half "Half in" color:yellow row:"Evening"',
+      ],
+    ],
+    [
+      'drawings apart from each other, each with its own arrows',
+      [...plan, ...flow, mind('m', 'mindmap', 'Root', [])],
+      '“Trip”, 1 diagram, and “Root”',
+      ['shape:a rectangle "a"', 'shape:b rectangle "b"', 'line:l id:a -> id:b', '', 'mind:m "Root" children:0'],
+    ],
+    [
+      'a messy board: nothing is claimed that is not clearly so',
+      messy,
+      '6 shapes, 4 notes, 1 line, 2 labels, and 1 mind map',
+      [
+        'shape:tilted rectangle "Tilted"',
+        'sticky:over "Over it" color:yellow',
+        'shape:twin1 rectangle "Twin"',
+        'shape:twin2 rectangle "Twin"',
+        'shape:outer rectangle',
+        '  shape:inner rectangle',
+        '    sticky:deep "Deep" color:yellow',
+        '  line:stroke (unconnected)',
+        '  sticky:unclear "Which row?" color:yellow',
+        'shape:beside rectangle',
+        'sticky:between "On both" color:yellow',
+        'text:left "Left"',
+        'text:alsoLeft "Also left"',
+        'mind:map "Ideas" children:0',
+      ],
+    ],
+    [
+      'a slide: what the frame holds',
+      [element('f', 'frame', { name: 'Kick off', order: 'a0', ...at(1900, -100, 500, 300) }), ...flow],
+      '“Kick off” and 1 diagram',
+      ['frame:f "Kick off"', '  shape:a rectangle "a"', '  shape:b rectangle "b"', 'line:l id:a -> id:b'],
+    ],
+    ['an empty board', [], '', ['']],
+  ])('reads %s', (_, elements, row, lines) => {
+    expect(describeBoard(elements)).toBe(row);
+    expect(serializeOutline(elements).split('\n').slice(-lines.length)).toEqual(lines);
   });
 
   it.each([
     [100, null],
     [150, '... (50 more elements)'],
   ])('lists at most 100 of %d elements', (count, notice) => {
-    const boxes = Array.from({ length: count - 1 }, (_, index) => shape(`s${index}`));
-    const output = serializeElementsGrouped([...boxes, line('l', 's0', 's1')]);
-    expect(output.match(/(shape|line):/g)).toHaveLength(100);
+    const boxes = Array.from({ length: count }, (_, index) => shape(`s${index}`, 'box', at(index * 10, 0, 5, 5)));
+    const output = serializeOutline(boxes);
+    expect(output.match(/shape:/g)).toHaveLength(100);
     if (notice) expect(output.split('\n').at(-1)).toBe(notice);
     else expect(output).not.toContain('more elements');
   });
 
-  it('names the diagram an element belongs to', () => {
-    expect(serializeWithDiagram([connected[0], shape('alone')], connected)).toEqual([
-      'shape:a rect "a"\n  in diagram:a (2 shapes, 1 line)',
-      'shape:alone rect "alone"',
+  it('says where an element sits', () => {
+    expect(serializeWithPlace([plan[6], plan[5]], plan, 'full')).toEqual([
+      'sticky:ferry "Ferry" at 110,100 size 180x120 color:yellow row:"Morning"\n  in shape:day1 "Day 1"',
+      'shape:day1 rectangle at 100,50 size 200x500',
     ]);
   });
 });

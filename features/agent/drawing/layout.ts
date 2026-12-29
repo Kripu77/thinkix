@@ -5,19 +5,18 @@ import {
   ArrowLineMarkerType,
   ArrowLineShape,
   BasicShapes,
-  FlowchartSymbols,
   createGeometryElement,
   getNearestPoint,
-  type GeometryShapes,
   type PlaitGeometry,
 } from '@plait/draw';
 import { FILLS, HAIRLINE, attach, line, positionOnLine, richText, shape } from '@thinkix/mermaid-to-thinkix/elements';
-import type { Block, FlowEdge, FlowNode, GraphBlock, NodeShape, Topic } from 'thinkix-dsl';
+import type { Block, FlowEdge, FlowNode, GraphBlock, Topic } from 'thinkix-dsl';
 import { createRootTopic, createTopic } from '@thinkix/plait-utils';
 import { createStickyNoteElement, estimateStickySize, loadBoardFonts } from '@/features/board/utils';
 import type { StickyColorName } from '@/shared/constants';
 import { runElk } from './elk';
 import { getIconLeaves } from './icons';
+import { SHAPES, type Size } from './shapes';
 
 export interface PlacedElement {
   key: string;
@@ -29,11 +28,6 @@ export interface PlacedElement {
 
 interface PlacedBlock {
   placed: PlacedElement[];
-  height: number;
-}
-
-interface Size {
-  width: number;
   height: number;
 }
 
@@ -101,17 +95,6 @@ const ELK_OPTIONS: LayoutOptions = {
 };
 
 const PACKING: LayoutOptions = { 'elk.algorithm': 'rectpacking', 'elk.aspectRatio': '4' };
-
-const SHAPES: Record<NodeShape, { kind: GeometryShapes; textWidth?: number; grow?: Partial<Size>; scale?: Size }> = {
-  box: { kind: BasicShapes.roundRectangle },
-  pill: { kind: FlowchartSymbols.terminal, grow: { width: 16 } },
-  oval: { kind: BasicShapes.ellipse, scale: { width: 1.25, height: 1.35 } },
-  diamond: { kind: BasicShapes.diamond, textWidth: 136, grow: { width: -20, height: -8 }, scale: { width: 2, height: 2 } },
-  database: { kind: FlowchartSymbols.database, grow: { height: 28 } },
-  document: { kind: FlowchartSymbols.document, grow: { height: 16 } },
-  cloud: { kind: BasicShapes.cloud, scale: { width: 1.4, height: 1.7 } },
-  hexagon: { kind: FlowchartSymbols.preparation, grow: { width: 32 } },
-};
 
 function measure(board: PlaitBoard, leaves: CustomText[], fontSize = FONT_SIZE, maxWidth?: number): Size {
   return measureElement(board, richText(leaves), { fontSize, fontFamily: DEFAULT_FONT_FAMILY }, maxWidth);

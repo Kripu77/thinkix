@@ -4,7 +4,7 @@ import { USAGE_HEADER } from '@thinkix/ai/models';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
 import { fakeLiveblocks, openRoom } from './helpers/liveblocks';
-import { elementCount, openBoard, savedBoards } from './utils';
+import { drag, elementCount, openBoard, pickTool, savedBoards } from './utils';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
 
@@ -81,6 +81,48 @@ test('draws the diagram the assistant asks for, reports back what is on the boar
   await expect(page.getByRole('button', { name: 'Drew on the board Show on the board' })).toBeVisible();
   expect(JSON.stringify(bodies[0])).not.toMatch(/apiKey/i);
   expect(JSON.stringify(bodies[1].messages.slice(0, 1))).toBe(JSON.stringify(bodies[0].messages));
+});
+
+test('puts templates beside the work, one with new words, takes each step back with one undo, and fills a new board', async ({ page }) => {
+  await openPane(page, async (route, turn) => {
+    await fulfillUIMessageStream(route, [
+      run('cp /templates/team/project-kickoff'),
+      run('cp /templates/study/essay-plan essay-1="Should school start later, and who would gain?"'),
+      say('Ready.'),
+      run('mkdir Essay && cp /templates/study/essay-plan'),
+      say('Made a board.'),
+    ][turn - 1]);
+  });
+  // The new box stays selected, and a mind map must not go inside it.
+  await pickTool(page, 'rectangle');
+  await drag(page, [300, 200], [400, 280]);
+  await send(page, 'Plan my essay');
+
+  const messages = page.getByTestId('agent-message-list');
+  await expect(messages).toContainText('Ready.');
+  await expect(messages).toContainText('Added “Essay plan”');
+  await expect.poll(() => elementCount(page)).toBe(26);
+  const title = page.locator('.board-host-svg').getByText('Should school start later, and who would gain?');
+  await expect(title).toBeInViewport({ ratio: 1 });
+  const lines = await title.evaluate((words) => words.getClientRects().length);
+  expect(lines).toBe(1);
+  await expect.poll(async () => (await savedBoards(page))[0].elements.length).toBe(26);
+
+  const undo = page.getByRole('button', { name: 'Undo' });
+  await undo.click();
+  await expect(title).toHaveCount(0);
+  await expect.poll(() => elementCount(page)).toBe(2);
+  await undo.click();
+  await expect.poll(() => elementCount(page)).toBe(1);
+
+  await send(page, 'On a new board');
+  await expect(messages).toContainText('Made a board.');
+  await expect.poll(() => elementCount(page)).toBe(24);
+  const pane = (await page.getByTestId('agent-pane').boundingBox())!;
+  await expect.poll(async () => {
+    const drawing = (await page.locator('[data-board="true"] .element-host').boundingBox())!;
+    return Math.abs(drawing.x + drawing.width / 2 - pane.x / 2);
+  }).toBeLessThan(20);
 });
 
 test('centres a label that nearly fits on fewer lines, in a box that is no taller than its words', async ({ page }) => {

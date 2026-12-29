@@ -24,8 +24,8 @@ import { findFreePosition } from '../placement';
 import {
   getElementText,
   serializeElement,
-  serializeElementsGrouped,
-  serializeWithDiagram,
+  serializeOutline,
+  serializeWithPlace,
 } from '../serializer';
 import { listBoards } from './boards';
 import {
@@ -65,13 +65,14 @@ export const ls: CommandSpec = {
 Usage: ls [options]
   ls          list elements in current board
   ls /        list all boards
+  ls /templates    list the templates
   ls -a       list all boards`,
   run(args, ctx) {
     if (args.includes('/') || args.includes('-a')) return listBoards(ctx);
     if (!ctx.currentBoardId) return fail('ls: not in a board. Use cd <board> first.');
 
     const elements = ctx.board.children;
-    return succeed(serializeElementsGrouped(elements) || 'Board is empty.', {
+    return succeed(serializeOutline(elements) || 'Board is empty.', {
       summary: elements.length > 0 ? `Found ${describeBoard(elements)}` : 'The board is empty',
     });
   },
@@ -85,7 +86,7 @@ Usage: cat <element-id> [element-id ...]`,
   run(args, { board }) {
     const { matches, errors } = findElements('cat', args, board.children);
     const elements = matches.map(({ element }) => element);
-    return reportWithErrors(serializeWithDiagram(elements, board.children, 'full'), errors, {
+    return reportWithErrors(serializeWithPlace(elements, board.children, 'full'), errors, {
       summary: `Read ${describeElements(elements)}`,
     });
   },
@@ -146,7 +147,7 @@ Examples:
 
     Transforms.insertNode(ctx.board, element, [ctx.board.children.length]);
     if (PlaitBoard.getHost(ctx.board)) focusBounds(ctx.board, RectangleClient.getRectangleByPoints(element.points ?? []));
-    const [detail] = serializeWithDiagram([element], ctx.board.children);
+    const [detail] = serializeWithPlace([element], ctx.board.children);
     return succeed(`Created ${detail}`, { summary: `Added ${describeElements([element])}`, persistBoard: true });
   },
 };
@@ -179,11 +180,13 @@ Examples:
 };
 
 export const cp: CommandSpec = {
-  help: `cp — duplicate an element
-Usage: cp <element-id>`,
+  help: `cp — duplicate an element, or put a template on the open board
+Usage: cp <element-id>
+  cp /templates/<group>/<name> <id>="new words" ...`,
   minArgs: 1,
   needsBoard: true,
-  run([reference], ctx) {
+  run([reference, ...rest], ctx) {
+    if (rest.length > 0) return fail('cp: takes one thing and puts it on the open board. For another board, use cd or mkdir first');
     const match = findElement(ctx.board.children, reference);
     if (!match) return fail(`cp: ${reference}: No such element`);
 
@@ -194,7 +197,7 @@ Usage: cp <element-id>`,
     );
     if (!copy) return fail(`cp: ${reference}: this element cannot be duplicated`);
 
-    const [detail] = serializeWithDiagram([copy.element], ctx.board.children);
+    const [detail] = serializeWithPlace([copy.element], ctx.board.children);
     return succeed(`Duplicated ${reference} as ${detail}`, {
       summary: `Duplicated ${describeElements([copy.element])}`,
       persistBoard: true,
@@ -246,7 +249,7 @@ Examples:
       return succeed(`No elements matching "${pattern}"`, { summary: `Found nothing for “${pattern}”` });
     }
 
-    const details = serializeWithDiagram(matches.slice(0, MAX_MATCHES), board.children);
+    const details = serializeWithPlace(matches.slice(0, MAX_MATCHES), board.children);
     if (matches.length > MAX_MATCHES) {
       details.push(`... (${matches.length - MAX_MATCHES} more matches)`);
     }

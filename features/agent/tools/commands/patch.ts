@@ -1,22 +1,36 @@
-import { Transforms, type PlaitElement } from '@plait/core';
+import { Transforms, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
-import { estimateStickySize, isStickyColorName } from '@/features/board/utils';
+import { animateEdit, isStickyColorName } from '@/features/board/utils';
 import { STICKY_COLORS } from '@/shared/constants';
 import { isPlainColor } from '@thinkix/shared';
+import { getShapeKind, SHAPE_NAMES } from '../../drawing/shapes';
 import { describeElements } from '../describe';
 import { findElement, walkElements } from '../element-tree';
+import { attachEnd, moveTo, resize } from '../placement';
 import {
   getElementCategory,
   getElementText,
-  getTextBody,
-  serializeWithDiagram,
-  type TextBody,
+  serializeWithPlace,
 } from '../serializer';
+import { rewrite, styleText, type Properties } from '../text-edit';
 import { fail, succeed, type CommandSpec } from './command';
 
-type Properties = Record<string, unknown>;
-
 const COLOR_PROPERTIES = ['fill', 'stroke', 'textColor'];
+const POSITION = /^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/;
+const SIZE = /^([1-9]\d*)x([1-9]\d*)$/;
+
+const PROPERTIES = `Properties:
+  text=<string>         — update text content
+  at=<x>,<y>            — move the top left corner here, as cat shows it
+  size=<width>x<height> — resize, keeping the top left corner
+  shape=<name>          — ${SHAPE_NAMES.join(', ')}
+  from=<id>, to=<id>    — join an arrow to another box
+  fill=<hex>            — update fill color (hex)
+  stroke=<hex>          — update stroke/border color (hex)
+  color=<name>          — set sticky note color (yellow, blue, green, pink, purple, orange)
+  textColor=<hex>       — update text color (hex)
+  fontSize=<value>      — update font size (e.g. 16, 24, 32)
+  bold, italic, underline, strike=true|false`;
 
 const TEXT_MARKS: Record<string, string> = {
   bold: 'bold',
@@ -25,43 +39,20 @@ const TEXT_MARKS: Record<string, string> = {
   strike: 'strike',
 };
 
-function withTextBody(element: PlaitElement, body: TextBody): Properties {
-  return getElementCategory(element) === 'mind'
-    ? { data: { ...element.data, topic: body } }
-    : { text: body };
-}
-
-function styleText(element: PlaitElement, style: Properties): Properties | null {
-  const isTextElement = ['geometry', 'mindmap', 'mind_child'].includes(element.type ?? '');
-  if (!isTextElement) return null;
-
-  const body = getTextBody(element);
-  const children = body?.children.length ? body.children : [{ text: '' }];
-  const runs = 'text' in style ? children.slice(0, 1) : children;
-  return withTextBody(element, {
-    ...(body ?? { autoSize: true }),
-    children: runs.map((leaf) => ({ ...leaf, ...style })),
-  });
-}
-
 function getPropertyUpdate(
+  board: PlaitBoard,
   element: PlaitElement,
   key: string,
   value: string,
 ): Properties | { warning: string } {
-  const styled = (style: Properties) =>
-    styleText(element, style) ?? { warning: `${key} does not apply to this element` };
+  const orWarn = (update: Properties | null) => update ?? { warning: `${key} does not apply to this element` };
+  const styled = (style: Properties) => orWarn(styleText(element, style));
 
   if (Object.hasOwn(TEXT_MARKS, key)) return styled({ [TEXT_MARKS[key]]: value === 'true' });
 
   switch (key) {
-    case 'text': {
-      const update = styled({ text: value });
-      if (getElementCategory(element) !== 'sticky' || !element.points) return update;
-      const [[x, y]] = element.points;
-      const { width, height } = estimateStickySize(value);
-      return { ...update, points: [[x, y], [x + width, y + height]] };
-    }
+    case 'text':
+      return orWarn(rewrite(board, element, value));
     case 'fill':
       return { fill: value };
     case 'stroke':
@@ -79,8 +70,24 @@ function getPropertyUpdate(
       const { fill, stroke } = STICKY_COLORS[name];
       return { fill, strokeColor: stroke };
     }
+    case 'size': {
+      const [, width, height] = SIZE.exec(value) ?? [];
+      if (!width) return { warning: `size: ${value} is not <width>x<height>` };
+      return orWarn(resize(element, Number(width), Number(height)));
+    }
+    case 'shape': {
+      const kind = getShapeKind(value);
+      if (!kind) return { warning: `unknown shape: ${value}. Available: ${SHAPE_NAMES.join(', ')}` };
+      return orWarn(getElementCategory(element) === 'shape' || getElementCategory(element) === 'sticky' ? { shape: kind } : null);
+    }
+    case 'from':
+    case 'to': {
+      const box = findElement(board.children, value)?.element;
+      if (!box) return { warning: `${key}: ${value}: No such element` };
+      return orWarn(attachEnd(board, element, key === 'from' ? 'source' : 'target', box));
+    }
     default:
-      return { warning: `unknown property: ${key}` };
+      return { warning: `unknown property: ${key}. ${PROPERTIES}` };
   }
 }
 
@@ -105,23 +112,11 @@ function getClassMemberUpdate(element: PlaitElement, styles: Record<string, stri
 export const patch: CommandSpec = {
   help: `patch — update element properties
 Usage: patch <element-id> key=value [key=value ...]
-Properties:
-  text=<string>         — update text content
-  fill=<hex>            — update fill color (hex)
-  stroke=<hex>          — update stroke/border color (hex)
-  color=<name>          — set sticky note color (yellow, blue, green, pink, purple, orange)
-  textColor=<hex>       — update text color (hex)
-  fontSize=<value>      — update font size (e.g. 16, 24, 32)
-  bold=true|false       — toggle bold text
-  italic=true|false     — toggle italic text
-  underline=true|false  — toggle underline text
-  strike=true|false     — toggle strikethrough text
+${PROPERTIES}
 Examples:
   patch abc123 text="New Label"
-  patch abc123 fill=#ff0000
-  patch abc123 color=yellow
-  patch abc123 textColor=#333333 bold=true fontSize=24
-  patch abc123 stroke=blue text="Updated" italic=true`,
+  patch abc123 at=768,240
+  patch abc123 textColor=#333333 bold=true fontSize=24`,
   minArgs: 2,
   needsBoard: true,
   run([reference, ...assignments], { board }) {
@@ -133,6 +128,7 @@ Examples:
     const changes: string[] = [];
     const warnings: string[] = [];
     let updates: Properties = {};
+    let position: Point | undefined;
 
     for (const assignment of assignments) {
       const [key] = assignment.split('=', 1);
@@ -146,10 +142,21 @@ Examples:
         warnings.push(`[warning] ${key}: ${value} is not a colour`);
         continue;
       }
-      if (classId && COLOR_PROPERTIES.includes(key)) {
+      if (key === 'at') {
+        const [, x, y] = POSITION.exec(value) ?? [];
+        if (!x) {
+          warnings.push(`[warning] at: ${value} is not <x>,<y>`);
+          continue;
+        }
+        if (!board.isMovable(match.element)) {
+          warnings.push('[warning] at does not apply: this moves with what it is attached to');
+          continue;
+        }
+        position = [Number(x), Number(y)];
+      } else if (classId && COLOR_PROPERTIES.includes(key)) {
         classStyles[key] = value;
       } else {
-        const update = getPropertyUpdate({ ...match.element, ...updates }, key, value);
+        const update = getPropertyUpdate(board, { ...match.element, ...updates }, key, value);
         if ('warning' in update) {
           warnings.push(`[warning] ${update.warning}`);
           continue;
@@ -163,7 +170,9 @@ Examples:
       return fail(`patch: ${reference}: nothing changed\n${warnings.join('\n')}`);
     }
 
+    const before = board.children;
     if (Object.keys(updates).length > 0) Transforms.setNode(board, updates, match.path);
+    if (position) moveTo(board, { ...match.element, ...updates }, position);
 
     let linkedCount = 0;
     if (Object.keys(classStyles).length > 0) {
@@ -177,7 +186,8 @@ Examples:
     }
 
     const patched = findElement(board.children, match.element.id) ?? match;
-    const [detail] = serializeWithDiagram([patched.element], board.children);
+    animateEdit(board, before, patched.element);
+    const [detail] = serializeWithPlace([patched.element], board.children);
     const target = linkedCount > 0 ? `class:${classId} via ${detail}` : detail;
     const linked = linkedCount > 0 ? `\n  linked elements: ${linkedCount}` : '';
     return succeed(
