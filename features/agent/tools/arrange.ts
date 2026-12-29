@@ -9,19 +9,22 @@ import {
 } from '@plait/core';
 import { ArrowLineShape, BasicShapes, getArrowLinePoints, getArrowLineTextRectangle, type PlaitGeometry } from '@plait/draw';
 import { attach, positionOnLine } from '@thinkix/mermaid-to-thinkix/elements';
+import { getFitPoints, getFrameRect, getMembers, isFrame, updateElement, type Frame } from '@thinkix/plait-utils';
 import { animateEdit, focusBounds, getSafeInsertPosition } from '@/features/board/utils';
 import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize } from '../drawing/graph-layout';
-import { readOutline, walkParts, type Join, type Part } from './outline';
+import { contains, readOutline, walkParts, type Join, type Part } from './outline';
+import { moveTo } from './placement';
 import { getElementCategory, getElementText } from './serializer';
 
 interface Box {
   part: Part;
-  isFrame: boolean;
+  holdsBoxes: boolean;
   title?: Part;
   column?: number;
 }
 
 const MARK_GAP = 12;
+const MATE_GAP = 40;
 const NO_TITLE = { width: 0, height: 0 };
 
 const idsIn = (part: Part) => [...walkParts([part])].map((inner) => inner.part.element.id);
@@ -32,20 +35,31 @@ function nameOf(part: Part): string {
   return words.find(Boolean) ?? part.element.id;
 }
 
-function findDrawing(board: PlaitBoard, ids: string[]): { parts: Part[]; joins: Join[] } {
-  const missing = ids.find((id) => !board.children.some((element) => element.id === id));
-  if (missing) throw new Error(`${missing}: No such element`);
+function findDrawing(board: PlaitBoard, ids: string[]): { parts: Part[]; joins: Join[]; home?: Frame } {
+  const named = ids.map((id) => {
+    const element = board.children.find((candidate) => candidate.id === id);
+    if (!element) throw new Error(`${id}: No such element`);
+    return element;
+  });
+  const homeIds = new Set(named.map((element) => (isFrame(element) ? element.id : element.frameId)));
+  if (homeIds.size > 1) throw new Error('these are not all in the same frame, so arrange one frame at a time');
 
-  const drawings = readOutline(board.children.filter((element) => !PlaitGroupElement.isGroup(element)));
-  const found = drawings.filter(({ parts, arrows }) =>
-    ids.length > 0 ? parts.flatMap(idsIn).some((id) => ids.includes(id)) : arrows.length > 0,
-  );
-  if (ids.length === 0 && found.length > 1) {
+  const items = board.children.filter((element) => !PlaitGroupElement.isGroup(element) && !isFrame(element));
+  const boxIds = named.filter((element) => !isFrame(element)).map(({ id }) => id);
+  const found = [...Map.groupBy(items, ({ frameId }) => frameId)]
+    .filter(([frameId]) => ids.length === 0 || homeIds.has(frameId))
+    .flatMap(([, together]) => readOutline(together))
+    .filter(({ parts, arrows }) =>
+      boxIds.length > 0 ? parts.flatMap(idsIn).some((id) => boxIds.includes(id)) : arrows.length > 0,
+    );
+  if (boxIds.length === 0 && found.length > 1) {
     const examples = found.map(({ parts }) => `${parts[0].element.id} “${nameOf(parts[0])}”`);
     throw new Error(`there is more than one diagram here, so name something in the one to arrange: ${examples.join(' or ')}`);
   }
 
-  return { parts: found.flatMap(({ parts }) => parts), joins: found.flatMap(({ arrows }) => arrows) };
+  const parts = found.flatMap((drawing) => drawing.parts);
+  const home = board.children.filter(isFrame).find(({ id }) => id === parts[0]?.element.frameId);
+  return { parts, joins: found.flatMap(({ arrows }) => arrows), home };
 }
 
 function rankByFlow(joined: Set<Part>, joins: Join[]): (part: Part) => number {
@@ -81,7 +95,7 @@ function readColumns(roots: Part[], columns: string[][]): Map<Part, number> {
 
 function readDiagram(board: PlaitBoard, columns: string[][]) {
   const named = columns.flat();
-  const { parts, joins } = findDrawing(board, named);
+  const { parts, joins, home } = findDrawing(board, named);
   const joined = new Set(joins.flatMap(({ from, to }) => [from, to]));
   const holdsJoined = (part: Part): boolean => part.parts.some((inner) => joined.has(inner) || holdsJoined(inner));
   const chosen = parts.filter(
@@ -102,10 +116,10 @@ function readDiagram(board: PlaitBoard, columns: string[][]) {
   const columnOf = readColumns(inFlow(roots), columns);
   const listBoxes = (part: Part): Box[] => {
     const column = columnOf.get(part);
-    if (!holdsJoined(part)) return [{ part, isFrame: false, column }];
+    if (!holdsJoined(part)) return [{ part, holdsBoxes: false, column }];
     const [first, ...others] = part.parts;
     const title = isText(first) && !joined.has(first) ? first : undefined;
-    return [{ part, isFrame: true, title, column }, ...inFlow(title ? others : part.parts).flatMap(listBoxes)];
+    return [{ part, holdsBoxes: true, title, column }, ...inFlow(title ? others : part.parts).flatMap(listBoxes)];
   };
   const boxes = [...columnOf.keys()].sort((a, b) => columnOf.get(a)! - columnOf.get(b)!).flatMap(listBoxes);
 
@@ -113,19 +127,38 @@ function readDiagram(board: PlaitBoard, columns: string[][]) {
   const isMark = ({ rect }: Part) =>
     ends.some(([x, y]) => RectangleClient.isHit(RectangleClient.expand(rect, MARK_GAP), { x, y, width: 0, height: 0 }));
   const misfit = boxes.find(
-    ({ part, isFrame }) =>
-      !joined.has(part) && !isFrame && (['line', 'mind'].includes(getElementCategory(part.element)) || isMark(part)),
+    ({ part, holdsBoxes }) =>
+      !joined.has(part) && !holdsBoxes && (['line', 'mind'].includes(getElementCategory(part.element)) || isMark(part)),
   );
   if (misfit) {
     throw new Error(
       `only boxes joined by arrows can be arranged, not sequences, mind maps, or marks and loose lines like ${misfit.part.element.id}. Nothing was moved`,
     );
   }
-  return { boxes, joins, headings, bounds };
+  return { boxes, joins, headings, bounds, home };
+}
+
+function findTaken(board: PlaitBoard, elements: PlaitElement[], moving: Set<string>): RectangleClient[] {
+  return elements
+    .filter(({ id, source, target }) => ![id, source?.boundId, target?.boundId].some((itsId) => moving.has(itsId)))
+    .filter((element) => !PlaitGroupElement.isGroup(element))
+    .map((element) => getBoundingRectangleByElements(board, [element], true));
+}
+
+function growFrame(board: PlaitBoard, frame: Frame): void {
+  const members = getMembers(board.children, [frame]);
+  const points = getFitPoints(board, members);
+  const rect = RectangleClient.getRectangleByPoints(points);
+  if (contains(getFrameRect(frame), getBoundingRectangleByElements(board, members, true))) return;
+
+  updateElement(board, frame.id, { points });
+  const kept = new Set([frame, ...members].map(({ id }) => id));
+  const isTaken = findTaken(board, board.children, kept).some((taken) => RectangleClient.isHit(taken, rect));
+  if (isTaken) moveTo(board, { ...frame, points }, getSafeInsertPosition(board));
 }
 
 export async function arrange(board: PlaitBoard, direction: 'right' | 'down', columns: string[][]): Promise<string[]> {
-  const { boxes, joins, headings, bounds } = readDiagram(board, columns);
+  const { boxes, joins, headings, bounds, home } = readDiagram(board, columns);
   const order = boxes.map(({ part }) => part);
   const arrows = joins.map(({ element, from, to }) => ({
     from: from.element.id,
@@ -134,13 +167,13 @@ export async function arrange(board: PlaitBoard, direction: 'right' | 'down', co
     ...(element.texts.length > 0 && { labelSize: getArrowLineTextRectangle(board, element, 0) }),
   }));
   const moving = new Set([...[...order, ...headings].flatMap(idsIn), ...joins.map(({ element }) => element.id)]);
-  const others = board.children.filter(({ id }) => !moving.has(id));
+  const neighbours = home ? getMembers(board.children, [home]) : board.children;
   let shift: Point = [0, 0];
   const { rects, routes } = await layoutGraph(
-    boxes.map(({ part, title, isFrame, column }) => ({
+    boxes.map(({ part, title, holdsBoxes, column }) => ({
       id: part.element.id,
       parentId: part.inside?.element.id,
-      size: isFrame ? title?.rect ?? NO_TITLE : toEvenSize(part.rect),
+      size: holdsBoxes ? title?.rect ?? NO_TITLE : toEvenSize(part.rect),
       isDecision: part.element.shape === BasicShapes.diamond,
       column,
     })),
@@ -148,7 +181,11 @@ export async function arrange(board: PlaitBoard, direction: 'right' | 'down', co
     direction,
     (size) => {
       const inPlace = { ...size, x: bounds.x, y: bounds.y };
-      const isTaken = others.some((element) => RectangleClient.isHit(getBoundingRectangleByElements(board, [element], true), inPlace));
+      const taken = findTaken(board, neighbours, moving);
+      const isTaken = taken.some((rect) => RectangleClient.isHit(rect, inPlace));
+      if (isTaken && home) {
+        return [Math.round(bounds.x), Math.round(Math.max(...taken.map(({ y, height }) => y + height)) + MATE_GAP)];
+      }
       const [x, y] = isTaken ? getSafeInsertPosition(board) : [bounds.x, bounds.y];
       shift = [x - bounds.x, y - bounds.y];
       return [Math.round(x), Math.round(y)];
@@ -162,9 +199,9 @@ export async function arrange(board: PlaitBoard, direction: 'right' | 'down', co
     }
   };
   const lines = [...routes.values()].map(({ points }) => points);
-  for (const { part, title, isFrame } of boxes) {
+  for (const { part, title, holdsBoxes } of boxes) {
     const rect = rects.get(part.element.id)!;
-    if (!isFrame) {
+    if (!holdsBoxes) {
       const [from, to] = [part.rect, rect].map(RectangleClient.getCenterPoint);
       move(part, [to[0] - from[0], to[1] - from[1]]);
       continue;
@@ -196,12 +233,14 @@ export async function arrange(board: PlaitBoard, direction: 'right' | 'down', co
   before.forEach(({ id }, index) => {
     if (changes.has(id)) Transforms.setNode(board, changes.get(id)!, [index]);
   });
+  if (home) growFrame(board, home);
   animateEdit(board, before);
   if (PlaitBoard.getHost(board)) {
-    focusBounds(board, RectangleClient.getRectangleByPoints([...changes.values()].flatMap(({ points = [] }) => points)));
+    const shown = board.children.filter(({ id }) => (home ? id === home.id : changes.has(id)));
+    focusBounds(board, RectangleClient.getRectangleByPoints(shown.flatMap(({ points = [] }) => points)));
   }
   const along = direction === 'right' ? 'x' : 'y';
   const placeOf = ({ element }: Part) => rects.get(element.id)![along];
-  const placed = boxes.flatMap(({ part, isFrame }) => (isFrame ? [] : [part]));
+  const placed = boxes.flatMap(({ part, holdsBoxes }) => (holdsBoxes ? [] : [part]));
   return placed.sort((a, b) => placeOf(a) - placeOf(b)).map(nameOf);
 }

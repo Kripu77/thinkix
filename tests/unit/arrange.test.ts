@@ -185,6 +185,64 @@ it('arranges the one diagram that is named, and asks which when there are two', 
   expect(find(board, 'gateway')).toBe(before.find(({ id }) => id === 'gateway'));
 });
 
+const frame = (id: string, [x, y]: [number, number], [width, height]: [number, number]) =>
+  ({ id, type: 'frame', name: id, order: 'a0', points: [[x, y], [x + width, y + height]] }) as PlaitElement;
+const inFrame = (frameId: string, elements: PlaitElement[]) => elements.map((element) => ({ ...element, frameId }));
+const chain = (prefix: string, x: number, y = 100) => {
+  const [a, b, c] = ['1', '2', '3'].map((end) => prefix + end);
+  return [box(a, [x, y]), box(b, [x + 200, y]), box(c, [x + 400, y]), arrow(a, b), arrow(b, c)];
+};
+
+it.each([
+  ['a frame by its id', 'arrange down slide'],
+  ['a box in a frame', 'arrange down a1'],
+])('arranges inside the frame when given %s', async (_, command) => {
+  const others = [frame('next', [700, 0], [600, 400]), ...inFrame('next', chain('b', 750))];
+  const slide = [box('title', [50, 20], [100, 30], { shape: 'text' }), ...chain('a', 50), box('note', [50, 180], [500, 40])];
+  const board = createTestBoard([frame('slide', [0, 0], [600, 240]), ...inFrame('slide', slide), ...others]);
+  const before = board.children;
+  const { exitCode } = await run(board, command);
+
+  expect(exitCode).toBe(0);
+  expect(rectOf(board, 'a3').y).toBeGreaterThan(rectOf(board, 'a1').y);
+  expect(board.children.filter(({ frameId }) => frameId === 'slide').map(({ id }) => id)).toEqual(slide.map(({ id }) => id));
+  const rects = ['title', 'note', 'a1', 'a2', 'a3'].map((id) => rectOf(board, id));
+  expect(RectangleClient.getBoundingRectangle([rectOf(board, 'slide'), ...rects])).toEqual(rectOf(board, 'slide'));
+  for (const rect of rects.slice(2)) expect(RectangleClient.isHit(rect, rectOf(board, 'note'))).toBe(false);
+  expect(RectangleClient.isHit(rectOf(board, 'slide'), rectOf(board, 'next'))).toBe(false);
+  for (const { id } of others) expect(find(board, id)).toBe(before.find((element) => element.id === id));
+
+  await Promise.resolve();
+  board.undo();
+  expect(board.children).toEqual(before);
+});
+
+it('leaves a frame as it is while the diagram still fits', async () => {
+  const slide = frame('slide', [0, 0], [1600, 900]);
+  const board = createTestBoard([slide, ...inFrame('slide', chain('a', 50))]);
+  await run(board, 'arrange down slide');
+  expect(rectOf(board, 'a3').y).toBeGreaterThan(rectOf(board, 'a1').y);
+  expect(find(board, 'slide')).toBe(slide);
+});
+
+it.each([
+  ['a group elsewhere', [...chain('a', -50, -20), { id: 'pair', type: 'group' }]],
+  [
+    'an arrow that leaves its frame',
+    [frame('slide', [-90, -60], [600, 130]), ...inFrame('slide', chain('a', -50, -20)), box('far', [-3000, 0]), { ...arrow('a3', 'far'), points: [[450, 5], [-3000, 5]] }],
+  ],
+])('stays in place beside %s', async (_, elements) => {
+  const board = createTestBoard(elements as PlaitElement[]);
+  await run(board, 'arrange down a1');
+  expect(rectOf(board, 'a3').y).toBeGreaterThan(rectOf(board, 'a1').y);
+  expect(rectOf(board, 'a1').x).toBeLessThan(100);
+});
+
+const twoFrames = ['one', 'two'].flatMap((id, index) => [
+  frame(id, [index * 700, 0], [600, 400]),
+  ...inFrame(id, chain(id, index * 700 + 50)),
+]);
+
 const joined = [box('a', [0, 0]), box('b', [300, 0]), { ...arrow('a', 'b'), points: [[100, 25], [300, 25]] }];
 const sticky = (id: string, x: number) => box(id, [x, 0], [160, 160], { subtype: 'sticky' });
 
@@ -195,6 +253,10 @@ it.each([
   ['a missing id', [box('a', [0, 0])], 'right a / gone', 1, 'gone: No such element'],
   ['no direction', [box('a', [0, 0])], 'a', 1, 'say right or down first'],
   ['a mind map', [{ id: 'm', type: 'mindmap', points: [[0, 0]], children: [], data: { topic: { children: [{ text: 'm' }] } } }], 'right m', 1, 'mind maps'],
+  ['two frames', twoFrames, 'right one / two', 1, 'one frame at a time'],
+  ['boxes in different frames', twoFrames, 'right one1 / two1', 1, 'one frame at a time'],
+  ['frames side by side and nothing named', twoFrames, 'down', 1, 'more than one diagram'],
+  ['a frame without arrows', [frame('empty', [0, 0], [600, 400])], 'down empty', 1, 'nothing here is joined by arrows'],
   ['a mark at the end of an arrow', [...joined, box('mark', [105, 15], [10, 20])], 'down', 1, 'loose lines like mark'],
   ['a line that joins nothing', [...joined, { ...arrow('a', 'b'), id: 'loose', source: {}, target: {}, points: [[150, 25], [250, 25]] }], 'down', 1, 'loose lines like loose'],
 ])('answers for %s', async (_, elements, words, exitCode, said) => {
