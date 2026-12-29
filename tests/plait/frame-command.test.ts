@@ -72,7 +72,7 @@ it.each([
   expect(listFrames(board)).toEqual(frames);
   expect(board.history.undos).toHaveLength(frames.length - 1);
 
-  for (const _ of frames.slice(1)) await act(async () => board.undo());
+  while (board.history.undos.length > 0) await act(async () => board.undo());
   expect(board.children).toEqual(ELEMENTS);
 });
 
