@@ -1,8 +1,38 @@
 diff --git a/fesm2022/plait-core.mjs b/fesm2022/plait-core.mjs
-index d717fe8..de01ad9 100644
+index d717fe84484507e6f30e4d618374d035f9a86252..2cfcf24f10e1d97baee456f2091fc45c2f9b2c86 100644
 --- a/fesm2022/plait-core.mjs
 +++ b/fesm2022/plait-core.mjs
-@@ -5415,7 +5415,7 @@ currentIndexForFirstElement = null) => {
+@@ -2671,7 +2671,7 @@ const removeMovingElements = (board) => {
+ };
+ const cacheMovingElements = (board, elements) => {
+     BOARD_TO_MOVING_ELEMENT.set(board, elements);
+-    setDragging(board, true);
++    setDragging(board, elements.length > 0);
+ };
+ 
+ const FOREIGN_OBJECT_EXPRESSION = `foreignObject[class^='foreign-object']`;
+@@ -4157,7 +4157,7 @@ function radiansToDegrees(r) {
+ function rotateElements(board, elements, angle) {
+     const selectionRectangle = getRectangleByElements(board, elements, false);
+     const selectionCenterPoint = RectangleClient.getCenterPoint(selectionRectangle);
+-    elements.forEach((item) => {
++    getValidElements(board, elements).forEach((item) => {
+         const originAngle = item.angle;
+         const points = rotatedDataPoints(item.points, selectionCenterPoint, normalizeAngle(angle));
+         const path = PlaitBoard.findPath(board, item);
+@@ -4353,8 +4353,9 @@ const PlaitBoard = {
+     },
+     findPath(board, node) {
+         const path = [];
+-        let child = node;
+-        while (true) {
++        // Others can move or delete an element while a gesture still holds an earlier copy of it.
++        let child = PlaitBoard.isBoard(node) ? node : getElementById(board, node.id);
++        while (child) {
+             const parent = NODE_TO_PARENT.get(child);
+             if (parent == null) {
+                 if (PlaitBoard.isBoard(child)) {
+@@ -5415,7 +5416,7 @@ currentIndexForFirstElement = null) => {
                  }
              }
              else {
@@ -11,3 +41,29 @@ index d717fe8..de01ad9 100644
              }
          }
      }
+@@ -6487,7 +6488,8 @@ function getSelectedTargetElements(board) {
+     return targetElements;
+ }
+ function getValidElements(board, activeElements) {
+-    const validElements = [...activeElements].filter((element) => !PlaitGroupElement.isGroup(element) && PlaitElement.isRootElement(element));
++    const ids = new Set(board.children.map(({ id }) => id));
++    const validElements = [...activeElements].filter((element) => !PlaitGroupElement.isGroup(element) && ids.has(element.id));
+     return validElements;
+ }
+ function updatePoints(board, activeElements, offsetX, offsetY) {
+@@ -6495,12 +6497,12 @@ function updatePoints(board, activeElements, offsetX, offsetY) {
+     const currentElements = validElements.map((element) => {
+         const points = element.points || [];
+         const newPoints = points.map((p) => [p[0] + offsetX, p[1] + offsetY]);
+-        const index = NODE_TO_INDEX.get(element);
++        const path = PlaitBoard.findPath(board, element);
+         Transforms.setNode(board, {
+             points: newPoints
+-        }, [index]);
++        }, path);
+         MERGING.set(board, true);
+-        return PlaitNode.get(board, [index]);
++        return PlaitNode.get(board, path);
+     });
+     return currentElements;
+ }

@@ -8,6 +8,8 @@ export default defineConfig({
     globals: true,
     environment: 'happy-dom',
     setupFiles: ['./tests/__mocks__/setup.mts'],
+    // It imports roughjs without a file extension, which Node refuses.
+    server: { deps: { inline: ['@plait-board/react-board'] } },
     include: [
       'tests/**/*.test.{ts,tsx}',
       'packages/ui/**/*.test.{ts,tsx}',

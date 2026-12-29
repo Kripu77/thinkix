@@ -1,7 +1,13 @@
 diff --git a/fesm2022/plait-common.mjs b/fesm2022/plait-common.mjs
-index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..95d3703bb6af62fbb17c28fbd9be584fea6906d9 100644
+index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3d0621ed173d7335fb741ae45d5da595e5c5e55d 100644
 --- a/fesm2022/plait-common.mjs
 +++ b/fesm2022/plait-common.mjs
+@@ -1,4 +1,4 @@
+-import { RectangleClient, toActiveRectangleFromViewBoxRectangle, PlaitGroupElement, getSelectionAngle, getElementsInGroup, setAngleForG, drawCircle, PlaitBoard, RESIZE_HANDLE_CLASS_NAME, DEFAULT_COLOR, createG, setStrokeLinecap, drawRectangle, ACTIVE_STROKE_WIDTH, SELECTION_RECTANGLE_CLASS_NAME, ResizeCursorClass, RESIZE_CURSORS, setDragging, rotatePoints, isSelectionMoving, getSelectedElements, distanceBetweenPointAndPoint, Point, Direction, hotkeys, PlaitElement, createDebugGenerator, idCreator, Transforms, createForeignObject, updateForeignObject, getHighestSelectedElements, getRectangleByElements, MERGING, PlaitPointerType, isMainPointer, toViewBoxPoint, toHostPoint, PRESS_AND_MOVE_BUFFER, isDragging, throttleRAF, getRectangleByGroup, ElementFlavour, Selection, isMovingElements, getHitElementsBySelection, createGroupRectangleG, getSelectedGroups, getHighestSelectedGroups, getSelectedIsolatedElements, getAllGroups, isSelectedElementOrGroup, getSelectedIsolatedElementsCanAddToGroup, getGroupByElement, ceilToDecimal, updateForeignObjectWidth, IS_TEXT_EDITABLE, isDebug, isTouchDevice } from '@plait/core';
++import { RectangleClient, toActiveRectangleFromViewBoxRectangle, PlaitGroupElement, getSelectionAngle, getElementsInGroup, setAngleForG, drawCircle, PlaitBoard, RESIZE_HANDLE_CLASS_NAME, DEFAULT_COLOR, createG, setStrokeLinecap, drawRectangle, ACTIVE_STROKE_WIDTH, SELECTION_RECTANGLE_CLASS_NAME, ResizeCursorClass, RESIZE_CURSORS, setDragging, rotatePoints, isSelectionMoving, getSelectedElements, distanceBetweenPointAndPoint, Point, Direction, hotkeys, PlaitElement, createDebugGenerator, idCreator, Transforms, createForeignObject, updateForeignObject, getHighestSelectedElements, getRectangleByElements, MERGING, PlaitPointerType, isMainPointer, toViewBoxPoint, toHostPoint, PRESS_AND_MOVE_BUFFER, isDragging, throttleRAF, getRectangleByGroup, ElementFlavour, Selection, isMovingElements, getHitElementsBySelection, createGroupRectangleG, getSelectedGroups, getHighestSelectedGroups, getSelectedIsolatedElements, getAllGroups, isSelectedElementOrGroup, getSelectedIsolatedElementsCanAddToGroup, getGroupByElement, ceilToDecimal, updateForeignObjectWidth, IS_TEXT_EDITABLE, isDebug, isTouchDevice, getElementById } from '@plait/core';
+ import { isKeyHotkey } from 'is-hotkey';
+ import { Node, Operation, Editor, Transforms as Transforms$1, Range } from 'slate';
+ 
 @@ -10,7 +10,7 @@ const DEFAULT_ROUTE_MARGIN = 30;
  const TRANSPARENT = 'transparent';
  const ROTATE_HANDLE_DISTANCE_TO_ELEMENT = 4;
@@ -11,7 +17,41 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..95d3703bb6af62fbb17c28fbd9be584f
  const DEFAULT_FILL = 'none';
  
  var MediaKeys;
-@@ -2083,16 +2083,17 @@ const getCanvasForBoard = (board) => {
+@@ -1664,6 +1664,16 @@ const withResize = (board, options) => {
+     let resizeRef = null;
+     let startPoint = null;
+     let hoverHitTestRef = null;
++    // Others can move or delete the elements while they are being resized.
++    const locateElements = () => {
++        const { element } = resizeRef;
++        const elements = [element].flat().filter(({ id }) => getElementById(board, id));
++        const paths = elements.map((item) => PlaitBoard.findPath(board, item));
++        if (elements.length > 0) {
++            Object.assign(resizeRef, Array.isArray(element) ? { element: elements, path: paths } : { path: paths[0] });
++        }
++        return elements.length > 0;
++    };
+     board.touchStart = (event) => {
+         if (resizeRef) {
+             event.preventDefault();
+@@ -1736,7 +1746,7 @@ const withResize = (board, options) => {
+                 event.preventDefault();
+                 const endPoint = toViewBoxPoint(board, toHostPoint(board, event.x, event.y));
+                 throttleRAF(board, 'with-common-resize', () => {
+-                    if (startPoint && resizeRef) {
++                    if (startPoint && resizeRef && locateElements()) {
+                         options.onResize(resizeRef, {
+                             startPoint: toViewBoxPoint(board, toHostPoint(board, startPoint[0], startPoint[1])),
+                             endPoint,
+@@ -1752,6 +1762,7 @@ const withResize = (board, options) => {
+     board.globalPointerUp = (event) => {
+         globalPointerUp(event);
+         if (isResizing(board) || resizeHitTestRef) {
++            resizeRef && locateElements();
+             options.afterResize && options.afterResize(resizeRef);
+             removeResizing(board, options.key);
+             startPoint = null;
+@@ -2083,16 +2094,17 @@ const getCanvasForBoard = (board) => {
      return document.createElement('canvas');
  };
  const getElementSize = (board, element, options, containerMaxWidth = 10000) => {
@@ -35,7 +75,7 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..95d3703bb6af62fbb17c28fbd9be584f
  };
  const clearElementSizeCache = (board, element) => {
      ELEMENT_TO_SIZE_MAP.delete(element);
-@@ -2124,9 +2125,9 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+@@ -2124,9 +2136,9 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
      let finalHeight = 0;
      lines.forEach((lineTexts, index) => {
          let lineWidth = 0;
@@ -46,7 +86,7 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..95d3703bb6af62fbb17c28fbd9be584f
          const lineText = [[]];
          lineTexts.forEach((text, index) => {
              const isLast = index === lineTexts.length - 1;
-@@ -2136,17 +2137,22 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+@@ -2136,17 +2148,22 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
                      maxLineHeight = lineHeight;
                  }
              }
@@ -75,7 +115,7 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..95d3703bb6af62fbb17c28fbd9be584f
                      lineText.push([]);
                      lineText[lineText.length - 1].push(char);
                  }
-@@ -2154,13 +2160,15 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+@@ -2154,13 +2171,15 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
                      lineText[lineText.length - 1].push(char);
                      lineWidth += width;
                  }
