@@ -21,10 +21,9 @@ interface LoadedBoard {
 
 function useBoardFile(file: string | undefined) {
   const [loaded, setLoaded] = useState<LoadedBoard>({});
-  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!file) return;
+    if (!file || file === loaded.file) return;
     let isCurrent = true;
     const show = (elements?: PlaitElement[]) => {
       if (isCurrent) setLoaded({ file, elements });
@@ -33,13 +32,10 @@ function useBoardFile(file: string | undefined) {
     return () => {
       isCurrent = false;
     };
-  }, [file, attempt]);
+  }, [file, loaded]);
 
   const isPending = file !== undefined && file !== loaded.file;
-  const retry = () => {
-    setLoaded({});
-    setAttempt((count) => count + 1);
-  };
+  const retry = () => setLoaded({});
   return { elements: file && !isPending ? loaded.elements : undefined, isPending, retry };
 }
 
