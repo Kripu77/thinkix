@@ -33,6 +33,7 @@ import type { AssistantUsage, BoardContext, AskOutput } from '@thinkix/ai';
 import { USAGE_HEADER } from '@thinkix/ai/models';
 import { useAgentStore } from '../agent-store';
 import { dropSummarised } from '../compaction';
+import { describeLocalTime } from '../local-time';
 import { getReplyStart, hasBegun, holdChat, readReplyAgain, RETRY_MS, stopReplyOnServer } from '../open-reply';
 import { describeSelection } from '../selection';
 import type { BoardDirectory } from '../tools/commands';
@@ -558,7 +559,7 @@ export function useAgentChat() {
       const { askedIds, clearAsked } = useAgentStore.getState();
       const activeBoard = currentBoardRef.current;
       const context: BoardContext = {
-        today: new Date().toISOString().slice(0, 10),
+        today: describeLocalTime(),
         boardCount: boardsRef.current.length,
         boardId: activeBoard?.id ?? '',
         boardName: activeBoard?.name.slice(0, 200) ?? '',

@@ -3,7 +3,7 @@ import { MAX_SELECTION_LENGTH } from './models';
 import { COMMAND_REFERENCE } from './command-reference';
 
 export const boardContextSchema = z.object({
-  today: z.string().max(40),
+  today: z.string().max(200),
   boardCount: z.number(),
   boardId: z.string().max(200),
   boardName: z.string().max(200),
