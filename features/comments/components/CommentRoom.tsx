@@ -2,25 +2,49 @@
 
 import { useEffect } from 'react';
 import { useYjsCollaboration } from '@thinkix/collaboration';
-import { useAssistantComments, useBoardComments, type RefusedComment } from '@thinkix/collaboration/comments';
+import {
+  useAssistantComments,
+  useBoardComments,
+  type CommentThread,
+  type RefusedComment,
+} from '@thinkix/collaboration/comments';
 import { useBoardStore } from '@thinkix/storage';
 import { toast } from '@thinkix/ui';
 import { NEW_COMMENT, useCommentStore } from '../comment-store';
 
+const STICKY = { duration: Infinity, closeButton: true };
+
+/** Whether the thread, or the comment being changed, is still there to hold a draft. */
+function hasBox(threads: CommentThread[], targetId: string) {
+  return (
+    targetId === NEW_COMMENT ||
+    threads.some(({ id, comments }) => id === targetId || comments.some((comment) => comment.id === targetId))
+  );
+}
+
+/** Someone deleted what these words answered or changed, so no box shows them any more. */
+function handBackDrafts(threads: CommentThread[]) {
+  const { drafts, setDraft } = useCommentStore.getState();
+  for (const [targetId, text] of Object.entries(drafts)) {
+    if (!text?.trim() || hasBox(threads, targetId)) continue;
+    setDraft(targetId);
+    toast.error('That comment was deleted before you sent this', { ...STICKY, description: text });
+  }
+}
+
 function handleRefusal(comment?: RefusedComment) {
-  const sticky = { duration: Infinity, closeButton: true };
   if (!comment) {
-    toast.error('That change to the comment wasn’t saved', sticky);
+    toast.error('That change to the comment wasn’t saved', STICKY);
     return;
   }
 
   const { text, place, targetId = NEW_COMMENT } = comment;
-  const { drafts, setDraft, startCommenting } = useCommentStore.getState();
-  const isBoxFree = !drafts[targetId]?.trim();
+  const { room, drafts, setDraft, startCommenting } = useCommentStore.getState();
+  const isBoxFree = !drafts[targetId]?.trim() && hasBox(room?.comments.threads ?? [], targetId);
   if (isBoxFree) setDraft(targetId, text);
   if (isBoxFree && place) startCommenting(place);
   toast.error('Your comment wasn’t sent', {
-    ...sticky,
+    ...STICKY,
     description: isBoxFree ? 'It’s back in its box, so you can send it again.' : text,
   });
 }
@@ -35,6 +59,9 @@ function LoadedCommentRoom() {
     useCommentStore.setState({ room: boardId ? { boardId, comments, assistant } : null });
   }, [boardId, comments, assistant]);
   useEffect(() => () => useCommentStore.setState({ room: null }), []);
+  useEffect(() => {
+    if (!comments.isLoading) handBackDrafts(comments.threads);
+  }, [comments]);
 
   return null;
 }
