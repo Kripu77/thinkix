@@ -123,8 +123,8 @@ export function insertFrame(board: PlaitBoard, fields: Pick<Frame, 'id' | 'name'
   moveFrame(board, fields.id, length);
 }
 
-export function getFitPoints(board: PlaitBoard, items: PlaitElement[]): [Point, Point] {
-  return RectangleClient.getPoints(
-    RectangleClient.inflate(getRectangleByElements(board, items, true), FIT_PADDING * 2),
-  );
-}
+export const getPointsAround = (rect: RectangleClient): [Point, Point] =>
+  RectangleClient.getPoints(RectangleClient.inflate(rect, FIT_PADDING * 2));
+
+export const getFitPoints = (board: PlaitBoard, items: PlaitElement[]): [Point, Point] =>
+  getPointsAround(getRectangleByElements(board, items, true));

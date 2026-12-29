@@ -23,6 +23,7 @@ Element inspection and editing:
 - run(command="grep keyword")
 - run(command="patch element-id text=\\"New label\\"")
 - run(command="patch element-id at=768,240") moves it, and size=200x120 resizes it. cat shows both for any element. To put something in a column, cat the column and what is in it, and pick a free place inside.
+- run(command="arrange right") lays the diagram out again from left to right, and arrange down from top to bottom. Every element stays, and arrows, labels and frames follow. To split it in two, put / between ids: arrange right id-1 id-2 / id-3 id-4 has the first two on the left and the others on the right, while arrange down has them above and below, never side by side. Name a frame by its own id. Each part is still several boxes wide, so never promise or offer exact columns or rows. Use it for any change of layout, not patch at=.
 - run(command="rm element-id")
 - run(command="select element-id")
 

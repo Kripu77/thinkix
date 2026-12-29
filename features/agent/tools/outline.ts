@@ -1,8 +1,9 @@
 import { RectangleClient, getRectangleByAngle, type PlaitElement } from '@plait/core';
-import { BasicShapes } from '@plait/draw';
+import { BasicShapes, PlaitDrawElement, type PlaitArrowLine } from '@plait/draw';
 import { resolveLineEnds } from './connection-graph';
 
 const DRAWING_GAP = 80;
+const EDGE_SLACK = 4;
 
 export interface Part {
   element: PlaitElement;
@@ -12,10 +13,16 @@ export interface Part {
   parts: Part[];
 }
 
+export interface Join {
+  element: PlaitArrowLine;
+  from: Part;
+  to: Part;
+}
+
 export interface Drawing {
   rect: RectangleClient;
   parts: Part[];
-  arrows: PlaitElement[];
+  arrows: Join[];
 }
 
 const right = ({ x, width }: RectangleClient) => x + width;
@@ -68,7 +75,7 @@ function findBox(part: Part, parts: Part[]): Part | undefined {
   if (part.rect.width + part.rect.height === 0) return undefined;
   const under = parts.filter((other) => area(other.rect) > area(part.rect) && overlaps(other.rect, part.rect));
   return under
-    .filter((box) => !box.element.angle && contains(box.rect, part.rect))
+    .filter((box) => !box.element.angle && contains(RectangleClient.expand(box.rect, EDGE_SLACK), part.rect))
     .toSorted((a, b) => area(a.rect) - area(b.rect))
     .find((box) => under.every((other) => contains(box.rect, other.rect) || contains(other.rect, box.rect)));
 }
@@ -87,13 +94,15 @@ function nameRows(placed: Part[], labels: Part[]): void {
 }
 
 function arrange(drawing: Drawing, elements: PlaitElement[]): Drawing {
-  const joins = ({ element }: Part) => {
-    if (element.type !== 'arrow-line') return false;
+  const partById = new Map(drawing.parts.map((part) => [part.element.id, part]));
+  const arrows = drawing.parts.flatMap(({ element }): Join[] => {
+    if (!PlaitDrawElement.isArrowLine(element)) return [];
     const { sourceId, targetId } = resolveLineEnds(element, elements);
-    return sourceId && targetId;
-  };
-  const arrows = drawing.parts.filter(joins);
-  const placed = drawing.parts.filter((part) => !arrows.includes(part));
+    const [from, to] = [partById.get(sourceId ?? ''), partById.get(targetId ?? '')];
+    return from && to ? [{ element, from, to }] : [];
+  });
+  const joining = new Set<PlaitElement>(arrows.map(({ element }) => element));
+  const placed = drawing.parts.filter(({ element }) => !joining.has(element));
 
   for (const part of placed) part.inside = findBox(part, placed);
   for (const part of placed) part.parts = inReadingOrder(placed.filter(({ inside }) => inside === part));
@@ -104,16 +113,19 @@ function arrange(drawing: Drawing, elements: PlaitElement[]): Drawing {
   return {
     rect: drawing.rect,
     parts: inReadingOrder(placed.filter(({ inside }) => !inside)),
-    arrows: arrows.map(({ element }) => element),
+    arrows,
   };
 }
 
+export const rectOf = ({ points = [], angle = 0 }: PlaitElement) => getRectangleByAngle(RectangleClient.getRectangleByPoints(points), angle);
+
 export function readOutline(elements: PlaitElement[]): Drawing[] {
-  const parts = elements.map((element) => ({
-    element,
-    rect: getRectangleByAngle(RectangleClient.getRectangleByPoints(element.points ?? []), element.angle ?? 0),
-    parts: [],
-  }));
+  const rectById = new Map(elements.map((element) => [element.id, rectOf(element)]));
+  const parts = elements.map((element) => {
+    // Plait leaves an arrow's points behind when a box it is bound to moves.
+    const ends = [element.source, element.target].flatMap((end) => rectById.get(end?.boundId) ?? []);
+    return { element, rect: RectangleClient.getBoundingRectangle([rectById.get(element.id)!, ...ends]), parts: [] };
+  });
   return inReadingOrder(gatherDrawings(parts)).map((drawing) => arrange(drawing, elements));
 }
 
