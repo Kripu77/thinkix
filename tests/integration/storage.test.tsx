@@ -68,7 +68,7 @@ describe('useAutoSave', () => {
 
   it('says which room a change was made in, even when it is saved after leaving', async () => {
     const { canvas } = mountAutoSave('a');
-    useBoardStore.setState({ openRoom: { roomId: 'room', boardId: 'a' } });
+    useBoardStore.setState({ openRoom: { roomId: 'room', boardId: 'a', isUnfilled: false } });
     await draw(canvas);
     useBoardStore.setState({ openRoom: null });
     vi.runAllTimers();

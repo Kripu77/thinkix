@@ -15,6 +15,7 @@ import {
 import type { Status } from '@liveblocks/client';
 import { LiveblocksYjsProvider } from '@liveblocks/yjs';
 import type { PlaitTheme } from '@plait/core';
+import { IndexeddbPersistence } from 'y-indexeddb';
 import { BoardDoc } from './board-doc';
 import type { BoardElement, CollaborationUser } from './types';
 import { getColor, getOrCreateName, storeName, toUser } from './user-identity';
@@ -23,8 +24,12 @@ const PRESENCE_THROTTLE_MS = 50;
 const NOT_CONFIGURED = 501;
 
 interface CollaborationContextValue {
-  /** Null until the room's content has loaded. */
+  /** Null until this browser's own copy of the room has been read. */
   doc: BoardDoc | null;
+  /** The room's content is here, from this browser's copy or from the server. */
+  isRoomLoaded: boolean;
+  /** Changes survive a reload before they reach the room. */
+  isKeptInBrowser: boolean;
   /** The id is empty until the room has answered. */
   user: CollaborationUser;
   others: CollaborationUser[];
@@ -72,6 +77,8 @@ type Session = CollaborationContextValue | null;
 interface CollaborationProviderProps {
   /** Null while the board is not shared. */
   roomId: string | null;
+  /** The IndexedDB database that keeps this browser's copy of the room. */
+  databaseName: string;
   /** Rendered inside the room, beside the children. */
   room: ReactNode;
   /** The room refused the connection and will not retry. */
@@ -80,14 +87,14 @@ interface CollaborationProviderProps {
 }
 
 /** The room runs beside its children, so opening or leaving one never remounts them. */
-export function CollaborationProvider({ roomId, room, onError, children }: CollaborationProviderProps) {
+export function CollaborationProvider({ roomId, databaseName, room, onError, children }: CollaborationProviderProps) {
   const [session, setSession] = useState<Session>(null);
 
   return (
     <>
       <CollaborationContext.Provider value={session}>{children}</CollaborationContext.Provider>
       {roomId && (
-        <LiveRoom key={roomId} roomId={roomId} onError={onError} onSession={setSession}>
+        <LiveRoom key={roomId} roomId={roomId} databaseName={databaseName} onError={onError} onSession={setSession}>
           {room}
         </LiveRoom>
       )}
@@ -97,12 +104,13 @@ export function CollaborationProvider({ roomId, room, onError, children }: Colla
 
 interface LiveRoomProps {
   roomId: string;
+  databaseName: string;
   onSession: (session: Session) => void;
   onError: (message: string) => void;
   children: ReactNode;
 }
 
-function LiveRoom({ roomId, onSession, onError, children }: LiveRoomProps) {
+function LiveRoom({ roomId, databaseName, onSession, onError, children }: LiveRoomProps) {
   const [name, setName] = useState(getOrCreateName);
 
   const renameUser = useCallback((newName: string) => {
@@ -117,7 +125,7 @@ function LiveRoom({ roomId, onSession, onError, children }: LiveRoomProps) {
       throttle={PRESENCE_THROTTLE_MS}
     >
       <RoomProvider id={roomId} initialPresence={{ name }}>
-        <RoomSession name={name} renameUser={renameUser} onError={onError} onSession={onSession}>
+        <RoomSession name={name} databaseName={databaseName} renameUser={renameUser} onError={onError} onSession={onSession}>
           {children}
         </RoomSession>
       </RoomProvider>
@@ -127,13 +135,14 @@ function LiveRoom({ roomId, onSession, onError, children }: LiveRoomProps) {
 
 interface RoomSessionProps {
   name: string;
+  databaseName: string;
   renameUser: (name: string) => void;
   onSession: (session: Session) => void;
   onError: (message: string) => void;
   children: ReactNode;
 }
 
-function RoomSession({ name, renameUser, onSession, onError, children }: RoomSessionProps) {
+function RoomSession({ name, databaseName, renameUser, onSession, onError, children }: RoomSessionProps) {
   const room = useRoom();
   const status = useStatus();
   const id = useSelf((self) => self.id) ?? '';
@@ -143,6 +152,8 @@ function RoomSession({ name, renameUser, onSession, onError, children }: RoomSes
   const userCount = peers.length + 1;
   const updateMyPresence = useUpdateMyPresence();
   const [doc, setDoc] = useState<BoardDoc | null>(null);
+  const [isRoomLoaded, setIsRoomLoaded] = useState(false);
+  const [isKeptInBrowser, setIsKeptInBrowser] = useState(false);
   const [undoStackSize, setUndoStackSize] = useState(0);
   const [redoStackSize, setRedoStackSize] = useState(0);
 
@@ -158,27 +169,44 @@ function RoomSession({ name, renameUser, onSession, onError, children }: RoomSes
     const roomDoc = new BoardDoc();
     const { undoManager, ydoc } = roomDoc;
     const provider = new LiveblocksYjsProvider(room, ydoc);
+    const browserCopy = new IndexeddbPersistence(databaseName, ydoc);
     const trackUndoStacks = () => {
       setUndoStackSize(undoManager.undoStack.length);
       setRedoStackSize(undoManager.redoStack.length);
     };
 
     provider.on('synced', (isSynced: boolean) => {
-      if (isSynced) setDoc(roomDoc);
+      if (!isSynced) return;
+      setDoc(roomDoc);
+      setIsRoomLoaded(true);
     });
+    browserCopy.on('synced', () => {
+      setDoc(roomDoc);
+      setIsRoomLoaded((isLoaded) => isLoaded || !roomDoc.isEmpty);
+      setIsKeptInBrowser(true);
+      // Changes read from the browser's copy only leave with a sync that starts after them.
+      provider.rootDocHandler.syncDoc();
+    });
+    // Fails when the browser refuses to open the copy. The room then works from the server alone.
+    browserCopy.get('').catch(() => setDoc(roomDoc));
     undoManager.on('stack-item-added', trackUndoStacks);
     undoManager.on('stack-item-popped', trackUndoStacks);
 
     return () => {
       provider.destroy();
+      void browserCopy.destroy().catch(() => {});
       setDoc(null);
+      setIsRoomLoaded(false);
+      setIsKeptInBrowser(false);
       setUndoStackSize(0);
       setRedoStackSize(0);
     };
-  }, [room]);
+  }, [room, databaseName]);
 
   const value = useMemo(() => ({
     doc,
+    isRoomLoaded,
+    isKeptInBrowser,
     user,
     others,
     userCount,
@@ -189,7 +217,7 @@ function RoomSession({ name, renameUser, onSession, onError, children }: RoomSes
     setBoardState: (elements: BoardElement[], theme: PlaitTheme) => doc?.write(elements, theme),
     renameUser,
     reconnect: () => room.reconnect(),
-  }), [doc, user, others, userCount, status, undoStackSize, redoStackSize, renameUser, room]);
+  }), [doc, isRoomLoaded, isKeptInBrowser, user, others, userCount, status, undoStackSize, redoStackSize, renameUser, room]);
 
   useEffect(() => {
     onSession(value);

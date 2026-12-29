@@ -136,7 +136,7 @@ function BoardApp() {
       style={{ '--agent-width': `${agentWidth}px` } as CSSProperties}
     >
       <main className="@container relative isolate h-full">
-        <CollaborativeBoard roomId={openRoomId}>{canvas}</CollaborativeBoard>
+        <CollaborativeBoard onLeave={leaveRoom} roomId={openRoomId}>{canvas}</CollaborativeBoard>
       </main>
       <AgentPane width={agentWidth} onWidthChange={setAgentWidth} />
       <Toaster />

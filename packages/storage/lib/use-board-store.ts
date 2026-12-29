@@ -1,5 +1,6 @@
 'use client';
 
+import Dexie from 'dexie';
 import { create } from 'zustand';
 import { db, type BoardDto } from './db';
 import { ThemeColorMode, type PlaitElement, type PlaitTheme, type Viewport } from '@plait/core';
@@ -18,20 +19,24 @@ export interface Board {
   elements: PlaitElement[];
   viewport: Viewport;
   theme: PlaitTheme;
-  /** Set on the local copy of someone else's room. */
-  joinedRoomId?: string;
   createdAt: number;
   updatedAt: number;
 }
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
+interface RoomBoard {
+  boardId: string;
+  /** The board was shared from here and is not in the room yet. */
+  isUnfilled: boolean;
+}
+
 interface BoardState {
   boards: BoardMetadata[];
   currentBoard: Board | null;
   isLoading: boolean;
   saveStatus: SaveStatus;
-  openRoom: { roomId: string; boardId: string } | null;
+  openRoom: (RoomBoard & { roomId: string }) | null;
 }
 
 type BoardContent = Pick<Board, 'id' | 'elements' | 'viewport' | 'theme'>;
@@ -42,7 +47,7 @@ interface BoardActions {
   switchBoard: (id: string) => Promise<Board | null>;
   linkRoom: (roomId: string, boardId: string) => Promise<void>;
   markRoomFilled: (roomId: string) => Promise<void>;
-  openRoomBoard: (roomId: string) => Promise<string>;
+  openRoomBoard: (roomId: string) => Promise<RoomBoard>;
   setOpenRoom: (openRoom: BoardState['openRoom']) => void;
   deleteBoard: (id: string) => Promise<Board | null>;
   renameBoard: (id: string, name: string) => Promise<void>;
@@ -56,6 +61,9 @@ type BoardStore = BoardState & BoardActions;
 const ROOM_KEY_PREFIX = 'room:';
 const roomKey = (roomId: string) => ROOM_KEY_PREFIX + roomId;
 
+/** The IndexedDB database that keeps this browser's copy of a room. */
+export const getRoomDatabaseName = (roomId: string) => `thinkix-room-${roomId}`;
+
 function createSharedBoardName(boards: BoardDto[]): string {
   const names = new Set(boards.map(({ name }) => name));
   let name = 'Shared board';
@@ -67,10 +75,10 @@ function createSharedBoardName(boards: BoardDto[]): string {
 async function saveContent(
   { id, ...content }: BoardContent & { updatedAt: number },
   roomId: string | undefined,
-): Promise<Partial<Board>> {
-  return db.transaction('rw', db.boards, db.metadata, async () => {
+): Promise<void> {
+  await db.transaction('rw', db.boards, db.metadata, async () => {
     const [stored, metadata] = await Promise.all([db.boards.get(id), db.metadata.toArray()]);
-    if (!stored) return content;
+    if (!stored) return;
 
     const closedRooms = metadata.filter(
       ({ key, value, isUnfilled }) =>
@@ -78,17 +86,10 @@ async function saveContent(
     );
     const isDetached =
       closedRooms.length > 0 && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
-    if (!isDetached) {
-      await db.boards.put({ ...stored, ...content });
-      return content;
-    }
-
-    const joinedRoomId = stored.joinedRoomId === roomId ? roomId : undefined;
     await Promise.all([
-      db.boards.put({ ...stored, ...content, joinedRoomId }),
-      db.metadata.bulkDelete(closedRooms.map(({ key }) => key)),
+      db.boards.put({ ...stored, ...content }),
+      isDetached && db.metadata.bulkDelete(closedRooms.map(({ key }) => key)),
     ]);
-    return { ...content, joinedRoomId };
   });
 }
 
@@ -209,22 +210,22 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
   openRoomBoard: async (roomId) => {
     // Each room keeps its own board, so joining one never saves over the visitor's work.
-    const roomBoard = await db.transaction('rw', db.boards, db.metadata, async () => {
-      const linkedId = (await db.metadata.get(roomKey(roomId)))?.value;
-      const linked = linkedId && (await db.boards.get(linkedId));
-      if (linked) return linked;
+    const { roomBoard, isUnfilled } = await db.transaction('rw', db.boards, db.metadata, async () => {
+      const link = await db.metadata.get(roomKey(roomId));
+      const linked = link && (await db.boards.get(link.value));
+      if (linked) return { roomBoard: linked, isUnfilled: link.isUnfilled === true };
 
-      const newBoard = { ...createEmptyBoard(createSharedBoardName(await db.boards.toArray())), joinedRoomId: roomId };
+      const newBoard = createEmptyBoard(createSharedBoardName(await db.boards.toArray()));
       await db.boards.add(newBoard);
       await db.metadata.put({ key: roomKey(roomId), value: newBoard.id });
-      return newBoard;
+      return { roomBoard: newBoard, isUnfilled: false };
     });
 
     if (!get().boards.some(({ id }) => id === roomBoard.id)) {
       set((state) => ({ boards: [...state.boards, toBoardMetadata(roomBoard)] }));
     }
     if (get().currentBoard?.id !== roomBoard.id) await get().switchBoard(roomBoard.id);
-    return roomBoard.id;
+    return { boardId: roomBoard.id, isUnfilled };
   },
 
   deleteBoard: async (id) => {
@@ -239,7 +240,15 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
       }
     }
 
-    await db.boards.delete(id);
+    const links = await db.transaction('rw', db.boards, db.metadata, async () => {
+      const metadata = await db.metadata.toArray();
+      const roomLinks = metadata.filter(({ key, value }) => value === id && key.startsWith(ROOM_KEY_PREFIX));
+      await Promise.all([db.boards.delete(id), db.metadata.bulkDelete(roomLinks.map(({ key }) => key))]);
+      return roomLinks;
+    });
+    for (const { key } of links) {
+      void Dexie.delete(getRoomDatabaseName(key.slice(ROOM_KEY_PREFIX.length))).catch(() => {});
+    }
     set((state) => ({ boards: state.boards.filter((board) => board.id !== id) }));
     return get().currentBoard;
   },
@@ -255,8 +264,8 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     const openRoomId = openRoom?.boardId === id ? openRoom.roomId : undefined;
     set({ saveStatus: 'saving' });
     try {
-      const content = { id, elements, viewport, theme, updatedAt: Date.now() };
-      const changes = await saveContent(content, editedInRoomId ?? openRoomId);
+      const changes = { elements, viewport, theme, updatedAt: Date.now() };
+      await saveContent({ id, ...changes }, editedInRoomId ?? openRoomId);
       set((state) => ({ saveStatus: 'saved', ...applyBoardChanges(state, id, changes) }));
       return true;
     } catch (error) {

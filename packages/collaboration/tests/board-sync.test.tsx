@@ -1,28 +1,42 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render } from '@testing-library/react';
 import * as Y from 'yjs';
-import { ThemeColorMode, type PlaitBoard } from '@plait/core';
+import { ThemeColorMode } from '@plait/core';
 import { useSyncBus, type BoardElement } from '@thinkix/collaboration';
 import { CollaborativeBoard } from '@/features/collaboration';
 import { BoardDoc } from '../src/board-doc';
 import * as boardState from '@/features/board/hooks/use-board-state';
 
 const { store, transport } = vi.hoisted(() => ({
-  store: { currentBoard: {} as { joinedRoomId?: string }, updateBoardTheme: vi.fn(), markRoomFilled: vi.fn() },
-  transport: { holdSync: false, providers: [] as { online: boolean; sync: () => void }[] },
+  store: { currentBoard: null, saveStatus: 'idle', updateBoardTheme: vi.fn(), markRoomFilled: vi.fn() },
+  transport: {
+    holdSync: false,
+    isBrowserCopyBlocked: false,
+    providers: [] as { online: boolean; sync: () => void }[],
+    servers: new Map<string, Y.Doc>(),
+    browser: new Map<string, Uint8Array[]>(),
+  },
 }));
 
 vi.mock('@/features/board/hooks/use-board-state', async () => {
   const { createContext, useContext } = await import('react');
-  const BoardContext = createContext<unknown>(null);
-  return { BoardContext, useBoardState: () => ({ board: useContext(BoardContext) }) };
+  const BoardContext = createContext<{ board: unknown }>({ board: null });
+  return { BoardContext, useBoardState: () => useContext(BoardContext) };
 });
 vi.mock('@/features/board/grid', () => ({ refreshGrid: vi.fn() }));
 vi.mock('@/features/comments', () => ({ CommentRoom: () => null }));
-vi.mock('@thinkix/storage', () => {
-  const useBoardStore = (selector: (s: typeof store) => unknown) => selector(store);
-  return { useBoardStore: Object.assign(useBoardStore, { getState: () => store }) };
+vi.mock('@thinkix/storage', async () => {
+  const { useContext } = await import('react');
+  const { BoardContext } = (await import('@/features/board/hooks/use-board-state')) as unknown as {
+    BoardContext: React.Context<{ openRoom: object }>;
+  };
+  const useBoardStore = (selector: (state: object) => unknown) =>
+    selector({ ...store, openRoom: useContext(BoardContext).openRoom });
+  return {
+    getRoomDatabaseName: (id: string) => id,
+    useBoardStore: Object.assign(useBoardStore, { getState: () => store }),
+  };
 });
 
 async function liveblocksReact() {
@@ -52,9 +66,11 @@ vi.mock('@liveblocks/react', liveblocksReact);
 
 vi.mock('@liveblocks/yjs', async () => {
   const Yjs = await import('yjs');
-  const servers = new Map<string, Y.Doc>();
+  const { IndexeddbPersistence: BrowserCopy } = await import('y-indexeddb');
+  const { servers } = transport;
   class LiveblocksYjsProvider {
     online = true;
+    rootDocHandler = { syncDoc: () => this.synced && this.sync() };
     synced = false;
     private listeners = new Set<(synced: boolean) => void>();
     private server: Y.Doc;
@@ -67,7 +83,7 @@ vi.mock('@liveblocks/yjs', async () => {
       if (!transport.holdSync) queueMicrotask(this.sync);
     }
     push = (update: Uint8Array, origin: unknown) => {
-      if (this.online && origin !== 'backend') Yjs.applyUpdate(this.server, update, this);
+      if (this.online && origin !== 'backend' && !(origin instanceof BrowserCopy)) Yjs.applyUpdate(this.server, update, this);
     };
     pull = (update: Uint8Array, origin: unknown) => {
       if (this.online && this.synced && origin !== this) Yjs.applyUpdate(this.doc, update, 'backend');
@@ -92,7 +108,37 @@ vi.mock('@liveblocks/yjs', async () => {
   return { LiveblocksYjsProvider };
 });
 
-const { BoardContext } = boardState as unknown as { BoardContext: React.Context<unknown> };
+vi.mock('y-indexeddb', async () => {
+  const Yjs = await import('yjs');
+  class IndexeddbPersistence {
+    private onSynced = () => {};
+    private updates: Uint8Array[];
+    constructor(name: string, private doc: Y.Doc) {
+      this.updates = transport.browser.get(name) ?? [];
+      transport.browser.set(name, this.updates);
+      if (!transport.isBrowserCopyBlocked) queueMicrotask(this.load);
+    }
+    load = () => {
+      this.updates.forEach((update) => Yjs.applyUpdate(this.doc, update, this));
+      this.updates.push(Yjs.encodeStateAsUpdate(this.doc));
+      this.doc.on('update', this.store);
+      this.onSynced();
+    };
+    store = (update: Uint8Array) => void this.updates.push(update);
+    on(_event: string, listener: () => void) {
+      this.onSynced = listener;
+    }
+    get = async () => {
+      if (transport.isBrowserCopyBlocked) throw new Error('blocked');
+    };
+    destroy = async () => this.doc.off('update', this.store);
+  }
+  return { IndexeddbPersistence };
+});
+
+const { BoardContext } = boardState as unknown as {
+  BoardContext: React.Context<{ board: unknown; openRoom: object }>;
+};
 const rect = (id: string, x = 0): BoardElement => ({ id, type: 'geometry', points: [[x, 0], [x + 1, 1]], x });
 const ids = (peer: { board: { children: BoardElement[] } }) => peer.board.children.map(({ id }) => id);
 const flush = () => act(async () => { await new Promise((resolve) => setTimeout(resolve)); });
@@ -100,56 +146,66 @@ const flush = () => act(async () => { await new Promise((resolve) => setTimeout(
 let roomId: string;
 let roomCount = 0;
 
-async function join(initial: BoardElement[] = [], room = roomId, joinedRoomId?: string) {
-  store.currentBoard = { joinedRoomId };
+async function join(initial: BoardElement[] = [], { room = roomId, isUnfilled = false, browser = new Map<string, Uint8Array[]>() } = {}) {
+  transport.browser = browser;
+  let openRoom = { roomId: room, boardId: '', isUnfilled };
   const board = { children: initial, viewport: { zoom: 1 }, theme: { themeColorMode: 'default' }, undo: vi.fn(), redo: vi.fn() };
   let emitLocalChange: (elements: BoardElement[]) => void = () => {};
 
-  function BoardHost() {
+  function BoardHost({ onMount }: { onMount: (mounted: typeof board) => void }) {
     const sync = useSyncBus();
+    useLayoutEffect(() => onMount(board), [onMount]);
     useLayoutEffect(() => {
       emitLocalChange = sync.emitLocalChange;
       return sync.syncBus.subscribeToRemoteChanges((elements) => {
         board.children = elements;
       });
     }, [sync]);
-    return null;
+    return <div data-testid="board" />;
   }
 
-  const tree = (id: string) => (
-    <BoardContext.Provider value={board as unknown as PlaitBoard}>
-      <CollaborativeBoard roomId={id}>
-        <BoardHost />
-      </CollaborativeBoard>
-    </BoardContext.Provider>
-  );
-  const view = render(tree(room));
+  function Peer({ session }: { session: typeof openRoom }) {
+    const [mounted, setMounted] = useState<typeof board | null>(null);
+    return (
+      <BoardContext.Provider value={{ board: mounted, openRoom: session }}>
+        <CollaborativeBoard onLeave={() => {}} roomId={session.roomId}>
+          <BoardHost onMount={setMounted} />
+        </CollaborativeBoard>
+      </BoardContext.Provider>
+    );
+  }
+  const view = render(<Peer session={openRoom} />);
   await flush();
   return {
     board,
+    browser,
     provider: transport.providers.at(-1)!,
     edit(elements: BoardElement[]) {
       board.children = elements;
       emitLocalChange(elements);
     },
+    isShown: () => view.queryByTestId('board') !== null,
+    leave: () => view.unmount(),
     async moveTo(id: string) {
-      view.rerender(tree(id));
+      openRoom = { roomId: id, boardId: '', isUnfilled: false };
+      view.rerender(<Peer session={openRoom} />);
       await flush();
     },
   };
 }
 
-const joinAsGuest = (localCopy: BoardElement[] = []) => join(localCopy, roomId, roomId);
+const share = (elements: BoardElement[], room = roomId) => join(elements, { room, isUnfilled: true });
 
 describe('collaborative board sync', () => {
   beforeEach(() => {
     roomId = `room-${roomCount++}`;
     transport.providers.length = 0;
     transport.holdSync = false;
+    transport.isBrowserCopyBlocked = false;
   });
 
   it('shares edits, deletions and clears', async () => {
-    const alice = await join([rect('a')]);
+    const alice = await share([rect('a')]);
     const bob = await join();
     expect(ids(bob)).toEqual(['a']);
 
@@ -167,7 +223,7 @@ describe('collaborative board sync', () => {
   });
 
   it('keeps both edits when a remote and a local change land together', async () => {
-    const alice = await join([rect('a')]);
+    const alice = await share([rect('a')]);
     const bob = await join();
 
     act(() => {
@@ -181,7 +237,7 @@ describe('collaborative board sync', () => {
   });
 
   it('merges offline edits with what others did meanwhile', async () => {
-    const alice = await join([rect('a'), rect('b')]);
+    const alice = await share([rect('a'), rect('b')]);
     const bob = await join();
 
     alice.provider.online = false;
@@ -197,7 +253,7 @@ describe('collaborative board sync', () => {
   });
 
   it('syncs z-order', async () => {
-    const alice = await join([rect('a'), rect('b'), rect('c')]);
+    const alice = await share([rect('a'), rect('b'), rect('c')]);
     const bob = await join();
 
     act(() => alice.edit([rect('b'), rect('c'), rect('a')]));
@@ -207,7 +263,7 @@ describe('collaborative board sync', () => {
   });
 
   it('undo through the board reverts only my own edits', async () => {
-    const alice = await join([rect('a'), rect('b')]);
+    const alice = await share([rect('a'), rect('b')]);
     const bob = await join();
 
     act(() => alice.edit([rect('a', 7), rect('b')]));
@@ -226,7 +282,7 @@ describe('collaborative board sync', () => {
   });
 
   it('does not push a joiner board into a room before the room has loaded', async () => {
-    const alice = await join([rect('shared')]);
+    const alice = await share([rect('shared')]);
     transport.holdSync = true;
     const bob = await join([rect('private')]);
     act(() => bob.edit([rect('private', 1)]));
@@ -238,7 +294,7 @@ describe('collaborative board sync', () => {
   });
 
   it('does not refill an emptied room from a joiner board', async () => {
-    const alice = await join([rect('a')]);
+    const alice = await share([rect('a')]);
     act(() => alice.edit([]));
     await flush();
 
@@ -249,35 +305,35 @@ describe('collaborative board sync', () => {
   });
 
   it('keeps the host board, and what a guest drew, when the guest connects first', async () => {
-    const guest = await joinAsGuest();
+    const guest = await join();
     act(() => guest.edit([rect('from-guest')]));
-    const host = await join([rect('a'), rect('b')]);
+    const host = await share([rect('a'), rect('b')]);
 
     expect(ids(host)).toEqual(['a', 'b', 'from-guest']);
     expect(ids(guest)).toEqual(['a', 'b', 'from-guest']);
   });
 
   it('still takes the host board after a guest undoes the first drawing', async () => {
-    const first = await joinAsGuest();
-    const second = await joinAsGuest();
+    const first = await join();
+    const second = await join();
     act(() => first.edit([rect('undone')]));
     await flush();
     act(() => second.edit([rect('undone'), rect('kept')]));
     await flush();
     act(() => first.board.undo());
-    const host = await join([rect('a')]);
+    const host = await share([rect('a')]);
 
     expect(ids(host)).toEqual(['a', 'kept']);
   });
 
   it('never fills a room from the copy a guest kept of it', async () => {
-    const guest = await joinAsGuest([rect('old')]);
+    const guest = await join([rect('old')]);
     expect(ids(guest)).toEqual([]);
   });
 
   it('does not carry one room into the next', async () => {
-    const alice = await join([rect('room-one')]);
-    const other = await join([rect('room-two')], `${roomId}-other`);
+    const alice = await share([rect('room-one')]);
+    const other = await share([rect('room-two')], `${roomId}-other`);
 
     await alice.moveTo(`${roomId}-other`);
 
@@ -285,17 +341,57 @@ describe('collaborative board sync', () => {
     expect(ids(other)).toEqual(['room-two']);
   });
 
-  it('leaves a room filled by an earlier version alone when a host with an older copy returns', () => {
+  it('leaves a room alone when a host who filled it before returns with an older copy', async () => {
     const room = new Y.Doc();
     room.getMap('elements').set('a', rect('a', 5));
     room.getMap('meta').set('order', ['a']);
-    const host = new BoardDoc();
-    Y.applyUpdate(host.ydoc, Y.encodeStateAsUpdate(room));
+    transport.servers.set(roomId, room);
 
-    host.seedIfNew([rect('a'), rect('deleted')], { themeColorMode: ThemeColorMode.default });
+    const host = await join([rect('a'), rect('deleted')]);
 
-    expect(host.read()).toEqual([rect('a', 5)]);
-    expect(host.theme).toBeNull();
+    expect(host.board.children).toEqual([rect('a', 5)]);
+    expect([...room.getMap('elements').keys()]).toEqual(['a']);
+  });
+
+  it('keeps what was drawn offline through a reload, and sends it once connected', async () => {
+    const alice = await share([rect('a')]);
+    alice.provider.online = false;
+    act(() => alice.edit([rect('a'), rect('offline')]));
+    alice.leave();
+
+    transport.holdSync = true;
+    const reloaded = await join([], { browser: alice.browser });
+    expect(ids(reloaded)).toEqual(['a', 'offline']);
+    act(() => reloaded.provider.sync());
+    transport.holdSync = false;
+    expect(ids(await join())).toEqual(['a', 'offline']);
+  });
+
+  it('does not bring back what others deleted from a browser’s old copy', async () => {
+    const alice = await share([rect('a'), rect('b')]);
+    const bob = await join();
+    bob.leave();
+    act(() => alice.edit([rect('b')]));
+
+    const returned = await join([rect('a'), rect('b')], { browser: bob.browser });
+    expect(ids(returned)).toEqual(['b']);
+    expect(ids(alice)).toEqual(['b']);
+  });
+
+  it('shows no board to draw on until the room has loaded, on a first visit', async () => {
+    transport.holdSync = true;
+    const guest = await join();
+    expect(guest.isShown()).toBe(false);
+    act(() => guest.provider.sync());
+    expect(guest.isShown()).toBe(true);
+  });
+
+  it('works from the server alone when the browser refuses to keep a copy', async () => {
+    transport.isBrowserCopyBlocked = true;
+    const alice = await share([rect('a')]);
+    const bob = await join();
+    act(() => bob.edit([rect('a'), rect('b')]));
+    expect(ids(alice)).toEqual(['a', 'b']);
   });
 
   it('adds the host board around what guests did first, without overwriting it', () => {

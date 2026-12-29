@@ -39,7 +39,8 @@ const { mockDb } = vi.hoisted(() => {
 
 vi.mock('./db', () => ({ db: mockDb }));
 
-import { useBoardStore } from './use-board-store';
+import Dexie from 'dexie';
+import { getRoomDatabaseName, useBoardStore } from './use-board-store';
 
 const store = () => useBoardStore.getState();
 const shape = { id: 'shape', type: 'geometry' } as PlaitElement;
@@ -135,23 +136,24 @@ describe('rooms', () => {
     const own = useBoardStore.getState().currentBoard!;
 
     const [first, second] = await Promise.all([openRoomBoard('room-a'), openRoomBoard('room-a')]);
-    expect(first).toBe(second);
-    expect(first).not.toBe(own.id);
-    expect(useBoardStore.getState().currentBoard?.id).toBe(first);
+    expect(first).toEqual(second);
+    expect(first.boardId).not.toBe(own.id);
+    expect(useBoardStore.getState().currentBoard?.id).toBe(first.boardId);
 
     const drawing = [{ id: 'x', type: 'geometry' }] as unknown as typeof own.elements;
-    await saveBoard({ id: first, elements: drawing, viewport: own.viewport, theme: own.theme }, 'room-a');
+    await saveBoard({ id: first.boardId, elements: drawing, viewport: own.viewport, theme: own.theme }, 'room-a');
     expect((await switchBoard(own.id))?.elements).toEqual([]);
-    expect(await openRoomBoard('room-a')).toBe(first);
-    expect(useBoardStore.getState().currentBoard).toMatchObject({ elements: drawing, joinedRoomId: 'room-a' });
+    expect(await openRoomBoard('room-a')).toEqual(first);
+    expect(useBoardStore.getState().currentBoard?.elements).toEqual(drawing);
   });
 
-  it('keeps the host on the board they shared', async () => {
-    const { createBoard, linkRoom, openRoomBoard } = useBoardStore.getState();
+  it('keeps the host on the board they shared, which fills the room only once', async () => {
+    const { createBoard, linkRoom, markRoomFilled, openRoomBoard } = useBoardStore.getState();
     const shared = await createBoard('Plan');
     await linkRoom('room-b', shared.id);
-    expect(await openRoomBoard('room-b')).toBe(shared.id);
-    expect(useBoardStore.getState().currentBoard?.joinedRoomId).toBeUndefined();
+    expect(await openRoomBoard('room-b')).toEqual({ boardId: shared.id, isUnfilled: true });
+    await markRoomFilled('room-b');
+    expect(await openRoomBoard('room-b')).toEqual({ boardId: shared.id, isUnfilled: false });
   });
 
   const solo = [{ id: 'solo', type: 'geometry' }] as unknown as PlaitElement[];
@@ -163,26 +165,25 @@ describe('rooms', () => {
   };
   const joinAsGuest = async () => {
     await store().initialize();
-    return store().openRoomBoard('room-c');
+    return (await store().openRoomBoard('room-c')).boardId;
   };
 
   it.each([['host', shareAsHost], ['guest', joinAsGuest]])(
     'keeps what a %s edited alone, and opens the room on a new copy',
     async (_who, enterRoom) => {
       const boardId = await enterRoom();
-      store().setOpenRoom({ roomId: 'room-c', boardId });
+      store().setOpenRoom({ roomId: 'room-c', boardId, isUnfilled: false });
       await store().saveBoard({ ...store().currentBoard!, elements: [shape] });
       store().setOpenRoom(null);
 
       await store().saveBoard({ ...store().currentBoard!, viewport: { zoom: 2 } });
-      expect(await store().openRoomBoard('room-c')).toBe(boardId);
+      expect((await store().openRoomBoard('room-c')).boardId).toBe(boardId);
 
       await store().saveBoard({ ...store().currentBoard!, elements: solo });
-      expect(store().currentBoard?.joinedRoomId).toBeUndefined();
-      const copyId = await store().openRoomBoard('room-c');
+      const { boardId: copyId } = await store().openRoomBoard('room-c');
 
       expect(copyId).not.toBe(boardId);
-      expect(store().currentBoard).toMatchObject({ elements: [], joinedRoomId: 'room-c' });
+      expect(store().currentBoard?.elements).toEqual([]);
       expect((await store().switchBoard(boardId))?.elements).toEqual(solo);
     },
   );
@@ -190,14 +191,22 @@ describe('rooms', () => {
   it('stays linked when a change made in the room is saved just after leaving it', async () => {
     const boardId = await shareAsHost();
     await store().saveBoard({ ...store().currentBoard!, elements: solo }, 'room-c');
-    expect(await store().openRoomBoard('room-c')).toBe(boardId);
+    expect((await store().openRoomBoard('room-c')).boardId).toBe(boardId);
   });
 
   it('keeps the host linked to a room their board never reached', async () => {
     const board = await store().createBoard('Plan');
     await store().linkRoom('room-d', board.id);
     await store().saveBoard({ ...board, elements: solo });
-    expect(await store().openRoomBoard('room-d')).toBe(board.id);
+    expect((await store().openRoomBoard('room-d')).boardId).toBe(board.id);
+  });
+
+  it('removes this browser’s copy of the room with the board', async () => {
+    const deleteDatabase = vi.spyOn(Dexie, 'delete').mockResolvedValue();
+    const boardId = await joinAsGuest();
+    await store().deleteBoard(boardId);
+    expect(deleteDatabase).toHaveBeenCalledExactlyOnceWith(getRoomDatabaseName('room-c'));
+    expect((await store().openRoomBoard('room-c')).boardId).not.toBe(boardId);
   });
 
   it('numbers the copies of shared boards', async () => {

@@ -38,7 +38,7 @@ export function useRoomSession() {
     }
     if (isLoading || isOpen) return;
     let isCurrent = true;
-    void openRoomBoard(roomId).then((boardId) => isCurrent && setOpenRoom({ roomId, boardId }));
+    void openRoomBoard(roomId).then((roomBoard) => isCurrent && setOpenRoom({ roomId, ...roomBoard }));
     return () => {
       isCurrent = false;
     };
