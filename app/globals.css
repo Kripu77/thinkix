@@ -399,3 +399,9 @@
 .no-scrollbar {
   scrollbar-width: none;
 }
+
+/* Every corner holds a control, so the badge sits above the zoom buttons. */
+#liveblocks-badge {
+  bottom: 5rem !important;
+  z-index: 10 !important;
+}

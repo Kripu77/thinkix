@@ -108,7 +108,11 @@ function LiveRoom({ roomId, onSession, onError, children }: LiveRoomProps) {
   }, [user]);
 
   return (
-    <LiveblocksProvider authEndpoint={(room) => authenticate(user, room)} throttle={PRESENCE_THROTTLE_MS}>
+    <LiveblocksProvider
+      authEndpoint={(room) => authenticate(user, room)}
+      badgeLocation="bottom-left"
+      throttle={PRESENCE_THROTTLE_MS}
+    >
       <RoomProvider id={roomId} initialPresence={{ user }}>
         <RoomSession user={user} renameUser={renameUser} onError={onError} onSession={onSession}>
           {children}
