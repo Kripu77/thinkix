@@ -1,4 +1,4 @@
-export { getRoomDatabaseName, useBoardStore } from './use-board-store';
+export { getRoomDatabaseName, loadBoards, useBoardStore } from './use-board-store';
 export type { Board, BoardMetadata, SaveStatus } from './use-board-store';
 export {
   claimToolRun,
