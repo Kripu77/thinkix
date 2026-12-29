@@ -13,6 +13,7 @@ import {
   WritableClipboardOperationType,
 } from '@plait/core';
 import { createLogger } from '@thinkix/shared';
+import { withBoundArrows } from './bound-arrows';
 
 const logger = createLogger('utils:insertion');
 
@@ -239,6 +240,19 @@ function getScale(from: Point[], to: Point[]): string {
   return `${x}, ${y}`;
 }
 
+/** Lets an edit settle: what moved since `before` glides with its arrows, and a new look fades in. */
+export function animateEdit(board: PlaitBoard, before: PlaitElement[], edited: PlaitElement): void {
+  const previous = new Map(before.map(({ id, points }) => [id, points]));
+  const moved = board.children.filter(({ id, points }) => previous.has(id) && previous.get(id) !== points);
+  // Plait draws the change after this, and the glide has to start before it is on screen.
+  requestAnimationFrame(() => {
+    animateElements([], withBoundArrows(board.children, moved).map((element) => ({ element, from: previous.get(element.id) })));
+    if (moved.includes(edited) || !PlaitElementStatic.hasMounted(edited)) return;
+    PlaitElementStatic.getElementG(edited).animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: REVEAL_MS / 2, easing: EASE_OUT });
+  });
+}
+
+/** The view that shows all of `drawn` in a board of size `container`, between the toolbars. */
 export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'width' | 'height'>): Viewport {
   const clear = { width: container.width - SCREEN_EDGE * 2, height: container.height - TOOLBAR_HEIGHT * 2 };
   const bounds = getElementsRectangle(drawn, drawn.children);

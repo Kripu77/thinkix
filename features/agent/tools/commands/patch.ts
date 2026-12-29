@@ -1,6 +1,6 @@
 import { Transforms, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
-import { isStickyColorName } from '@/features/board/utils';
+import { animateEdit, isStickyColorName } from '@/features/board/utils';
 import { STICKY_COLORS } from '@/shared/constants';
 import { isPlainColor } from '@thinkix/shared';
 import { getShapeKind, SHAPE_NAMES } from '../../drawing/shapes';
@@ -170,6 +170,7 @@ Examples:
       return fail(`patch: ${reference}: nothing changed\n${warnings.join('\n')}`);
     }
 
+    const before = board.children;
     if (Object.keys(updates).length > 0) Transforms.setNode(board, updates, match.path);
     if (position) moveTo(board, { ...match.element, ...updates }, position);
 
@@ -185,6 +186,7 @@ Examples:
     }
 
     const patched = findElement(board.children, match.element.id) ?? match;
+    animateEdit(board, before, patched.element);
     const [detail] = serializeWithDiagram([patched.element], board.children);
     const target = linkedCount > 0 ? `class:${classId} via ${detail}` : detail;
     const linked = linkedCount > 0 ? `\n  linked elements: ${linkedCount}` : '';
