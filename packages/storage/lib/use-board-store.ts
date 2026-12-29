@@ -78,7 +78,7 @@ async function saveContent(
 ): Promise<void> {
   await db.transaction('rw', db.boards, db.metadata, async () => {
     const [stored, metadata] = await Promise.all([db.boards.get(id), db.metadata.toArray()]);
-    if (!stored) return;
+    if (!stored) throw new Error('The board no longer exists');
 
     const closedRooms = metadata.filter(
       ({ key, value, isUnfilled }) =>
@@ -260,7 +260,8 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   },
 
   saveBoard: async ({ id, elements, viewport, theme }, editedInRoomId) => {
-    const { openRoom } = get();
+    const { boards, openRoom } = get();
+    if (!boards.some((board) => board.id === id)) return false;
     const openRoomId = openRoom?.boardId === id ? openRoom.roomId : undefined;
     set({ saveStatus: 'saving' });
     try {

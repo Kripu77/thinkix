@@ -107,8 +107,17 @@ describe('useBoardStore', () => {
     const { a, b } = await createBoards();
     await store().deleteBoard(a.id);
     await store().saveBoard({ ...a, elements: [shape] });
+    expect(store().saveStatus).not.toBe('error');
     expect([...mockDb.boards.rows.keys()]).toEqual([b.id]);
     expect(store().boards.map(({ id }) => id)).toEqual([b.id]);
+  });
+
+  it('says so when the board was deleted in another tab', async () => {
+    const board = await store().createBoard('A');
+    mockDb.boards.rows.delete(board.id);
+    expect(await store().saveBoard({ ...board, elements: [shape] })).toBe(false);
+    expect(store().saveStatus).toBe('error');
+    expect(mockDb.boards.rows.size).toBe(0);
   });
 
   it('reports a failed save until one succeeds', async () => {
