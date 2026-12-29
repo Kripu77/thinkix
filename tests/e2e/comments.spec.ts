@@ -99,10 +99,10 @@ test('a comment on a shape follows it, outlives it, and can be answered, resolve
   await page.getByRole('button', { name: 'Resolve', exact: true }).click();
   await expect(pin(page)).toHaveCount(0);
   await barButton(page).click();
-  await panel(page).getByRole('radio', { name: 'Resolved' }).click();
+  await panel(page).getByRole('radio', { name: 'Resolved 1' }).click();
   await panel(page).getByRole('button', { name: /Before payment/ }).click();
   await page.getByRole('button', { name: 'Reopen' }).click();
-  await panel(page).getByRole('radio', { name: 'Open', exact: true }).click();
+  await panel(page).getByRole('radio', { name: 'Open 1' }).click();
   await panel(page).getByRole('button', { name: /Before payment/ }).click();
 
   for (const text of ['Yes, moving it', 'Before payment?']) {
@@ -183,7 +183,7 @@ test('new comments show a dot until they are seen, and Shift+C keeps the pins hi
   room.addThread('th_1', 'Brave Otter', 'Look here', { x: 0, y: 0 });
   room.addThread('th_2', 'anon_visitor', 'My own', { x: 300, y: 0 });
   await openRoom(page);
-  const unread = page.getByRole('button', { name: 'Comments, some unread' });
+  const unread = page.getByRole('button', { name: 'Comments, 2 open, some unread' });
   await expect(unread).toBeVisible();
   await expect(pin(page)).toHaveCount(2);
   await pin(page).first().click();

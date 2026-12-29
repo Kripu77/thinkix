@@ -7,7 +7,12 @@ import { THEME } from '@/shared/constants';
 import { isUnsent, type BoardComments } from '../board-comments';
 import { CommentAvatar, CommentByline } from './CommentAuthor';
 
-type CommentFilter = 'open' | 'resolved';
+const FILTERS = { open: 'Open', resolved: 'Resolved' };
+
+type CommentFilter = keyof typeof FILTERS;
+
+const getThreads = ({ threads }: BoardComments, filter: CommentFilter) =>
+  threads.filter(({ isResolved }) => isResolved === (filter === 'resolved'));
 
 interface CommentPanelProps {
   /** Null until they can be reached. */
@@ -41,7 +46,7 @@ interface ThreadListProps extends Pick<CommentPanelProps, 'onSelect'> {
 }
 
 function ThreadList({ comments, filter, onSelect }: ThreadListProps) {
-  const threads = comments.threads.filter(({ isResolved }) => isResolved === (filter === 'resolved'));
+  const threads = getThreads(comments, filter);
   if (threads.length === 0) {
     if (comments.isLoading) return <Message>Loading comments…</Message>;
     if (comments.hasLoadError) return <Message>Comments couldn’t load. Check your connection.</Message>;
@@ -105,12 +110,15 @@ export function CommentPanel({ comments, isCommentOpen, onSelect, onClose }: Com
               onValueChange={setFilter}
               value={filter}
             >
-              <ToggleGroupItem className="h-7 w-auto px-2 text-xs" value="open">
-                Open
-              </ToggleGroupItem>
-              <ToggleGroupItem className="h-7 w-auto px-2 text-xs" value="resolved">
-                Resolved
-              </ToggleGroupItem>
+              {(Object.keys(FILTERS) as CommentFilter[]).map((name) => {
+                const count = name === filter ? 0 : getThreads(comments, name).length;
+                return (
+                  <ToggleGroupItem className="h-7 w-auto gap-1 px-2 text-xs" key={name} value={name}>
+                    {FILTERS[name]}
+                    {count > 0 && <span className="text-muted-foreground tabular-nums">{count}</span>}
+                  </ToggleGroupItem>
+                );
+              })}
             </ToggleGroup>
           )}
           <Hint label="Close" shortcut="C">
