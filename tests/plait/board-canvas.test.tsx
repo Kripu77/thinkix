@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { BoardTransforms, Transforms, type PlaitElement } from '@plait/core';
+import { BoardTransforms, Transforms, type PlaitElement, type PlaitPlugin } from '@plait/core';
 import { SyncBusProvider, useSyncBus } from '@thinkix/collaboration';
 import { TooltipProvider } from '@thinkix/ui';
 import type { ReactNode } from 'react';
@@ -7,6 +7,7 @@ import { expect, it, vi } from 'vitest';
 import { BoardCanvas } from '@/features/board/components/BoardCanvas';
 import { BoardProvider, useBoardState } from '@/features/board/hooks/use-board-state';
 
+const NO_PLUGINS: PlaitPlugin[] = [];
 const line: PlaitElement = { id: 'a', type: 'scribble', points: [[0, 0], [50, 20], [100, 0]] };
 
 it('sends the board to the room when something is drawn, not when the view moves', async () => {
@@ -15,7 +16,7 @@ it('sends the board to the room when something is drawn, not when the view moves
     <TooltipProvider>
       <BoardProvider>
         <SyncBusProvider>
-          <BoardCanvas />
+          <BoardCanvas isInTalk={false} plugins={NO_PLUGINS} />
           {children}
         </SyncBusProvider>
       </BoardProvider>

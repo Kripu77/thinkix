@@ -59,12 +59,10 @@ export interface BoardCanvasProps {
   children?: ReactNode;
   boardData?: StorageBoard | null;
   /** Run after the shape plugins. Pass the same array on every render. */
-  plugins?: PlaitPlugin[];
+  plugins: PlaitPlugin[];
   /** Hides the bars. */
-  isInTalk?: boolean;
+  isInTalk: boolean;
 }
-
-const NO_PLUGINS: PlaitPlugin[] = [];
 
 const DEFAULT_BOARD_OPTIONS: PlaitBoardOptions = {
   readonly: false,
@@ -158,8 +156,8 @@ function BoardCanvasInner({
   className,
   children,
   boardData,
-  plugins: featurePlugins = NO_PLUGINS,
-  isInTalk = false,
+  plugins: featurePlugins,
+  isInTalk,
 }: BoardCanvasProps) {
   const { board, setBoard, state, setCurrentBoardId, setPencilMode } = useBoardState();
   const { isPlacing } = useCommentMode();
