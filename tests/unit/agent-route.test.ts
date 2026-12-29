@@ -233,6 +233,7 @@ describe('/api/agent usage limit', () => {
     expect(fetchMock.mock.calls.filter(([url]) => !String(url).startsWith(STORE_URL))).toEqual([]);
 
   beforeEach(async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 0, 1, 1) });
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('ANTHROPIC_API_KEY', KEY);
     vi.stubEnv('KV_REST_API_URL', STORE_URL);
@@ -278,7 +279,6 @@ describe('/api/agent usage limit', () => {
   });
 
   it('gives each visitor 40 messages a day, and counts neither the steps of a reply nor a look at the number', async () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 0, 1, 1) });
     const visitor = await visit();
     for (let sent = 1; sent <= 40; sent++) {
       vi.setSystemTime(Date.now() + 60_000);
@@ -299,7 +299,6 @@ describe('/api/agent usage limit', () => {
   });
 
   it('stops faked steps after 200 in a day, and then shows nothing left', async () => {
-    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 0, 1, 1) });
     const visitor = await visit();
     for (let count = 0; count < 200; count++) {
       vi.setSystemTime(Date.now() + 60_000);
