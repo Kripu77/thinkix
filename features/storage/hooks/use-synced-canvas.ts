@@ -39,13 +39,14 @@ async function bindCanvas(canvas: Canvas, signal: AbortSignal, leftRoomId?: stri
 
   const readCanvas = () => board.children as BoardElement[];
   const show = () => {
+    if (isShown(board, doc)) return;
     showDoc(board, doc, syncBus);
     board.history = { undos: [], redos: [] };
   };
 
   if (hasLeftRoomBehind) doc.markShown(readCanvas(), board.theme);
   else doc.write(readCanvas(), board.theme);
-  if (!isShown(board, doc)) show();
+  show();
   fitNewArrival(canvas);
 
   const stopShowing = doc.onRemoteChange(show);
