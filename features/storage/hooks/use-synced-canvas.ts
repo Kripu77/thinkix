@@ -7,6 +7,7 @@ import type { BoardDoc } from '@thinkix/collaboration/board-doc';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { openSyncedDoc, rememberCanvas, useBoardStore, useSyncDocId, watchSyncedDoc } from '@thinkix/storage';
 import { getFittedViewport } from '@/features/board/utils/insertion';
+import { syncElementsForBoardTheme } from '@/features/board/utils/theme-elements';
 import { showDoc } from '@/features/collaboration/show-doc';
 import { holdOpen } from '@/features/sync/open-boards';
 import { useSyncStore } from '@/features/sync/sync-store';
@@ -32,9 +33,11 @@ function fitNewArrival({ board, boardId }: Canvas): void {
 }
 
 function isShown({ children, theme }: PlaitBoard, doc: BoardDoc): boolean {
-  const elements = doc.read();
-  const isSameTheme = getBoardThemeMode(theme) === getBoardThemeMode(doc.theme);
-  return isSameTheme && elements.length === children.length && elements.every((element, index) => isSameElement(children[index] as BoardElement, element));
+  const mode = getBoardThemeMode(theme);
+  const shown = syncElementsForBoardTheme(children, mode);
+  const elements = syncElementsForBoardTheme(doc.read(), mode);
+  if (mode !== getBoardThemeMode(doc.theme) || elements.length !== shown.length) return false;
+  return elements.every((element, index) => isSameElement(shown[index] as BoardElement, element as BoardElement));
 }
 
 async function bindCanvas(canvas: Canvas, signal: AbortSignal, leftRoom: RefObject<LeftRoom | undefined>): Promise<void> {
