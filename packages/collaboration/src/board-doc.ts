@@ -5,7 +5,7 @@ import type { BoardElement } from './types';
 
 const LOCAL_ORIGIN = Symbol('local');
 
-function isSameElement(a: BoardElement | undefined, b: BoardElement): boolean {
+export function isSameElement(a: BoardElement | undefined, b: BoardElement): boolean {
   return a === b || JSON.stringify(a) === JSON.stringify(b);
 }
 

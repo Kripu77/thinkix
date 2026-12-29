@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createBoard, Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
+import { SyncBusProvider, useSyncBus, type BoardElement } from '@thinkix/collaboration';
 import { BoardSwitcher, useAutoSave, useBoardStore } from '@/features/storage';
 import type { Board } from '@thinkix/storage';
 
@@ -80,6 +81,47 @@ describe('useAutoSave', () => {
     await draw(canvas);
     window.dispatchEvent(new Event('pagehide'));
     expect(saveBoard).toHaveBeenCalledOnce();
+  });
+});
+
+describe('useAutoSave in a room', () => {
+  const remoteShape: BoardElement = { id: 'remote', type: 'geometry' };
+
+  function mountInRoom(canvas: PlaitBoard) {
+    vi.useFakeTimers();
+    useBoardStore.setState({ saveBoard, currentBoard: { ...storedBoard('a'), elements: [shape] } });
+    const hook = renderHook(
+      ({ board }) => {
+        useAutoSave({ board });
+        return useSyncBus().syncBus;
+      },
+      { initialProps: { board: null as PlaitBoard | null }, wrapper: SyncBusProvider },
+    );
+    hook.rerender({ board: canvas });
+    return (elements: BoardElement[]) => {
+      canvas.children = elements as PlaitElement[];
+      hook.result.current.emitRemoteChange(elements);
+    };
+  }
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('saves what others changed, without waiting for them to stop', () => {
+    const receive = mountInRoom(createBoard([shape], {}));
+    receive([shape as unknown as BoardElement, remoteShape]);
+    vi.advanceTimersByTime(300);
+    receive([remoteShape]);
+    vi.advanceTimersByTime(200);
+    expect(saveBoard).toHaveBeenCalledOnce();
+    expect(saveBoard.mock.calls[0][0]).toMatchObject({ id: 'a', elements: [remoteShape] });
+  });
+
+  it('does not save a room that matches what is stored', () => {
+    const receive = mountInRoom(createBoard([shape], {}));
+    receive([{ ...shape } as unknown as BoardElement]);
+    vi.runAllTimers();
+    expect(saveBoard).not.toHaveBeenCalled();
   });
 });
 

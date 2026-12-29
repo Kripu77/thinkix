@@ -1,6 +1,7 @@
 export { validateBoardElements, type BoardElement, type CollaborationUser } from './types';
 export { getOrCreateUser, setStoredUser } from './user-identity';
 export { CollaborationProvider, useOptionalYjsCollaboration, useYjsCollaboration } from './collaboration-room';
+export { isSameElement } from './board-doc';
 export { SyncBusProvider, useOptionalSyncBus, useSyncBus } from './sync-bus';
 export { observeBoardGeometry, toBoardCursor } from './remote-cursors';
 export { logger } from './logger';
