@@ -31,6 +31,9 @@ const FINISH_NOTICES: Partial<Record<FinishReason, string>> = {
 
 const NOT_SAVED = 'This chat could not be saved, so it will be gone after a reload.';
 const SAVE_EVERY_MS = 1000;
+// Each step is a paid request. A drawing takes 2 to 5, and a long clean-up about a dozen.
+const MAX_STEPS = 20;
+const PAUSED = `Thinkix paused after ${MAX_STEPS} steps. Ask it to carry on if there is more to do.`;
 // Kept per tab, so two tabs do not write over the same chat.
 const OPEN_CHAT_KEY = 'thinkix-open-chat';
 
@@ -43,6 +46,14 @@ export interface PendingDeletion {
   toolCallId: string;
   board: BoardDirectory;
   answer: (isAgreed: boolean) => void;
+}
+
+const wantsAnotherStep = (messages: UIMessage[]) => lastAssistantMessageIsCompleteWithToolCalls({ messages });
+
+function hasReachedStepLimit(messages: UIMessage[]): boolean {
+  const parts = messages.at(-1)?.parts ?? [];
+  const lastAnswer = parts.findLastIndex(({ type }) => type === 'tool-ask');
+  return parts.slice(lastAnswer + 1).filter(({ type }) => type === 'step-start').length >= MAX_STEPS;
 }
 
 const createChat = (): OpenChat => ({ id: crypto.randomUUID(), messages: [] });
@@ -235,7 +246,7 @@ export function useAgentChat() {
     id: chat.id,
     messages: chat.messages,
     transport: TRANSPORT,
-    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
+    sendAutomaticallyWhen: ({ messages: latest }) => wantsAnotherStep(latest) && !hasReachedStepLimit(latest),
     onFinish({ finishReason }) {
       setNotice((finishReason && FINISH_NOTICES[finishReason]) ?? null);
     },
@@ -436,13 +447,15 @@ export function useAgentChat() {
     [addToolOutput],
   );
 
+  const isPaused = status === 'ready' && wantsAnotherStep(messages) && hasReachedStepLimit(messages);
+
   return {
     chatId: chat.id,
     messages,
     sendPrompt,
     answerQuestions,
     status,
-    problem: error?.message ?? notice,
+    problem: error?.message ?? (isPaused ? PAUSED : notice),
     stop: stopReply,
     pendingDeletion,
     startChat,

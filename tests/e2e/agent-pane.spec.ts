@@ -306,6 +306,28 @@ test('keeps the board when the person stops, reloads or starts another chat inst
   await expectKept(3);
 });
 
+test('pauses a reply that never ends, counting again once the person answers or writes', async ({ page }) => {
+  let requests = 0;
+  const question = { question: 'Keep looking?', options: [{ label: 'Yes' }, { label: 'No' }] };
+  await openPane(page, async (route, turn) => {
+    requests = turn;
+    if (turn === 3) return fulfillUIMessageStream(route, ask({ questions: [question] }));
+    await fulfillUIMessageStream(route, turn === 24 ? say('All done.') : run('ls'));
+  });
+  await send(page, 'Look around');
+  await page.getByRole('radio', { name: 'Yes' }).check();
+  await page.getByRole('button', { name: 'Send answer' }).click();
+
+  const notice = page.getByTestId('agent-pane').getByRole('alert');
+  await expect(notice).toContainText('Ask it to carry on');
+  expect(requests).toBe(23);
+
+  await send(page, 'Carry on');
+  await expect(page.getByTestId('agent-message-list')).toContainText('All done.');
+  await expect(notice).toHaveCount(0);
+  expect(requests).toBe(24);
+});
+
 test('asks about what is selected, with everything inside a selected group', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('thinkix-agent-settings', '{"apiKey":"old"}'));
   const contexts: { selection?: { count: number; text: string } }[] = [];
