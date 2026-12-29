@@ -1,7 +1,6 @@
-import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
-
-let database: NodePgDatabase | undefined;
+import { once } from '../once';
 
 export const isDatabaseConfigured = () => Boolean(process.env.DATABASE_URL);
 
@@ -20,4 +19,4 @@ function createDatabase() {
   return drizzle(pool);
 }
 
-export const connectDatabase = () => (database ??= createDatabase());
+export const connectDatabase = once(createDatabase);
