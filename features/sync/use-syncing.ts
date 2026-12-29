@@ -12,7 +12,7 @@ export function useSyncing() {
   const local = useLocalSync();
   const account = isProOpen && session.status === 'signed-in' ? session : undefined;
   const isOn = account !== undefined && local?.accountId === account.id;
-  const marks = local?.marks ?? NO_MARKS;
+  const marks = (isProOpen && local?.marks) || NO_MARKS;
   return {
     account,
     isPro,
