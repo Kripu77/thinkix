@@ -181,7 +181,8 @@ function BoardCanvasInner({
 
   const handleChange = (data: BoardChangeData) => {
     setValue(data.children);
-    if (!syncBusContext) return;
+    // Panning, zooming and selecting report a change too, many times a second.
+    if (!syncBusContext || data.children === value) return;
 
     const { valid, invalid } = validateBoardElements(data.children);
     if (invalid.length > 0) {

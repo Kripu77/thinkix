@@ -47,6 +47,6 @@ it('goes only to the newest place when a second glide starts', async () => {
 it('jumps at once when the person asked for less motion', async () => {
   const board = await renderBoard();
   vi.stubGlobal('matchMedia', () => ({ matches: true }));
-  act(() => void glideTo(board, FAR));
+  await act(async () => void glideTo(board, FAR));
   expect(board.viewport.zoom).toBe(FAR.zoom);
 });
