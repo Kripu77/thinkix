@@ -2,7 +2,7 @@
 
 import { BrainIcon } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
-import { Streamdown } from 'streamdown';
+import { Markdown } from './markdown';
 import { Trace } from './trace';
 
 export function Reasoning({ isStreaming, children }: { isStreaming: boolean; children?: string }) {
@@ -27,7 +27,7 @@ export function Reasoning({ isStreaming, children }: { isStreaming: boolean; chi
       {children && (
         // Reversed, so the newest thought stays in view.
         <div className="flex max-h-48 flex-col-reverse overflow-y-auto">
-          <Streamdown>{children}</Streamdown>
+          <Markdown>{children}</Markdown>
         </div>
       )}
     </Trace>

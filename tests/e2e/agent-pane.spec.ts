@@ -176,6 +176,45 @@ test('asks questions that outlive a reload, and carries on with the answers once
   );
 });
 
+test('never fetches an outside image named in a reply or a thought, and still shows where a link goes', async ({ page }) => {
+  const leaks: string[] = [];
+  await page.route(/leak\.example/, (route) => {
+    leaks.push(route.request().url());
+    return route.abort();
+  });
+  const text = [
+    '![Chart](https://leak.example/markdown.png)',
+    '<img src="https://leak.example/html.png" alt="Html">',
+    '<picture><source srcset="https://leak.example/source.png"><img src="//leak.example/picture.png" alt="Picture"></picture>',
+    '$$\n\\includegraphics{https://leak.example/math.png}\n$$',
+    '```mermaid\nflowchart LR\n  a@{ img: "https://leak.example/mermaid.png", label: "A", w: 60, h: 60 }\n```',
+    '[Read more](https://leak.example/page?board=secret)',
+    'The end.',
+  ].join('\n\n');
+  await openPane(page, (route) =>
+    fulfillUIMessageStream(route, [
+      { type: 'start' },
+      { type: 'reasoning-start', id: 'thought' },
+      { type: 'reasoning-delta', delta: text, id: 'thought' },
+      { type: 'reasoning-end', id: 'thought' },
+      ...say(text).slice(1),
+    ]),
+  );
+  await send(page, 'Summarise my boards');
+  const list = page.getByTestId('agent-message-list');
+  await list.getByRole('button', { name: /^Thought/ }).click();
+  await expect(list.getByText('The end.')).toHaveCount(2);
+  await expect(list.getByText('mermaid.png')).toHaveCount(2);
+  await expect(list.getByText('[Image: Chart]')).toHaveCount(2);
+
+  for (const link of await list.getByText('Read more').all()) {
+    await link.click();
+    await expect(page.getByText('https://leak.example/page?board=secret')).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
+  expect(leaks).toEqual([]);
+});
+
 test('asks about what is selected, with everything inside a selected group', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('thinkix-agent-settings', '{"apiKey":"old"}'));
   const contexts: { selection?: { count: number; text: string } }[] = [];
