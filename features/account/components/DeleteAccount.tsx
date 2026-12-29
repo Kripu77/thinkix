@@ -11,7 +11,6 @@ import {
   DialogTitle,
   toast,
 } from '@thinkix/ui';
-import { forgetAccount } from '@thinkix/storage';
 import { useIsProOpen } from '@/features/pro/pro-open';
 import { deleteAccount, useAccountStore, useSession } from '../account-store';
 
@@ -32,7 +31,7 @@ export function DeleteAccount() {
       setIsOpen(false);
       if (result === 'deleted') {
         toast('Your account is deleted');
-        await forgetAccount(session.id).catch(console.error);
+        await import('@thinkix/storage').then(({ forgetAccount }) => forgetAccount(session.id)).catch(console.error);
       } else {
         toast('Sign in again to delete your account', {
           description: 'It has been a while since you signed in.',

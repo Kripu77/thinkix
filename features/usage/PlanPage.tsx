@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { DownloadSimpleIcon, MonitorIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { readAgentConfig, useAgentStore } from '@/features/agent/agent-store';
-import { useSyncing } from '@/features/sync/use-syncing';
+import { useSyncStore } from '@/features/sync/sync-store';
 import { describeMessagesLeft, formatResetDate, getUsedPercent, isUsedUp, WAITS_FOR_PAYMENT } from './describe-usage';
 import { UsageMeter } from './UsageMeter';
 
@@ -48,7 +48,7 @@ function MonthlyUsage() {
 function BoardCopy() {
   const [isSaving, setIsSaving] = useState(false);
   const [result, setResult] = useState('');
-  const { isOn } = useSyncing();
+  const isOn = useSyncStore((state) => state.isOn);
 
   const downloadCopy = async () => {
     setIsSaving(true);

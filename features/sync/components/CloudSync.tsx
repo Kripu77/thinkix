@@ -3,8 +3,8 @@
 import { useEffect } from 'react';
 import { stopSyncing, useBoardStore, watchBoardNames } from '@thinkix/storage';
 import { confirmSession, useSession, type Session } from '@/features/account/account-store';
-import { useIsProOpen } from '@/features/pro/pro-open';
 import { syncBoards } from '../sync-boards';
+import { useSyncStore } from '../sync-store';
 import { useSyncing } from '../use-syncing';
 import { SignOutDialog } from './SignOutDialog';
 import { SyncOffer } from './SyncOffer';
@@ -63,7 +63,7 @@ function startSending(): () => void {
   };
 }
 
-function OpenCloudSync() {
+export function CloudSync() {
   const session = useSession();
   const { isOn, isPro, local } = useSyncing();
   const boardId = useBoardStore((state) => state.currentBoard?.id);
@@ -77,6 +77,8 @@ function OpenCloudSync() {
 
   useEffect(() => (isLoading ? undefined : keepBoardListFresh()), [isLoading]);
 
+  useEffect(() => useSyncStore.setState({ isOn }), [isOn]);
+
   useEffect(() => (isOn ? startSending() : undefined), [isOn, isPro, boardId]);
 
   return (
@@ -85,8 +87,4 @@ function OpenCloudSync() {
       <SignOutDialog />
     </>
   );
-}
-
-export function CloudSync() {
-  return useIsProOpen() && <OpenCloudSync />;
 }

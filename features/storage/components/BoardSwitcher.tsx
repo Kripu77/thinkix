@@ -28,7 +28,6 @@ import {
 } from '@thinkix/ui';
 import { useBoardStore, type BoardMetadata, type SyncProblem } from '@thinkix/storage';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
-import { openCloudBoard } from '@/features/sync/sync-boards';
 import { useSyncStore } from '@/features/sync/sync-store';
 import { useSyncing } from '@/features/sync/use-syncing';
 import { describeDeletion, describeProblem } from '@/features/sync/words';
@@ -223,7 +222,7 @@ export function BoardSwitcher({
                     title="On another device. Open it here."
                     onClick={() => {
                       setIsOpen(false);
-                      void openCloudBoard(board);
+                      void import('@/features/sync/sync-boards').then(({ openCloudBoard }) => openCloudBoard(board));
                     }}
                   >
                     <span className="truncate">{board.name || 'Untitled'}</span>

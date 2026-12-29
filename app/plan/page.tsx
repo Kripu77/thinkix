@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { ConnectGitHub, DeleteAccount, SignInButton } from '@/features/account';
 import { CurrentPlan } from '@/features/pro/CurrentPlan';
-import { CloudSync } from '@/features/sync/components/CloudSync';
-import { SyncCard } from '@/features/sync/components/SyncCard';
+import { CloudSync, SyncCard } from '@/features/sync';
 import { PlanPage } from '@/features/usage/PlanPage';
 import { SitePage } from '../site-page';
 

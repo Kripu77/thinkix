@@ -70,7 +70,8 @@ import {
   type BoardElement,
   logger,
 } from '@thinkix/collaboration';
-import { AccountMenuItems, SignInDialog } from '@/features/account';
+import { SignInDialog } from '@/features/account';
+import { AccountMenuItems } from '@/features/account/components/AccountMenuItems';
 import { useIsProOpen } from '@/features/pro/pro-open';
 import { ProSetup } from '@/features/pro/ProSetup';
 import { useAgentStore } from '@/features/agent/agent-store';

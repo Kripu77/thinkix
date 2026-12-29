@@ -18,7 +18,8 @@ interface SyncStore {
   progress?: { done: number; total: number };
   arrivedId?: string;
   offer?: Offer;
+  isOn: boolean;
   isSigningOut: boolean;
 }
 
-export const useSyncStore = create<SyncStore>(() => ({ cloudBoards: [], isSigningOut: false }));
+export const useSyncStore = create<SyncStore>(() => ({ cloudBoards: [], isOn: false, isSigningOut: false }));
