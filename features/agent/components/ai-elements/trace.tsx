@@ -5,7 +5,7 @@ import { cn, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@thinki
 import type { ReactNode } from 'react';
 import { Shimmer } from './shimmer';
 
-const ROW = 'flex min-h-6 max-w-full items-center gap-2 text-left text-xs text-muted-foreground';
+const ROW = 'flex max-w-full items-start gap-2 py-1 text-left text-xs text-muted-foreground';
 const INTERACTIVE =
   'group rounded-sm outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
 
@@ -27,7 +27,7 @@ interface TraceProps {
 export function Trace({ Icon, title, detail, isRunning, isError, children, isOpen, onOpenChange, action }: TraceProps) {
   const line = (
     <>
-      <Icon className="size-4 shrink-0" />
+      <Icon aria-hidden className="size-4 shrink-0" />
       {isRunning ? (
         <Shimmer>{title}</Shimmer>
       ) : (
@@ -48,7 +48,7 @@ export function Trace({ Icon, title, detail, isRunning, isError, children, isOpe
     return (
       <button className={cn(rowClass, INTERACTIVE)} onClick={action.onClick} title={action.label} type="button">
         {line}
-        <action.Icon aria-label={action.label} className="size-3.5 shrink-0" />
+        <action.Icon aria-label={action.label} className="my-px size-3.5 shrink-0" />
       </button>
     );
   }
@@ -58,7 +58,7 @@ export function Trace({ Icon, title, detail, isRunning, isError, children, isOpe
     <Collapsible className="w-full" onOpenChange={onOpenChange} open={isOpen}>
       <CollapsibleTrigger className={cn(rowClass, INTERACTIVE)}>
         {line}
-        <CaretRightIcon className="size-3 shrink-0 transition-transform duration-150 group-data-[state=open]:rotate-90" />
+        <CaretRightIcon aria-hidden className="my-0.5 size-3 shrink-0 transition-transform duration-150 group-data-[state=open]:rotate-90" />
       </CollapsibleTrigger>
       <CollapsibleContent className="mt-1.5 ml-2 border-l pl-4 text-xs text-muted-foreground">
         {children}
