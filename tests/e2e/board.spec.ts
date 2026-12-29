@@ -431,7 +431,7 @@ test('markdown becomes a mind map that follows the board theme', async ({ page }
   }
 });
 
-for (const size of [{ width: 390, height: 844 }, { width: 1100, height: 700 }]) {
+for (const size of [{ width: 390, height: 844 }, { width: 1200, height: 700 }]) {
   test(`fits ${size.width}px with nothing spilling sideways`, async ({ page }) => {
     await page.setViewportSize(size);
     await expect(page.getByTestId('app-menu-button')).toBeInViewport();

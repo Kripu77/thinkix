@@ -27,7 +27,7 @@ export function GridToolbar() {
       data-testid="canvas-mode-toolbar"
       className={cn(
         THEME.control.container,
-        'absolute right-4 bottom-4 @max-[1100px]:bottom-18',
+        'absolute right-4 bottom-4 @max-[1200px]:bottom-18',
       )}
     >
       <DropdownMenu>

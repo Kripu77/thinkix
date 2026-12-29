@@ -140,7 +140,7 @@ function BoardApp() {
               >
                 <LogoMark />
                 {!roomId && (
-                  <span className="flex items-center gap-2 @max-[1100px]:hidden">
+                  <span className="flex items-center gap-2 @max-[1200px]:hidden">
                     Ask
                     <kbd className="font-sans text-xs text-muted-foreground">⌘J</kbd>
                   </span>

@@ -266,7 +266,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
       className={cn(
         'fixed inset-y-0 right-0 z-40 flex max-w-full flex-col border-l bg-card text-card-foreground ease-settle max-sm:!w-full',
         'transition-[scale,box-shadow,opacity] [transition-duration:200ms,200ms,80ms]',
-        'origin-[calc(100%-2.4rem)_2.4rem] min-[1100px]:origin-[calc(100%-9rem)_2.4rem] max-sm:origin-[calc(100%-2.4rem)_5.9rem]',
+        'origin-[calc(100%-2.4rem)_2.4rem] min-[1200px]:origin-[calc(100%-9rem)_2.4rem] max-sm:origin-[calc(100%-2.4rem)_5.9rem]',
         !open && 'scale-10 opacity-0 shadow-dialog [transition-delay:0ms,0ms,120ms]',
       )}
       data-testid="agent-pane"

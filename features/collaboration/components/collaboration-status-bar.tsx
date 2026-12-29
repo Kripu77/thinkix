@@ -41,7 +41,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
   return (
     <>
       <div
-        className={cn(THEME.toolbar.container, 'h-11 pl-3 @max-[1100px]:hidden')}
+        className={cn(THEME.toolbar.container, 'h-11 pl-3 @max-[1200px]:hidden')}
         data-testid="collaboration-status-bar"
       >
         {statusDot}
@@ -102,7 +102,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
       </div>
 
       <div
-        className={cn(THEME.toolbar.container, 'h-11 gap-2 pl-3 @min-[1100px]:hidden')}
+        className={cn(THEME.toolbar.container, 'h-11 gap-2 pl-3 @min-[1200px]:hidden')}
         aria-label={statusText}
         data-testid="collaboration-status-bar-mobile"
       >
