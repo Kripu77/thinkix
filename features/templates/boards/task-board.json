@@ -41,7 +41,7 @@
         "align": "left",
         "children": [
           {
-            "text": "Move a note when its work moves. Yellow is Mia, blue is Sam, green is Ravi."
+            "text": "Move a note when its work moves. Yellow is Mia, orange is Sam, green is Ravi."
           }
         ]
       },
@@ -51,7 +51,7 @@
           36
         ],
         [
-          485,
+          520,
           56
         ]
       ],
@@ -146,8 +146,8 @@
           344
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -305,8 +305,8 @@
           344
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -591,8 +591,8 @@
           776
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"

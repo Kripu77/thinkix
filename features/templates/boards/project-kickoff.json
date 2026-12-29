@@ -20,7 +20,8 @@
           "children": [
             {
               "text": "Faster sign-up",
-              "font-size": 18
+              "font-size": 18,
+              "color": "#000000"
             }
           ]
         }
@@ -62,7 +63,7 @@
                 "topic": {
                   "children": [
                     {
-                      "text": "Six in ten people finish",
+                      "text": "Seven in ten people finish",
                       "font-size": 14
                     }
                   ]
@@ -498,7 +499,8 @@
             }
           ]
         }
-      ]
+      ],
+      "fill": "#f5f5f5"
     }
   ],
   "viewport": {

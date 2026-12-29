@@ -65,7 +65,12 @@
         "marker": "none"
       },
       "target": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-late",
+        "connection": [
+          0,
+          0.5
+        ]
       },
       "texts": [],
       "opacity": 1,
@@ -131,14 +136,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "People",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -152,8 +160,8 @@
           132
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -161,7 +169,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-c00",
+        "connection": [
+          0.5,
+          1
+        ]
       },
       "target": {
         "marker": "none"
@@ -257,14 +270,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Packing",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -278,8 +294,8 @@
           132
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -287,7 +303,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-c01",
+        "connection": [
+          0.5,
+          1
+        ]
       },
       "target": {
         "marker": "none"
@@ -383,14 +404,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Stock",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -404,8 +428,8 @@
           132
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -413,7 +437,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-c02",
+        "connection": [
+          0.5,
+          1
+        ]
       },
       "target": {
         "marker": "none"
@@ -443,7 +472,7 @@
         "align": "center",
         "children": [
           {
-            "text": "We sell things we have run out of",
+            "text": "We sell what has run out",
             "font-size": "16"
           }
         ],
@@ -509,14 +538,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Courier",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -530,8 +562,8 @@
           752
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -539,7 +571,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-c10",
+        "connection": [
+          0.5,
+          0
+        ]
       },
       "target": {
         "marker": "none"
@@ -635,14 +672,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Website",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -656,8 +696,8 @@
           752
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -665,7 +705,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-c11",
+        "connection": [
+          0.5,
+          0
+        ]
       },
       "target": {
         "marker": "none"
@@ -761,14 +806,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Address",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -782,8 +830,8 @@
           752
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -791,7 +839,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-c12",
+        "connection": [
+          0.5,
+          0
+        ]
       },
       "target": {
         "marker": "none"

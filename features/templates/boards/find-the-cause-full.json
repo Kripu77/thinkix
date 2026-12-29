@@ -68,7 +68,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -150,7 +151,8 @@
         "align": "center",
         "children": [
           {
-            "text": "10 min"
+            "text": "10 min",
+            "color": "#000000"
           }
         ]
       },
@@ -227,28 +229,35 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Since when",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "color": "#000000"
           },
           {
-            "text": "\n The first week"
+            "text": "\n The first week",
+            "color": "#000000"
           },
           {
-            "text": "\n of March"
+            "text": "\n of March",
+            "color": "#000000"
           }
         ]
       },
@@ -276,28 +285,35 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Where",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "color": "#000000"
           },
           {
-            "text": "\n Home delivery only."
+            "text": "\n Home delivery only.",
+            "color": "#000000"
           },
           {
-            "text": "\n Shop pick-up is fine"
+            "text": "\n Shop pick-up is fine",
+            "color": "#000000"
           }
         ]
       },
@@ -325,28 +341,35 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "What it costs",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "color": "#000000"
           },
           {
-            "text": "\n 38 refunds, $1,140"
+            "text": "\n 38 refunds, $1,140",
+            "color": "#000000"
           },
           {
-            "text": "\n And 12 angry calls"
+            "text": "\n And 12 angry calls",
+            "color": "#000000"
           }
         ]
       },
@@ -441,7 +464,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -523,7 +547,8 @@
         "align": "center",
         "children": [
           {
-            "text": "15 min"
+            "text": "15 min",
+            "color": "#000000"
           }
         ]
       },
@@ -549,7 +574,12 @@
         "marker": "none"
       },
       "target": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-full-16",
+        "connection": [
+          0,
+          0.5
+        ]
       },
       "texts": [],
       "opacity": 1,
@@ -607,14 +637,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "People",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -628,8 +661,8 @@
           228
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -637,7 +670,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-full-17",
+        "connection": [
+          0.5,
+          1
+        ]
       },
       "target": {
         "marker": "none"
@@ -733,14 +771,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Packing",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -754,8 +795,8 @@
           228
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -763,7 +804,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-full-21",
+        "connection": [
+          0.5,
+          1
+        ]
       },
       "target": {
         "marker": "none"
@@ -859,14 +905,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Courier",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -880,8 +929,8 @@
           608
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -889,7 +938,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-full-25",
+        "connection": [
+          0.5,
+          0
+        ]
       },
       "target": {
         "marker": "none"
@@ -985,14 +1039,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Website",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1006,8 +1063,8 @@
           608
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1015,7 +1072,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "cause-full-29",
+        "connection": [
+          0.5,
+          0
+        ]
       },
       "target": {
         "marker": "none"
@@ -1109,7 +1171,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -1191,7 +1254,8 @@
         "align": "center",
         "children": [
           {
-            "text": "15 min"
+            "text": "15 min",
+            "color": "#000000"
           }
         ]
       },
@@ -1301,7 +1365,8 @@
         "children": [
           {
             "text": " Labels by hand",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1329,7 +1394,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Timed 20 orders"
+            "text": " Timed 20 orders",
+            "color": "#000000"
           }
         ]
       },
@@ -1386,7 +1452,8 @@
         "children": [
           {
             "text": " One pick-up, at 2 PM",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1414,7 +1481,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Read the courier list"
+            "text": " Read the courier list",
+            "color": "#000000"
           }
         ]
       },
@@ -1471,7 +1539,8 @@
         "children": [
           {
             "text": " Orders print hourly",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1499,7 +1568,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Watched one morning"
+            "text": " Watched one morning",
+            "color": "#000000"
           }
         ]
       },
@@ -1556,7 +1626,8 @@
         "children": [
           {
             "text": " Boxes run out",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1584,7 +1655,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Asked the packers"
+            "text": " Asked the packers",
+            "color": "#000000"
           }
         ]
       },
@@ -1640,7 +1712,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -1722,7 +1795,8 @@
         "align": "center",
         "children": [
           {
-            "text": "10 min"
+            "text": "10 min",
+            "color": "#000000"
           }
         ]
       },
@@ -1750,7 +1824,8 @@
         "align": "center",
         "children": [
           {
-            "text": "It arrived a day late"
+            "text": "It arrived a day late",
+            "color": "#000000"
           }
         ]
       },
@@ -1760,7 +1835,7 @@
           788
         ],
         [
-          1188,
+          1172,
           876
         ]
       ],
@@ -1778,17 +1853,18 @@
         "align": "center",
         "children": [
           {
-            "text": "It missed the 2 PM pick-up"
+            "text": "It missed the\n2 PM pick-up",
+            "color": "#000000"
           }
         ]
       },
       "points": [
         [
-          1211,
+          1215,
           818
         ],
         [
-          1375,
+          1363,
           906
         ]
       ],
@@ -1820,23 +1896,23 @@
       "opacity": 1,
       "points": [
         [
-          1188,
+          1172,
           832
         ],
         [
-          1199.5,
+          1193.5,
           832
         ],
         [
-          1199.5,
+          1193.5,
           862
         ],
         [
-          1211,
+          1215,
           862
         ]
       ],
-      "strokeColor": "#64748b",
+      "strokeColor": "#7c8ba1",
       "strokeWidth": 1.5
     },
     {
@@ -1849,17 +1925,18 @@
         "align": "center",
         "children": [
           {
-            "text": "Packing took all morning"
+            "text": "Packing took all morning",
+            "color": "#000000"
           }
         ]
       },
       "points": [
         [
-          1398,
+          1406,
           848
         ],
         [
-          1562,
+          1554,
           936
         ]
       ],
@@ -1891,23 +1968,23 @@
       "opacity": 1,
       "points": [
         [
-          1375,
+          1363,
           862
         ],
         [
-          1386.5,
+          1384.5,
           862
         ],
         [
-          1386.5,
+          1384.5,
           892
         ],
         [
-          1398,
+          1406,
           892
         ]
       ],
-      "strokeColor": "#64748b",
+      "strokeColor": "#7c8ba1",
       "strokeWidth": 1.5
     },
     {
@@ -1920,17 +1997,18 @@
         "align": "center",
         "children": [
           {
-            "text": "Labels are written by hand"
+            "text": "Labels are\nwritten by hand",
+            "color": "#000000"
           }
         ]
       },
       "points": [
         [
-          1585,
+          1597,
           878
         ],
         [
-          1749,
+          1745,
           966
         ]
       ],
@@ -1962,23 +2040,23 @@
       "opacity": 1,
       "points": [
         [
-          1562,
+          1554,
           892
         ],
         [
-          1573.5,
+          1575.5,
           892
         ],
         [
-          1573.5,
+          1575.5,
           922
         ],
         [
-          1585,
+          1597,
           922
         ]
       ],
-      "strokeColor": "#64748b",
+      "strokeColor": "#7c8ba1",
       "strokeWidth": 1.5
     },
     {
@@ -1991,14 +2069,14 @@
         "align": "center",
         "children": [
           {
-            "text": "The printer broke in February",
+            "text": "The printer\nbroke in February",
             "bold": true
           }
         ]
       },
       "points": [
         [
-          1772,
+          1788,
           908
         ],
         [
@@ -2034,23 +2112,23 @@
       "opacity": 1,
       "points": [
         [
-          1749,
+          1745,
           922
         ],
         [
-          1760.5,
+          1766.5,
           922
         ],
         [
-          1760.5,
+          1766.5,
           952
         ],
         [
-          1772,
+          1788,
           952
         ]
       ],
-      "strokeColor": "#64748b",
+      "strokeColor": "#7c8ba1",
       "strokeWidth": 1.5
     },
     {
@@ -2122,7 +2200,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2204,7 +2283,8 @@
         "align": "center",
         "children": [
           {
-            "text": "5 min"
+            "text": "10 min",
+            "color": "#000000"
           }
         ]
       },
@@ -2284,31 +2364,39 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "A second pick-up at 5 PM",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "color": "#000000"
           },
           {
-            "text": "\n Costs $35 a day"
+            "text": "\n Costs $35 a day",
+            "color": "#000000"
           },
           {
-            "text": "\n Helps, but hides the queue"
+            "text": "\n Helps, but hides the queue",
+            "color": "#000000"
           },
           {
-            "text": "\n Ready in two weeks"
+            "text": "\n Ready in two weeks",
+            "color": "#000000"
           }
         ]
       },
@@ -2336,31 +2424,39 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Promise two days",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "color": "#000000"
           },
           {
-            "text": "\n Costs nothing"
+            "text": "\n Costs nothing",
+            "color": "#000000"
           },
           {
-            "text": "\n Customers wait longer"
+            "text": "\n Customers wait longer",
+            "color": "#000000"
           },
           {
-            "text": "\n Ready today"
+            "text": "\n Ready today",
+            "color": "#000000"
           }
         ]
       },
@@ -2443,7 +2539,8 @@
         "children": [
           {
             "text": " Buy the printer and set it up by the door",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -2471,7 +2568,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Ravi, Friday"
+            "text": " Ravi, Friday",
+            "color": "#000000"
           }
         ]
       },
@@ -2500,7 +2598,8 @@
         "children": [
           {
             "text": " Own the packing table from now on",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -2528,7 +2627,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Lena, starting Monday"
+            "text": " Lena, starting Monday",
+            "color": "#000000"
           }
         ]
       },
@@ -2556,7 +2656,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2638,7 +2739,8 @@
         "align": "center",
         "children": [
           {
-            "text": "Later"
+            "text": "Later",
+            "color": "#000000"
           }
         ]
       },
@@ -2718,7 +2820,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2799,7 +2902,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2880,7 +2984,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2961,7 +3066,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -3042,7 +3148,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -3123,7 +3230,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },

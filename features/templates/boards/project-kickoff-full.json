@@ -68,7 +68,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -150,7 +151,8 @@
         "align": "center",
         "children": [
           {
-            "text": "15 min"
+            "text": "15 min",
+            "color": "#000000"
           }
         ]
       },
@@ -205,8 +207,8 @@
           296
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -328,7 +330,8 @@
         "children": [
           {
             "text": " Time to sign up",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -356,7 +359,8 @@
         "align": "left",
         "children": [
           {
-            "text": " 5 minutes"
+            "text": " 5 minutes",
+            "color": "#000000"
           }
         ]
       },
@@ -412,7 +416,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Ravi"
+            "text": " Ravi",
+            "color": "#000000"
           }
         ]
       },
@@ -441,7 +446,8 @@
         "children": [
           {
             "text": " People who finish",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -469,7 +475,8 @@
         "align": "left",
         "children": [
           {
-            "text": " 4 in 10"
+            "text": " 4 in 10",
+            "color": "#000000"
           }
         ]
       },
@@ -525,7 +532,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Ravi"
+            "text": " Ravi",
+            "color": "#000000"
           }
         ]
       },
@@ -554,7 +562,8 @@
         "children": [
           {
             "text": " Emails about sign-up",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -582,7 +591,8 @@
         "align": "left",
         "children": [
           {
-            "text": " 30 a week"
+            "text": " 30 a week",
+            "color": "#000000"
           }
         ]
       },
@@ -638,7 +648,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Lena"
+            "text": " Lena",
+            "color": "#000000"
           }
         ]
       },
@@ -666,7 +677,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -748,7 +760,8 @@
         "align": "center",
         "children": [
           {
-            "text": "15 min"
+            "text": "15 min",
+            "color": "#000000"
           }
         ]
       },
@@ -787,7 +800,7 @@
         ],
         [
           1472,
-          620
+          612
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
@@ -852,7 +865,7 @@
         ],
         [
           1242,
-          420
+          412
         ]
       ],
       "fill": "#ABEBC6",
@@ -884,7 +897,7 @@
         ],
         [
           1434,
-          420
+          412
         ]
       ],
       "fill": "#ABEBC6",
@@ -912,11 +925,11 @@
       "points": [
         [
           1062,
-          432
+          424
         ],
         [
           1242,
-          612
+          596
         ]
       ],
       "fill": "#ABEBC6",
@@ -944,11 +957,11 @@
       "points": [
         [
           1254,
-          432
+          424
         ],
         [
           1434,
-          612
+          596
         ]
       ],
       "fill": "#ABEBC6",
@@ -978,7 +991,7 @@
         ],
         [
           1936,
-          620
+          612
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
@@ -1043,7 +1056,7 @@
         ],
         [
           1706,
-          420
+          412
         ]
       ],
       "fill": "#F5B7B1",
@@ -1075,7 +1088,7 @@
         ],
         [
           1898,
-          420
+          412
         ]
       ],
       "fill": "#F5B7B1",
@@ -1103,11 +1116,11 @@
       "points": [
         [
           1526,
-          432
+          424
         ],
         [
           1706,
-          612
+          596
         ]
       ],
       "fill": "#F5B7B1",
@@ -1135,11 +1148,11 @@
       "points": [
         [
           1718,
-          432
+          424
         ],
         [
           1898,
-          612
+          596
         ]
       ],
       "fill": "#F5B7B1",
@@ -1158,7 +1171,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -1240,7 +1254,8 @@
         "align": "center",
         "children": [
           {
-            "text": "10 min"
+            "text": "10 min",
+            "color": "#000000"
           }
         ]
       },
@@ -1350,7 +1365,8 @@
         "children": [
           {
             "text": " Mia",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1364,8 +1380,8 @@
           880
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1378,7 +1394,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Runs the project, two days a week"
+            "text": " Runs the project, two days a week",
+            "color": "#000000"
           }
         ]
       },
@@ -1406,7 +1423,8 @@
         "align": "left",
         "children": [
           {
-            "text": " What is in and what is not"
+            "text": " What is in and what is not",
+            "color": "#000000"
           }
         ]
       },
@@ -1435,7 +1453,8 @@
         "children": [
           {
             "text": " Sam",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1449,8 +1468,8 @@
           964
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1463,7 +1482,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Designs the screens"
+            "text": " Designs the screens",
+            "color": "#000000"
           }
         ]
       },
@@ -1491,7 +1511,8 @@
         "align": "left",
         "children": [
           {
-            "text": " How it looks and reads"
+            "text": " How it looks and reads",
+            "color": "#000000"
           }
         ]
       },
@@ -1520,7 +1541,8 @@
         "children": [
           {
             "text": " Ravi",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1534,8 +1556,8 @@
           1048
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1548,7 +1570,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Builds and measures"
+            "text": " Builds and measures",
+            "color": "#000000"
           }
         ]
       },
@@ -1576,7 +1599,8 @@
         "align": "left",
         "children": [
           {
-            "text": " How it is built"
+            "text": " How it is built",
+            "color": "#000000"
           }
         ]
       },
@@ -1605,7 +1629,8 @@
         "children": [
           {
             "text": " Lena",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1619,8 +1644,8 @@
           1132
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1633,7 +1658,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Talks to customers"
+            "text": " Talks to customers",
+            "color": "#000000"
           }
         ]
       },
@@ -1661,7 +1687,8 @@
         "align": "left",
         "children": [
           {
-            "text": " When it is good enough for them"
+            "text": " When it is good enough for them",
+            "color": "#000000"
           }
         ]
       },
@@ -1689,7 +1716,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -1771,7 +1799,8 @@
         "align": "center",
         "children": [
           {
-            "text": "20 min"
+            "text": "20 min",
+            "color": "#000000"
           }
         ]
       },
@@ -1800,7 +1829,8 @@
         "children": [
           {
             "text": "Week 1",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1810,7 +1840,7 @@
           772
         ],
         [
-          1339,
+          1336,
           808
         ]
       ],
@@ -1829,17 +1859,18 @@
         "children": [
           {
             "text": "Week 2",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
       "points": [
         [
-          1343,
+          1344,
           772
         ],
         [
-          1538,
+          1536,
           808
         ]
       ],
@@ -1858,17 +1889,18 @@
         "children": [
           {
             "text": "Week 3",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
       "points": [
         [
-          1542,
+          1544,
           772
         ],
         [
-          1737,
+          1736,
           808
         ]
       ],
@@ -1887,13 +1919,14 @@
         "children": [
           {
             "text": "Week 4",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
       "points": [
         [
-          1741,
+          1744,
           772
         ],
         [
@@ -1952,7 +1985,7 @@
           834
         ],
         [
-          1339,
+          1336,
           886
         ]
       ],
@@ -1976,11 +2009,11 @@
       },
       "points": [
         [
-          1542,
+          1544,
           834
         ],
         [
-          1737,
+          1736,
           886
         ]
       ],
@@ -2035,12 +2068,12 @@
           906
         ],
         [
-          1538,
+          1536,
           958
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -2059,7 +2092,7 @@
       },
       "points": [
         [
-          1741,
+          1744,
           906
         ],
         [
@@ -2067,8 +2100,8 @@
           958
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -2114,11 +2147,11 @@
       },
       "points": [
         [
-          1343,
+          1344,
           978
         ],
         [
-          1737,
+          1736,
           1030
         ]
       ],
@@ -2142,7 +2175,7 @@
       },
       "points": [
         [
-          1741,
+          1744,
           978
         ],
         [
@@ -2172,11 +2205,11 @@
       "points": [
         [
           1024,
-          1068
+          1082
         ],
         [
           1094,
-          1108
+          1122
         ]
       ],
       "autoSize": false
@@ -2191,7 +2224,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Do people get stuck where we think?"
+            "text": "Do people get stuck\nwhere we think?"
           }
         ]
       },
@@ -2201,7 +2234,7 @@
           1058
         ],
         [
-          1339,
+          1336,
           1146
         ]
       ],
@@ -2219,17 +2252,17 @@
         "align": "center",
         "children": [
           {
-            "text": "Can someone new do it in a minute?"
+            "text": "Can someone new\ndo it in a minute?"
           }
         ]
       },
       "points": [
         [
-          1343,
+          1344,
           1058
         ],
         [
-          1538,
+          1536,
           1146
         ]
       ],
@@ -2247,17 +2280,17 @@
         "align": "center",
         "children": [
           {
-            "text": "Half of sign-ups. Better or worse?"
+            "text": "Half of sign-ups.\nBetter or worse?"
           }
         ]
       },
       "points": [
         [
-          1542,
+          1544,
           1058
         ],
         [
-          1737,
+          1736,
           1146
         ]
       ],
@@ -2275,13 +2308,13 @@
         "align": "center",
         "children": [
           {
-            "text": "Keep it, or put the old one back"
+            "text": "Keep it, or put\nthe old one back"
           }
         ]
       },
       "points": [
         [
-          1741,
+          1744,
           1058
         ],
         [
@@ -2303,7 +2336,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2385,7 +2419,8 @@
         "align": "center",
         "children": [
           {
-            "text": "15 min"
+            "text": "15 min",
+            "color": "#000000"
           }
         ]
       },
@@ -2522,7 +2557,8 @@
         "children": [
           {
             "text": " Fake accounts poured in",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -2578,7 +2614,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Limit sign-ups from one place"
+            "text": " Limit sign-ups from one place",
+            "color": "#000000"
           }
         ]
       },
@@ -2606,7 +2643,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Ravi"
+            "text": " Ravi",
+            "color": "#000000"
           }
         ]
       },
@@ -2635,7 +2673,8 @@
         "children": [
           {
             "text": " The email went to spam",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -2691,7 +2730,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Test with five mail services"
+            "text": " Test with five mail services",
+            "color": "#000000"
           }
         ]
       },
@@ -2719,7 +2759,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Ravi"
+            "text": " Ravi",
+            "color": "#000000"
           }
         ]
       },
@@ -2748,7 +2789,8 @@
         "children": [
           {
             "text": " Old links stopped working",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -2804,7 +2846,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Keep them alive for a year"
+            "text": " Keep them alive for a year",
+            "color": "#000000"
           }
         ]
       },
@@ -2832,7 +2875,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Ravi"
+            "text": " Ravi",
+            "color": "#000000"
           }
         ]
       },
@@ -2861,7 +2905,8 @@
         "children": [
           {
             "text": " Sam was away in week 3",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -2917,7 +2962,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Finish the screens in week 2"
+            "text": " Finish the screens in week 2",
+            "color": "#000000"
           }
         ]
       },
@@ -2945,7 +2991,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Mia"
+            "text": " Mia",
+            "color": "#000000"
           }
         ]
       },
@@ -2973,7 +3020,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -3055,7 +3103,8 @@
         "align": "center",
         "children": [
           {
-            "text": "15 min"
+            "text": "15 min",
+            "color": "#000000"
           }
         ]
       },
@@ -3083,28 +3132,35 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "When we talk",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "color": "#000000"
           },
           {
-            "text": "\n Ten minutes at 9:30, standing"
+            "text": "\n Ten minutes at 9:30, standing",
+            "color": "#000000"
           },
           {
-            "text": "\n Friday: show what works"
+            "text": "\n Friday: show what works",
+            "color": "#000000"
           }
         ]
       },
@@ -3132,28 +3188,35 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Where things live",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "color": "#000000"
           },
           {
-            "text": "\n This board, and one folder"
+            "text": "\n This board, and one folder",
+            "color": "#000000"
           },
           {
-            "text": "\n If it is not here, it did not happen"
+            "text": "\n If it is not here, it did not happen",
+            "color": "#000000"
           }
         ]
       },
@@ -3181,28 +3244,35 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "How we decide",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "color": "#000000"
           },
           {
-            "text": "\n The name in part 3 decides"
+            "text": "\n The name in part 3 decides",
+            "color": "#000000"
           },
           {
-            "text": "\n Within a day, then we move on"
+            "text": "\n Within a day, then we move on",
+            "color": "#000000"
           }
         ]
       },
@@ -3230,28 +3300,35 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "When you are stuck",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "color": "#000000"
           },
           {
-            "text": "\n Say so within an hour"
+            "text": "\n Say so within an hour",
+            "color": "#000000"
           },
           {
-            "text": "\n Nobody is late alone"
+            "text": "\n Nobody is late alone",
+            "color": "#000000"
           }
         ]
       },

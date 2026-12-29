@@ -170,8 +170,8 @@
           560
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -202,8 +202,8 @@
           776
         ]
       ],
-      "fill": "#D7BDE2",
-      "strokeColor": "#9B59B6",
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -246,7 +246,7 @@
         "align": "left",
         "children": [
           {
-            "text": "I could eat it daily",
+            "text": "I could eat this daily",
             "bold": true
           }
         ]
@@ -257,7 +257,7 @@
           101
         ],
         [
-          401,
+          472,
           121
         ]
       ],
@@ -353,8 +353,8 @@
           776
         ]
       ],
-      "fill": "#FAD7A0",
-      "strokeColor": "#E67E22",
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -440,8 +440,8 @@
           344
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -504,8 +504,8 @@
           776
         ]
       ],
-      "fill": "#D7BDE2",
-      "strokeColor": "#9B59B6",
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
