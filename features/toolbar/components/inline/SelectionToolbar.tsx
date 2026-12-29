@@ -52,7 +52,6 @@ import {
   isArrowLineOnly,
   hasTextProperty,
 } from './utils';
-import { NO_COLOR_SWATCH } from '@/shared/constants/inline-toolbar';
 import posthog from 'posthog-js';
 
 const HIDDEN_RECTANGLE = { x: 0, y: 0, width: 0, height: 0 };
@@ -134,7 +133,7 @@ export function SelectionToolbar() {
   }, [board, board.viewport, showToolbar, x, y, width, height, refs]);
 
   const handleFillChange = (color: string) => {
-    const fillColor = color === NO_COLOR_SWATCH || isNoColor(color) ? null : color;
+    const fillColor = isNoColor(color) ? null : color;
 
     PropertyTransforms.setFillColor(board, null, {
       getMemorizeKey,
@@ -154,7 +153,7 @@ export function SelectionToolbar() {
   };
 
   const handleStrokeChange = (color: string) => {
-    const strokeColor = color === NO_COLOR_SWATCH || isNoColor(color) ? null : color;
+    const strokeColor = isNoColor(color) ? null : color;
 
     PropertyTransforms.setStrokeColor(board, null, {
       getMemorizeKey,

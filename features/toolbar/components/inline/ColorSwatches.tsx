@@ -2,7 +2,7 @@
 
 import { cn, isNoColor, ToggleGroup, ToggleGroupItem } from '@thinkix/ui';
 import { CheckIcon } from '@phosphor-icons/react';
-import { INLINE_COLORS, NO_COLOR_PATTERN, NO_COLOR_SWATCH } from '@/shared/constants/inline-toolbar';
+import { INLINE_COLORS, NO_COLOR_PATTERN } from '@/shared/constants/inline-toolbar';
 
 interface ColorSwatchesProps {
   label: string;
@@ -22,9 +22,9 @@ export function ColorSwatches({ label, value, onChange }: ColorSwatchesProps) {
       <div className="mb-2 text-xs text-muted-foreground">{label}</div>
       <ToggleGroup
         aria-label={label}
-        className="grid grid-cols-6 gap-1.5"
+        className="grid grid-cols-7 gap-1.5"
         onValueChange={onChange}
-        value={isNoColor(value) ? NO_COLOR_SWATCH : value}
+        value={isNoColor(value) ? 'transparent' : value}
       >
         {INLINE_COLORS.map((color) => (
           <ToggleGroupItem
