@@ -46,10 +46,13 @@ it('explains a failed sign-in once, stays closed and keeps the room in the addre
 it('notices a sign-out in another tab when this one is looked at again', async () => {
   answer.mockImplementation(async () => Response.json({ user: { name: 'Sam', email: 'sam@example.com' } }));
   renderMenu();
+  renderMenu().unmount();
   document.dispatchEvent(new Event('visibilitychange'));
   await waitFor(() => expect(screen.getByText('Sign out')).toBeInTheDocument());
 
+  answer.mockClear();
   answer.mockImplementation(async () => Response.json(null));
   document.dispatchEvent(new Event('visibilitychange'));
   await waitFor(() => expect(screen.getByText('Sign in')).toBeInTheDocument());
+  expect(answer.mock.calls.map(([url]) => url)).toEqual(['/api/auth/get-session', '/api/agent']);
 });

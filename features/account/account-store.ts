@@ -22,11 +22,10 @@ export const useAccountStore = create<AccountStore>((set) => ({
   closeSignIn: () => set({ isSignInOpen: false }),
 }));
 
-const setSession = (session: Session) => useAccountStore.setState({ session });
-
-function becomeGuest(): void {
-  setSession({ status: 'guest' });
-  void readAgentConfig();
+function setSession(session: Session): void {
+  const before = useAccountStore.getState().session.status;
+  useAccountStore.setState({ session });
+  if (before !== 'loading' && before !== session.status) void readAgentConfig();
 }
 
 const post = (path: string, body: object = {}) =>
@@ -61,8 +60,8 @@ function refreshSession(): void {
 export function useSession(): Session {
   useEffect(() => {
     loadSession();
+    // Every component shares this listener, so none may remove it.
     document.addEventListener('visibilitychange', refreshSession);
-    return () => document.removeEventListener('visibilitychange', refreshSession);
   }, []);
   return useAccountStore((state) => state.session);
 }
@@ -80,13 +79,13 @@ export async function signIn(provider: Provider): Promise<void> {
 export async function signOut(): Promise<void> {
   const response = await post('sign-out');
   if (!response.ok) throw new Error('Sign-out failed.');
-  becomeGuest();
+  setSession({ status: 'guest' });
 }
 
 export async function deleteAccount(): Promise<'deleted' | 'sign-in-again'> {
   const response = await post('delete-user');
   if (response.ok) {
-    becomeGuest();
+    setSession({ status: 'guest' });
     return 'deleted';
   }
   const { code }: { code?: string } = await response.json().catch(() => ({}));
