@@ -15,8 +15,11 @@ export class BoardDoc {
   private readonly meta = this.ydoc.getMap<unknown>('meta');
   readonly undoManager = new Y.UndoManager([this.elements, this.meta], {
     trackedOrigins: new Set([LOCAL_ORIGIN]),
+    captureTimeout: Infinity,
   });
   private boardElements: BoardElement[] = [];
+  private board: PlaitBoard | null = null;
+  private lastAction: { undos?: unknown[]; step?: unknown } = {};
 
   get theme(): PlaitTheme | null {
     const theme = this.meta.get('theme') as PlaitTheme | undefined;
@@ -57,6 +60,7 @@ export class BoardDoc {
     const order = [...new Set(next.map(({ id }) => id))];
     const kept = new Set(order);
     this.boardElements = next;
+    if (theme || this.isNewAction()) this.undoManager.stopCapturing();
 
     this.ydoc.transact(() => {
       for (const element of next) {
@@ -68,6 +72,15 @@ export class BoardDoc {
       if (order.join() !== [...previous.keys()].join()) this.meta.set('order', order);
       if (theme) this.meta.set('theme', theme);
     }, LOCAL_ORIGIN);
+  }
+
+  /** Plait knows where an action ends: a drag, a word or a whole drawing is one step in its history. */
+  private isNewAction(): boolean {
+    const undos = this.board?.history.undos;
+    const step = undos?.at(-1);
+    const isNew = undos !== this.lastAction.undos || step !== this.lastAction.step;
+    this.lastAction = { undos, step };
+    return isNew;
   }
 
   markShown(elements: BoardElement[]): void {
@@ -85,6 +98,7 @@ export class BoardDoc {
   // Plait's own history replays by path, which others may have moved.
   takeOverHistory(board: PlaitBoard): () => void {
     const { undo, redo } = board;
+    this.board = board;
     board.undo = () => void this.undoManager.undo();
     board.redo = () => void this.undoManager.redo();
     return () => Object.assign(board, { undo, redo, history: { undos: [], redos: [] } });

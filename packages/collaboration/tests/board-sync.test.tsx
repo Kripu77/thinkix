@@ -156,7 +156,7 @@ let roomCount = 0;
 async function join(initial: BoardElement[] = [], { room = roomId, isUnfilled = false, browser = new Map<string, Uint8Array[]>() } = {}) {
   transport.browser = browser;
   let openRoom = { roomId: room, boardId: '', isUnfilled };
-  const board = { children: initial, viewport: { zoom: 1 }, theme: { themeColorMode: 'default' }, undo: vi.fn(), redo: vi.fn() };
+  const board = { children: initial, viewport: { zoom: 1 }, theme: { themeColorMode: 'default' }, history: { undos: [], redos: [] }, undo: vi.fn(), redo: vi.fn() };
   let emitLocalChange: (elements: BoardElement[]) => void = () => {};
 
   function BoardHost({ onMount }: { onMount: (mounted: typeof board) => void }) {
