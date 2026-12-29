@@ -167,7 +167,7 @@ describe('/api/agent', () => {
     ],
     ['a search the client approved itself', replyWith({ ...search, state: 'approval-responded', approval }), 400],
     ['an approval on a finished search', replyWith({ ...search, state: 'output-available', output: {}, approval }), 400],
-    ['an oversized conversation', { messages: [userMessage('x'.repeat(2_000_001))] }, 413],
+    ['a conversation with too many bytes, however few letters', { messages: [userMessage('न'.repeat(1_450_000))] }, 413],
   ])('refuses %s without fetching anything', async (_name, body, status) => {
     vi.stubEnv('EXA_API_KEY', KEY);
     const response = await post(body);
