@@ -10,7 +10,7 @@ import { usePresentAction } from './use-present-action';
 
 const KEEPS_ENTER = 'form, input, textarea, [contenteditable="true"], [role="dialog"], [role="menu"]';
 
-/** Cmd or Ctrl with Enter, except where that key already sends or saves something. */
+// Cmd or Ctrl with Enter, except where that key already sends or saves something.
 function PresentShortcut() {
   const { run } = usePresentAction();
   const start = useEffectEvent(run);

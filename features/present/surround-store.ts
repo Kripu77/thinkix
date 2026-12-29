@@ -2,7 +2,7 @@ import type { Rect } from '@thinkix/frames';
 import { create } from 'zustand';
 
 interface SurroundStore {
-  /** The part of the board that stays in view. Null while nothing is covered. */
+  // The part of the board that stays in view. Null while nothing is covered.
   hole: Rect | null;
   opacity: number;
 }
@@ -20,7 +20,7 @@ function mixRects(from: Rect, to: Rect, progress: number): Rect {
   };
 }
 
-/** Moves the cover to a new hole with the camera, or away for null. It clears halfway, so people see where they go. */
+// Moves the cover to a new hole with the camera, or away for null. It clears halfway, so people see where they go.
 export function surroundOnTheWay(hole: Rect | null): (progress: number) => void {
   const from = useSurroundStore.getState();
   const target = hole ?? from.hole;

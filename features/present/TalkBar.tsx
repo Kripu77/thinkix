@@ -86,7 +86,7 @@ function FollowerCount({ count }: { count: number }) {
 
 interface TalkBarProps {
   frames: Frame[];
-  /** One past the last frame is the whole board. */
+  // One past the last frame is the whole board.
   position: number;
   isIdle: boolean;
   isLaserOn: boolean;

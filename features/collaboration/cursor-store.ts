@@ -3,13 +3,13 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { STORAGE_KEYS } from '@/shared/constants';
 
-/** With more people than this online, names would cover the board. */
+// With more people than this online, names would cover the board.
 const MAX_NAMED_PEOPLE = 8;
 
 export type CursorVisibility = 'names' | 'pointers' | 'hidden';
 
 interface CursorStore {
-  /** Null until the person picks one, so the size of the crowd decides. */
+  // Null until the person picks one, so the size of the crowd decides.
   shown: 'names' | 'pointers' | null;
   isHidden: boolean;
 }
@@ -24,7 +24,6 @@ export function chooseCursors(visibility: CursorVisibility): void {
 
 export const toggleCursors = () => useCursorStore.setState(({ isHidden }) => ({ isHidden: !isHidden }));
 
-/** How this person sees the others' cursors. Nobody else is told. */
 export function useCursorVisibility(): CursorVisibility {
   const { shown, isHidden } = useCursorStore();
   const userCount = useOptionalYjsCollaboration()?.userCount ?? 1;

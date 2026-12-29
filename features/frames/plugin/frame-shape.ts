@@ -7,7 +7,6 @@ const MIN_WIDTH = 80;
 const MIN_HEIGHT = 60;
 const FIT_PADDING = 40;
 
-/** The corners of a frame that has `fixed` as one corner and reaches towards `end`. */
 export function getFramePoints([x, y]: Point, [endX, endY]: Point, isWide: boolean): [Point, Point] {
   const reachX = Math.max(Math.abs(endX - x), MIN_WIDTH);
   const reachY = Math.max(Math.abs(endY - y), MIN_HEIGHT);
@@ -18,7 +17,6 @@ export function getFramePoints([x, y]: Point, [endX, endY]: Point, isWide: boole
   return [[left, top], [left + width, top + height]];
 }
 
-/** Adds a frame above the other frames, last in the order. */
 export function insertFrame(board: PlaitBoard, fields: Pick<Frame, 'id' | 'name' | 'points'>): void {
   const frames = getFrames(board);
   const orders = placeFrame(frames, fields.id, frames.length);
@@ -47,7 +45,7 @@ export function fitFrame(board: PlaitBoard, frame: Frame): void {
   settleFrame(board, frame.id);
 }
 
-/** Grows the short side to 16:9 around the middle, so nothing inside is cut off. */
+// Grows the short side to 16:9 around the middle, so nothing inside is cut off.
 export function widenFrame(board: PlaitBoard, frame: Frame): void {
   const { x, y, width, height } = getFrameRect(frame);
   const newWidth = Math.max(width, height * RATIO);

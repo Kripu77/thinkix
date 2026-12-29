@@ -17,14 +17,13 @@ import { surroundOnTheWay } from './surround-store';
 const HOME_GLIDE_MS = 640;
 
 interface PresentStore {
-  /** What this tab presents, or null. */
   presenting: Presenting | null;
   showsComments: boolean;
 }
 
 export const usePresentStore = create<PresentStore>(() => ({ presenting: null, showsComments: false }));
 
-/** What the keyboard was on before the talk: something on the page, and what was selected if that was the board. */
+// What the keyboard was on before the talk: something on the page, and what was selected if that was the board.
 interface Focus {
   element: Element | null;
   selectedIds: string[] | null;
@@ -34,14 +33,13 @@ let focusBefore: Focus = { element: null, selectedIds: null };
 
 export const useIsPresenting = () => usePresentStore(({ presenting }) => presenting !== null);
 
-/** This tab shows a talk: its own, or one it follows. */
 export function useIsInTalk(): boolean {
   const isPresenting = useIsPresenting();
   const session = useOptionalYjsCollaboration();
   return isPresenting || typeof session?.following === 'number';
 }
 
-/** A talk starts without comments, and showing them there leaves the person's own choice alone. */
+// A talk starts without comments, and showing them there leaves the person's own choice alone.
 export function useShowsComments(): boolean {
   const isInTalk = useIsInTalk();
   const showsComments = usePresentStore((store) => store.showsComments);
@@ -51,7 +49,6 @@ export function useShowsComments(): boolean {
 
 export const toggleComments = () => usePresentStore.setState(({ showsComments }) => ({ showsComments: !showsComments }));
 
-/** Holds the view from before the talk, and returns it. */
 export function enterTalk(board: PlaitBoard): Camera {
   const home = holdCamera(board);
   useCommentStore.getState().stopCommenting();
@@ -64,7 +61,6 @@ export function enterTalk(board: PlaitBoard): Camera {
   return home;
 }
 
-/** Starts at `frameId`, or at the first frame. */
 export function startPresenting(board: PlaitBoard, frameId?: string): void {
   const frames = sortFrames(board.children);
   const first = frames.find(({ id }) => id === frameId) ?? frames[0];
@@ -80,7 +76,7 @@ export function startPresenting(board: PlaitBoard, frameId?: string): void {
   usePresentStore.setState({ presenting: { frameId: first.id, startedAt: Date.now() } });
 }
 
-/** Null shows the whole board. */
+// Null shows the whole board.
 export function presentFrame(frameId: string | null): void {
   usePresentStore.setState(({ presenting }) => ({ presenting: presenting && { ...presenting, frameId } }));
 }
@@ -95,7 +91,7 @@ export function endPresenting(board: PlaitBoard): void {
   });
 }
 
-/** Call once the bars are back. What had the focus may have left with them, and then Present takes it. */
+// Call once the bars are back. What had the focus may have left with them, and then Present takes it.
 export function restoreFocus(board: PlaitBoard): void {
   const { element, selectedIds } = focusBefore;
   const target = element?.isConnected ? element : document.querySelector('[data-present]');

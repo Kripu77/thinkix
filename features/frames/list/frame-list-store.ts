@@ -4,7 +4,7 @@ import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { useBoardItems } from '@/features/board/hooks/use-board-items';
 
 interface FrameListStore {
-  /** Null until this person opens or closes the list. */
+  // Null until this person opens or closes the list.
   isOpen: boolean | null;
 }
 

@@ -25,7 +25,7 @@ const COPY_GAP = 80;
 const isSamePoint = (a: Point, b: Point) => a[0] === b[0] && a[1] === b[1];
 const movePoint = ([x, y]: Point, [offsetX, offsetY]: Point): Point => [x + offsetX, y + offsetY];
 
-/** Takes the contents of a frame along when it is moved, copied or cut, but not when it is deleted. */
+// Takes the contents of a frame along when it is moved, copied or cut, but not when it is deleted.
 export function withFrameClipboard(board: PlaitBoard): PlaitBoard {
   const { getRelatedFragment, getDeletedFragment, buildFragment, insertFragment } = board;
   let isMoveOnly = true;
@@ -47,7 +47,7 @@ export function withFrameClipboard(board: PlaitBoard): PlaitBoard {
     return getMembers(board.children, frameIds).filter(({ id }) => !known.has(id));
   };
 
-  /** Arrows between two copied shapes come along, even one that is in no frame. */
+  // Arrows between two copied shapes come along, even one that is in no frame.
   const getArrowsBetween = (elements: PlaitElement[]) => {
     const ids = new Set(elements.map(({ id }) => id));
     return board.children

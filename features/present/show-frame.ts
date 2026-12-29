@@ -6,9 +6,9 @@ import { surroundOnTheWay, useSurroundStore } from './surround-store';
 const TALK_GLIDE_MS = 720;
 const PULL_BACK = 0.22;
 const BOARD_PADDING = 48;
-/** The bar never fades on touch, so there it gets its own strip. */
+// The bar never fades on touch, so there it gets its own strip.
 const BAR_HEIGHT = 72;
-/** Hides the frame's outline, which only helps while editing. */
+// Hides the frame's outline, which only helps while editing.
 const OUTLINE = 3;
 
 export const isTouchFirst = () => matchMedia('(hover: none)').matches;
@@ -35,14 +35,13 @@ function getView(board: PlaitBoard, frameId: string | null): { camera: Camera; h
   };
 }
 
-/** Moves the view to a frame, or to the whole board for null, as in a talk. */
 export function showFrame(board: PlaitBoard, frameId: string | null): void {
   const view = getView(board, frameId);
   if (!view) return;
   glideTo(board, view.camera, TALK_GLIDE_MS, { pullBack: PULL_BACK, onStep: surroundOnTheWay(view.hole) });
 }
 
-/** The same without the glide, for a screen or a frame that changed its shape. */
+// The same without the glide, for a screen or a frame that changed its shape.
 export function refitFrame(board: PlaitBoard, frameId: string | null): void {
   const view = getView(board, frameId);
   if (!view) return;

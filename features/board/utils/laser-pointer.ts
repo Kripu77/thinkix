@@ -13,7 +13,6 @@ import {
 
 const MIN_TRAIL_POINTS = 3;
 
-/** A red trail over the board that fades behind the last point and leaves a dot there. */
 export class LaserTrail {
   private track: IOriginalPointData[] = [];
   private canvas: HTMLCanvasElement | null = null;
@@ -86,7 +85,6 @@ export class LaserTrail {
   };
 }
 
-/** The trail behind this tab's own pointer. */
 export class LaserPointer extends LaserTrail {
   private listeners = new AbortController();
 

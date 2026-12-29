@@ -16,7 +16,7 @@ import { findFrameFor, isFrame, type Frame } from '@thinkix/frames';
 import { toast } from '@thinkix/ui';
 import { findLandings, getFrames, settleMoved } from './frame-members';
 
-/** Keeps frames behind everything else, and puts a new item in the frame it lands in. */
+// Keeps frames behind everything else, and puts a new item in the frame it lands in.
 function adjustToFrames(board: PlaitBoard, operation: PlaitOperation): PlaitOperation {
   const frames = getFrames(board);
   if (operation.type === 'insert_node' && operation.path.length === 1) {

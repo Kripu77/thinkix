@@ -8,7 +8,6 @@ import { useBoardItems } from '@/features/board/hooks/use-board-items';
 import { DEFAULT_TOOL } from '@/shared/constants';
 import { refitFrame, showFrame } from './show-frame';
 
-/** Glides to each new frame, and holds on to the one on show when it or the screen changes shape. */
 export function useTalkView(frameId: string | null): void {
   const board = useBoard();
   const frame = useBoardItems().filter(isFrame).find(({ id }) => id === frameId);
@@ -43,7 +42,7 @@ export function useTalkView(frameId: string | null): void {
   }, [board]);
 }
 
-/** Picks a tool for as long as the talk lasts. A drag that ends the talk keeps it until the pointer lifts. */
+// Picks a tool for as long as the talk lasts. A drag that ends the talk keeps it until the pointer lifts.
 export function useTalkTool(tool: DrawingTool): void {
   const { state, setActiveTool } = useBoardState();
   const pickTool = useEffectEvent(() => {

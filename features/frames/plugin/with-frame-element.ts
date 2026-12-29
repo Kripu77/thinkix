@@ -25,7 +25,6 @@ function isOnEdge(board: PlaitBoard, frame: Frame, point: Point): boolean {
   return isNear && !RectangleClient.isPointInRectangle(RectangleClient.inflate(rect, -reach * 2), point);
 }
 
-/** Draws frames, and lets people hold them by the name or the edge only. */
 export function withFrameElement(board: PlaitBoard): PlaitBoard {
   const {
     drawElement, getRectangle, isHit, isRectangleHit, getOneHitElement, isMovable, isAlign, canAddToGroup, pointerDown, dblClick,

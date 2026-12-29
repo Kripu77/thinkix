@@ -12,7 +12,6 @@ interface PresentAction {
   run: () => void;
 }
 
-/** What Present does now: follows whoever presents already, or starts from the selected frame or the first one. */
 export function usePresentAction(): PresentAction {
   const board = useBoard();
   const hasFrames = useBoardItems().some(isFrame);

@@ -13,7 +13,6 @@ import { useTalkTool, useTalkView } from './use-talk-view';
 
 const MIN_DRAG = 5;
 
-/** Shows what the presenter shows, fitted to this screen, until the person moves the board. */
 function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: () => void }) {
   const board = useBoard();
   const letGo = useEffectEvent(onLetGo);

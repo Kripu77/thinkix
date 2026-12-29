@@ -1,7 +1,7 @@
 import { PlaitHistoryBoard, Transforms, type PlaitBoard } from '@plait/core';
 import { isFrame } from '@thinkix/frames';
 
-/** A name left as it was opened writes nothing, because someone else may have changed it since. */
+// A name left as it was opened writes nothing, because someone else may have changed it since.
 export function renameFrame(board: PlaitBoard, frameId: string, { value, defaultValue }: Pick<HTMLInputElement, 'value' | 'defaultValue'>): void {
   if (value === defaultValue) return;
   const index = board.children.findIndex((element) => element.id === frameId && isFrame(element));

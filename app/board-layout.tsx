@@ -37,9 +37,8 @@ const PresentMode = dynamic(() => import('@/features/present').then((mod) => mod
 const AgentPane = dynamic(() => import('@/features/agent').then((mod) => mod.AgentPane), { ssr: false });
 
 interface BoardLayoutProps {
-  /** The room in the address, or null. */
   roomId: string | null;
-  /** The same room once its board is open. */
+  // The same room once its board is open.
   openRoomId: string | null;
   onShare: () => void;
   onLeave: () => void;

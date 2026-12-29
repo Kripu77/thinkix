@@ -11,7 +11,6 @@ import { usePresentAction } from '@/features/present/use-present-action';
 import { THEME } from '@/shared/constants';
 
 interface FrameActionsProps {
-  /** Whatever is selected. The actions show only for a single frame. */
   elements: PlaitElement[];
 }
 

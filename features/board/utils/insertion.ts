@@ -160,7 +160,7 @@ export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'w
   return (fitted && calculateFocusedViewport(bounds, container, fitted.zoom, 0)) ?? { zoom: 1 };
 }
 
-/** Glides to `bounds` and returns the part of the board that will be in view. A talk keeps its own view. */
+// Glides to `bounds` and returns the part of the board that will be in view. A talk keeps its own view.
 export function focusBounds(
   board: PlaitBoard,
   bounds: Rect,

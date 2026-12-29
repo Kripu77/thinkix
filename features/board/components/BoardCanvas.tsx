@@ -58,9 +58,8 @@ export interface BoardCanvasProps {
   className?: string;
   children?: ReactNode;
   boardData?: StorageBoard | null;
-  /** Run after the shape plugins. Pass the same array on every render. */
+  // Run after the shape plugins. Pass the same array on every render.
   plugins: PlaitPlugin[];
-  /** Hides the bars. */
   isInTalk: boolean;
 }
 

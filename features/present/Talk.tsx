@@ -15,14 +15,12 @@ import { useTalkTool, useTalkView } from './use-talk-view';
 const MAX_TAP_MOVE = 10;
 const MIN_SWIPE = 48;
 
-/** The frame that takes over once `frameId` is gone: the one after it, or else the one before. */
 function findReplacement(before: Frame[], after: Frame[], frameId: string): Frame | undefined {
   const at = before.findIndex(({ id }) => id === frameId);
   const nearest = [...before.slice(at + 1), ...before.slice(0, Math.max(at, 0)).reverse()];
   return nearest.find(({ id }) => after.some((frame) => frame.id === id));
 }
 
-/** Moves on when someone deletes the frame on show. */
 function useDeletedFrame(frames: Frame[], frameId: string | null): void {
   const framesBefore = useRef(frames);
 
@@ -39,7 +37,6 @@ function useDeletedFrame(frames: Frame[], frameId: string | null): void {
   }, [frames, frameId]);
 }
 
-/** Tells the room, and gives way to a talk that started later. */
 function useSharedTalk(presenting: Presenting): void {
   const board = useBoard();
   const { presenters = [], setPresenting } = useOptionalYjsCollaboration() ?? {};

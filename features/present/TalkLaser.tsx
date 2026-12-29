@@ -19,7 +19,7 @@ function PresenterLaser({ talk }: { talk: number }) {
   return null;
 }
 
-/** Sends the presenter's laser to the room, and shows it to the people who follow. */
+// Sends the presenter's laser to the room, and shows it to the people who follow.
 export function TalkLaser() {
   const { board, state } = useBoardState();
   const { following } = useYjsCollaboration();

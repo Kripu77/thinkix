@@ -2,7 +2,7 @@ import { IS_TEXT_EDITABLE, PlaitBoard, Transforms, createForeignObject, createG 
 import { getFrameRect, sortFrames, type Frame, type Point } from '@thinkix/frames';
 import { renameFrame } from './rename-frame';
 
-/** In screen pixels, at any zoom. */
+// In screen pixels, at any zoom.
 export const FRAME_NAME_HEIGHT = 28;
 const MIN_WIDTH = 56;
 const FIELD_WIDTH = 210;
@@ -16,7 +16,7 @@ function getFrameNumber(board: PlaitBoard, frameId: string): number | undefined 
   return known.get(frameId);
 }
 
-/** The number and name above a frame. They sit above the drawing, so a frame close by never hides them. */
+// The number and name above a frame. They sit above the drawing, so a frame close by never hides them.
 export class FrameName {
   private readonly group = createG();
   private readonly box = createForeignObject(0, -FRAME_NAME_HEIGHT, 0, FRAME_NAME_HEIGHT);

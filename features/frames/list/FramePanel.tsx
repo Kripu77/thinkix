@@ -30,7 +30,6 @@ function moveFrame(board: PlaitBoard, frameId: string, index: number): void {
   board.selection ??= { anchor: [0, 0], focus: [0, 0] };
 }
 
-/** Selects a frame and moves it into the part of the view that the bars and the list leave free. */
 function openFrame(board: PlaitBoard, frame: Frame, panel: HTMLElement): void {
   Transforms.addSelectionWithTemporaryElements(board, [frame]);
 

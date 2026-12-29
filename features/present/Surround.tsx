@@ -8,7 +8,7 @@ import { useSurroundStore } from './surround-store';
 
 const FADE_MS = 150;
 
-/** Covers the board around the frame on show. It sits in the scroll area, so it moves in the same paint as the board. */
+// Covers the board around the frame on show. It sits in the scroll area, so it moves in the same paint as the board.
 export function Surround() {
   const board = useBoard();
 

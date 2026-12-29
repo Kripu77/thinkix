@@ -4,11 +4,10 @@ import type { Camera } from '@thinkix/frames';
 const DEFAULT_GLIDE_MS = 360;
 
 interface GlideOptions {
-  /** How far to zoom out halfway, as a part of the zoom. Also starts the glide gently instead of at full speed. */
+  // How far to zoom out halfway, as a part of the zoom. Also starts the glide gently instead of at full speed.
   pullBack?: number;
-  /** Gets the way covered, from 0 to 1, each time the view moves. */
   onStep?: (progress: number) => void;
-  /** Runs once, when the view has arrived or was stopped. */
+  // Runs once, when the view has arrived or was stopped.
   onEnd?: () => void;
 }
 
@@ -24,7 +23,7 @@ const heldCameras = new WeakMap<PlaitBoard, Camera>();
 
 export const getHeldCamera = (board: PlaitBoard) => heldCameras.get(board);
 
-/** While a camera is held it is the one that gets saved, and focusBounds leaves the view alone. */
+// While a camera is held it is the one that gets saved, and focusBounds leaves the view alone.
 export function holdCamera(board: PlaitBoard): Camera {
   // A copy, so that releasing an earlier hold does not end this one.
   const held = { ...(getHeldCamera(board) ?? getCamera(board)) };
@@ -39,7 +38,7 @@ export function releaseCamera(board: PlaitBoard, held: Camera): void {
 const easeOut = (time: number) => 1 - (1 - time) ** 3;
 const easeInOut = (time: number) => (time < 0.5 ? 4 * time ** 3 : 1 - (2 - 2 * time) ** 3 / 2);
 
-/** Moves in straight lines through the middle of the view, so nothing swings sideways while the zoom changes. */
+// Moves in straight lines through the middle of the view, so nothing swings sideways while the zoom changes.
 function getCameraBetween(from: Camera, to: Camera, progress: number, { width, height }: DOMRect, dip: number): Camera {
   const zoom = from.zoom * (to.zoom / from.zoom) ** progress * (1 - dip);
   const getOrigin = (axis: 0 | 1, size: number) => {
@@ -50,19 +49,14 @@ function getCameraBetween(from: Camera, to: Camera, progress: number, { width, h
   return { origination: [getOrigin(0, width), getOrigin(1, height)], zoom };
 }
 
-/** Stops the view where it is. */
 export const stopGlide = (board: PlaitBoard) => glides.get(board)?.abort();
 
-/** Jumps to a camera. Any glide stops. */
 export function moveTo(board: PlaitBoard, { origination, zoom }: Camera): void {
   stopGlide(board);
   BoardTransforms.updateViewport(board, origination, zoom);
 }
 
-/**
- * Moves the view until it arrives, the person moves the board themselves, or stopGlide is called.
- * A newer glide replaces an older one and starts where that one was.
- */
+// The person stops it by moving the board. A newer glide starts from where an older one was.
 export function glideTo(
   board: PlaitBoard,
   target: Camera,

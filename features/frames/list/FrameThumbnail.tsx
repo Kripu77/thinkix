@@ -8,7 +8,7 @@ import { useBoardItems } from '@/features/board/hooks/use-board-items';
 const REDRAW_PAUSE_MS = 150;
 const DRAWING_CHANGES = { attributes: true, characterData: true, childList: true, subtree: true };
 
-/** Copies a drawing. Its ids get a prefix, or its masks would point into the original. */
+// Copies a drawing. Its ids get a prefix, or its masks would point into the original.
 function copyDrawing(drawing: SVGGElement, idPrefix: string): Node {
   const copy = document.createDocumentFragment();
   copy.append(drawing.cloneNode(true));
@@ -19,7 +19,7 @@ function copyDrawing(drawing: SVGGElement, idPrefix: string): Node {
   return copy;
 }
 
-/** What is inside a frame, kept up to date while it is mounted. Fills the width it is given. */
+// What is inside a frame, kept up to date while it is mounted. Fills the width it is given.
 export function FrameThumbnail({ frame }: { frame: Frame }) {
   const board = useBoard();
   const items = useBoardItems();

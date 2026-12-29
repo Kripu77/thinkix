@@ -92,7 +92,7 @@ function RemoteCursors({ showsNames }: { showsNames: boolean }) {
   return <CursorOverlay board={board} cursors={useRemoteCursors()} showsNames={showsNames} />;
 }
 
-/** A talk shows nobody's cursor, whatever this person chose. */
+// A talk shows nobody's cursor, whatever this person chose.
 function ChosenCursors() {
   const visibility = useCursorVisibility();
   const isInTalk = useIsInTalk();
@@ -168,7 +168,7 @@ export function RoomContent({ roomId, onLeave, children }: RoomContentProps) {
 
 interface CollaborativeBoardProps {
   roomId: string | null;
-  /** The part of the page the board fills. What the room shows over the board is drawn there. */
+  // The part of the page the board fills. What the room shows over the board is drawn there.
   area: HTMLElement | null;
   children: ReactNode;
 }
