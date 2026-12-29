@@ -1,89 +1,58 @@
 import { PlaitBoard, type PlaitElement } from '@plait/core';
 import { Generator } from '@plait/common';
-import type { RoughSVG } from 'roughjs/bin/svg';
 import { PlaitDrawElement } from '@plait/draw';
-import {
-  isHanddrawn,
-  getHanddrawnConfig,
-  BOARD_TO_PROXY,
-  setHanddrawnState,
-} from './state';
+import type { RoughSVG } from 'roughjs/bin/svg';
+import { getStoredHanddrawn, isHanddrawn, markHanddrawn } from './state';
 import {
   createRoughSVGProxy,
+  refreshBoardElements,
   replaceCleanPathsWithRough,
   setCurrentDrawingElement,
-  refreshBoardElements,
-  getStoredHanddrawnPreference,
 } from './helpers';
-import { DEFAULT_HANDDRAWN_CONFIG } from './config';
-import type { HanddrawnConfig, HanddrawnPreset } from './config';
-import { HANDDRAWN_PRESETS } from './config';
 
-let originalGetRoughSVG: typeof PlaitBoard.getRoughSVG | null = null;
-let generatorPatched = false;
+const ROUGH_PROXIES = new WeakMap<RoughSVG, RoughSVG>();
+let isPatched = false;
 
-export function ensureGetRoughSVGPatched(): void {
-  if (originalGetRoughSVG) return;
+function patchPlaitDrawing(): void {
+  if (isPatched) return;
+  isPatched = true;
 
-  originalGetRoughSVG = PlaitBoard.getRoughSVG;
-
+  const { getRoughSVG } = PlaitBoard;
   PlaitBoard.getRoughSVG = (board: PlaitBoard): RoughSVG => {
-    if (isHanddrawn(board)) {
-      let proxy = BOARD_TO_PROXY.get(board);
-      if (!proxy) {
-        proxy = createRoughSVGProxy(originalGetRoughSVG!(board), board);
-        BOARD_TO_PROXY.set(board, proxy);
-      }
-      return proxy;
-    }
-    return originalGetRoughSVG!(board);
+    const roughSVG = getRoughSVG(board);
+    if (!isHanddrawn(board)) return roughSVG;
+    const proxy = ROUGH_PROXIES.get(roughSVG) ?? createRoughSVGProxy(roughSVG);
+    ROUGH_PROXIES.set(roughSVG, proxy);
+    return proxy;
   };
-}
 
-export function patchGenerator(): void {
-  if (generatorPatched) return;
-  generatorPatched = true;
-
-  const originalProcessDrawing = Generator.prototype.processDrawing;
-
+  const { processDrawing } = Generator.prototype;
   Generator.prototype.processDrawing = function (
     this: Generator & { board: PlaitBoard; g?: SVGGElement },
     element: PlaitElement,
     parentG: SVGGElement,
     data?: unknown
   ): void {
-    const prev = setCurrentDrawingElement(element);
+    const previousElement = setCurrentDrawingElement(element);
     try {
-      originalProcessDrawing.call(this, element, parentG, data);
+      processDrawing.call(this, element, parentG, data);
     } finally {
-      setCurrentDrawingElement(prev);
+      setCurrentDrawingElement(previousElement);
     }
 
     if (!isHanddrawn(this.board) || !this.g) return;
     if (!PlaitDrawElement.isArrowLine(element) && !PlaitDrawElement.isVectorLine(element)) return;
-
-    const config = getHanddrawnConfig(this.board);
-    const roughSVG = PlaitBoard.getRoughSVG(this.board);
-    replaceCleanPathsWithRough(this.g, roughSVG, element, config);
+    replaceCleanPathsWithRough(this.g, PlaitBoard.getRoughSVG(this.board), element);
   };
 }
 
-export function setHanddrawn(
-  board: PlaitBoard,
-  enabled: boolean,
-  presetOrConfig?: HanddrawnPreset | HanddrawnConfig
-): void {
-  const config =
-    typeof presetOrConfig === 'string'
-      ? HANDDRAWN_PRESETS[presetOrConfig]
-      : presetOrConfig ?? DEFAULT_HANDDRAWN_CONFIG;
-
-  setHanddrawnState(board, enabled, config);
+export function setHanddrawn(board: PlaitBoard, enabled: boolean): void {
+  markHanddrawn(board, enabled);
   refreshBoardElements(board);
 }
 
-export function initializeHanddrawnFromStorage(board: PlaitBoard): void {
-  if (getStoredHanddrawnPreference()) {
-    setHanddrawnState(board, true, DEFAULT_HANDDRAWN_CONFIG);
-  }
+export function withHanddrawn(board: PlaitBoard): PlaitBoard {
+  patchPlaitDrawing();
+  markHanddrawn(board, getStoredHanddrawn());
+  return board;
 }

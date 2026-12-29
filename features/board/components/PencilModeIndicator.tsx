@@ -2,41 +2,24 @@
 
 import { Pencil, X } from 'lucide-react';
 import { useBoardState } from '../hooks/use-board-state';
-import { cn } from '@thinkix/ui';
+import { Button } from '@thinkix/ui';
 
 export function PencilModeIndicator() {
   const { state, setPencilMode } = useBoardState();
   
   if (!state.isPencilMode) return null;
   
-  const positionClass = state.isMobile 
-    ? 'absolute top-20 right-4 z-50' 
-    : 'absolute top-16 left-4 z-50';
-  
   return (
-    <div 
+    <div
       role="status"
-      aria-live="polite"
       aria-label="Pencil mode is active. Touch input is disabled for palm rejection."
-      className={cn(
-        positionClass,
-        "inline-flex items-center gap-2 px-3 py-1.5",
-        "rounded-lg border bg-amber-100 dark:bg-amber-900/50",
-        "text-amber-800 dark:text-amber-200",
-        "text-sm font-medium",
-        "shadow-sm"
-      )}
+      className="absolute top-18 left-4 z-50 inline-flex items-center gap-2 rounded-lg bg-card py-1 pr-1 pl-3 text-xs text-card-foreground shadow-float"
     >
-      <Pencil className="h-4 w-4" aria-hidden="true" />
-      <span>Pencil Mode</span>
-      <button
-        type="button"
-        onClick={() => setPencilMode(false)}
-        className="ml-1 p-0.5 rounded hover:bg-amber-200 dark:hover:bg-amber-800"
-        aria-label="Exit pencil mode"
-      >
-        <X className="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
+      <Pencil className="size-3.5 text-muted-foreground" aria-hidden="true" />
+      <span>Pencil mode</span>
+      <Button variant="ghost" size="icon-sm" onClick={() => setPencilMode(false)} aria-label="Exit pencil mode">
+        <X />
+      </Button>
     </div>
   );
 }

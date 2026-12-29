@@ -1,42 +1,22 @@
-import type {
-  ImageProps,
-  PlaitImageBoard,
-  RenderComponentRef,
-} from '@plait/common';
-import { PlaitBoard } from '@plait/core';
-import { createRoot } from 'react-dom/client';
-import { Image } from './image-component';
+import type { ImageProps, PlaitImageBoard } from '@plait/common';
+import type { PlaitBoard } from '@plait/core';
+import { renderComponent } from './render-component';
+
+function Image({ imageItem, getRectangle }: ImageProps) {
+  const { width, height } = getRectangle();
+  return (
+    <img
+      src={imageItem.url}
+      alt=""
+      className="pointer-events-none absolute left-0 top-0 max-w-none"
+      style={{ width, height }}
+      draggable={false}
+    />
+  );
+}
 
 export function addImageRenderer(board: PlaitBoard): PlaitBoard {
   const imageBoard = board as PlaitBoard & PlaitImageBoard;
-
-  imageBoard.renderImage = (
-    container: Element | DocumentFragment,
-    props: ImageProps
-  ) => {
-    const root = createRoot(container);
-    root.render(
-      <Image {...props} />
-    );
-
-    let activeProps = { ...props };
-
-    const ref: RenderComponentRef<ImageProps> = {
-      destroy: () => {
-        requestIdleCallback(() => {
-          root.unmount();
-        });
-      },
-      update: (updatedProps: Partial<ImageProps>) => {
-        activeProps = { ...activeProps, ...updatedProps };
-        root.render(
-          <Image {...activeProps} />
-        );
-      },
-    };
-
-    return ref;
-  };
-
+  imageBoard.renderImage = (container, props) => renderComponent(Image, container, props);
   return imageBoard;
 }

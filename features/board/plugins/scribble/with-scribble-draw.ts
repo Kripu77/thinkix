@@ -1,131 +1,77 @@
 import {
   PlaitBoard,
-  Point,
   Transforms,
   distanceBetweenPointAndPoint,
   toHostPoint,
   toViewBoxPoint,
+  type Point,
 } from '@plait/core';
 import { isDrawingMode } from '@plait/common';
-import {
-  createScribbleElement,
-  getScribbleToolPointers,
-} from './helpers';
-import { ScribbleElement, ScribbleTool } from './types';
+import { createScribbleElement } from './helpers';
+import { INK_POINTER } from './types';
 import { ScribbleRenderer } from './scribble-renderer';
 import { StrokeProcessor } from './stroke-processor';
 
-export const withScribbleDraw = (board: PlaitBoard) => {
-  const {
-    pointerDown,
-    pointerMove,
-    pointerUp,
-    globalPointerUp,
-    touchStart,
-  } = board;
+const CLOSE_LOOP_DISTANCE = 8;
 
-  let isDrawingActive = false;
+export const withScribbleDraw = (board: PlaitBoard) => {
+  const { pointerDown, pointerMove, pointerUp, globalPointerUp, touchStart } = board;
+
+  let startScreenPoint: Point | null = null;
   let shouldCloseLoop = false;
   let currentPath: Point[] = [];
-  let startScreenPoint: Point | null = null;
 
   const pathRenderer = new ScribbleRenderer(board);
-  const processor = new StrokeProcessor({
-    smoothingFactor: 0.7,
-    pressureSensitivity: 0.6,
-  });
+  const processor = new StrokeProcessor();
+  const isInkActive = () => PlaitBoard.isInPointer(board, [INK_POINTER]) && isDrawingMode(board);
 
-  let tempElement: ScribbleElement | null = null;
+  const addPoint = ({ x, y, pressure, tiltX, tiltY }: PointerEvent): boolean => {
+    const point = processor.addPoint([x, y], { pressure, tiltX, tiltY });
+    if (!point) return false;
+    currentPath.push(toViewBoxPoint(board, toHostPoint(board, point[0], point[1])));
+    return true;
+  };
 
-  const finishDrawing = (cancel = false) => {
-    if (isDrawingActive) {
-      const currentTool = PlaitBoard.getPointer(board) as ScribbleTool;
-      if (shouldCloseLoop && currentPath.length > 0) {
-        currentPath.push(currentPath[0]);
-      }
-      tempElement = createScribbleElement(currentTool, currentPath);
+  const finishDrawing = () => {
+    if (currentPath.length > 1) {
+      const points = shouldCloseLoop ? [...currentPath, currentPath[0]] : currentPath;
+      Transforms.insertNode(board, createScribbleElement(points), [board.children.length]);
     }
-    if (tempElement && !cancel) {
-      Transforms.insertNode(board, tempElement, [board.children.length]);
-    }
-    pathRenderer?.destroy();
-    tempElement = null;
-    isDrawingActive = false;
-    currentPath = [];
+    pathRenderer.destroy();
     processor.reset();
+    startScreenPoint = null;
+    shouldCloseLoop = false;
+    currentPath = [];
   };
 
   board.touchStart = (event: TouchEvent) => {
-    const toolPointers = getScribbleToolPointers();
-    const isScribbleTool = PlaitBoard.isInPointer(board, toolPointers);
-    if (isScribbleTool && isDrawingMode(board)) {
+    if (isInkActive()) {
       return event.preventDefault();
     }
     touchStart(event);
   };
 
   board.pointerDown = (event: PointerEvent) => {
-    const toolPointers = getScribbleToolPointers();
-    const isScribbleTool = PlaitBoard.isInPointer(board, toolPointers);
-
-    if (isScribbleTool && isDrawingMode(board)) {
-      isDrawingActive = true;
+    if (isInkActive()) {
+      finishDrawing();
       startScreenPoint = [event.x, event.y];
-      const processed = processor.addPoint(startScreenPoint, {
-        pressure: event.pressure,
-        tiltX: event.tiltX,
-        tiltY: event.tiltY,
-      }) as Point;
-      const viewPoint = toViewBoxPoint(
-        board,
-        toHostPoint(board, processed[0], processed[1])
-      );
-      currentPath.push(viewPoint);
+      addPoint(event);
     }
     pointerDown(event);
   };
 
   board.pointerMove = (event: PointerEvent) => {
-    if (isDrawingActive) {
-      const currentScreen: Point = [event.x, event.y];
-
-      if (
-        startScreenPoint &&
-        distanceBetweenPointAndPoint(
-          startScreenPoint[0],
-          startScreenPoint[1],
-          currentScreen[0],
-          currentScreen[1]
-        ) < 8
-      ) {
-        shouldCloseLoop = true;
-      } else {
-        shouldCloseLoop = false;
-      }
-
-      const processed = processor.addPoint(currentScreen, {
-        pressure: event.pressure,
-        tiltX: event.tiltX,
-        tiltY: event.tiltY,
-      });
-      if (processed) {
-        pathRenderer?.destroy();
-        const newViewPoint = toViewBoxPoint(
-          board,
-          toHostPoint(board, processed[0], processed[1])
-        );
-        currentPath.push(newViewPoint);
-
-        const currentTool = PlaitBoard.getPointer(board) as ScribbleTool;
-        tempElement = createScribbleElement(currentTool, currentPath);
-        pathRenderer.processDrawing(
-          tempElement,
-          PlaitBoard.getElementTopHost(board)
-        );
-      }
+    if (!startScreenPoint) {
+      pointerMove(event);
       return;
     }
-    pointerMove(event);
+
+    const [startX, startY] = startScreenPoint;
+    shouldCloseLoop = distanceBetweenPointAndPoint(startX, startY, event.x, event.y) < CLOSE_LOOP_DISTANCE;
+    if (addPoint(event)) {
+      pathRenderer.destroy();
+      pathRenderer.processDrawing(createScribbleElement(currentPath), PlaitBoard.getElementTopHost(board));
+    }
   };
 
   board.pointerUp = (event: PointerEvent) => {
@@ -133,8 +79,9 @@ export const withScribbleDraw = (board: PlaitBoard) => {
     pointerUp(event);
   };
 
+  // Fires alone when the pointer is released over a toolbar, where the stroke must still be kept.
   board.globalPointerUp = (event: PointerEvent) => {
-    finishDrawing(true);
+    finishDrawing();
     globalPointerUp(event);
   };
 

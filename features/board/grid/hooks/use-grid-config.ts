@@ -1,58 +1,37 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useReducer } from 'react';
 import { useBoard } from '@plait-board/react-board';
+import type { BoardBackground } from '@thinkix/shared';
+import posthog from 'posthog-js';
 import { getGridConfig, setGridConfig } from '../grid-plugin';
-import type { GridType, GridDensity, BoardBackground } from '../types';
-import { DEFAULT_BOARD_BACKGROUND } from '../types';
 
 export function useGridConfig() {
   const board = useBoard();
-  const [localConfig, setLocalConfig] = useState<BoardBackground | null>(null);
+  const [, rerender] = useReducer((count: number) => count + 1, 0);
+  const config = getGridConfig(board);
 
-  const getCurrentConfig = useCallback((): BoardBackground => {
-    if (localConfig) return localConfig;
-    if (board) return getGridConfig(board);
-    return DEFAULT_BOARD_BACKGROUND;
-  }, [board, localConfig]);
-
-  const handleGridTypeChange = useCallback((type: GridType) => {
-    if (board) {
-      setGridConfig(board, { type });
-      setLocalConfig((prev) => 
-        prev ? { ...prev, type } : { ...getGridConfig(board), type }
-      );
-    }
-  }, [board]);
-
-  const handleDensityChange = useCallback((density: GridDensity) => {
-    if (board) {
-      setGridConfig(board, { density });
-      setLocalConfig((prev) => 
-        prev ? { ...prev, density } : { ...getGridConfig(board), density }
-      );
-    }
-  }, [board]);
-
-  const handleShowMajorChange = useCallback((showMajor: boolean) => {
-    if (board) {
-      setGridConfig(board, { showMajor });
-      setLocalConfig((prev) => 
-        prev ? { ...prev, showMajor } : { ...getGridConfig(board), showMajor }
-      );
-    }
-  }, [board]);
-
-  const resetLocalConfig = useCallback(() => {
-    setLocalConfig(null);
-  }, []);
+  const updateConfig = (change: Partial<BoardBackground>) => {
+    setGridConfig(board, change);
+    rerender();
+  };
 
   return {
-    board,
-    currentConfig: getCurrentConfig(),
-    handleGridTypeChange,
-    handleDensityChange,
-    handleShowMajorChange,
-    resetLocalConfig,
+    config,
+    onTypeChange: (type: BoardBackground['type']) => {
+      posthog.capture('grid_type_changed', { previous_type: config.type, new_type: type });
+      updateConfig({ type });
+    },
+    onDensityChange: (density: BoardBackground['density']) => {
+      posthog.capture('grid_spacing_changed', {
+        previous_density: config.density,
+        new_density: density,
+      });
+      updateConfig({ density });
+    },
+    onShowMajorChange: (showMajor: boolean) => {
+      posthog.capture('major_grid_toggled', { enabled: showMajor });
+      updateConfig({ showMajor });
+    },
   };
 }

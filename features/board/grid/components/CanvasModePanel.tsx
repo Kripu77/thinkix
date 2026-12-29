@@ -1,93 +1,50 @@
 'use client';
 
-import { memo, useCallback, useId } from 'react';
-import { HelpCircle } from 'lucide-react';
-import { Button, cn } from '@thinkix/ui';
+import { cn } from '@thinkix/ui';
+import type { BoardBackground, GridDensity, GridType } from '@thinkix/shared';
 import { CanvasModeCard } from './CanvasModeCard';
 import { GridSpacingSelector } from './GridSpacingSelector';
 import { MajorGridSelect } from './MajorGridSelect';
-import { AdvancedSection } from './AdvancedSection';
-import type { GridType, GridDensity, BoardBackground, AdvancedSettings } from '../types';
 import { CANVAS_MODE_ORDER, supportsMajorGrid } from '../constants';
-import { DEFAULT_ADVANCED_SETTINGS } from '../types';
 
-export interface CanvasModePanelProps {
+interface CanvasModePanelProps {
   readonly config: BoardBackground;
   readonly onTypeChange: (type: GridType) => void;
   readonly onDensityChange: (density: GridDensity) => void;
   readonly onShowMajorChange: (showMajor: boolean) => void;
-  readonly advancedSettings?: AdvancedSettings;
-  readonly onAdvancedSettingsChange?: (settings: AdvancedSettings) => void;
-  readonly disabled?: boolean;
 }
 
-export const CanvasModePanel = memo(function CanvasModePanel({
-  config,
+export function CanvasModePanel({
+  config: { type, density, showMajor },
   onTypeChange,
   onDensityChange,
   onShowMajorChange,
-  advancedSettings = DEFAULT_ADVANCED_SETTINGS,
-  onAdvancedSettingsChange,
-  disabled = false,
 }: CanvasModePanelProps) {
-  const radiogroupId = useId();
-  const { type, density, showMajor } = config;
-
   const isBlankMode = type === 'blank';
-  const shouldShowMajorGrid = supportsMajorGrid(type) && !isBlankMode;
-
-  const handleTypeSelect = useCallback((newType: GridType) => {
-    onTypeChange(newType);
-  }, [onTypeChange]);
-
-  const handleDensityChange = useCallback((newDensity: GridDensity) => {
-    onDensityChange(newDensity);
-  }, [onDensityChange]);
-
-  const handleShowMajorChange = useCallback((checked: boolean) => {
-    onShowMajorChange(checked);
-  }, [onShowMajorChange]);
-
-  const handleAdvancedSettingsChange = useCallback((settings: AdvancedSettings) => {
-    onAdvancedSettingsChange?.(settings);
-  }, [onAdvancedSettingsChange]);
+  const hasMajorGrid = supportsMajorGrid(type);
 
   return (
-    <div className="w-72 p-4" data-testid="canvas-mode-panel">
-      <div className="flex items-center justify-between mb-4">
-        <h2 className="text-sm font-semibold text-foreground">
-          Canvas Mode
-        </h2>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-6 w-6 rounded-full"
-          title="Help"
-        >
-          <HelpCircle className="h-3.5 w-3.5 text-muted-foreground" />
-        </Button>
-      </div>
+    <div className="w-64 p-2" data-testid="canvas-mode-panel">
+      <h2 className="mb-2 px-1 text-xs text-muted-foreground">Canvas</h2>
 
       <div
-        id={radiogroupId}
         role="radiogroup"
         aria-label="Canvas mode selection"
-        className="grid grid-cols-2 gap-1.5"
+        className="grid grid-cols-2 gap-1"
       >
         {CANVAS_MODE_ORDER.map((gridType) => (
           <CanvasModeCard
             key={gridType}
             type={gridType}
             isSelected={type === gridType}
-            onSelect={handleTypeSelect}
-            disabled={disabled}
+            onSelect={onTypeChange}
           />
         ))}
       </div>
 
       <div
         className={cn(
-          'mt-4 pt-4 border-t border-border transition-opacity duration-200',
+          'mt-2 px-1 pt-3 border-t border-border transition-opacity duration-150',
           isBlankMode && 'opacity-0 pointer-events-none'
         )}
         aria-hidden={isBlankMode}
@@ -95,37 +52,28 @@ export const CanvasModePanel = memo(function CanvasModePanel({
         data-testid="grid-settings-container"
       >
         <div className="mb-3">
-          <h3 className="text-xs font-medium text-muted-foreground mb-2 px-0.5">Grid Spacing</h3>
+          <h3 className="mb-2 text-xs text-muted-foreground">Grid spacing</h3>
           <GridSpacingSelector
             value={density}
-            onChange={handleDensityChange}
-            disabled={disabled}
+            onChange={onDensityChange}
           />
         </div>
 
         <div
           className={cn(
-            'mt-3 transition-opacity duration-200',
-            !shouldShowMajorGrid && 'opacity-0 pointer-events-none'
+            'mt-3 transition-opacity duration-150',
+            !hasMajorGrid && 'opacity-0 pointer-events-none'
           )}
-          aria-hidden={!shouldShowMajorGrid}
+          aria-hidden={!hasMajorGrid}
+          inert={!hasMajorGrid || undefined}
           data-testid="major-grid-container"
         >
           <MajorGridSelect
             checked={showMajor}
-            onChange={handleShowMajorChange}
-            disabled={disabled}
+            onChange={onShowMajorChange}
           />
         </div>
-
-        {onAdvancedSettingsChange && (
-          <AdvancedSection
-            settings={advancedSettings}
-            onSettingsChange={handleAdvancedSettingsChange}
-            disabled={disabled}
-          />
-        )}
       </div>
     </div>
   );
-});
+}

@@ -1,11 +1,12 @@
 import type { RoughSVG } from 'roughjs/bin/svg';
 import type { Options } from 'roughjs/bin/core';
-import type { PlaitBoard, PlaitElement } from '@plait/core';
-import { PlaitHistoryBoard, Transforms } from '@plait/core';
-import type { HanddrawnConfig } from './config';
-import { getHanddrawnConfig } from './state';
+import { PlaitHistoryBoard, Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
 
-export const ROUGH_DRAW_METHODS = new Set([
+const ROUGHNESS = 1.4;
+const BOWING = 1;
+const LINE_SCALE = 0.5;
+
+const ROUGH_DRAW_METHODS = new Set([
   'line',
   'rectangle',
   'ellipse',
@@ -17,17 +18,13 @@ export const ROUGH_DRAW_METHODS = new Set([
   'path',
 ]);
 
-export const CURVE_OR_LINE_METHODS = new Set(['curve', 'linearPath', 'line']);
+const CURVE_OR_LINE_METHODS = new Set(['curve', 'linearPath', 'line']);
 
-export const CLEAN_PATH_RE = /^[ML\s\d.e+-]+Z?$/;
+const CLEAN_PATH_RE = /^[ML\s\d.e+-]+Z?$/;
 
-export type Point = [number, number];
+type Point = [number, number];
 
 let currentDrawingElement: PlaitElement | null = null;
-
-export function getCurrentDrawingElement(): PlaitElement | null {
-  return currentDrawingElement;
-}
 
 export function setCurrentDrawingElement(element: PlaitElement | null): PlaitElement | null {
   const prev = currentDrawingElement;
@@ -54,10 +51,7 @@ export function parsePathToPoints(d: string): Point[] | null {
   return points.length >= 2 ? points : null;
 }
 
-export function createRoughSVGProxy(
-  original: RoughSVG,
-  board: PlaitBoard
-): RoughSVG {
+export function createRoughSVGProxy(original: RoughSVG): RoughSVG {
   return new Proxy(original, {
     get(target, prop, receiver) {
       const value = Reflect.get(target, prop, receiver);
@@ -65,13 +59,11 @@ export function createRoughSVGProxy(
         return value;
       }
       return (...args: unknown[]) => {
-        const config = getHanddrawnConfig(board);
-        const element = getCurrentDrawingElement();
-        const seed = element ? seedFromId(element.id) : 1;
+        const seed = currentDrawingElement ? seedFromId(currentDrawingElement.id) : 1;
         const scale = CURVE_OR_LINE_METHODS.has(prop) ? 0.35 : 1;
         const handdrawnOptions: Partial<Options> = {
-          roughness: config.roughness * scale,
-          bowing: config.bowing * scale,
+          roughness: ROUGHNESS * scale,
+          bowing: BOWING * scale,
           seed,
         };
 
@@ -90,10 +82,8 @@ export function createRoughSVGProxy(
 export function replaceCleanPathsWithRough(
   g: SVGGElement,
   roughSVG: RoughSVG,
-  element: PlaitElement,
-  config: HanddrawnConfig
+  element: PlaitElement
 ): void {
-  const LINE_SCALE = 0.5;
   const pathEls = g.querySelectorAll('path');
 
   for (const path of pathEls) {
@@ -109,8 +99,8 @@ export function replaceCleanPathsWithRough(
     const stroke = path.getAttribute('stroke');
     const strokeWidth = path.getAttribute('stroke-width');
     const roughOpts: Partial<Options> = {
-      roughness: config.roughness * LINE_SCALE,
-      bowing: config.bowing * LINE_SCALE,
+      roughness: ROUGHNESS * LINE_SCALE,
+      bowing: BOWING * LINE_SCALE,
       seed: seedFromId(element.id),
       ...(stroke ? { stroke } : {}),
       ...(strokeWidth ? { strokeWidth: parseFloat(strokeWidth) } : {}),
@@ -145,13 +135,4 @@ export function refreshBoardElements(board: PlaitBoard): void {
       Transforms.setNode(board, { ...element }, [index]);
     });
   });
-}
-
-export function getStoredHanddrawnPreference(): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    return localStorage.getItem('thinkix:handdrawn') === 'true';
-  } catch {
-    return false;
-  }
 }

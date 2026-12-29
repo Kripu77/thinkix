@@ -15,7 +15,7 @@ const MIN_STICKY_SIZE = 130;
 const MAX_STICKY_WIDTH = 280;
 
 export function isStickyColorName(value: string): value is StickyColorName {
-  return value in STICKY_COLORS;
+  return Object.hasOwn(STICKY_COLORS, value);
 }
 
 export function estimateStickySize(text: string): {

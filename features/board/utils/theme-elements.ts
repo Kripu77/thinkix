@@ -42,34 +42,6 @@ type ThemeSyncElement = PlaitElement & {
   };
 };
 
-function normalizeColorToken(color: string): string {
-  const value = color.trim().toLowerCase();
-
-  if (value === '#000') {
-    return '#000000';
-  }
-
-  if (value === '#fff') {
-    return '#ffffff';
-  }
-
-  const rgbMatch = value.match(
-    /^rgba?\(\s*(\d{1,3})[\s,]+(\d{1,3})[\s,]+(\d{1,3})(?:[\s,\/]+([01]?(?:\.\d+)?))?\s*\)$/,
-  );
-  if (rgbMatch) {
-    const [, r, g, b, alpha] = rgbMatch;
-    if (alpha && Number(alpha) === 0) {
-      return value;
-    }
-
-    const toHex = (channel: string) =>
-      Number(channel).toString(16).padStart(2, '0');
-    return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
-  }
-
-  return value;
-}
-
 function parseRgb(color: string): { r: number; g: number; b: number; a: number } | null {
   const value = color.trim().toLowerCase();
 
@@ -104,6 +76,12 @@ function parseRgb(color: string): { r: number; g: number; b: number; a: number }
   }
 
   return null;
+}
+
+function normalizeColorToken(color: string): string {
+  const rgb = parseRgb(color);
+  if (!rgb || rgb.a < 1) return color;
+  return `#${[rgb.r, rgb.g, rgb.b].map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
 }
 
 function relativeLuminance(channel: number): number {

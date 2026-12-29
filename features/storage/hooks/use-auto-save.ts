@@ -1,66 +1,71 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import type { PlaitBoard } from '@plait/core';
+import { useEffect, useState } from 'react';
+import { isSetSelectionOperation, type PlaitBoard } from '@plait/core';
 import { useBoardStore } from '@thinkix/storage';
+
+const SAVE_DELAY = 500;
 
 interface UseAutoSaveOptions {
   board: PlaitBoard | null;
   enabled?: boolean;
 }
 
+export function saveCanvas(boardId: string, board: PlaitBoard) {
+  return useBoardStore.getState().saveBoard({
+    id: boardId,
+    elements: board.children,
+    viewport: board.viewport,
+    theme: board.theme,
+  });
+}
+
+function onContentChange(board: PlaitBoard, listener: () => void): () => void {
+  const { afterChange } = board;
+  board.afterChange = () => {
+    afterChange();
+    if (!board.operations.every(isSetSelectionOperation)) listener();
+  };
+  return () => {
+    board.afterChange = afterChange;
+  };
+}
+
+/** Mount once per stored board: every save goes to the board that was current at mount. */
 export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const saveBoard = useBoardStore((s) => s.saveBoard);
-  const currentBoard = useBoardStore((s) => s.currentBoard);
-
-  const boardRef = useRef<PlaitBoard | null>(board);
-  const currentBoardRef = useRef(currentBoard);
-  const saveBoardRef = useRef(saveBoard);
-
-  useEffect(() => { boardRef.current = board; }, [board]);
-  useEffect(() => { currentBoardRef.current = currentBoard; }, [currentBoard]);
-  useEffect(() => { saveBoardRef.current = saveBoard; }, [saveBoard]);
+  const [boardId] = useState(() => useBoardStore.getState().currentBoard?.id);
+  // Right after a switch the provider still holds the previous canvas, which must never save into this board.
+  const [previousCanvas] = useState(board);
 
   useEffect(() => {
-    if (!board || !enabled) return;
+    if (!board || !boardId || !enabled || board === previousCanvas) return;
 
-    const handlePointerUp = () => {
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-      saveTimerRef.current = setTimeout(() => {
-        const b = boardRef.current;
-        const cb = currentBoardRef.current;
-
-        if (!b || !cb?.id) return;
-
-        saveBoardRef.current({
-          id: cb.id,
-          name: cb.name,
-          elements: b.children,
-          viewport: { x: b.viewport.x ?? 0, y: b.viewport.y ?? 0, zoom: b.viewport.zoom ?? 1 },
-          theme: b.theme ?? cb.theme,
-          createdAt: cb.createdAt,
-          updatedAt: Date.now(),
-        });
-      }, 500);
+    const save = () => {
+      clearTimeout(timer);
+      timer = undefined;
+      void saveCanvas(boardId, board);
+    };
+    const flush = () => {
+      if (timer) save();
+    };
+    const flushWhenHidden = () => {
+      if (document.visibilityState === 'hidden') flush();
     };
 
-    const boardEl = document.querySelector('.plait-board-container') || document.querySelector('svg');
-    if (!boardEl) return;
-
-    const options: AddEventListenerOptions = { capture: true, passive: true };
-    boardEl.addEventListener('pointerup', handlePointerUp, options);
+    const stopWatching = onContentChange(board, () => {
+      clearTimeout(timer);
+      timer = setTimeout(save, SAVE_DELAY);
+    });
+    document.addEventListener('visibilitychange', flushWhenHidden);
+    window.addEventListener('pagehide', flush);
 
     return () => {
-      boardEl.removeEventListener('pointerup', handlePointerUp, { capture: true });
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      stopWatching();
+      document.removeEventListener('visibilitychange', flushWhenHidden);
+      window.removeEventListener('pagehide', flush);
+      flush();
     };
-  }, [board, enabled]);
-
-  useEffect(() => {
-    return () => {
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    };
-  }, []);
+  }, [board, boardId, enabled, previousCanvas]);
 }

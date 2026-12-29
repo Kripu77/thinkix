@@ -16,7 +16,6 @@ import {
   WithDrawOptions,
   WithDrawPluginKey,
 } from '@plait/draw';
-import { withScribbleErase } from './with-scribble-erase';
 
 export const withScribble = (board: PlaitBoard) => {
   const {
@@ -86,10 +85,5 @@ export const withScribble = (board: PlaitBoard) => {
     { customGeometryTypes: [SCRIBBLE_ELEMENT_TYPE] }
   );
 
-  return withScribbleErase(
-    withScribbleClipboard(withScribbleDraw(board))
-  );
+  return withScribbleClipboard(withScribbleDraw(board));
 };
-
-export * from './types';
-export * from './helpers';

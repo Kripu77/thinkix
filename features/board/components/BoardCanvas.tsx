@@ -1,12 +1,15 @@
 'use client';
 
-import { useState, useEffect, type ReactNode, useMemo, useCallback } from 'react';
-import { Board, Wrapper, type BoardChangeData, withPinchZoom, useListRender, useBoard } from '@plait-board/react-board';
+import { useState, useEffect, type ReactNode, useMemo } from 'react';
+import { Board, Wrapper, type BoardChangeData, useListRender, useBoard } from '@plait-board/react-board';
 import {
   type PlaitElement,
   type PlaitBoardOptions,
   type PlaitPlugin,
   PlaitBoard,
+  cacheSelectedElements,
+  getElementById,
+  getSelectedElements,
   type PlaitTheme,
   ThemeColorMode,
 } from '@plait/core';
@@ -16,10 +19,12 @@ import { withMind } from '@plait/mind';
 import { addPenMode } from '../plugins/add-pen-mode';
 import { addImageRenderer } from '../plugins/add-image-renderer';
 import { addEmojiRenderer } from '../plugins/add-emoji-renderer';
-import { addMindNodeResize } from '../plugins/add-mind-node-resize';
 import { addImageInteractions } from '../plugins/add-image-interactions';
 import { addTextRenderer } from '../plugins/add-text-renderer';
 import { withTextNormalization } from '../plugins/with-text-normalization';
+import { detachMissingShapes } from '../utils/bound-arrows';
+import { withBoardFocus } from '../plugins/with-board-focus';
+import { withTextTyping } from '../plugins/with-text-typing';
 import { withScribble } from '../plugins/scribble';
 import { withEraser } from '../plugins/with-eraser';
 import { withStickyNote } from '../plugins/with-sticky-note';
@@ -28,7 +33,8 @@ import { withToolSync } from '../plugins/with-tool-sync';
 import { withGrid } from '../grid';
 import { useBoardState } from '../hooks/use-board-state';
 import { DRAWING_TOOLS } from '@/shared/constants';
-import { SelectionToolbar, ZoomToolbar } from '@/features/toolbar';
+import { ReleaseElements } from './ReleaseElements';
+import { SelectionToolbar } from '@/features/toolbar';
 import { GridToolbar } from '../grid/components';
 import { useAutoSave } from '@/features/storage';
 import { PencilModeIndicator } from './PencilModeIndicator';
@@ -57,35 +63,31 @@ const DEFAULT_THEME: PlaitTheme = {
   themeColorMode: ThemeColorMode.default,
 };
 
-const EMPTY_INITIAL_VALUE: PlaitElement[] = [];
-
 const createPlugins = (onPencilModeChange?: (isPencilMode: boolean) => void): PlaitPlugin[] => [
   withGrid,
   withDraw,
-  withTextNormalization(),
+  withTextNormalization,
   withText,
   addTextRenderer,
   addImageRenderer,
   withGroup,
   withMind,
   addEmojiRenderer,
-  addMindNodeResize,
   (board: PlaitBoard) => addPenMode(board, onPencilModeChange),
   addImageInteractions,
   withScribble,
   withEraser,
   withStickyNote,
   withHanddrawn,
+  withTextTyping,
+  withBoardFocus,
   withToolSync,
-  withPinchZoom,
 ];
 
 function RemoteSyncHandler({
   onElementsChange,
-  normalizeElements,
 }: {
   onElementsChange: (elements: PlaitElement[]) => void;
-  normalizeElements: (elements: PlaitElement[]) => PlaitElement[];
 }) {
   const board = useBoard();
   const listRender = useListRender();
@@ -94,19 +96,19 @@ function RemoteSyncHandler({
   useEffect(() => {
     if (!syncBusContext) return;
 
-    const unsubscribe = syncBusContext.syncBus.subscribeToRemoteChanges((elements: BoardElement[]) => {
-      const normalized = normalizeElements(elements);
+    return syncBusContext.syncBus.subscribeToRemoteChanges((elements: BoardElement[]) => {
+      const normalized = syncElementsForBoardTheme(detachMissingShapes(elements), getBoardThemeMode(board.theme));
       onElementsChange(normalized);
       board.children = normalized;
+      const selected = getSelectedElements(board).map(({ id }) => getElementById(board, id));
+      cacheSelectedElements(board, selected.filter((element) => element !== undefined));
       listRender.update(normalized, {
         board: board,
         parent: board,
         parentG: PlaitBoard.getElementHost(board),
       });
     });
-
-    return unsubscribe;
-  }, [board, listRender, normalizeElements, onElementsChange, syncBusContext]);
+  }, [board, listRender, onElementsChange, syncBusContext]);
 
   return null;
 }
@@ -123,24 +125,12 @@ function BoardCanvasInner({
 }: BoardCanvasProps) {
   const { board, setBoard, state, setCurrentBoardId, setPencilMode } = useBoardState();
   const syncBusContext = useOptionalSyncBus();
-  const resolvedInitialValue = initialValue ?? EMPTY_INITIAL_VALUE;
 
-  const boardTheme = useMemo<PlaitTheme>(() => {
-    return boardData?.theme ?? DEFAULT_THEME;
-  }, [boardData?.theme]);
-
-  const boardThemeMode = useMemo(() => getBoardThemeMode(boardTheme), [boardTheme]);
-
-  const normalizeElementsForTheme = useCallback(
-    (elements: PlaitElement[]) => syncElementsForBoardTheme(elements, boardThemeMode),
-    [boardThemeMode],
-  );
+  const boardTheme = boardData?.theme ?? DEFAULT_THEME;
+  const boardThemeMode = getBoardThemeMode(boardTheme);
 
   const [value, setValue] = useState<PlaitElement[]>(() =>
-    syncElementsForBoardTheme(
-      boardData?.elements ?? resolvedInitialValue,
-      getBoardThemeMode(boardData?.theme ?? DEFAULT_THEME),
-    ),
+    syncElementsForBoardTheme(detachMissingShapes(boardData?.elements ?? initialValue ?? []), boardThemeMode),
   );
 
   useEffect(() => {
@@ -154,14 +144,20 @@ function BoardCanvasInner({
     enabled: !!boardData,
   });
 
+  useEffect(() => {
+    if (!board) return;
+    const releaseBoard = ({ target }: FocusEvent) => {
+      const isField = target instanceof HTMLElement && target.matches('input, textarea, [contenteditable="true"]');
+      if (isField && !PlaitBoard.getBoardContainer(board).contains(target)) board.selection = null;
+    };
+    document.addEventListener('focusin', releaseBoard);
+    return () => document.removeEventListener('focusin', releaseBoard);
+  }, [board]);
+
   const handleChange = (data: BoardChangeData) => {
     setValue(data.children);
-    
-    if (!syncBusContext) {
-      logger.debug('SyncBus not available, skipping sync');
-      return;
-    }
-    
+    if (!syncBusContext) return;
+
     const { valid, invalid } = validateBoardElements(data.children);
     if (invalid.length > 0) {
       logger.warn(`Skipped ${invalid.length} invalid board elements`, { invalidCount: invalid.length });
@@ -169,15 +165,7 @@ function BoardCanvasInner({
     syncBusContext.emitLocalChange(valid);
   };
 
-  const handleBoardInit = (board: PlaitBoard) => {
-    setBoard(board);
-  };
-
-  const handlePencilModeChange = useCallback((isPencilMode: boolean) => {
-    setPencilMode(isPencilMode);
-  }, [setPencilMode]);
-
-  const plugins = useMemo(() => createPlugins(handlePencilModeChange), [handlePencilModeChange]);
+  const plugins = useMemo(() => createPlugins(setPencilMode), [setPencilMode]);
 
   const getCursorClass = () => {
     const tool = state.activeTool;
@@ -198,6 +186,7 @@ function BoardCanvasInner({
         options={DEFAULT_BOARD_OPTIONS}
         plugins={plugins}
         theme={boardTheme}
+        viewport={boardData?.viewport}
         onChange={handleChange}
       >
         <div
@@ -209,16 +198,13 @@ function BoardCanvasInner({
         >
           <Board
             className="w-full h-full bg-background"
-            afterInit={handleBoardInit}
+            afterInit={setBoard}
           />
         </div>
-        <RemoteSyncHandler
-          onElementsChange={setValue}
-          normalizeElements={normalizeElementsForTheme}
-        />
+        <ReleaseElements />
+        <RemoteSyncHandler onElementsChange={setValue} />
         <PencilModeIndicator />
         <SelectionToolbar />
-        <ZoomToolbar />
         <GridToolbar />
         {children}
       </Wrapper>

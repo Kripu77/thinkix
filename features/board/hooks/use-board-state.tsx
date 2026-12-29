@@ -17,15 +17,14 @@ import {
   TOOL_TO_POINTER,
   DRAWING_TOOLS,
   DEFAULT_TOOL,
-  STICKY_NOTE_POINTER,
   MOBILE_BREAKPOINT,
   CUSTOM_EVENTS,
-  STORAGE_KEYS,
 } from '@/shared/constants';
 import type { BoardState, BoardContextValue, DrawingTool } from '@thinkix/shared';
 import type { SaveStatus } from '@thinkix/storage';
+import { readFileAsURL } from '../plugins/add-image-interactions';
 import { LaserPointer } from '../utils';
-import { setHanddrawn, isHanddrawn } from '../plugins/handdrawn-mode';
+import { getStoredHanddrawn, isHanddrawn, setHanddrawn, storeHanddrawn } from '../plugins/handdrawn-mode';
 import { setIsPenMode } from '../plugins/add-pen-mode';
 import posthog from 'posthog-js';
  
@@ -37,38 +36,11 @@ interface BoardProviderProps {
   children: ReactNode;
 }
  
-function getStoredHanddrawn(): boolean {
-  if (typeof window === 'undefined') return false;
-  try {
-    return localStorage.getItem(STORAGE_KEYS.HANDDRAWN) === 'true';
-  } catch {
-    return false;
-  }
-}
- 
-function setStoredHanddrawn(enabled: boolean): void {
-  try {
-    localStorage.setItem(STORAGE_KEYS.HANDDRAWN, String(enabled));
-  } catch {
-    // Ignore storage errors
-  }
-}
- 
- 
 function detectMobile(): boolean {
   if (typeof window === 'undefined') return false;
-  const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
   const isSmallScreen = window.innerWidth < MOBILE_BREAKPOINT;
   const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-  return isSmallScreen || isMobileUA || (isTouchDevice && isSmallScreen);
-}
- 
-function debounce<T extends (...args: unknown[]) => void>(fn: T, delay: number): T {
-  let timeoutId: ReturnType<typeof setTimeout>;
-  return ((...args: unknown[]) => {
-    clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => fn(...args), delay);
-  }) as T;
+  return isSmallScreen || isMobileUA;
 }
  
 export function BoardProvider({ children }: BoardProviderProps) {
@@ -86,16 +58,11 @@ export function BoardProvider({ children }: BoardProviderProps) {
   const boardRef = useRef<PlaitBoard | null>(null);
   const laserPointerRef = useRef<LaserPointer | null>(null);
   useEffect(() => {
-    const handleResize = debounce(() => {
+    const handleResize = () => {
       const isMobile = detectMobile();
-      setState((prev) => {
-        if (prev.isMobile !== isMobile) {
-          return { ...prev, isMobile };
-        }
-        return prev;
-      });
-    }, 150);
- 
+      setState((prev) => (prev.isMobile === isMobile ? prev : { ...prev, isMobile }));
+    };
+
     window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', handleResize);
     return () => {
@@ -104,10 +71,19 @@ export function BoardProvider({ children }: BoardProviderProps) {
     };
   }, []);
  
-  useEffect(() => {
-    boardRef.current = board;
-  }, [board]);
- 
+  const stopLaser = useCallback(() => {
+    laserPointerRef.current?.destroy();
+    laserPointerRef.current = null;
+  }, []);
+
+  const attachBoard = useCallback((nextBoard: PlaitBoard | null) => {
+    if (boardRef.current === nextBoard) return;
+    boardRef.current = nextBoard;
+    stopLaser();
+    setBoard(nextBoard);
+    setState((prev) => ({ ...prev, activeTool: DEFAULT_TOOL, isPencilMode: false }));
+  }, [stopLaser]);
+
   const setActiveTool = useCallback(
     (tool: DrawingTool) => {
       const currentBoard = boardRef.current;
@@ -118,50 +94,30 @@ export function BoardProvider({ children }: BoardProviderProps) {
  
       posthog.capture('tool_selected', { tool });
  
-      if (laserPointerRef.current) {
-        laserPointerRef.current.destroy();
-        laserPointerRef.current = null;
-      }
+      stopLaser();
  
       if (tool === 'image') {
-        selectImage(currentBoard, 400, (imageItem) => {
-          DrawTransforms.insertImage(currentBoard, imageItem);
+        selectImage(currentBoard, 400, async ({ url: temporaryUrl, ...size }) => {
+          // The picker's blob URL dies with the page, so the board stores the image itself.
+          const url = await readFileAsURL(await (await fetch(temporaryUrl)).blob());
+          URL.revokeObjectURL(temporaryUrl);
+          DrawTransforms.insertImage(currentBoard, { url, ...size });
           setState((prev) => ({ ...prev, activeTool: DEFAULT_TOOL }));
           BoardTransforms.updatePointerType(currentBoard, PlaitPointerType.selection);
         });
         return;
       }
  
+      BoardTransforms.updatePointerType(currentBoard, TOOL_TO_POINTER[tool]);
+      const isDrawing = DRAWING_TOOLS.has(tool) || tool === 'eraser' || tool === 'stickyNote';
+      setCreationMode(currentBoard, isDrawing ? BoardCreationMode.drawing : BoardCreationMode.dnd);
+
       if (tool === 'laser') {
-        BoardTransforms.updatePointerType(currentBoard, PlaitPointerType.hand);
-        setCreationMode(currentBoard, BoardCreationMode.dnd);
         laserPointerRef.current = new LaserPointer();
         laserPointerRef.current.init(currentBoard);
-        return;
-      }
- 
-      if (tool === 'eraser') {
-        BoardTransforms.updatePointerType(currentBoard, 'eraser');
-        setCreationMode(currentBoard, BoardCreationMode.drawing);
-        return;
-      }
- 
-      if (tool === 'stickyNote') {
-        BoardTransforms.updatePointerType(currentBoard, STICKY_NOTE_POINTER);
-        setCreationMode(currentBoard, BoardCreationMode.drawing);
-        return;
-      }
- 
-      const pointerType = TOOL_TO_POINTER[tool];
-      BoardTransforms.updatePointerType(currentBoard, pointerType);
- 
-      if (DRAWING_TOOLS.has(tool)) {
-        setCreationMode(currentBoard, BoardCreationMode.drawing);
-      } else {
-        setCreationMode(currentBoard, BoardCreationMode.dnd);
       }
     },
-    []
+    [stopLaser]
   );
  
   const setCurrentBoardId = useCallback((id: string | null) => {
@@ -177,7 +133,7 @@ export function BoardProvider({ children }: BoardProviderProps) {
     const newMode = currentBoard ? !isHanddrawn(currentBoard) : true;
     if (currentBoard) {
       setHanddrawn(currentBoard, newMode);
-      setStoredHanddrawn(newMode);
+      storeHanddrawn(newMode);
     }
     posthog.capture('handdrawn_mode_toggled', { enabled: newMode });
     setState((prev) => ({ ...prev, handdrawn: newMode }));
@@ -208,7 +164,7 @@ export function BoardProvider({ children }: BoardProviderProps) {
   const value = useMemo<BoardContextValue>(
     () => ({
       board,
-      setBoard,
+      setBoard: attachBoard,
       state,
       setState,
       setActiveTool,
@@ -217,7 +173,7 @@ export function BoardProvider({ children }: BoardProviderProps) {
       toggleHanddrawn,
       setPencilMode,
     }),
-    [board, state, setActiveTool, setCurrentBoardId, setSaveStatus, toggleHanddrawn, setPencilMode]
+    [board, attachBoard, state, setActiveTool, setCurrentBoardId, setSaveStatus, toggleHanddrawn, setPencilMode]
   );
  
   return (

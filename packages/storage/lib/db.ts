@@ -1,11 +1,11 @@
-import type { PlaitTheme } from '@plait/core';
+import type { PlaitTheme, Viewport } from '@plait/core';
 import Dexie, { Table } from 'dexie';
 
 export interface BoardDto {
   id: string;
   name: string;
   elements: unknown[];
-  viewport: { x: number; y: number; zoom: number };
+  viewport: Viewport;
   theme?: PlaitTheme;
   createdAt: number;
   updatedAt: number;

@@ -1,8 +1,8 @@
 import {
   type PlaitBoard,
   type PlaitElement,
-  type RectangleClient,
   BoardTransforms,
+  Transforms,
   PlaitBoard as PlaitBoardStatic,
   PlaitElement as PlaitElementStatic,
   getBoundingRectangleByElements,
@@ -23,7 +23,7 @@ const VIEWPORT_ANIMATION_DURATION = 360;
 const viewportAnimationFrames = new WeakMap<PlaitBoard, number>();
 const revealScheduleFrames = new WeakMap<PlaitBoard, number>();
 
-export interface ViewportFocusTarget {
+interface ViewportFocusTarget {
   origination: [number, number];
   zoom: number;
 }
@@ -176,38 +176,24 @@ function revealElements(elements: PlaitElement[]): void {
     const isLine = element.type?.includes('line') ?? false;
     const delay = Math.min(index * 28, 220);
 
-    if (typeof group.animate === 'function') {
-      group.style.transformBox = 'fill-box';
-      group.style.transformOrigin = 'center center';
-      group.animate(
-        isLine
-          ? [{ opacity: 0 }, { opacity: 1 }]
-          : [
-              { opacity: 0, transform: 'translateY(14px) scale(0.94)' },
-              { opacity: 1, transform: 'translateY(0) scale(1)' },
-            ],
-        {
-          duration: isLine ? 260 : 420,
-          delay,
-          easing: isLine
-            ? 'cubic-bezier(0.16, 1, 0.3, 1)'
-            : 'cubic-bezier(0.22, 1, 0.36, 1)',
-          fill: 'both',
-        }
-      );
-      return;
-    }
-
-    if (isLine) {
-      return;
-    }
-
-    group.classList.remove('agent-reveal');
-    group.getBoundingClientRect();
-    group.classList.add('agent-reveal');
-    window.setTimeout(() => {
-      group.classList.remove('agent-reveal');
-    }, 500);
+    group.style.transformBox = 'fill-box';
+    group.style.transformOrigin = 'center center';
+    group.animate?.(
+      isLine
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [
+            { opacity: 0, transform: 'translateY(14px) scale(0.94)' },
+            { opacity: 1, transform: 'translateY(0) scale(1)' },
+          ],
+      {
+        duration: isLine ? 260 : 420,
+        delay,
+        easing: isLine
+          ? 'cubic-bezier(0.16, 1, 0.3, 1)'
+          : 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'both',
+      }
+    );
   });
 }
 
@@ -309,85 +295,33 @@ export function focusAndRevealElements(
   );
 }
 
-export function getSafeInsertPosition(
-  board: PlaitBoard,
-  newElements: PlaitElement[],
-  padding: number = INSERTION_PADDING
-): [number, number] {
-  const existingElements = board.children;
-
-  if (existingElements.length === 0) {
-    return [0, 0];
-  }
-
-  let existingBounds: RectangleClient | null = null;
-  let newBounds: RectangleClient | null = null;
+function getSafeInsertPosition(board: PlaitBoard): [number, number] {
+  if (board.children.length === 0) return [0, 0];
 
   try {
-    existingBounds = getBoundingRectangleByElements(board, existingElements, true);
-    newBounds = getBoundingRectangleByElements(board, newElements, true);
+    const { x, y, width } = getBoundingRectangleByElements(board, board.children, true);
+    return [x + width + INSERTION_PADDING, y];
   } catch (err) {
-    logger.error('Failed to calculate bounding rectangles for safe insertion', err instanceof Error ? err : undefined);
+    logger.error(
+      'Failed to find free space for new elements',
+      err instanceof Error ? err : undefined
+    );
     return [0, 0];
   }
-
-  if (!existingBounds || !newBounds) {
-    return [0, 0];
-  }
-
-  const newX = existingBounds.x + existingBounds.width + padding;
-
-  return [newX, existingBounds.y];
 }
 
-export function insertElementsSafely(
-  board: PlaitBoard,
-  elements: PlaitElement[],
-  position?: [number, number]
-): void {
+export function insertElementsSafely(board: PlaitBoard, elements: PlaitElement[]): void {
   if (!elements.length) return;
 
-  const insertPosition = position ?? getSafeInsertPosition(board, elements);
-  const [x, y] = insertPosition;
-
   board.insertFragment(
-    { elements: JSON.parse(JSON.stringify(elements)) },
-    [x, y],
+    { elements: structuredClone(elements) },
+    getSafeInsertPosition(board),
     WritableClipboardOperationType.paste
   );
 }
 
-export function insertElementDirect(
-  board: PlaitBoard,
-  element: PlaitElement,
-  preferredPosition?: [number, number]
-): void {
-  let position = preferredPosition;
-  
-  if (!position) {
-    if (board.children.length === 0) {
-      position = [0, 0];
-    } else {
-      try {
-        const existingBounds = getBoundingRectangleByElements(board, board.children, true);
-        if (existingBounds) {
-          position = [existingBounds.x + existingBounds.width + INSERTION_PADDING, existingBounds.y];
-        } else {
-          position = [0, 0];
-        }
-      } catch {
-        position = [0, 0];
-      }
-    }
-  }
-  
-  const [x, y] = position;
-  const elementWithPosition = {
-    ...element,
-    points: [[x, y]] as [number, number][],
-  };
-  
-  const path = [board.children.length];
-  const operation = { type: 'insert_node' as const, node: elementWithPosition, path };
-  board.apply(operation);
+export function insertElementDirect(board: PlaitBoard, element: PlaitElement): void {
+  Transforms.insertNode(board, { ...element, points: [getSafeInsertPosition(board)] }, [
+    board.children.length,
+  ]);
 }
