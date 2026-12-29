@@ -4,6 +4,7 @@ import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import { CaretRightIcon, CheckIcon } from '@phosphor-icons/react'
 import { cn } from "../../lib/utils"
+import { Kbd, toAriaKeys } from "./kbd"
 
 const CONTENT_CLASS =
   "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-44 overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-menu motion-popup"
@@ -67,12 +68,16 @@ export function DropdownMenuContent({
 export function DropdownMenuItem({
   className,
   variant = "default",
+  shortcut,
+  children,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Item> & {
   variant?: "default" | "destructive"
+  shortcut?: string
 }) {
   return (
     <DropdownMenuPrimitive.Item
+      aria-keyshortcuts={toAriaKeys(shortcut)}
       className={cn(
         ITEM_CLASS,
         variant === "destructive" &&
@@ -80,7 +85,16 @@ export function DropdownMenuItem({
         className
       )}
       {...props}
-    />
+    >
+      {shortcut ? (
+        <>
+          {children}
+          <Kbd className="ml-auto pl-6" keys={shortcut} />
+        </>
+      ) : (
+        children
+      )}
+    </DropdownMenuPrimitive.Item>
   )
 }
 
@@ -118,18 +132,6 @@ export function DropdownMenuSeparator({
   return (
     <DropdownMenuPrimitive.Separator
       className={cn("-mx-1 my-1 h-px bg-border", className)}
-      {...props}
-    />
-  )
-}
-
-export function DropdownMenuShortcut({
-  className,
-  ...props
-}: React.ComponentProps<"span">) {
-  return (
-    <span
-      className={cn("ml-auto pl-6 text-xs text-muted-foreground", className)}
       {...props}
     />
   )

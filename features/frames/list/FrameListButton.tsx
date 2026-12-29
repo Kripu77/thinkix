@@ -1,6 +1,6 @@
 import { SlideshowIcon } from '@phosphor-icons/react';
 import { HintButton } from '@thinkix/ui';
-import { THEME } from '@/shared/constants';
+import { COMMAND_KEYS, THEME } from '@/shared/constants';
 import { FRAME_LIST_BUTTON_ID, setFrameListOpen, useIsFrameListOpen } from './frame-list-store';
 
 export function FrameListButton() {
@@ -12,6 +12,7 @@ export function FrameListButton() {
       id={FRAME_LIST_BUTTON_ID}
       label="Frames"
       onClick={() => setFrameListOpen(!isOpen)}
+      shortcut={COMMAND_KEYS.frames}
       size="icon"
     >
       <SlideshowIcon />

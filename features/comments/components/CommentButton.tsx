@@ -1,6 +1,7 @@
 import { ChatCircleIcon } from '@phosphor-icons/react';
 import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
 import { keepBoardFocus } from '@/features/toolbar/components/keep-board-focus';
+import { COMMAND_KEYS } from '@/shared/constants';
 import { useCommentMemory } from '../comment-memory';
 import { useCommentStore } from '../comment-store';
 import { getNewestTime } from '../unread';
@@ -22,7 +23,7 @@ export function CommentButton() {
       label="Comments"
       onClick={toggle}
       onPointerDown={keepBoardFocus}
-      shortcut="C"
+      shortcut={COMMAND_KEYS.comment}
     >
       <span className="relative">
         <ChatCircleIcon />

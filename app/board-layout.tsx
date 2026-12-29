@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
-import { HintButton, LogoMark, Toaster, cn } from '@thinkix/ui';
+import { HintButton, Kbd, LogoMark, Toaster, cn } from '@thinkix/ui';
 import { useAccountStore, useSession } from '@/features/account/account-store';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
@@ -14,13 +14,11 @@ import {
 } from '@/features/collaboration';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { withFrames } from '@/features/frames/plugin/with-frames';
-import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
-import { isShortcut } from '@/features/board/utils/keyboard';
 import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
-import { THEME } from '@/shared/constants';
+import { COMMAND_KEYS, THEME } from '@/shared/constants';
 import { LoadingScreen } from './loading-screen';
 
 const DEFAULT_AGENT_WIDTH = 384;
@@ -58,15 +56,6 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
   const showsComments = useShowsComments();
   const isGuest = useSession().status === 'guest';
   const openSignIn = useAccountStore((state) => state.openSignIn);
-
-  useWindowKeys(
-    (event) => {
-      if (!isShortcut('j', event)) return;
-      event.preventDefault();
-      if (!event.repeat) toggleAgent();
-    },
-    { isOff: isInTalk },
-  );
 
   const fade = getFadeClass(!isInTalk);
 
@@ -117,14 +106,14 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
               data-testid="agent-toggle"
               label="Ask Thinkix"
               onClick={toggleAgent}
-              shortcut="⌘J"
+              shortcut={COMMAND_KEYS.ask}
               size="icon"
             >
               <LogoMark />
               {!roomId && (
                 <span className="flex items-center gap-2 @max-[1200px]:hidden">
                   Ask
-                  <kbd className="font-sans text-xs text-muted-foreground">⌘J</kbd>
+                  <Kbd keys={COMMAND_KEYS.ask} />
                 </span>
               )}
             </HintButton>
