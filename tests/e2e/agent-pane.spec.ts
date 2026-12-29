@@ -609,12 +609,12 @@ test('starts the controls and the canvas where they were when it opens', async (
   expect(after).toEqual(before);
 });
 
-test.describe('daily requests', () => {
+test.describe('monthly allowance', () => {
   test.use({ timezoneId: 'Australia/Sydney' });
 
-  test('counts down as the server says, warns twice, stops at none and starts again after the reset', async ({ page }) => {
-    await page.clock.install({ time: new Date('2026-01-01T22:00:00Z') });
-    let usage = { remaining: 7, limit: 40, resetsAt: Date.parse('2026-01-02T00:00:00Z') };
+  test('shows what the server says, warns twice, stops when used up and starts again after the reset', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-03-13T18:00:00Z') });
+    let usage = { plan: 'guest', usedShare: 0.8, messagesLeft: 7, resetsAt: Date.parse('2026-03-13T20:00:00Z') };
     await page.route('**/api/agent', (route) => {
       if (route.request().method() === 'GET') return route.fulfill({ json: { isConfigured: true, usage } });
       return fulfillUIMessageStream(route, say('Done.'), { [USAGE_HEADER]: JSON.stringify(usage) });
@@ -622,39 +622,37 @@ test.describe('daily requests', () => {
     await openBoard(page);
     await page.keyboard.press(SHORTCUT);
 
-    const pane = page.getByTestId('agent-pane');
+    const meter = page.getByTestId('usage-meter');
     const notice = page.getByTestId('usage-notice');
-    const announced = pane.getByRole('status');
-    const sendWith = async (remaining: number) => {
-      usage = { ...usage, remaining };
-      await send(page, `Leaves ${remaining}`);
-      await expect(pane.getByText(`${remaining} left today`)).toBeVisible();
+    const announced = page.getByTestId('agent-pane').getByRole('status');
+    const sendWith = async (usedShare: number, messagesLeft: number) => {
+      usage = { ...usage, usedShare, messagesLeft };
+      await send(page, `Uses ${usedShare}`);
+      if (usedShare < 1) await expect(meter).toContainText(`${Math.round(usedShare * 100)}% used`);
       await expect(page.getByTestId('agent-send-button')).toBeVisible();
     };
 
-    await expect(pane.getByText('7 left today')).toBeVisible();
+    await expect(meter).toHaveText('80% used · about 7 messages left');
     await expect(notice).toBeHidden();
 
-    await sendWith(6);
-    await expect(notice).toHaveText('6 requests left today. Resets at 11:00 AM.');
-    await expect(announced.filter({ hasText: '85%' })).toHaveCount(1);
-    await sendWith(5);
+    await sendWith(0.86, 5);
+    await expect(notice).toHaveText('You have used 86% of this month’s AI. It starts again on 14 March.');
     await expect(announced.filter({ hasText: '85%' })).toHaveCount(1);
 
-    await sendWith(2);
+    await sendWith(0.96, 1);
     await expect(announced.filter({ hasText: '95%' })).toHaveCount(1);
-    await sendWith(1);
-    await expect(notice).toHaveText('1 request left today. Resets at 11:00 AM.');
+    await expect(meter).toHaveText('96% used · about 1 message left');
 
-    await sendWith(0);
+    await sendWith(1, 0);
+    await expect(notice).toContainText('That’s all your AI for this month');
     const prompt = page.getByTestId('agent-prompt-textarea');
-    await expect(prompt).toHaveAttribute('placeholder', 'Ask again at 11:00 AM');
+    await expect(prompt).toHaveAttribute('placeholder', 'Ask again on 14 March');
     await prompt.fill('One more');
     await prompt.press('Enter');
     await expect(page.getByTestId('agent-send-button')).toBeDisabled();
     await expect(prompt).toHaveValue('One more');
 
-    usage = { ...usage, remaining: 40, resetsAt: Date.parse('2026-01-03T00:00:00Z') };
+    usage = { ...usage, usedShare: 0, messagesLeft: 25, resetsAt: Date.parse('2026-04-13T20:00:00Z') };
     await page.clock.fastForward('02:00:00');
     await expect(page.getByTestId('agent-send-button')).toBeEnabled();
     await expect(notice).toBeHidden();

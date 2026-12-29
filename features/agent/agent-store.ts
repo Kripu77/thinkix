@@ -25,11 +25,19 @@ export const useAgentStore = create<AgentStore>((set) => ({
   clearAsked: () => set({ askedIds: [] }),
 }));
 
+export function forgetLongChat(): void {
+  useAgentStore.setState(({ usage }) => ({ usage: usage && { ...usage, isLongChat: false } }));
+}
+
 export async function readAgentConfig(signal: AbortSignal): Promise<void> {
   try {
     const response = await fetch('/api/agent', { cache: 'no-store', signal });
     const { isConfigured, model, usage }: Pick<AgentStore, 'isConfigured' | 'model' | 'usage'> = await response.json();
-    useAgentStore.setState({ isConfigured, model, usage });
+    useAgentStore.setState(({ usage: known }) => ({
+      isConfigured,
+      model,
+      usage: usage && { ...usage, isLongChat: known?.isLongChat },
+    }));
   } catch {
   }
 }

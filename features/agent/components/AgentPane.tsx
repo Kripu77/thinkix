@@ -18,7 +18,8 @@ import {
   XIcon,
 } from '@phosphor-icons/react';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
-import { readAgentConfig, useAgentStore } from '../agent-store';
+import { describeUsage, formatResetDate, isUsedUp, UsageMeter } from '@/features/usage';
+import { forgetLongChat, readAgentConfig, useAgentStore } from '../agent-store';
 import { isCompaction } from '../compaction';
 import { useAgentChat, type PendingDeletion } from '../hooks/use-agent-chat';
 import { usePaneMorph } from '../hooks/use-pane-morph';
@@ -28,7 +29,7 @@ import { ChatHistory } from './ChatHistory';
 import { CompactionPart } from './CompactionPart';
 import { DeleteBoardCard } from './DeleteBoardCard';
 import { SpeechInput } from './SpeechInput';
-import { UsageNotice, formatResetTime } from './UsageNotice';
+import { UsageNotice } from './UsageNotice';
 import {
   Conversation,
   ConversationContent,
@@ -48,6 +49,8 @@ const RESIZE_STEP = 24;
 export const DEFAULT_AGENT_WIDTH = 384;
 
 const LEGACY_API_KEY_STORAGE = 'thinkix-agent-settings';
+const DRAFT_KEY = 'thinkix-prompt-draft';
+const MAX_TIMER_MS = 2 ** 31 - 1;
 
 const SUGGESTIONS = [
   {
@@ -155,9 +158,10 @@ function MessagePart({ part, isActive, pendingDeletion, onShowDrawing, onAnswer 
 interface AgentPaneProps {
   width?: number;
   onWidthChange?: (width: number) => void;
+  onSignIn?: () => void;
 }
 
-export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentPaneProps) {
+export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn }: AgentPaneProps) {
   const { isOpen: open, isConfigured, askedIds, speech, model, usage, close, clearAsked } = useAgentStore();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = usePaneMorph(open);
@@ -176,7 +180,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
     showDrawing,
   } = useAgentChat();
 
-  const isOutOfRequests = usage?.remaining === 0;
+  const hasNoneLeft = usage !== undefined && isUsedUp(usage);
   const isGenerating = status === 'submitted' || status === 'streaming';
   const lastMessage = messages.at(-1);
   const reply = lastMessage?.role === 'assistant' ? lastMessage : undefined;
@@ -196,11 +200,14 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
     return () => controller.abort();
   }, [open]);
 
+  useEffect(forgetLongChat, [chatId]);
+
   const resetsAt = usage?.resetsAt;
   useEffect(() => {
     if (!open || !resetsAt) return;
     const controller = new AbortController();
-    const timer = window.setTimeout(() => readAgentConfig(controller.signal), resetsAt - Date.now());
+    const delay = Math.min(resetsAt - Date.now(), MAX_TIMER_MS);
+    const timer = window.setTimeout(() => readAgentConfig(controller.signal), delay);
     return () => {
       controller.abort();
       window.clearTimeout(timer);
@@ -240,12 +247,12 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
   const submitPrompt = async (rawText: string) => {
     useAgentStore.setState({ speech: 'off' });
     const text = rawText.trim();
-    if (!text || !isConfigured || isGenerating || isOutOfRequests) return false;
+    if (!text || !isConfigured || isGenerating || hasNoneLeft) return false;
     return sendPrompt(text);
   };
 
   let placeholder = askedIds.length > 0 ? 'What should change here?' : 'Ask for a diagram, or a change to this one';
-  if (usage && isOutOfRequests) placeholder = `Ask again at ${formatResetTime(usage)}`;
+  if (hasNoneLeft && resetsAt) placeholder = `Ask again on ${formatResetDate(resetsAt)}`;
 
   const resizeTo = (next: number) => onWidthChange?.(Math.min(Math.max(next, MIN_WIDTH), MAX_WIDTH));
 
@@ -351,13 +358,12 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
             {problem}
           </p>
         )}
-        {messages.length === 0 && isConfigured && (
+        {messages.length === 0 && isConfigured && !hasNoneLeft && (
           <ul aria-label="Suggestions" className="grid grid-cols-2 gap-2 pb-1">
             {SUGGESTIONS.map(({ Icon, label, prompt }) => (
               <li key={label}>
                 <Button
                   className="h-20 w-full flex-col items-start justify-between rounded-lg bg-card p-3 text-left text-xs whitespace-normal"
-                  disabled={isOutOfRequests}
                   onClick={() => submitPrompt(prompt)}
                   variant="outline"
                 >
@@ -368,11 +374,12 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
             ))}
           </ul>
         )}
-        {usage && <UsageNotice usage={usage} />}
+        {usage && <UsageNotice onSignIn={onSignIn} usage={usage} />}
         {askedIds.length > 0 && <SelectionNote count={askedIds.length} onClear={clearAsked} />}
         <PromptInput
           className="space-y-0 rounded-lg border border-input transition-colors duration-150 focus-within:border-ring"
           data-testid="agent-prompt-form"
+          draftKey={DRAFT_KEY}
           onSubmit={({ text }) => submitPrompt(text)}
         >
           <PromptInputTextarea
@@ -384,15 +391,14 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
             rows={2}
           />
           <div className="flex items-center justify-between p-1.5">
-            <span className="px-1.5 text-xs text-muted-foreground tabular-nums">
+            <span className="px-1.5 text-xs text-muted-foreground">
               <span role="status">{SPEECH_CAPTIONS[speech]}</span>
               {speech === 'off' && model?.name}
-              {speech === 'off' && usage && ` · ${usage.remaining} left today`}
             </span>
             <div className="flex gap-1">
               <SpeechInput onProblem={showNotice} promptRef={promptRef} />
               <PromptInputSubmit
-                disabled={isOutOfRequests}
+                disabled={hasNoneLeft}
                 onStop={stop}
                 sendTestId="agent-send-button"
                 status={status}
@@ -401,6 +407,12 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
             </div>
           </div>
         </PromptInput>
+        {usage && !hasNoneLeft && (
+          <div className="flex flex-col gap-1.5 px-1 text-xs text-muted-foreground tabular-nums" data-testid="usage-meter">
+            <UsageMeter usage={usage} />
+            <p>{describeUsage(usage)}</p>
+          </div>
+        )}
       </div>
     </aside>
   );
