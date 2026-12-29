@@ -3,6 +3,7 @@ import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
 import { MOD, drag, elementCount, pickTool } from './utils';
 
 const AMBER = 2;
+// Someone who arrives during a talk follows it without being asked.
 const ARRIVAL_MS = 3000;
 const pin = (page: Page) => page.getByTestId('comment-pin');
 
@@ -79,6 +80,18 @@ test('C shows comments in a talk to someone who keeps them hidden, and they stay
 
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('talk-bar')).toHaveCount(0);
+  await expect(pin(page)).toHaveCount(0);
+
+  await page.waitForTimeout(ARRIVAL_MS);
+  room.addPeer(AMBER, { name: 'Amber Falcon', presenting: { frameId: null, startedAt: Date.now() } });
+  await page.getByTestId('present-button').click();
+  const stop = page.getByRole('button', { name: 'Stop following' });
+  await expect(stop).toBeVisible();
+  await expect(pin(page)).toHaveCount(0);
+  await page.keyboard.press('c');
+  await expect(pin(page)).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(stop).toHaveCount(0);
   await expect(pin(page)).toHaveCount(0);
 });
 
