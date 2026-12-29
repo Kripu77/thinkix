@@ -39,7 +39,7 @@ import {
   TextUnderlineIcon,
 } from '@phosphor-icons/react';
 import { useAgentStore } from '@/features/agent/agent-store';
-import { toSelectionPlace, useCommentMode, useCommentStore } from '@/features/comments';
+import { isCommentOpen, toSelectionPlace, useCommentMode, useCommentStore } from '@/features/comments';
 import { THEME } from '@/shared/constants';
 import { ColorDropdown } from './ColorDropdown';
 import { ArrowDropdown } from './ArrowDropdown';
@@ -76,7 +76,7 @@ export function SelectionToolbar() {
   const board = useBoard();
   const askAbout = useAgentStore((state) => state.askAbout);
   const { isCommenting, start: startCommenting } = useCommentMode();
-  const isCommentOpen = useCommentStore((state) => state.openedId !== null);
+  const hasOpenComment = useCommentStore(isCommentOpen);
   const [movingOrDragging, setMovingOrDragging] = useState(false);
 
   const { refs, floatingStyles } = useFloating({
@@ -110,7 +110,7 @@ export function SelectionToolbar() {
   const showToolbar =
     selectedElements.length > 0 &&
     !isCommenting &&
-    !isCommentOpen &&
+    !hasOpenComment &&
     !isSelectionMoving(board) &&
     !movingOrDragging &&
     !PlaitBoard.hasBeenTextEditing(board);

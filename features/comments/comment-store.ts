@@ -11,7 +11,7 @@ interface CommentStore {
   isCommenting: boolean;
   /** Where the comment being written will go. */
   newPlace: CommentPlace | null;
-  /** A thread's id, or NEW_COMMENT. */
+  /** A thread's id, or NEW_COMMENT. See `isCommentOpen` for whether it is there to be read. */
   openedId: string | null;
   /** Unsent text by the id of the thread it answers or the comment it changes, or NEW_COMMENT. */
   drafts: Record<string, string | undefined>;
@@ -22,6 +22,11 @@ interface CommentStore {
   close: () => void;
   setDraft: (id: string, text?: string) => void;
   toggleHidden: () => void;
+}
+
+/** False once the opened thread is deleted, and while there is no room to write a new one in. */
+export function isCommentOpen({ room, openedId }: CommentStore): boolean {
+  return room !== null && (openedId === NEW_COMMENT || room.comments.threads.some(({ id }) => id === openedId));
 }
 
 export const useCommentStore = create<CommentStore>((set, get) => ({

@@ -18,7 +18,7 @@ import { useAgentStore } from '@/features/agent/agent-store';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { animateViewport } from '@/features/board/utils';
 import { useCommentMemory } from '../comment-memory';
-import { NEW_COMMENT, useCommentStore } from '../comment-store';
+import { NEW_COMMENT, isCommentOpen, useCommentStore } from '../comment-store';
 import { canScrollTo, groupByDistance, toPlace, toPoint } from '../place';
 import { getNewestTime } from '../unread';
 import { useCommentMode } from '../use-comment-mode';
@@ -85,7 +85,7 @@ function useCommentPlacing(board: PlaitBoard, canPlace: boolean, isPlacing: bool
     let pressed: Point | null = null;
 
     const handlePointerDown = ({ clientX, clientY }: PointerEvent) => {
-      const isClosingComment = useCommentStore.getState().openedId !== null;
+      const isClosingComment = isCommentOpen(useCommentStore.getState());
       const isPanning = PlaitBoard.getBoardContainer(board).classList.contains('viewport-moving');
       pressed = isClosingComment || isPanning ? null : [clientX, clientY];
     };
@@ -157,6 +157,7 @@ function CommentLayer({ onShare }: { onShare?: () => void }) {
   const isAgentOpen = useAgentStore((state) => state.isOpen);
   const { isCommenting, isPlacing, start } = useCommentMode();
   const { room, newPlace, openedId, drafts, open, close, setDraft, stopCommenting } = useCommentStore();
+  const hasOpenComment = useCommentStore(isCommentOpen);
   const { isHidden } = useCommentMemory();
   const comments = room?.comments ?? null;
   const layer = usePinLayer(board);
@@ -269,7 +270,7 @@ function CommentLayer({ onShare }: { onShare?: () => void }) {
       {isCommenting && (
         <CommentPanel
           comments={comments}
-          isCommentOpen={openedId !== null}
+          isCommentOpen={hasOpenComment}
           onClose={stopCommenting}
           onSelect={showThread}
           onShare={onShare}
