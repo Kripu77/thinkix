@@ -326,6 +326,38 @@ test('the owner is asked before work done while signed out reaches the account',
   await expect.poll(() => server.shapesOf('sam', boardId)).toEqual(['rectangle', 'star']);
 });
 
+test('a damaged board edited while signed out still syncs for its owner', async ({ browser }) => {
+  const { server, first, boardId } = await startWithBoard(browser);
+  first.account = null;
+  await first.page.reload();
+  await expect.poll(() => elementCount(first.page)).toBe(1);
+  await damageDoc(first.page, boardId);
+  await draw(first.page, 'star', [500, 200]);
+  await expect.poll(() => shapesOn(first.page)).toEqual(['rectangle', 'star']);
+
+  first.account = 'sam';
+  await first.page.reload();
+  await accept(first.page);
+  await expect.poll(async () => (await namesOn(first.page)).length, SLOW).toBe(2);
+  await goOnline(first.page);
+  await expect.poll(() => [...server.boardsOf('sam').keys()].flatMap((id) => server.shapesOf('sam', id))).toContain('star');
+});
+
+test('deleting the account keeps what came from other devices', async ({ browser }) => {
+  const { server, first, boardId } = await startWithBoard(browser);
+  await first.page.route('**/api/auth/delete-user', (route) => route.fulfill({ json: { success: true } }));
+  server.change('sam', boardId, (ydoc) => {
+    const [[, element]] = ydoc.getMap<object>('elements');
+    ydoc.getMap('elements').set('phone', { ...element, id: 'phone', shape: 'cloud' });
+  });
+  await first.page.goto('/plan');
+  await expect.poll(() => server.requests.filter(({ method }) => method === 'POST').length).toBe(2);
+  await first.page.getByRole('button', { name: 'Delete my account' }).click();
+  await first.page.getByRole('dialog').getByRole('button', { name: /^Delete/ }).click();
+  await expect.poll(async () => (await readTable(first.page, 'syncMarks')).length).toBe(0);
+  expect(await shapesOn(first.page)).toEqual(['cloud', 'rectangle']);
+});
+
 test('signing out can remove synced boards here without deleting them from the account', async ({ browser }) => {
   const { server, first, boardId } = await startWithBoard(browser);
   await draw(first.page, 'star', [500, 200]);
@@ -399,6 +431,20 @@ test('a refusal for too many requests is followed by another try', async ({ brow
   await first.page.waitForTimeout(500);
   await first.page.clock.fastForward(61_000);
   await expect.poll(() => server.shapesOf('sam', boardId)).toEqual(['rectangle', 'star']);
+
+  await expect.poll(() => unsentCount(first.page)).toBe(0);
+  await changeRow(first.page, 'syncMarks', boardId, { unsentId: 'full', problem: 'full' });
+  server.refusal = 'too-many';
+  const sent = () => server.requests.filter(({ method }) => method === 'POST').length;
+  const sentBefore = sent();
+  await goOnline(first.page);
+  await expect.poll(() => sent() - sentBefore).toBe(1);
+  const asked = server.requests.length;
+  await first.page.waitForTimeout(500);
+  await first.page.clock.fastForward(61_000);
+  await expect.poll(() => server.requests.length).toBeGreaterThan(asked);
+  await first.page.waitForTimeout(500);
+  expect(sent() - sentBefore).toBe(1);
 });
 
 test('a browser too old to sync says so instead of waiting', async ({ browser }) => {
@@ -504,6 +550,26 @@ test('drawing after leaving someone else’s room survives the first sync', asyn
   await expect.poll(async () => (await readTable(first.page, 'syncMarks')).length).toBe(2);
   await first.page.waitForTimeout(1_000);
   expect(await elementCount(first.page)).toBe(2);
+});
+
+test('drawing on another board while a room is still closing is kept', async ({ browser }) => {
+  const { first } = await startWithBoard(browser);
+  await addBoard(first.page, 'Trip');
+  await draw(first.page, 'star', [300, 200]);
+  await expect.poll(() => shapesOn(first.page, 'Trip')).toEqual(['star']);
+  await shareLive(first.page);
+  await first.page.route(({ searchParams }) => searchParams.has('_rsc'), async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    await route.continue();
+  });
+  await first.page.getByRole('button', { name: 'Trip', exact: true }).click();
+  await first.page.getByRole('button', { name: /^My Board/ }).click();
+  await expect(first.page.getByRole('button', { name: 'My Board', exact: true })).toBeVisible();
+  await draw(first.page, 'ellipse', [500, 400]);
+  await expect(first.page).not.toHaveURL(/room=/);
+  await first.page.waitForTimeout(1_000);
+  expect(await elementCount(first.page)).toBe(2);
+  expect(await shapesOn(first.page)).toEqual(['ellipse', 'rectangle']);
 });
 
 test('a synced board can be shared live and come back with both sides’ work', async ({ browser }) => {
