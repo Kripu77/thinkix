@@ -1,4 +1,4 @@
-export const HANDDRAWN_FONT = 'Kalam';
+export const HANDDRAWN_FONT = 'Shantell Sans';
 export const ICON_FONT = 'Phosphor';
 
 export const BOARD_FONTS = [

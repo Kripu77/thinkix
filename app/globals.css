@@ -263,7 +263,7 @@
 }
 
 [data-handdrawn='true'] .plait-board-container {
-  --board-font: Kalam, Geist, sans-serif;
+  --board-font: 'Shantell Sans', Geist, sans-serif;
 }
 
 /* Plait sizes a mind map's main node for ROOT_TOPIC_FONT_SIZE. */

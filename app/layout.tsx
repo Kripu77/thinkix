@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, JetBrains_Mono, Kalam } from "next/font/google";
+import { Geist, JetBrains_Mono, Shantell_Sans } from "next/font/google";
 import { PAGE_THEME_SCRIPT } from "./page-theme";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const jetBrainsMono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subsets: ["latin"] });
-const kalam = Kalam({ variable: "--font-kalam", subsets: ["latin"], weight: ["300", "400", "700"] });
+const shantellSans = Shantell_Sans({ variable: "--font-shantell-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Thinkix",
@@ -20,7 +20,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geist.variable} ${jetBrainsMono.variable} ${kalam.variable}`}
+      className={`${geist.variable} ${jetBrainsMono.variable} ${shantellSans.variable}`}
       suppressHydrationWarning
     >
       <head>
