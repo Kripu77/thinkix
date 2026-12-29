@@ -75,26 +75,21 @@ describe('order', () => {
   };
 
   it.each([
-    ['separate orders', ['a0', 'a1', 'a2'], 1],
-    ['equal orders', ['a0', 'a0', 'a0'], 3],
-    ['orders that are not keys', ['', '~', 'é'], 3],
-    ['a bad digit the package lets through', ['a!', 'a!', 'a"'], 3],
-  ])('moves a frame to any place among %s', (_, orders, mostWrites) => {
+    ['separate orders, with one write', ['a0', 'a1', 'a2'], true],
+    ['equal orders', ['a0', 'a0', 'a0'], false],
+    ['orders that are not keys', ['', '~', 'é'], false],
+    ['a bad digit the package lets through', ['a!', 'a!', 'a"'], false],
+  ])('moves a frame to any place among %s', (_, orders, isSound) => {
     const frames = orders.map((order, index) => frame('abc'[index], order));
     for (const id of ['a', 'b', 'c', 'new']) {
-      for (let index = 0; index < 3; index++) {
+      const others = ids(frames).filter((other) => other !== id);
+      for (let index = 0; index <= others.length; index++) {
         const placed = place(frames, id, index);
         expect(placed.sorted[index].id).toBe(id);
-        expect(ids(placed.sorted).filter((other) => other !== id)).toEqual(ids(frames).filter((other) => other !== id));
-        expect(placed.orders.size).toBeLessThanOrEqual(id === 'new' ? mostWrites + 1 : mostWrites);
+        expect(ids(placed.sorted).filter((other) => other !== id)).toEqual(others);
+        expect(placed.orders.size).toBeLessThanOrEqual(isSound ? 1 : others.length + 1);
       }
     }
-  });
-
-  it('writes one frame when the orders around it are sound', () => {
-    const frames = [frame('a', 'a0'), frame('b', 'a1'), frame('c', 'a2')];
-    expect([...placeFrame(frames, 'c', 0).keys()]).toEqual(['c']);
-    expect([...placeFrame(frames, 'new', 3).keys()]).toEqual(['new']);
   });
 });
 
