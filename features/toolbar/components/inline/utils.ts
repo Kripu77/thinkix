@@ -12,10 +12,13 @@ import {
   MindElement,
   getStrokeColorByElement as getStrokeColorByMindElement,
   getFillByElement as getFillByMindElement,
+  getDefaultFontSizeForMindElement,
 } from '@plait/mind';
 import { getTextMarks } from '@thinkix/plait-utils';
 import type { ElementColors, StrokeFillProperties } from '@thinkix/shared';
 import { ScribbleElement } from '@/features/board/plugins/scribble/types';
+
+const DEFAULT_FONT_SIZE = 14;
 
 function getColors(board: PlaitBoard, element: PlaitElement): ElementColors {
   const { fill, strokeColor, strokeWidth, fillStyle } = element as StrokeFillProperties;
@@ -44,7 +47,7 @@ function getColors(board: PlaitBoard, element: PlaitElement): ElementColors {
       italic,
       underlined,
       strike,
-      fontSize: fontSize ? String(fontSize) : undefined,
+      fontSize: String(fontSize || (isMind ? getDefaultFontSizeForMindElement(element) : DEFAULT_FONT_SIZE)),
     },
   };
 }

@@ -154,6 +154,25 @@ test('a mind map grows from the keyboard', async ({ page }) => {
   await expect.poll(async () => JSON.stringify((await savedBoards(page))[0].elements)).toContain('Idea');
 });
 
+test('mind map text fills its node at any size', async ({ page }) => {
+  await pickTool(page, 'Mind map');
+  await page.mouse.click(600, 350);
+  const misalignment = () =>
+    page.locator('.element-host foreignObject').evaluate((frame) => {
+      const outer = frame.getBoundingClientRect();
+      const text = frame.querySelector('[data-slate-string]')!.getBoundingClientRect();
+      return Math.max(Math.abs(outer.width - text.width), Math.abs(outer.y + outer.height / 2 - text.y - text.height / 2));
+    });
+  await expect.poll(misalignment).toBeLessThan(2);
+
+  await pickTool(page, 'Select');
+  await page.keyboard.press(`${MOD}+a`);
+  await page.getByRole('button', { name: '18', exact: true }).click();
+  await page.getByRole('slider').press('End');
+  await expect(page.locator('[data-slate-leaf]')).not.toHaveCSS('font-size', '18px');
+  await expect.poll(misalignment).toBeLessThan(5);
+});
+
 test('typed text is kept', async ({ page }) => {
   await pickTool(page, 'Text');
   await page.mouse.click(600, 350);

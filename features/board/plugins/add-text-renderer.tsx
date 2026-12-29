@@ -1,5 +1,6 @@
 'use client';
 
+import { getLineHeightByFontSize } from '@plait/common';
 import type { PlaitTextBoard, TextProps, CustomText, ParagraphElement } from '@plait/common';
 import type { PlaitBoard } from '@plait/core';
 import type { Element as SlateElement, Descendant } from 'slate';
@@ -65,6 +66,7 @@ const Leaf: React.FC<RenderLeafProps> = ({ children, leaf, attributes }) => {
     const sizeValue = typeof fontSize === 'number' ? fontSize : parseInt(fontSize, 10);
     if (!isNaN(sizeValue)) {
       style.fontSize = `${sizeValue}px`;
+      style.lineHeight = `${getLineHeightByFontSize(sizeValue)}px`;
     }
   }
 
