@@ -16,6 +16,7 @@ const TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.syncDocs];
 const canvases = new Map<string, { docId?: string; doc: BoardDoc }>();
 
 export function rememberCanvas(boardId: string, { elements, theme }: BoardDoc['shown']): void {
+  for (const [id, { docId }] of canvases) if (!docId) canvases.delete(id);
   const doc = new BoardDoc();
   doc.markShown(elements, theme);
   canvases.set(boardId, { doc });
