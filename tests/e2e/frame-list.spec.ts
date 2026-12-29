@@ -12,13 +12,14 @@ test('a frame moved by keyboard is announced, undoes in one step and stays after
   const rows = page.getByRole('complementary', { name: 'Frames' }).getByRole('listitem');
   await expect(rows).toHaveText(['1Opening', '2Pricing', '3Thanks']);
 
+  const announcement = page.locator('[id^=DndLiveRegion]');
   await page.getByRole('button', { name: 'Move Thanks' }).focus();
   await page.keyboard.press('Space', { delay: 50 });
-  await expect(page.getByRole('status')).toHaveText('Thanks, at 3 of 3');
+  await expect(announcement).toHaveText('Thanks, at 3 of 3');
   await page.keyboard.press('ArrowUp');
-  await expect(page.getByRole('status')).toHaveText('Thanks, moved to 2 of 3');
+  await expect(announcement).toHaveText('Thanks, moved to 2 of 3');
   await page.keyboard.press('ArrowUp');
-  await expect(page.getByRole('status')).toHaveText('Thanks, moved to 1 of 3');
+  await expect(announcement).toHaveText('Thanks, moved to 1 of 3');
   await page.keyboard.press('Space');
   await expect(rows).toHaveText(['1Thanks', '2Opening', '3Pricing']);
 
