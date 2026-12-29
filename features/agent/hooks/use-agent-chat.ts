@@ -558,7 +558,7 @@ export function useAgentChat() {
   const sendPrompt = useCallback(
     async (text: string) => {
       setNotice(null);
-      if (!(await takeChat())) return;
+      if (!(await takeChat())) return false;
       const { askedIds, clearAsked } = useAgentStore.getState();
       const activeBoard = currentBoardRef.current;
       const context: BoardContext = {
@@ -571,13 +571,14 @@ export function useAgentChat() {
       };
       clearAsked();
 
-      return sendMessage({
+      void sendMessage({
         role: 'user',
         parts: [
           { type: 'data-context', data: context },
           { type: 'text', text },
         ],
       });
+      return true;
     },
     [sendMessage, takeChat],
   );

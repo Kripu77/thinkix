@@ -150,6 +150,11 @@ async function openSecondTab(page: Page) {
   await second.keyboard.press(SHORTCUT);
   await second.getByRole('button', { name: 'Past chats' }).click();
   await second.getByTestId('chat-history').getByRole('option').click();
+  return second;
+}
+
+async function openWaitingTab(page: Page) {
+  const second = await openSecondTab(page);
   await expect(second.getByTestId('agent-stop-button')).toBeVisible();
   return second;
 }
@@ -158,7 +163,7 @@ test('only one of two tabs acts, and the other shows the answer when it is done'
   const server = await serve(copyThenWait);
   await ask(page);
   await expect.poll(() => elementCount(page)).toBe(DRAWN + 1);
-  const second = await openSecondTab(page);
+  const second = await openWaitingTab(page);
   server.release();
 
   await expect(chat(page)).toContainText('Copied.');
@@ -172,7 +177,7 @@ test('a second tab takes the reply over when the first one closes', async ({ pag
   const server = await serve(copyThenWait);
   await ask(page);
   await expect.poll(() => elementCount(page)).toBe(DRAWN + 1);
-  const second = await openSecondTab(page);
+  const second = await openWaitingTab(page);
   await page.close();
   server.release();
 
@@ -185,7 +190,7 @@ test('stop in a second tab ends the reply on the server and sends no further ste
   const server = await serve(copyThenWait);
   await ask(page);
   await expect.poll(() => elementCount(page)).toBe(DRAWN + 1);
-  const second = await openSecondTab(page);
+  const second = await openWaitingTab(page);
   await second.getByTestId('agent-stop-button').click();
   await expect.poll(() => server.stopped).toEqual([server.requests[1].replyId]);
   server.release();
@@ -221,5 +226,22 @@ test('keeps what was there and says so when the server no longer has the reply',
   await expect(page.getByTestId('agent-pane').getByRole('alert')).toContainText('cut off');
   await expect(page.getByTestId('agent-send-button')).toBeVisible();
   expect(await elementCount(page)).toBe(DRAWN + 1);
+  expect(server.requests).toHaveLength(2);
+});
+
+test('keeps what someone typed in a tab whose chat is being answered in another', async ({ page, serve }) => {
+  const server = await serve((count) => (count === 1 ? say('Hello.') : step('stop', PAUSE)));
+  await ask(page);
+  await expect(chat(page)).toContainText('Hello.');
+  const second = await openSecondTab(page);
+  await expect(chat(second)).toContainText('Hello.');
+  await page.getByTestId('agent-prompt-textarea').fill('First');
+  await page.getByTestId('agent-send-button').click();
+  await expect.poll(() => server.requests.length).toBe(2);
+
+  await second.getByTestId('agent-prompt-textarea').fill('Second');
+  await second.getByTestId('agent-send-button').click();
+  await expect(second.getByTestId('agent-pane').getByRole('alert')).toContainText('another tab');
+  await expect(second.getByTestId('agent-prompt-textarea')).toHaveValue('Second');
   expect(server.requests).toHaveLength(2);
 });

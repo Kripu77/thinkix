@@ -380,7 +380,6 @@ test('keeps the board when the person stops, reloads or starts another chat inst
   await page.getByTestId('agent-toggle').click();
   await expect(card).toBeVisible();
   await page.reload();
-  await page.getByTestId('agent-toggle').click();
   await expect(list).toContainText('Stopped');
   await expectKept(2);
 

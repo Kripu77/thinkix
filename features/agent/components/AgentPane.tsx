@@ -227,11 +227,10 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
     },
   };
 
-  const submitPrompt = (rawText: string) => {
+  const submitPrompt = async (rawText: string) => {
     const text = rawText.trim();
     if (!text || !isConfigured || isGenerating || isOutOfRequests) return false;
-    void sendPrompt(text);
-    return true;
+    return sendPrompt(text);
   };
 
   let placeholder = askedIds.length > 0 ? 'What should change here?' : 'Ask for a diagram, or a change to this one';
