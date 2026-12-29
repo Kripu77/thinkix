@@ -153,7 +153,7 @@ bun run test:e2e
 
 ### App Surface
 
-- `app/page.tsx` hosts the main board experience
+- `app/page.tsx` loads the board and its room, and `app/board-layout.tsx` lays out the canvas, the bars and the assistant
 - `app/api/agent` streams AI responses and tool calls
 - `app/api/collaboration/auth` handles collaboration auth
 
