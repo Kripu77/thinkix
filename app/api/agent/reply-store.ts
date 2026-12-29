@@ -3,7 +3,7 @@ import { connectRedis, redisPrefix } from '../redis';
 const WRITE_EVERY_MS = 2000;
 const READ_EVERY_MS = 1000;
 const SILENT_AFTER_MS = 10_000;
-const RUNNING_SECONDS = 360;
+export const RUNNING_SECONDS = 360;
 const KEEP_AFTER_END_SECONDS = 300;
 const CLAIM_SECONDS = RUNNING_SECONDS + KEEP_AFTER_END_SECONDS;
 const ATOMIC_START_SCRIPT = `
