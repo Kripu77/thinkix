@@ -192,7 +192,7 @@ export function serializeOutline(elements: PlaitElement[]): string {
   const summarize = (element: PlaitElement) => serializeElement(element, 'summary', elements);
   const drawings = readOutline(elements).map(({ parts, arrows }) => [
     ...[...walkParts(parts)].map(({ part, depth }) => '  '.repeat(depth) + summarize(part.element) + getRow(part)),
-    ...arrows.map(summarize),
+    ...arrows.map(({ element }) => summarize(element)),
   ]);
 
   let remaining = MAX_LISTED_ELEMENTS;

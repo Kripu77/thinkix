@@ -1,7 +1,7 @@
 import { findFolder } from '../folders';
 import { fail, type CommandResult, type CommandSpec } from './command';
 
-async function refuseWithReason(label: string, run: () => Promise<CommandResult>): Promise<CommandResult> {
+export async function refuseWithReason(label: string, run: () => Promise<CommandResult>): Promise<CommandResult> {
   try {
     return await run();
   } catch (error) {

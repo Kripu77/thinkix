@@ -120,13 +120,13 @@ function getScale(from: Point[], to: Point[]): string {
   return `${x}, ${y}`;
 }
 
-export function animateEdit(board: PlaitBoard, before: PlaitElement[], edited: PlaitElement): void {
+export function animateEdit(board: PlaitBoard, before: PlaitElement[], edited?: PlaitElement): void {
   const previous = new Map(before.map(({ id, points }) => [id, points]));
   const moved = board.children.filter(({ id, points }) => previous.has(id) && previous.get(id) !== points);
   // The glide has to start before Plait shows the change.
   requestAnimationFrame(() => {
     animateElements([], withBoundArrows(board, moved).map((element) => ({ element, from: previous.get(element.id) })));
-    if (moved.includes(edited) || !PlaitElementStatic.hasMounted(edited)) return;
+    if (!edited || moved.includes(edited) || !PlaitElementStatic.hasMounted(edited)) return;
     PlaitElementStatic.getElementG(edited).animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: REVEAL_MS / 2, easing: EASE_OUT });
   });
 }

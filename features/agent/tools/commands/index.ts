@@ -1,3 +1,4 @@
+import { arrange } from './arrange';
 import { cd, mkdir, pwd, rmdir } from './boards';
 import { fail, succeed, type Command, type CommandSpec } from './command';
 import { cat, cp, grep, ls, rm, select, touch } from './elements';
@@ -25,6 +26,7 @@ const specs: Record<string, CommandSpec> = {
   mv,
   echo,
   patch,
+  arrange,
   select,
   frame,
   grep: withFolders(grep, 'search'),
