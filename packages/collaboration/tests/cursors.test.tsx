@@ -128,7 +128,7 @@ describe('cursors', () => {
   });
 
   it('overlay drops an idle cursor on its own', () => {
-    render(<CursorOverlay board={board} cursors={trackRemoteCursors(new Map(), [peer(150)], Date.now())} />);
+    render(<CursorOverlay board={board} showsNames cursors={trackRemoteCursors(new Map(), [peer(150)], Date.now())} />);
     expect(screen.queryByText('Swift Fox')).not.toBeNull();
 
     act(() => void vi.advanceTimersByTime(36_000));

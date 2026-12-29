@@ -2,11 +2,13 @@
 
 import { useState } from 'react';
 import { Avatar, NicknameDialog, useOptionalYjsCollaboration } from '@thinkix/collaboration';
-import { Button, Hint, cn } from '@thinkix/ui';
-import { LinkSimpleIcon, XIcon } from '@phosphor-icons/react';
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Hint, cn } from '@thinkix/ui';
+import { CursorIcon, EyeSlashIcon, LinkSimpleIcon, XIcon } from '@phosphor-icons/react';
 import { CommentButton } from '@/features/comments';
 import { THEME } from '@/shared/constants';
+import { useCursorVisibility } from '../cursor-store';
 import { shareLink } from '../share-link';
+import { CURSOR_LABELS, CursorMenuItems } from './cursor-menu-items';
 
 const MAX_OTHERS = 3;
 const STACKED_AVATAR = 'size-7 border-2 border-card';
@@ -28,6 +30,8 @@ interface CollaborationStatusBarProps {
 export function CollaborationStatusBar({ roomId, onDisableCollaboration }: CollaborationStatusBarProps) {
   const session = useOptionalYjsCollaboration();
   const [nicknameDialogOpen, setNicknameDialogOpen] = useState(false);
+  const cursorVisibility = useCursorVisibility();
+  const CursorStateIcon = cursorVisibility === 'hidden' ? EyeSlashIcon : CursorIcon;
 
   const status = session?.status ?? 'initial';
   const isConnected = status === 'connected';
@@ -41,11 +45,22 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
   return (
     <>
       <div
-        className={cn(THEME.toolbar.container, 'h-11 pl-3 @max-[1200px]:hidden')}
+        className={cn(THEME.toolbar.container, 'h-11 @max-[1200px]:hidden')}
         data-testid="collaboration-status-bar"
       >
-        {statusDot}
-        <span className={cn(STATUS_TEXT, 'mx-1.5 whitespace-nowrap')} data-testid="collaboration-status-text">{statusText}</span>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button className="h-9 gap-1.5 px-2 font-normal text-muted-foreground" variant="ghost">
+              {statusDot}
+              <span data-testid="collaboration-status-text">{statusText}</span>
+              <CursorStateIcon />
+              <span className="sr-only">Cursors: {CURSOR_LABELS[cursorVisibility]}</span>
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <CursorMenuItems />
+          </DropdownMenuContent>
+        </DropdownMenu>
         <div className="flex items-center -space-x-1.5">
           {others.slice(0, MAX_OTHERS).map((other, index) => (
             <Avatar className={STACKED_AVATAR} key={index} label={other.name} name={other.name} userId={other.id} />

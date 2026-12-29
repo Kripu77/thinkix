@@ -71,7 +71,7 @@ import { useAgentStore } from '@/features/agent/agent-store';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { CursorMenuItems } from '@/features/collaboration/components/cursor-menu-items';
-import { useCursorStore } from '@/features/collaboration/cursor-store';
+import { toggleCursors, useCursorVisibility } from '@/features/collaboration/cursor-store';
 import { usePresentAction } from '@/features/present';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { ALL_TOOLS, SPONSORS_URL, THEME } from '@/shared/constants';
@@ -116,7 +116,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const { toggle: toggleCommenting } = useCommentMode();
   const toggleCommentsHidden = useCommentStore((state) => state.toggleHidden);
   const { isHidden: areCommentsHidden } = useCommentMemory();
-  const { visibility: cursorVisibility, toggle: toggleCursors } = useCursorStore();
+  const cursorVisibility = useCursorVisibility();
   const present = usePresentAction();
   const { state: boardState, setActiveTool, toggleHanddrawn } = useBoardState();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -434,7 +434,12 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             </DropdownMenuSubContent>
           </DropdownMenuSub>
 
-          {collaborationContext && <CursorMenuItems />}
+          {collaborationContext && (
+            <>
+              <DropdownMenuSeparator />
+              <CursorMenuItems />
+            </>
+          )}
 
           <DropdownMenuSeparator />
 

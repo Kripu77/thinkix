@@ -23,6 +23,8 @@ import { WarningIcon } from '@phosphor-icons/react';
 import { refreshGrid } from '@/features/board/grid';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { CommentRoom } from '@/features/comments';
+import { useIsInTalk } from '@/features/present/present-store';
+import { useCursorVisibility } from '../cursor-store';
 import { showShareProblem } from '../share-link';
 
 const SLOW_CONNECTION_MS = 2000;
@@ -85,9 +87,16 @@ function OwnCursor() {
   return null;
 }
 
-function RemoteCursors() {
+function RemoteCursors({ showsNames }: { showsNames: boolean }) {
   const { board } = useBoardState();
-  return <CursorOverlay cursors={useRemoteCursors()} board={board} />;
+  return <CursorOverlay board={board} cursors={useRemoteCursors()} showsNames={showsNames} />;
+}
+
+/** A talk shows nobody's cursor, whatever this person chose. */
+function ChosenCursors() {
+  const visibility = useCursorVisibility();
+  const isInTalk = useIsInTalk();
+  return visibility === 'hidden' || isInTalk ? null : <RemoteCursors showsNames={visibility === 'names'} />;
 }
 
 function useHasWaited() {
@@ -169,7 +178,7 @@ export function CollaborativeBoard({ roomId, area, children }: CollaborativeBoar
     <CollaborationErrorBoundary>
       <BoardSync />
       <OwnCursor />
-      <RemoteCursors />
+      <ChosenCursors />
       <OfflineWarning />
       <CommentRoom />
     </CollaborationErrorBoundary>,

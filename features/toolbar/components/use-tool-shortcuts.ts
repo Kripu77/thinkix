@@ -1,7 +1,9 @@
 import { useEffect, useEffectEvent } from 'react';
 import { getSelectedElements, PlaitBoard } from '@plait/core';
 import { MindElement } from '@plait/mind';
+import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { toggleCursors } from '@/features/collaboration/cursor-store';
 import { useCommentMode, useCommentStore } from '@/features/comments';
 import { DEFAULT_TOOL, TOOL_SHORTCUTS } from '@/shared/constants';
 
@@ -11,6 +13,7 @@ export function useToolShortcuts(): void {
   const { board, state, setActiveTool } = useBoardState();
   const { isCommenting, toggle: toggleCommenting } = useCommentMode();
   const { stopCommenting, toggleHidden } = useCommentStore.getState();
+  const isInRoom = useOptionalYjsCollaboration() !== null;
 
   const findAction = (board: PlaitBoard, { key, shiftKey }: KeyboardEvent) => {
     if (key === 'Escape') {
@@ -22,6 +25,7 @@ export function useToolShortcuts(): void {
 
     const letter = key.toLowerCase();
     if (letter === 'c') return shiftKey ? toggleHidden : toggleCommenting;
+    if (letter === 'v' && shiftKey) return isInRoom ? toggleCursors : undefined;
     const tool = TOOL_SHORTCUTS.get(letter);
     return tool && !shiftKey ? () => setActiveTool(tool) : undefined;
   };
