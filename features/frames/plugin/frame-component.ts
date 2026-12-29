@@ -1,9 +1,9 @@
 import {
   ACTIVE_STROKE_WIDTH,
-  NS,
   PlaitBoard,
   PlaitElement,
   RectangleClient,
+  createRect,
   type OnContextChanged,
   type PlaitPluginElementContext,
   type Point,
@@ -35,7 +35,7 @@ export class FrameComponent
   implements OnContextChanged<PlaitElement, PlaitBoard>
 {
   // Plain SVG, so it stays crisp in hand-drawn mode and looks the same in an exported image.
-  private readonly slide = document.createElementNS(NS, 'rect');
+  private readonly slide = createRect({ x: 0, y: 0, width: 0, height: 0 });
   private activeGenerator!: ActiveGenerator;
 
   constructor() {

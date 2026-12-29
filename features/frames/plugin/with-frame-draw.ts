@@ -1,11 +1,12 @@
 import {
   BoardTransforms,
-  NS,
   PlaitBoard,
   PlaitHistoryBoard,
   PlaitPointerType,
   RectangleClient,
+  createForeignObject,
   createG,
+  createRect,
   distanceBetweenPointAndPoint,
   getSelectedElements,
   idCreator,
@@ -32,19 +33,18 @@ interface Drawing {
 }
 
 function drawPreview(board: PlaitBoard, points: [Point, Point]): SVGGElement {
-  const { x, y, width, height } = RectangleClient.getRectangleByPoints(points);
+  const rectangle = RectangleClient.getRectangleByPoints(points);
+  const { x, y, width, height } = rectangle;
   const { zoom } = board.viewport;
   const preview = createG();
   preview.classList.add('pointer-events-none');
 
-  const outline = document.createElementNS(NS, 'rect');
+  const outline = createRect(rectangle);
+  outline.setAttribute('rx', '6');
   outline.setAttribute('vector-effect', 'non-scaling-stroke');
   outline.classList.add('fill-foreground/5', 'stroke-ring', 'stroke-2');
-  Object.entries({ x, y, width, height, rx: 6 }).forEach(([name, value]) => outline.setAttribute(name, `${value}`));
 
-  const label = document.createElementNS(NS, 'foreignObject');
-  label.setAttribute('width', `${width * zoom}`);
-  label.setAttribute('height', `${SIZE_LABEL_HEIGHT}`);
+  const label = createForeignObject(0, 0, width * zoom, SIZE_LABEL_HEIGHT);
   label.setAttribute('transform', `translate(${x} ${y + height}) scale(${1 / zoom})`);
   label.classList.add('overflow-visible');
   const size = document.createElement('div');

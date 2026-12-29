@@ -1,4 +1,4 @@
-import { IS_TEXT_EDITABLE, NS, PlaitBoard, Transforms, createG } from '@plait/core';
+import { IS_TEXT_EDITABLE, PlaitBoard, Transforms, createForeignObject, createG } from '@plait/core';
 import { getFrameRect, sortFrames, type Frame, type Point } from '@thinkix/frames';
 import { renameFrame } from './rename-frame';
 
@@ -19,7 +19,7 @@ function getFrameNumber(board: PlaitBoard, frameId: string): number | undefined 
 /** The number and name above a frame. They sit above the drawing, so a frame close by never hides them. */
 export class FrameName {
   private readonly group = createG();
-  private readonly box = document.createElementNS(NS, 'foreignObject');
+  private readonly box = createForeignObject(0, -FRAME_NAME_HEIGHT, 0, FRAME_NAME_HEIGHT);
   private readonly label = document.createElement('div');
   private readonly number = document.createElement('span');
   private readonly text = document.createElement('span');
@@ -31,8 +31,6 @@ export class FrameName {
     private frame: Frame,
   ) {
     this.group.classList.add('frame-name', 'pointer-events-none');
-    this.box.setAttribute('y', `${-FRAME_NAME_HEIGHT}`);
-    this.box.setAttribute('height', `${FRAME_NAME_HEIGHT}`);
     this.box.classList.add('overflow-visible');
     this.label.className =
       'flex h-full w-fit max-w-full items-center gap-1.5 pr-1.5 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 select-none data-selected:text-foreground';
