@@ -108,7 +108,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#f8fafc"
           }
         ]
       },
@@ -122,8 +123,8 @@
           277
         ]
       ],
-      "fill": "#3b82f6",
-      "strokeColor": "#3b82f6",
+      "fill": "#64748b",
+      "strokeColor": "#64748b",
       "strokeWidth": 1.5
     },
     {
@@ -136,7 +137,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#f8fafc"
           }
         ]
       },
@@ -150,8 +152,8 @@
           233
         ]
       ],
-      "fill": "#3b82f6",
-      "strokeColor": "#3b82f6",
+      "fill": "#64748b",
+      "strokeColor": "#64748b",
       "strokeWidth": 1.5
     },
     {
@@ -164,7 +166,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#f8fafc"
           }
         ]
       },
@@ -178,8 +181,8 @@
           245
         ]
       ],
-      "fill": "#3b82f6",
-      "strokeColor": "#3b82f6",
+      "fill": "#64748b",
+      "strokeColor": "#64748b",
       "strokeWidth": 1.5
     },
     {
@@ -192,7 +195,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#f8fafc"
           }
         ]
       },
@@ -206,8 +210,8 @@
           185
         ]
       ],
-      "fill": "#3b82f6",
-      "strokeColor": "#3b82f6",
+      "fill": "#64748b",
+      "strokeColor": "#64748b",
       "strokeWidth": 1.5
     },
     {
@@ -220,7 +224,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -248,7 +253,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#f8fafc"
           }
         ]
       },
@@ -262,8 +268,8 @@
           257
         ]
       ],
-      "fill": "#3b82f6",
-      "strokeColor": "#3b82f6",
+      "fill": "#64748b",
+      "strokeColor": "#64748b",
       "strokeWidth": 1.5
     },
     {
@@ -357,7 +363,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Ines hears the light will be shut off in ten days",
+            "text": "Ines learns the light will go off in ten days",
             "font-size": "16"
           }
         ],
@@ -389,7 +395,7 @@
         "align": "center",
         "children": [
           {
-            "text": "A voice on the old radio asks her to keep it on",
+            "text": "A voice on the radio begs her to keep the light on",
             "font-size": "16"
           }
         ],
@@ -508,7 +514,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Her brother finds out, and calls the coast guard",
+            "text": "Her brother finds out and calls for help",
             "font-size": "16"
           }
         ],
@@ -627,7 +633,7 @@
         "align": "center",
         "children": [
           {
-            "text": "She lights the lamp by hand, and a real boat turns",
+            "text": "She lights the lamp by hand and a real boat turns back",
             "font-size": "16"
           }
         ],
@@ -719,8 +725,8 @@
           740
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -779,25 +785,31 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "The voice",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n Wants the light on"
+            "text": "\n Wants the light on",
+            "color": "#000000"
           },
           {
-            "text": "\n Needs someone to answer"
+            "text": "\n Needs someone to answer",
+            "color": "#000000"
           }
         ]
       },
@@ -811,8 +823,8 @@
           740
         ]
       ],
-      "fill": "rgba(139, 92, 246, 0.15)",
-      "strokeColor": "#8b5cf6",
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
       "strokeWidth": 1.5
     },
     {
@@ -904,8 +916,8 @@
           1020
         ]
       ],
-      "fill": "#D7BDE2",
-      "strokeColor": "#9B59B6",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -936,8 +948,8 @@
           1020
         ]
       ],
-      "fill": "#D7BDE2",
-      "strokeColor": "#9B59B6",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -968,8 +980,8 @@
           1020
         ]
       ],
-      "fill": "#D7BDE2",
-      "strokeColor": "#9B59B6",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"

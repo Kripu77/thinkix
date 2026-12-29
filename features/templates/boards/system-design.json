@@ -69,18 +69,22 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Customer",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nPhone or laptop",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -135,8 +139,8 @@
           198
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -176,8 +180,8 @@
           198
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -205,8 +209,8 @@
           212
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -221,18 +225,22 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Email service",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nSends the receipt",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },

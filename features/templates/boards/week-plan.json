@@ -41,7 +41,7 @@
         "align": "left",
         "children": [
           {
-            "text": "Pick three things that matter, then fill in the days. Yellow is work, green is home, blue is for you."
+            "text": "Pick three things that matter, then fill in the days. Yellow is work, green is home, pink is for you."
           }
         ]
       },
@@ -86,8 +86,8 @@
           156
         ]
       ],
-      "fill": "rgba(139, 92, 246, 0.15)",
-      "strokeColor": "#8b5cf6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -119,8 +119,8 @@
           156
         ]
       ],
-      "fill": "rgba(139, 92, 246, 0.15)",
-      "strokeColor": "#8b5cf6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -152,8 +152,8 @@
           156
         ]
       ],
-      "fill": "rgba(139, 92, 246, 0.15)",
-      "strokeColor": "#8b5cf6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -221,7 +221,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Team meeting at 10",
+            "text": "Team meeting,\n10 am",
             "font-size": "16"
           }
         ],
@@ -388,8 +388,8 @@
           564
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -491,7 +491,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Pick up Noor at 4",
+            "text": "Pick up Noor,\n4 pm",
             "font-size": "16"
           }
         ],
@@ -658,8 +658,8 @@
           736
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -793,7 +793,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Cinema at 7",
+            "text": "Cinema,\n7 pm",
             "font-size": "16"
           }
         ],
@@ -809,8 +809,8 @@
           736
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -840,7 +840,7 @@
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
-      "strokeColor": "#3b82f6",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
       "strokeWidth": 1
     },
     {
@@ -928,8 +928,8 @@
           564
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -959,7 +959,7 @@
         ]
       ],
       "fill": "rgba(100, 116, 139, 0.07)",
-      "strokeColor": "#3b82f6",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
       "strokeWidth": 1
     },
     {
@@ -1047,8 +1047,8 @@
           564
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"

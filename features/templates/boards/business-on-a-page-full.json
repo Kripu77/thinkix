@@ -68,7 +68,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -150,7 +151,8 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "font-size": "16"
           },
           {
             "text": "",
@@ -158,38 +160,49 @@
             "font-size": "16"
           },
           {
-            "text": " "
+            "text": " ",
+            "font-size": "16"
           },
           {
             "text": "Kim, nurse, one dog",
-            "bold": true
+            "bold": true,
+            "font-size": "16"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "font-size": "16"
           },
           {
-            "text": "\n Works 12 hour shifts, four days a week"
+            "text": "\n Works 12 hour shifts, four days a week",
+            "font-size": "16"
           },
           {
-            "text": "\n Lives ten minutes from the park"
+            "text": "\n Lives ten minutes from the park",
+            "font-size": "16"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "font-size": "16"
           },
           {
-            "text": "\n Today: a neighbour helps, sometimes"
+            "text": "\n Today: a neighbour helps, sometimes",
+            "font-size": "16"
           },
           {
-            "text": "\n Feels: guilty by lunchtime"
+            "text": "\n Feels: guilty by lunchtime",
+            "font-size": "16"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "font-size": "16"
           },
           {
-            "text": "\n Would pay: about $25 a day"
+            "text": "\n Would pay: about $25 a day",
+            "font-size": "16"
           },
           {
-            "text": "\n Finds people: asks the vet"
+            "text": "\n Finds people: asks the vet",
+            "font-size": "16"
           }
         ]
       },
@@ -203,8 +216,8 @@
           612
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -246,11 +259,13 @@
         "children": [
           {
             "text": "4,000 homes",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nwithin 15 minutes",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -279,11 +294,13 @@
         "children": [
           {
             "text": "1,000 have a dog",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\n1 in 4, from the council",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -371,7 +388,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -562,7 +580,8 @@
         "children": [
           {
             "text": " Ask a neighbour",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -590,7 +609,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Free"
+            "text": " Free",
+            "color": "#000000"
           }
         ]
       },
@@ -618,7 +638,8 @@
         "align": "left",
         "children": [
           {
-            "text": " The dog knows them"
+            "text": " The dog knows them",
+            "color": "#000000"
           }
         ]
       },
@@ -646,7 +667,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Not every day"
+            "text": " Not every day",
+            "color": "#000000"
           }
         ]
       },
@@ -675,7 +697,8 @@
         "children": [
           {
             "text": " Use a dog hotel",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -703,7 +726,8 @@
         "align": "left",
         "children": [
           {
-            "text": " $60 a day"
+            "text": " $60 a day",
+            "color": "#000000"
           }
         ]
       },
@@ -731,7 +755,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Open all day"
+            "text": " Open all day",
+            "color": "#000000"
           }
         ]
       },
@@ -759,7 +784,8 @@
         "align": "left",
         "children": [
           {
-            "text": " 40 minutes away"
+            "text": " 40 minutes away",
+            "color": "#000000"
           }
         ]
       },
@@ -788,7 +814,8 @@
         "children": [
           {
             "text": " Leave the dog alone",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -816,7 +843,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Free"
+            "text": " Free",
+            "color": "#000000"
           }
         ]
       },
@@ -844,7 +872,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Easy"
+            "text": " Easy",
+            "color": "#000000"
           }
         ]
       },
@@ -872,7 +901,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Nine hours, and guilt"
+            "text": " Nine hours, and guilt",
+            "color": "#000000"
           }
         ]
       },
@@ -1013,7 +1043,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -1095,34 +1126,43 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "One walk",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "color": "#000000"
           },
           {
-            "text": "\n $25"
+            "text": "\n $25",
+            "color": "#000000"
           },
           {
-            "text": "\n One hour, four dogs at most"
+            "text": "\n One hour, four dogs at most",
+            "color": "#000000"
           },
           {
-            "text": "\n A photo after"
+            "text": "\n A photo after",
+            "color": "#000000"
           },
           {
-            "text": "\n Book the day before"
+            "text": "\n Book the day before",
+            "color": "#000000"
           }
         ]
       },
@@ -1205,34 +1245,43 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Holiday care",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n "
+            "text": "\n ",
+            "color": "#000000"
           },
           {
-            "text": "\n $45 a day"
+            "text": "\n $45 a day",
+            "color": "#000000"
           },
           {
-            "text": "\n Two walks and dinner"
+            "text": "\n Two walks and dinner",
+            "color": "#000000"
           },
           {
-            "text": "\n Water the plants too"
+            "text": "\n Water the plants too",
+            "color": "#000000"
           },
           {
-            "text": "\n Book two weeks before"
+            "text": "\n Book two weeks before",
+            "color": "#000000"
           }
         ]
       },
@@ -1287,8 +1336,8 @@
           1160
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1301,7 +1350,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -1384,7 +1434,8 @@
         "children": [
           {
             "text": "400 see a card or a yellow lead",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1398,8 +1449,8 @@
           834
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
       "strokeWidth": 1.5
     },
     {
@@ -1413,7 +1464,8 @@
         "children": [
           {
             "text": "40 look us up",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1427,8 +1479,8 @@
           900
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
       "strokeWidth": 1.5
     },
     {
@@ -1442,7 +1494,8 @@
         "children": [
           {
             "text": "16 call or write",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1456,8 +1509,8 @@
           966
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
       "strokeWidth": 1.5
     },
     {
@@ -1471,7 +1524,8 @@
         "children": [
           {
             "text": "12 meet us with their dog",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1485,8 +1539,8 @@
           1032
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
       "strokeWidth": 1.5
     },
     {
@@ -1554,7 +1608,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -1802,7 +1857,8 @@
         "children": [
           {
             "text": " Helper, 8 days",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1830,7 +1886,8 @@
         "align": "left",
         "children": [
           {
-            "text": " $960"
+            "text": " $960",
+            "color": "#000000"
           }
         ]
       },
@@ -1859,7 +1916,8 @@
         "children": [
           {
             "text": " Fuel and treats",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1887,7 +1945,8 @@
         "align": "left",
         "children": [
           {
-            "text": " $120"
+            "text": " $120",
+            "color": "#000000"
           }
         ]
       },
@@ -1916,7 +1975,8 @@
         "children": [
           {
             "text": " Insurance",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1944,7 +2004,8 @@
         "align": "left",
         "children": [
           {
-            "text": " $40"
+            "text": " $40",
+            "color": "#000000"
           }
         ]
       },
@@ -1973,7 +2034,8 @@
         "children": [
           {
             "text": " Phone and website",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -2001,7 +2063,8 @@
         "align": "left",
         "children": [
           {
-            "text": " $40"
+            "text": " $40",
+            "color": "#000000"
           }
         ]
       },
@@ -2194,7 +2257,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },

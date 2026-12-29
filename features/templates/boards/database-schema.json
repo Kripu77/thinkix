@@ -41,7 +41,7 @@
         "align": "left",
         "children": [
           {
-            "text": "Arrows go from the one to the many. Blue tables hold the work, and the rest say who can see it."
+            "text": "Arrows go from the one to the many. Orange tables hold the work, and the rest say who can see it."
           }
         ]
       },
@@ -51,7 +51,7 @@
           36
         ],
         [
-          615,
+          650,
           56
         ]
       ],
@@ -67,31 +67,39 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "users",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n id: uuid"
+            "text": "\n id: uuid",
+            "color": "#000000"
           },
           {
-            "text": "\n email: text, unique"
+            "text": "\n email: text, unique",
+            "color": "#000000"
           },
           {
-            "text": "\n name: text"
+            "text": "\n name: text",
+            "color": "#000000"
           },
           {
-            "text": "\n created_at: timestamp"
+            "text": "\n created_at: timestamp",
+            "color": "#000000"
           }
         ]
       },
@@ -119,31 +127,39 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "members",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n team_id: uuid"
+            "text": "\n team_id: uuid",
+            "color": "#000000"
           },
           {
-            "text": "\n user_id: uuid"
+            "text": "\n user_id: uuid",
+            "color": "#000000"
           },
           {
-            "text": "\n role: owner, editor or viewer"
+            "text": "\n role: owner, editor or viewer",
+            "color": "#000000"
           },
           {
-            "text": "\n joined_at: timestamp"
+            "text": "\n joined_at: timestamp",
+            "color": "#000000"
           }
         ]
       },
@@ -171,31 +187,39 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "teams",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n id: uuid"
+            "text": "\n id: uuid",
+            "color": "#000000"
           },
           {
-            "text": "\n name: text"
+            "text": "\n name: text",
+            "color": "#000000"
           },
           {
-            "text": "\n plan: free or pro"
+            "text": "\n plan: free or pro",
+            "color": "#000000"
           },
           {
-            "text": "\n created_at: timestamp"
+            "text": "\n created_at: timestamp",
+            "color": "#000000"
           }
         ]
       },
@@ -223,34 +247,43 @@
         "align": "left",
         "children": [
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "comments",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
-            "text": "\n id: uuid"
+            "text": "\n id: uuid",
+            "color": "#000000"
           },
           {
-            "text": "\n task_id: uuid"
+            "text": "\n task_id: uuid",
+            "color": "#000000"
           },
           {
-            "text": "\n author_id: uuid"
+            "text": "\n author_id: uuid",
+            "color": "#000000"
           },
           {
-            "text": "\n body: text"
+            "text": "\n body: text",
+            "color": "#000000"
           },
           {
-            "text": "\n created_at: timestamp"
+            "text": "\n created_at: timestamp",
+            "color": "#000000"
           }
         ]
       },
@@ -325,8 +358,8 @@
           520
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -380,8 +413,8 @@
           520
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -661,7 +694,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Never delete a project. Set archived_at, so its history stays.",
+            "text": "Never delete a project.\nSet archived_at, so its history stays.",
             "font-size": "16"
           }
         ],
@@ -741,8 +774,8 @@
           680
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"

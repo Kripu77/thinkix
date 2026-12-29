@@ -118,7 +118,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "sequence-person",
+        "connection": [
+          0.5,
+          1
+        ]
       },
       "target": {
         "marker": "none"
@@ -144,7 +149,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "sequence-browser",
+        "connection": [
+          0.5,
+          1
+        ]
       },
       "target": {
         "marker": "none"
@@ -170,7 +180,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "sequence-api",
+        "connection": [
+          0.5,
+          1
+        ]
       },
       "target": {
         "marker": "none"
@@ -196,7 +211,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "sequence-db",
+        "connection": [
+          0.5,
+          1
+        ]
       },
       "target": {
         "marker": "none"
@@ -222,7 +242,12 @@
       "type": "arrow-line",
       "shape": "straight",
       "source": {
-        "marker": "none"
+        "marker": "none",
+        "boundId": "sequence-mail",
+        "connection": [
+          0.5,
+          1
+        ]
       },
       "target": {
         "marker": "none"
@@ -255,14 +280,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Person",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -292,14 +320,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Browser",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -350,8 +381,8 @@
           144
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -366,14 +397,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Database",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -403,14 +437,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Email service",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -860,7 +897,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Opened on another device? Sign in there, not here.",
+            "text": "Opened on another device?\nSign in there, not here.",
             "font-size": "16"
           }
         ],
@@ -892,7 +929,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Used or expired? Offer a new link, not an error.",
+            "text": "Used or expired?\nOffer a new link, not an error.",
             "font-size": "16"
           }
         ],
@@ -924,7 +961,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Unknown email? Give the same reply, so nobody can test who is here.",
+            "text": "Unknown email?\nGive the same reply, and no hint.",
             "font-size": "16"
           }
         ],

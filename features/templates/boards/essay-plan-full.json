@@ -68,7 +68,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -150,7 +151,8 @@
         "align": "center",
         "children": [
           {
-            "text": "Mon"
+            "text": "Mon",
+            "color": "#000000"
           }
         ]
       },
@@ -201,8 +203,8 @@
           272
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -231,8 +233,8 @@
           508
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -263,8 +265,8 @@
           508
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -295,8 +297,8 @@
           508
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -327,8 +329,8 @@
           508
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -369,7 +371,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -451,7 +454,8 @@
         "align": "center",
         "children": [
           {
-            "text": "Tue"
+            "text": "Tue",
+            "color": "#000000"
           }
         ]
       },
@@ -860,7 +864,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -942,7 +947,8 @@
         "align": "center",
         "children": [
           {
-            "text": "Wed"
+            "text": "Wed",
+            "color": "#000000"
           }
         ]
       },
@@ -989,8 +995,8 @@
           852
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1003,7 +1009,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Cheap print reached markets",
+            "text": "Cheap print at markets",
             "bold": true
           },
           {
@@ -1310,11 +1316,11 @@
       },
       "points": [
         [
-          24,
+          49,
           1032
         ],
         [
-          184,
+          209,
           1192
         ]
       ],
@@ -1342,11 +1348,11 @@
       },
       "points": [
         [
-          258,
+          283,
           1032
         ],
         [
-          418,
+          443,
           1192
         ]
       ],
@@ -1374,11 +1380,11 @@
       },
       "points": [
         [
-          492,
+          517,
           1032
         ],
         [
-          652,
+          677,
           1192
         ]
       ],
@@ -1406,11 +1412,11 @@
       },
       "points": [
         [
-          726,
+          751,
           1032
         ],
         [
-          886,
+          911,
           1192
         ]
       ],
@@ -1430,7 +1436,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -1512,7 +1519,8 @@
         "align": "center",
         "children": [
           {
-            "text": "Thu"
+            "text": "Thu",
+            "color": "#000000"
           }
         ]
       },
@@ -1555,8 +1563,8 @@
           848
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1569,7 +1577,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Cheap print reached people who never owned a book."
+            "text": " Cheap print reached people who never owned a book.",
+            "color": "#000000"
           }
         ]
       },
@@ -1612,8 +1621,8 @@
           948
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1626,7 +1635,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Printers sold single sheets, calendars and prayers at markets."
+            "text": " Printers sold single sheets, calendars and prayers at markets.",
+            "color": "#000000"
           }
         ]
       },
@@ -1704,8 +1714,8 @@
           1048
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1718,7 +1728,8 @@
         "align": "left",
         "children": [
           {
-            "text": " These cost little and were read aloud, so they reached homes that a Bible did not."
+            "text": " These cost little and were read aloud, so they reached homes that a Bible did not.",
+            "color": "#000000"
           }
         ]
       },
@@ -1796,8 +1807,8 @@
           1148
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1810,7 +1821,8 @@
         "align": "left",
         "children": [
           {
-            "text": " So the change began at the market stall, not in the library."
+            "text": " So the change began at the market stall, not in the library.",
+            "color": "#000000"
           }
         ]
       },
@@ -1873,7 +1885,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -1955,7 +1968,8 @@
         "align": "center",
         "children": [
           {
-            "text": "Fri, Sat"
+            "text": "Fri, Sat",
+            "color": "#000000"
           }
         ]
       },
@@ -2065,7 +2079,8 @@
         "children": [
           {
             "text": " Opening",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -2121,7 +2136,8 @@
         "align": "left",
         "children": [
           {
-            "text": " The question, my answer, the three reasons"
+            "text": " The question, my answer, the three reasons",
+            "color": "#000000"
           }
         ]
       },
@@ -2150,7 +2166,8 @@
         "children": [
           {
             "text": " Three reasons",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -2206,7 +2223,8 @@
         "align": "left",
         "children": [
           {
-            "text": " 350 each: point, proof, explain, link"
+            "text": " 350 each: point, proof, explain, link",
+            "color": "#000000"
           }
         ]
       },
@@ -2235,7 +2253,8 @@
         "children": [
           {
             "text": " The other side",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -2291,7 +2310,8 @@
         "align": "left",
         "children": [
           {
-            "text": " Few could read, and why print still reached them"
+            "text": " Few could read, and why print still reached them",
+            "color": "#000000"
           }
         ]
       },
@@ -2320,7 +2340,8 @@
         "children": [
           {
             "text": " Ending",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -2376,7 +2397,8 @@
         "align": "left",
         "children": [
           {
-            "text": " The answer again, now earned. No new facts"
+            "text": " The answer again, now earned. No new facts",
+            "color": "#000000"
           }
         ]
       },
@@ -2404,7 +2426,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2486,7 +2509,8 @@
         "align": "center",
         "children": [
           {
-            "text": "Sun"
+            "text": "Sun",
+            "color": "#000000"
           }
         ]
       },
@@ -2514,7 +2538,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2569,7 +2594,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2624,7 +2650,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2679,7 +2706,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2734,7 +2762,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2789,7 +2818,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -2884,7 +2914,7 @@
             "text": " "
           },
           {
-            "text": "Due Monday, 9 AM",
+            "text": "Due Monday, 9 am",
             "bold": true
           },
           {

@@ -215,7 +215,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#f8fafc"
           }
         ]
       },
@@ -229,8 +230,8 @@
           285
         ]
       ],
-      "fill": "#3b82f6",
-      "strokeColor": "#3b82f6",
+      "fill": "#64748b",
+      "strokeColor": "#64748b",
       "strokeWidth": 1.5
     },
     {
@@ -297,7 +298,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -379,7 +381,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -461,7 +464,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -543,7 +547,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -653,7 +658,8 @@
         "align": "center",
         "children": [
           {
-            "text": "Payments timed out"
+            "text": "Payments timed out",
+            "color": "#000000"
           }
         ]
       },
@@ -681,7 +687,8 @@
         "align": "center",
         "children": [
           {
-            "text": "Orders query took 9 seconds"
+            "text": "Query took 9 seconds",
+            "color": "#000000"
           }
         ]
       },
@@ -709,7 +716,8 @@
         "align": "center",
         "children": [
           {
-            "text": "The index was gone"
+            "text": "The index was gone",
+            "color": "#000000"
           }
         ]
       },
@@ -737,7 +745,8 @@
         "align": "center",
         "children": [
           {
-            "text": "A rename dropped it"
+            "text": "A rename dropped it",
+            "color": "#000000"
           }
         ]
       },
@@ -1013,8 +1022,8 @@
           632
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
       "strokeWidth": 1.5
     },
     {
@@ -1046,8 +1055,8 @@
           632
         ]
       ],
-      "fill": "rgba(139, 92, 246, 0.15)",
-      "strokeColor": "#8b5cf6",
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
       "strokeWidth": 1.5
     },
     {

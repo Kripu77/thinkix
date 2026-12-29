@@ -69,14 +69,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Merged to main",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -106,18 +109,22 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Build and test",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nAbout 8 minutes",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -175,18 +182,22 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Deploy to staging",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nSame data shape as live",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -285,18 +296,22 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Release to 5%",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nWatch for 15 minutes",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -395,14 +410,17 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Tell the team",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -472,7 +490,8 @@
         "children": [
           {
             "text": "Incident review",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -1085,8 +1104,8 @@
           744
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"
@@ -1101,7 +1120,7 @@
         "align": "center",
         "children": [
           {
-            "text": "No Friday releases after 3 PM, unless it is a rollback.",
+            "text": "Friday after 3 pm?\nOnly a rollback.",
             "font-size": "16"
           }
         ],

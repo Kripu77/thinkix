@@ -68,11 +68,13 @@
         "children": [
           {
             "text": "Rosa",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nBorn 1938, Porto",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -101,11 +103,13 @@
         "children": [
           {
             "text": "Tom",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\n1935 to 2011",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -134,11 +138,13 @@
         "children": [
           {
             "text": "Amara",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nBorn 1944, Lagos",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -167,11 +173,13 @@
         "children": [
           {
             "text": "Joe",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\n1940 to 2019",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -200,11 +208,13 @@
         "children": [
           {
             "text": "Peter",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nBorn 1961",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -233,11 +243,13 @@
         "children": [
           {
             "text": "Elena",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nBorn 1965",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -266,11 +278,13 @@
         "children": [
           {
             "text": "Daniel",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nBorn 1963",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -299,11 +313,13 @@
         "children": [
           {
             "text": "Grace",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nBorn 1970",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -332,11 +348,13 @@
         "children": [
           {
             "text": "Leo",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nBorn 1992",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -383,8 +401,8 @@
           490
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -398,11 +416,13 @@
         "children": [
           {
             "text": "Noor",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nBorn 1999",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -430,7 +450,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -528,7 +549,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -626,7 +648,8 @@
         "align": "center",
         "children": [
           {
-            "text": ""
+            "text": "",
+            "color": "#000000"
           }
         ]
       },
@@ -1128,8 +1151,8 @@
           800
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"

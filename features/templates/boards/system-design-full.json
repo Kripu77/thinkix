@@ -41,7 +41,7 @@
         "align": "left",
         "children": [
           {
-            "text": "Blue is the path of one order. Change the names, then follow an order through your own version."
+            "text": "Orange is the path of one order. Change the names, then follow an order through your own version."
           }
         ]
       },
@@ -51,7 +51,7 @@
           36
         ],
         [
-          618,
+          680,
           56
         ]
       ],
@@ -346,8 +346,8 @@
           310
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -362,18 +362,22 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Mobile app",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nReact Native",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -403,18 +407,22 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "CDN",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nPages and images",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -469,8 +477,8 @@
           310
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -485,18 +493,22 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Accounts",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nPeople and sessions",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -551,8 +563,8 @@
           310
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -592,8 +604,8 @@
           414
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -608,18 +620,22 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Notifications",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nEmail and SMS",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -654,16 +670,16 @@
       },
       "points": [
         [
-          856,
-          132
+          848,
+          140
         ],
         [
-          1008,
-          220
+          1016,
+          212
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -678,28 +694,32 @@
           {
             "text": "",
             "font-family": "Phosphor",
-            "font-size": "16"
+            "font-size": "16",
+            "color": "#000000"
           },
           {
-            "text": " "
+            "text": " ",
+            "color": "#000000"
           },
           {
             "text": "Redis",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nCarts, 30 minutes",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
       "points": [
         [
-          856,
+          848,
           250
         ],
         [
-          1008,
+          1016,
           310
         ]
       ],
@@ -744,8 +764,8 @@
           414
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -758,7 +778,8 @@
         "align": "center",
         "children": [
           {
-            "text": "Card provider"
+            "text": "Card provider",
+            "color": "#000000"
           }
         ]
       },
@@ -786,7 +807,8 @@
         "align": "center",
         "children": [
           {
-            "text": "Email service"
+            "text": "Email service",
+            "color": "#000000"
           }
         ]
       },
@@ -841,41 +863,6 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "system-full-12",
-      "type": "arrow-line",
-      "shape": "straight",
-      "source": {
-        "marker": "none",
-        "boundId": "system-full-web",
-        "connection": [
-          1,
-          0.5
-        ]
-      },
-      "target": {
-        "marker": "arrow",
-        "boundId": "system-full-gateway",
-        "connection": [
-          0,
-          0.5
-        ]
-      },
-      "texts": [],
-      "opacity": 1,
-      "points": [
-        [
-          176,
-          280
-        ],
-        [
-          288,
-          280
-        ]
-      ],
-      "strokeColor": "#3b82f6",
       "strokeWidth": 1.5
     },
     {
@@ -965,41 +952,6 @@
       "strokeWidth": 1.5
     },
     {
-      "id": "system-full-15",
-      "type": "arrow-line",
-      "shape": "straight",
-      "source": {
-        "marker": "none",
-        "boundId": "system-full-gateway",
-        "connection": [
-          1,
-          0.5
-        ]
-      },
-      "target": {
-        "marker": "arrow",
-        "boundId": "system-full-orders",
-        "connection": [
-          0,
-          0.5
-        ]
-      },
-      "texts": [],
-      "opacity": 1,
-      "points": [
-        [
-          456,
-          280
-        ],
-        [
-          568,
-          280
-        ]
-      ],
-      "strokeColor": "#3b82f6",
-      "strokeWidth": 1.5
-    },
-    {
       "id": "system-full-16",
       "type": "arrow-line",
       "shape": "straight",
@@ -1027,54 +979,11 @@
           176
         ],
         [
-          856,
+          848,
           176
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "system-full-17",
-      "type": "arrow-line",
-      "shape": "elbow",
-      "source": {
-        "marker": "none",
-        "boundId": "system-full-orders",
-        "connection": [
-          1,
-          0.5
-        ]
-      },
-      "target": {
-        "marker": "arrow",
-        "boundId": "system-full-db",
-        "connection": [
-          0,
-          0.5
-        ]
-      },
-      "texts": [],
-      "opacity": 1,
-      "points": [
-        [
-          736,
-          280
-        ],
-        [
-          792,
-          280
-        ],
-        [
-          792,
-          176
-        ],
-        [
-          856,
-          176
-        ]
-      ],
-      "strokeColor": "#3b82f6",
       "strokeWidth": 1.5
     },
     {
@@ -1105,46 +1014,11 @@
           280
         ],
         [
-          856,
+          848,
           280
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "system-full-19",
-      "type": "arrow-line",
-      "shape": "straight",
-      "source": {
-        "marker": "none",
-        "boundId": "system-full-orders",
-        "connection": [
-          0.5,
-          1
-        ]
-      },
-      "target": {
-        "marker": "arrow",
-        "boundId": "system-full-payments",
-        "connection": [
-          0.5,
-          0
-        ]
-      },
-      "texts": [],
-      "opacity": 1,
-      "points": [
-        [
-          652,
-          310
-        ],
-        [
-          652,
-          354
-        ]
-      ],
-      "strokeColor": "#3b82f6",
       "strokeWidth": 1.5
     },
     {
@@ -1180,41 +1054,6 @@
         ]
       ],
       "strokeColor": "#64748b",
-      "strokeWidth": 1.5
-    },
-    {
-      "id": "system-full-21",
-      "type": "arrow-line",
-      "shape": "straight",
-      "source": {
-        "marker": "none",
-        "boundId": "system-full-payments",
-        "connection": [
-          1,
-          0.5
-        ]
-      },
-      "target": {
-        "marker": "arrow",
-        "boundId": "system-full-queue",
-        "connection": [
-          0,
-          0.5
-        ]
-      },
-      "texts": [],
-      "opacity": 1,
-      "points": [
-        [
-          736,
-          384
-        ],
-        [
-          848,
-          384
-        ]
-      ],
-      "strokeColor": "#3b82f6",
       "strokeWidth": 1.5
     },
     {
@@ -1290,6 +1129,189 @@
         ]
       ],
       "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-12",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-web",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-gateway",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          176,
+          280
+        ],
+        [
+          288,
+          280
+        ]
+      ],
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-15",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-gateway",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-orders",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          456,
+          280
+        ],
+        [
+          568,
+          280
+        ]
+      ],
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-17",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-orders",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-db",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          736,
+          280
+        ],
+        [
+          792,
+          280
+        ],
+        [
+          792,
+          176
+        ],
+        [
+          848,
+          176
+        ]
+      ],
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-19",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-orders",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-payments",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          652,
+          310
+        ],
+        [
+          652,
+          354
+        ]
+      ],
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-21",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-payments",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-queue",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          736,
+          384
+        ],
+        [
+          848,
+          384
+        ]
+      ],
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -1394,7 +1416,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Which data can we never lose, and when did we last restore it?",
+            "text": "What can we never lose, and have we tested the backup?",
             "font-size": "16"
           }
         ],
@@ -1426,7 +1448,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Who gets the call at 3 AM?",
+            "text": "Who gets the call at 3 am?",
             "font-size": "16"
           }
         ],
@@ -1442,8 +1464,8 @@
           736
         ]
       ],
-      "fill": "#AED6F1",
-      "strokeColor": "#3498DB",
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
       "strokeWidth": 1,
       "fillStyle": "solid",
       "subtype": "stickyNote"

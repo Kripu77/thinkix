@@ -94,8 +94,8 @@
           154
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     },
     {
@@ -109,11 +109,13 @@
         "children": [
           {
             "text": "Yes, but slowly, and first for people who could already read",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           },
           {
             "text": "\nMy answer, in one sentence",
-            "font-size": "12"
+            "font-size": "12",
+            "color": "#000000"
           }
         ]
       },
@@ -177,7 +179,8 @@
         "children": [
           {
             "text": "Books got cheaper",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -191,8 +194,8 @@
           372
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
       "strokeWidth": 1.5
     },
     {
@@ -249,7 +252,8 @@
         "children": [
           {
             "text": "Ideas moved faster",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -263,8 +267,8 @@
           372
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
       "strokeWidth": 1.5
     },
     {
@@ -313,7 +317,8 @@
         "children": [
           {
             "text": "New kinds of work",
-            "bold": true
+            "bold": true,
+            "color": "#000000"
           }
         ]
       },
@@ -327,8 +332,8 @@
           372
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
       "strokeWidth": 1.5
     },
     {
@@ -536,7 +541,7 @@
         "align": "center",
         "children": [
           {
-            "text": "Luther's ideas crossed Germany in weeks, 1517",
+            "text": "In 1517, Luther’s ideas crossed Germany in weeks",
             "font-size": "16"
           }
         ],
@@ -779,8 +784,8 @@
           902
         ]
       ],
-      "fill": "rgba(59, 130, 246, 0.14)",
-      "strokeColor": "#3b82f6",
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
       "strokeWidth": 1.5
     }
   ],
