@@ -21,6 +21,7 @@
     "@thinkix/shared": "workspace:*",
     "@phosphor-icons/react": "2.1.10",
     "unique-names-generator": "4.7.1",
+    "y-indexeddb": "9.0.12",
     "yjs": "13.6.29"
   },
   "peerDependencies": {

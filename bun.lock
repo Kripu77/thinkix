@@ -95,6 +95,7 @@
         "@phosphor-icons/react": "2.1.10",
         "@thinkix/shared": "workspace:*",
         "unique-names-generator": "4.7.1",
+        "y-indexeddb": "9.0.12",
         "yjs": "13.6.29",
       },
       "devDependencies": {
