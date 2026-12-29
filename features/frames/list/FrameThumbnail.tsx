@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { HOST_CLASS_NAME, PlaitElement } from '@plait/core';
 import { getFrameRect, getMembers, type Frame } from '@thinkix/frames';
+import { getBoardFillColors, getBoardThemeMode } from '@thinkix/shared';
 import { useBoardItems } from './use-board-items';
 
 const REDRAW_PAUSE_MS = 150;
@@ -63,11 +64,15 @@ export function FrameThumbnail({ frame }: { frame: Frame }) {
   return (
     <span
       aria-hidden
-      className="grid aspect-video w-full place-items-center overflow-hidden rounded-sm bg-background ring-1 ring-edge"
+      className="grid aspect-video w-full place-items-center overflow-hidden rounded-sm bg-muted ring-1 ring-edge"
       inert
     >
       <span className={`${HOST_CLASS_NAME} pointer-events-none grid min-h-0 place-items-center`}>
-        <svg className="max-h-full max-w-full" ref={svgRef} />
+        <svg
+          className="max-h-full max-w-full"
+          ref={svgRef}
+          style={{ backgroundColor: getBoardFillColors(getBoardThemeMode(board.theme)).surface }}
+        />
       </span>
     </span>
   );

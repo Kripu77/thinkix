@@ -12,7 +12,9 @@ import { FrameRow } from './FrameRow';
 import { FRAME_LIST_BUTTON_ID, setFrameListOpen } from './frame-list-store';
 import { useBoardItems } from './use-board-items';
 
-const BARS_HEIGHT = 72;
+// The toolbar, and below it the bar and name of the frame that opens.
+const TOP_BARS_HEIGHT = 108;
+const BOTTOM_BARS_HEIGHT = 72;
 const FRAME_PADDING = 32;
 
 function moveFrame(board: PlaitBoard, frameId: string, index: number): void {
@@ -35,10 +37,10 @@ function openFrame(board: PlaitBoard, frame: Frame, panel: HTMLElement): void {
   const list = panel.getBoundingClientRect();
   const isStrip = list.width > view.width / 2;
   const left = isStrip ? 0 : list.right - view.left;
-  const bottom = isStrip ? view.bottom - list.top : BARS_HEIGHT;
-  const free = { width: view.width - left, height: view.height - BARS_HEIGHT - bottom };
+  const bottom = isStrip ? view.bottom - list.top : BOTTOM_BARS_HEIGHT;
+  const free = { width: view.width - left, height: view.height - TOP_BARS_HEIGHT - bottom };
   const { origination: [x, y], zoom } = fitCamera(getFrameRect(frame), free, FRAME_PADDING);
-  glideTo(board, { origination: [x - left / zoom, y - BARS_HEIGHT / zoom], zoom });
+  glideTo(board, { origination: [x - left / zoom, y - TOP_BARS_HEIGHT / zoom], zoom });
 }
 
 function closeList(): void {
