@@ -129,6 +129,11 @@ test('adds a template beside the work with one undo, and makes a new board witho
   await expect(page.getByRole('button', { name: 'Team retro' })).toBeVisible();
   await expect.poll(() => elementCount(page)).toBe(46);
   await expectWholeBoardInView(page);
+  await page.mouse.click(100, 400);
+  await page.keyboard.press(`${MOD}+a`);
+  const mainBar = (await page.getByTestId('board-toolbar').boundingBox())!;
+  const barTop = async () => (await page.getByTestId('selection-toolbar').boundingBox())?.y;
+  await expect.poll(barTop).toBeGreaterThan(mainBar.y + mainBar.height);
   const boards = await savedBoards(page);
   expect(boards.map((board) => [board.name, board.elements.length]).sort()).toEqual([['My Board', 1], ['Team retro', 46]]);
 });
