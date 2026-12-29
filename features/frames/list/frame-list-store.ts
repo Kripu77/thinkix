@@ -8,7 +8,7 @@ interface FrameListStore {
   isOpen: boolean | null;
 }
 
-const useFrameListStore = create<FrameListStore>(() => ({ isOpen: null }));
+export const useFrameListStore = create<FrameListStore>(() => ({ isOpen: null }));
 
 export const FRAME_LIST_BUTTON_ID = 'frame-list-button';
 
