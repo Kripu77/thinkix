@@ -34,7 +34,6 @@ const FOLLOW_MS = 800;
 const READABLE_ZOOM = 0.75;
 const VIEW_MARGIN = 96;
 const EDGE = 48;
-// 48 bits: two ids of a 400 shape drawing match once in billions of drawings.
 const ID_HEX_DIGITS = 12;
 const EMPTY_AREA = { width: 420, height: 240 };
 
@@ -146,7 +145,7 @@ export class BoardDrawing {
     this.isFollowing = false;
   };
 
-  // The same drawing read again after a reload gets the same ids, so it finds the shapes it already put down.
+  // The same id on a second read finds the shape already drawn.
   private idOf = (key: string) => {
     const hash = toHexString(digest(encodeUtf8(`${this.toolCallId}/${key}`)));
     return parseInt(hash.slice(0, ID_HEX_DIGITS), 16).toString(36);

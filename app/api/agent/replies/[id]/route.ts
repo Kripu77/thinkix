@@ -15,7 +15,6 @@ async function resolveReply(request: Request, { params }: Context) {
 
 const NOT_FOUND = { status: 404 };
 
-/** Never counted: reading a reply again costs nothing at Anthropic. */
 export async function GET(request: Request, context: Context) {
   const reply = await resolveReply(request, context);
   const stream = reply && (await readReply(reply.visitorId, reply.id));

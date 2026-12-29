@@ -6,7 +6,7 @@ import { elementCount, openBoard, savedBoards } from './utils';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
 
-// A reload and a drawing together outlast the usual five seconds on a busy machine.
+// A reload and a drawing outlast five seconds on a busy machine.
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 type ReplyServer = Awaited<ReturnType<typeof startReplyServer>>;
@@ -65,7 +65,6 @@ async function send(page: Page) {
   await page.getByTestId('agent-send-button').click();
 }
 
-/** Draws, copies a shape of it, and waits right after the copy. */
 const copyThenWait: WriteStep = (count, messages) =>
   [
     () => step('tool-calls', ...start, ...lines(0), end),

@@ -41,7 +41,6 @@ export async function loadChat(id: string): Promise<Chat | undefined> {
 
 type ChatContent = Pick<Chat, 'id' | 'boardId' | 'messages'>;
 
-/** Runs only while the chat still waits for this reply, so a tab that lost it changes nothing. */
 function updateChat<Result>(
   chatId: string,
   replyId: string | undefined,
@@ -67,7 +66,6 @@ export async function saveChat(chat: ChatContent, replyId?: string): Promise<boo
   }
 }
 
-/** Stores what is about to be sent. Resolves to false when the chat has moved on from `previousId`. */
 export async function openReply(chat: ChatContent, replyId: string, previousId?: string): Promise<boolean> {
   const { messages } = chat;
   const last = messages.at(-1);
@@ -79,7 +77,7 @@ export async function openReply(chat: ChatContent, replyId: string, previousId?:
 const putToolRun = (chat: Chat, reply: OpenReply, toolCallId: string, run: ToolRun | null) =>
   db.chats.put({ ...chat, openReply: { ...reply, toolRuns: { ...reply.toolRuns, [toolCallId]: run } } });
 
-/** Only 'new' may act. 'started' means a page that is gone acted, or was about to, and never said how it went. */
+// Only 'new' may act: how a 'started' call ended is unknown.
 export async function claimToolRun(
   chatId: string,
   replyId: string,
@@ -94,7 +92,6 @@ export async function claimToolRun(
   return claim ?? 'lost';
 }
 
-/** Resolves to false when the reply was stopped meanwhile. */
 export async function finishToolRun(chatId: string, replyId: string, toolCallId: string, run: ToolRun, boardId: string) {
   const saved = await updateChat(chatId, replyId, (chat) =>
     putToolRun({ ...chat!, boardId }, chat!.openReply!, toolCallId, run),
@@ -102,12 +99,10 @@ export async function finishToolRun(chatId: string, replyId: string, toolCallId:
   return Boolean(saved);
 }
 
-/** Stores the finished answer and stops waiting for it, in one write. */
 export async function endReply(chat: ChatContent, replyId: string): Promise<void> {
   await updateChat(chat.id, replyId, () => putChat(chat));
 }
 
-/** Stops waiting for whatever reply is open, whichever tab reads it. Resolves to its id. */
 export function dropReply(chatId: string): Promise<string | undefined> {
   return db.transaction('rw', db.chats, async () => {
     const openId = (await db.chats.get(chatId))?.openReply?.id;

@@ -32,7 +32,6 @@ const MAX_OUTPUT_TOKENS = 32_000;
 const MAX_CONTEXT_TOKENS = 500_000;
 const COMPACT_AT_TOKENS = MAX_CONTEXT_TOKENS * 0.9;
 const MAX_SERVER_STEPS = 10;
-// Leaves time to end the reply properly before the host cuts it off at `maxDuration`.
 const MAX_REPLY_MS = 285_000;
 
 const ANTHROPIC_OPTIONS = {

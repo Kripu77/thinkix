@@ -3,7 +3,6 @@ import type { AddressInfo } from 'node:net';
 import type { BrowserContext } from '@playwright/test';
 import type { UIMessage, UIMessageChunk } from 'ai';
 
-/** Stops the reply here until `release` is called. */
 export const PAUSE = 'pause';
 export type Script = (UIMessageChunk | typeof PAUSE)[];
 
@@ -13,7 +12,6 @@ interface Reply {
   isDone: boolean;
 }
 
-/** Stands in for the assistant's routes: replies stream, outlive the page that asked, and can be read again. */
 export async function startReplyServer(
   context: BrowserContext,
   writeStep: (step: number, messages: UIMessage[]) => Script,

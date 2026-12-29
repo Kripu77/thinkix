@@ -323,7 +323,6 @@ export function useAgentChat() {
     } catch (err) {
       console.error('Failed to close the reply:', err);
     } finally {
-      // Not before it is stored: a tab that waits for this chat reads it next.
       release?.();
     }
   }, [chat.id]);
@@ -338,7 +337,6 @@ export function useAgentChat() {
     }
   }, [chat.id]);
 
-  /** Stores the request before it is sent, so a reload at any moment after this knows which reply to read again. */
   const prepareRequest = useCallback(async (id: string, latest: UIMessage[]) => {
     if (storedReplyRef.current.response) return { body: {} };
     const previousId = openReplyIdRef.current;
@@ -347,7 +345,7 @@ export function useAgentChat() {
     try {
       isStored = await openReply({ id, boardId: currentBoardRef.current?.id ?? '', messages: latest }, replyId, previousId);
     } catch (error) {
-      // Without a record of this step, a reload would ask for it a second time.
+      // Without a record of this step, a reload would ask for it again.
       if (previousId) throw error;
       return { body: { messages: dropSummarised(latest) } };
     }
@@ -419,7 +417,6 @@ export function useAgentChat() {
     },
   });
 
-  /** `shown` is what this page has of a reply whose connection dropped. */
   const resumeReply = async (shown?: UIMessage[]) => {
     const { signal } = replyRef.current;
     setIsResuming(true);
@@ -453,7 +450,6 @@ export function useAgentChat() {
   });
 
   const resumedChatRef = useRef<OpenChat>(undefined);
-  // A drawing or a command must land on the board it was meant for.
   const isOnItsBoard = Boolean(board) && currentBoard?.id === chat.boardId;
   useEffect(() => {
     if (!chat.openReply || !isOnItsBoard || resumedChatRef.current === chat) return;
