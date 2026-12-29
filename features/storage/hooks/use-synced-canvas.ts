@@ -76,13 +76,13 @@ export function useSyncedCanvas(currentCanvas: PlaitBoard | null): void {
   useEffect(() => (boardId && docId ? holdOpen(boardId) : undefined), [boardId, docId]);
 
   useEffect(() => {
-    if (roomId) leftRoomId.current = roomId;
+    const leftRoom = leftRoomId.current;
+    leftRoomId.current = roomId;
     if (!board || !boardId || !syncBus || !docId || roomId) return;
     const controller = new AbortController();
-    void bindCanvas({ board, boardId, syncBus }, controller.signal, leftRoomId.current).catch((error) =>
+    void bindCanvas({ board, boardId, syncBus }, controller.signal, leftRoom).catch((error) =>
       console.error('Failed to open a synced board:', error),
     );
-    leftRoomId.current = undefined;
     return () => controller.abort();
   }, [board, boardId, docId, roomId, syncBus]);
 }
