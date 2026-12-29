@@ -7,6 +7,7 @@ import type { Folder } from './folder';
 
 const RESOLVED = 'resolved';
 const PREVIEW_LENGTH = 80;
+const MAX_NAME_LENGTH = 50;
 
 interface Location {
   room: AssistantComments;
@@ -46,8 +47,10 @@ async function openThread(path: string[], ctx: CommandContext): Promise<{ room: 
 
 const toLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 
+// Both fields come from the author's browser, so neither proves who wrote the comment.
 function describeAuthor({ authorName, isAssistant }: CommentThread['comments'][number]): string {
-  return isAssistant ? `Thinkix (for ${toLine(authorName)})` : toLine(authorName);
+  const name = JSON.stringify(toLine(authorName).slice(0, MAX_NAME_LENGTH));
+  return isAssistant ? `${name}, posted as Thinkix` : name;
 }
 
 function describePlace({ x, y, elementId }: CommentPlace, { board }: CommandContext): string {
@@ -97,7 +100,7 @@ export const comments: Folder = {
     });
     const header = `${thread.id} | ${thread.isResolved ? 'resolved' : 'open'} | ${describePlace(thread.place, ctx)}`;
     return succeed([header, ...entries].join('\n\n'), {
-      summary: `Read ${describeAuthor(thread.comments[0])}’s comment`,
+      summary: `Read a comment by ${describeAuthor(thread.comments[0])}`,
     });
   },
 
@@ -119,7 +122,7 @@ export const comments: Folder = {
     const { room, thread } = await openThread(path, ctx);
     await room.reply(thread.id, text);
     return succeed(`Replied to ${thread.id} as Thinkix`, {
-      summary: `Replied to ${describeAuthor(thread.comments[0])}’s comment`,
+      summary: `Replied to a comment by ${describeAuthor(thread.comments[0])}`,
     });
   },
 
@@ -131,6 +134,6 @@ export const comments: Folder = {
     }
     await room.setResolved(thread.id, target.isInResolved);
     const verb = target.isInResolved ? 'Resolved' : 'Reopened';
-    return succeed(`${verb} ${thread.id}`, { summary: `${verb} ${describeAuthor(thread.comments[0])}’s comment` });
+    return succeed(`${verb} ${thread.id}`, { summary: `${verb} a comment by ${describeAuthor(thread.comments[0])}` });
   },
 };
