@@ -28,6 +28,7 @@
       "@/features/*": ["./features/*"],
       "@/shared/*": ["./shared/*"],
       "@thinkix/ui": ["./packages/ui/src"],
+      "@thinkix/ui/*": ["./packages/ui/src/*"],
       "@thinkix/ai": ["./packages/ai/src"],
       "@thinkix/ai/models": ["./packages/ai/src/models"],
       "@thinkix/ai/tool-schemas": ["./packages/ai/src/tool-schemas"],
