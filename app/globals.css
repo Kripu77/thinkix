@@ -393,7 +393,8 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Not a short time: then every change of size is one, and the board reads its old size. */
+    transition-duration: 0s !important;
     transition-delay: 0s !important;
   }
 }
