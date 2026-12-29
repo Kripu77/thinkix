@@ -4,6 +4,7 @@ import {
   convertToModelMessages,
   isReasoningUIPart,
   isTextUIPart,
+  RetryError,
   safeValidateUIMessages,
   stepCountIs,
   streamText,
@@ -74,9 +75,10 @@ const readApiKey = () => process.env.ANTHROPIC_API_KEY?.trim();
 
 function describeError(error: unknown): string {
   console.error('[agent]', error);
-  if (!APICallError.isInstance(error)) return 'The assistant stopped unexpectedly. Try again.';
+  const cause = RetryError.isInstance(error) ? error.lastError : error;
+  if (!APICallError.isInstance(cause)) return 'The assistant stopped unexpectedly. Try again.';
 
-  switch (error.statusCode) {
+  switch (cause.statusCode) {
     case 401:
     case 403:
       return 'Anthropic rejected the API key on the server. Check ANTHROPIC_API_KEY.';

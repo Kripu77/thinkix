@@ -14,7 +14,7 @@ const post = (body: unknown) =>
   );
 const failWith = (status: number) =>
   fetchMock.mockImplementation(async () =>
-    Response.json({ type: 'error', error: { type: 'error', message: `secret ${KEY}` } }, { status }),
+    Response.json({ type: 'error', error: { type: 'error', message: `secret ${KEY}` } }, { status, headers: { 'retry-after-ms': '1' } }),
   );
 
 describe('/api/agent', () => {
@@ -58,6 +58,16 @@ describe('/api/agent', () => {
     expect(body.tools.map(({ name }: { name: string }) => name)).toEqual(['draw', 'run', 'web_search', 'ask']);
     expect(stream).toContain('Check ANTHROPIC_API_KEY');
     expect(stream).not.toContain(KEY);
+  });
+
+  it.each([
+    [429, 'Anthropic is limiting requests right now'],
+    [529, 'Anthropic is overloaded right now'],
+  ])('names the reason when Anthropic still answers %i after the retries', async (status, reason) => {
+    failWith(status);
+    const response = await post({ messages: [userMessage('Draw')] });
+    expect(await response.text()).toContain(reason);
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(1);
   });
 
   it.each([
