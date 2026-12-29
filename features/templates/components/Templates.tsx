@@ -2,6 +2,7 @@
 
 import { LayoutIcon } from '@phosphor-icons/react';
 import { useBoard } from '@plait-board/react-board';
+import { PlaitBoard } from '@plait/core';
 import { Button, cn } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { useCommentMode } from '@/features/comments';
@@ -20,6 +21,7 @@ function StartFromTemplate() {
       <Button
         className={cn(THEME.surface.floating, 'pointer-events-auto h-11 px-4 hover:bg-accent')}
         onClick={(event) => void openTemplates('insert', event.currentTarget)}
+        onWheel={({ deltaX, deltaY }) => PlaitBoard.getViewportContainer(board).scrollBy(deltaX, deltaY)}
         variant="ghost"
         {...TEMPLATE_PRELOAD}
       >
