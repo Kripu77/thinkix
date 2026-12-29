@@ -165,10 +165,10 @@ describe('drawing on the board', () => {
     return work;
   };
   const wait = (ms: number) => settle(new Promise((resolve) => setTimeout(resolve, ms)));
-  const draw = (text: string, target = board) => settle(new BoardDrawing(target).finish(text));
+  const draw = (text: string, target = board) => settle(new BoardDrawing(target, crypto.randomUUID()).finish(text));
 
   const stream = async (text: string, chunkSize: number) => {
-    const drawing = new BoardDrawing(board);
+    const drawing = new BoardDrawing(board, 'call');
     for (let end = chunkSize; end < text.length; end += chunkSize) {
       drawing.read(text.slice(0, end));
       await wait(700);
@@ -211,7 +211,7 @@ describe('drawing on the board', () => {
   });
 
   it('stops where it is, without a report, when it is stopped part way', async () => {
-    const drawing = new BoardDrawing(board);
+    const drawing = new BoardDrawing(board, 'call');
     const report = drawing.finish(RIDE_SHARING);
     await wait(400);
     drawing.stop();

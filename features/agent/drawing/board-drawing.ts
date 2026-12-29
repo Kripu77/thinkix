@@ -4,7 +4,6 @@ import {
   RectangleClient,
   Transforms,
   getRectangleByElements,
-  idCreator,
   type PlaitElement,
   type Point,
 } from '@plait/core';
@@ -17,6 +16,7 @@ import {
   getSafeInsertPosition,
   syncElementsForBoardTheme,
 } from '@/features/board/utils';
+import { seedFromId } from '@/features/board/plugins/handdrawn-mode/helpers';
 import { findElement } from '../tools/element-tree';
 import type { RunToolOutput } from '../tools/result-types';
 import { serializeWithDiagram } from '../tools/serializer';
@@ -58,7 +58,6 @@ function contains(outer: RectangleClient, inner: RectangleClient): boolean {
 export class BoardDrawing {
   private parser = new DrawingParser();
   private origin: Point;
-  private ids = new Map<string, string>();
   private written = new Map<string, PlaitElement>();
   private backgroundCount = 0;
   private firstIndex: number;
@@ -72,7 +71,7 @@ export class BoardDrawing {
   private isFollowing = true;
   private view?: RectangleClient;
 
-  constructor(readonly board: PlaitBoard) {
+  constructor(readonly board: PlaitBoard, private toolCallId: string) {
     this.origin = getSafeInsertPosition(board);
     this.firstIndex = board.children.length;
     if (!PlaitBoard.getHost(board)) return;
@@ -143,11 +142,8 @@ export class BoardDrawing {
     this.isFollowing = false;
   };
 
-  private idOf = (key: string): string => {
-    const id = this.ids.get(key) ?? idCreator();
-    this.ids.set(key, id);
-    return id;
-  };
+  // The same drawing read again after a reload gets the same ids, so it finds the shapes it already put down.
+  private idOf = (key: string) => seedFromId(`${this.toolCallId}/${key}`).toString(36);
 
   private start(): Promise<void> {
     this.isStale = true;
@@ -245,6 +241,11 @@ export class BoardDrawing {
       getBoardThemeMode(this.board.theme),
     );
     this.placed = placed.map((item, index) => ({ ...item, element: themed[index] }));
+
+    for (const { key, element } of this.placed) {
+      const existing = !this.written.has(key) && findElement(this.board.children, element.id);
+      if (existing) this.written.set(key, existing.element);
+    }
 
     const moved: { element: PlaitElement; from?: Point[] }[] = [];
     PlaitHistoryBoard.withMerging(this.board, () => {
