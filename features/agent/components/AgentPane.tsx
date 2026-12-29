@@ -20,11 +20,13 @@ import {
 } from '@phosphor-icons/react';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { readAgentConfig, useAgentStore } from '../agent-store';
+import { isCompaction } from '../compaction';
 import { useAgentChat, type PendingDeletion } from '../hooks/use-agent-chat';
 import { usePaneMorph } from '../hooks/use-pane-morph';
 import { AgentQuestions } from './AgentQuestions';
 import { AgentToolRenderer } from './AgentToolRenderer';
 import { ChatHistory } from './ChatHistory';
+import { CompactionPart } from './CompactionPart';
 import { DeleteBoardCard } from './DeleteBoardCard';
 import { UsageNotice, formatResetTime } from './UsageNotice';
 import {
@@ -86,7 +88,7 @@ function findOpenQuestions(reply: UIMessage | undefined) {
 function isBetweenSteps(part: MessagePartData | undefined): boolean {
   if (!part || part.type === 'step-start') return true;
   if (isToolUIPart(part)) return part.state.startsWith('output');
-  return isReasoningUIPart(part) && part.state === 'done';
+  return (isReasoningUIPart(part) || isCompaction(part)) && part.state === 'done';
 }
 
 interface MessagePartProps {
@@ -117,6 +119,7 @@ function SelectionNote({ count, onClear }: { count: number; onClear?: () => void
 }
 
 function MessagePart({ part, isActive, pendingDeletion, onShowDrawing, onAnswer }: MessagePartProps) {
+  if (isCompaction(part)) return <CompactionPart isActive={isActive} part={part} />;
   if (isTextUIPart(part)) {
     return (
       <MessageContent>

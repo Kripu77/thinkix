@@ -40,7 +40,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 ## Rules that are easy to break
 
 - **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY` and `VISITOR_SECRET` are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`.
-- **Conversation history is append-only.** Claude's thinking blocks stop working when earlier turns change, and the prompt cache misses. Board context travels as a data part on each user message, not in the system prompt. The system prompt and tools are one cache shared by everyone, so nothing personal or dated goes in them.
+- **Conversation history is append-only.** Claude's thinking blocks stop working when earlier turns change, and the prompt cache misses. Board context travels as a data part on each user message, not in the system prompt. The system prompt and tools are one cache shared by everyone, so nothing personal or dated goes in them. At 450,000 tokens Claude writes a summary into its own reply. From then on the browser keeps the whole chat but sends only from the summary on. The summary can repeat the system prompt, so never show it.
 - **Screen and board positions** convert through Plait (`toHostPoint`, `toViewBoxPoint` and their inverses). They read the DOM; the stored viewport lags behind panning.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.
 - **Motion** is 150 to 200ms on colour, opacity, shadow and transform only.
