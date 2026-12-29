@@ -5,7 +5,6 @@ export interface Template {
   id: string;
   group: string;
   name: string;
-  icon: string;
   about: string;
   keywords: string;
   /** What the Full version holds. Missing when there is only one version. */

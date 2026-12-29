@@ -10,7 +10,7 @@ const files = readdirSync(BOARDS).map((file) => file.replace('.json', ''));
 describe('template boards', () => {
   it('lists every board that is here, with an icon', () => {
     expect(listBoardFiles().sort()).toEqual(files.sort());
-    expect(TEMPLATES.filter(({ icon }) => !TEMPLATE_ICONS[icon])).toEqual([]);
+    expect(TEMPLATES.filter(({ id }) => !TEMPLATE_ICONS[id])).toEqual([]);
   });
 
   it.each(files)('opens %s', (file) => {

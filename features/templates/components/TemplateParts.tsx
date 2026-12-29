@@ -36,7 +36,7 @@ export function TemplateList({ version, onSelect, ref }: TemplateListProps) {
       {GROUPS.map((group) => (
         <CommandGroup heading={group} key={group}>
           {TEMPLATES.filter((template) => template.group === group).map((template) => {
-            const Icon = TEMPLATE_ICONS[template.icon];
+            const Icon = TEMPLATE_ICONS[template.id];
             return (
               <CommandItem
                 key={template.id}

@@ -3,7 +3,6 @@
     "id": "brainstorm",
     "group": "Ideas",
     "name": "Brainstorm",
-    "icon": "lightbulb",
     "about": "One idea a note, grouped, with dots to vote.",
     "keywords": "sticky notes affinity ideation cluster vote",
     "full": "A 50 minute workshop, from the question to who does what."
@@ -12,7 +11,6 @@
     "id": "what-to-do-first",
     "group": "Ideas",
     "name": "What to do first",
-    "icon": "crosshair",
     "about": "Sort jobs by how much they help and how long they take.",
     "keywords": "priority matrix impact effort eisenhower sticky notes decide"
   },
@@ -20,7 +18,6 @@
     "id": "find-the-cause",
     "group": "Ideas",
     "name": "Find the cause",
-    "icon": "fish-simple",
     "about": "A fishbone with every cause that might be behind one problem.",
     "keywords": "fishbone ishikawa root cause why problem",
     "full": "An hour, from the numbers to one fix and a way to check it."
@@ -29,7 +26,6 @@
     "id": "get-to-know-each-other",
     "group": "Team",
     "name": "Get to know each other",
-    "icon": "hand-waving",
     "about": "Four easy questions for a new team or a first class.",
     "keywords": "icebreaker warm up check-in onboarding class"
   },
@@ -37,7 +33,6 @@
     "id": "team-retro",
     "group": "Team",
     "name": "Team retro",
-    "icon": "clock-counter-clockwise",
     "about": "What went well, what did not, and three things you will do.",
     "keywords": "retrospective sprint review feedback agile sticky notes",
     "full": "75 minutes: old promises, what happened, and one deep look."
@@ -46,7 +41,6 @@
     "id": "task-board",
     "group": "Team",
     "name": "Task board",
-    "icon": "kanban",
     "about": "To do, doing, waiting and done, with one colour for each person.",
     "keywords": "kanban to-do list tracker sticky notes"
   },
@@ -54,7 +48,6 @@
     "id": "project-kickoff",
     "group": "Team",
     "name": "Project kickoff",
-    "icon": "tree-structure",
     "about": "A mind map of the goal, people, plan, scope and risks.",
     "keywords": "mind map plan brief",
     "full": "Goal, scope, people, plan, risks and how you work."
@@ -63,7 +56,6 @@
     "id": "customer-journey",
     "group": "Business",
     "name": "Customer journey",
-    "icon": "path",
     "about": "What one person does, thinks and feels in their first week.",
     "keywords": "user journey map experience ux research",
     "full": "Who it is, what they said, the map, and what to change."
@@ -72,7 +64,6 @@
     "id": "content-plan",
     "group": "Business",
     "name": "Content plan",
-    "icon": "calendar-dots",
     "about": "Two weeks of posts, with a place for spare ideas.",
     "keywords": "social media calendar marketing instagram"
   },
@@ -80,7 +71,6 @@
     "id": "business-on-a-page",
     "group": "Business",
     "name": "Business on a page",
-    "icon": "storefront",
     "about": "Who it is for, what you sell, and what to try first.",
     "keywords": "business model canvas startup lean plan",
     "full": "One customer, rivals, prices, the sums and three tests."
@@ -89,7 +79,6 @@
     "id": "essay-plan",
     "group": "Study",
     "name": "Essay plan",
-    "icon": "notebook",
     "about": "A question, your answer, four points and the proof.",
     "keywords": "student school homework writing outline",
     "full": "A week, from taking the question apart to a last check."
@@ -98,7 +87,6 @@
     "id": "compare-two-things",
     "group": "Study",
     "name": "Compare two things",
-    "icon": "intersect",
     "about": "Two circles for what is different and what is the same.",
     "keywords": "venn diagram similar class lesson"
   },
@@ -106,7 +94,6 @@
     "id": "story-outline",
     "group": "Study",
     "name": "Story outline",
-    "icon": "book-open-text",
     "about": "Six scenes, three people, and the ideas with no place yet.",
     "keywords": "storyboard novel book plot film script"
   },
@@ -114,7 +101,6 @@
     "id": "week-plan",
     "group": "Home",
     "name": "Week plan",
-    "icon": "calendar-check",
     "about": "Three things that matter, then a few notes for each day.",
     "keywords": "weekly planner habit calendar schedule"
   },
@@ -122,7 +108,6 @@
     "id": "trip-plan",
     "group": "Home",
     "name": "Trip plan",
-    "icon": "suitcase-rolling",
     "about": "Mornings, afternoons and evenings, and what to do before you go.",
     "keywords": "travel holiday itinerary vacation"
   },
@@ -130,7 +115,6 @@
     "id": "family-tree",
     "group": "Home",
     "name": "Family tree",
-    "icon": "tree",
     "about": "Three generations, and the questions to ask while you can.",
     "keywords": "genealogy ancestors relatives"
   },
@@ -138,7 +122,6 @@
     "id": "system-design",
     "group": "Engineering",
     "name": "System design",
-    "icon": "circuitry",
     "about": "Five boxes that show where one order goes.",
     "keywords": "architecture cloud diagram",
     "full": "Clients, services and data, with one order followed through."
@@ -147,7 +130,6 @@
     "id": "database-schema",
     "group": "Engineering",
     "name": "Database schema",
-    "icon": "database",
     "about": "Six tables for projects and tasks, and how they join.",
     "keywords": "erd sql tables entity"
   },
@@ -155,7 +137,6 @@
     "id": "sign-in-sequence",
     "group": "Engineering",
     "name": "Sign-in sequence",
-    "icon": "arrows-left-right",
     "about": "Who calls whom when someone signs in with an email link.",
     "keywords": "sequence diagram auth api login"
   },
@@ -163,7 +144,6 @@
     "id": "release-flow",
     "group": "Engineering",
     "name": "Release flow",
-    "icon": "rocket-launch",
     "about": "From merged to live, with a way back at every step.",
     "keywords": "flowchart deploy ci process"
   },
@@ -171,7 +151,6 @@
     "id": "incident-review",
     "group": "Engineering",
     "name": "Incident review",
-    "icon": "siren",
     "about": "What broke, when, why, and what stops it next time.",
     "keywords": "postmortem outage timeline five whys"
   }
