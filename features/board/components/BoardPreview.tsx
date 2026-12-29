@@ -9,10 +9,19 @@ import { withMind } from '@plait/mind';
 import { ReleaseElements } from './ReleaseElements';
 import { addImageRenderer } from '@/features/board/plugins/add-image-renderer';
 import { addTextRenderer } from '@/features/board/plugins/add-text-renderer';
+import { withStickyNote } from '@/features/board/plugins/with-sticky-note';
 import { THINKIX_MIND_THEME_COLORS } from '@/features/board/utils';
 import '@/app/styles/plait-react-board.css';
 
-const PLUGINS: PlaitPlugin[] = [withDraw, withMind, withGroup, withText, addTextRenderer, addImageRenderer];
+const PLUGINS: PlaitPlugin[] = [
+  withDraw,
+  withMind,
+  withGroup,
+  withText,
+  addTextRenderer,
+  addImageRenderer,
+  withStickyNote,
+];
 
 const OPTIONS = {
   readonly: true,
