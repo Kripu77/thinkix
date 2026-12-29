@@ -1,5 +1,6 @@
 import type { RoughSVG } from 'roughjs/bin/svg';
 import type { Options } from 'roughjs/bin/core';
+import { PRIMARY_COLOR } from '@plait/common';
 import { PlaitHistoryBoard, Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
 
 const ROUGHNESS = 1.4;
@@ -25,6 +26,14 @@ const CLEAN_PATH_RE = /^[ML\s\d.e+-]+Z?$/;
 type Point = [number, number];
 
 let currentDrawingElement: PlaitElement | null = null;
+
+// Selection outlines and handles stay crisp; only the drawing itself is sketched.
+const INTERFACE_COLORS = [PRIMARY_COLOR, '#999', '#99999995'];
+
+function isInterfaceDrawing(options: unknown): boolean {
+  const { stroke, fill } = (options ?? {}) as Partial<Options>;
+  return INTERFACE_COLORS.some((color) => color === stroke || color === fill);
+}
 
 export function setCurrentDrawingElement(element: PlaitElement | null): PlaitElement | null {
   const prev = currentDrawingElement;
@@ -59,6 +68,7 @@ export function createRoughSVGProxy(original: RoughSVG): RoughSVG {
         return value;
       }
       return (...args: unknown[]) => {
+        if (isInterfaceDrawing(args.at(-1))) return value.apply(target, args);
         const seed = currentDrawingElement ? seedFromId(currentDrawingElement.id) : 1;
         const scale = CURVE_OR_LINE_METHODS.has(prop) ? 0.35 : 1;
         const handdrawnOptions: Partial<Options> = {
