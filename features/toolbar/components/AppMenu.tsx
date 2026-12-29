@@ -68,6 +68,7 @@ import {
   logger,
 } from '@thinkix/collaboration';
 import { AccountMenuItems, SignInDialog } from '@/features/account';
+import { ProSetup } from '@/features/pro/ProSetup';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
@@ -519,6 +520,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       </DropdownMenu>
 
       <SignInDialog />
+      <ProSetup />
 
       <CommandPalette groups={paletteGroups} open={isPaletteOpen} onOpenChange={setIsPaletteOpen} />
 

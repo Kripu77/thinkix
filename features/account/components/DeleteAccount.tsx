@@ -15,6 +15,7 @@ import { deleteAccount, useAccountStore, useSession } from '../account-store';
 
 export function DeleteAccount() {
   const session = useSession();
+  const paysWithStripe = useAccountStore((state) => state.support?.pro?.source === 'stripe');
   const openSignIn = useAccountStore((state) => state.openSignIn);
   const [isOpen, setIsOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -34,7 +35,7 @@ export function DeleteAccount() {
         });
       }
     } catch {
-      toast.error('Your account was not deleted', { description: 'Nothing changed. Try again in a moment.' });
+      toast.error('Your account was not deleted', { description: 'Try again in a moment.' });
     } finally {
       setIsDeleting(false);
     }
@@ -51,6 +52,7 @@ export function DeleteAccount() {
             <DialogTitle>Delete your account?</DialogTitle>
             <DialogDescription>
               This removes {session.email} from Thinkix and signs you out everywhere. Your boards stay in this browser.
+              {paysWithStripe && ' Pro stops today, without a refund for the time left.'}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

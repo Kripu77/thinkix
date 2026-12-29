@@ -4,6 +4,7 @@ import { useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
 import { HintButton, LogoMark, Toaster, cn } from '@thinkix/ui';
 import { useAccountStore, useSession } from '@/features/account/account-store';
+import { openUpgrade } from '@/features/pro/pro-store';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
 import {
@@ -161,7 +162,12 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
         </RoomContent>
       </main>
       <div className={fade} inert={isInTalk}>
-        <AgentPane onSignIn={isGuest ? openSignIn : undefined} onWidthChange={setAgentWidth} width={agentWidth} />
+        <AgentPane
+          onSignIn={isGuest ? openSignIn : undefined}
+          onUpgrade={openUpgrade}
+          onWidthChange={setAgentWidth}
+          width={agentWidth}
+        />
       </div>
       <Toaster />
     </div>

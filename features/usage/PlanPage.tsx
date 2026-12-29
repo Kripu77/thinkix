@@ -5,7 +5,6 @@ import { DownloadSimpleIcon, MonitorIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { readAgentConfig, useAgentStore } from '@/features/agent/agent-store';
 import { describeMessagesLeft, formatResetDate, getUsedPercent, isUsedUp } from './describe-usage';
-import { SupportButton } from './SupportButton';
 import { UsageMeter } from './UsageMeter';
 
 function MonthlyUsage() {
@@ -87,20 +86,11 @@ function BoardCopy() {
   );
 }
 
-export function PlanPage({ account, badge }: { account?: ReactNode; badge?: ReactNode }) {
+export function PlanPage({ account, plan }: { account: ReactNode; plan: ReactNode }) {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8">
       <h1 className="text-2xl font-semibold tracking-tight">Plan and usage</h1>
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4">
-        <div>
-          <h2 className="flex items-center gap-2 font-semibold">
-            Free
-            {badge}
-          </h2>
-          <p className="text-sm text-muted-foreground">Everything is free while we build.</p>
-        </div>
-        <SupportButton />
-      </section>
+      {plan}
       <section aria-label="Usage this month" className="flex min-h-30 flex-col sm:min-h-24 gap-2.5">
         <MonthlyUsage />
       </section>
