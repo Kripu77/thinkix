@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { GaugeIcon, SignInIcon, SignOutIcon, TagIcon } from '@phosphor-icons/react';
 import { DropdownMenuItem, DropdownMenuLabelItem, toast } from '@thinkix/ui';
 import { signOut, useAccountStore, useSession } from '../account-store';
+import { SupporterBadge } from './SupporterBadge';
 
 const handleSignOut = () =>
   signOut().catch(() =>
@@ -17,7 +18,10 @@ export function AccountMenuItems() {
   return (
     <>
       {session.status === 'signed-in' && (
-        <DropdownMenuLabelItem className="max-w-56 truncate">{session.name || session.email}</DropdownMenuLabelItem>
+        <DropdownMenuLabelItem className="flex max-w-56 items-center gap-2">
+          <span className="truncate">{session.name || session.email}</span>
+          <SupporterBadge />
+        </DropdownMenuLabelItem>
       )}
       <DropdownMenuItem asChild>
         <Link href={`/plan${location.search}`} prefetch={false}>

@@ -19,7 +19,13 @@ const PROVIDERS = [
   { id: 'google', name: 'Google', Icon: GoogleLogoIcon },
 ] as const;
 
-const UNVERIFIED = new Set(['email_not_verified', 'account_not_linked', 'email_not_found']);
+const VERIFY_EMAIL = 'Verify your email address with GitHub or Google, then try again.';
+const REASONS = new Map([
+  ['email_not_verified', VERIFY_EMAIL],
+  ['account_not_linked', VERIFY_EMAIL],
+  ['email_not_found', VERIFY_EMAIL],
+  ['account_already_linked_to_different_user', 'That GitHub account has its own Thinkix account. Sign out, then continue with GitHub.'],
+]);
 
 function reportFailedSignIn(): void {
   const url = new URL(location.href);
@@ -30,10 +36,8 @@ function reportFailedSignIn(): void {
   url.searchParams.delete('error_description');
   history.replaceState(history.state, '', url);
   if (error === 'access_denied') return;
-  toast.error('You are not signed in', {
-    description: UNVERIFIED.has(error)
-      ? 'Verify your email address with GitHub or Google, then sign in again.'
-      : 'Something went wrong on the way back. Try again.',
+  toast.error('Sign-in did not finish', {
+    description: REASONS.get(error) ?? 'Something went wrong on the way back. Try again.',
   });
 }
 
