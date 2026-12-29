@@ -1,5 +1,5 @@
 diff --git a/fesm2022/plait-draw.mjs b/fesm2022/plait-draw.mjs
-index c66478e071aa029f80ab3ca12a09ca5836612d65..a05c6e81258e46f3d2d9a5e63247fe6f052ff43c 100644
+index c66478e071aa029f80ab3ca12a09ca5836612d65..d785e78a54b0280582e4612d0dbf675016e9a616 100644
 --- a/fesm2022/plait-draw.mjs
 +++ b/fesm2022/plait-draw.mjs
 @@ -1403,6 +1403,20 @@ const getCurvePoints = (board, element) => {
@@ -57,9 +57,9 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..a05c6e81258e46f3d2d9a5e63247fe6f
 +    const engine = getEngine(getElementShape(element));
 +    const glyphs = {
 +        x: unwrappedRectangle.x - 8,
-+        y: unwrappedRectangle.y + 4,
++        y: unwrappedRectangle.y - 2,
 +        width: unwrappedRectangle.width + 16,
-+        height: unwrappedRectangle.height - 8
++        height: unwrappedRectangle.height + 4
 +    };
 +    if (RectangleClient.getCornerPoints(glyphs).every((corner) => engine.isInsidePoint(elementRectangle, corner))) {
 +        return unwrappedRectangle;

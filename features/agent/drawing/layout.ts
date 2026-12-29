@@ -48,13 +48,14 @@ const MIN_STEP = 12;
 const MAX_TEXT_WIDTH = 200;
 const INDENT = '\u2002';
 const PADDING: Size = { width: 40, height: 24 };
-// What Plait itself keeps free around the text of a box, both sides together.
-const TEXT_INSET = 12;
+// The least Plait keeps free around the text of a box, both sides together.
+const TEXT_INSET = 8;
 const MIN_SIZE: Size = { width: 88, height: 44 };
 const BLOCK_GAP = 64;
 const TITLE_GAP = 28;
 const GROUP_HEADER = 48;
 const GROUP_INSET = 16;
+const GROUP_PADDING = 24;
 const TITLE_MARGIN = 8;
 const ACTOR_GAP = 64;
 const MESSAGE_GAP = 52;
@@ -92,18 +93,12 @@ const ELK_OPTIONS: LayoutOptions = {
   'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
   'elk.json.shapeCoords': 'ROOT',
   'elk.json.edgeCoords': 'ROOT',
-  'elk.edgeLabels.inline': 'true',
   // Keeps the order things were written in, so the drawing stays put while it grows.
   'elk.layered.considerModelOrder.strategy': 'PREFER_NODES',
   'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
   'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
   'elk.spacing.componentComponent': '48',
   ...SPACING,
-};
-
-const GROUP_OPTIONS: LayoutOptions = {
-  ...SPACING,
-  'elk.padding': `[top=${GROUP_HEADER},left=${GROUP_INSET + 8},bottom=${GROUP_INSET + 8},right=${GROUP_INSET + 8}]`,
 };
 
 const SHAPES: Record<NodeShape, { kind: GeometryShapes; textWidth?: number; grow?: Partial<Size>; scale?: Size }> = {
@@ -137,17 +132,18 @@ function getLeaves({ label, fields }: FlowNode): CustomText[] {
 const getShape = ({ shape: name, fields }: FlowNode) => SHAPES[fields.length > 0 ? 'box' : name];
 
 /** A wrapped word can fit back on its line once the box has padding, so grow until the lines settle. */
-function measureInBox(board: PlaitBoard, leaves: CustomText[], maxWidth: number): Size {
+function measureInBox(board: PlaitBoard, leaves: CustomText[], maxWidth: number, padding: number): Size {
   const text = measure(board, leaves, FONT_SIZE, maxWidth);
-  const room = Math.ceil(text.width) + PADDING.width - TEXT_INSET;
+  const room = Math.ceil(text.width) + padding - TEXT_INSET;
   const settled = measure(board, leaves, FONT_SIZE, room);
-  return settled.width > text.width ? measureInBox(board, leaves, room) : text;
+  return settled.width > text.width ? measureInBox(board, leaves, room, padding) : text;
 }
 
 function getNodeSize(board: PlaitBoard, node: FlowNode): Size {
   const { textWidth = MAX_TEXT_WIDTH, grow, scale = { width: 1, height: 1 } } = getShape(node);
-  const text = measureInBox(board, getLeaves(node), textWidth);
-  const width = (text.width + PADDING.width + (grow?.width ?? 0)) * scale.width;
+  const padding = PADDING.width + (grow?.width ?? 0);
+  const text = measureInBox(board, getLeaves(node), textWidth, padding);
+  const width = (text.width + padding) * scale.width;
   const height = (text.height + PADDING.height + (grow?.height ?? 0)) * scale.height;
   return toEvenSize({ width: Math.max(width, MIN_SIZE.width), height: Math.max(height, MIN_SIZE.height) });
 }
@@ -157,7 +153,7 @@ function drawText(board: PlaitBoard, text: string, [x, y]: Point, fontSize: numb
   const { width, height } = measure(board, leaves, fontSize);
   return createGeometryElement(
     BasicShapes.text,
-    [[x, y], [x + width + PADDING.width, y + height]],
+    [[x, y], [x + width + TEXT_INSET, y + height]],
     richText(leaves, Alignment.left),
   );
 }
@@ -274,7 +270,12 @@ function chooseSides({ nodes, edges, direction }: GraphBlock): Map<FlowEdge, { s
   return sides;
 }
 
-function toElkNode(board: PlaitBoard, node: FlowNode, childrenOf: Map<string | undefined, FlowNode[]>): ElkNode {
+function toElkNode(
+  board: PlaitBoard,
+  node: FlowNode,
+  childrenOf: Map<string | undefined, FlowNode[]>,
+  direction: GraphBlock['direction'],
+): ElkNode {
   const children = childrenOf.get(node.id);
   if (!children) {
     const { width, height } = getNodeSize(board, node);
@@ -292,13 +293,18 @@ function toElkNode(board: PlaitBoard, node: FlowNode, childrenOf: Map<string | u
     };
   }
   const title = measure(board, [{ text: node.label, bold: true }]);
+  // An arrow from above needs room next to the title.
+  const headerWidth = title.width * (direction === 'down' ? 2 : 1) + GROUP_INSET * 3;
+  const elkChildren = children.map((child) => toElkNode(board, child, childrenOf, direction));
+  const widestChild = Math.max(...elkChildren.map(({ width = 0 }) => width));
+  // ELK ignores a minimum size on groups that arrows cross into.
+  const side = Math.ceil(Math.max(GROUP_PADDING, (headerWidth - widestChild) / 2));
   return {
     id: node.id,
-    children: children.map((child) => toElkNode(board, child, childrenOf)),
+    children: elkChildren,
     layoutOptions: {
-      ...GROUP_OPTIONS,
-      'elk.nodeSize.constraints': 'MINIMUM_SIZE',
-      'elk.nodeSize.minimum': `(${Math.ceil(title.width) + GROUP_INSET * 3}, 0)`,
+      ...SPACING,
+      'elk.padding': `[top=${GROUP_HEADER},left=${side},bottom=${GROUP_PADDING},right=${side}]`,
     },
   };
 }
@@ -311,11 +317,12 @@ function toElkEdge(
   sides: { source: Side; target: Side },
 ): ElkExtendedEdge {
   const label = edge.label && measureLabel(board, edge.label);
+  const labelSize = label && toEvenSize({ width: label.width + LABEL_ROOM.width, height: label.height + LABEL_ROOM.height });
   return {
     id: String(index),
     sources: [childrenOf.has(edge.from) ? edge.from : portId(edge.from, sides.source)],
     targets: [childrenOf.has(edge.to) ? edge.to : portId(edge.to, sides.target)],
-    ...(label && { labels: [{ text: edge.label, ...toEvenSize({ width: label.width + LABEL_ROOM.width, height: label.height + LABEL_ROOM.height }) }] }),
+    ...(labelSize && { labels: [{ text: edge.label, ...labelSize, layoutOptions: { 'elk.edgeLabels.inline': 'true' } }] }),
   };
 }
 
@@ -333,7 +340,7 @@ async function layoutFlow(
   const graph = await runElk({
     id: '/',
     layoutOptions: { ...ELK_OPTIONS, 'elk.direction': block.direction === 'right' ? 'RIGHT' : 'DOWN' },
-    children: (childrenOf.get(undefined) ?? []).map((node) => toElkNode(board, node, childrenOf)),
+    children: (childrenOf.get(undefined) ?? []).map((node) => toElkNode(board, node, childrenOf, block.direction)),
     edges: block.edges.map((edge, index) => toElkEdge(board, edge, index, childrenOf, sides.get(edge)!)),
   });
 

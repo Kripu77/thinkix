@@ -1,9 +1,12 @@
+import { DEFAULT_FONT_FAMILY, measureElement } from '@plait/common';
 import { KEY_TO_ELEMENT_MAP, RectangleClient, type PlaitBoard, type Point } from '@plait/core';
 import {
   PlaitDrawElement,
   getArrowLinePoints,
   getArrowLineTextRectangle,
+  getCustomTextRectangle,
   getNearestPoint,
+  getTextRectangle,
   type PlaitArrowLine,
   type PlaitGeometry,
 } from '@plait/draw';
@@ -11,6 +14,7 @@ import {
 const MIN_STRETCH = 12;
 const MIN_CLEARANCE = 7;
 const CORNER = 8;
+const TEXT_MARGIN = 8;
 
 interface Stretch {
   line: PlaitArrowLine;
@@ -42,6 +46,16 @@ export function findFaults(board: PlaitBoard): string[] {
   const lines = board.children.filter((element): element is PlaitArrowLine => PlaitDrawElement.isArrowLine(element));
   const stretches: Stretch[] = [];
   const labels: Stretch[] = [];
+
+  for (const box of boxes) {
+    const { width, height } = rectOf(box);
+    const area = box.shape === 'diamond' ? getCustomTextRectangle(board, box, 0.5) : getTextRectangle(board, box);
+    const text = measureElement(board, box.text!, { fontSize: 14, fontFamily: DEFAULT_FONT_FAMILY }, area.width);
+    const across = (text.width / 2 + TEXT_MARGIN) / (width / 2);
+    const down = text.height / height;
+    const isTight = box.shape === 'diamond' ? across + down > 1 : Math.max(across, down) > 1;
+    if (isTight) faults.push(`the text of ${box.id} is too close to its edge`);
+  }
 
   boxes.forEach((box, index) => {
     for (const other of boxes.slice(index + 1)) {

@@ -101,7 +101,7 @@ HTMLCanvasElement.prototype.getContext = vi.fn((contextId: string) => {
       clearRect: vi.fn(),
       strokeRect: vi.fn(),
       fillText: vi.fn(),
-      measureText: vi.fn(() => ({ width: 0 })),
+      measureText: vi.fn((text: string) => ({ width: text.length * 7 })),
       beginPath: vi.fn(),
       moveTo: vi.fn(),
       lineTo: vi.fn(),
