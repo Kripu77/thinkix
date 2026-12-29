@@ -1,4 +1,5 @@
 import type { PlaitTheme, Viewport } from '@plait/core';
+import type { UIMessage } from 'ai';
 import Dexie, { Table } from 'dexie';
 
 export interface BoardDto {
@@ -16,9 +17,20 @@ export interface MetadataDto {
   value: string;
 }
 
+export interface ChatDto {
+  id: string;
+  title: string;
+  boardId: string;
+  messages: UIMessage[];
+  updatedAt: number;
+}
+
+export const CHAT_SUMMARY_INDEX = '[updatedAt+title+id+boardId]';
+
 export class ThinkixDB extends Dexie {
   boards!: Table<BoardDto, string>;
   metadata!: Table<MetadataDto, string>;
+  chats!: Table<ChatDto, string>;
 
   constructor() {
     super('thinkix-storage-v2');
@@ -26,6 +38,7 @@ export class ThinkixDB extends Dexie {
       boards: 'id, name, updatedAt',
       metadata: 'key',
     });
+    this.version(2).stores({ chats: `id, ${CHAT_SUMMARY_INDEX}` });
   }
 }
 
