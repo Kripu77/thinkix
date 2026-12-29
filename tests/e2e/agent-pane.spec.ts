@@ -100,6 +100,13 @@ test('opens an image only when asked, once, smaller and on the board colour, and
   await (await choosing).setFiles({ name: 'half.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(PICTURE) });
   await expect.poll(async () => (await savedBoards(page))[0].elements.length).toBe(1);
 
+  const host = page.locator('.board-host-svg');
+  const board = await host.evaluate((element) => getComputedStyle(element).backgroundColor);
+  // A tab in the background has not painted the board yet.
+  await host.evaluate((element) => {
+    window.requestAnimationFrame = () => 0;
+    element.style.removeProperty('background-color');
+  });
   await send(page, 'What is in the picture?');
   const messages = page.getByTestId('agent-message-list');
   await expect(messages).toContainText('Half red.');
@@ -112,7 +119,6 @@ test('opens an image only when asked, once, smaller and on the board colour, and
     const [red, green, blue, alpha] = context.getImageData(1900, 500, 1, 1).data;
     return { size: [bitmap.width, bitmap.height], corner: `rgb(${red}, ${green}, ${blue})`, alpha };
   }, image);
-  const board = await page.locator('[data-board="true"] .plait-board-container').evaluate((host) => getComputedStyle(host).backgroundColor);
   expect(seen).toEqual({ size: [2000, 1000], corner: board, alpha: 255 });
 
   await page.reload();

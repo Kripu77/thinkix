@@ -1,4 +1,6 @@
-import { PlaitBoard } from '@plait/core';
+import type { PlaitBoard } from '@plait/core';
+import { getBoardThemeMode, getGridColors } from '@thinkix/shared';
+import { getGridConfig } from '@/features/board/grid';
 import { loadBitmap, readFileAsURL } from '@/features/board/plugins/add-image-interactions';
 
 const LONGEST_SIDE = 2000;
@@ -12,7 +14,7 @@ export async function readImage(board: PlaitBoard, url: string): Promise<string>
   canvas.height = Math.max(1, Math.round(image.height * scale));
 
   const context = canvas.getContext('2d')!;
-  context.fillStyle = PlaitBoard.getHost(board).style.backgroundColor;
+  context.fillStyle = getGridColors(getGridConfig(board).type, getBoardThemeMode(board.theme)).background;
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
