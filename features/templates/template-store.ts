@@ -10,13 +10,12 @@ interface TemplateStore {
   isOpen: boolean;
   purpose: Purpose;
   opener: HTMLElement | null;
-  /** Missing until someone chooses, which means the first in the list. */
   chosenId?: string;
   version: Version;
   close: () => void;
 }
 
-/** The key that closed the gallery may still be held when the focus goes back to a button. */
+// The key that closed the gallery may still be held.
 function ignoreHeldKey(): void {
   const pressedAgain = new AbortController();
   const handleKeyDown = (event: KeyboardEvent) => {
@@ -63,7 +62,6 @@ export async function openTemplates(purpose: Purpose, opener: HTMLElement | null
   }
 }
 
-/** Changes the open dialog into the drawer, or back, when the window crosses the phone width. */
 export function followWindowWidth(): () => void {
   const swapGallery = async () => {
     const wasPhone = isPhone();
@@ -75,7 +73,6 @@ export function followWindowWidth(): () => void {
   return () => query.removeEventListener('change', swapGallery);
 }
 
-/** False while the gallery only changes between dialog and drawer. */
 export function getReturnFocus(): HTMLElement | null | false {
   const { isOpen, opener } = useTemplateStore.getState();
   return !isOpen && opener;

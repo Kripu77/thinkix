@@ -18,7 +18,7 @@ function StartFromTemplate({ isGalleryOpen }: { isGalleryOpen: boolean }) {
   const isDrawing = isPlacing || !['select', 'hand'].includes(state.activeTool);
   if (board !== drawnBoard || board.children.length > 0 || isDrawing) return null;
 
-  // Inside the board's own scroll area, so that the wheel over the button still moves and zooms the board.
+  // Inside the scroll area, so the wheel still moves and zooms the board.
   return createPortal(
     <div className={cn('pointer-events-none sticky bottom-0 left-0 h-0', isGalleryOpen && 'invisible')}>
       <div className="absolute inset-x-0 bottom-[50dvh] grid translate-y-1/2 justify-items-center gap-3">

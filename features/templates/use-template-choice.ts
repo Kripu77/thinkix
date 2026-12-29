@@ -64,7 +64,6 @@ export function useTemplateChoice({ isPaused = false } = {}) {
   };
 
   const applyTemplate = () => {
-    // The gallery keeps taking keys while it fades out.
     if (!template || !elements || !useTemplateStore.getState().isOpen) return;
     close();
     if (purpose === 'create') void create(template.name, elements);

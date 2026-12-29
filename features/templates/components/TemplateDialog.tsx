@@ -13,7 +13,7 @@ export function TemplateDialog() {
   const { about, actionLabel, applyTemplate, choose, elements, id, isPending, title, version } = choice;
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    // Safari ends the composition first, and tells the Enter that accepted a word only by its 229.
+    // Safari marks the Enter that accepted a word only by its 229.
     const isComposing = event.nativeEvent.isComposing || event.keyCode === 229;
     if (event.key !== 'Enter' || isComposing) return;
     event.preventDefault();

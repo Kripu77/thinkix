@@ -28,7 +28,7 @@ export function TemplateList({ version, onSelect, ref }: TemplateListProps) {
   return (
     <CommandList
       className="max-h-none min-h-0 flex-1 overscroll-contain"
-      // Search would lose focus before the click, and the list would move away under the finger.
+      // Search would lose focus before the click.
       onMouseDown={(event) => event.preventDefault()}
       ref={ref}
     >
@@ -59,7 +59,6 @@ export function TemplateList({ version, onSelect, ref }: TemplateListProps) {
 export function TemplatePreview({ elements, isPending, previewRef, retry, template, theme }: TemplateChoice) {
   if (elements) {
     return (
-      // Search keeps the focus while someone looks around, so arrows and Enter go on working.
       <div className="relative h-full" onMouseDown={(event) => event.preventDefault()}>
         <BoardPreview elements={elements} ref={previewRef} theme={theme} />
       </div>
@@ -89,7 +88,6 @@ export function VersionToggle({ setVersion, template, version }: TemplateChoice)
     <ToggleGroup
       aria-label="Version"
       className="flex gap-0.5"
-      // Search keeps the focus, so arrows and Enter go on working.
       onMouseDown={(event) => event.preventDefault()}
       onValueChange={setVersion}
       value={version}

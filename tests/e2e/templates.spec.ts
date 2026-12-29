@@ -43,7 +43,6 @@ function readBoardTexts(): string[] {
   const texts: string[] = [];
   for (const file of readdirSync(BOARDS)) {
     JSON.parse(readFileSync(`${BOARDS}/${file}`, 'utf8'), (key, value) => {
-      // The app says shorter things of its own, such as "Signed in".
       if (key === 'text' && typeof value === 'string' && value.length > 24) texts.push(value);
       return value;
     });
@@ -272,7 +271,6 @@ test.describe('on a phone', () => {
     await expect.poll(() => elementCount(page)).toBe(113);
 
     await openFromMenu(page);
-    // A trial tap waits until the drawer has stopped sliding.
     await insert.tap({ trial: true });
     const above = (await preview(page).boundingBox())!.y;
     await dragDown(page, preview(page), 60);

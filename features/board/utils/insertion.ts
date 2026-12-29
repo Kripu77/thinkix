@@ -242,7 +242,6 @@ function getScale(from: Point[], to: Point[]): string {
   return `${x}, ${y}`;
 }
 
-/** The view that shows all of `drawn` in a board of size `container`, between the toolbars. */
 export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'width' | 'height'>): Viewport {
   const clear = { width: container.width - SCREEN_EDGE * 2, height: container.height - TOOLBAR_HEIGHT * 2 };
   const bounds = getElementsRectangle(drawn, drawn.children);

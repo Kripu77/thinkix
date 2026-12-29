@@ -35,7 +35,7 @@ export function PreviewDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        // It only fades in, because Plait measures the preview as drawn and would fit it to the smaller size.
+        // Only fades, because Plait measures the preview as drawn.
         className="flex h-[min(720px,90dvh)] max-w-5xl flex-col gap-0 overflow-hidden p-0 zoom-in-100"
         onCloseAutoFocus={onCloseAutoFocus}
       >

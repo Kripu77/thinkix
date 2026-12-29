@@ -63,7 +63,6 @@ const TEXT_MARKS = [
   { mark: 'strike', label: 'Strikethrough', Icon: TextStrikethroughIcon },
 ] as const;
 
-// The main toolbar is at the top, so this one stays below it.
 const CLEAR_SPACE = { top: 72, right: 8, bottom: 8, left: 8 };
 
 const SEPARATOR = cn(THEME.toolbar.separator, 'max-sm:hidden');
