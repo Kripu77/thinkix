@@ -371,7 +371,8 @@ export function insertElementsSafely(board: PlaitBoard, elements: PlaitElement[]
   board.insertFragment(
     { elements: structuredClone(elements) },
     getSafeInsertPosition(board),
-    WritableClipboardOperationType.paste
+    // A paste would put a mind map inside whatever is selected.
+    WritableClipboardOperationType.duplicate
   );
   focusAndRevealElements(board, board.children.slice(previousCount));
 }
