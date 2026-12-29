@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createBoard, idCreator, withHistory, type PlaitBoard, type PlaitElement } from '@plait/core';
+import { createBoard, idCreator, withHistory, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
 import { withDraw } from '@plait/draw';
 import { executeRun, type RunOptions } from '@/features/agent/tools/run-tool';
 import { parseChain, parseCommand } from '@/features/agent/tools/chain-parser';
@@ -529,8 +529,23 @@ describe('element commands', () => {
     });
     expect((await run('cat arrow a', board)).text).toMatch(/line:arrow "Send it" id:a -> id:c[^]*shape:a diamond "a"/);
 
+    await run('patch arrow to=a from=b', board);
+    expect(board.children[3]).toMatchObject({ source: { boundId: 'b' }, target: { boundId: 'a' } });
     await run('patch arrow text=""', board);
     expect(board.children[3].texts).toEqual([]);
+  });
+
+  it('keeps an arrow coming in off the side another arrow leaves from', async () => {
+    const line = (id: string, from: string, to: string, points: Point[]) => ({
+      id, type: 'arrow-line', shape: 'elbow', points, texts: [],
+      source: { boundId: from, connection: [1, 0.5], marker: 'none' }, target: { boundId: to, connection: [0, 0.5], marker: 'arrow' },
+    }) as PlaitElement;
+    const board = withDraw(createTestBoard([
+      shape('a'), shape('b', 'b', { points: [[300, 0], [400, 100]] }), shape('c', 'c', { points: [[600, 0], [700, 100]] }),
+      line('out', 'a', 'b', [[100, 50], [300, 50]]), line('back', 'b', 'c', [[400, 50], [600, 50]]),
+    ]));
+    await run('patch back to=a', board);
+    expect(board.children[4].target).toMatchObject({ boundId: 'a', connection: [0.5, 0] });
   });
 
   it.each([

@@ -84,7 +84,7 @@ function getPropertyUpdate(
     case 'to': {
       const box = findElement(board.children, value)?.element;
       if (!box) return { warning: `${key}: ${value}: No such element` };
-      return orWarn(attachEnd(element, key === 'from' ? 'source' : 'target', box));
+      return orWarn(attachEnd(board, element, key === 'from' ? 'source' : 'target', box));
     }
     default:
       return { warning: `unknown property: ${key}. ${PROPERTIES}` };

@@ -75,13 +75,25 @@ export function resize(element: PlaitElement, width: number, height: number): Pa
   return { points: [[x, y], [x + width, y + height]], ...('autoSize' in element && { autoSize: false }) };
 }
 
-/** Joins one end of an arrow to the middle of the side of `box` nearest its other end. */
-export function attachEnd(arrow: PlaitElement, end: 'source' | 'target', box: PlaitElement): Partial<PlaitElement> | null {
+/** Joins one end of an arrow to the nearest side of `box`, off the sides where arrows run the other way. */
+export function attachEnd(
+  board: PlaitBoard,
+  arrow: PlaitElement,
+  end: 'source' | 'target',
+  box: PlaitElement,
+): Partial<PlaitElement> | null {
   if (!PlaitDrawElement.isArrowLine(arrow) || !PlaitDrawElement.isGeometry(box)) return null;
   const isSource = end === 'source';
   const other = isSource ? arrow.points[arrow.points.length - 1] : arrow.points[0];
-  const distance = ([x, y]: Point) => Math.hypot(x - other[0], y - other[1]);
-  const sides = RectangleClient.getEdgeCenterPoints(RectangleClient.getRectangleByPoints(box.points));
-  const [side] = sides.toSorted((a, b) => distance(a) - distance(b));
+  const rect = RectangleClient.getRectangleByPoints(box.points);
+  const opposite = board.children
+    .filter((element) => PlaitDrawElement.isArrowLine(element) && element.id !== arrow.id)
+    .map((line) => line[isSource ? 'target' : 'source'])
+    .filter(({ boundId, connection }) => boundId === box.id && connection)
+    .map(({ connection }) => RectangleClient.getConnectionPoint(rect, connection));
+  const distance = ([x, y]: Point, [toX, toY]: Point) => Math.hypot(x - toX, y - toY);
+  const isTaken = (side: Point) => opposite.some((point) => distance(point, side) < 1);
+  const sides = RectangleClient.getEdgeCenterPoints(rect).toSorted((a, b) => distance(a, other) - distance(b, other));
+  const side = sides.find((candidate) => !isTaken(candidate)) ?? sides[0];
   return { points: isSource ? [side, other] : [other, side], [end]: attach(box, side, arrow[end].marker) };
 }
