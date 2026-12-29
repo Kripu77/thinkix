@@ -3,6 +3,7 @@ import {
   BoardTransforms,
   PlaitBoard,
   PlaitGroupElement,
+  PlaitHistoryBoard,
   Transforms,
   cacheSelectedElements,
   deleteFragment,
@@ -102,6 +103,25 @@ it('frees an item as soon as it is out, because the board is saved during the dr
   await point(board, 'pointerup', [230, 160]);
   expect(find(board, 'a').frameId).toBe('f');
   expect(steps(board)).toBe(1);
+});
+
+it('leaves an item alone that someone else takes out of a frame while it moves', async () => {
+  const board = await render([frame('f', [100, 100]), stroke('taken', [150, 150], 'f'), stroke('kept', [300, 150], 'f')]);
+  await point(board, 'pointerdown', [250, 100]);
+  await point(board, 'pointermove', [500, 100]);
+
+  const taken = stroke('taken', [150, 800]);
+  await act(async () => {
+    const index = board.children.findIndex(({ id }) => id === 'taken');
+    PlaitHistoryBoard.withoutSaving(board, () =>
+      Transforms.setNode(board, { points: taken.points, frameId: undefined }, [index]),
+    );
+  });
+  await point(board, 'pointermove', [850, 100]);
+  await point(board, 'pointerup', [850, 100]);
+
+  expect(find(board, 'taken').points).toEqual(taken.points);
+  expect(find(board, 'kept').points?.[0]).toEqual([900, 150]);
 });
 
 it('moves a frame with its contents and never collects what it passes over', async () => {

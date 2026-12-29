@@ -42,8 +42,9 @@ function adjustToFrames(board: PlaitBoard, operation: PlaitOperation): PlaitOper
 }
 
 export function withFrameMembers(board: PlaitBoard): PlaitBoard {
-  const { apply, onChange, afterChange, globalPointerMove, globalPointerUp, keyDown, keyUp } = board;
+  const { apply, onChange, afterChange, pointerDown, globalPointerMove, globalPointerUp, keyDown, keyUp } = board;
   let isNudging = false;
+  let childrenAtPress = board.children;
 
   const lightUp = (lit: (Frame | undefined)[]) => {
     for (const frame of getFrames(board)) {
@@ -53,8 +54,22 @@ export function withFrameMembers(board: PlaitBoard): PlaitBoard {
     }
   };
 
+  // Plait keeps moving what it picked up at the press, also what someone else took out of the frame since.
+  const isTakenOut = ({ id, frameId }: PlaitElement) => {
+    const frameIdAtPress = childrenAtPress.find((element) => element.id === id)?.frameId;
+    return (
+      frameIdAtPress !== undefined &&
+      frameIdAtPress !== frameId &&
+      getMovingElements(board).some((element) => element.id === frameIdAtPress)
+    );
+  };
+
   board.apply = (operation) => {
     const isUndoing = PlaitHistoryBoard.isSaving(board) === false;
+    if (operation.type === 'set_node' && operation.path.length === 1 && !isUndoing) {
+      const element = board.children[operation.path[0]];
+      if ('points' in operation.newProperties && isTakenOut(element)) return;
+    }
     const adjusted = isUndoing ? operation : adjustToFrames(board, operation);
     const isStill = adjusted.type === 'move_node' && Path.equals(adjusted.path, adjusted.newPath);
     if (!isStill) apply(adjusted);
@@ -78,6 +93,11 @@ export function withFrameMembers(board: PlaitBoard): PlaitBoard {
       // Plait drops the operations of this change once it returns. The board can be saved before the pointer lifts.
       queueMicrotask(() => settleMoved(board, moving));
     }
+  };
+
+  board.pointerDown = (event) => {
+    childrenAtPress = board.children;
+    pointerDown(event);
   };
 
   board.globalPointerMove = (event) => {
