@@ -71,7 +71,7 @@ function FollowerCount({ count }: { count: number }) {
     <Hint label={label}>
       <span
         aria-label={label}
-        className="flex items-center gap-1.5 px-2 text-sm text-muted-foreground tabular-nums"
+        className="flex items-center gap-1.5 px-2 text-sm text-muted-foreground max-sm:px-1 tabular-nums"
         data-testid="follower-count"
         role="status"
       >
@@ -184,7 +184,7 @@ export function TalkBar({
         >
           <CaretRightIcon />
         </BarButton>
-        <div className={THEME.toolbar.separator} />
+        <div className={cn(THEME.toolbar.separator, 'max-sm:hidden')} />
         <BarButton isPressed={isLaserOn} label="Laser" onClick={onToggleLaser} shortcut="K">
           <LaserBeamIcon />
         </BarButton>
@@ -192,10 +192,10 @@ export function TalkBar({
           <ChatCircleIcon />
         </BarButton>
         <FullscreenButton />
-        <div className={THEME.toolbar.separator} />
+        <div className={cn(THEME.toolbar.separator, 'max-sm:hidden')} />
         {session && <FollowerCount count={session.followerCount} />}
         <Hint label="End the talk" shortcut="Esc">
-          <Button className="h-9 px-3 max-sm:h-10" onClick={onEnd} variant="ghost">
+          <Button className="h-9 px-3 max-sm:h-10 max-sm:px-2" onClick={onEnd} variant="ghost">
             End
           </Button>
         </Hint>
