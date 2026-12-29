@@ -1,10 +1,15 @@
 import {
   BoardTransforms,
+  getElementsInGroupByElement,
   PlaitBoard,
   RectangleClient,
+  Transforms,
   type PlaitElement,
   type Point,
 } from '@plait/core';
+import { PlaitDrawElement } from '@plait/draw';
+import { attach } from '@thinkix/mermaid-to-thinkix/elements';
+import { findElement } from './element-tree';
 
 const GAP = 30;
 const GRID_SIZE = 20;
@@ -52,4 +57,31 @@ export function panToElement(board: PlaitBoard, element: PlaitElement): void {
     ]);
   } catch {
   }
+}
+
+/** Moves what a drag would: the whole group it is in, or only this element. */
+export function moveTo(board: PlaitBoard, element: PlaitElement, [x, y]: Point) {
+  const from = RectangleClient.getRectangleByPoints(element.points!);
+  for (const { id, points } of getElementsInGroupByElement(board, element)) {
+    const match = points && findElement(board.children, id);
+    if (!match) continue;
+    Transforms.setNode(board, { points: points.map(([px, py]) => [px + x - from.x, py + y - from.y]) }, match.path);
+  }
+}
+
+export function resize(element: PlaitElement, width: number, height: number): Partial<PlaitElement> | null {
+  if (!PlaitDrawElement.isGeometry(element) && !PlaitDrawElement.isImage(element)) return null;
+  const { x, y } = RectangleClient.getRectangleByPoints(element.points);
+  return { points: [[x, y], [x + width, y + height]], ...('autoSize' in element && { autoSize: false }) };
+}
+
+/** Joins one end of an arrow to the middle of the side of `box` nearest its other end. */
+export function attachEnd(arrow: PlaitElement, end: 'source' | 'target', box: PlaitElement): Partial<PlaitElement> | null {
+  if (!PlaitDrawElement.isArrowLine(arrow) || !PlaitDrawElement.isGeometry(box)) return null;
+  const isSource = end === 'source';
+  const other = isSource ? arrow.points[arrow.points.length - 1] : arrow.points[0];
+  const distance = ([x, y]: Point) => Math.hypot(x - other[0], y - other[1]);
+  const sides = RectangleClient.getEdgeCenterPoints(RectangleClient.getRectangleByPoints(box.points));
+  const [side] = sides.toSorted((a, b) => distance(a) - distance(b));
+  return { points: isSource ? [side, other] : [other, side], [end]: attach(box, side, arrow[end].marker) };
 }

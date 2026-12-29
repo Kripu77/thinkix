@@ -110,6 +110,8 @@ describe('run-tool mind map flow', () => {
         {
           id: 'trip-divider',
           type: 'arrow-line',
+          source: {},
+          target: {},
           groupId: 'class-group-trip',
           strokeColor: '#9370DB',
         } as PlaitElement,
@@ -511,9 +513,29 @@ describe('element commands', () => {
     expect(board.children.slice(1).map(({ points }) => points?.[0])).toEqual([[100, 0], [120, 20], [0, 0]]);
   });
 
+  it('changes the shape of a box, and which boxes an arrow joins, without replacing them', async () => {
+    const board = withDraw(createTestBoard([
+      shape('a'), shape('b', 'b', { points: [[300, 0], [400, 100]] }), shape('c', 'c', { points: [[300, 300], [400, 400]] }),
+      { id: 'arrow', type: 'arrow-line', shape: 'elbow', points: [[100, 50], [200, 50], [300, 50]], texts: [], source: { boundId: 'a', connection: [1, 0.5], marker: 'none' }, target: { boundId: 'b', connection: [0, 0.5], marker: 'arrow' } } as PlaitElement,
+    ]));
+    expectSuccess(await run('patch a shape=diamond && patch arrow to=shape:c text="Send it"', board));
+    expect(board.children.map(({ id }) => id)).toEqual(['a', 'b', 'c', 'arrow']);
+    expect(board.children[0].shape).toBe('diamond');
+    expect(board.children[3]).toMatchObject({
+      source: { boundId: 'a', connection: [1, 0.5], marker: 'none' },
+      target: { boundId: 'c', connection: [0.5, 0], marker: 'arrow' },
+      points: [[100, 50], [350, 300]],
+      texts: [{ position: 0.5, text: { children: [{ text: 'Send it' }] } }],
+    });
+    expect((await run('cat arrow a', board)).text).toMatch(/line:arrow "Send it" id:a -> id:c[^]*shape:a diamond "a"/);
+
+    await run('patch arrow text=""', board);
+    expect(board.children[3].texts).toEqual([]);
+  });
+
   it.each([
     'a at=700', 'a at=left,20', 'a size=0x50', 'a size=-5x50',
-    'arrow at=5,5', 'arrow size=5x5', 'branch at=5,5', 'map size=5x5',
+    'arrow at=5,5', 'arrow size=5x5', 'arrow to=nope', 'arrow from=arrow', 'a to=a', 'a shape=blob', 'a shape=toString', 'arrow shape=pill', 'branch at=5,5', 'map size=5x5',
   ])('changes nothing for patch %s', async (assignment) => {
     const elements = [
       shape('a'),

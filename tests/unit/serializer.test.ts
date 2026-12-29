@@ -27,13 +27,13 @@ describe('serializeElement', () => {
   it.each<[PlaitElement, string, string]>([
     [
       shape('s', 'Box', { points: POINTS }),
-      'shape:s rect "Box"',
-      'shape:s rect "Box" at 100,200 size 200x200',
+      'shape:s rectangle "Box"',
+      'shape:s rectangle "Box" at 100,200 size 200x200',
     ],
     [
       shape('s', 'Go', { shape: 'terminal', points: POINTS }),
-      'shape:s terminal "Go"',
-      'shape:s terminal "Go" at 100,200 size 200x200',
+      'shape:s pill "Go"',
+      'shape:s pill "Go" at 100,200 size 200x200',
     ],
     [
       shape('n', 'Note', { fill: '#FFEAA7', points: POINTS }),
@@ -89,8 +89,8 @@ describe('grouped output', () => {
     expect(output.split('\n')).toEqual([
       'diagram:a (2 shapes, 1 line)',
       '  shapes:',
-      '    shape:a rect "a"',
-      '    shape:b rect "b"',
+      '    shape:a rectangle "a"',
+      '    shape:b rectangle "b"',
       '  lines:',
       '    line:l id:a -> id:b',
       'sticky:n "Note" color:yellow',
@@ -121,8 +121,8 @@ describe('grouped output', () => {
 
   it('names the diagram an element belongs to', () => {
     expect(serializeWithDiagram([connected[0], shape('alone')], connected)).toEqual([
-      'shape:a rect "a"\n  in diagram:a (2 shapes, 1 line)',
-      'shape:alone rect "alone"',
+      'shape:a rectangle "a"\n  in diagram:a (2 shapes, 1 line)',
+      'shape:alone rectangle "alone"',
     ]);
   });
 });

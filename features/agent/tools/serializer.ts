@@ -2,6 +2,7 @@ import { RectangleClient, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { Node, type Descendant } from 'slate';
 import { STICKY_FILL_TO_COLOR } from '@/shared/constants';
+import { getShapeName } from '../drawing/shapes';
 import { detectDiagrams, resolveLineEnds } from './connection-graph';
 
 type Detail = 'summary' | 'full';
@@ -23,11 +24,6 @@ export interface TextBody {
 
 const ICON = /[\ue000-\uf8ff]\u2002?/g;
 const MAX_LISTED_ELEMENTS = 100;
-
-const SHAPE_ALIASES: Record<string, string> = {
-  [BasicShapes.rectangle]: 'rect',
-  [BasicShapes.roundRectangle]: 'roundRect',
-};
 
 const ELEMENT_REFERENCE_PREFIXES = new Set([
   'shape',
@@ -70,7 +66,7 @@ function getStickyColor(element: PlaitElement): string | undefined {
 }
 
 export function getTextBody(element: PlaitElement): TextBody | undefined {
-  const body = getElementCategory(element) === 'mind' ? element.data?.topic : element.text;
+  const body = { mind: element.data?.topic, line: element.texts?.[0]?.text }[getElementCategory(element)] ?? element.text;
   return Array.isArray(body?.children) ? body : undefined;
 }
 
@@ -114,7 +110,7 @@ function getPlace({ points }: PlaitElement, detail: Detail): string {
 
 function serializeGeometry(element: PlaitElement, detail: Detail): string {
   const category = getElementCategory(element);
-  const alias = category === 'shape' ? ` ${SHAPE_ALIASES[element.shape] ?? element.shape ?? 'rect'}` : '';
+  const alias = category === 'shape' ? ` ${getShapeName(element.shape) ?? element.shape}` : '';
   const stickyColor = category === 'sticky' ? ` color:${getStickyColor(element)}` : '';
 
   const formatting = detail === 'full' ? getTextFormatting(element) : '';
@@ -161,7 +157,8 @@ export function serializeElement(
     case 'line': {
       const { sourceId, targetId } = resolveLineEnds(element, allElements);
       const ends = sourceId && targetId ? `id:${sourceId} -> id:${targetId}` : '(unconnected)';
-      return `line:${element.id} ${ends}${annotations}`;
+      const label = getElementText(element);
+      return `line:${element.id}${label && ` "${label}"`} ${ends}${annotations}`;
     }
     default:
       return `${element.type}:${element.id}${getPlace(element, detail)}${annotations}`;

@@ -1,33 +1,20 @@
-import { DEFAULT_FONT_FAMILY, measureElement } from '@plait/common';
-import {
-  getElementsInGroupByElement,
-  RectangleClient,
-  Transforms,
-  type PlaitBoard,
-  type PlaitElement,
-  type Point,
-} from '@plait/core';
-import { BasicShapes, PlaitDrawElement } from '@plait/draw';
+import { Transforms, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
+import { BasicShapes } from '@plait/draw';
 import { isStickyColorName } from '@/features/board/utils';
 import { STICKY_COLORS } from '@/shared/constants';
 import { isPlainColor } from '@thinkix/shared';
+import { getShapeKind, SHAPE_NAMES } from '../../drawing/shapes';
 import { describeElements } from '../describe';
 import { findElement, walkElements } from '../element-tree';
+import { attachEnd, moveTo, resize } from '../placement';
 import {
   getElementCategory,
   getElementText,
-  getTextBody,
   serializeWithDiagram,
-  type TextBody,
-  type TextLeaf,
 } from '../serializer';
+import { rewrite, styleText, type Properties } from '../text-edit';
 import { fail, succeed, type CommandSpec } from './command';
 
-type Properties = Record<string, unknown>;
-
-const LABEL_FONT_SIZE = 14;
-const LABEL_INSET = 8;
-const MAX_LABEL_WIDTH = 720;
 const COLOR_PROPERTIES = ['fill', 'stroke', 'textColor'];
 const POSITION = /^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/;
 const SIZE = /^([1-9]\d*)x([1-9]\d*)$/;
@@ -36,6 +23,8 @@ const PROPERTIES = `Properties:
   text=<string>         — update text content
   at=<x>,<y>            — move the top left corner here, as cat shows it
   size=<width>x<height> — resize, keeping the top left corner
+  shape=<name>          — ${SHAPE_NAMES.join(', ')}
+  from=<id>, to=<id>    — join an arrow to another box
   fill=<hex>            — update fill color (hex)
   stroke=<hex>          — update stroke/border color (hex)
   color=<name>          — set sticky note color (yellow, blue, green, pink, purple, orange)
@@ -50,72 +39,6 @@ const TEXT_MARKS: Record<string, string> = {
   strike: 'strike',
 };
 
-function withTextBody(element: PlaitElement, body: TextBody): Properties {
-  return getElementCategory(element) === 'mind'
-    ? { data: { ...element.data, topic: body } }
-    : { text: body };
-}
-
-const ONLY_ICONS = /^[\ue000-\uf8ff\u2002]+$/;
-
-/** Keeps an icon in front, and the look of the first line and of the lines below it. */
-function replaceWords(leaves: TextLeaf[], text: string): TextLeaf[] {
-  const iconCount = leaves.findIndex((leaf) => !ONLY_ICONS.test(leaf.text));
-  const icons = iconCount < 0 ? leaves : leaves.slice(0, iconCount);
-  const [title, details] = leaves.slice(icons.length);
-  const [lineStart] = /^\n\u2002*/.exec(details?.text ?? '') ?? [];
-  const titleEnd = lineStart ? text.indexOf('\n') : -1;
-  if (titleEnd < 0) return [...icons, { ...title, text }];
-  return [
-    ...icons,
-    { ...title, text: text.slice(0, titleEnd) },
-    { ...details, text: text.slice(titleEnd).replace(/\n\u2002*/g, lineStart!) },
-  ];
-}
-
-function editText(element: PlaitElement, edit: (leaves: TextLeaf[]) => TextLeaf[]): Properties | null {
-  const isTextElement = ['geometry', 'mindmap', 'mind_child'].includes(element.type ?? '');
-  if (!isTextElement) return null;
-
-  const body = getTextBody(element);
-  const children = body?.children.length ? body.children : [{ text: '' }];
-  return withTextBody(element, {
-    ...(body ?? { autoSize: true }),
-    children: edit(children),
-  });
-}
-
-const styleText = (element: PlaitElement, style: Properties) =>
-  editText(element, (leaves) => leaves.map((leaf) => ({ ...leaf, ...style })));
-
-/** A label on the bare board keeps its width, so longer words would wrap over what is below it. */
-function widenLabel({ shape, autoSize, points, text }: PlaitElement, board: PlaitBoard): Properties {
-  if (shape !== BasicShapes.text || autoSize || !points) return {};
-  const { width } = measureElement(board, text, { fontSize: LABEL_FONT_SIZE, fontFamily: DEFAULT_FONT_FAMILY }, MAX_LABEL_WIDTH);
-  const [start, [endX, endY]] = points;
-  return { points: [start, [Math.max(endX, start[0] + Math.ceil(width) + LABEL_INSET), endY]] };
-}
-
-function resize(element: PlaitElement, size: string): Properties | { warning: string } {
-  if (!PlaitDrawElement.isGeometry(element) && !PlaitDrawElement.isImage(element)) {
-    return { warning: 'size does not apply to this element' };
-  }
-  const [, width, height] = SIZE.exec(size) ?? [];
-  if (!width) return { warning: `size: ${size} is not <width>x<height>` };
-  const { x, y } = RectangleClient.getRectangleByPoints(element.points);
-  return { points: [[x, y], [x + Number(width), y + Number(height)]], ...('autoSize' in element && { autoSize: false }) };
-}
-
-/** Moves what a drag would: the whole group it is in, or only this element. */
-function moveTo(board: PlaitBoard, element: PlaitElement, [x, y]: Point) {
-  const from = RectangleClient.getRectangleByPoints(element.points!);
-  for (const { id, points } of getElementsInGroupByElement(board, element)) {
-    const match = points && findElement(board.children, id);
-    if (!match) continue;
-    Transforms.setNode(board, { points: points.map(([px, py]) => [px + x - from.x, py + y - from.y]) }, match.path);
-  }
-}
-
 function getPropertyUpdate(
   board: PlaitBoard,
   element: PlaitElement,
@@ -128,10 +51,8 @@ function getPropertyUpdate(
   if (Object.hasOwn(TEXT_MARKS, key)) return styled({ [TEXT_MARKS[key]]: value === 'true' });
 
   switch (key) {
-    case 'text': {
-      const update = editText(element, (leaves) => replaceWords(leaves, value));
-      return orWarn(update && { ...update, ...widenLabel({ ...element, ...update }, board) });
-    }
+    case 'text':
+      return orWarn(rewrite(board, element, value));
     case 'fill':
       return { fill: value };
     case 'stroke':
@@ -149,8 +70,22 @@ function getPropertyUpdate(
       const { fill, stroke } = STICKY_COLORS[name];
       return { fill, strokeColor: stroke };
     }
-    case 'size':
-      return resize(element, value);
+    case 'size': {
+      const [, width, height] = SIZE.exec(value) ?? [];
+      if (!width) return { warning: `size: ${value} is not <width>x<height>` };
+      return orWarn(resize(element, Number(width), Number(height)));
+    }
+    case 'shape': {
+      const kind = getShapeKind(value);
+      if (!kind) return { warning: `unknown shape: ${value}. Available: ${SHAPE_NAMES.join(', ')}` };
+      return orWarn(getElementCategory(element) === 'shape' || getElementCategory(element) === 'sticky' ? { shape: kind } : null);
+    }
+    case 'from':
+    case 'to': {
+      const box = findElement(board.children, value)?.element;
+      if (!box) return { warning: `${key}: ${value}: No such element` };
+      return orWarn(attachEnd(element, key === 'from' ? 'source' : 'target', box));
+    }
     default:
       return { warning: `unknown property: ${key}. ${PROPERTIES}` };
   }
