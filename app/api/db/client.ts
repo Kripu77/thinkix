@@ -2,14 +2,15 @@ import { drizzle, type NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Pool } from 'pg';
 
 let database: NodePgDatabase | undefined;
+let syncDatabase: NodePgDatabase | undefined;
 
 export const isDatabaseConfigured = () => Boolean(process.env.DATABASE_URL);
 
-function createDatabase() {
+function createDatabase(max: number) {
   if (!isDatabaseConfigured()) throw new Error('DATABASE_URL is not set.');
   const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
-    max: 5,
+    max,
     connectionTimeoutMillis: 5000,
     idleTimeoutMillis: 5000,
     // Neon's pooled address refuses statement_timeout.
@@ -20,4 +21,7 @@ function createDatabase() {
   return drizzle(pool);
 }
 
-export const connectDatabase = () => (database ??= createDatabase());
+export const connectDatabase = () => (database ??= createDatabase(5));
+
+// Its own connections, so a flood of saves cannot block sign-in.
+export const connectSyncDatabase = () => (syncDatabase ??= createDatabase(2));

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import * as decoding from 'lib0/decoding';
 import * as encoding from 'lib0/encoding';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -38,6 +38,19 @@ function encode({ docId = DOC_ID, update, vector = new Uint8Array([0]) }: { docI
   encoding.writeVarString(encoder, docId);
   encoding.writeVarUint8Array(encoder, update);
   encoding.writeVarUint8Array(encoder, vector);
+  return encoding.toUint8Array(encoder);
+}
+
+// Each item names a different right neighbour, so Yjs compares every pair.
+function craftSlowUpdate(items: number): Uint8Array {
+  const encoder = encoding.createEncoder();
+  const write = (...values: number[]) => values.forEach((value) => encoding.writeVarUint(encoder, value));
+  const first = items + 1;
+  write(first, 1, first, 0, 4, 1);
+  encoding.writeVarString(encoder, 'a');
+  encoding.writeVarString(encoder, 'x'.repeat(first));
+  for (let item = items; item > 0; item--) write(1, item, 0, 65, first, item, 1);
+  write(0);
   return encoding.toUint8Array(encoder);
 }
 
@@ -124,9 +137,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('board sync', () => {
     session.person = await join();
 
     expect((await call(GET)).status).toBe(404);
-    expect((await call(DELETE)).status).toBe(404);
     expect(await list()).toEqual([]);
     expect((await send(draw({ note: 'theirs' }))).status).toBe(200);
+    expect((await call(DELETE)).status).toBe(204);
 
     session.person = owner;
     expect(await readShapes()).toEqual({ note: 'mine' });
@@ -182,10 +195,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('board sync', () => {
     expect(await readShapes()).toEqual({ photo: 'a'.repeat(BIG) });
   });
 
-  it('stops at 2,000 boards, but still saves the ones already there', async () => {
+  it('counts deleted boards towards the limit, but still saves the ones already there', async () => {
     const ownerId = (session.person as Pro).userId;
-    const rows = Array.from({ length: 1999 }, () => ({
-      ownerId, id: randomUUID(), docId: DOC_ID, name: '', version: randomUUID(), updatedAt: new Date(),
+    const rows = Array.from({ length: 4999 }, () => ({
+      ownerId, id: randomUUID(), docId: DOC_ID, name: '', version: randomUUID(), updatedAt: new Date(), deletedAt: new Date(),
     }));
     await connectDatabase().insert(boards).values(rows);
     const last = draw({ note: 'a' });
@@ -193,6 +206,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('board sync', () => {
     expect((await send(draw({ note: 'b' }, last))).status).toBe(200);
     boardId = randomUUID();
     expect(await (await send(last)).json()).toEqual({ reason: 'full' });
+    expect((await call(DELETE)).status).toBe(413);
   });
 
   it('never merges two documents that share a board id', async () => {
@@ -202,14 +216,42 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('board sync', () => {
     expect(await readShapes()).toEqual({ note: 'a' });
   });
 
-  it('gives up quickly while another save holds the board', async () => {
+  it('answers busy, and leaves the rest of the site alone, while saves are stuck', async () => {
     const board = draw({ note: 'a' });
-    await send(board);
+    const { userId } = session.person as Pro;
     await connectDatabase().transaction(async (transaction) => {
-      await transaction.select().from(boards).where(eq(boards.id, boardId)).for('update');
-      expect((await send(board)).status).toBe(503);
+      await transaction.execute(sql`select pg_advisory_xact_lock(hashtextextended(${userId}, 0))`);
+      const saves = Promise.all(Array.from({ length: 6 }, () => send(board)));
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      const startedAt = Date.now();
+      await connectDatabase().execute(sql`select 1`);
+      expect(Date.now() - startedAt).toBeLessThan(500);
+      expect((await saves).map(({ status }) => status)).toEqual(Array(6).fill(503));
     });
     expect((await send(board)).status).toBe(200);
+  }, 15_000);
+
+  it('stops a crafted upload that would keep the server busy', async () => {
+    const startedAt = Date.now();
+    const answer = await call(POST, { body: encode({ update: craftSlowUpdate(20_000) }) });
+    expect(answer.status).toBe(400);
+    expect(Date.now() - startedAt).toBeLessThan(3000);
+    expect(await list()).toEqual([]);
+  });
+
+  it('keeps a board deleted when its first upload is still on its way', async () => {
+    const [upload, deletion] = [send(draw({ note: 'a' })), call(DELETE)];
+    await Promise.all([upload, deletion]);
+    expect((await call(GET)).status).toBe(410);
+    expect((await send(draw({ note: 'a' }))).status).toBe(410);
+  });
+
+  it('still saves while the rate limit cannot be read', async () => {
+    vi.stubEnv('UPSTASH_REDIS_REST_URL', 'http://127.0.0.1:1');
+    vi.stubEnv('UPSTASH_REDIS_REST_TOKEN', 'only-for-tests');
+    vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+    expect((await send(draw({ note: 'a' }))).status).toBe(200);
+    vi.stubEnv('UPSTASH_REDIS_REST_URL', '');
   });
 
   it('removes every board with its account', async () => {

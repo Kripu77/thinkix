@@ -5,14 +5,20 @@ import { connectRedis, redisPrefix } from '../redis';
 import { Refusal } from './refusal';
 import type { Pro, SignedIn } from './store';
 
-const REQUESTS_PER_MINUTE = 120;
+const REQUESTS_PER_MINUTE = 60;
 
 async function checkRate({ userId }: SignedIn): Promise<void> {
-  const redis = connectRedis();
+  const redis = connectRedis({ retries: 0 });
   if (!redis) return;
   const limiter = Ratelimit.fixedWindow(REQUESTS_PER_MINUTE, '1 m');
-  const { success } = await new Ratelimit({ redis, limiter, prefix: redisPrefix('limit:sync') }).limit(userId);
-  if (!success) throw new Refusal('too-many');
+  try {
+    const { success } = await new Ratelimit({ redis, limiter, prefix: redisPrefix('limit:sync') }).limit(userId);
+    if (success) return;
+  } catch (error) {
+    console.error('[sync] rate limit', error);
+    return;
+  }
+  throw new Refusal('too-many');
 }
 
 async function readSignedIn(request: Request): Promise<SignedIn> {
