@@ -7,6 +7,7 @@ import { Button, Hint, cn } from '@thinkix/ui';
 import { SortableList } from '@thinkix/ui/sortable-list';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { glideTo } from '@/features/board/utils';
+import { useCommentStore } from '@/features/comments';
 import { THEME } from '@/shared/constants';
 import { FrameRow } from './FrameRow';
 import { FRAME_LIST_BUTTON_ID, setFrameListOpen } from './frame-list-store';
@@ -51,6 +52,7 @@ function closeList(): void {
 export default function FramePanel() {
   const board = useBoard();
   const { state, setActiveTool } = useBoardState();
+  const isCommenting = useCommentStore((store) => store.isCommenting);
   const items = useBoardItems();
   const frames = useMemo(() => sortFrames(items), [items]);
   const panelRef = useRef<HTMLElement>(null);
@@ -84,7 +86,7 @@ export default function FramePanel() {
         // The grid menu has its own bar there, except on small screens.
         !state.isMobile && '@max-2xl:bottom-31',
         state.isPencilMode && '@2xl:pt-12',
-        state.activeTool === 'comment' && '@max-2xl:hidden',
+        isCommenting && '@max-2xl:hidden',
       )}
     >
       <aside
