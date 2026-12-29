@@ -2,7 +2,6 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlaitBoard, PlaitElement, Transforms, CoreTransforms, type Point } from '@plait/core';
 import { BoardCreationMode, setCreationMode, type PlaitTextBoard } from '@plait/common';
-import { ReactEditor } from 'slate-react';
 import { BoardProvider, useBoardState } from '@/features/board/hooks/use-board-state';
 import { showFullscreenImage } from '@/features/board/plugins/add-image-interactions';
 import { addTextRenderer } from '@/features/board/plugins/add-text-renderer';
