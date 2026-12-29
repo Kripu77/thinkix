@@ -4,7 +4,7 @@ import { PlaitBoard, PlaitHistoryBoard, Transforms } from '@plait/core';
 import { PlusIcon, XIcon } from '@phosphor-icons/react';
 import { getFrameRect, moveFrame, sortFrames, type Frame } from '@thinkix/plait-utils';
 import { fitCamera } from '@/features/board/utils/camera';
-import { Button, Hint, cn } from '@thinkix/ui';
+import { Button, HintButton, cn } from '@thinkix/ui';
 import { SortableList } from '@thinkix/ui/sortable-list';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { glideTo } from '@/features/board/utils';
@@ -81,11 +81,9 @@ export default function FramePanel() {
       <div className="flex items-center gap-1 py-1.5 pr-1.5 pl-3.5">
         <h2 className="text-sm font-medium">Frames</h2>
         <span className="mr-auto ml-0.5 text-xs text-muted-foreground tabular-nums">{frames.length}</span>
-        <Hint label="Add a frame" shortcut="F">
-          <Button aria-label="Add a frame" onClick={() => setActiveTool('frame')} size="icon-sm" variant="ghost">
-            <PlusIcon />
-          </Button>
-        </Hint>
+        <HintButton label="Add a frame" onClick={() => setActiveTool('frame')} shortcut="F">
+          <PlusIcon />
+        </HintButton>
         <Button aria-label="Close frames" onClick={closeList} size="icon-sm" variant="ghost">
           <XIcon />
         </Button>

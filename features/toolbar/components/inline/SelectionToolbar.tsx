@@ -24,7 +24,7 @@ import {
 } from '@plait/draw';
 import { MindElement } from '@plait/mind';
 import { applyFontFamily, applyFontSize, applyTextColor, applyTextMark, isFrame, toClientPoint } from '@thinkix/plait-utils';
-import { isNoColor, cn, Button, HeldContent, Hint, LogoMark } from '@thinkix/ui';
+import { isNoColor, cn, Button, HeldContent, HintButton, LogoMark } from '@thinkix/ui';
 import { useFloating, flip, offset, shift } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';
 import { getMemorizeKey } from '@plait/draw';
@@ -230,16 +230,13 @@ export function SelectionToolbar() {
         <LogoMark className="size-4.5" />
         <span className="max-sm:hidden">Ask</span>
       </Button>
-      <Hint label="Comment">
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          aria-label="Comment on the selection"
-          onClick={() => startCommenting(toSelectionPlace(board, selectedElements))}
-        >
-          <ChatCircleIcon className="size-4.5" />
-        </Button>
-      </Hint>
+      <HintButton
+        aria-label="Comment on the selection"
+        label="Comment"
+        onClick={() => startCommenting(toSelectionPlace(board, selectedElements))}
+      >
+        <ChatCircleIcon className="size-4.5" />
+      </HintButton>
       <FrameActions elements={selectedElements} />
       {(hasFill || hasStroke || hasText) && <div className={SEPARATOR} />}
 

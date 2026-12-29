@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import { Avatar, NicknameDialog, useOptionalYjsCollaboration } from '@thinkix/collaboration';
-import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, Hint, cn } from '@thinkix/ui';
+import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuTrigger, cn } from '@thinkix/ui';
 import { CursorIcon, EyeSlashIcon, LinkSimpleIcon, XIcon } from '@phosphor-icons/react';
 import { CommentButton } from '@/features/comments';
+import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
 import { THEME } from '@/shared/constants';
 import { useCursorVisibility } from '../cursor-store';
 import { shareLink } from '../share-link';
@@ -90,30 +91,12 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
           </Button>
         )}
         <CommentButton />
-        <Hint label="Copy link">
-          <Button
-            aria-label="Copy link"
-            className={THEME.toolbar.button}
-            data-testid="collaboration-share-button"
-            onClick={() => shareLink(roomId)}
-            size="icon"
-            variant="ghost"
-          >
-            <LinkSimpleIcon />
-          </Button>
-        </Hint>
-        <Hint label="Stop sharing">
-          <Button
-            aria-label="Stop sharing"
-            className={THEME.toolbar.button}
-            data-testid="collaboration-leave-button"
-            onClick={onDisableCollaboration}
-            size="icon"
-            variant="ghost"
-          >
-            <XIcon />
-          </Button>
-        </Hint>
+        <ToolbarButton data-testid="collaboration-share-button" label="Copy link" onClick={() => shareLink(roomId)}>
+          <LinkSimpleIcon />
+        </ToolbarButton>
+        <ToolbarButton data-testid="collaboration-leave-button" label="Stop sharing" onClick={onDisableCollaboration}>
+          <XIcon />
+        </ToolbarButton>
       </div>
 
       <div

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
-import { Button, Hint, LogoMark, Toaster, cn } from '@thinkix/ui';
+import { HintButton, LogoMark, Toaster, cn } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
 import {
@@ -110,25 +110,23 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
         }
         topRight={
           <>
-            <Hint label="Ask Thinkix" shortcut="⌘J">
-              <Button
-                aria-label="Ask Thinkix"
-                aria-pressed={isAgentOpen}
-                className={cn(THEME.surface.floating, THEME.toolbar.button, 'h-11 w-auto min-w-11 rounded-xl px-3')}
-                data-testid="agent-toggle"
-                onClick={toggleAgent}
-                size="icon"
-                variant="ghost"
-              >
-                <LogoMark />
-                {!roomId && (
-                  <span className="flex items-center gap-2 @max-[1200px]:hidden">
-                    Ask
-                    <kbd className="font-sans text-xs text-muted-foreground">⌘J</kbd>
-                  </span>
-                )}
-              </Button>
-            </Hint>
+            <HintButton
+              aria-pressed={isAgentOpen}
+              className={cn(THEME.toolbar.floatingButton, 'px-3')}
+              data-testid="agent-toggle"
+              label="Ask Thinkix"
+              onClick={toggleAgent}
+              shortcut="⌘J"
+              size="icon"
+            >
+              <LogoMark />
+              {!roomId && (
+                <span className="flex items-center gap-2 @max-[1200px]:hidden">
+                  Ask
+                  <kbd className="font-sans text-xs text-muted-foreground">⌘J</kbd>
+                </span>
+              )}
+            </HintButton>
             {roomId ? (
               <CollaborationStatusBar roomId={roomId} onDisableCollaboration={onLeave} />
             ) : (

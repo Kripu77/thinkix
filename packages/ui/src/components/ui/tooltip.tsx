@@ -4,6 +4,7 @@ import * as React from "react"
 import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 
 import { cn } from "../../lib/utils"
+import { Button } from "./button"
 
 function TooltipProvider({
   delayDuration = 0,
@@ -58,19 +59,33 @@ function TooltipContent({
 interface HintProps {
   label: string
   shortcut?: string
+  side?: "top" | "bottom"
+  isHintOff?: boolean
   children: React.ReactElement
 }
 
-function Hint({ label, shortcut, children }: HintProps) {
+function Hint({ label, shortcut, side = "bottom", isHintOff, children }: HintProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>{children}</TooltipTrigger>
-      <TooltipContent side="bottom">
-        {label}
-        {shortcut && <kbd className="ml-2 font-sans opacity-60">{shortcut}</kbd>}
-      </TooltipContent>
+      {!isHintOff && (
+        <TooltipContent side={side}>
+          {label}
+          {shortcut && <kbd className="ml-2 font-sans opacity-60">{shortcut}</kbd>}
+        </TooltipContent>
+      )}
     </Tooltip>
   )
 }
 
-export { Hint, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
+type HintButtonProps = Omit<HintProps, "children"> & React.ComponentProps<typeof Button>
+
+function HintButton({ label, shortcut, side, isHintOff, ...props }: HintButtonProps) {
+  return (
+    <Hint label={label} shortcut={shortcut} side={side} isHintOff={isHintOff}>
+      <Button aria-label={label} size="icon-sm" variant="ghost" {...props} />
+    </Hint>
+  )
+}
+
+export { Hint, HintButton, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }

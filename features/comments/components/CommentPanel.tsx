@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { XIcon } from '@phosphor-icons/react';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import type { CommentThread } from '@thinkix/collaboration/comments';
-import { Button, Hint, ToggleGroup, ToggleGroupItem, cn } from '@thinkix/ui';
+import { Button, HintButton, ToggleGroup, ToggleGroupItem, cn } from '@thinkix/ui';
 import { THEME } from '@/shared/constants';
 import { isUnsent, type BoardComments } from '../board-comments';
 import { CommentAvatar, CommentByline } from './CommentAuthor';
@@ -119,11 +119,9 @@ export function CommentPanel({ comments, isCommentOpen, onSelect, onClose }: Com
               })}
             </ToggleGroup>
           )}
-          <Hint label="Close" shortcut="C">
-            <Button aria-label="Close comments" onClick={onClose} size="icon-sm" variant="ghost">
-              <XIcon />
-            </Button>
-          </Hint>
+          <HintButton aria-label="Close comments" label="Close" onClick={onClose} shortcut="C">
+            <XIcon />
+          </HintButton>
         </div>
       </div>
       {renderBody()}

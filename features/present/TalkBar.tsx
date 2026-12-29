@@ -1,4 +1,4 @@
-import { useSyncExternalStore, type ReactNode, type Ref } from 'react';
+import { useSyncExternalStore, type ComponentProps, type Ref } from 'react';
 import {
   CaretLeftIcon,
   CaretRightIcon,
@@ -12,37 +12,14 @@ import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import type { Frame } from '@thinkix/plait-utils';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Hint, cn, toast } from '@thinkix/ui';
 import { FrameThumbnail } from '@/features/frames';
+import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
 import { THEME } from '@/shared/constants';
 import { LaserBeamIcon } from '@/shared/constants/icons';
 import { toggleComments, usePresentStore } from './present-store';
 
-interface BarButtonProps {
-  label: string;
-  shortcut?: string;
-  isPressed?: boolean;
-  isDisabled?: boolean;
-  className?: string;
-  onClick: () => void;
-  children: ReactNode;
-}
-
-function BarButton({ label, shortcut, isPressed, isDisabled, className, onClick, children }: BarButtonProps) {
-  return (
-    <Hint label={label} shortcut={shortcut}>
-      <Button
-        aria-label={label}
-        aria-pressed={isPressed}
-        className={cn(THEME.toolbar.button, 'max-sm:size-10', isPressed && THEME.toolbar.buttonSelected, className)}
-        disabled={isDisabled}
-        onClick={onClick}
-        size="icon"
-        variant="ghost"
-      >
-        {children}
-      </Button>
-    </Hint>
-  );
-}
+const BarButton = (props: ComponentProps<typeof ToolbarButton>) => (
+  <ToolbarButton className="max-sm:size-10" {...props} />
+);
 
 function watchFullscreen(onChange: () => void) {
   document.addEventListener('fullscreenchange', onChange);
@@ -58,7 +35,7 @@ function FullscreenButton() {
     change.catch(() => toast('Your browser did not allow full screen', { position: 'top-center' }));
   };
   return (
-    <BarButton isPressed={isFullscreen} label="Full screen" onClick={toggle}>
+    <BarButton isActive={isFullscreen} label="Full screen" onClick={toggle}>
       {isFullscreen ? <CornersInIcon /> : <CornersOutIcon />}
     </BarButton>
   );
@@ -132,7 +109,7 @@ export function TalkBar({
         ref={ref}
         role="toolbar"
       >
-        <BarButton isDisabled={position <= 0} label="Back" onClick={() => onShow(position - 1)} shortcut="←">
+        <BarButton disabled={position <= 0} label="Back" onClick={() => onShow(position - 1)} shortcut="←">
           <CaretLeftIcon />
         </BarButton>
         <DropdownMenu onOpenChange={onListOpenChange} open={isListOpen}>
@@ -177,7 +154,7 @@ export function TalkBar({
           </DropdownMenuContent>
         </DropdownMenu>
         <BarButton
-          isDisabled={position >= frames.length}
+          disabled={position >= frames.length}
           label="Next"
           onClick={() => onShow(position + 1)}
           shortcut="→"
@@ -185,10 +162,10 @@ export function TalkBar({
           <CaretRightIcon />
         </BarButton>
         <div className={cn(THEME.toolbar.separator, 'max-sm:hidden')} />
-        <BarButton isPressed={isLaserOn} label="Laser" onClick={onToggleLaser} shortcut="K">
+        <BarButton isActive={isLaserOn} label="Laser" onClick={onToggleLaser} shortcut="K">
           <LaserBeamIcon />
         </BarButton>
-        <BarButton isPressed={showsComments} label="Comments" onClick={toggleComments} shortcut="C">
+        <BarButton isActive={showsComments} label="Comments" onClick={toggleComments} shortcut="C">
           <ChatCircleIcon />
         </BarButton>
         <FullscreenButton />

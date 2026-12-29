@@ -3,12 +3,7 @@
 import { useEffect } from 'react';
 import { ArrowUUpLeftIcon, ArrowUUpRightIcon } from '@phosphor-icons/react';
 import { useBoard } from '@plait-board/react-board';
-import { Button } from '@thinkix/ui';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@thinkix/ui';
+import { HintButton } from '@thinkix/ui';
 import { useUndoRedo } from '@thinkix/collaboration';
 import { useIsInTalk } from '@/features/present';
 import { THEME } from '@/shared/constants';
@@ -74,25 +69,19 @@ export function UndoRedoButtons() {
   return (
     <div className={THEME.control.container}>
         {buttons.map(({ action, label, Icon, disabled }) => (
-          <Tooltip key={action}>
-            <TooltipTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={THEME.control.button}
-                aria-label={label}
-                data-testid={`${action}-button`}
-                disabled={disabled}
-                onPointerDown={keepBoardFocus}
-                onClick={() => handleClick(action)}
-              >
-                <Icon className={THEME.control.icon} />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="top">
-              <p>{label}</p>
-            </TooltipContent>
-          </Tooltip>
+          <HintButton
+            key={action}
+            className={THEME.control.button}
+            data-testid={`${action}-button`}
+            disabled={disabled}
+            label={label}
+            onClick={() => handleClick(action)}
+            onPointerDown={keepBoardFocus}
+            side="top"
+            size="icon"
+          >
+            <Icon className={THEME.control.icon} />
+          </HintButton>
         ))}
     </div>
   );
