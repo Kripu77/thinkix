@@ -20,7 +20,8 @@ export type DrawingTool =
   | 'cloud'
   | 'arrow'
   | 'text'
-  | 'image';
+  | 'image'
+  | 'comment';
 
 export interface ToolConfig {
   id: DrawingTool;

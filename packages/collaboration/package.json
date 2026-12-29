@@ -7,14 +7,13 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
+    "./comments": "./src/comments/index.ts",
     "./types": "./src/types.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@dicebear/avataaars": "9.3.2",
-    "@dicebear/core": "9.3.2",
     "@liveblocks/client": "3.14.1",
     "@liveblocks/node": "3.14.1",
     "@liveblocks/react": "3.14.1",

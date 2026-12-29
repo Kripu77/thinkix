@@ -2,6 +2,7 @@ import { PlaitPointerType } from '@plait/core';
 import type { DrawingTool, ToolConfig } from '@thinkix/shared';
 import {
   ArrowRightIcon,
+  ChatCircleIcon,
   CircleIcon,
   CloudIcon,
   CursorIcon,
@@ -54,6 +55,8 @@ export const TOOL_TO_POINTER: Record<DrawingTool, string> = {
   arrow: 'straight',
   text: 'text',
   image: 'image',
+  // Plait already has a speech bubble shape called "comment".
+  comment: 'board-comment',
 };
 
 export const DRAWING_TOOLS: Set<DrawingTool> = new Set([
@@ -75,6 +78,11 @@ export const DRAWING_TOOLS: Set<DrawingTool> = new Set([
 ]);
 
 export const DEFAULT_TOOL: DrawingTool = 'select';
+
+/** Picking Comment again closes the comments. */
+export function pickTool(picked: DrawingTool, active: DrawingTool): DrawingTool {
+  return picked === 'comment' && active === 'comment' ? DEFAULT_TOOL : picked;
+}
 
 export const BASIC_TOOLS: ToolConfig[] = [
   { id: 'select', icon: <CursorIcon />, label: 'Select', shortcut: 'V' },
@@ -111,6 +119,7 @@ export const OTHER_TOOL_CONFIGS: ToolConfig[] = [
   { id: 'stickyNote', icon: <NoteIcon />, label: 'Sticky note', shortcut: 'N' },
   { id: 'text', icon: <TextTIcon />, label: 'Text', shortcut: 'T' },
   { id: 'image', icon: <ImageIcon />, label: 'Image', shortcut: 'I' },
+  { id: 'comment', icon: <ChatCircleIcon />, label: 'Comment', shortcut: 'C' },
 ];
 
 export const ALL_TOOLS = [

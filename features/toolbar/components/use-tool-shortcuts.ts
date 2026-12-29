@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { getSelectedElements, PlaitBoard } from '@plait/core';
 import { MindElement } from '@plait/mind';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
-import { DEFAULT_TOOL, TOOL_SHORTCUTS } from '@/shared/constants';
+import { DEFAULT_TOOL, TOOL_SHORTCUTS, pickTool } from '@/shared/constants';
 
 const KEEPS_ITS_KEYS = 'form, input, textarea, [contenteditable="true"], [role="dialog"], [role="menu"], [role="slider"]';
 
@@ -26,7 +26,7 @@ export function useToolShortcuts(): void {
 
       event.preventDefault();
       event.stopPropagation();
-      setActiveTool(tool);
+      setActiveTool(pickTool(tool, activeTool));
     };
 
     window.addEventListener('keydown', handleKeyDown, { capture: true });

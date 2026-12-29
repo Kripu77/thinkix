@@ -143,7 +143,9 @@ function RoomSession({ user, renameUser, onSession, onError, children }: RoomSes
   const [undoStackSize, setUndoStackSize] = useState(0);
   const [redoStackSize, setRedoStackSize] = useState(0);
 
-  useErrorListener(({ message }) => onError(message.replace('Authentication failed: ', '')));
+  useErrorListener(({ context, message }) => {
+    if (context.type === 'ROOM_CONNECTION_ERROR') onError(message.replace('Authentication failed: ', ''));
+  });
 
   useEffect(() => {
     updateMyPresence({ user });

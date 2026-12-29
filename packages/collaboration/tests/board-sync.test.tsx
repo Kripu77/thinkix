@@ -18,6 +18,7 @@ vi.mock('@/features/board/hooks/use-board-state', async () => {
   return { BoardContext, useBoardState: () => ({ board: useContext(BoardContext) }) };
 });
 vi.mock('@/features/board/grid', () => ({ refreshGrid: vi.fn() }));
+vi.mock('@/features/comments', () => ({ CommentRoom: () => null }));
 vi.mock('@thinkix/storage', () => {
   const state = { currentBoard: null, updateBoardTheme: vi.fn() };
   const useBoardStore = (selector: (s: typeof state) => unknown) => selector(state);

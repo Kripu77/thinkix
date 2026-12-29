@@ -14,6 +14,7 @@ import {
   CollaborativeBoard,
   useRoomSession,
 } from '@/features/collaboration';
+import { BoardComments } from '@/features/comments';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
 import { THEME } from '@/shared/constants';
 import { setPageTheme } from './page-theme';
@@ -72,6 +73,7 @@ function BoardApp() {
   const canvas = (
     <BoardCanvas boardData={currentBoard}>
       <BoardToolbar />
+      <BoardComments onShare={roomId ? undefined : startRoom} />
       <BoardLayoutSlots
         topLeft={
           <>

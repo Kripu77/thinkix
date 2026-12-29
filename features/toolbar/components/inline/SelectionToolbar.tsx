@@ -27,17 +27,20 @@ import {
   DrawTransforms,
 } from '@plait/draw';
 import { MindElement } from '@plait/mind';
-import { isNoColor, cn, Button, LogoMark } from '@thinkix/ui';
+import { isNoColor, cn, Button, Hint, LogoMark } from '@thinkix/ui';
 import { useFloating, flip, offset, shift } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';
 import { getMemorizeKey } from '@plait/draw';
 import {
+  ChatCircleIcon,
   TextBIcon,
   TextItalicIcon,
   TextStrikethroughIcon,
   TextUnderlineIcon,
 } from '@phosphor-icons/react';
 import { useAgentStore } from '@/features/agent/agent-store';
+import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { toSelectionPlace, useCommentStore } from '@/features/comments';
 import { THEME } from '@/shared/constants';
 import { ColorDropdown } from './ColorDropdown';
 import { ArrowDropdown } from './ArrowDropdown';
@@ -74,6 +77,8 @@ HeldContent.displayName = 'HeldContent';
 export function SelectionToolbar() {
   const board = useBoard();
   const askAbout = useAgentStore((state) => state.askAbout);
+  const startComment = useCommentStore((state) => state.startComment);
+  const { state, setActiveTool } = useBoardState();
   const [movingOrDragging, setMovingOrDragging] = useState(false);
 
   const { refs, floatingStyles } = useFloating({
@@ -106,6 +111,7 @@ export function SelectionToolbar() {
   const selectedElements = getSelectedElements(board);
   const showToolbar =
     selectedElements.length > 0 &&
+    state.activeTool !== 'comment' &&
     !isSelectionMoving(board) &&
     !movingOrDragging &&
     !PlaitBoard.hasBeenTextEditing(board);
@@ -225,7 +231,7 @@ export function SelectionToolbar() {
       <Button
         variant="ghost"
         size="sm"
-        className="px-2"
+        className="px-2 max-sm:px-1"
         aria-label="Ask Thinkix about the selection"
         data-testid="ask-about-selection"
         onClick={() => askAbout(selectedElements.map(({ id }) => id))}
@@ -233,6 +239,19 @@ export function SelectionToolbar() {
         <LogoMark className="size-4.5" />
         <span className="max-sm:hidden">Ask</span>
       </Button>
+      <Hint label="Comment">
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Comment on the selection"
+          onClick={() => {
+            startComment(toSelectionPlace(board, selectedElements));
+            setActiveTool('comment');
+          }}
+        >
+          <ChatCircleIcon className="size-4.5" />
+        </Button>
+      </Hint>
       {(hasFill || hasStroke || hasText) && <div className={SEPARATOR} />}
 
       {hasFill && (

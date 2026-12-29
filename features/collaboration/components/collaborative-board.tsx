@@ -17,6 +17,7 @@ import type { PlaitBoard, PlaitTheme } from '@plait/core';
 import { WarningIcon } from '@phosphor-icons/react';
 import { refreshGrid } from '@/features/board/grid';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { CommentRoom } from '@/features/comments';
 import { showShareProblem } from '../share-link';
 
 const OFFLINE_WARNING_DELAY_MS = 2000;
@@ -106,6 +107,7 @@ export function CollaborativeBoard({ roomId, children }: CollaborativeBoardProps
       <BoardSync />
       <RemoteCursors />
       <OfflineWarning />
+      <CommentRoom />
     </CollaborationErrorBoundary>
   );
   return (

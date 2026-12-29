@@ -32,6 +32,7 @@ import {
   ARROW_TOOL,
   DRAWING_SECTION_TOOLS,
   THEME,
+  pickTool,
 } from '@/shared/constants';
 import { keepBoardFocus } from './keep-board-focus';
 import { useToolShortcuts } from './use-tool-shortcuts';
@@ -97,7 +98,7 @@ export function BoardToolbar() {
       shortcut={tool.shortcut}
       isMobile={isMobile}
       isActive={activeTool === tool.id}
-      onClick={() => setActiveTool(tool.id)}
+      onClick={() => setActiveTool(pickTool(tool.id, activeTool))}
     >
       {tool.icon}
     </ToolbarButton>

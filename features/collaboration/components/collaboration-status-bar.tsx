@@ -1,13 +1,14 @@
 'use client';
 
 import { useState } from 'react';
-import { NicknameDialog, useOptionalYjsCollaboration, type CollaborationUser } from '@thinkix/collaboration';
-import { Button, cn } from '@thinkix/ui';
+import { Avatar, NicknameDialog, useOptionalYjsCollaboration } from '@thinkix/collaboration';
+import { Button, Hint, cn } from '@thinkix/ui';
 import { LinkSimpleIcon, XIcon } from '@phosphor-icons/react';
 import { THEME } from '@/shared/constants';
 import { shareLink } from '../share-link';
 
 const MAX_OTHERS = 3;
+const STACKED_AVATAR = 'size-7 border-2 border-card';
 const STATUS_TEXT = 'text-sm text-muted-foreground';
 const CONNECTING = { dot: 'bg-warning motion-safe:animate-pulse', text: 'Connecting…' };
 const STATUS = {
@@ -17,23 +18,6 @@ const STATUS = {
   reconnecting: { dot: 'bg-warning motion-safe:animate-pulse', text: 'Reconnecting…' },
   disconnected: { dot: 'bg-destructive', text: 'Disconnected' },
 };
-
-const getInitials = (name: string) =>
-  name.trim().split(/\s+/).slice(0, 2).map((word) => [...word][0]).join('').toUpperCase();
-
-function Avatar({ user, label }: { user: CollaborationUser; label: string }) {
-  return (
-    <span
-      aria-label={label}
-      className="flex size-7 items-center justify-center rounded-full border-2 border-card text-2xs font-semibold text-white"
-      role="img"
-      style={{ backgroundColor: user.color }}
-      title={label}
-    >
-      {getInitials(user.name)}
-    </span>
-  );
-}
 
 interface CollaborationStatusBarProps {
   roomId: string;
@@ -63,7 +47,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
         <span className={cn(STATUS_TEXT, 'mx-1.5')} data-testid="collaboration-status-text">{statusText}</span>
         <div className="flex items-center -space-x-1.5">
           {others.slice(0, MAX_OTHERS).map((other, index) => (
-            <Avatar key={index} user={other} label={other.name} />
+            <Avatar className={STACKED_AVATAR} key={index} label={other.name} name={other.name} userId={other.id} />
           ))}
           {hiddenCount > 0 && <span className={cn(STATUS_TEXT, 'pl-2.5')}>+{hiddenCount}</span>}
           {session && (
@@ -73,7 +57,12 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
               onClick={() => setNicknameDialogOpen(true)}
               type="button"
             >
-              <Avatar user={session.user} label="Change nickname" />
+              <Avatar
+                className={STACKED_AVATAR}
+                label="Change nickname"
+                name={session.user.name}
+                userId={session.user.id}
+              />
             </button>
           )}
         </div>
@@ -84,28 +73,30 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
             Retry
           </Button>
         )}
-        <Button
-          aria-label="Copy link"
-          className={THEME.toolbar.button}
-          data-testid="collaboration-share-button"
-          onClick={() => shareLink(roomId)}
-          size="icon"
-          title="Copy link"
-          variant="ghost"
-        >
-          <LinkSimpleIcon />
-        </Button>
-        <Button
-          aria-label="Stop sharing"
-          className={THEME.toolbar.button}
-          data-testid="collaboration-leave-button"
-          onClick={onDisableCollaboration}
-          size="icon"
-          title="Stop sharing"
-          variant="ghost"
-        >
-          <XIcon />
-        </Button>
+        <Hint label="Copy link">
+          <Button
+            aria-label="Copy link"
+            className={THEME.toolbar.button}
+            data-testid="collaboration-share-button"
+            onClick={() => shareLink(roomId)}
+            size="icon"
+            variant="ghost"
+          >
+            <LinkSimpleIcon />
+          </Button>
+        </Hint>
+        <Hint label="Stop sharing">
+          <Button
+            aria-label="Stop sharing"
+            className={THEME.toolbar.button}
+            data-testid="collaboration-leave-button"
+            onClick={onDisableCollaboration}
+            size="icon"
+            variant="ghost"
+          >
+            <XIcon />
+          </Button>
+        </Hint>
       </div>
 
       <div

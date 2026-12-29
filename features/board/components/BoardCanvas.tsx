@@ -193,7 +193,7 @@ function BoardCanvasInner({
     const tool = state.activeTool;
     if (tool === 'eraser') return 'eraser-cursor';
     if (tool === 'hand') return 'pan-cursor';
-    if (DRAWING_TOOLS.has(tool) || tool === 'text' || tool === 'stickyNote') {
+    if (DRAWING_TOOLS.has(tool) || tool === 'text' || tool === 'stickyNote' || tool === 'comment') {
       return 'crosshair-cursor';
     }
     return '';

@@ -3,7 +3,6 @@ export type CollaborationUser = {
   id: string;
   name: string;
   color: string;
-  avatar?: string;
 };
 
 export type Cursor = {

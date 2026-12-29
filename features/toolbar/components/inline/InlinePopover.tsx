@@ -17,7 +17,7 @@ export function InlinePopover({ label, trigger, testId, className, children }: I
     <Popover>
       <PopoverTrigger
         aria-label={label}
-        className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent max-sm:px-1.5"
+        className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent max-sm:gap-1 max-sm:px-1"
         data-testid={testId}
         title={label}
       >
