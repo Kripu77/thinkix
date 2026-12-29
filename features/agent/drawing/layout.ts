@@ -1,4 +1,3 @@
-import type { ElkExtendedEdge, ElkNode, LayoutOptions } from 'elkjs/lib/elk-api';
 import type { PlaitBoard, PlaitElement, Point, RectangleClient } from '@plait/core';
 import { Alignment, DEFAULT_FONT_FAMILY, StrokeStyle, measureElement, type CustomText } from '@plait/common';
 import {
@@ -6,7 +5,6 @@ import {
   ArrowLineShape,
   BasicShapes,
   createGeometryElement,
-  getNearestPoint,
   type PlaitGeometry,
 } from '@plait/draw';
 import { FILLS, HAIRLINE, attach, line, positionOnLine, richText, shape } from '@thinkix/mermaid-to-thinkix/elements';
@@ -14,7 +12,7 @@ import type { Block, FlowEdge, FlowNode, GraphBlock, Topic } from 'thinkix-dsl';
 import { createRootTopic, createTopic } from '@thinkix/plait-utils';
 import { createStickyNoteElement, estimateStickySize, loadBoardFonts } from '@/features/board/utils';
 import type { StickyColorName } from '@/shared/constants';
-import { runElk } from './elk';
+import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize, type GraphArrow, type GraphBox } from './graph-layout';
 import { getIconLeaves } from './icons';
 import { SHAPES, type Size } from './shapes';
 
@@ -36,8 +34,6 @@ type CreateElement = (key: string, element: PlaitElement) => PlaitElement;
 const FONT_SIZE = 14;
 const TITLE_FONT_SIZE = 22;
 const LABEL_FONT_SIZE = 12;
-const LABEL_ROOM: Size = { width: 24, height: 8 };
-const MIN_STEP = 12;
 const MAX_TEXT_WIDTH = 200;
 const MAX_TITLE_WIDTH = 720;
 const INDENT = '\u2002';
@@ -46,10 +42,6 @@ const TEXT_INSET = 8;
 const MIN_SIZE: Size = { width: 88, height: 44 };
 const BLOCK_GAP = 64;
 const TITLE_GAP = 28;
-const GROUP_HEADER = 48;
-const GROUP_INSET = 16;
-const GROUP_PADDING = 24;
-const TITLE_MARGIN = 8;
 const ACTOR_GAP = 64;
 const MESSAGE_GAP = 52;
 const SELF_MESSAGE: Size = { width: 48, height: 26 };
@@ -71,39 +63,9 @@ const TINTS: Record<StickyColorName, { fill: string; strokeColor: string }> = {
   orange: { fill: 'rgba(249, 115, 22, 0.14)', strokeColor: '#f97316' },
 };
 
-const SPACING: LayoutOptions = {
-  'elk.spacing.nodeNode': '36',
-  'elk.spacing.edgeNode': '24',
-  'elk.spacing.edgeEdge': '32',
-  'elk.layered.spacing.nodeNodeBetweenLayers': '56',
-  'elk.layered.spacing.edgeNodeBetweenLayers': '24',
-  'elk.layered.spacing.edgeEdgeBetweenLayers': '16',
-};
-
-const ELK_OPTIONS: LayoutOptions = {
-  'elk.algorithm': 'layered',
-  'elk.edgeRouting': 'ORTHOGONAL',
-  'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
-  'elk.json.shapeCoords': 'ROOT',
-  'elk.json.edgeCoords': 'ROOT',
-  'elk.layered.considerModelOrder.strategy': 'PREFER_NODES',
-  'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
-  'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
-  'elk.spacing.componentComponent': '48',
-  'elk.padding': '[top=0,left=0,bottom=0,right=0]',
-  ...SPACING,
-};
-
-const PACKING: LayoutOptions = { 'elk.algorithm': 'rectpacking', 'elk.aspectRatio': '4' };
-
 function measure(board: PlaitBoard, leaves: CustomText[], fontSize = FONT_SIZE, maxWidth?: number): Size {
   return measureElement(board, richText(leaves), { fontSize, fontFamily: DEFAULT_FONT_FAMILY }, maxWidth);
 }
-
-const toEvenSize = ({ width, height }: Size): Size => ({
-  width: Math.ceil(width / 2) * 2,
-  height: Math.ceil(height / 2) * 2,
-});
 
 function getLeaves({ label, detail, icon, fields }: FlowNode): CustomText[] {
   const icons = getIconLeaves(icon);
@@ -172,145 +134,6 @@ function drawEdge(edge: FlowEdge, points: Point[], ends: (PlaitGeometry | undefi
   });
 }
 
-function removeSmallSteps(points: Point[]): Point[] {
-  for (let index = 1; index + 2 < points.length; index++) {
-    const [before, from, to, after] = points.slice(index - 1, index + 3);
-    const step = Math.hypot(to[0] - from[0], to[1] - from[1]);
-    if (step >= MIN_STEP) continue;
-    const axis = from[0] === to[0] ? 1 : 0;
-    const slide = (point: Point, value: number): Point => (axis === 0 ? [value, point[1]] : [point[0], value]);
-    if (index > 1) {
-      return removeSmallSteps([...points.slice(0, index - 1), slide(before, to[axis]), ...points.slice(index + 2)]);
-    }
-    if (index + 3 < points.length) {
-      return removeSmallSteps([...points.slice(0, index), slide(after, from[axis]), ...points.slice(index + 3)]);
-    }
-  }
-  return points;
-}
-
-function clearOfLines([[x1, y1], [x2, y2]]: [Point, Point], limit: number, routes: Iterable<Point[]>): [Point, Point] {
-  const width = x2 - x1;
-  const crossings = [...routes]
-    .flatMap((points) => points.slice(1).map((to, index) => [points[index], to]))
-    .filter(([from, to]) => from[0] === to[0] && Math.min(from[1], to[1]) < y2 && Math.max(from[1], to[1]) > y1)
-    .map(([from]) => from[0])
-    .sort((a, b) => a - b);
-  let left = x1;
-  for (const crossing of crossings) {
-    if (crossing > left - TITLE_MARGIN && crossing < left + width) left = crossing + TITLE_MARGIN;
-  }
-  return left + width <= limit ? [[left, y1], [left + width, y2]] : [[x1, y1], [x2, y2]];
-}
-
-function reachOutline(element: PlaitGeometry, end: Point, before: Point): Point {
-  const length = Math.hypot(end[0] - before[0], end[1] - before[1]);
-  if (length === 0) return end;
-  const step = [(end[0] - before[0]) / length, (end[1] - before[1]) / length];
-  const [[left, top], [right, bottom]] = element.points;
-  const limit = Math.max(right - left, bottom - top) / 2;
-  for (let travelled = 0; travelled < limit; travelled++) {
-    const point: Point = [end[0] + step[0] * travelled, end[1] + step[1] * travelled];
-    const [x, y] = getNearestPoint(element, point);
-    if (Math.hypot(x - point[0], y - point[1]) < 1) return point;
-  }
-  return end;
-}
-
-const SIDES = {
-  NORTH: { x: 0.5, y: 0 },
-  EAST: { x: 1, y: 0.5 },
-  SOUTH: { x: 0.5, y: 1 },
-  WEST: { x: 0, y: 0.5 },
-};
-type Side = keyof typeof SIDES;
-
-const PORT_SIDES: Record<GraphBlock['direction'], { entry: Side; exits: Side[] }> = {
-  right: { entry: 'WEST', exits: ['EAST', 'SOUTH', 'NORTH'] },
-  down: { entry: 'NORTH', exits: ['SOUTH', 'EAST', 'WEST'] },
-};
-
-const portId = (nodeId: string, side: Side) => `${nodeId}/${side}`;
-
-function chooseSides({ nodes, edges, direction }: GraphBlock): Map<FlowEdge, { source: Side; target: Side }> {
-  const { entry, exits } = PORT_SIDES[direction];
-  const edgesFrom = Map.groupBy(edges, ({ from }) => from);
-  const countAhead = (id: string, seen: Set<string>): number => {
-    if (seen.has(id)) return seen.size;
-    seen.add(id);
-    edgesFrom.get(id)?.forEach(({ to }) => countAhead(to, seen));
-    return seen.size;
-  };
-
-  const sides = new Map(edges.map((edge) => [edge, { source: exits[0], target: entry }]));
-  for (const node of nodes.values()) {
-    if (getShape(node) !== SHAPES.diamond) continue;
-    const ahead = ({ to }: FlowEdge) => countAhead(to, new Set([node.id]));
-    const branches = [...(edgesFrom.get(node.id) ?? [])].sort((a, b) => ahead(b) - ahead(a));
-    branches.forEach((edge, index) => (sides.get(edge)!.source = exits[index % exits.length]));
-  }
-  return sides;
-}
-
-function toElkNode(
-  board: PlaitBoard,
-  node: FlowNode,
-  childrenOf: Map<string | undefined, FlowNode[]>,
-  direction: GraphBlock['direction'],
-  packing?: LayoutOptions,
-): ElkNode {
-  const children = childrenOf.get(node.id);
-  if (!children) {
-    const { width, height } = getNodeSize(board, node);
-    return {
-      id: node.id,
-      width,
-      height,
-      layoutOptions: { 'elk.portConstraints': 'FIXED_POS' },
-      ports: Object.entries(SIDES).map(([side, { x, y }]) => ({
-        id: portId(node.id, side as Side),
-        x: width * x,
-        y: height * y,
-        layoutOptions: { 'elk.port.side': side },
-      })),
-    };
-  }
-  const title = measure(board, getGroupTitle(node));
-  const headerWidth = title.width * (direction === 'down' ? 2 : 1) + GROUP_INSET * 3;
-  const elkChildren = children.map((child) => toElkNode(board, child, childrenOf, direction, packing));
-  const widestChild = Math.max(...elkChildren.map(({ width = 0 }) => width));
-  // ELK ignores a minimum size on groups that arrows cross into.
-  const side = Math.ceil(Math.max(GROUP_PADDING, (headerWidth - widestChild) / 2));
-  return {
-    id: node.id,
-    children: elkChildren,
-    layoutOptions: {
-      ...SPACING,
-      ...packing,
-      'elk.padding': `[top=${GROUP_HEADER},left=${side},bottom=${GROUP_PADDING},right=${side}]`,
-    },
-  };
-}
-
-function toElkEdge(
-  board: PlaitBoard,
-  edge: FlowEdge,
-  index: number,
-  childrenOf: Map<string | undefined, FlowNode[]>,
-  sides: { source: Side; target: Side },
-): ElkExtendedEdge {
-  const label = edge.label && measureLabel(board, edge.label);
-  const labelSize = label && toEvenSize({ width: label.width + LABEL_ROOM.width, height: label.height + LABEL_ROOM.height });
-  return {
-    id: String(index),
-    sources: [childrenOf.has(edge.from) ? edge.from : portId(edge.from, sides.source)],
-    targets: [childrenOf.has(edge.to) ? edge.to : portId(edge.to, sides.target)],
-    ...(labelSize && { labels: [{ text: edge.label, ...labelSize, layoutOptions: { 'elk.edgeLabels.inline': 'true' } }] }),
-  };
-}
-
-const flattenElk = (node: ElkNode): ElkNode[] => [node, ...(node.children ?? []).flatMap(flattenElk)];
-
 async function layoutFlow(
   board: PlaitBoard,
   block: GraphBlock,
@@ -319,29 +142,19 @@ async function layoutFlow(
 ): Promise<PlacedBlock> {
   const nodes = [...block.nodes.values()];
   const childrenOf = Map.groupBy(nodes, ({ parentId }) => parentId);
-  const sides = chooseSides(block);
-  const packing = block.edges.length === 0 ? PACKING : undefined;
-  const graph = await runElk({
-    id: '/',
-    layoutOptions: { ...ELK_OPTIONS, 'elk.direction': block.direction === 'right' ? 'RIGHT' : 'DOWN', ...packing },
-    children: (childrenOf.get(undefined) ?? []).map((node) => toElkNode(board, node, childrenOf, block.direction, packing)),
-    edges: block.edges.map((edge, index) => toElkEdge(board, edge, index, childrenOf, sides.get(edge)!)),
-  });
-
-  const boxes = new Map(flattenElk(graph).map((node) => [node.id, node]));
-  const rectOf = (id: string): RectangleClient => {
-    const { x = 0, y = 0, width = 0, height = 0 } = boxes.get(id)!;
-    return { x: Math.round(left + x), y: Math.round(top + y), width, height };
-  };
-
-  const routes = new Map(
-    (graph.edges ?? []).flatMap((routed) =>
-      (routed.sections ?? []).slice(0, 1).map(({ startPoint, bendPoints = [], endPoint }) => {
-        const route = [startPoint, ...bendPoints, endPoint];
-        return [routed, removeSmallSteps(route.map(({ x, y }) => [Math.round(left + x), Math.round(top + y)]))];
-      }),
-    ),
-  );
+  const boxes = nodes.map((node): GraphBox => ({
+    id: node.id,
+    parentId: node.parentId,
+    size: childrenOf.has(node.id) ? measure(board, getGroupTitle(node)) : getNodeSize(board, node),
+    isDecision: getShape(node) === SHAPES.diamond,
+  }));
+  const arrows = block.edges.map(({ from, to, label }): GraphArrow => ({
+    from,
+    to,
+    ...(label && { labelSize: measureLabel(board, label) }),
+  }));
+  const { rects, routes, height } = await layoutGraph(boxes, arrows, block.direction, () => [left, top]);
+  const lines = [...routes.values()].map(({ points }) => points);
 
   const connected = new Set(block.edges.flatMap(({ from, to }) => [from, to]));
   const drawn = new Map<string, PlaitGeometry>();
@@ -350,13 +163,13 @@ async function layoutFlow(
   const placeGroup = (group: FlowNode) => {
     if (drawn.has(group.id)) return;
     if (group.parentId) placeGroup(block.nodes.get(group.parentId)!);
-    const rect = rectOf(group.id);
+    const rect = rects.get(group.id)!;
     const frameKey = `${group.id}/frame`;
     const titleKey = `${group.id}/title`;
     const style = group.color ? { ...GROUP_STYLE, strokeColor: TINTS[group.color].strokeColor } : GROUP_STYLE;
     const frame = create(frameKey, shape(BasicShapes.roundRectangle, rect, style));
     const title = drawText(board, getGroupTitle(group), [rect.x + GROUP_INSET, rect.y + GROUP_INSET - 2], FONT_SIZE);
-    title.points = clearOfLines(title.points, rect.x + rect.width - GROUP_INSET, routes.values());
+    title.points = clearOfLines(title.points, rect.x + rect.width - GROUP_INSET, lines);
     drawn.set(group.id, frame as PlaitGeometry);
     placed.push(
       { key: frameKey, element: frame, isBackground: true },
@@ -364,32 +177,25 @@ async function layoutFlow(
     );
   };
 
-  const pendingEdges = new Set(graph.edges ?? []);
-  const placeReadyEdges = () => {
-    for (const routed of pendingEdges) {
-      const edge = block.edges[Number(routed.id)];
-      const ends = [drawn.get(edge.from), drawn.get(edge.to)];
-      const points = routes.get(routed);
-      if (!ends[0] || !ends[1] || !points) continue;
+  const pendingArrows = new Set(arrows);
+  const placeReadyArrows = () => {
+    for (const arrow of pendingArrows) {
+      const index = arrows.indexOf(arrow);
+      const ends = [drawn.get(arrow.from), drawn.get(arrow.to)];
+      const route = routes.get(arrow);
+      if (!ends[0] || !ends[1] || !route) continue;
 
-      const last = points.length - 1;
-      const first = reachOutline(ends[0], points[0], points[1]);
-      points[last] = reachOutline(ends[1], points[last], points[last - 1]);
-      points[0] = first;
-      const [label] = routed.labels ?? [];
-      const labelAt: Point | undefined = label && [
-        left + label.x! + label.width! / 2,
-        top + label.y! + label.height! / 2,
-      ];
-      const key = `edge/${routed.id}`;
-      placed.push({ key, element: create(key, { ...drawEdge(edge, points, ends, labelAt), shape: ArrowLineShape.elbow }) });
-      pendingEdges.delete(routed);
+      const points = joinOutlines(route.points, ends[0], ends[1]);
+      const key = `edge/${index}`;
+      const element = drawEdge(block.edges[index], points, ends, route.labelAt);
+      placed.push({ key, element: create(key, { ...element, shape: ArrowLineShape.elbow }) });
+      pendingArrows.delete(arrow);
     }
   };
 
   const along = block.direction === 'right' ? 'x' : 'y';
   const inReadingOrder = nodes
-    .map((node) => ({ node, rect: rectOf(node.id) }))
+    .map((node) => ({ node, rect: rects.get(node.id)! }))
     .sort((a, b) => a.rect[along] - b.rect[along] || a.rect.x + a.rect.y - b.rect.x - b.rect.y);
   for (const { node, rect } of inReadingOrder) {
     if (node.isGroup) {
@@ -400,10 +206,10 @@ async function layoutFlow(
       drawn.set(node.id, element);
       placed.push({ key: node.id, element, isLoose: !connected.has(node.id) });
     }
-    placeReadyEdges();
+    placeReadyArrows();
   }
 
-  return { placed, height: graph.height ?? 0 };
+  return { placed, height };
 }
 
 function layoutSequence(board: PlaitBoard, block: GraphBlock, [left, top]: Point, create: CreateElement): PlacedBlock {
