@@ -7,6 +7,7 @@ const SHAPES_MENU = ['rectangle', 'ellipse', 'diamond', 'triangle', 'roundRectan
 export interface SavedBoard {
   id: string;
   name: string;
+  viewport: { zoom: number };
   elements: { type: string; shape?: string; points?: [number, number][]; url?: string; fill?: string; children?: unknown[] }[];
 }
 

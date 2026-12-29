@@ -15,7 +15,7 @@ for (const name of DIAGRAMS) {
     await dialog.getByRole('button', { name: 'Insert on board' }).click();
     await expect(dialog).toBeHidden();
 
-    expect(await elementCount(page)).toBeGreaterThan(4);
+    await expect.poll(() => elementCount(page)).toBeGreaterThan(4);
     const overflowing = await page.locator('.board-host-svg foreignObject').evaluateAll((boxes) =>
       boxes
         .filter((box) => box.textContent?.trim())

@@ -174,10 +174,8 @@ test('erasing a connected shape takes its arrows, and a quick select-all and del
   await insertDiagram();
   const total = 15;
   await expect.poll(() => elementCount(page)).toBe(total);
-  await page.waitForTimeout(900);
-  const box = await page.getByText('Build it', { exact: true }).boundingBox();
   await pickTool(page, 'Eraser');
-  await page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.getByText('Build it', { exact: true }).click();
   await expect.poll(() => elementCount(page)).toBe(total - 5);
   await pickTool(page, 'Select');
 
@@ -355,37 +353,49 @@ test('opening a file makes a new board and keeps the current one', async ({ page
   await (await choosing).setFiles({ name: 'Trip.thinkix', mimeType: 'application/json', buffer: await readFile(path) });
 
   await expect(page.getByRole('button', { name: 'Trip' })).toBeVisible();
-  expect((await savedBoards(page)).map((board) => board.elements.length)).toEqual([1, 1]);
+  await expect.poll(async () => (await savedBoards(page)).map((board) => board.elements.length)).toEqual([1, 1]);
   await expect.poll(() => elementCount(page)).toBe(1);
 });
 
 test('a reload comes back to the same place and zoom', async ({ page }) => {
   await pickTool(page, 'rectangle');
   await drag(page, [500, 250], [700, 400]);
+  const savedView = async () => (await savedBoards(page))[0].viewport;
   await page.getByRole('button', { name: 'Zoom out' }).click();
+  await expect.poll(savedView).toMatchObject({ zoom: 0.9 });
+  const zoomedView = await savedView();
   await page.mouse.move(600, 500);
   await page.mouse.wheel(140, 90);
   const place = async () => {
     const box = await page.locator('.element-host > g').first().boundingBox();
     return [box!.x, box!.y, box!.width].map((value) => Math.round(value / 3));
   };
-  await page.waitForTimeout(1200);
+  await expect.poll(savedView).not.toEqual(zoomedView);
   const before = await place();
   await page.reload();
   await expect.poll(() => elementCount(page)).toBe(1);
   await expect.poll(place).toEqual(before);
 });
 
-for (const format of ['svg', 'png-white', 'jpg']) {
-  test(`exports ${format}`, async ({ page }) => {
+for (const [format, type] of [['svg', 'image/svg+xml'], ['png-white', 'image/png'], ['jpg', 'image/jpeg']]) {
+  test(`exports ${format} with the drawing in it`, async ({ page }) => {
     await pickTool(page, 'rectangle');
     await drag(page, [500, 250], [700, 400]);
     await openAppMenu(page);
     await page.getByTestId('app-menu-export-trigger').click();
     const downloading = page.waitForEvent('download');
     await page.getByTestId(`app-menu-export-${format}`).click();
-    const { stat } = await import('node:fs/promises');
-    expect((await stat(await (await downloading).path())).size).toBeGreaterThan(500);
+    const { readFile } = await import('node:fs/promises');
+    const file = await readFile(await (await downloading).path(), 'base64');
+    const colourCount = await page.evaluate(async (url) => {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+      context.drawImage(image, 0, 0);
+      return new Set(new Uint32Array(context.getImageData(0, 0, image.width, image.height).data.buffer)).size;
+    }, `data:${type};base64,${file}`);
+    expect(colourCount).toBeGreaterThan(1);
   });
 }
 
@@ -424,7 +434,16 @@ for (const size of [{ width: 390, height: 844 }, { width: 1100, height: 700 }]) 
   test(`fits ${size.width}px with nothing spilling sideways`, async ({ page }) => {
     await page.setViewportSize(size);
     await expect(page.getByTestId('app-menu-button')).toBeInViewport();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+    const spilling = await page.getByRole('button').evaluateAll((buttons) =>
+      buttons
+        .filter((button) => {
+          // The toolbar scrolls sideways on a phone, so its frame is what has to fit.
+          const { left, right, width } = (button.closest('.overflow-x-auto') ?? button).getBoundingClientRect();
+          return width > 0 && (left < 0 || right > innerWidth);
+        })
+        .map((button) => button.getAttribute('aria-label') ?? button.textContent),
+    );
+    expect(spilling).toEqual([]);
     await pickTool(page, 'Freehand');
     await drag(page, [120, 300], [250, 420]);
     await expect.poll(() => elementCount(page)).toBe(1);
