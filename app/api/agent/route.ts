@@ -28,7 +28,6 @@ import { openRequest, type OpenRequest, type Person } from '../allowance';
 import { readPerson } from '../auth/auth';
 import { isDatabaseConfigured } from '../db/client';
 import { hideValues } from '../db/hide-values';
-import { isProOpen } from '../plan/is-pro-open';
 import { resolveVisitor } from '../visitor';
 import { createMeter, MODEL, sizeRequest, type StepRecord } from './models';
 import { recordReply } from './reply-store';
@@ -134,7 +133,7 @@ export async function GET(request: Request) {
   const model = { name: MODEL.name };
   if (!visitor || !readApiKey() || !isUsageLimitReady()) return Response.json({ isConfigured: false, model });
 
-  const response = Response.json({ isConfigured: true, model, isProOpen: isProOpen(), ...(await readStatus(request, visitor.id)) });
+  const response = Response.json({ isConfigured: true, model, ...(await readStatus(request, visitor.id)) });
   response.headers.append('Set-Cookie', visitor.setCookie);
   return response;
 }

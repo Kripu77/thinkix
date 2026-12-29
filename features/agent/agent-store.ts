@@ -10,7 +10,6 @@ interface AgentStore {
   model?: { name: string };
   usage?: AssistantUsage;
   city?: string;
-  isProOpen?: boolean;
   toggle: () => void;
   close: () => void;
   askAbout: (ids: string[]) => void;
@@ -37,7 +36,7 @@ export async function readAgentConfig(signal?: AbortSignal): Promise<void> {
   useAgentStore.setState({ city: undefined });
   try {
     const response = await fetch('/api/agent', { cache: 'no-store', signal });
-    const { usage, ...status }: Pick<AgentStore, 'isConfigured' | 'model' | 'usage' | 'city' | 'isProOpen'> =
+    const { usage, ...status }: Pick<AgentStore, 'isConfigured' | 'model' | 'usage' | 'city'> =
       await response.json();
     useAgentStore.setState(({ usage: known }) => ({
       ...status,

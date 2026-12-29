@@ -1,12 +1,13 @@
 import { expect, test, type Page } from '@playwright/test';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
+import { openPro } from './helpers/open-pro';
 import { openBoard } from './utils';
 
 const WAITING = 'Draw our payment system';
 
 async function payAsSam(page: Page, { isConfirmed }: { isConfirmed: () => boolean }) {
   const sent: string[] = [];
-  
+  await openPro(page);
   await page.route('**/api/auth/get-session', (route) =>
     route.fulfill({ json: { user: { name: 'Sam', email: 'sam@example.com' } } }),
   );
@@ -25,7 +26,7 @@ async function payAsSam(page: Page, { isConfirmed }: { isConfirmed: () => boolea
       return fulfillUIMessageStream(route, [{ type: 'start' }, { type: 'finish', finishReason: 'stop' }]);
     }
     const usage = isConfirmed() ? { plan: 'pro', usedShare: 0, messagesLeft: 2600 } : { plan: 'free', usedShare: 1, messagesLeft: 0 };
-    return route.fulfill({ json: { isConfigured: true, isProOpen: true, usage } });
+    return route.fulfill({ json: { isConfigured: true, usage } });
   });
   return sent;
 }

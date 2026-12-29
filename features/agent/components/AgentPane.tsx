@@ -20,6 +20,7 @@ import {
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { useBoardStore } from '@thinkix/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { useIsProOpen } from '@/features/pro/pro-open';
 import { SEND_LATER_KEY, useProStore } from '@/features/pro/pro-store';
 import { describeUsage, formatResetDate, isUsedUp, UsageMeter } from '@/features/usage';
 import { forgetLongChat, readAgentConfig, useAgentStore } from '../agent-store';
@@ -166,8 +167,8 @@ interface AgentPaneProps {
 }
 
 export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn, onUpgrade }: AgentPaneProps) {
-  const { isOpen: open, isConfigured, needsSignIn, askedIds, speech, model, usage, isProOpen, close, clearAsked } =
-    useAgentStore();
+  const { isOpen: open, isConfigured, needsSignIn, askedIds, speech, model, usage, close, clearAsked } = useAgentStore();
+  const isProOpen = useIsProOpen();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = usePaneMorph(open);
   const {

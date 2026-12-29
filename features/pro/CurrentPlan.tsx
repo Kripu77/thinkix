@@ -6,6 +6,7 @@ import { formatResetDate } from '@/features/usage/describe-usage';
 import { SupportButton } from '@/features/usage/SupportButton';
 import { GetProButton } from './GetProButton';
 import { ManageBilling } from './ManageBilling';
+import { useIsProOpen } from './pro-open';
 
 function describePro({ source, state, paidUntil, endsAt }: ProPlan): string {
   if (state === 'past_due') return 'Your last payment did not go through. Check your card to keep Pro.';
@@ -14,7 +15,8 @@ function describePro({ source, state, paidUntil, endsAt }: ProPlan): string {
   return paidUntil ? `Next payment on ${formatResetDate(Date.parse(paidUntil))}.` : 'Paid through Stripe.';
 }
 
-export function CurrentPlan({ isProOpen }: { isProOpen: boolean }) {
+export function CurrentPlan() {
+  const isProOpen = useIsProOpen();
   const pro = useAccountStore((state) => state.support?.pro);
 
   let about = isProOpen ? 'Pro has more messages, for A$8 a month.' : 'Everything is free while we build.';
