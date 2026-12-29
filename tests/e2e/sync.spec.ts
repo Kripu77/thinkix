@@ -197,12 +197,11 @@ test('an answer does not wipe a shape that is not saved yet', async ({ browser }
     ydoc.getMap('elements').set('far', { ...element, id: 'far', shape: 'cloud' });
     ydoc.getMap('elements').delete(id);
   });
-  let release = () => {};
-  const isDrawn = new Promise<void>((resolve) => (release = resolve));
-  first.beforeAnswer = () => isDrawn;
+  const drawn = Promise.withResolvers<void>();
+  first.beforeAnswer = () => drawn.promise;
   await goOnline(first.page);
   await draw(first.page, 'ellipse', [500, 200]);
-  release();
+  drawn.resolve();
   await expect.poll(() => shapesOn(first.page), SLOW).toEqual(['cloud', 'ellipse']);
   await expect.poll(() => server.shapesOf('sam', boardId), SLOW).toEqual(['cloud', 'ellipse']);
 });

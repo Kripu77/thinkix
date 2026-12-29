@@ -50,8 +50,7 @@ it('leaves another device’s theme alone until this board changes its own', () 
 });
 
 it('reads the rest of a board that holds one endlessly nested element', () => {
-  let nested: object = {};
-  for (let depth = 0; depth < 100_000; depth++) nested = { data: nested };
+  const nested = Array.from({ length: 100_000 }).reduce<object>((inner) => ({ data: inner }), {});
   const doc = seed(rect('a'));
   doc.ydoc.getMap('elements').set('hostile', { ...rect('hostile'), ...nested });
   expect(doc.read()).toEqual([rect('a')]);
