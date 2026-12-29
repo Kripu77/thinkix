@@ -123,7 +123,10 @@ function useSavedPins(board: PlaitBoard, comments: Comments | null) {
   useEffect(() => {
     if (!syncBus) return;
     let timer: ReturnType<typeof setTimeout>;
+    let { children } = board;
     const stopListening = syncBus.subscribeToLocalChanges(() => {
+      if (board.children === children) return;
+      children = board.children;
       clearTimeout(timer);
       timer = setTimeout(() => savePins(), SAVE_PINS_MS);
     });
@@ -131,7 +134,7 @@ function useSavedPins(board: PlaitBoard, comments: Comments | null) {
       clearTimeout(timer);
       stopListening();
     };
-  }, [syncBus]);
+  }, [board, syncBus]);
 }
 
 /** Opening the list shows everything. Opening a comment is enough when nothing else is new. */
