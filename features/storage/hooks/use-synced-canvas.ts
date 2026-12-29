@@ -75,7 +75,7 @@ export function useSyncedCanvas(currentCanvas: PlaitBoard | null): void {
   const [previousCanvas] = useState(currentCanvas);
   const board = currentCanvas === previousCanvas ? null : currentCanvas;
   const syncBus = useOptionalSyncBus()?.syncBus;
-  const roomId = useBoardStore((state) => state.openRoom?.roomId);
+  const roomId = useBoardStore(({ openRoom }) => (openRoom?.boardId === boardId ? openRoom?.roomId : undefined));
   const docId = useSyncDocId(boardId);
   const leftRoom = useRef<LeftRoom>(undefined);
 

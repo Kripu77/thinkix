@@ -86,7 +86,8 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
 
     const scheduleSave = (isOnlyView = false) => {
       hasNewContent ||= !isOnlyView;
-      editedInRoomId = useBoardStore.getState().openRoom?.roomId;
+      const { openRoom } = useBoardStore.getState();
+      editedInRoomId = openRoom?.boardId === boardId ? openRoom.roomId : undefined;
       clearTimeout(timer);
       timer = setTimeout(save, SAVE_DELAY);
     };
