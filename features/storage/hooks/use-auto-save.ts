@@ -21,11 +21,19 @@ export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: 
   }, editedInRoomId);
 }
 
+// Opening a board measures its text again, and Plait then sets the values it already has.
+function changesBoard(operation: PlaitOperation): boolean {
+  if (operation.type === 'set_node') {
+    return JSON.stringify(operation.properties) !== JSON.stringify(operation.newProperties);
+  }
+  return !PlaitOperation.isSetSelectionOperation(operation);
+}
+
 function onBoardChange(board: PlaitBoard, listener: (isOnlyView: boolean) => void): () => void {
   const { afterChange } = board;
   board.afterChange = () => {
     afterChange();
-    const changes = board.operations.filter((operation) => !PlaitOperation.isSetSelectionOperation(operation));
+    const changes = board.operations.filter(changesBoard);
     if (changes.length > 0) listener(changes.every(PlaitOperation.isSetViewportOperation));
   };
   return () => {

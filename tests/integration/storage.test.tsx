@@ -71,6 +71,19 @@ describe('useAutoSave', () => {
     expect(saveBoard.mock.lastCall?.[0]).toMatchObject({ elements: [shape], viewport: { zoom: 2 } });
   });
 
+  it('ignores operations that change nothing, which Plait emits when a board opens', async () => {
+    const { canvas } = mountAutoSave('a');
+    Transforms.insertNode(canvas, { ...shape, points: [[0, 0]] }, [0]);
+    await Promise.resolve();
+    vi.runAllTimers();
+    saveBoard.mockClear();
+    Transforms.setNode(canvas, { type: shape.type }, [0]);
+    Transforms.setNode(canvas, { points: [[0, 0]] }, [0]);
+    await Promise.resolve();
+    vi.runAllTimers();
+    expect(saveBoard).not.toHaveBeenCalled();
+  });
+
   it('ignores selection changes', async () => {
     const { canvas } = mountAutoSave('a');
     Transforms.setSelection(canvas, { anchor: [0, 0], focus: [1, 1] });
