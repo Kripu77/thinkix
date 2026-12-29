@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 import Stripe from 'stripe';
 import { connectDatabase } from '../db/client';
 import { stripeCustomers } from '../db/plan-schema';
+import { once } from '../once';
 
 const SETTINGS = [
   'STRIPE_SECRET_KEY',
@@ -18,9 +19,7 @@ export const readPriceIds = () => ({
   yearly: process.env.STRIPE_PRICE_YEARLY!,
 });
 
-let stripe: Stripe | undefined;
-
-export const connectStripe = () => (stripe ??= new Stripe(process.env.STRIPE_SECRET_KEY!, { timeout: 10_000 }));
+export const connectStripe = once(() => new Stripe(process.env.STRIPE_SECRET_KEY!, { timeout: 10_000 }));
 
 export async function findCustomer(userId: string): Promise<string | undefined> {
   const [found] = await connectDatabase().select().from(stripeCustomers).where(eq(stripeCustomers.userId, userId));

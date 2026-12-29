@@ -163,6 +163,59 @@ test('adds a template beside the work with one undo, and makes a new board witho
   expect(boards.map((board) => [board.name, board.elements.length]).sort()).toEqual([['My Board', 1], ['Team retro', 46]]);
 });
 
+test('adds the Full team retro twice, with frames that hold their own parts, present in order and undo together', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openBoard(page);
+  const readElements = async () => (await savedBoards(page))[0].elements;
+  for (const count of [113, 226]) {
+    await openFromMenu(page);
+    await option(page, 'Team retro').click();
+    await gallery(page).getByRole('radio', { name: 'Full' }).click();
+    await gallery(page).getByRole('button', { name: 'Insert on board' }).click();
+    await expect.poll(async () => (await readElements()).length).toBe(count);
+  }
+
+  const parts = ['Check in', 'Did we keep our promises?', 'What happened, in order', 'What we think about it', 'Dig into one', 'Promise two things'];
+  const names = [...parts, ...parts.map((name) => `${name} copy`)];
+  const bar = page.getByTestId('talk-bar');
+  await page.keyboard.press(`${MOD}+Enter`);
+  await expect(bar).toBeVisible();
+  await page.keyboard.press('Home');
+  for (const [index, name] of names.entries()) {
+    await expect(bar).toContainText(`${index + 1} / 12${name}`);
+    await page.keyboard.press('ArrowRight');
+  }
+  await expect(bar).toContainText('Whole board');
+  await page.keyboard.press('Escape');
+  await expect(bar).toBeHidden();
+
+  await page.mouse.click(1240, 400);
+  await expect(page.locator('.frame-name [data-selected]')).toHaveCount(0);
+
+  const before = await readElements();
+  const label = (await page.locator('.frame-name').filter({ hasText: 'Check in copy' }).locator('span').last().boundingBox())!;
+  const grip: [number, number] = [label.x + label.width / 2, label.y + label.height / 2];
+  await drag(page, grip, [grip[0] + 60, grip[1] - 90]);
+  const readMoved = async () => {
+    const after = await readElements();
+    return before.flatMap(({ id, points }, index) => {
+      const [[x, y], [newX, newY]] = [points![0], after[index].points![0]];
+      return x === newX && y === newY ? [] : [{ id, by: [Math.round(newX - x), Math.round(newY - y)] }];
+    });
+  };
+  const { id: frameId } = before.filter(({ type }) => type === 'frame')[6];
+  const contents = before.filter((element) => element.id === frameId || element.frameId === frameId);
+  expect(contents).toHaveLength(9);
+  await expect.poll(async () => (await readMoved()).map(({ id }) => id)).toEqual(contents.map(({ id }) => id));
+  expect(new Set((await readMoved()).map(({ by }) => `${by}`)).size).toBe(1);
+
+  await page.keyboard.press(`${MOD}+z`);
+  await expect.poll(readElements).toEqual(before);
+  await page.keyboard.press(`${MOD}+z`);
+  await expect.poll(() => elementCount(page)).toBe(113);
+  await expect(page.locator('.frame-name')).toHaveText(parts.map((name, index) => `${index + 1}${name}`));
+});
+
 test('says when a board does not load, tries again, and never shows a board that arrives late', async ({ page }) => {
   let isOffline = true;
   let releaseSlow = () => {};
