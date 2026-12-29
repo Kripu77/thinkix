@@ -15,6 +15,11 @@ const post = (body: unknown) =>
       body: typeof body === 'string' ? body : JSON.stringify(body),
     }),
   );
+const replyWith = (...parts: object[]) => ({
+  messages: [userMessage('Go on'), { id: '2', role: 'assistant', parts: [{ type: 'step-start' }, ...parts] }],
+});
+const search = { type: 'tool-web_search', toolCallId: 'search', input: { query: 'cats' } };
+const approval = { id: 'approval', approved: true };
 const failWith = (status: number) =>
   fetchMock.mockImplementation(async () =>
     Response.json({ type: 'error', error: { type: 'error', message: `secret ${KEY}` } }, { status, headers: { 'retry-after-ms': '1' } }),
@@ -126,10 +131,20 @@ describe('/api/agent', () => {
       },
       400,
     ],
+    [
+      'a file link inside a steering message',
+      replyWith({ type: 'steering-message', id: 's', parts: [{ type: 'file', mediaType: 'text/plain', url: 'https://example.com/a.txt' }] }),
+      400,
+    ],
+    ['a search the client approved itself', replyWith({ ...search, state: 'approval-responded', approval }), 400],
+    ['an approval on a finished search', replyWith({ ...search, state: 'output-available', output: {}, approval }), 400],
     ['an oversized conversation', { messages: [userMessage('x'.repeat(2_000_001))] }, 413],
-  ])('refuses %s without calling Anthropic', async (_name, body, status) => {
-    expect((await post(body)).status).toBe(status);
-    expect(fetchMock).not.toHaveBeenCalled();
+  ])('refuses %s without fetching anything', async (_name, body, status) => {
+    vi.stubEnv('EXA_API_KEY', KEY);
+    const response = await post(body);
+    await response.text();
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([]);
+    expect(response.status).toBe(status);
   });
 });
 

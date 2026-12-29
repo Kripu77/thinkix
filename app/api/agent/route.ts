@@ -4,6 +4,7 @@ import {
   convertToModelMessages,
   createUIMessageStreamResponse,
   isReasoningUIPart,
+  isStaticToolUIPart,
   isStepCount,
   isTextUIPart,
   RetryError,
@@ -59,6 +60,13 @@ const TOOLS = {
 const requestSchema = z.object({
   messages: z.array(z.looseObject({ role: z.string() })).min(1),
 });
+
+const PART_TYPES = new Set(['text', 'reasoning', 'step-start', 'data-context']);
+const TOOL_STATES = new Set(['input-streaming', 'input-available', 'output-available', 'output-error']);
+
+// The AI SDK acts on other parts it accepts: it fetches linked files and runs tools the client says were approved.
+const isWrittenHere = (part: UIMessage['parts'][number]) =>
+  isStaticToolUIPart(part) ? TOOL_STATES.has(part.state) && !part.approval : PART_TYPES.has(part.type);
 
 // Anthropic refuses a turn with nothing in it, which is what a reply cut off this early leaves behind.
 const isCutOff = (part: UIMessage['parts'][number]) =>
@@ -148,10 +156,8 @@ async function streamReply(history: unknown[], apiKey: string, abortSignal: Abor
     messages: history,
     dataSchemas: { context: boardContextSchema },
   });
-  // The AI SDK downloads linked files from this server, so a client could reach private addresses.
-  const isForbidden = ({ role, parts }: UIMessage) =>
-    role === 'system' || parts.some(({ type }) => type === 'file');
-  if (!validated.success || validated.data.some(isForbidden)) {
+  const isAllowed = ({ role, parts }: UIMessage) => role !== 'system' && parts.every(isWrittenHere);
+  if (!validated.success || !validated.data.every(isAllowed)) {
     return refuse(400, 'The conversation is not valid. Start a new chat.');
   }
 
