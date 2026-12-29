@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { createSharedRoom } from './helpers/shared-room';
 import { createSyncServer } from './helpers/sync-server';
 import { drag, elementCount, openAppMenu, openBoard, pickTool, savedBoards } from './utils';
@@ -16,10 +16,17 @@ const namesOn = async (page: Page) => (await savedBoards(page)).map(({ name }) =
 const goOnline = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('online')));
 
 async function accept(page: Page) {
-  await page.getByRole('button', { name: 'Sync boards' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sync boards' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
+async function rename(page: Page, name: string, next: string) {
+  await page.getByRole('button', { name, exact: true }).click();
+  await page.getByRole('button', { name: `Rename ${name}` }).click();
+  await page.getByRole('textbox', { name: `Rename ${name}` }).fill(next);
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Escape');
+}
 
 async function deleteOpenBoard(page: Page, name: string) {
   await page.getByRole('button', { name, exact: true }).click();
@@ -28,21 +35,26 @@ async function deleteOpenBoard(page: Page, name: string) {
   await page.getByRole('button', { name: 'Delete board' }).click();
 }
 
-async function addBoard(page: Page, name: string) {
-  await page.getByRole('button', { name: 'My Board', exact: true }).click();
+async function addBoard(page: Page, name: string, openName = 'My Board') {
+  await page.getByRole('button', { name: openName, exact: true }).click();
   await page.getByRole('button', { name: 'New board' }).click();
   await page.getByRole('textbox', { name: 'Board name' }).fill(name);
   await page.getByRole('button', { name: 'Create board' }).click();
   await expect.poll(() => elementCount(page)).toBe(0);
 }
 
-async function startWithBoard(browser: Parameters<ReturnType<typeof createSyncServer>['join']>[0]) {
+async function startAsGuest(browser: Browser) {
   const server = createSyncServer();
-  const first = await server.join(browser);
-  first.account = null;
-  await openBoard(first.page);
-  await draw(first.page, 'rectangle', [300, 200]);
-  await expect.poll(() => shapesOn(first.page)).toEqual(['rectangle']);
+  const device = await server.join(browser);
+  device.account = null;
+  await openBoard(device.page);
+  await draw(device.page, 'rectangle', [300, 200]);
+  await expect.poll(() => shapesOn(device.page)).toEqual(['rectangle']);
+  return { server, device };
+}
+
+async function startWithBoard(browser: Browser) {
+  const { server, device: first } = await startAsGuest(browser);
   first.account = 'sam';
   await first.page.reload();
   await expect(first.page.getByRole('dialog')).toContainText('1 board is only in this browser');
@@ -52,6 +64,23 @@ async function startWithBoard(browser: Parameters<ReturnType<typeof createSyncSe
   const [boardId] = server.boardsOf('sam').keys();
   await expect.poll(() => unsentCount(first.page)).toBe(0);
   return { server, first, boardId };
+}
+
+async function shareLive(page: Page) {
+  const room = createSharedRoom();
+  await room.join(page);
+  await page.reload();
+  await expect.poll(() => elementCount(page)).toBe(1);
+  await page.getByTestId('collaborate-button').click();
+  await expect(page).toHaveURL(/\?room=/);
+  await expect(page.getByTestId('collaboration-status-text')).toBeVisible();
+  return room;
+}
+
+async function leaveRoom(page: Page) {
+  await openAppMenu(page);
+  await page.getByTestId('app-menu-leave-collaboration').click();
+  await expect(page).not.toHaveURL(/room=/);
 }
 
 const readTable = <Row>(page: Page, table: string): Promise<Row[]> =>
@@ -70,7 +99,7 @@ const readTable = <Row>(page: Page, table: string): Promise<Row[]> =>
     table,
   );
 
-const changeRow = (page: Page, table: string, changes: object) =>
+const changeRow = (page: Page, table: string, boardId: string, changes: object) =>
   page.evaluate(
     (change) =>
       new Promise<void>((resolve) => {
@@ -78,21 +107,24 @@ const changeRow = (page: Page, table: string, changes: object) =>
         opening.onsuccess = () => {
           const transaction = opening.result.transaction(change.table, 'readwrite');
           const rows = transaction.objectStore(change.table);
-          const reading = rows.getAll();
-          reading.onsuccess = () => rows.put({ ...reading.result[0], ...change.changes });
+          const reading = rows.get(change.boardId);
+          reading.onsuccess = () => rows.put({ ...reading.result, ...change.changes });
           transaction.oncomplete = () => {
             opening.result.close();
             resolve();
           };
         };
       }),
-    { table, changes },
+    { table, boardId, changes },
   );
+
+const DAMAGED = new Uint8Array([9, 9, 9, 9]);
+const damageDoc = (page: Page, boardId: string) => changeRow(page, 'syncDocs', boardId, { doc: DAMAGED });
 
 const unsentCount = async (page: Page) =>
   (await readTable<{ unsentId?: string }>(page, 'syncMarks')).filter(({ unsentId }) => unsentId).length;
 
-async function openOnSecondDevice(server: ReturnType<typeof createSyncServer>, browser: Parameters<typeof startWithBoard>[0]) {
+async function openOnSecondDevice(server: ReturnType<typeof createSyncServer>, browser: Browser) {
   const second = await server.join(browser);
   await second.page.goto('/');
   await accept(second.page);
@@ -108,11 +140,7 @@ test('two devices that drew offline both end with everything', async ({ browser 
 
   first.isOffline = second.isOffline = true;
   await draw(first.page, 'ellipse', [500, 200]);
-  await first.page.getByRole('button', { name: 'My Board', exact: true }).click();
-  await first.page.getByRole('button', { name: 'Rename My Board' }).click();
-  await first.page.getByRole('textbox', { name: 'Rename My Board' }).fill('Trip');
-  await first.page.keyboard.press('Enter');
-  await first.page.keyboard.press('Escape');
+  await rename(first.page, 'My Board', 'Trip');
   await draw(second.page, 'diamond', [500, 400]);
   await expect.poll(() => unsentCount(first.page)).toBe(1);
   await expect.poll(() => unsentCount(second.page)).toBe(1);
@@ -151,12 +179,14 @@ test('a damaged copy is never shown, and unsent work survives beside the synced 
   first.isOffline = true;
   await draw(first.page, 'star', [500, 200]);
   await expect.poll(() => unsentCount(first.page)).toBe(1);
-  await changeRow(first.page, 'syncDocs', { doc: new Uint8Array([0, 0]) });
+  await damageDoc(first.page, boardId);
+  await draw(first.page, 'cloud', [500, 400]);
+  await expect.poll(() => shapesOn(first.page)).toEqual(['cloud', 'rectangle', 'star']);
   first.isOffline = false;
   await first.page.reload();
   await expect.poll(() => namesOn(first.page)).toEqual(['My Board', 'My Board 2']);
   await expect.poll(() => shapesOn(first.page)).toEqual(['rectangle']);
-  expect(await shapesOn(first.page, 'My Board 2')).toEqual(['rectangle', 'star']);
+  expect(await shapesOn(first.page, 'My Board 2')).toEqual(['cloud', 'rectangle', 'star']);
   expect(server.shapesOf('sam', boardId)).toEqual(['rectangle']);
 });
 
@@ -178,12 +208,7 @@ test('an answer does not wipe a shape that is not saved yet', async ({ browser }
 });
 
 test('a second tab that was open during the first upload keeps its drawing', async ({ browser }) => {
-  const server = createSyncServer();
-  const device = await server.join(browser);
-  device.account = null;
-  await openBoard(device.page);
-  await draw(device.page, 'rectangle', [300, 200]);
-  await expect.poll(() => shapesOn(device.page)).toEqual(['rectangle']);
+  const { server, device } = await startAsGuest(browser);
   const other = await device.openTab();
   await openBoard(other);
   device.account = 'sam';
@@ -200,9 +225,9 @@ test('a second tab that was open during the first upload keeps its drawing', asy
 });
 
 test('what a tab with older code saved becomes a second copy', async ({ browser }) => {
-  const { first } = await startWithBoard(browser);
+  const { first, boardId } = await startWithBoard(browser);
   const [{ elements }] = await savedBoards(first.page);
-  await changeRow(first.page, 'boards', { elements: [{ ...elements[0], id: 'old-tab', shape: 'star' }], updatedAt: Date.now() });
+  await changeRow(first.page, 'boards', boardId, { elements: [{ ...elements[0], id: 'old-tab', shape: 'star' }], updatedAt: Date.now() });
   await first.page.reload();
   await expect.poll(() => namesOn(first.page)).toEqual(['My Board', 'My Board 2']);
   await expect.poll(() => shapesOn(first.page)).toEqual(['rectangle']);
@@ -269,6 +294,18 @@ test('nothing of one account goes to the next person who signs in', async ({ bro
   await goOnline(first.page);
   await expect.poll(() => unsentCount(first.page)).toBe(1);
   expect(server.boardsOf('kim').has(boardId)).toBe(false);
+
+  const [{ elements }] = (await savedBoards(first.page)).filter(({ name }) => name === 'My Board');
+  await changeRow(first.page, 'boards', boardId, { elements: elements.slice(0, 1), updatedAt: 1 });
+  await first.page.getByRole('button', { name: 'Kim’s', exact: true }).click();
+  await first.page.getByRole('button', { name: /^My Board/ }).click();
+  await expect.poll(() => namesOn(first.page)).toEqual(['Kim’s', 'My Board', 'My Board 2']);
+  await damageDoc(first.page, boardId);
+  await draw(first.page, 'diamond', [500, 400]);
+  await expect.poll(async () => (await readTable(first.page, 'syncMarks')).length).toBe(1);
+  await goOnline(first.page);
+  await first.page.waitForTimeout(1_000);
+  expect(server.boardsOf('kim').size).toBe(1);
 });
 
 test('the owner is asked before work done while signed out reaches the account', async ({ browser }) => {
@@ -312,8 +349,8 @@ test('signing out offline keeps a board whose changes were not sent', async ({ b
   expect((await savedBoards(first.page)).map(({ elements }) => elements.length).sort()).toEqual([0, 2]);
 });
 
-test('a board the server cannot complete is sent whole once, then says it is not synced', async ({ browser }) => {
-  const { server, first } = await startWithBoard(browser);
+test('a board the server cannot complete is sent whole once, then waits until it changes', async ({ browser }) => {
+  const { server, first, boardId } = await startWithBoard(browser);
   server.refusal = 'resend';
   const before = server.requests.length;
   await draw(first.page, 'star', [500, 200]);
@@ -321,18 +358,159 @@ test('a board the server cannot complete is sent whole once, then says it is not
   await first.page.getByRole('button', { name: 'My Board', exact: true }).click();
   await expect(first.page.getByText('Not synced')).toBeVisible();
   expect(server.requests.length - before).toBe(2);
+  await first.page.keyboard.press('Escape');
+
+  const postsOf = (isWanted: (id?: string) => boolean) =>
+    server.requests.filter(({ method, boardId: id }) => method === 'POST' && isWanted(id)).length;
+  await addBoard(first.page, 'Trip');
+  await expect.poll(() => postsOf((id) => id === boardId)).toBe(5);
+  await draw(first.page, 'cloud', [300, 200]);
+  await expect.poll(() => postsOf((id) => id !== boardId), SLOW).toBe(1);
+  await draw(first.page, 'ellipse', [500, 200]);
+  await expect.poll(() => postsOf((id) => id !== boardId), SLOW).toBe(2);
+  expect(postsOf((id) => id === boardId)).toBe(5);
+});
+
+test('one board that cannot be read does not hold back the others', async ({ browser }) => {
+  const { server, first, boardId } = await startWithBoard(browser);
+  first.isOffline = true;
+  await addBoard(first.page, 'Trip');
+  await draw(first.page, 'star', [300, 200]);
+  await expect.poll(() => shapesOn(first.page, 'Trip')).toEqual(['star']);
+  await addBoard(first.page, 'Work', 'Trip');
+  await draw(first.page, 'star', [300, 200]);
+  await expect.poll(() => unsentCount(first.page), SLOW).toBe(2);
+  const [damaged, other] = (await readTable<{ boardId: string }>(first.page, 'syncMarks')).map((mark) => mark.boardId).filter((id) => id !== boardId);
+  await first.page.goto('/plan');
+  await damageDoc(first.page, damaged);
+  first.isOffline = false;
+  await goOnline(first.page);
+  await expect.poll(() => server.boardsOf('sam').has(other)).toBe(true);
+});
+
+test('a refusal for too many requests is followed by another try', async ({ browser }) => {
+  const { server, first, boardId } = await startWithBoard(browser);
+  await first.page.clock.install();
+  server.refusal = 'too-many';
+  const before = server.requests.length;
+  await draw(first.page, 'star', [500, 200]);
+  await expect.poll(() => server.requests.length - before, SLOW).toBe(1);
+  server.refusal = undefined;
+  await first.page.waitForTimeout(500);
+  await first.page.clock.fastForward(61_000);
+  await expect.poll(() => server.shapesOf('sam', boardId)).toEqual(['rectangle', 'star']);
+});
+
+test('a browser too old to sync says so instead of waiting', async ({ browser }) => {
+  const { page } = await createSyncServer().join(browser);
+  await page.addInitScript(() => Object.defineProperty(navigator, 'locks', { value: undefined }));
+  await page.goto('/plan');
+  await expect(page.getByText('Nothing is synced from this browser')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sync boards' })).toHaveCount(0);
+});
+
+test('renaming a board keeps its undo steps', async ({ browser }) => {
+  const { first } = await startWithBoard(browser);
+  await draw(first.page, 'star', [500, 200]);
+  await expect.poll(() => unsentCount(first.page)).toBe(1);
+  await rename(first.page, 'My Board', 'Trip');
+  await expect.poll(() => namesOn(first.page)).toEqual(['Trip']);
+  await first.page.waitForTimeout(500);
+  await first.page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect.poll(() => elementCount(first.page)).toBe(1);
+});
+
+async function startUnsynced(browser: Browser) {
+  const { server, device } = await startAsGuest(browser);
+  device.account = 'sam';
+  await device.page.reload();
+  await device.page.getByRole('button', { name: 'Not now' }).click();
+  await expect(device.page.getByRole('dialog')).toHaveCount(0);
+  return { server, device };
+}
+
+async function openOfferInPlan(device: Awaited<ReturnType<ReturnType<typeof createSyncServer>['join']>>) {
+  const plan = await device.openTab();
+  await plan.goto('/plan');
+  await plan.getByRole('button', { name: 'Sync boards' }).click();
+  await expect(plan.getByRole('dialog')).toBeVisible();
+  return plan;
+}
+
+test('a shape that could not be saved survives the first sync', async ({ browser }) => {
+  const { device } = await startUnsynced(browser);
+  await device.page.evaluate(() => {
+    const { put } = IDBObjectStore.prototype;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name !== 'boards') return put.apply(this, args);
+      Object.assign(window, { hasFailed: true });
+      throw new DOMException('Full', 'QuotaExceededError');
+    };
+  });
+  await draw(device.page, 'star', [500, 200]);
+  await device.page.waitForFunction(() => 'hasFailed' in window);
+  await accept(await openOfferInPlan(device));
+  await expect.poll(async () => (await readTable(device.page, 'syncMarks')).length).toBe(1);
+  await device.page.waitForTimeout(1_000);
+  expect(await elementCount(device.page)).toBe(2);
+});
+
+test('drawing after leaving your own shared board survives its first sync', async ({ browser }) => {
+  const { device } = await startUnsynced(browser);
+  await shareLive(device.page);
+  await leaveRoom(device.page);
+  await expect.poll(() => elementCount(device.page)).toBe(1);
+  await draw(device.page, 'cloud', [900, 500]);
+  await expect.poll(() => shapesOn(device.page)).toEqual(['cloud', 'rectangle']);
+  const plan = await openOfferInPlan(device);
+  await draw(device.page, 'star', [500, 200]);
+  await accept(plan);
+  await expect.poll(async () => (await readTable(device.page, 'syncMarks')).length).toBe(1);
+  await device.page.waitForTimeout(1_000);
+  expect(await elementCount(device.page)).toBe(3);
+});
+
+test('what was drawn only in a room stays out of a board that syncs after leaving it', async ({ browser }) => {
+  const { server, device } = await startUnsynced(browser);
+  await shareLive(device.page);
+  const privateTab = await device.openTab();
+  await openBoard(privateTab);
+  await draw(privateTab, 'ellipse', [500, 200]);
+  await expect.poll(() => shapesOn(privateTab)).toEqual(['ellipse', 'rectangle']);
+  await privateTab.close();
+  await draw(device.page, 'star', [500, 400]);
+  await device.page.waitForTimeout(1_000);
+  await leaveRoom(device.page);
+
+  await accept(await openOfferInPlan(device));
+  await expect.poll(() => server.boardsOf('sam').size).toBe(1);
+  await device.page.waitForTimeout(1_000);
+  await draw(device.page, 'cloud', [300, 400]);
+  const [boardId] = server.boardsOf('sam').keys();
+  await expect.poll(() => server.shapesOf('sam', boardId), SLOW).toEqual(['cloud', 'ellipse', 'rectangle']);
+});
+
+test('drawing after leaving someone else’s room survives the first sync', async ({ browser }) => {
+  const { first } = await startWithBoard(browser);
+  await createSharedRoom().join(first.page);
+  await first.page.goto('/?room=their-room');
+  await expect(first.page.getByTestId('collaboration-status-text')).toBeVisible();
+  await expect.poll(() => namesOn(first.page)).toContain('Shared board');
+  await leaveRoom(first.page);
+  await draw(first.page, 'cloud', [300, 200]);
+  await expect.poll(() => shapesOn(first.page, 'Shared board')).toEqual(['cloud']);
+  await draw(first.page, 'star', [500, 200]);
+  await goOnline(first.page);
+  await expect.poll(async () => (await readTable(first.page, 'syncMarks')).length).toBe(2);
+  await first.page.waitForTimeout(1_000);
+  expect(await elementCount(first.page)).toBe(2);
 });
 
 test('a synced board can be shared live and come back with both sides’ work', async ({ browser }) => {
   const { server, first, boardId } = await startWithBoard(browser);
-  const room = createSharedRoom();
-  await room.join(first.page);
-  await first.page.reload();
-  await expect.poll(() => elementCount(first.page)).toBe(1);
+  const room = await shareLive(first.page);
   const guest = await (await browser.newContext()).newPage();
   await room.join(guest);
-  await first.page.getByTestId('collaborate-button').click();
-  await expect(first.page.getByTestId('collaboration-status-text')).toBeVisible();
   await guest.goto(first.page.url());
   await expect.poll(() => elementCount(guest)).toBe(1);
 
@@ -348,21 +526,14 @@ test('a synced board can be shared live and come back with both sides’ work', 
   await draw(first.page, 'star', [500, 400]);
   await expect.poll(() => server.shapesOf('sam', boardId), SLOW).toEqual(['cloud', 'diamond', 'rectangle', 'star']);
 
-  await openAppMenu(first.page);
-  await first.page.getByTestId('app-menu-leave-collaboration').click();
+  await leaveRoom(first.page);
   await expect.poll(() => elementCount(first.page)).toBe(4);
   await expect.poll(() => elementCount(guest)).toBe(3);
 });
 
 test('what others draw in a room this board has left never enters it', async ({ browser }) => {
   const { server, first, boardId } = await startWithBoard(browser);
-  const room = createSharedRoom();
-  await room.join(first.page);
-  await first.page.reload();
-  await expect.poll(() => elementCount(first.page)).toBe(1);
-  await first.page.getByTestId('collaborate-button').click();
-  await expect(first.page).toHaveURL(/\?room=/);
-  await expect(first.page.getByTestId('collaboration-status-text')).toBeVisible();
+  await shareLive(first.page);
 
   const privateTab = await first.openTab();
   await openBoard(privateTab);
@@ -371,8 +542,7 @@ test('what others draw in a room this board has left never enters it', async ({ 
   await draw(first.page, 'star', [500, 400]);
   // Leaving sooner would drop the save that must not reach the board.
   await first.page.waitForTimeout(1_000);
-  await openAppMenu(first.page);
-  await first.page.getByTestId('app-menu-leave-collaboration').click();
+  await leaveRoom(first.page);
   await expect.poll(() => elementCount(first.page)).toBe(2);
   await draw(first.page, 'cloud', [300, 400]);
   await expect.poll(() => server.shapesOf('sam', boardId), SLOW).toEqual(['cloud', 'ellipse', 'rectangle']);
