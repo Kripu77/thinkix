@@ -100,6 +100,8 @@ const ELK_OPTIONS: LayoutOptions = {
   ...SPACING,
 };
 
+const PACKING: LayoutOptions = { 'elk.algorithm': 'rectpacking', 'elk.aspectRatio': '4' };
+
 const SHAPES: Record<NodeShape, { kind: GeometryShapes; textWidth?: number; grow?: Partial<Size>; scale?: Size }> = {
   box: { kind: BasicShapes.roundRectangle },
   pill: { kind: FlowchartSymbols.terminal, grow: { width: 16 } },
@@ -272,6 +274,7 @@ function toElkNode(
   node: FlowNode,
   childrenOf: Map<string | undefined, FlowNode[]>,
   direction: GraphBlock['direction'],
+  packing?: LayoutOptions,
 ): ElkNode {
   const children = childrenOf.get(node.id);
   if (!children) {
@@ -291,7 +294,7 @@ function toElkNode(
   }
   const title = measure(board, getGroupTitle(node));
   const headerWidth = title.width * (direction === 'down' ? 2 : 1) + GROUP_INSET * 3;
-  const elkChildren = children.map((child) => toElkNode(board, child, childrenOf, direction));
+  const elkChildren = children.map((child) => toElkNode(board, child, childrenOf, direction, packing));
   const widestChild = Math.max(...elkChildren.map(({ width = 0 }) => width));
   // ELK ignores a minimum size on groups that arrows cross into.
   const side = Math.ceil(Math.max(GROUP_PADDING, (headerWidth - widestChild) / 2));
@@ -300,6 +303,7 @@ function toElkNode(
     children: elkChildren,
     layoutOptions: {
       ...SPACING,
+      ...packing,
       'elk.padding': `[top=${GROUP_HEADER},left=${side},bottom=${GROUP_PADDING},right=${side}]`,
     },
   };
@@ -333,10 +337,11 @@ async function layoutFlow(
   const nodes = [...block.nodes.values()];
   const childrenOf = Map.groupBy(nodes, ({ parentId }) => parentId);
   const sides = chooseSides(block);
+  const packing = block.edges.length === 0 ? PACKING : undefined;
   const graph = await runElk({
     id: '/',
-    layoutOptions: { ...ELK_OPTIONS, 'elk.direction': block.direction === 'right' ? 'RIGHT' : 'DOWN' },
-    children: (childrenOf.get(undefined) ?? []).map((node) => toElkNode(board, node, childrenOf, block.direction)),
+    layoutOptions: { ...ELK_OPTIONS, 'elk.direction': block.direction === 'right' ? 'RIGHT' : 'DOWN', ...packing },
+    children: (childrenOf.get(undefined) ?? []).map((node) => toElkNode(board, node, childrenOf, block.direction, packing)),
     edges: block.edges.map((edge, index) => toElkEdge(board, edge, index, childrenOf, sides.get(edge)!)),
   });
 

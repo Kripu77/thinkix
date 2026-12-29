@@ -265,6 +265,20 @@ describe('drawing on the board', () => {
     expect(findFaults(board)).toEqual([]);
   });
 
+  it.each([
+    ['boxes', (name: string) => `b${name}: ${name}`],
+    ['groups', (name: string) => `group g${name}: Group\n  b${name}: ${name}`],
+  ])('fills rows with %s that no arrow joins, in the order they were written', async (_, write) => {
+    const names = [1, 2, 3, 4, 5, 6].map((number) => `${number} is a box with quite a long label`);
+    const lines = names.map(write).join('\n');
+    const placed = await settle(layoutDrawing(board, parse(`flow down\n${lines}`), [0, 0], (key) => key));
+    board.children = placed.map(({ element }) => element);
+    const boxes = placed.filter(({ isBackground }) => !isBackground).map(({ element }) => element);
+    expect(boxes.map(getElementText)).toEqual(names);
+    expect(Math.max(...boxes.map(({ points }) => points![1][0]))).toBeLessThan(1100);
+    expect(findFaults(board)).toEqual([]);
+  });
+
   it('survives groups that are empty, looping arrows and arrows to groups', async () => {
     const report = await draw('flow\ngroup e: Empty\ngroup g: Full\n  a: A\na -> a: again\na -> g\ng -> e');
     expect(report?.exitCode).toBe(0);
