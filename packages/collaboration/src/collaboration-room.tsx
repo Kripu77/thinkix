@@ -15,8 +15,8 @@ import {
 import type { Status } from '@liveblocks/client';
 import { LiveblocksYjsProvider } from '@liveblocks/yjs';
 import type { PlaitTheme } from '@plait/core';
-import { IndexeddbPersistence } from 'y-indexeddb';
 import { BoardDoc } from './board-doc';
+import { keepBrowserCopy } from './browser-copy';
 import type { BoardElement, CollaborationUser } from './types';
 import { getColor, getOrCreateName, storeName, toUser } from './user-identity';
 
@@ -169,7 +169,6 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
     const roomDoc = new BoardDoc();
     const { undoManager, ydoc } = roomDoc;
     const provider = new LiveblocksYjsProvider(room, ydoc);
-    const browserCopy = new IndexeddbPersistence(databaseName, ydoc);
     const trackUndoStacks = () => {
       setUndoStackSize(undoManager.undoStack.length);
       setRedoStackSize(undoManager.redoStack.length);
@@ -180,21 +179,26 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
       setDoc(roomDoc);
       setIsRoomLoaded(true);
     });
-    browserCopy.on('synced', () => {
-      setDoc(roomDoc);
-      setIsRoomLoaded((isLoaded) => isLoaded || !roomDoc.isEmpty);
-      setIsKeptInBrowser(true);
-      // Changes read from the browser's copy only leave with a sync that starts after them.
-      provider.rootDocHandler.syncDoc();
+    const stopBrowserCopy = keepBrowserCopy(databaseName, ydoc, {
+      onLoad: () => {
+        setDoc(roomDoc);
+        setIsRoomLoaded((isLoaded) => isLoaded || !roomDoc.isEmpty);
+        setIsKeptInBrowser(true);
+        // Changes read from the browser's copy only leave with a sync that starts after them.
+        provider.rootDocHandler.syncDoc();
+      },
+      // The room carries on from the server alone.
+      onLost: () => {
+        setDoc(roomDoc);
+        setIsKeptInBrowser(false);
+      },
     });
-    // Fails when the browser refuses to open the copy. The room then works from the server alone.
-    browserCopy.get('').catch(() => setDoc(roomDoc));
     undoManager.on('stack-item-added', trackUndoStacks);
     undoManager.on('stack-item-popped', trackUndoStacks);
 
     return () => {
       provider.destroy();
-      void browserCopy.destroy().catch(() => {});
+      stopBrowserCopy();
       setDoc(null);
       setIsRoomLoaded(false);
       setIsKeptInBrowser(false);

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render } from '@testing-library/react';
+import { act, render, within } from '@testing-library/react';
 import * as Y from 'yjs';
 import { ThemeColorMode } from '@plait/core';
 import { useSyncBus, type BoardElement } from '@thinkix/collaboration';
@@ -13,6 +13,8 @@ const { store, transport } = vi.hoisted(() => ({
   transport: {
     holdSync: false,
     isBrowserCopyBlocked: false,
+    isBrowserCopyFailing: false,
+    status: 'connected',
     providers: [] as { online: boolean; sync: () => void }[],
     servers: new Map<string, Y.Doc>(),
     browser: new Map<string, Uint8Array[]>(),
@@ -52,7 +54,7 @@ async function liveblocksReact() {
       const id = useContext(RoomId);
       return useMemo(() => ({ id, reconnect: noop }), [id]);
     },
-    useStatus: () => 'connected',
+    useStatus: () => transport.status,
     useUpdateMyPresence: () => noop,
     useErrorListener: noop,
     shallow: Object.is,
@@ -124,7 +126,10 @@ vi.mock('y-indexeddb', async () => {
       this.doc.on('update', this.store);
       this.onSynced();
     };
-    store = (update: Uint8Array) => void this.updates.push(update);
+    store = (update: Uint8Array) => {
+      if (transport.isBrowserCopyFailing) throw new Error('closed');
+      this.updates.push(update);
+    };
     on(_event: string, listener: () => void) {
       this.onSynced = listener;
     }
@@ -184,6 +189,7 @@ async function join(initial: BoardElement[] = [], { room = roomId, isUnfilled = 
       board.children = elements;
       emitLocalChange(elements);
     },
+    offlineNote: () => within(view.container).getByRole('status').textContent,
     isShown: () => view.queryByTestId('board') !== null,
     leave: () => view.unmount(),
     async moveTo(id: string) {
@@ -202,6 +208,8 @@ describe('collaborative board sync', () => {
     transport.providers.length = 0;
     transport.holdSync = false;
     transport.isBrowserCopyBlocked = false;
+    transport.isBrowserCopyFailing = false;
+    transport.status = 'connected';
   });
 
   it('shares edits, deletions and clears', async () => {
@@ -392,6 +400,25 @@ describe('collaborative board sync', () => {
     const bob = await join();
     act(() => bob.edit([rect('a'), rect('b')]));
     expect(ids(alice)).toEqual(['a', 'b']);
+  });
+
+  it('keeps syncing both ways, and stops promising to keep changes, once the browser copy fails', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    transport.status = 'reconnecting';
+    const alice = await share([rect('a')]);
+    const bob = await join();
+    act(() => vi.advanceTimersByTime(2000));
+    expect(alice.offlineNote()).toBe('Changes will sync when reconnected');
+
+    transport.isBrowserCopyFailing = true;
+    act(() => alice.edit([rect('a'), rect('b')]));
+    act(() => alice.edit([rect('a'), rect('b'), rect('c')]));
+    act(() => bob.edit([...bob.board.children, rect('from-bob')]));
+    vi.useRealTimers();
+
+    expect(ids(bob)).toEqual(['a', 'b', 'c', 'from-bob']);
+    expect(ids(alice)).toEqual(['a', 'b', 'c', 'from-bob']);
+    expect(alice.offlineNote()).toBe('Offline. Keep this tab open to keep your changes');
   });
 
   it('adds the host board around what guests did first, without overwriting it', () => {
