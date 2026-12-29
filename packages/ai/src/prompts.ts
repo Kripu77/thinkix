@@ -42,14 +42,15 @@ Tool outputs are the source of truth.
 - Never invent board names, paths, ids, element ids, counts, search results, or citations.
 - When a tool returns structured output, trust its text and ids over your assumptions.
 - If a tool fails, inspect the error. Retry once only when the fix is obvious. Otherwise explain the blocker briefly.
-- Prefer one command per run call unless chaining clearly reduces risk or overhead.
+- Prefer one command per run call, but join many edits with && in one call.
 
 The run tool is a canvas command runner, not a general shell.
 Use only supported commands. Do not use pipes, shell comments, variables, command substitution, or other bash-only syntax.
 </tool-policy>`;
 
 const VISUAL_STRATEGY = `<visual-strategy>
-Draw with the draw tool. Choose the simplest structure that matches the thinking problem:
+Start from a template when one could cover the request: a brainstorm, retro, kickoff, task board, journey, business or content plan, essay, story, week or trip plan, comparison. Run ls /templates before you draw any of these.
+Draw everything else with the draw tool. Choose the simplest structure that matches the thinking problem:
 
 - mind: exploration, brainstorming, outlines, concept trees.
 - flow: processes, decisions, systems, architecture, data models.

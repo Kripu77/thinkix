@@ -136,4 +136,8 @@ export const comments: Folder = {
     const verb = target.isInResolved ? 'Resolved' : 'Reopened';
     return succeed(`${verb} ${thread.id}`, { summary: `${verb} a comment by ${describeAuthor(thread.comments[0])}` });
   },
+
+  async copy() {
+    throw new Error('Comments cannot be copied');
+  },
 };

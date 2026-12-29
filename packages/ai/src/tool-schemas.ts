@@ -42,6 +42,11 @@ Element operations:
   select <id...>  highlight elements
   select --clear  clear selection
 
+Templates, read only:
+  ls /templates                 list them all, or one group with /templates/<group>
+  cat /templates/<group>/<name> read one without adding it
+  cp /templates/<group>/<name>  add one to the current board, and get back its parts with new ids
+
 Comments on a shared board:
   ls comments/<board-id>                  list open comments
   ls comments/<board-id>/resolved/        list resolved comments
@@ -57,7 +62,7 @@ Preferred usage:
 - use mkdir when you need a fresh board
 
 Chaining:
-- &&, ||, and ; are supported when useful, but never with rmdir
+- &&, ||, ; and line breaks are supported when useful, but never with rmdir
 - do not use pipes, shell comments, env vars or subshells, and use echo and >> only to reply to a comment`,
   parameters: z.object({
     command: z.string().describe('Canvas workspace command to execute'),

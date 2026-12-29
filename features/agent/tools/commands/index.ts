@@ -20,7 +20,7 @@ const specs: Record<string, CommandSpec> = {
   mkdir,
   rm,
   rmdir,
-  cp,
+  cp: withFolders(cp, 'copy'),
   mv,
   echo,
   patch,

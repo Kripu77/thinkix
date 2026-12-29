@@ -6,4 +6,5 @@ export interface Folder {
   search: (path: string[], ctx: CommandContext, pattern: string) => Promise<CommandResult>;
   append: (path: string[], ctx: CommandContext, text: string) => Promise<CommandResult>;
   move: (from: string[], ctx: CommandContext, to: string[]) => Promise<CommandResult>;
+  copy: (path: string[], ctx: CommandContext) => Promise<CommandResult>;
 }

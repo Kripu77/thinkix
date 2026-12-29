@@ -42,7 +42,7 @@ const ACTIVITIES: Record<string, Activity> = {
   mkdir: { Icon: PlusIcon, running: 'Creating a board', done: 'Created a board' },
   rmdir: { Icon: TrashIcon, running: 'Deleting a board', done: 'Deleted a board' },
   touch: { Icon: PlusIcon, running: 'Adding an element', done: 'Added an element' },
-  cp: { Icon: CopyIcon, running: 'Duplicating', done: 'Duplicated an element' },
+  cp: { Icon: CopyIcon, running: 'Copying', done: 'Duplicated an element' },
   patch: { Icon: PencilSimpleIcon, running: 'Editing', done: 'Edited an element' },
   rm: { Icon: TrashIcon, running: 'Deleting elements', done: 'Deleted elements' },
   echo: { Icon: ChatCircleIcon, running: 'Replying', done: 'Replied to a comment' },

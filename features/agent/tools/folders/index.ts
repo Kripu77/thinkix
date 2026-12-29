@@ -1,7 +1,8 @@
 import { comments } from './comments';
 import type { Folder } from './folder';
+import { templates } from './templates';
 
-const FOLDERS: Record<string, Folder> = { comments };
+const FOLDERS: Record<string, Folder> = { comments, templates };
 
 export function findFolder(reference: string): { name: string; folder: Folder; path: string[] } | null {
   const [name = '', ...path] = reference.split('/').filter((part) => part && part !== '.');

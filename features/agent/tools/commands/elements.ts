@@ -62,6 +62,7 @@ export const ls: CommandSpec = {
 Usage: ls [options]
   ls          list elements in current board
   ls /        list all boards
+  ls /templates    list the templates
   ls -a       list all boards`,
   run(args, ctx) {
     if (args.includes('/') || args.includes('-a')) return listBoards(ctx);
@@ -177,11 +178,13 @@ Examples:
 };
 
 export const cp: CommandSpec = {
-  help: `cp — duplicate an element
-Usage: cp <element-id>`,
+  help: `cp — duplicate an element, or put a template on the open board
+Usage: cp <element-id>
+  cp /templates/<group>/<name>`,
   minArgs: 1,
   needsBoard: true,
-  run([reference], ctx) {
+  run([reference, ...rest], ctx) {
+    if (rest.length > 0) return fail('cp: takes one thing and puts it on the open board. For another board, use cd or mkdir first');
     const match = findElement(ctx.board.children, reference);
     if (!match) return fail(`cp: ${reference}: No such element`);
 

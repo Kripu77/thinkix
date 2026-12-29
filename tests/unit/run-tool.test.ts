@@ -376,6 +376,7 @@ describe('command chains', () => {
     ['pwd || rm a && rm b', ['a']],
     ['cat nope || rm a && rm b', []],
     ['nope ; rm a', ['b']],
+    ['cat nope &&\nrm a\nrm b', ['a']],
   ])('%s leaves %j', async (command, remaining) => {
     const board = createTestBoard([shape('a'), shape('b')]);
     await run(command, board);
@@ -456,6 +457,29 @@ describe('element commands', () => {
     ]);
     await run('patch a text=Bye', board);
     expect(board.children[0].text.children).toEqual([{ text: 'Bye', bold: true }]);
+  });
+
+  it('keeps the icon, and the look of each line, when patching text', async () => {
+    const icon = [{ text: '\ue10a', 'font-family': 'Phosphor' }, { text: '\u2002' }];
+    const board = createTestBoard([
+      shape('a', '', { text: { children: [...icon, { text: 'Tickets', bold: true }, { text: '\n\u2002Joe', 'font-size': '12' }] } }),
+    ]);
+    await run(String.raw`patch a text="Rail pass\nBo\nCy"`, board);
+    expect(board.children[0].text.children).toEqual([
+      ...icon,
+      { text: 'Rail pass', bold: true },
+      { text: '\n\u2002Bo\n\u2002Cy', 'font-size': '12' },
+    ]);
+    await run('patch a text=""', board);
+    await run('patch a text=Bus', board);
+    expect(board.children[0].text.children).toEqual([...icon, { text: 'Bus', bold: true }]);
+  });
+
+  it('widens a label for longer words, and leaves a note the size it is', async () => {
+    const note = shape('note', 'Hi', { fill: STICKY_COLORS.yellow.fill, points: [[0, 0], [128, 128]] });
+    const board = createTestBoard([shape('label', 'Hi', { shape: 'text', autoSize: false, points: [[10, 0], [40, 20]] }), note]);
+    await run(`patch label text="${'x'.repeat(30)}" && patch note text="Something longer"`, board);
+    expect(board.children.map(({ points }) => points)).toEqual([[[10, 0], [228, 20]], [[0, 0], [128, 128]]]);
   });
 
   it.each(['fill', 'stroke', 'textColor'])('refuses a %s that would fetch something', async (key) => {
