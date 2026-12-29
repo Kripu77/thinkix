@@ -5,6 +5,7 @@ import { BoardDrawing } from '@/features/agent/drawing/board-drawing';
 import { DrawingParser, MAX_LINES, type GraphBlock } from 'thinkix-dsl';
 import { layoutDrawing } from '@/features/agent/drawing/layout';
 import { findFaults } from '../__utils__/diagram-faults';
+import { hasUnsafeUrl } from '@thinkix/shared';
 import { getElementText } from '@/features/agent/tools/serializer';
 
 vi.mock('@/features/agent/drawing/elk', () => {
@@ -65,7 +66,7 @@ flow right
   group later: Later
     task: Task
   group core: Core services
-    orders: Orders API
+    orders: Orders API | Go {green}
     db: Orders {database}
       - id: uuid
       - total: money
@@ -183,6 +184,11 @@ describe('drawing on the board', () => {
     const byText = (a: unknown, b: unknown) => JSON.stringify(a).localeCompare(JSON.stringify(b));
     expect(describeBoard(board.children).sort(byText)).toEqual(describeBoard(atOnce.children).sort(byText));
     expect(new Set(board.children.map(({ id }) => id)).size).toBe(board.children.length);
+  });
+
+  it('draws nothing that a shared board would hold back', async () => {
+    await draw(EVERYTHING);
+    expect(board.children.filter(hasUnsafeUrl)).toEqual([]);
   });
 
   it('draws finished lines before the rest arrives, and undoes as one step', async () => {
