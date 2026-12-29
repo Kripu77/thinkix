@@ -17,6 +17,8 @@ import {
   useRoomSession,
 } from '@/features/collaboration';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
+import { withFrames } from '@/features/frames/plugin/with-frames';
+import { useIsPresenting } from '@/features/present/present-store';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
 import { countCommentsToShare } from '@thinkix/storage';
@@ -24,6 +26,7 @@ import { THEME } from '@/shared/constants';
 import { setPageTheme } from './page-theme';
 
 const DEFAULT_AGENT_WIDTH = 384;
+const FEATURE_PLUGINS = [withFrames];
 
 function LoadingScreen() {
   return (
@@ -41,6 +44,10 @@ const BoardToolbar = dynamic(() => import('@/features/toolbar').then((mod) => mo
 const UndoRedoButtons = dynamic(() => import('@/features/toolbar').then((mod) => mod.UndoRedoButtons), { ssr: false });
 const ZoomToolbar = dynamic(() => import('@/features/toolbar').then((mod) => mod.ZoomToolbar), { ssr: false });
 const AppMenu = dynamic(() => import('@/features/toolbar').then((mod) => mod.AppMenu), { ssr: false });
+const FrameList = dynamic(() => import('@/features/frames').then((mod) => mod.FrameList), { ssr: false });
+const FrameListButton = dynamic(() => import('@/features/frames').then((mod) => mod.FrameListButton), { ssr: false });
+const PresentButton = dynamic(() => import('@/features/present').then((mod) => mod.PresentButton), { ssr: false });
+const PresentMode = dynamic(() => import('@/features/present').then((mod) => mod.PresentMode), { ssr: false });
 const AgentPane = dynamic(() => import('@/features/agent').then((mod) => mod.AgentPane), { ssr: false });
 
 function BoardApp() {
@@ -52,6 +59,7 @@ function BoardApp() {
   const { board } = useBoardState();
   const [isShareOpen, setIsShareOpen] = useState(false);
   const [commentCount, setCommentCount] = useState(0);
+  const isPresenting = useIsPresenting();
   const themeMode = getBoardThemeMode(currentBoard?.theme);
 
   useEffect(() => {
@@ -59,6 +67,7 @@ function BoardApp() {
   }, [initialize]);
 
   useEffect(() => {
+    if (isPresenting) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.shiftKey || event.altKey || !(event.metaKey || event.ctrlKey)) return;
       if (event.key.toLowerCase() !== 'j') return;
@@ -67,7 +76,7 @@ function BoardApp() {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [toggleAgent]);
+  }, [isPresenting, toggleAgent]);
 
   useLayoutEffect(() => {
     if (!isLoading) setPageTheme(themeMode);
@@ -87,12 +96,11 @@ function BoardApp() {
   const isJoining = roomId !== null && !openRoomId && !board;
   if (isLoading || isJoining) return <LoadingScreen />;
 
-  const canvas = (
-    <BoardCanvas boardData={currentBoard}>
+  const chrome = (
+    <>
       <BoardToolbar />
       <Templates isShared={roomId !== null} />
-      <BoardComments />
-      {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
+      <FrameList />
       <BoardLayoutSlots
         topLeft={
           <>
@@ -109,6 +117,7 @@ function BoardApp() {
             ) : (
               <AppMenu boardName={currentBoard?.name} onEnableCollaboration={share} />
             )}
+            <FrameListButton />
           </>
         }
         bottomLeft={
@@ -148,21 +157,33 @@ function BoardApp() {
                 <CollaborateButton onClick={share} />
               </>
             )}
+            <PresentButton />
           </>
         }
       />
+    </>
+  );
+
+  const canvas = (
+    <BoardCanvas boardData={currentBoard} isPresenting={isPresenting} plugins={FEATURE_PLUGINS}>
+      <BoardComments />
+      {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
+      <PresentMode />
+      {!isPresenting && chrome}
     </BoardCanvas>
   );
 
   return (
     <div
-      className={cn('h-dvh overflow-hidden bg-background', isAgentOpen && 'agent-docked sm:pr-(--agent-width)')}
+      className={cn('h-dvh overflow-hidden bg-background', isAgentOpen && !isPresenting && 'agent-docked sm:pr-(--agent-width)')}
       style={{ '--agent-width': `${agentWidth}px` } as CSSProperties}
     >
       <main className="@container relative isolate h-full">
         <CollaborativeBoard onLeave={leaveRoom} roomId={openRoomId}>{canvas}</CollaborativeBoard>
       </main>
-      <AgentPane width={agentWidth} onWidthChange={setAgentWidth} />
+      <div hidden={isPresenting}>
+        <AgentPane width={agentWidth} onWidthChange={setAgentWidth} />
+      </div>
       <ShareDialog
         commentCount={commentCount}
         isOpen={isShareOpen}

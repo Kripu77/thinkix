@@ -16,6 +16,7 @@ import {
   ListIcon,
   MagnifyingGlassIcon,
   PaletteIcon,
+  PresentationIcon,
   ScribbleIcon,
   SquaresFourIcon,
   TrashIcon,
@@ -56,6 +57,7 @@ import {
   exportAsPng,
   exportAsJpg,
 } from '@thinkix/file-utils';
+import { isFrame } from '@thinkix/frames';
 import { saveCanvas, useBoardStore } from '@/features/storage';
 import { MarkdownToMindmapDialog, MermaidToBoardDialog, MermaidIcon } from '@/features/dialogs';
 import {
@@ -69,9 +71,12 @@ import {
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
+import { CursorMenuItems } from '@/features/collaboration/components/cursor-menu-items';
+import { useCursorStore } from '@/features/collaboration/cursor-store';
+import { startPresenting } from '@/features/present';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { ALL_TOOLS, SPONSORS_URL, THEME } from '@/shared/constants';
-import { CommandPalette, type PaletteGroup } from './CommandPalette';
+import { CommandPalette, type PaletteAction, type PaletteGroup } from './CommandPalette';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
 import { redrawBoard, syncElementsForBoardTheme } from '@/features/board/utils';
 import posthog from 'posthog-js';
@@ -112,6 +117,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const { toggle: toggleCommenting } = useCommentMode();
   const toggleCommentsHidden = useCommentStore((state) => state.toggleHidden);
   const { isHidden: areCommentsHidden } = useCommentMemory();
+  const { visibility: cursorVisibility, toggle: toggleCursors } = useCursorStore();
   const { state: boardState, setActiveTool, toggleHanddrawn } = useBoardState();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
@@ -213,6 +219,24 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const currentThemeLabel =
     BOARD_THEME_OPTIONS.find((theme) => theme.value === currentThemeMode)?.label ?? 'Light';
 
+  const areCursorsHidden = cursorVisibility === 'hidden';
+  const presentAction: PaletteAction = {
+    id: 'present',
+    label: 'Present',
+    icon: <PresentationIcon />,
+    hint: '⌘↵',
+    keywords: ['slides', 'talk', 'frames'],
+    run: () => startPresenting(board),
+  };
+  const cursorsAction: PaletteAction = {
+    id: 'cursors',
+    label: areCursorsHidden ? 'Show cursors' : 'Hide cursors',
+    icon: areCursorsHidden ? <EyeIcon /> : <EyeSlashIcon />,
+    hint: '⇧V',
+    keywords: ['people', 'pointers'],
+    run: toggleCursors,
+  };
+
   const paletteGroups: PaletteGroup[] = [
     {
       heading: 'Actions',
@@ -226,6 +250,8 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           hint: '⇧C',
           run: toggleCommentsHidden,
         },
+        ...(board.children.some(isFrame) ? [presentAction] : []),
+        ...(collaborationContext ? [cursorsAction] : []),
         {
           id: 'handdrawn',
           label: boardState.handdrawn ? 'Turn off hand-drawn style' : 'Turn on hand-drawn style',
@@ -407,6 +433,8 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               ))}
             </DropdownMenuSubContent>
           </DropdownMenuSub>
+
+          {collaborationContext && <CursorMenuItems />}
 
           <DropdownMenuSeparator />
 

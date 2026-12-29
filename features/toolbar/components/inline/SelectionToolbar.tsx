@@ -40,6 +40,7 @@ import {
 } from '@phosphor-icons/react';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { isCommentOpen, toSelectionPlace, useCommentMode, useCommentStore } from '@/features/comments';
+import { FrameActions } from '@/features/frames';
 import { THEME } from '@/shared/constants';
 import { ColorDropdown } from './ColorDropdown';
 import { ArrowDropdown } from './ArrowDropdown';
@@ -248,6 +249,7 @@ export function SelectionToolbar() {
           <ChatCircleIcon className="size-4.5" />
         </Button>
       </Hint>
+      <FrameActions elements={selectedElements} />
       {(hasFill || hasStroke || hasText) && <div className={SEPARATOR} />}
 
       {hasFill && (
