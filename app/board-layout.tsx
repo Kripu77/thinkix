@@ -14,6 +14,7 @@ import {
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { withFrames } from '@/features/frames/plugin/with-frames';
 import { isShortcut } from '@/features/board/utils/keyboard';
+import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
@@ -65,9 +66,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isInTalk, toggleAgent]);
 
-  const fade = isInTalk
-    ? 'invisible opacity-0 transition-[opacity,visibility] duration-200'
-    : 'transition-opacity duration-200';
+  const fade = getFadeClass(!isInTalk);
 
   const bars = (
     <div
