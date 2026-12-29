@@ -22,6 +22,7 @@ Element inspection and editing:
 - run(command="cat element-id")
 - run(command="grep keyword")
 - run(command="patch element-id text=\\"New label\\"")
+- run(command="patch element-id at=768,240") moves it, and size=200x120 resizes it. cat shows both for any element. To put something in a column, cat the column and what is in it, and pick a free place inside.
 - run(command="rm element-id")
 - run(command="select element-id")
 

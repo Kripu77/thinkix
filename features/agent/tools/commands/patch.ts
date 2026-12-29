@@ -1,6 +1,13 @@
 import { DEFAULT_FONT_FAMILY, measureElement } from '@plait/common';
-import { Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
-import { BasicShapes } from '@plait/draw';
+import {
+  getElementsInGroupByElement,
+  RectangleClient,
+  Transforms,
+  type PlaitBoard,
+  type PlaitElement,
+  type Point,
+} from '@plait/core';
+import { BasicShapes, PlaitDrawElement } from '@plait/draw';
 import { isStickyColorName } from '@/features/board/utils';
 import { STICKY_COLORS } from '@/shared/constants';
 import { isPlainColor } from '@thinkix/shared';
@@ -22,6 +29,19 @@ const LABEL_FONT_SIZE = 14;
 const LABEL_INSET = 8;
 const MAX_LABEL_WIDTH = 720;
 const COLOR_PROPERTIES = ['fill', 'stroke', 'textColor'];
+const POSITION = /^(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)$/;
+const SIZE = /^([1-9]\d*)x([1-9]\d*)$/;
+
+const PROPERTIES = `Properties:
+  text=<string>         — update text content
+  at=<x>,<y>            — move the top left corner here, as cat shows it
+  size=<width>x<height> — resize, keeping the top left corner
+  fill=<hex>            — update fill color (hex)
+  stroke=<hex>          — update stroke/border color (hex)
+  color=<name>          — set sticky note color (yellow, blue, green, pink, purple, orange)
+  textColor=<hex>       — update text color (hex)
+  fontSize=<value>      — update font size (e.g. 16, 24, 32)
+  bold, italic, underline, strike=true|false`;
 
 const TEXT_MARKS: Record<string, string> = {
   bold: 'bold',
@@ -76,6 +96,26 @@ function widenLabel({ shape, autoSize, points, text }: PlaitElement, board: Plai
   return { points: [start, [Math.max(endX, start[0] + Math.ceil(width) + LABEL_INSET), endY]] };
 }
 
+function resize(element: PlaitElement, size: string): Properties | { warning: string } {
+  if (!PlaitDrawElement.isGeometry(element) && !PlaitDrawElement.isImage(element)) {
+    return { warning: 'size does not apply to this element' };
+  }
+  const [, width, height] = SIZE.exec(size) ?? [];
+  if (!width) return { warning: `size: ${size} is not <width>x<height>` };
+  const { x, y } = RectangleClient.getRectangleByPoints(element.points);
+  return { points: [[x, y], [x + Number(width), y + Number(height)]], ...('autoSize' in element && { autoSize: false }) };
+}
+
+/** Moves what a drag would: the whole group it is in, or only this element. */
+function moveTo(board: PlaitBoard, element: PlaitElement, [x, y]: Point) {
+  const from = RectangleClient.getRectangleByPoints(element.points!);
+  for (const { id, points } of getElementsInGroupByElement(board, element)) {
+    const match = points && findElement(board.children, id);
+    if (!match) continue;
+    Transforms.setNode(board, { points: points.map(([px, py]) => [px + x - from.x, py + y - from.y]) }, match.path);
+  }
+}
+
 function getPropertyUpdate(
   board: PlaitBoard,
   element: PlaitElement,
@@ -109,8 +149,10 @@ function getPropertyUpdate(
       const { fill, stroke } = STICKY_COLORS[name];
       return { fill, strokeColor: stroke };
     }
+    case 'size':
+      return resize(element, value);
     default:
-      return { warning: `unknown property: ${key}` };
+      return { warning: `unknown property: ${key}. ${PROPERTIES}` };
   }
 }
 
@@ -135,23 +177,11 @@ function getClassMemberUpdate(element: PlaitElement, styles: Record<string, stri
 export const patch: CommandSpec = {
   help: `patch — update element properties
 Usage: patch <element-id> key=value [key=value ...]
-Properties:
-  text=<string>         — update text content
-  fill=<hex>            — update fill color (hex)
-  stroke=<hex>          — update stroke/border color (hex)
-  color=<name>          — set sticky note color (yellow, blue, green, pink, purple, orange)
-  textColor=<hex>       — update text color (hex)
-  fontSize=<value>      — update font size (e.g. 16, 24, 32)
-  bold=true|false       — toggle bold text
-  italic=true|false     — toggle italic text
-  underline=true|false  — toggle underline text
-  strike=true|false     — toggle strikethrough text
+${PROPERTIES}
 Examples:
   patch abc123 text="New Label"
-  patch abc123 fill=#ff0000
-  patch abc123 color=yellow
-  patch abc123 textColor=#333333 bold=true fontSize=24
-  patch abc123 stroke=blue text="Updated" italic=true`,
+  patch abc123 at=768,240
+  patch abc123 textColor=#333333 bold=true fontSize=24`,
   minArgs: 2,
   needsBoard: true,
   run([reference, ...assignments], { board }) {
@@ -163,6 +193,7 @@ Examples:
     const changes: string[] = [];
     const warnings: string[] = [];
     let updates: Properties = {};
+    let position: Point | undefined;
 
     for (const assignment of assignments) {
       const [key] = assignment.split('=', 1);
@@ -176,7 +207,18 @@ Examples:
         warnings.push(`[warning] ${key}: ${value} is not a colour`);
         continue;
       }
-      if (classId && COLOR_PROPERTIES.includes(key)) {
+      if (key === 'at') {
+        const [, x, y] = POSITION.exec(value) ?? [];
+        if (!x) {
+          warnings.push(`[warning] at: ${value} is not <x>,<y>`);
+          continue;
+        }
+        if (!board.isMovable(match.element)) {
+          warnings.push('[warning] at does not apply: this moves with what it is attached to');
+          continue;
+        }
+        position = [Number(x), Number(y)];
+      } else if (classId && COLOR_PROPERTIES.includes(key)) {
         classStyles[key] = value;
       } else {
         const update = getPropertyUpdate(board, { ...match.element, ...updates }, key, value);
@@ -194,6 +236,7 @@ Examples:
     }
 
     if (Object.keys(updates).length > 0) Transforms.setNode(board, updates, match.path);
+    if (position) moveTo(board, { ...match.element, ...updates }, position);
 
     let linkedCount = 0;
     if (Object.keys(classStyles).length > 0) {

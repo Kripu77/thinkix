@@ -37,7 +37,7 @@ Element operations:
   touch <type> [text] create a simple shape, sticky, or text element
   rm <id...>      delete elements
   cp <id>         duplicate an element
-  patch <id> key=value
+  patch <id> key=value    change it in place: text, at=x,y, size=WxH, fill, stroke, color, textColor, fontSize, bold, italic
   grep <pattern>  search elements by text
   select <id...>  highlight elements
   select --clear  clear selection

@@ -38,7 +38,7 @@ describe('serializeElement', () => {
     [
       shape('n', 'Note', { fill: '#FFEAA7', points: POINTS }),
       'sticky:n "Note" color:yellow',
-      'sticky:n "Note" at 100,200 color:yellow',
+      'sticky:n "Note" at 100,200 size 200x200 color:yellow',
     ],
     [
       element('t', 'geometry', {
@@ -49,7 +49,7 @@ describe('serializeElement', () => {
         metadata: { classId: 'Trip' },
       }),
       'text:t "Bold plain" class:Trip',
-      'text:t "Bold plain" at 100,200 bold fontSize:20 class:Trip group:g',
+      'text:t "Bold plain" at 100,200 size 200x200 bold fontSize:20 class:Trip group:g',
     ],
     [
       mind('m1', 'mindmap', 'Root', [branch]),
@@ -57,6 +57,7 @@ describe('serializeElement', () => {
       'mind:m1\n  root: "Root"\n  children: 1\n    - mind:m2 "Branch"\n      - mind:m3 "Leaf"',
     ],
     [branch, 'mind:m2 "Branch" children:1', 'mind:m2\n  root: "Branch"\n  children: 1\n    - mind:m3 "Leaf"'],
+    [element('i', 'image', { points: POINTS }), 'image:i', 'image:i at 100,200 size 200x200'],
     [line('l', 'a', 'b'), 'line:l id:a -> id:b', 'line:l id:a -> id:b'],
     [line('l'), 'line:l (unconnected)', 'line:l (unconnected)'],
   ])('serializes %j', (target, summary, full) => {

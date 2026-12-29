@@ -1,4 +1,4 @@
-import type { PlaitElement } from '@plait/core';
+import { RectangleClient, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { Node, type Descendant } from 'slate';
 import { STICKY_FILL_TO_COLOR } from '@/shared/constants';
@@ -105,23 +105,20 @@ function getTextFormatting(element: PlaitElement): string {
     .join('');
 }
 
+function getPlace({ points }: PlaitElement, detail: Detail): string {
+  if (detail === 'summary' || !points?.length) return '';
+  const { x, y, width, height } = RectangleClient.getRectangleByPoints(points);
+  const size = points.length > 1 ? ` size ${Math.round(width)}x${Math.round(height)}` : '';
+  return ` at ${Math.round(x)},${Math.round(y)}${size}`;
+}
+
 function serializeGeometry(element: PlaitElement, detail: Detail): string {
   const category = getElementCategory(element);
-  const isShape = category === 'shape';
-  const alias = isShape ? ` ${SHAPE_ALIASES[element.shape] ?? element.shape ?? 'rect'}` : '';
+  const alias = category === 'shape' ? ` ${SHAPE_ALIASES[element.shape] ?? element.shape ?? 'rect'}` : '';
   const stickyColor = category === 'sticky' ? ` color:${getStickyColor(element)}` : '';
 
-  let layout = '';
-  if (detail === 'full') {
-    const [[x1, y1], [x2, y2]] = element.points ?? [[0, 0], [0, 0]];
-    layout = ` at ${Math.round(Math.min(x1, x2))},${Math.round(Math.min(y1, y2))}`;
-    if (isShape) {
-      layout += ` size ${Math.round(Math.abs(x2 - x1))}x${Math.round(Math.abs(y2 - y1))}`;
-    }
-  }
-
   const formatting = detail === 'full' ? getTextFormatting(element) : '';
-  return `${category}:${element.id}${alias} "${getElementText(element)}"${layout}${stickyColor}${formatting}`;
+  return `${category}:${element.id}${alias} "${getElementText(element)}"${getPlace(element, detail)}${stickyColor}${formatting}`;
 }
 
 function serializeMindBranches(children: PlaitElement[] = [], depth = 2): string[] {
@@ -140,7 +137,7 @@ function serializeMind(element: PlaitElement, detail: Detail): string {
     return `mind:${element.id} "${text}" children:${childCount}${annotations}`;
   }
   return [
-    `mind:${element.id}${annotations}`,
+    `mind:${element.id}${getPlace(element, detail)}${annotations}`,
     `  root: "${text}"`,
     ...(childCount > 0 ? [`  children: ${childCount}`] : []),
     ...serializeMindBranches(element.children),
@@ -167,7 +164,7 @@ export function serializeElement(
       return `line:${element.id} ${ends}${annotations}`;
     }
     default:
-      return `${element.type}:${element.id}${annotations}`;
+      return `${element.type}:${element.id}${getPlace(element, detail)}${annotations}`;
   }
 }
 
