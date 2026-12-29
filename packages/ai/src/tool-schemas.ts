@@ -41,6 +41,15 @@ Element operations:
   select <id...>  highlight elements
   select --clear  clear selection
 
+Comments on a shared board:
+  ls comments/<board-id>                  list open comments
+  ls comments/<board-id>/resolved/        list resolved comments
+  cat comments/<board-id>/<comment-id>    read a whole thread
+  grep <pattern> comments/<board-id>/     search comments
+  echo "text" >> comments/<board-id>/<comment-id>                      reply
+  mv comments/<board-id>/<comment-id> comments/<board-id>/resolved/    resolve
+  mv comments/<board-id>/resolved/<comment-id> comments/<board-id>/    reopen
+
 Preferred usage:
 - use ls before modifying existing board content
 - use ls / before switching or deleting boards when uncertain
@@ -48,7 +57,7 @@ Preferred usage:
 
 Chaining:
 - &&, ||, and ; are supported when useful
-- do not use pipes, redirects, comments, env vars, subshells, or shell builtins like echo`,
+- do not use pipes, shell comments, env vars or subshells, and use echo and >> only to reply to a comment`,
   parameters: z.object({
     command: z.string().describe('Canvas workspace command to execute'),
   }),

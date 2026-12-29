@@ -1,6 +1,7 @@
 import { cd, mkdir, pwd, rmdir } from './boards';
 import { fail, succeed, type Command, type CommandSpec } from './command';
 import { cat, cp, grep, ls, rm, select, touch } from './elements';
+import { echo, mv, withFolders } from './folders';
 import { patch } from './patch';
 
 export type {
@@ -11,18 +12,20 @@ export type {
 } from './command';
 
 const specs: Record<string, CommandSpec> = {
-  ls,
+  ls: withFolders(ls, 'list'),
   cd,
   pwd,
-  cat,
+  cat: withFolders(cat, 'read'),
   touch,
   mkdir,
   rm,
   rmdir,
   cp,
+  mv,
+  echo,
   patch,
   select,
-  grep,
+  grep: withFolders(grep, 'search'),
 };
 
 function toCommand(name: string, { help, minArgs = 0, needsBoard, run }: CommandSpec): Command {

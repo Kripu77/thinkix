@@ -2,6 +2,8 @@
 
 import { getToolName, type DynamicToolUIPart, type ToolUIPart } from 'ai';
 import {
+  ChatCircleIcon,
+  CheckCircleIcon,
   CopyIcon,
   CornersOutIcon,
   CursorIcon,
@@ -42,6 +44,8 @@ const COMMANDS: Record<string, Activity> = {
   cp: { Icon: CopyIcon, running: 'Duplicating', done: 'Duplicated an element' },
   patch: { Icon: PencilSimpleIcon, running: 'Editing', done: 'Edited an element' },
   rm: { Icon: TrashIcon, running: 'Deleting elements', done: 'Deleted elements' },
+  echo: { Icon: ChatCircleIcon, running: 'Replying', done: 'Replied to a comment' },
+  mv: { Icon: CheckCircleIcon, running: 'Updating a comment', done: 'Updated a comment' },
   select: { Icon: CursorIcon, running: 'Selecting', done: 'Selected elements' },
 };
 const WEB_SEARCH: Activity = { Icon: GlobeIcon, running: 'Searching the web', done: 'Searched the web' };
