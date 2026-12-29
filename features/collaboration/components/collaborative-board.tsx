@@ -17,30 +17,15 @@ import {
 import { createCommentId, createThreadId } from '@thinkix/collaboration/comments';
 import { assignCommentsToRoom, getRoomDatabaseName, useBoardStore } from '@thinkix/storage';
 import { Button, LoadingLogo } from '@thinkix/ui';
-import { getBoardThemeMode } from '@thinkix/shared';
-import type { PlaitBoard, PlaitTheme } from '@plait/core';
 import { WarningIcon } from '@phosphor-icons/react';
-import { refreshGrid } from '@/features/board/grid';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { CommentRoom } from '@/features/comments';
 import { TalkLaser, useIsInTalk } from '@/features/present';
 import { useCursorVisibility } from '../cursor-store';
 import { showShareProblem } from '../share-link';
+import { showDoc } from '../show-doc';
 
 const SLOW_CONNECTION_MS = 2000;
-
-function applyTheme(board: PlaitBoard, theme: PlaitTheme) {
-  const mode = getBoardThemeMode(theme);
-  if (getBoardThemeMode(board.theme) !== mode) {
-    board.theme = theme;
-    refreshGrid(board);
-  }
-
-  const { currentBoard, updateBoardTheme } = useBoardStore.getState();
-  if (currentBoard && getBoardThemeMode(currentBoard.theme) !== mode) {
-    void updateBoardTheme(currentBoard.id, theme);
-  }
-}
 
 async function fillRoom({ roomId, boardId }: { roomId: string; boardId: string }) {
   await assignCommentsToRoom(boardId, roomId, { createThreadId, createCommentId });
@@ -56,18 +41,14 @@ function BoardSync() {
   useEffect(() => {
     if (!board || !doc || !(isRoomLoaded || openRoom?.isUnfilled)) return;
 
-    const showDoc = () => {
-      if (doc.theme) applyTheme(board, doc.theme);
-      syncBus.emitRemoteChange(doc.read());
-      doc.markShown(board.children as BoardElement[]);
-    };
+    const show = () => showDoc(board, doc, syncBus);
 
     if (openRoom?.isUnfilled) {
       doc.seedIfNew(board.children as BoardElement[], board.theme);
       void fillRoom(openRoom);
     }
-    showDoc();
-    const stopRemote = doc.onRemoteChange(showDoc);
+    show();
+    const stopRemote = doc.onRemoteChange(show);
     const stopLocal = syncBus.subscribeToLocalChanges((elements) => doc.write(elements));
 
     const restoreHistory = doc.takeOverHistory(board);
