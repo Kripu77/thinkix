@@ -40,6 +40,12 @@ export function isPlainColor(value: string): boolean {
   return PLAIN_COLOR.test(value.trim());
 }
 
+export function dropUnsafeColors<Value>(value: Value): Value {
+  const isUnsafe = (key: string, entry: unknown) =>
+    typeof entry === 'string' && COLOR_KEY.test(key) && !isPlainColor(entry);
+  return JSON.parse(JSON.stringify(value, (key, entry) => (isUnsafe(key, entry) ? undefined : entry)));
+}
+
 export function hasUnsafeUrl(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(hasUnsafeUrl);
   if (!isRecord(value)) return false;

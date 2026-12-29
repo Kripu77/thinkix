@@ -1,6 +1,6 @@
 import * as Y from 'yjs';
 import type { PlaitBoard, PlaitTheme } from '@plait/core';
-import { hasUnsafeUrl, isBoardThemeMode, isTopLevelElement } from '@thinkix/shared';
+import { dropUnsafeColors, hasUnsafeUrl, isBoardThemeMode, isTopLevelElement } from '@thinkix/shared';
 import type { BoardElement } from './types';
 
 const LOCAL_ORIGIN = Symbol('local');
@@ -28,9 +28,10 @@ export class BoardDoc {
     const order = this.meta.get('order');
     const ids = new Set<string>([...(Array.isArray(order) ? order : []), ...this.elements.keys()]);
     return [...ids].flatMap((id) => {
-      const element = this.elements.get(id);
-      const isSafe = isTopLevelElement(element) && element.id === id && !hasUnsafeUrl(element);
-      return isSafe ? element : [];
+      const stored = this.elements.get(id);
+      if (!isTopLevelElement(stored) || stored.id !== id) return [];
+      const element = hasUnsafeUrl(stored) ? dropUnsafeColors(stored) : stored;
+      return hasUnsafeUrl(element) ? [] : element;
     });
   }
 
