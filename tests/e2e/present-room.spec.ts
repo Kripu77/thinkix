@@ -56,7 +56,7 @@ test('Present follows a talk that is running, from every place that offers it', 
 
   await page.getByTestId('present-button').click();
   await expect(stop).toBeVisible();
-  room.removePeer(AMBER);
+  room.addPeer(AMBER, { name: 'Amber Falcon', presenting: null });
   await expect(page.getByText('Amber Falcon stopped presenting')).toBeVisible();
   await expect(page.getByTestId('board-toolbar')).toBeVisible();
   expect(await canvas!.evaluate((node) => node.isConnected)).toBe(true);
@@ -64,11 +64,11 @@ test('Present follows a talk that is running, from every place that offers it', 
 
 test('C shows comments in a talk to someone who keeps them hidden, and they stay hidden after', async ({ page }) => {
   const room = await openRoom(page);
-  await drawFrame(page);
   room.addThread('th_1', 'Ada', 'Bigger?', { x: 500, y: 300, resolved: false });
   await page.reload();
   await expect(page.getByTestId('board-toolbar')).toBeVisible();
   await expect(pin(page)).toHaveCount(1);
+  await drawFrame(page);
   await page.keyboard.press('Shift+C');
   await expect(pin(page)).toHaveCount(0);
 

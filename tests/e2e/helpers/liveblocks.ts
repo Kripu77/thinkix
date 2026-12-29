@@ -9,7 +9,6 @@ const THREAD_DELETED = 407;
 const THREAD_UPDATED = 408;
 const UPDATE_PRESENCE = 100;
 const USER_JOINED = 101;
-const USER_LEFT = 102;
 const ROOM_STATE = 104;
 const YDOC = 300;
 const EMPTY_YDOC = { update: 'AAA=', stateVector: 'AA==' };
@@ -30,7 +29,7 @@ export const texts = ({ comments }: Thread) =>
 
 export async function fakeLiveblocks(page: Page | BrowserContext) {
   const threads: Thread[] = [];
-  const room = { threads, isRefusing: false, isLosingAnswers: false, isNextPageFailing: false, addThread, removeThread, setOffline, addPeer, removePeer };
+  const room = { threads, isRefusing: false, isLosingAnswers: false, isNextPageFailing: false, addThread, removeThread, setOffline, addPeer };
   const sockets = new Set<WebSocketRoute>();
   const usedIds = new Set<string>();
   let isOffline = false;
@@ -51,10 +50,6 @@ export async function fakeLiveblocks(page: Page | BrowserContext) {
   function addPeer(actor: number, presence: object) {
     send({ type: USER_JOINED, actor, id: `anon_${actor}`, info: {}, scopes: SCOPES });
     send({ type: UPDATE_PRESENCE, actor, data: presence, targetActor: 1 });
-  }
-
-  function removePeer(actor: number) {
-    send({ type: USER_LEFT, actor });
   }
 
   function addThread(id: string, authorName: string, text: string, metadata: object, extra: Partial<Thread> = {}) {
