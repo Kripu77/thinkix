@@ -10,7 +10,6 @@ export type BoardThemeMode =
 
 export interface GridThemeColors {
   primary: string;
-  secondary: string;
   major: string;
   background: string;
 }
@@ -18,7 +17,6 @@ export interface GridThemeColors {
 export interface BoardThemeOption {
   value: BoardThemeMode;
   label: string;
-  swatchClassName: string;
 }
 
 export interface BoardInkColors {
@@ -33,7 +31,6 @@ export interface BoardFillColors {
   noteSurface: string;
 }
 
-export const DEFAULT_BOARD_THEME_MODE: BoardThemeMode = 'default';
 export const LIGHT_BOARD_INK: BoardInkColors = {
   stroke: '#000000',
   text: '#000000',
@@ -49,6 +46,13 @@ export const LIGHT_BOARD_FILLS: BoardFillColors = {
   noteSurface: '#ffffde',
 };
 export const DARK_BOARD_FILLS: BoardFillColors = {
+  surface: '#181b26',
+  mutedSurface: '#11131b',
+  accentSurface: '#1f2147',
+  noteSurface: '#3b3320',
+};
+/** Dark fills of boards saved before the palette changed. */
+export const LEGACY_DARK_BOARD_FILLS: BoardFillColors = {
   surface: '#1f2937',
   mutedSurface: '#262b33',
   accentSurface: '#1c2742',
@@ -62,36 +66,12 @@ export const STARRY_BOARD_FILLS: BoardFillColors = {
 };
 
 export const BOARD_THEME_OPTIONS: BoardThemeOption[] = [
-  {
-    value: 'default',
-    label: 'Light',
-    swatchClassName: 'bg-white border-zinc-300',
-  },
-  {
-    value: 'dark',
-    label: 'Dark',
-    swatchClassName: 'bg-zinc-950 border-zinc-700',
-  },
-  {
-    value: 'soft',
-    label: 'Soft',
-    swatchClassName: 'bg-stone-100 border-stone-300',
-  },
-  {
-    value: 'retro',
-    label: 'Retro',
-    swatchClassName: 'bg-amber-50 border-amber-300',
-  },
-  {
-    value: 'starry',
-    label: 'Starry',
-    swatchClassName: 'bg-slate-950 border-sky-700',
-  },
-  {
-    value: 'colorful',
-    label: 'Colorful',
-    swatchClassName: 'bg-cyan-50 border-cyan-300',
-  },
+  { value: 'default', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'soft', label: 'Soft' },
+  { value: 'retro', label: 'Retro' },
+  { value: 'starry', label: 'Starry' },
+  { value: 'colorful', label: 'Colorful' },
 ];
 
 export function isBoardThemeMode(value: unknown): value is BoardThemeMode {
@@ -102,7 +82,7 @@ export function getBoardThemeMode(
   theme?: { themeColorMode?: unknown } | null,
 ): BoardThemeMode {
   const themeColorMode = theme?.themeColorMode;
-  return isBoardThemeMode(themeColorMode) ? themeColorMode : DEFAULT_BOARD_THEME_MODE;
+  return isBoardThemeMode(themeColorMode) ? themeColorMode : 'default';
 }
 
 export function isDarkBoardTheme(theme: BoardThemeMode): boolean {
@@ -121,40 +101,35 @@ export function getBoardFillColors(theme: BoardThemeMode): BoardFillColors {
   return isDarkBoardTheme(theme) ? DARK_BOARD_FILLS : LIGHT_BOARD_FILLS;
 }
 
-export function getGridThemeColors(theme: BoardThemeMode): GridThemeColors {
+function getGridThemeColors(theme: BoardThemeMode): GridThemeColors {
   switch (theme) {
     case 'dark':
       return {
-        primary: '#404040',
-        secondary: '#333333',
-        major: '#555555',
+        primary: '#2b2f3d',
+        major: '#3d4256',
         background: GRID_BACKGROUND_COLORS.dark,
       };
     case 'soft':
       return {
         primary: '#c8c8c8',
-        secondary: '#d8d8d8',
         major: '#a0a0a0',
         background: '#f5f5f5',
       };
     case 'retro':
       return {
         primary: '#c4b998',
-        secondary: '#d4ccb8',
         major: '#a09070',
         background: '#f9f8ed',
       };
     case 'starry':
       return {
         primary: '#2a4a5d',
-        secondary: '#1a3a4d',
         major: '#3a6a8d',
         background: '#0d2537',
       };
     case 'colorful':
       return {
         primary: '#a0d0e0',
-        secondary: '#c0e0f0',
         major: '#70b0c8',
         background: GRID_BACKGROUND_COLORS.light,
       };
@@ -162,67 +137,59 @@ export function getGridThemeColors(theme: BoardThemeMode): GridThemeColors {
     default:
       return {
         primary: '#d0d0d0',
-        secondary: '#e8e8e8',
         major: '#a0a0a0',
         background: GRID_BACKGROUND_COLORS.light,
       };
   }
 }
 
-export function getBlueprintColors(theme: BoardThemeMode): GridThemeColors {
+function getBlueprintColors(theme: BoardThemeMode): GridThemeColors {
   switch (theme) {
     case 'dark':
     case 'starry':
       return {
         primary: '#3a6080',
-        secondary: '#2a4a60',
         major: '#4a80a0',
         background: GRID_BACKGROUND_COLORS.blueprint.dark,
       };
     default:
       return {
         primary: '#a8c8d8',
-        secondary: '#c8e0f0',
         major: '#7aa8c0',
         background: GRID_BACKGROUND_COLORS.blueprint.light,
       };
   }
 }
 
-export function getRuledColors(theme: BoardThemeMode): GridThemeColors {
+function getRuledColors(theme: BoardThemeMode): GridThemeColors {
   switch (theme) {
     case 'dark':
       return {
         primary: '#3b4048',
-        secondary: '#5b6575',
         major: '#4b5563',
-        background: '#18181b',
+        background: '#0d0f16',
       };
     case 'starry':
       return {
         primary: '#34566e',
-        secondary: '#547993',
         major: '#456983',
         background: '#10293d',
       };
     case 'soft':
       return {
         primary: '#cdc8bf',
-        secondary: '#d9d4cc',
         major: '#bbb3a8',
         background: '#f6f3ef',
       };
     case 'retro':
       return {
         primary: '#cec39f',
-        secondary: '#d9cfb1',
         major: '#b8a679',
         background: '#f7f1de',
       };
     case 'colorful':
       return {
         primary: '#c5d7ea',
-        secondary: '#d6e5f5',
         major: '#9cb7cf',
         background: '#f7fbff',
       };
@@ -230,26 +197,16 @@ export function getRuledColors(theme: BoardThemeMode): GridThemeColors {
     default:
       return {
         primary: '#d4d1ca',
-        secondary: '#dfdcd6',
         major: '#bcb6aa',
         background: GRID_BACKGROUND_COLORS.ruled,
       };
   }
 }
 
-export function getBoardBackgroundColor(
-  gridType: GridType,
-  theme: BoardThemeMode,
-): string {
-  if (gridType === 'blueprint') {
-    return getBlueprintColors(theme).background;
-  }
-
-  if (gridType === 'ruled') {
-    return getRuledColors(theme).background;
-  }
-
-  return getGridThemeColors(theme).background;
+export function getGridColors(gridType: GridType, theme: BoardThemeMode): GridThemeColors {
+  if (gridType === 'blueprint') return getBlueprintColors(theme);
+  if (gridType === 'ruled') return getRuledColors(theme);
+  return getGridThemeColors(theme);
 }
 
 export function rgba(hex: string, alpha: number): string {

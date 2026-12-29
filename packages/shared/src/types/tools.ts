@@ -22,10 +22,9 @@ export type DrawingTool =
   | 'text'
   | 'image';
 
-export type ToolCategory = 'selection' | 'navigation' | 'drawing' | 'shapes' | 'other';
-
 export interface ToolConfig {
   id: DrawingTool;
   icon: React.ReactNode;
   label: string;
+  shortcut?: string;
 }

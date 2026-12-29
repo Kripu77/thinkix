@@ -1,8 +1,7 @@
 'use client';
 
-import { Users } from 'lucide-react';
-import { Button } from '@thinkix/ui';
-import { cn } from '@thinkix/ui';
+import { UsersIcon } from '@phosphor-icons/react';
+import { Button, cn } from '@thinkix/ui';
 import { THEME } from '@/shared/constants';
 
 interface CollaborateButtonProps {
@@ -15,14 +14,10 @@ export function CollaborateButton({ onClick }: CollaborateButtonProps) {
       variant="ghost"
       size="sm"
       onClick={onClick}
-      className={cn(
-        THEME.button.secondary,
-        THEME.surface.floating,
-        'hidden lg:flex hover:bg-accent/85'
-      )}
+      className={cn(THEME.surface.floating, THEME.toolbar.button, 'h-11 w-auto rounded-xl px-3.5 @max-[1100px]:hidden')}
       data-testid="collaborate-button"
     >
-      <Users className="h-4 w-4" />
+      <UsersIcon />
       <span>Collaborate</span>
     </Button>
   );

@@ -1,26 +1,32 @@
-import { PlaitBoard } from '@plait/core';
-import type { RoughSVG } from 'roughjs/bin/svg';
-import type { HanddrawnConfig } from './config';
-import { DEFAULT_HANDDRAWN_CONFIG } from './config';
+import type { PlaitBoard } from '@plait/core';
+import { HANDDRAWN_FONT, STORAGE_KEYS } from '@/shared/constants';
 
-export const BOARD_TO_HANDDRAWN = new WeakMap<PlaitBoard, boolean>();
-export const BOARD_TO_HANDDRAWN_CONFIG = new WeakMap<PlaitBoard, HanddrawnConfig>();
-export const BOARD_TO_PROXY = new WeakMap<PlaitBoard, RoughSVG>();
+const HANDDRAWN_BOARDS = new WeakSet<PlaitBoard>();
 
 export function isHanddrawn(board: PlaitBoard): boolean {
-  return BOARD_TO_HANDDRAWN.get(board) ?? false;
+  return HANDDRAWN_BOARDS.has(board);
 }
 
-export function getHanddrawnConfig(board: PlaitBoard): HanddrawnConfig {
-  return BOARD_TO_HANDDRAWN_CONFIG.get(board) ?? DEFAULT_HANDDRAWN_CONFIG;
+export function markHanddrawn(board: PlaitBoard, enabled: boolean): void {
+  if (enabled) HANDDRAWN_BOARDS.add(board);
+  else HANDDRAWN_BOARDS.delete(board);
+  // Read when text is measured, see patches/@plait%2Fcommon.
+  (board as PlaitBoard & { fontFamily?: string }).fontFamily = enabled ? HANDDRAWN_FONT : undefined;
 }
 
-export function setHanddrawnState(
-  board: PlaitBoard,
-  enabled: boolean,
-  config: HanddrawnConfig
-): void {
-  BOARD_TO_HANDDRAWN.set(board, enabled);
-  BOARD_TO_HANDDRAWN_CONFIG.set(board, config);
-  BOARD_TO_PROXY.delete(board);
+export function getStoredHanddrawn(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return localStorage.getItem(STORAGE_KEYS.HANDDRAWN) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function storeHanddrawn(enabled: boolean): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.HANDDRAWN, String(enabled));
+  } catch {
+    return;
+  }
 }

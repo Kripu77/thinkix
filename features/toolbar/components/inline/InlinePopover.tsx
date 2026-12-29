@@ -1,0 +1,29 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { ATTACHED_ELEMENT_CLASS_NAME } from '@plait/core';
+import { cn, Popover, PopoverContent, PopoverTrigger } from '@thinkix/ui';
+
+interface InlinePopoverProps {
+  label: string;
+  trigger: ReactNode;
+  testId?: string;
+  className?: string;
+  children: ReactNode;
+}
+
+export function InlinePopover({ label, trigger, testId, className, children }: InlinePopoverProps) {
+  return (
+    <Popover>
+      <PopoverTrigger
+        aria-label={label}
+        className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent max-sm:gap-1 max-sm:px-1"
+        data-testid={testId}
+        title={label}
+      >
+        {trigger}
+      </PopoverTrigger>
+      <PopoverContent className={cn(ATTACHED_ELEMENT_CLASS_NAME, 'z-[80]', className)}>{children}</PopoverContent>
+    </Popover>
+  );
+}

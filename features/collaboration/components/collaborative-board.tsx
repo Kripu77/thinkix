@@ -1,313 +1,169 @@
 'use client';
 
-import { useState, useCallback, useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
-  useYjsCollaboration,
-  useCollaborationRoom,
-  setStoredUser,
-  ShareButton,
-  NicknameDialog,
-  useCursorTracking,
-  CursorOverlay,
   CollaborationErrorBoundary,
+  CollaborationProvider,
+  CursorOverlay,
+  SyncBusProvider,
+  useCursorTracking,
+  useOptionalYjsCollaboration,
   useSyncBus,
-  logger,
+  useYjsCollaboration,
   type BoardElement,
 } from '@thinkix/collaboration';
-import { useBoardStore } from '@thinkix/storage';
+import { getRoomDatabaseName, useBoardStore } from '@thinkix/storage';
+import { Button, LoadingLogo } from '@thinkix/ui';
 import { getBoardThemeMode } from '@thinkix/shared';
+import type { PlaitBoard, PlaitTheme } from '@plait/core';
+import { WarningIcon } from '@phosphor-icons/react';
 import { refreshGrid } from '@/features/board/grid';
-import { Button, cn } from '@thinkix/ui';
-import { UserCircle2, AlertTriangle, X } from 'lucide-react';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
-import { THEME } from '@/shared/constants';
+import { CommentRoom } from '@/features/comments';
+import { showShareProblem } from '../share-link';
+
+const SLOW_CONNECTION_MS = 2000;
+
+function applyTheme(board: PlaitBoard, theme: PlaitTheme) {
+  const mode = getBoardThemeMode(theme);
+  if (getBoardThemeMode(board.theme) !== mode) {
+    board.theme = theme;
+    refreshGrid(board);
+  }
+
+  const { currentBoard, updateBoardTheme } = useBoardStore.getState();
+  if (currentBoard && getBoardThemeMode(currentBoard.theme) !== mode) {
+    void updateBoardTheme(currentBoard.id, theme);
+  }
+}
+
+function BoardSync() {
+  const { board } = useBoardState();
+  const { doc, isRoomLoaded } = useYjsCollaboration();
+  const openRoom = useBoardStore((state) => state.openRoom);
+  const { syncBus } = useSyncBus();
+
+  useEffect(() => {
+    if (!board || !doc || !(isRoomLoaded || openRoom?.isUnfilled)) return;
+
+    const showDoc = () => {
+      if (doc.theme) applyTheme(board, doc.theme);
+      syncBus.emitRemoteChange(doc.read());
+      doc.markShown(board.children as BoardElement[]);
+    };
+
+    if (openRoom?.isUnfilled) {
+      doc.seedIfNew(board.children as BoardElement[], board.theme);
+      void useBoardStore.getState().markRoomFilled(openRoom.roomId);
+    }
+    showDoc();
+    const stopRemote = doc.onRemoteChange(showDoc);
+    const stopLocal = syncBus.subscribeToLocalChanges((elements) => doc.write(elements));
+
+    const restoreHistory = doc.takeOverHistory(board);
+
+    return () => {
+      stopRemote();
+      stopLocal();
+      restoreHistory();
+    };
+  }, [board, doc, isRoomLoaded, openRoom, syncBus]);
+
+  return null;
+}
+
+function RemoteCursors() {
+  const { board } = useBoardState();
+  return <CursorOverlay cursors={useCursorTracking(board)} board={board} />;
+}
+
+function useHasWaited() {
+  const [hasWaited, setHasWaited] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setHasWaited(true), SLOW_CONNECTION_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return hasWaited;
+}
+
+function OfflineWarning() {
+  const { isConnected, isRoomLoaded } = useYjsCollaboration();
+  return isConnected || !isRoomLoaded ? null : <DelayedOfflineWarning />;
+}
+
+function DelayedOfflineWarning() {
+  const { isKeptInBrowser } = useYjsCollaboration();
+  const hasSaveFailed = useBoardStore((state) => state.saveStatus === 'error');
+
+  if (!useHasWaited()) return null;
+  return (
+    <div
+      role="status"
+      className="absolute inset-x-0 bottom-18 z-50 mx-auto flex w-fit items-center gap-2 rounded-lg bg-card px-3 py-2 text-sm whitespace-nowrap shadow-float"
+    >
+      <WarningIcon className="size-4 text-warning" />
+      <span>
+        {isKeptInBrowser && !hasSaveFailed
+          ? 'Changes will sync when reconnected'
+          : 'Offline. Keep this tab open to keep your changes'}
+      </span>
+    </div>
+  );
+}
+
+function JoiningRoom({ onLeave }: { onLeave: () => void }) {
+  return (
+    <div className="relative grid h-full place-items-center bg-background text-foreground">
+      <LoadingLogo />
+      {useHasWaited() && (
+        <div className="absolute inset-x-0 top-1/2 mt-16 grid justify-items-center gap-3 text-sm" role="status">
+          Still connecting to the shared board…
+          <Button onClick={onLeave} variant="outline">Leave</Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Drawing before the room's content is here would be replaced by it. */
+function RoomContent({ roomId, onLeave, children }: CollaborativeBoardProps) {
+  const { board } = useBoardState();
+  const session = useOptionalYjsCollaboration();
+  const isUnfilled = useBoardStore((state) => state.openRoom?.isUnfilled);
+  // Reading the browser's copy takes a moment, too short to take an open board away for.
+  const isReadingCopy = board !== null && !session?.doc;
+
+  if (!roomId || isUnfilled || session?.isRoomLoaded || isReadingCopy) return children;
+  return <JoiningRoom onLeave={onLeave} />;
+}
 
 interface CollaborativeBoardProps {
+  roomId: string | null;
+  onLeave: () => void;
   children: ReactNode;
 }
 
-function UserAvatar({ avatarDataUrl, size = 20 }: { avatarDataUrl?: string; size?: number }) {
-  if (!avatarDataUrl) {
-    return <UserCircle2 className="h-4 w-4" />;
-  }
-
-  return (
-    <img
-      src={avatarDataUrl}
-      alt="User avatar"
-      className="rounded-full flex-shrink-0"
-      style={{ width: size, height: size }}
-    />
-  );
-}
-
-function generateElementsHash(elements: BoardElement[]): string {
-  try {
-    const hashContent = elements.map(el => {
-      const { id, type, ...rest } = el;
-      const propsHash = JSON.stringify(rest);
-      return `${id}:${type || ''}:${propsHash}`;
-    }).join('|||');
-
-    let hash = 0;
-     for (let i = 0; i < hashContent.length; i++) {
-       const char = hashContent.charCodeAt(i);
-       hash = ((hash << 5) - hash) + char;
-       hash |= 0;
-     }
-    return hash.toString(36);
-  } catch (error) {
-    logger.error('Error generating elements hash', error instanceof Error ? error : undefined);
-    return Date.now().toString(36);
-  }
-}
-
-function CollaborativeBoardInner({ children }: CollaborativeBoardProps) {
-  const { board } = useBoardState();
-  const { elements, theme, isLocalChange, setElements, syncState } = useYjsCollaboration();
-  const { syncBus } = useSyncBus();
-  const currentBoardId = useBoardStore((state) => state.currentBoard?.id);
-  const currentBoardTheme = useBoardStore((state) => state.currentBoard?.theme);
-  const updateBoardTheme = useBoardStore((state) => state.updateBoardTheme);
-  const lastElementsHashRef = useRef<string>('');
-  const isSyncingRef = useRef(false);
-  const offlineQueueRef = useRef<BoardElement[][]>([]);
-  const hasReceivedElementsRef = useRef(false);
-  const [showOfflineWarning, setShowOfflineWarning] = useState(false);
-
-  const { cursors } = useCursorTracking({
-    board,
-    enabled: syncState.isConnected,
-    throttleIntervalMs: 50,
-    idleTimeoutMs: 30000,
-  });
-
-  useEffect(() => {
-    if (!board || isLocalChange || isSyncingRef.current) return;
-
-    if (elements.length > 0) {
-      hasReceivedElementsRef.current = true;
-    }
-
-    if (elements.length === 0 && !hasReceivedElementsRef.current) return;
-
-    const hash = generateElementsHash(elements);
-    if (hash === lastElementsHashRef.current) return;
-
-    lastElementsHashRef.current = hash;
-
-    // eslint-disable-next-line react-hooks/immutability -- Plait board model requires direct mutation
-    board.children = elements as unknown as typeof board.children;
-
-    syncBus.emitRemoteChange(elements);
-  }, [elements, isLocalChange, board, syncBus]);
-
-  useEffect(() => {
-    if (!board || !theme) return;
-
-    if (getBoardThemeMode(board.theme) !== getBoardThemeMode(theme)) {
-      // eslint-disable-next-line react-hooks/immutability -- Plait board model requires direct mutation
-      board.theme = theme;
-      refreshGrid(board);
-    }
-  }, [board, theme]);
-
-  useEffect(() => {
-    if (!currentBoardId || !theme) return;
-    if (currentBoardTheme && getBoardThemeMode(currentBoardTheme) === getBoardThemeMode(theme)) {
-      return;
-    }
-
-    void updateBoardTheme(currentBoardId, theme);
-  }, [currentBoardId, currentBoardTheme, theme, updateBoardTheme]);
-
-  useEffect(() => {
-    if (!board) return;
-
-    const unsubscribe = syncBus.subscribeToLocalChanges((localElements: BoardElement[]) => {
-      const hash = generateElementsHash(localElements);
-
-      if (hash === lastElementsHashRef.current) return;
-
-      if (!syncState.isConnected) {
-        offlineQueueRef.current.push([...localElements]);
-        setShowOfflineWarning(true);
-        lastElementsHashRef.current = hash;
-        return;
-      }
-
-      if (isSyncingRef.current) return;
-
-      isSyncingRef.current = true;
-      lastElementsHashRef.current = hash;
-      setElements(localElements);
-
-      queueMicrotask(() => {
-        isSyncingRef.current = false;
-      });
-    });
-
-    return unsubscribe;
-  }, [board, syncState.isConnected, setElements, syncBus]);
-
-  useEffect(() => {
-    if (syncState.isConnected && offlineQueueRef.current.length > 0) {
-      const queuedElements = offlineQueueRef.current.pop();
-      offlineQueueRef.current = [];
-      setShowOfflineWarning(false);
-
-      if (queuedElements) {
-        const hash = generateElementsHash(queuedElements);
-        lastElementsHashRef.current = hash;
-        setElements(queuedElements);
-      }
-    }
-  }, [syncState.isConnected, setElements]);
-
-  useEffect(() => {
-    if (!syncState.isConnected) {
-      const timer = setTimeout(() => setShowOfflineWarning(true), 2000);
-      return () => clearTimeout(timer);
-    } else {
-      setShowOfflineWarning(false);
-    }
-  }, [syncState.isConnected]);
-
-  return (
-    <>
-      {children}
-      <CursorOverlay cursors={cursors} board={board} />
-      {showOfflineWarning && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-2 rounded-lg border border-yellow-200 bg-yellow-50 px-3 py-2 shadow-lg dark:border-yellow-800 dark:bg-yellow-950">
-          <AlertTriangle className="h-4 w-4 text-yellow-600 dark:text-yellow-500" />
-          <span className="text-sm text-yellow-700 dark:text-yellow-400">Changes will sync when reconnected</span>
-        </div>
-      )}
-    </>
-  );
-}
-
-export function CollaborativeBoard({ children }: CollaborativeBoardProps) {
-  return (
+export function CollaborativeBoard({ roomId, onLeave, children }: CollaborativeBoardProps) {
+  const room = (
     <CollaborationErrorBoundary>
-      <CollaborativeBoardInner>{children}</CollaborativeBoardInner>
+      <BoardSync />
+      <RemoteCursors />
+      <OfflineWarning />
+      <CommentRoom />
     </CollaborationErrorBoundary>
   );
-}
-
-interface CollaborationStatusBarProps {
-  roomId: string;
-  onDisableCollaboration?: () => void;
-}
-
-export function CollaborationStatusBar({ roomId, onDisableCollaboration }: CollaborationStatusBarProps) {
-  const { user, syncState, userCount, updatePresence } = useCollaborationRoom();
-  const [nicknameDialogOpen, setNicknameDialogOpen] = useState(false);
-
-  const isConnected = syncState.isConnected;
-  const isReconnecting = syncState.isSyncing;
-
-  const handleRetry = useCallback(() => {
-    updatePresence({
-      user: {
-        name: user.name,
-        color: user.color,
-        avatar: user.avatar,
-      },
-    });
-  }, [updatePresence, user]);
-
-  const handleUpdateUser = useCallback((name: string) => {
-    const updatedUser = { ...user, name };
-    updatePresence({ user: { name } });
-    setStoredUser(updatedUser);
-  }, [user, updatePresence]);
-
   return (
-    <>
-      <div
-        className={cn(THEME.collab.container, 'hidden lg:flex')}
-        data-testid="collaboration-status-bar"
+    <SyncBusProvider>
+      <CollaborationProvider
+        onError={showShareProblem}
+        room={room}
+        roomId={roomId}
+        databaseName={getRoomDatabaseName(roomId ?? '')}
       >
-        {isConnected ? (
-          <>
-            <div className={cn(THEME.collab.statusDot, THEME.collab.statusConnected)} />
-            <span className={THEME.collab.text} data-testid="collaboration-status-text">
-              {userCount === 1 ? 'Just you' : `${userCount} online`}
-            </span>
-            <ShareButton dataTestId="collaboration-share-button" roomId={roomId} />
-          </>
-        ) : isReconnecting ? (
-          <>
-            <div className={THEME.collab.statusReconnecting} />
-            <span className={THEME.collab.text} data-testid="collaboration-status-text">
-              Reconnecting...
-            </span>
-          </>
-        ) : (
-          <>
-            <div className={cn(THEME.collab.statusDot, THEME.collab.statusDisconnected)} />
-            <span className={THEME.collab.text} data-testid="collaboration-status-text">
-              Disconnected
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={handleRetry}
-              className="h-5 px-2 text-xs"
-            >
-              Retry
-            </Button>
-          </>
-        )}
-
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setNicknameDialogOpen(true)}
-          className="h-6 w-6 p-0 overflow-hidden"
-          data-testid="collaboration-nickname-button"
-        >
-          <UserAvatar avatarDataUrl={user.avatar} size={16} />
-        </Button>
-
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onDisableCollaboration}
-          className={THEME.collab.closeButton}
-          data-testid="collaboration-leave-button"
-        >
-          <X className="h-4 w-4" />
-        </Button>
-      </div>
-
-      <div
-        className={cn(THEME.collab.container, 'lg:hidden')}
-        data-testid="collaboration-status-bar-mobile"
-      >
-        {isConnected ? (
-          <>
-            <div className={cn(THEME.collab.statusDot, THEME.collab.statusConnected)} />
-            <span className={THEME.collab.text}>{userCount}</span>
-          </>
-        ) : isReconnecting ? (
-          <div className={THEME.collab.statusReconnecting} />
-        ) : (
-          <div className={cn(THEME.collab.statusDot, THEME.collab.statusDisconnected)} />
-        )}
-      </div>
-
-      {nicknameDialogOpen && (
-        <NicknameDialog
-          open={nicknameDialogOpen}
-          onOpenChange={setNicknameDialogOpen}
-          currentName={user.name}
-          onSave={handleUpdateUser}
-        />
-      )}
-    </>
+        <RoomContent onLeave={onLeave} roomId={roomId}>{children}</RoomContent>
+      </CollaborationProvider>
+    </SyncBusProvider>
   );
 }
-
-export { CollaborationPanel } from '@thinkix/collaboration';

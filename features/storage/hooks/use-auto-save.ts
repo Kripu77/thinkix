@@ -1,66 +1,106 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
-import type { PlaitBoard } from '@plait/core';
+import { useEffect, useState } from 'react';
+import { PlaitOperation, type PlaitBoard } from '@plait/core';
+import { isSameElement, useOptionalSyncBus, type BoardElement } from '@thinkix/collaboration';
 import { useBoardStore } from '@thinkix/storage';
+
+const SAVE_DELAY = 500;
 
 interface UseAutoSaveOptions {
   board: PlaitBoard | null;
   enabled?: boolean;
 }
 
+export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: string) {
+  return useBoardStore.getState().saveBoard({
+    id: boardId,
+    elements: board.children,
+    viewport: board.viewport,
+    theme: board.theme,
+  }, editedInRoomId);
+}
+
+// Opening a board measures its text again, and Plait then sets the values it already has.
+function changesBoard(operation: PlaitOperation): boolean {
+  if (operation.type === 'set_node') {
+    return JSON.stringify(operation.properties) !== JSON.stringify(operation.newProperties);
+  }
+  return !PlaitOperation.isSetSelectionOperation(operation);
+}
+
+function onBoardChange(board: PlaitBoard, listener: (isOnlyView: boolean) => void): () => void {
+  const { afterChange } = board;
+  board.afterChange = () => {
+    afterChange();
+    const changes = board.operations.filter(changesBoard);
+    if (changes.length > 0) listener(changes.every(PlaitOperation.isSetViewportOperation));
+  };
+  return () => {
+    board.afterChange = afterChange;
+  };
+}
+
+function isStored(elements: BoardElement[]): boolean {
+  const stored = (useBoardStore.getState().currentBoard?.elements ?? []) as BoardElement[];
+  return elements.length === stored.length && elements.every((element, index) => isSameElement(stored[index], element));
+}
+
+/** Mount once per stored board: every save goes to the board that was current at mount. */
 export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const saveBoard = useBoardStore((s) => s.saveBoard);
-  const currentBoard = useBoardStore((s) => s.currentBoard);
-
-  const boardRef = useRef<PlaitBoard | null>(board);
-  const currentBoardRef = useRef(currentBoard);
-  const saveBoardRef = useRef(saveBoard);
-
-  useEffect(() => { boardRef.current = board; }, [board]);
-  useEffect(() => { currentBoardRef.current = currentBoard; }, [currentBoard]);
-  useEffect(() => { saveBoardRef.current = saveBoard; }, [saveBoard]);
+  const [boardId] = useState(() => useBoardStore.getState().currentBoard?.id);
+  // Right after a switch the provider still holds the previous canvas, which must never save into this board.
+  const [previousCanvas] = useState(board);
+  const syncBus = useOptionalSyncBus()?.syncBus;
 
   useEffect(() => {
-    if (!board || !enabled) return;
+    if (!board || !boardId || !enabled || board === previousCanvas) return;
 
-    const handlePointerUp = () => {
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let editedInRoomId: string | undefined;
+    let hasNewContent = false;
 
-      saveTimerRef.current = setTimeout(() => {
-        const b = boardRef.current;
-        const cb = currentBoardRef.current;
-
-        if (!b || !cb?.id) return;
-
-        saveBoardRef.current({
-          id: cb.id,
-          name: cb.name,
-          elements: b.children,
-          viewport: { x: b.viewport.x ?? 0, y: b.viewport.y ?? 0, zoom: b.viewport.zoom ?? 1 },
-          theme: b.theme ?? cb.theme,
-          createdAt: cb.createdAt,
-          updatedAt: Date.now(),
-        });
-      }, 500);
+    const save = () => {
+      clearTimeout(timer);
+      timer = undefined;
+      // Another tab may hold newer shapes, so moving the view must not write the ones on this canvas.
+      if (!hasNewContent) {
+        void useBoardStore.getState().saveBoard({ id: boardId, viewport: board.viewport }, editedInRoomId);
+        return;
+      }
+      hasNewContent = false;
+      void saveCanvas(boardId, board, editedInRoomId).then((isSaved) => {
+        hasNewContent ||= !isSaved;
+      });
+    };
+    const flush = () => {
+      if (timer) save();
+    };
+    const flushWhenHidden = () => {
+      if (document.visibilityState === 'hidden') flush();
     };
 
-    const boardEl = document.querySelector('.plait-board-container') || document.querySelector('svg');
-    if (!boardEl) return;
+    const scheduleSave = (isOnlyView = false) => {
+      hasNewContent ||= !isOnlyView;
+      editedInRoomId = useBoardStore.getState().openRoom?.roomId;
+      clearTimeout(timer);
+      timer = setTimeout(save, SAVE_DELAY);
+    };
 
-    const options: AddEventListenerOptions = { capture: true, passive: true };
-    boardEl.addEventListener('pointerup', handlePointerUp, options);
+    const stopWatching = onBoardChange(board, scheduleSave);
+    // Others may never pause, so their changes do not push a waiting save back.
+    const stopRemote = syncBus?.subscribeToRemoteChanges((elements) => {
+      if (!timer && !isStored(elements)) scheduleSave();
+    });
+    document.addEventListener('visibilitychange', flushWhenHidden);
+    window.addEventListener('pagehide', flush);
 
     return () => {
-      boardEl.removeEventListener('pointerup', handlePointerUp, { capture: true });
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      stopWatching();
+      stopRemote?.();
+      document.removeEventListener('visibilitychange', flushWhenHidden);
+      window.removeEventListener('pagehide', flush);
+      flush();
     };
-  }, [board, enabled]);
-
-  useEffect(() => {
-    return () => {
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    };
-  }, []);
+  }, [board, boardId, enabled, previousCanvas, syncBus]);
 }

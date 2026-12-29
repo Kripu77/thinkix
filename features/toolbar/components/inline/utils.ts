@@ -7,120 +7,81 @@ import {
   isClosedCustomGeometry,
   getStrokeColorByElement,
   getStrokeStyleByElement,
-  PlaitArrowLine,
-  ArrowLineMarkerType,
-  ArrowLineShape,
 } from '@plait/draw';
 import {
   MindElement,
   getStrokeColorByElement as getStrokeColorByMindElement,
   getFillByElement as getFillByMindElement,
+  getDefaultFontSizeForMindElement,
 } from '@plait/mind';
 import { getTextMarks } from '@thinkix/plait-utils';
 import type { ElementColors, StrokeFillProperties } from '@thinkix/shared';
 import { ScribbleElement } from '@/features/board/plugins/scribble/types';
 
-export function getStrokeFillProperties(element: PlaitElement): StrokeFillProperties {
-  return element as PlaitElement & StrokeFillProperties;
-}
+const DEFAULT_FONT_SIZE = 14;
 
-export function getElementColors(board: PlaitBoard, elements: PlaitElement[]): ElementColors | null {
-  if (elements.length === 0) return null;
+function getColors(board: PlaitBoard, element: PlaitElement): ElementColors {
+  const { fill, strokeColor, strokeWidth, fillStyle } = element as StrokeFillProperties;
+  const isMind = MindElement.isMindElement(board, element);
+  const hasDefaultStroke =
+    PlaitDrawElement.isDrawElement(element) || ScribbleElement.isScribble(element);
+  const arrowLine = PlaitDrawElement.isArrowLine(element) ? element : undefined;
+  const { color, fontFamily, fontSize, bold, italic, underlined, strike } = getTextMarks(element, board);
 
-  const first = elements[0];
-  const firstProps = getStrokeFillProperties(first);
-  let fill = firstProps.fill;
-  let stroke = firstProps.strokeColor;
-
-  if (!fill) {
-    if (MindElement.isMindElement(board, first)) {
-      fill = getFillByMindElement(board, first as MindElement);
-    } else if (PlaitDrawElement.isDrawElement(first)) {
-      fill = firstProps.fill;
-    } else if (ScribbleElement.isScribble(first)) {
-      fill = firstProps.fill;
-    }
-  }
-
-  if (!stroke) {
-    if (MindElement.isMindElement(board, first)) {
-      stroke = getStrokeColorByMindElement(board, first as MindElement);
-    } else if (PlaitDrawElement.isDrawElement(first) || ScribbleElement.isScribble(first)) {
-      stroke = getStrokeColorByElement(board, first);
-    }
-  }
-
-  const textMarks = getTextMarks(first, board);
-  const textColor = textMarks?.color || '';
-
-  const strokeStyle = getStrokeStyleByElement(board, first) || StrokeStyle.solid;
-  const fillStyle = firstProps.fillStyle || 'solid';
-
-  let sourceMarker: ArrowLineMarkerType | undefined;
-  let targetMarker: ArrowLineMarkerType | undefined;
-  let arrowLineShape: ArrowLineShape | undefined;
-
-  if (PlaitDrawElement.isArrowLine(first)) {
-    const arrowLine = first as PlaitArrowLine;
-    sourceMarker = arrowLine.source?.marker;
-    targetMarker = arrowLine.target?.marker;
-    arrowLineShape = arrowLine.shape;
-  }
-
-  const colors: ElementColors = {
-    fill: fill || '',
-    stroke: stroke || '',
-    strokeWidth: firstProps.strokeWidth || 2,
-    strokeStyle,
-    fillStyle,
-    sourceMarker,
-    targetMarker,
-    arrowLineShape,
-    text: textColor,
+  return {
+    fill: fill || (isMind && getFillByMindElement(board, element)) || '',
+    stroke:
+      strokeColor ||
+      (isMind && getStrokeColorByMindElement(board, element)) ||
+      (hasDefaultStroke && getStrokeColorByElement(board, element)) ||
+      '',
+    strokeWidth: strokeWidth || 2,
+    strokeStyle: getStrokeStyleByElement(board, element) || StrokeStyle.solid,
+    fillStyle: fillStyle || 'solid',
+    sourceMarker: arrowLine?.source?.marker,
+    targetMarker: arrowLine?.target?.marker,
+    arrowLineShape: arrowLine?.shape,
+    text: color || '',
     textMarks: {
-      bold: textMarks?.bold,
-      italic: textMarks?.italic,
-      underlined: textMarks?.underlined,
-      strike: textMarks?.strike,
-      fontSize: textMarks?.fontSize ? String(textMarks.fontSize) : undefined,
+      bold,
+      italic,
+      underlined,
+      strike,
+      fontFamily,
+      fontSize: String(fontSize || (isMind ? getDefaultFontSizeForMindElement(element) : DEFAULT_FONT_SIZE)),
     },
   };
+}
 
-  for (let i = 1; i < elements.length; i++) {
-    const el = elements[i];
-    const elProps = getStrokeFillProperties(el);
-    if (elProps.fill !== colors.fill) colors.fill = '';
-    if (elProps.strokeColor !== colors.stroke) colors.stroke = '';
-    if (elProps.strokeWidth !== colors.strokeWidth) colors.strokeWidth = 0;
+export function getElementColors(
+  board: PlaitBoard,
+  elements: PlaitElement[],
+): ElementColors | null {
+  if (elements.length === 0) return null;
 
-    const elStrokeStyle = getStrokeStyleByElement(board, el) || StrokeStyle.solid;
-    if (elStrokeStyle !== colors.strokeStyle) colors.strokeStyle = '';
+  const [first, ...rest] = elements.map((element) => getColors(board, element));
+  const shared = <T, M>(pick: (colors: ElementColors) => T, mixed: M): T | M =>
+    rest.every((colors) => pick(colors) === pick(first)) ? pick(first) : mixed;
 
-    const elFillStyle = elProps.fillStyle || 'solid';
-    if (elFillStyle !== colors.fillStyle) colors.fillStyle = '';
-
-    if (PlaitDrawElement.isArrowLine(el)) {
-      const arrowLine = el as PlaitArrowLine;
-      if (arrowLine.source?.marker !== colors.sourceMarker) colors.sourceMarker = undefined;
-      if (arrowLine.target?.marker !== colors.targetMarker) colors.targetMarker = undefined;
-      if (arrowLine.shape !== colors.arrowLineShape) colors.arrowLineShape = undefined;
-    } else {
-      colors.sourceMarker = undefined;
-      colors.targetMarker = undefined;
-      colors.arrowLineShape = undefined;
-    }
-
-    const elTextMarks = getTextMarks(el, board);
-    const elTextColor = elTextMarks?.color || '';
-    if (elTextColor !== colors.text) colors.text = '';
-    if (elTextMarks?.bold !== colors.textMarks.bold) colors.textMarks.bold = undefined;
-    if (elTextMarks?.italic !== colors.textMarks.italic) colors.textMarks.italic = undefined;
-    if (elTextMarks?.underlined !== colors.textMarks.underlined) colors.textMarks.underlined = undefined;
-    if (elTextMarks?.strike !== colors.textMarks.strike) colors.textMarks.strike = undefined;
-    if (elTextMarks?.fontSize !== colors.textMarks.fontSize) colors.textMarks.fontSize = undefined;
-  }
-
-  return colors;
+  return {
+    fill: shared((colors) => colors.fill, ''),
+    stroke: shared((colors) => colors.stroke, ''),
+    strokeWidth: shared((colors) => colors.strokeWidth, 0),
+    strokeStyle: shared((colors) => colors.strokeStyle, ''),
+    fillStyle: shared((colors) => colors.fillStyle, ''),
+    sourceMarker: shared((colors) => colors.sourceMarker, undefined),
+    targetMarker: shared((colors) => colors.targetMarker, undefined),
+    arrowLineShape: shared((colors) => colors.arrowLineShape, undefined),
+    text: shared((colors) => colors.text, ''),
+    textMarks: {
+      bold: shared((colors) => colors.textMarks.bold, undefined),
+      italic: shared((colors) => colors.textMarks.italic, undefined),
+      underlined: shared((colors) => colors.textMarks.underlined, undefined),
+      strike: shared((colors) => colors.textMarks.strike, undefined),
+      fontFamily: shared((colors) => colors.textMarks.fontFamily, undefined),
+      fontSize: shared((colors) => colors.textMarks.fontSize, undefined),
+    },
+  };
 }
 
 export function hasClosedShape(board: PlaitBoard, elements: PlaitElement[]): boolean {

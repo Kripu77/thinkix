@@ -2,8 +2,8 @@
 
 import { useState } from 'react';
 import { useBoard } from '@plait-board/react-board';
-import { BoardTransforms, ATTACHED_ELEMENT_CLASS_NAME } from '@plait/core';
-import { Minus, Plus } from 'lucide-react';
+import { BoardTransforms, MAX_ZOOM, MIN_ZOOM } from '@plait/core';
+import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import {
   DropdownMenu,
@@ -11,14 +11,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@thinkix/ui';
-import { cn } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { THEME } from '@/shared/constants';
 import posthog from 'posthog-js';
 
 const ZOOM_STEP = 0.1;
-const MIN_ZOOM = 0.1;
-const MAX_ZOOM = 5;
 
 export function ZoomToolbar() {
   const board = useBoard();
@@ -31,22 +28,12 @@ export function ZoomToolbar() {
   const currentZoom = board.viewport?.zoom || 1;
   const zoomPercentage = Math.round(currentZoom * 100);
 
-  const handleZoomIn = () => {
-    const newZoom = Math.min(currentZoom + ZOOM_STEP, MAX_ZOOM);
+  const changeZoom = (action: 'zoom_in' | 'zoom_out') => {
+    const step = action === 'zoom_in' ? ZOOM_STEP : -ZOOM_STEP;
+    const newZoom = Math.min(Math.max(currentZoom + step, MIN_ZOOM), MAX_ZOOM);
     BoardTransforms.updateZoom(board, newZoom);
     posthog.capture('zoom_changed', {
-      action: 'zoom_in',
-      previous_zoom: currentZoom,
-      new_zoom: newZoom,
-      zoom_percentage: Math.round(newZoom * 100),
-    });
-  };
-
-  const handleZoomOut = () => {
-    const newZoom = Math.max(currentZoom - ZOOM_STEP, MIN_ZOOM);
-    BoardTransforms.updateZoom(board, newZoom);
-    posthog.capture('zoom_changed', {
-      action: 'zoom_out',
+      action,
       previous_zoom: currentZoom,
       new_zoom: newZoom,
       zoom_percentage: Math.round(newZoom * 100),
@@ -69,36 +56,35 @@ export function ZoomToolbar() {
   return (
     <div
       data-testid="zoom-toolbar"
-      className={cn(
-        THEME.control.container,
-        ATTACHED_ELEMENT_CLASS_NAME
-      )}
+      className={THEME.control.container}
     >
       <Button
         variant="ghost"
         size="icon"
         className={THEME.control.button}
-        onClick={handleZoomOut}
+        onClick={() => changeZoom('zoom_out')}
         disabled={currentZoom <= MIN_ZOOM}
         title="Zoom out"
+        aria-label="Zoom out"
       >
-        <Minus className="h-[var(--tx-control-icon)] w-[var(--tx-control-icon)]" />
+        <MinusIcon className={THEME.control.icon} />
       </Button>
 
       <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
         <DropdownMenuTrigger asChild>
-          <button
-            className={THEME.control.percentage}
+          <Button
+            variant="ghost"
+            className="h-9 min-w-12 px-1.5 text-xs tabular-nums"
             title="Zoom options"
           >
             {zoomPercentage}%
-          </button>
+          </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" side="top" className={THEME.dropdown.content}>
-          <DropdownMenuItem onClick={handleFitToScreen} className={THEME.dropdown.item}>
+        <DropdownMenuContent align="start" side="top">
+          <DropdownMenuItem onClick={handleFitToScreen}>
             Fit to screen
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={handleResetZoom} className={THEME.dropdown.item}>
+          <DropdownMenuItem onClick={handleResetZoom}>
             100%
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -108,11 +94,12 @@ export function ZoomToolbar() {
         variant="ghost"
         size="icon"
         className={THEME.control.button}
-        onClick={handleZoomIn}
+        onClick={() => changeZoom('zoom_in')}
         disabled={currentZoom >= MAX_ZOOM}
         title="Zoom in"
+        aria-label="Zoom in"
       >
-        <Plus className="h-[var(--tx-control-icon)] w-[var(--tx-control-icon)]" />
+        <PlusIcon className={THEME.control.icon} />
       </Button>
     </div>
   );

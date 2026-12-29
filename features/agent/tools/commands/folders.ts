@@ -1,0 +1,60 @@
+import { findFolder } from '../folders';
+import { fail, type CommandResult, type CommandSpec } from './command';
+
+async function refuseWithReason(label: string, run: () => Promise<CommandResult>): Promise<CommandResult> {
+  try {
+    return await run();
+  } catch (error) {
+    return fail(`${label}: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+/** Sends a command to a folder when its last argument is a path into one, and to the board otherwise. */
+export function withFolders(command: CommandSpec, action: 'list' | 'read' | 'search'): CommandSpec {
+  return {
+    ...command,
+    run(args, ctx) {
+      const words = args.filter((arg) => !/^-\w+$/.test(arg));
+      const reference = words.pop() ?? '';
+      const target = findFolder(reference);
+      // "grep comments" looks for the word, so a search needs a pattern and a slash.
+      const isWord = action === 'search' && (words.length === 0 || !reference.includes('/'));
+      if (!target || isWord) return command.run(args, ctx);
+      if (action === 'read' && words.length > 0) return fail('cat: read one comment at a time');
+
+      const { folder, path } = target;
+      return refuseWithReason(reference, () => folder[action](path, ctx, words.join(' ')));
+    },
+  };
+}
+
+export const echo: CommandSpec = {
+  help: `echo — add text to the end of a file in a folder
+Usage: echo "text" >> <path>
+Example:
+  echo "Done, I moved it." >> comments/<board-id>/<comment-id>`,
+  minArgs: 1,
+  run(args, ctx) {
+    const [, text, operator, reference] = /^([\s\S]*?)\s*(>>?)\s*(\S+)$/.exec(args.join(' ')) ?? [];
+    const target = reference && findFolder(reference);
+    if (!target) return fail('echo: say where the text goes: echo "text" >> comments/<board-id>/<comment-id>');
+    if (operator === '>') return fail(`echo: ${reference}: use >> to add text, nothing here can be overwritten`);
+    if (!text.trim()) return fail('echo: there is no text to add');
+    return refuseWithReason(reference, () => target.folder.append(target.path, ctx, text.trim()));
+  },
+};
+
+export const mv: CommandSpec = {
+  help: `mv — move something between folders
+Usage: mv <path> <folder>
+Examples:
+  mv comments/<board-id>/<comment-id> comments/<board-id>/resolved/    resolve a comment
+  mv comments/<board-id>/resolved/<comment-id> comments/<board-id>/    reopen it`,
+  minArgs: 2,
+  run(args, ctx) {
+    const [from, to] = args.map(findFolder);
+    if (args.length > 2) return fail('mv: move one thing at a time');
+    if (!from || !to || from.name !== to.name) return fail('mv: both paths must be in the same folder, like comments/');
+    return refuseWithReason(args[0], () => from.folder.move(from.path, ctx, to.path));
+  },
+};

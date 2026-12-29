@@ -2,18 +2,15 @@
 
 import {
   Button,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
   cn,
+  Textarea,
 } from '@thinkix/ui';
 import type { ChatStatus, FileUIPart } from 'ai';
-import { CornerDownLeftIcon, SquareIcon } from 'lucide-react';
+import { ArrowUpIcon, StopIcon } from '@phosphor-icons/react';
 import type {
   FormEvent,
   HTMLAttributes,
-  TextareaHTMLAttributes,
+  ComponentProps,
 } from 'react';
 import { createContext, useContext, useMemo, useState } from 'react';
 
@@ -38,7 +35,7 @@ function usePromptInputContext() {
   return context;
 }
 
-export type PromptInputProps = Omit<HTMLAttributes<HTMLFormElement>, 'onSubmit'> & {
+type PromptInputProps = Omit<HTMLAttributes<HTMLFormElement>, 'onSubmit'> & {
   onSubmit: (
     message: PromptInputMessage,
     event: FormEvent<HTMLFormElement>,
@@ -102,29 +99,18 @@ export const PromptInput = ({
   );
 };
 
-export type PromptInputBodyProps = HTMLAttributes<HTMLDivElement>;
-
-export const PromptInputBody = ({
-  className,
-  ...props
-}: PromptInputBodyProps) => (
-  <div className={cn('space-y-2', className)} {...props} />
-);
-
-export type PromptInputTextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement>;
-
 export const PromptInputTextarea = ({
   className,
   onChange,
   onKeyDown,
   ...props
-}: PromptInputTextareaProps) => {
+}: ComponentProps<'textarea'>) => {
   const { text, setText } = usePromptInputContext();
 
   return (
-    <textarea
+    <Textarea
       className={cn(
-        'min-h-[60px] w-full resize-none border-0 bg-transparent px-3 py-3 text-sm leading-relaxed outline-none placeholder:text-muted-foreground',
+        'min-h-[60px] px-3 py-3 leading-relaxed',
         className,
       )}
       onChange={(event) => {
@@ -150,19 +136,11 @@ export const PromptInputTextarea = ({
   );
 };
 
-export type PromptInputToolsProps = HTMLAttributes<HTMLDivElement>;
-
-export const PromptInputTools = ({
-  className,
-  ...props
-}: PromptInputToolsProps) => (
-  <div className={cn('flex items-center gap-2', className)} {...props} />
-);
-
-export type PromptInputSubmitProps = {
+type PromptInputSubmitProps = {
   status?: ChatStatus;
   onStop?: () => void;
   className?: string;
+  disabled?: boolean;
   sendTestId?: string;
   stopTestId?: string;
 };
@@ -171,6 +149,7 @@ export const PromptInputSubmit = ({
   status,
   onStop,
   className,
+  disabled,
   sendTestId,
   stopTestId,
 }: PromptInputSubmitProps) => {
@@ -183,12 +162,12 @@ export const PromptInputSubmit = ({
         className={className}
         data-testid={stopTestId}
         onClick={onStop}
-        size="sm"
+        aria-label="Stop"
+        size="icon-sm"
         type="button"
-        variant="outline"
+        variant="secondary"
       >
-        <SquareIcon className="size-3.5" />
-        Stop
+        <StopIcon className="size-3 fill-current" />
       </Button>
     );
   }
@@ -197,17 +176,12 @@ export const PromptInputSubmit = ({
     <Button
       className={className}
       data-testid={sendTestId}
-      disabled={!text.trim()}
-      size="sm"
+      disabled={disabled || !text.trim()}
+      aria-label="Send"
+      size="icon-sm"
       type="submit"
     >
-      <CornerDownLeftIcon className="size-3.5" />
-      Send
+      <ArrowUpIcon className="size-4" />
     </Button>
   );
 };
-
-export const PromptInputSelect = Select;
-export const PromptInputSelectTrigger = SelectTrigger;
-export const PromptInputSelectContent = SelectContent;
-export const PromptInputSelectItem = SelectItem;

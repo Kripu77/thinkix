@@ -45,7 +45,8 @@ jobs:
 
   e2e:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    # The installed Playwright has no browsers for newer Ubuntu images.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:
       LIVEBLOCKS_SECRET_KEY: ${{ secrets.LIVEBLOCKS_SECRET_KEY }}

@@ -1,8 +1,9 @@
 import {
   type PlaitBoard,
   type PlaitElement,
-  type RectangleClient,
+  type Point,
   BoardTransforms,
+  Transforms,
   PlaitBoard as PlaitBoardStatic,
   PlaitElement as PlaitElementStatic,
   getBoundingRectangleByElements,
@@ -17,13 +18,12 @@ const logger = createLogger('utils:insertion');
 const INSERTION_PADDING = 100;
 const FOCUS_PADDING = 96;
 const MIN_FOCUS_ZOOM = 0.18;
-const MAX_REVEAL_ELEMENTS = 24;
 const VIEWPORT_ANIMATION_DURATION = 360;
 
-const viewportAnimationFrames = new WeakMap<PlaitBoard, number>();
+const viewportAnimations = new WeakMap<PlaitBoard, AbortController>();
 const revealScheduleFrames = new WeakMap<PlaitBoard, number>();
 
-export interface ViewportFocusTarget {
+interface ViewportTarget {
   origination: [number, number];
   zoom: number;
 }
@@ -77,7 +77,7 @@ export function calculateFocusedViewport(
   container: Pick<DOMRect, 'width' | 'height'>,
   currentZoom: number,
   padding: number = FOCUS_PADDING
-): ViewportFocusTarget | null {
+): ViewportTarget | null {
   if (
     !Number.isFinite(bounds.width) ||
     !Number.isFinite(bounds.height) ||
@@ -114,11 +114,13 @@ export function calculateFocusedViewport(
   };
 }
 
-function animateViewport(
+/** Glides to `target` until the person moves the board themselves. */
+export function animateViewport(
   board: PlaitBoard,
-  target: ViewportFocusTarget
+  target: ViewportTarget,
+  duration = VIEWPORT_ANIMATION_DURATION,
 ): void {
-  cancelFrame(viewportAnimationFrames, board);
+  viewportAnimations.get(board)?.abort();
 
   const startOrigination = getViewportOrigination(board) ?? [0, 0];
   const startZoom = board.viewport.zoom;
@@ -127,19 +129,24 @@ function animateViewport(
   const deltaZoom = target.zoom - startZoom;
   const startTime = performance.now();
 
-  if (
-    Math.abs(deltaX) < 1 &&
-    Math.abs(deltaY) < 1 &&
-    Math.abs(deltaZoom) < 0.01
-  ) {
+  const isThere = Math.abs(deltaX) < 1 && Math.abs(deltaY) < 1 && Math.abs(deltaZoom) < 0.01;
+  if (isThere || prefersStill()) {
     BoardTransforms.updateViewport(board, target.origination, target.zoom);
     return;
   }
 
+  const animation = new AbortController();
+  const { signal } = animation;
+  viewportAnimations.set(board, animation);
+  const container = PlaitBoardStatic.getBoardContainer(board);
+  container.addEventListener('wheel', () => animation.abort(), { passive: true, signal });
+  container.addEventListener('pointerdown', () => animation.abort(), { signal });
+
   const tick = (now: number) => {
+    if (signal.aborted) return;
     const progress = Math.min(
       1,
-      (now - startTime) / VIEWPORT_ANIMATION_DURATION
+      (now - startTime) / duration
     );
     const eased = 1 - Math.pow(1 - progress, 3);
 
@@ -152,63 +159,99 @@ function animateViewport(
       startZoom + deltaZoom * eased
     );
 
-    if (progress < 1) {
-      viewportAnimationFrames.set(board, requestAnimationFrame(tick));
-      return;
-    }
-
-    viewportAnimationFrames.delete(board);
+    if (progress < 1) requestAnimationFrame(tick);
+    else animation.abort();
   };
 
-  viewportAnimationFrames.set(board, requestAnimationFrame(tick));
+  requestAnimationFrame(tick);
+}
+
+const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const REVEAL_MS = 520;
+const STROKE_MS = 600;
+const GLIDE_MS = 520;
+
+const prefersStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Draws each line of an arrow from its start to its end. */
+function drawStrokes(group: SVGGElement, delay: number): void {
+  for (const path of group.querySelectorAll('path')) {
+    if (path.hasAttribute('stroke-dasharray')) continue;
+    const length = path.getTotalLength();
+    path.animate(
+      [
+        { strokeDasharray: `${length}`, strokeDashoffset: length },
+        { strokeDasharray: `${length}`, strokeDashoffset: 0 },
+      ],
+      { duration: STROKE_MS, delay, easing: 'ease-in-out', fill: 'backwards' },
+    );
+  }
 }
 
 function revealElements(elements: PlaitElement[]): void {
-  elements.slice(0, MAX_REVEAL_ELEMENTS).forEach((element, index) => {
-    const group = PlaitElementStatic.getContainerG(element, {
-      suppressThrow: true,
-    });
-
-    if (!group) {
-      return;
-    }
+  const isStill = prefersStill();
+  elements.forEach((element, index) => {
+    const group = PlaitElementStatic.getContainerG(element, { suppressThrow: true });
+    if (!group?.animate) return;
 
     const isLine = element.type?.includes('line') ?? false;
     const delay = Math.min(index * 28, 220);
-
-    if (typeof group.animate === 'function') {
-      group.style.transformBox = 'fill-box';
-      group.style.transformOrigin = 'center center';
-      group.animate(
-        isLine
-          ? [{ opacity: 0 }, { opacity: 1 }]
-          : [
-              { opacity: 0, transform: 'translateY(14px) scale(0.94)' },
-              { opacity: 1, transform: 'translateY(0) scale(1)' },
-            ],
-        {
-          duration: isLine ? 260 : 420,
-          delay,
-          easing: isLine
-            ? 'cubic-bezier(0.16, 1, 0.3, 1)'
-            : 'cubic-bezier(0.22, 1, 0.36, 1)',
-          fill: 'both',
-        }
-      );
-      return;
-    }
-
-    if (isLine) {
-      return;
-    }
-
-    group.classList.remove('agent-reveal');
-    group.getBoundingClientRect();
-    group.classList.add('agent-reveal');
-    window.setTimeout(() => {
-      group.classList.remove('agent-reveal');
-    }, 500);
+    const start = isStill || isLine ? {} : { transform: 'scale(0.9)', transformOrigin: 'center', transformBox: 'fill-box' };
+    const end = isStill || isLine ? {} : { transform: 'none', transformOrigin: 'center', transformBox: 'fill-box' };
+    group.animate([{ opacity: 0, ...start }, { opacity: 1, ...end }], {
+      duration: isLine ? REVEAL_MS / 2 : REVEAL_MS,
+      delay,
+      easing: EASE_OUT,
+      fill: 'backwards',
+    });
+    if (isLine && !isStill) drawStrokes(group, delay);
   });
+}
+
+/** Shows new elements, and lets moved ones glide from where they were. */
+export function animateElements(
+  added: PlaitElement[],
+  moved: { element: PlaitElement; from?: Point[] }[],
+): void {
+  revealElements(added);
+  if (prefersStill()) return;
+  for (const { element, from } of moved) {
+    const group = PlaitElementStatic.getContainerG(element, { suppressThrow: true });
+    const to = element.points;
+    if (!group?.animate || !from || !to) continue;
+
+    if (element.type === 'arrow-line') {
+      group.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: GLIDE_MS * 1.4 });
+      continue;
+    }
+    const origin = { transformOrigin: '0 0', transformBox: 'fill-box' };
+    const start = `translate(${from[0][0] - to[0][0]}px, ${from[0][1] - to[0][1]}px) scale(${getScale(from, to)})`;
+    group.animate([{ transform: start, ...origin }, { transform: 'none', ...origin }], {
+      duration: GLIDE_MS,
+      easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+    });
+  }
+}
+
+function getScale(from: Point[], to: Point[]): string {
+  if (from.length !== 2 || to.length !== 2) return '1';
+  const [x, y] = [0, 1].map((axis) => (from[1][axis] - from[0][axis]) / (to[1][axis] - to[0][axis]));
+  return `${x}, ${y}`;
+}
+
+/** Glides to `bounds` and returns the part of the board that will be in view. */
+export function focusBounds(
+  board: PlaitBoard,
+  bounds: RectLike,
+  duration?: number,
+  maxZoom = board.viewport.zoom,
+): RectLike | undefined {
+  const container = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
+  const target = calculateFocusedViewport(bounds, container, maxZoom);
+  if (!target) return undefined;
+  animateViewport(board, target, duration);
+  const { origination: [x, y], zoom } = target;
+  return { x, y, width: container.width / zoom, height: container.height / zoom };
 }
 
 function flashBounds(board: PlaitBoard, bounds: RectLike): void {
@@ -226,8 +269,9 @@ function flashBounds(board: PlaitBoard, bounds: RectLike): void {
   frame.setAttribute('height', String(bounds.height + inset * 2));
   frame.setAttribute('rx', '24');
   frame.setAttribute('ry', '24');
-  frame.setAttribute('fill', 'rgba(92, 138, 255, 0.06)');
-  frame.setAttribute('stroke', 'rgba(92, 138, 255, 0.55)');
+  frame.setAttribute('fill', 'none');
+  frame.setAttribute('stroke', 'currentColor');
+  frame.setAttribute('stroke-opacity', '0.4');
   frame.setAttribute('stroke-width', '2');
   frame.setAttribute('stroke-dasharray', '14 12');
   frame.setAttribute('pointer-events', 'none');
@@ -286,17 +330,7 @@ export function focusAndRevealElements(
       return;
     }
 
-    const containerRect = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
-    const focusTarget = calculateFocusedViewport(
-      bounds,
-      containerRect,
-      board.viewport.zoom
-    );
-
-    if (focusTarget) {
-      animateViewport(board, focusTarget);
-    }
-
+    focusBounds(board, bounds);
     revealElements(visibleElements);
     flashBounds(board, bounds);
   };
@@ -309,85 +343,33 @@ export function focusAndRevealElements(
   );
 }
 
-export function getSafeInsertPosition(
-  board: PlaitBoard,
-  newElements: PlaitElement[],
-  padding: number = INSERTION_PADDING
-): [number, number] {
-  const existingElements = board.children;
-
-  if (existingElements.length === 0) {
-    return [0, 0];
-  }
-
-  let existingBounds: RectangleClient | null = null;
-  let newBounds: RectangleClient | null = null;
+export function getSafeInsertPosition(board: PlaitBoard): [number, number] {
+  if (board.children.length === 0) return [0, 0];
 
   try {
-    existingBounds = getBoundingRectangleByElements(board, existingElements, true);
-    newBounds = getBoundingRectangleByElements(board, newElements, true);
+    const { x, y, width } = getBoundingRectangleByElements(board, board.children, true);
+    return [x + width + INSERTION_PADDING, y];
   } catch (err) {
-    logger.error('Failed to calculate bounding rectangles for safe insertion', err instanceof Error ? err : undefined);
+    logger.error(
+      'Failed to find free space for new elements',
+      err instanceof Error ? err : undefined
+    );
     return [0, 0];
   }
-
-  if (!existingBounds || !newBounds) {
-    return [0, 0];
-  }
-
-  const newX = existingBounds.x + existingBounds.width + padding;
-
-  return [newX, existingBounds.y];
 }
 
-export function insertElementsSafely(
-  board: PlaitBoard,
-  elements: PlaitElement[],
-  position?: [number, number]
-): void {
+export function insertElementsSafely(board: PlaitBoard, elements: PlaitElement[]): void {
   if (!elements.length) return;
 
-  const insertPosition = position ?? getSafeInsertPosition(board, elements);
-  const [x, y] = insertPosition;
-
   board.insertFragment(
-    { elements: JSON.parse(JSON.stringify(elements)) },
-    [x, y],
+    { elements: structuredClone(elements) },
+    getSafeInsertPosition(board),
     WritableClipboardOperationType.paste
   );
 }
 
-export function insertElementDirect(
-  board: PlaitBoard,
-  element: PlaitElement,
-  preferredPosition?: [number, number]
-): void {
-  let position = preferredPosition;
-  
-  if (!position) {
-    if (board.children.length === 0) {
-      position = [0, 0];
-    } else {
-      try {
-        const existingBounds = getBoundingRectangleByElements(board, board.children, true);
-        if (existingBounds) {
-          position = [existingBounds.x + existingBounds.width + INSERTION_PADDING, existingBounds.y];
-        } else {
-          position = [0, 0];
-        }
-      } catch {
-        position = [0, 0];
-      }
-    }
-  }
-  
-  const [x, y] = position;
-  const elementWithPosition = {
-    ...element,
-    points: [[x, y]] as [number, number][],
-  };
-  
-  const path = [board.children.length];
-  const operation = { type: 'insert_node' as const, node: elementWithPosition, path };
-  board.apply(operation);
+export function insertElementDirect(board: PlaitBoard, element: PlaitElement): void {
+  Transforms.insertNode(board, { ...element, points: [getSafeInsertPosition(board)] }, [
+    board.children.length,
+  ]);
 }

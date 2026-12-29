@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
+  experimental: {
+    optimizePackageImports: ['@phosphor-icons/react'],
+  },
   transpilePackages: [
     '@plait-board/react-board',
     '@plait-board/react-text',
@@ -8,6 +12,18 @@ const nextConfig: NextConfig = {
   ],
   turbopack: {
     root: process.cwd(),
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "img-src 'self' data: blob:; frame-ancestors 'self'" },
+          // The address holds the room id, and /ingest would pass a full Referer on to PostHog.
+          { key: "Referrer-Policy", value: "strict-origin" },
+        ],
+      },
+    ];
   },
   async rewrites() {
     return [

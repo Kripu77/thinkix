@@ -14,6 +14,7 @@ vi.mock('@thinkix/ui', () => ({
   }: React.ButtonHTMLAttributes<HTMLButtonElement>) => (
     <button {...props}>{children}</button>
   ),
+  Textarea: (props: React.TextareaHTMLAttributes<HTMLTextAreaElement>) => <textarea {...props} />,
   Select: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   SelectContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   SelectItem: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -23,37 +24,7 @@ vi.mock('@thinkix/ui', () => ({
 }));
 
 describe('PromptInput', () => {
-  it('clears the textarea immediately after a successful submit starts', async () => {
-    const user = userEvent.setup();
-    let resolveSubmit: ((value: boolean) => void) | null = null;
-    const handleSubmit = vi.fn().mockImplementation(
-      () =>
-        new Promise<boolean>((resolve) => {
-          resolveSubmit = resolve;
-        }),
-    );
-
-    render(
-      <PromptInput onSubmit={handleSubmit}>
-        <PromptInputTextarea aria-label="Prompt" />
-        <PromptInputSubmit />
-      </PromptInput>,
-    );
-
-    const textarea = screen.getByLabelText('Prompt');
-    await user.type(textarea, 'add more stickies');
-    await user.click(screen.getByRole('button', { name: /send/i }));
-
-    expect(handleSubmit).toHaveBeenCalledWith(
-      { text: 'add more stickies', files: [] },
-      expect.any(Object),
-    );
-    expect(textarea).toHaveValue('');
-
-    resolveSubmit?.(true);
-  });
-
-  it('restores the textarea value when submit returns false', async () => {
+  it('clears the textarea while sending, and restores it when submit returns false', async () => {
     const user = userEvent.setup();
     let resolveSubmit: ((value: boolean) => void) | null = null;
     const handleSubmit = vi.fn().mockImplementation(

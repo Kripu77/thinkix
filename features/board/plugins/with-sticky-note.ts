@@ -1,139 +1,115 @@
 import {
+  BoardTransforms,
   PlaitBoard,
-  PlaitPlugin,
+  PlaitPointerType,
+  RectangleClient,
   Transforms,
   toHostPoint,
   toViewBoxPoint,
-  BoardTransforms,
-  PlaitPointerType,
+  type PlaitPlugin,
+  type Point,
 } from '@plait/core';
-import { STICKY_NOTE_POINTER as _STICKY_NOTE_POINTER, DEFAULT_STICKY_COLOR, STICKY_COLORS } from '@/shared/constants';
-import { createStickyNoteElement } from '../utils/sticky-note';
+import { editText, type PlaitGeometry } from '@plait/draw';
+import { STICKY_NOTE_POINTER, DEFAULT_STICKY_COLOR, STICKY_COLORS } from '@/shared/constants';
+import { STICKY_SIZE, createStickyNoteElement, isStickyNote } from '../utils/sticky-note';
+import { StickyNoteComponent, drawStickyPaper } from './sticky-note-component';
 
-export const STICKY_NOTE_POINTER = _STICKY_NOTE_POINTER;
-export const STICKY_NOTE_FILL = STICKY_COLORS[DEFAULT_STICKY_COLOR].fill;
-export const STICKY_NOTE_STROKE = STICKY_COLORS[DEFAULT_STICKY_COLOR].stroke;
-export const STICKY_NOTE_WIDTH = 160;
-export const STICKY_NOTE_HEIGHT = 160;
+const MIN_DRAG = 8;
+const MIN_SIZE = 80;
 
-function computeStickyNoteBounds(
-  startPoint: [number, number],
-  endPoint: [number, number]
-): { x: number; y: number; width: number; height: number } {
-  const x = Math.min(startPoint[0], endPoint[0]);
-  const y = Math.min(startPoint[1], endPoint[1]);
-  const width = Math.max(Math.abs(endPoint[0] - startPoint[0]), STICKY_NOTE_WIDTH);
-  const height = Math.max(Math.abs(endPoint[1] - startPoint[1]), STICKY_NOTE_HEIGHT);
-  return { x, y, width, height };
+function computeStickyNotePoints([startX, startY]: Point, [endX, endY]: Point, zoom: number): [Point, Point] {
+  const reach = Math.max(Math.abs(endX - startX), Math.abs(endY - startY));
+  if (reach * zoom < MIN_DRAG) {
+    const half = STICKY_SIZE / 2;
+    return [[startX - half, startY - half], [startX + half, startY + half]];
+  }
+
+  const size = Math.max(reach, MIN_SIZE);
+  const x = endX < startX ? startX - size : startX;
+  const y = endY < startY ? startY - size : startY;
+  return [[x, y], [x + size, y + size]];
 }
 
 export const withStickyNote: PlaitPlugin = (board: PlaitBoard) => {
-  const pointerUp = board.pointerUp?.bind(board);
-  const pointerDown = board.pointerDown?.bind(board);
-  const pointerMove = board.pointerMove?.bind(board);
-  
-  let isCreating = false;
-  let startPoint: [number, number] | null = null;
-  let previewRect: SVGRectElement | null = null;
+  const { drawElement, isHit, pointerDown, pointerMove, pointerUp, pointerLeave, globalPointerUp } = board;
+  let startPoint: Point | null = null;
+  let preview: SVGGElement | null = null;
 
   const isStickyNoteActive = () => PlaitBoard.isInPointer(board, [STICKY_NOTE_POINTER]);
+  const toBoardPoint = ({ x, y }: PointerEvent) => toViewBoxPoint(board, toHostPoint(board, x, y));
 
-  const cancelCreation = () => {
+  const clearPreview = () => {
+    window.removeEventListener('keydown', clearPreview, true);
+    preview?.remove();
+    preview = null;
+  };
+
+  const endCreation = () => {
     clearPreview();
-    isCreating = false;
     startPoint = null;
   };
 
-  const drawPreview = (x: number, y: number, width: number, height: number) => {
-    if (!previewRect) {
-      const svg = PlaitBoard.getElementHost(board);
-      previewRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      previewRect.setAttribute('fill', STICKY_NOTE_FILL);
-      previewRect.setAttribute('stroke', STICKY_NOTE_STROKE);
-      previewRect.setAttribute('stroke-width', '1');
-      previewRect.setAttribute('opacity', '0.7');
-      previewRect.setAttribute('pointer-events', 'none');
-      previewRect.setAttribute('data-testid', 'sticky-preview-rect');
-      svg.appendChild(previewRect);
-    }
-    
-    previewRect.setAttribute('x', String(x));
-    previewRect.setAttribute('y', String(y));
-    previewRect.setAttribute('width', String(width));
-    previewRect.setAttribute('height', String(height));
-  };
+  board.drawElement = (context) =>
+    isStickyNote(context.element) ? StickyNoteComponent : drawElement(context);
 
-  const clearPreview = () => {
-    if (previewRect && previewRect.parentNode) {
-      previewRect.remove();
-    }
-    previewRect = null;
-  };
+  // Plait also looks for the text at its full size, which can reach past a note that scales it down.
+  board.isHit = (element, point, isStrict) =>
+    isStickyNote(element) ? board.isInsidePoint(element, point) : isHit(element, point, isStrict);
 
   board.pointerDown = (event: PointerEvent) => {
     if (isStickyNoteActive()) {
-      isCreating = true;
-      const hostPoint = toHostPoint(board, event.x, event.y);
-      const viewPoint = toViewBoxPoint(board, hostPoint);
-      startPoint = [viewPoint[0], viewPoint[1]];
+      startPoint = toBoardPoint(event);
       return;
     }
-    if (pointerDown) pointerDown(event);
+    pointerDown(event);
   };
 
   board.pointerMove = (event: PointerEvent) => {
-    if (isCreating && startPoint) {
-      if (!isStickyNoteActive()) {
-        cancelCreation();
-        if (pointerMove) pointerMove(event);
-        return;
-      }
-      
-      const hostPoint = toHostPoint(board, event.x, event.y);
-      const viewPoint = toViewBoxPoint(board, hostPoint);
-      const bounds = computeStickyNoteBounds(startPoint, viewPoint);
-      
-      drawPreview(bounds.x, bounds.y, bounds.width, bounds.height);
+    if (!isStickyNoteActive()) {
+      endCreation();
+      pointerMove(event);
       return;
     }
-    if (pointerMove) pointerMove(event);
+
+    const point = toBoardPoint(event);
+    const points = computeStickyNotePoints(startPoint ?? point, point, board.viewport.zoom);
+    const { fill } = STICKY_COLORS[DEFAULT_STICKY_COLOR];
+    clearPreview();
+    preview = drawStickyPaper(RectangleClient.getRectangleByPoints(points), fill, 'preview');
+    preview.setAttribute('opacity', '0.7');
+    preview.setAttribute('pointer-events', 'none');
+    preview.setAttribute('data-testid', 'sticky-preview');
+    PlaitBoard.getElementTopHost(board).append(preview);
+    // A shortcut can change the tool while the pointer rests on the board.
+    window.addEventListener('keydown', clearPreview, true);
   };
 
   board.pointerUp = (event: PointerEvent) => {
-    if (isCreating && startPoint) {
-      if (!isStickyNoteActive()) {
-        cancelCreation();
-        if (pointerUp) pointerUp(event);
-        return;
-      }
-      
-      clearPreview();
-      
-      const hostPoint = toHostPoint(board, event.x, event.y);
-      const viewPoint = toViewBoxPoint(board, hostPoint);
-      const bounds = computeStickyNoteBounds(startPoint, viewPoint);
-      
-      const points: [[number, number], [number, number]] = [
-        [bounds.x, bounds.y],
-        [bounds.x + bounds.width, bounds.y + bounds.height]
-      ];
-      
-      const element = createStickyNoteElement({
-        points,
-        text: '',
-        color: DEFAULT_STICKY_COLOR,
-      });
-      
-      const path = [board.children.length];
-      Transforms.insertNode(board, element, path);
-      
-      BoardTransforms.updatePointerType(board, PlaitPointerType.selection);
-      
-      isCreating = false;
-      startPoint = null;
+    if (!startPoint || !isStickyNoteActive()) {
+      endCreation();
+      pointerUp(event);
       return;
     }
-    if (pointerUp) pointerUp(event);
+
+    const points = computeStickyNotePoints(startPoint, toBoardPoint(event), board.viewport.zoom);
+    endCreation();
+    const element = createStickyNoteElement({ points });
+    Transforms.insertNode(board, element, [board.children.length]);
+    BoardTransforms.updatePointerType(board, PlaitPointerType.selection);
+    requestAnimationFrame(() => {
+      const created = board.children.find(({ id }) => id === element.id);
+      if (created) editText(board, created as PlaitGeometry);
+    });
+  };
+
+  board.pointerLeave = (event: PointerEvent) => {
+    clearPreview();
+    pointerLeave(event);
+  };
+
+  board.globalPointerUp = (event: PointerEvent) => {
+    endCreation();
+    globalPointerUp(event);
   };
 
   return board;

@@ -30,7 +30,7 @@ body:
     attributes:
       label: Environment
       description: Browser, OS, deployment setup, and any relevant AI or collaboration config.
-      placeholder: macOS 15, Chrome 135, local Bun dev server, OPENAI_API_KEY configured
+      placeholder: macOS 15, Chrome 135, local Bun dev server, ANTHROPIC_API_KEY configured
     validations:
       required: true
 

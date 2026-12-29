@@ -1,167 +1,38 @@
 # Testing
 
-This directory contains all tests for the Thinkix project.
-
-## Running Tests
-
-**IMPORTANT**: This project uses **Vitest**, not Bun's built-in test runner.
-
 ```bash
-# Run all tests (Vitest)
-bun run test
-
-# Run tests once (CI mode)
-bun run test:run
-
-# Run tests in watch mode
-bun run test:watch
-
-# Run tests with UI
-bun run test:ui
-
-# Run tests with coverage
-bun run test:coverage
+bun run test:run        # Vitest once; add a path or -t "name" for one test
+bun run test            # Vitest, watching
+bun run test:coverage   # Vitest with a report in coverage/
+bun run test:e2e        # Playwright against a production build on :3100
 ```
 
-**Note**: Do NOT use `bun test` - that runs Bun's native test runner which is not configured for this project. Always use `bun run test` commands.
+Never run `bun test`: it starts Bun's own runner, which this project does not configure.
 
-## Writing Tests
+## Where a test goes
 
-### Unit Tests
+| Path | What it covers |
+| --- | --- |
+| `tests/unit`, `packages/*/tests` and `*.test.ts` beside the code | Functions, called through their module's public exports. |
+| `tests/components`, `tests/integration` | React components and hooks, in happy-dom. |
+| `tests/e2e` | What a person does in a real browser: drawing, saving, sharing, the assistant. |
 
-Place unit tests in `tests/unit/`. These test individual functions or modules in isolation.
+Add a test only when you can name the bug it catches and no other test catches it. Check that it fails when that bug is put in the code.
 
-```typescript
-import { describe, it, expect } from 'vitest';
-import { myFunction } from '@thinkix/my-package';
+## Global mocks
 
-describe('myFunction', () => {
-  it('should do something', () => {
-    expect(myFunction()).toBe('expected');
-  });
-});
-```
+`tests/__mocks__/setup.mts` replaces what happy-dom cannot run, and nothing else: the canvas context, `browser-fs-access`, `fetch`, the `@plait-board/react-board` hooks, and `toSvgData` and `getSelectedElements` from `@plait/core`. To use the real one in a file, call `vi.unmock`.
 
-### Component Tests
+## Browser test helpers
 
-Place component tests in `tests/components/`. Use React Testing Library.
+- `e2e/utils.ts`: open a board, pick a tool, draw, and read what is saved.
+- `e2e/helpers/agent-stream.ts`: answers as the assistant, so no test calls a model.
+- `e2e/helpers/liveblocks.ts`: a room for one page, with comments.
+- `e2e/helpers/shared-room.ts`: a room that passes edits between the pages that join it.
+- `e2e/fixtures/saved-by-main.json`: a database written by the release before chats and shared rooms. Never regenerate it: it proves old boards still open.
 
-```typescript
-import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
-import { MyComponent } from '@thinkix/ui';
-
-describe('MyComponent', () => {
-  it('should render', () => {
-    render(<MyComponent />);
-    expect(screen.getByText('Hello')).toBeInTheDocument();
-  });
-});
-```
-
-### Integration Tests
-
-Place integration tests in `tests/integration/`. These test multiple modules working together.
-
-```typescript
-import { describe, it, expect, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
-import { useMyStore } from '@thinkix/my-package';
-
-describe('useMyStore', () => {
-  beforeEach(() => {
-    // Reset store state
-  });
-
-  it('should update state', () => {
-    const { result } = renderHook(() => useMyStore());
-    // assertions
-  });
-});
-```
-
-## Mocks
-
-### Available Mocks
-
-The setup file (`tests/__mocks__/setup.ts`) provides mocks for:
-
-- **Canvas API**: `HTMLCanvasElement.getContext`, `toDataURL`, `toBlob`
-- **File System API**: `FileSystemFileHandle`, `FileSystemDirectoryHandle`
-- **browser-fs-access**: `fileOpen`, `fileSave`
-- **IndexedDB**: Basic indexedDB mock
-- **Plait Core**: `toSvgData`, `toImage`, `getSelectedElements`
-- **Plait React Board**: `useBoard`, `useListRender`
-- **Other**: `ResizeObserver`, `IntersectionObserver`, `matchMedia`, `PointerEvent`
-
-### Using Mocks
-
-```typescript
-import { vi } from 'vitest';
-
-// Override a mock for a specific test
-vi.mock('@plait/core', async () => {
-  const actual = await vi.importActual('@plait/core');
-  return {
-    ...actual,
-    getSelectedElements: vi.fn().mockReturnValue([{ id: '1' }]),
-  };
-});
-```
-
-## Test Utilities
-
-### createMockBoard
-
-Creates a mock PlaitBoard for testing:
-
-```typescript
-import { createMockBoard } from '../__utils__/test-utils';
-
-const board = createMockBoard({
-  elements: [{ id: '1', type: 'shape' }],
-  viewport: { zoom: 1, x: 0, y: 0 },
-});
-```
-
-### createMockThinkixFile
-
-Creates a mock .thinkix file:
-
-```typescript
-import { createMockThinkixFile } from '../__utils__/test-utils';
-
-const file = createMockThinkixFile([{ id: '1' }], 'test.thinkix');
-```
+Wait with `expect.poll` or a locator assertion, never a fixed time.
 
 ## Coverage
 
-Coverage reports are generated in the `coverage/` directory after running `bun run test:coverage`.
-
-Coverage thresholds are set to 70% for:
-- Lines
-- Functions
-- Branches
-- Statements
-
-## CI/CD
-
-Tests run automatically on:
-- Every push to `main`
-- Every pull request to `main`
-
-The GitHub Actions workflow:
-1. Installs dependencies
-2. Runs linting
-3. Runs type checking
-4. Runs tests with coverage
-5. Builds the application
-
-## Best Practices
-
-1. **Descriptive test names**: Use clear, descriptive test names
-2. **One assertion per test**: Keep tests focused
-3. **Use beforeEach/afterEach**: Clean up between tests
-4. **Mock external dependencies**: Don't rely on external services
-5. **Test edge cases**: Not just happy paths
-6. **Keep tests fast**: Use mocks instead of real implementations
+The report leaves out `app`, `features` and `packages/storage/lib` (see `vitest.config.mts`), so it says little about the product as a whole. No threshold is enforced.

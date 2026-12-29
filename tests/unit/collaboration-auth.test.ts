@@ -1,230 +1,97 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+// Happy DOM drops the cookie headers these tests are about.
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+import { POST } from '@/app/api/collaboration/auth/route';
 
-vi.mock('@liveblocks/node', () => {
-  const mockLiveblocks = vi.fn(function(this: { prepareSession: () => { allow: () => void; FULL_ACCESS: string; authorize: () => Promise<{ status: number; body: string }> } }) {
-    this.prepareSession = vi.fn().mockReturnValue({
-      allow: vi.fn(),
-      FULL_ACCESS: 'full-access',
-      authorize: vi.fn().mockResolvedValue({
-        status: 200,
-        body: '{"token":"mock-token"}',
-      }),
-    });
-    return this;
-  });
-  return { Liveblocks: mockLiveblocks };
+const { allow, prepareSession } = vi.hoisted(() => {
+  const allow = vi.fn();
+  const authorize = async () => ({ status: 200, body: '{"token":"t"}' });
+  return { allow, prepareSession: vi.fn(() => ({ allow, FULL_ACCESS: 'full', authorize })) };
 });
+vi.mock('@liveblocks/node', () => ({
+  Liveblocks: class {
+    prepareSession = prepareSession;
+  },
+}));
 
-describe('/api/collaboration/auth', () => {
-  const originalEnv = process.env;
+const room = '6f9619ff-8b86-4d01-b42d-00cf4fc964ff';
 
-  beforeEach(() => {
-    vi.resetModules();
-    process.env = {
-      ...originalEnv,
-      LIVEBLOCKS_SECRET_KEY: 'test-secret-key',
-    };
-  });
+const post = (body: unknown, cookie?: string) =>
+  POST(new NextRequest('http://localhost/api/collaboration/auth', {
+    method: 'POST',
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+    headers: cookie ? { cookie } : {},
+  }));
 
+async function enter(cookie?: string, body: object = {}) {
+  const response = await post({ ...body, room }, cookie);
+  const [id] = prepareSession.mock.lastCall as unknown as [string];
+  return { id, cookie: response.headers.get('set-cookie')!.split(';')[0] };
+}
+
+describe('POST /api/collaboration/auth', () => {
+  beforeEach(() => vi.stubEnv('LIVEBLOCKS_SECRET_KEY', 'sk_test'));
   afterEach(() => {
-    process.env = originalEnv;
+    vi.unstubAllEnvs();
     vi.clearAllMocks();
   });
 
-  describe('POST /api/collaboration/auth', () => {
-    it('returns 400 when userId is missing', async () => {
-      const { POST } = await import('@/app/api/collaboration/auth/route');
-      const request = new NextRequest('http://localhost/api/collaboration/auth', {
-        method: 'POST',
-        body: JSON.stringify({
-          userName: 'Test User',
-          userColor: '#FF0000',
-        }),
-      });
+  it('grants access to the requested room only', async () => {
+    const response = await post({ room });
+    expect(response.status).toBe(200);
+    expect(allow.mock.calls).toEqual([[room, 'full']]);
+  });
 
-      const response = await POST(request);
-      const data = await response.json();
+  it('knows a returning visitor by the cookie, whatever id the body names', async () => {
+    const first = await enter();
+    const other = await enter();
+    expect(other.id).not.toBe(first.id);
+    expect(await enter(first.cookie, { userId: other.id })).toEqual(first);
+  });
 
-      expect(response.status).toBe(400);
-      expect(data.error).toBe('Missing required fields: userId, userName, userColor');
-    });
+  it.each([
+    ['names someone else’s id', (mine: string, theirs: string) => mine.replace(/anon_[^.]+/, theirs)],
+    ['carries no signature', (_mine: string, theirs: string) => `thinkix_visitor=v1.${theirs}`],
+    ['has another version', (_mine: string, _theirs: string, victim: string) => victim.replace('v1', 'v2')],
+    ['is not a visitor at all', () => 'thinkix_visitor=.'],
+  ])('gives a new identity when the cookie %s', async (_name, forge) => {
+    const victim = await enter();
+    const attacker = await enter();
+    const { id } = await enter(forge(attacker.cookie, victim.id, victim.cookie));
+    expect(id).toMatch(/^anon_[\da-f-]{36}$/);
+    expect([victim.id, attacker.id]).not.toContain(id);
+  });
 
-    it('returns 400 when userName is missing', async () => {
-      const { POST } = await import('@/app/api/collaboration/auth/route');
-      const request = new NextRequest('http://localhost/api/collaboration/auth', {
-        method: 'POST',
-        body: JSON.stringify({
-          userId: 'user-123',
-          userColor: '#FF0000',
-        }),
-      });
+  it('refuses in production until a long enough secret is set, and then locks the cookie down', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    for (const secret of ['', 'short']) {
+      vi.stubEnv('VISITOR_SECRET', secret);
+      expect((await post({ room })).status).toBe(501);
+    }
+    expect(prepareSession).not.toHaveBeenCalled();
 
-      const response = await POST(request);
-      const data = await response.json();
+    vi.stubEnv('VISITOR_SECRET', 's'.repeat(32));
+    const cookie = (await post({ room })).headers.get('set-cookie');
+    for (const attribute of ['HttpOnly', 'Secure', 'SameSite=Lax']) expect(cookie).toContain(attribute);
+  });
 
-      expect(response.status).toBe(400);
-      expect(data.error).toBe('Missing required fields: userId, userName, userColor');
-    });
+  it.each([
+    ['a wildcard room', { room: '*' }],
+    ['a wildcard prefix', { room: 'team-*' }],
+    ['no room', {}],
+    ['an oversized room', { room: 'a'.repeat(129) }],
+    ['a room that is not text', { room: { toString: 'x' } }],
+    ['null', 'null'],
+    ['malformed JSON', '{'],
+  ])('rejects %s', async (_name, body) => {
+    const response = await post(body);
+    expect(response.status).toBe(400);
+    expect(prepareSession).not.toHaveBeenCalled();
+  });
 
-    it('returns 400 when userColor is missing', async () => {
-      const { POST } = await import('@/app/api/collaboration/auth/route');
-      const request = new NextRequest('http://localhost/api/collaboration/auth', {
-        method: 'POST',
-        body: JSON.stringify({
-          userId: 'user-123',
-          userName: 'Test User',
-        }),
-      });
-
-      const response = await POST(request);
-      const data = await response.json();
-
-      expect(response.status).toBe(400);
-      expect(data.error).toBe('Missing required fields: userId, userName, userColor');
-    });
-
-    it('returns 400 when all required fields are missing', async () => {
-      const { POST } = await import('@/app/api/collaboration/auth/route');
-      const request = new NextRequest('http://localhost/api/collaboration/auth', {
-        method: 'POST',
-        body: JSON.stringify({}),
-      });
-
-      const response = await POST(request);
-      const data = await response.json();
-
-      expect(response.status).toBe(400);
-      expect(data.error).toBe('Missing required fields: userId, userName, userColor');
-    });
-
-    it('returns 400 for empty string values', async () => {
-      const { POST } = await import('@/app/api/collaboration/auth/route');
-      const request = new NextRequest('http://localhost/api/collaboration/auth', {
-        method: 'POST',
-        body: JSON.stringify({
-          userId: '',
-          userName: '',
-          userColor: '',
-        }),
-      });
-
-      const response = await POST(request);
-
-      expect(response.status).toBe(400);
-    });
-
-    it('returns success when all required fields are provided without room', async () => {
-      const { POST } = await import('@/app/api/collaboration/auth/route');
-      const request = new NextRequest('http://localhost/api/collaboration/auth', {
-        method: 'POST',
-        body: JSON.stringify({
-          userId: 'user-123',
-          userName: 'Test User',
-          userColor: '#FF0000',
-        }),
-      });
-
-      const response = await POST(request);
-
-      expect(response.status).toBe(200);
-    });
-
-    it('returns success when room is provided', async () => {
-      const { POST } = await import('@/app/api/collaboration/auth/route');
-      const request = new NextRequest('http://localhost/api/collaboration/auth', {
-        method: 'POST',
-        body: JSON.stringify({
-          room: 'room-123',
-          userId: 'user-123',
-          userName: 'Test User',
-          userColor: '#FF0000',
-        }),
-      });
-
-      const response = await POST(request);
-
-      expect(response.status).toBe(200);
-    });
-
-    it('handles invalid JSON body', async () => {
-      const { POST } = await import('@/app/api/collaboration/auth/route');
-      const request = new NextRequest('http://localhost/api/collaboration/auth', {
-        method: 'POST',
-        body: 'not valid json',
-      });
-
-      const response = await POST(request);
-
-      expect(response.status).toBe(400);
-    });
-
-    it('handles special characters in user fields', async () => {
-      const { POST } = await import('@/app/api/collaboration/auth/route');
-      const request = new NextRequest('http://localhost/api/collaboration/auth', {
-        method: 'POST',
-        body: JSON.stringify({
-          userId: 'user-😀-123',
-          userName: 'Test "User" <script>alert(1)</script>',
-          userColor: '#FF0000',
-        }),
-      });
-
-      const response = await POST(request);
-
-      expect(response.status).toBe(200);
-    });
-
-    it('handles very long field values', async () => {
-      const { POST } = await import('@/app/api/collaboration/auth/route');
-      const longString = 'a'.repeat(10000);
-      const request = new NextRequest('http://localhost/api/collaboration/auth', {
-        method: 'POST',
-        body: JSON.stringify({
-          userId: longString,
-          userName: 'Test User',
-          userColor: '#FF0000',
-        }),
-      });
-
-      const response = await POST(request);
-
-      expect(response.status).toBe(200);
-    });
-
-    it('handles unicode characters in userName', async () => {
-      const { POST } = await import('@/app/api/collaboration/auth/route');
-      const request = new NextRequest('http://localhost/api/collaboration/auth', {
-        method: 'POST',
-        body: JSON.stringify({
-          userId: 'user-123',
-          userName: '用户名 日本語 한국어 العربية',
-          userColor: '#FF0000',
-        }),
-      });
-
-      const response = await POST(request);
-
-      expect(response.status).toBe(200);
-    });
-
-    it('handles various color formats', async () => {
-      const colorFormats = ['#FF0000', '#f00', 'rgb(255, 0, 0)', 'red', 'hsl(0, 100%, 50%)'];
-
-      for (const color of colorFormats) {
-        const { POST } = await import('@/app/api/collaboration/auth/route');
-        const request = new NextRequest('http://localhost/api/collaboration/auth', {
-          method: 'POST',
-          body: JSON.stringify({
-            userId: 'user-123',
-            userName: 'Test User',
-            userColor: color,
-          }),
-        });
-
-        const response = await POST(request);
-        expect(response.status).toBe(200);
-      }
-    });
+  it('reports 501 when no secret key is configured', async () => {
+    vi.stubEnv('LIVEBLOCKS_SECRET_KEY', '');
+    expect((await post({ room })).status).toBe(501);
   });
 });

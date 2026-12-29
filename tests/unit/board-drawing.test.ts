@@ -1,0 +1,252 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import ELK, { type ElkNode } from 'elkjs/lib/elk.bundled.js';
+import { createBoard, withHistory, type PlaitBoard, type PlaitElement } from '@plait/core';
+import { BoardDrawing } from '@/features/agent/drawing/board-drawing';
+import { DrawingParser, MAX_LINES, type GraphBlock } from 'thinkix-dsl';
+import { layoutDrawing } from '@/features/agent/drawing/layout';
+import { findFaults } from '../__utils__/diagram-faults';
+import { getElementText } from '@/features/agent/tools/serializer';
+
+// The app runs this in a web worker, which tests do not have.
+vi.mock('@/features/agent/drawing/elk', () => {
+  const elk = new ELK();
+  return { runElk: (graph: ElkNode) => elk.layout(graph) };
+});
+
+const RIDE_SHARING = `flow right
+  rider: Rider app {pill}
+  driver: Driver app {pill}
+  group core: Core services
+    gateway: API gateway {hexagon}
+    tracking: Live tracking {blue}
+    matching: Matching {blue}
+    payments: Payments {green}
+    notify: Notifications {violet}
+    trips: Trips {database}
+  push: Push provider {cloud}
+  bank: Payment provider {cloud}
+  rider -> gateway: Request ride
+  driver -> gateway: Location updates
+  driver --> tracking: Stream position
+  gateway -> matching: Find driver
+  matching -> trips: Save trip
+  matching -> notify: Trip matched
+  matching -> driver: Offer ride
+  gateway -> payments: Charge fare
+  payments -> bank: Card charge
+  notify -> push: Send alert
+  push --> rider: Driver is coming
+  push --> driver: New ride
+  tracking --> rider: Live map
+`;
+
+const DECISIONS = `flow down
+  start: Rent or buy? {pill}
+  money: Finances: can you afford the down payment and monthly costs? {diamond yellow}
+  start -> money: Begin
+  save: Keep renting and build savings {pink}
+  money -> save: No
+  money -> life: Yes
+  group later: Settling down
+    life: Lifestyle: do you want to stay put and take on upkeep? {diamond yellow}
+    flex: Renting keeps you flexible {pink}
+    stay: Will you stay 5+ years? {diamond yellow}
+  life -> flex: No
+  life -> stay: Yes
+  stay -> buy: Yes
+  stay -> start: Not sure
+  stay -> save: No
+  buy: Buying is likely a good fit {green}
+`;
+
+const EVERYTHING = `# Checkout
+flow right
+  web: Web app {pill blue}
+  web -> later
+  group later: Later
+    task: Task
+  group core: Core services
+    orders: Orders API
+    db: Orders {database}
+      - id: uuid
+      - total: money
+  web -> orders: Checks out
+  orders --> db
+  orders <-> Billing: "Charges: card"
+sequence
+  user: Customer
+  user -> api: Sign in
+  api -> api: Check
+mind Launch
+  - Marketing
+    - Press kit
+  - Product
+notes
+  - Ship in March {yellow}
+`;
+
+function parse(text: string) {
+  const parser = new DrawingParser();
+  parser.read(text, true);
+  return parser.blocks;
+}
+
+const parseFlow = (lines: string) => parse(`flow\n${lines}`)[0] as GraphBlock;
+
+const describeBoard = (elements: PlaitElement[]): unknown[] =>
+  elements.map((element) => [
+    element.type,
+    element.shape,
+    getElementText(element),
+    element.points,
+    describeBoard(element.children ?? []),
+  ]);
+
+describe('the board language', () => {
+  it('reads nodes, groups, fields and arrows', () => {
+    const [, flow] = parse(EVERYTHING) as [unknown, GraphBlock];
+    const nodes = Object.fromEntries(flow.nodes);
+    expect(nodes.web).toMatchObject({ label: 'Web app', shape: 'pill', color: 'blue', parentId: undefined });
+    expect(nodes.db).toMatchObject({ shape: 'database', parentId: 'core', fields: ['id: uuid', 'total: money'] });
+    expect(nodes.Billing).toMatchObject({ label: 'Billing', isDeclared: false });
+    expect(flow.edges.map(({ from, to, label }) => [from, to, label])).toEqual([
+      ['web', 'later', ''],
+      ['web', 'orders', 'Checks out'],
+      ['orders', 'db', ''],
+      ['orders', 'Billing', 'Charges: card'],
+    ]);
+    expect(flow.edges[2]).toMatchObject({ isDashed: true, hasEndArrow: true, hasStartArrow: false });
+    expect(flow.edges[3]).toMatchObject({ isDashed: false, hasStartArrow: true });
+  });
+
+  it.each([
+    ['api: Path /users/{id}', 'api', 'Path /users/{id}'],
+    ['a: Sends a -> b', 'a', 'Sends a -> b'],
+    ['a: Two\\nlines', 'a', 'Two\nlines'],
+    ['Just a name', 'Just a name', 'Just a name'],
+    ['a:', 'a', 'a'],
+    ['a: Done {pill mauve}', 'a', 'Done'],
+  ])('keeps the text of %s', (line, id, label) => {
+    expect([...parseFlow(line).nodes.values()]).toMatchObject([{ id, label }]);
+    expect(parseFlow(line).edges).toEqual([]);
+  });
+
+  it('splits a chain of arrows, and ignores code fences', () => {
+    const { edges } = parseFlow('```\na -> b -> c: then\n```');
+    expect(edges.map(({ from, to, label }) => `${from}${to}${label}`)).toEqual(['abthen', 'bcthen']);
+  });
+
+  it('never lets groups contain each other', () => {
+    const { nodes } = parseFlow('group a: A\n  group b: B\n    group a: Again\n    x: X');
+    expect(nodes.get('a')?.parentId).toBeUndefined();
+    expect(nodes.get('b')?.parentId).toBe('a');
+  });
+});
+
+describe('drawing on the board', () => {
+  let board: PlaitBoard;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'performance'] });
+    vi.stubGlobal('localStorage', { getItem: () => null });
+    board = withHistory(createBoard([], {}));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const settle = async <T,>(work: Promise<T>) => {
+    let isDone = false;
+    void work.finally(() => {
+      isDone = true;
+    });
+    while (!isDone) {
+      await vi.advanceTimersByTimeAsync(200);
+      await new Promise((resolve) => setImmediate(resolve));
+    }
+    return work;
+  };
+  const wait = (ms: number) => settle(new Promise((resolve) => setTimeout(resolve, ms)));
+  const draw = (text: string, target = board) => settle(new BoardDrawing(target).finish(text));
+
+  const stream = async (text: string, chunkSize: number) => {
+    const drawing = new BoardDrawing(board);
+    for (let end = chunkSize; end < text.length; end += chunkSize) {
+      drawing.read(text.slice(0, end));
+      await wait(700);
+    }
+    return drawing;
+  };
+
+  it.each([1, 7, 40])('ends the same however the text arrives, in chunks of %i', async (chunkSize) => {
+    const atOnce = withHistory(createBoard([], {}));
+    await draw(EVERYTHING, atOnce);
+    await settle((await stream(EVERYTHING, chunkSize)).finish(EVERYTHING));
+
+    const byText = (a: unknown, b: unknown) => JSON.stringify(a).localeCompare(JSON.stringify(b));
+    expect(describeBoard(board.children).sort(byText)).toEqual(describeBoard(atOnce.children).sort(byText));
+    expect(new Set(board.children.map(({ id }) => id)).size).toBe(board.children.length);
+  });
+
+  it('draws finished lines before the rest arrives, and undoes as one step', async () => {
+    const drawing = await stream('flow\n  a: First\n  a -> b: Then\n  c: Thi', 5);
+    expect(board.children.map(getElementText)).toEqual(['First', 'b', '']);
+
+    const report = await settle(drawing.finish('flow\n  a: First\n  a -> b: Then\n  c: Third'));
+    expect(board.children).toHaveLength(4);
+    expect(new Set(report?.elementIds)).toEqual(new Set(board.children.map(({ id }) => id)));
+    const [first, second, arrow] = board.children;
+    expect([arrow.source.boundId, arrow.target.boundId]).toEqual([first.id, second.id]);
+    board.undo();
+    expect(board.children).toEqual([]);
+  });
+
+  it('leaves alone what someone moved or deleted while it was drawing', async () => {
+    const text = 'flow right\n  a: First\n  b: Second\n  a -> b\n';
+    const drawing = await stream(`${text} `, 1);
+    board.apply({ type: 'set_node', path: [0], properties: {}, newProperties: { points: [[900, 900], [990, 950]] } });
+    board.apply({ type: 'remove_node', path: [1], node: board.children[1] });
+    await settle(drawing.finish(`${text}  c: Third\n  c -> a\n  c -> b`));
+
+    expect(board.children[0].points).toEqual([[900, 900], [990, 950]]);
+    expect(board.children.map(getElementText)).not.toContain('Second');
+  });
+
+  it('stops where it is, without a report, when it is stopped part way', async () => {
+    const drawing = new BoardDrawing(board);
+    const report = drawing.finish(RIDE_SHARING);
+    await wait(400);
+    drawing.stop();
+    expect(await settle(report)).toBeUndefined();
+    const count = board.children.length;
+    await wait(2000);
+    expect(count).toBeGreaterThan(0);
+    expect(board.children).toHaveLength(count);
+  });
+
+  it.each([
+    ['services', 'right', RIDE_SHARING],
+    ['services', 'down', RIDE_SHARING],
+    ['decisions', 'right', DECISIONS],
+    ['decisions', 'down', DECISIONS],
+  ])('draws %s without a fault, going %s', async (_, direction, text) => {
+    const placed = await settle(
+      layoutDrawing(board, parse(text.replace(/^flow \w+/, `flow ${direction}`)), [0, 0], (key) => key),
+    );
+    board.children = placed.map(({ element }) => element);
+    expect(board.children.filter(({ type }) => type === 'arrow-line').length).toBeGreaterThan(7);
+    expect(findFaults(board)).toEqual([]);
+  });
+
+  it('survives groups that are empty, looping arrows and arrows to groups', async () => {
+    const report = await draw('flow\ngroup e: Empty\ngroup g: Full\n  a: A\na -> a: again\na -> g\ng -> e');
+    expect(report?.exitCode).toBe(0);
+    expect(board.children.filter(({ type }) => type === 'arrow-line')).toHaveLength(3);
+  });
+
+  it('reports an empty drawing as a failure, and caps a runaway one', async () => {
+    expect((await draw('flow\n'))?.exitCode).toBe(1);
+    const notes = Array.from({ length: MAX_LINES + 50 }, (_, index) => `  - n${index}`).join('\n');
+    const report = await draw(`notes\n${notes}`);
+    expect(board.children).toHaveLength(MAX_LINES - 1);
+    expect(report?.text).toContain(`first ${MAX_LINES} lines`);
+  });
+});

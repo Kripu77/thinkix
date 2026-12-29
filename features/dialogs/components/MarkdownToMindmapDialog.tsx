@@ -1,34 +1,13 @@
 'use client';
 
-import { useState, useMemo, useCallback } from 'react';
-import { useBoard, Board, Wrapper } from '@plait-board/react-board';
-import {
-  PlaitHistoryBoard,
-  Transforms,
-  type PlaitElement,
-  type PlaitPlugin,
-  type PlaitTheme,
-} from '@plait/core';
-import { withGroup } from '@plait/common';
-import { withDraw } from '@plait/draw';
-import { withMind } from '@plait/mind';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@thinkix/ui';
-import { Button } from '@thinkix/ui';
-import {
-  focusAndRevealElements,
-  insertElementDirect,
-  syncElementsForBoardTheme,
-  THINKIX_MIND_THEME_COLORS,
-} from '@/features/board/utils';
-import { parseMarkdownToMindElement } from '@thinkix/plait-utils';
+import { useMemo, useState } from 'react';
+import { useBoard } from '@plait-board/react-board';
+import type { PlaitElement } from '@plait/core';
 import posthog from 'posthog-js';
-import { getBoardThemeMode } from '@thinkix/shared';
+import { focusAndRevealElements, insertElementDirect, syncElementsForBoardTheme } from '@/features/board/utils';
+import { parseMarkdownToMindElement } from '@thinkix/plait-utils';
+import { getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
+import { ImportDialog } from './ImportDialog';
 
 const MARKDOWN_EXAMPLE = `# Project Title
 Brief description of the project or topic.
@@ -83,151 +62,41 @@ interface MarkdownToMindmapDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-function parseMarkdownForPreview(text: string): PlaitElement | null {
-  const result = parseMarkdownToMindElement(text);
-  if (!result) return null;
-  return {
-    ...result,
-    points: [[0, 0]] as [number, number][],
-  } as unknown as PlaitElement;
-}
-
-function parseMarkdownForInsert(text: string): PlaitElement | null {
-  const result = parseMarkdownToMindElement(text);
-  if (!result) return null;
-  return result as unknown as PlaitElement;
-}
-
-const PREVIEW_PLUGINS: PlaitPlugin[] = [withDraw, withMind, withGroup];
-
-const PREVIEW_OPTIONS = {
-  readonly: true,
-  hideScrollbar: false,
-  disabledScrollOnNonFocus: true,
-  themeColors: THINKIX_MIND_THEME_COLORS,
-};
-
-function PreviewCanvas({
-  elements,
-  theme,
-}: {
-  elements: PlaitElement[];
-  theme: PlaitTheme;
-}) {
-  if (elements.length === 0) return null;
-
-  return (
-    <Wrapper value={elements} options={PREVIEW_OPTIONS} plugins={PREVIEW_PLUGINS} theme={theme}>
-      <Board className="w-full h-full" />
-    </Wrapper>
-  );
+function parseMindmap(markdown: string, theme: BoardThemeMode): PlaitElement[] {
+  const mind = parseMarkdownToMindElement(markdown.trim());
+  return mind ? syncElementsForBoardTheme([{ ...mind, points: [[0, 0]] }], theme) : [];
 }
 
 export function MarkdownToMindmapDialog({ open, onOpenChange }: MarkdownToMindmapDialogProps) {
   const board = useBoard();
   const [text, setText] = useState(MARKDOWN_EXAMPLE);
-  const boardThemeMode = useMemo(() => getBoardThemeMode(board.theme), [board.theme]);
+  const themeMode = getBoardThemeMode(board.theme);
+  const elements = useMemo(() => parseMindmap(text, themeMode), [themeMode, text]);
 
-  const previewElements = useMemo(() => {
-    const mind = parseMarkdownForPreview(text.trim());
-    return mind ? syncElementsForBoardTheme([mind], boardThemeMode) : [];
-  }, [boardThemeMode, text]);
+  const handleInsert = () => {
+    // Parsed again so that inserting twice never reuses element ids.
+    const [mind] = parseMindmap(text, themeMode);
+    if (!mind) return;
 
-  const error = previewElements.length === 0 && text.trim().length > 0
-    ? 'Failed to parse markdown'
-    : null;
-
-  const handleInsert = useCallback(() => {
-    const insertElement = parseMarkdownForInsert(text.trim());
-    if (!insertElement) return;
-
-    const previousCount = board.children.length;
-    insertElementDirect(board, insertElement);
-
-    const insertedElement = board.children[previousCount] ?? insertElement;
-    const [themedInsertedElement] = syncElementsForBoardTheme([insertedElement], boardThemeMode);
-
-    if (themedInsertedElement && themedInsertedElement !== insertedElement) {
-      PlaitHistoryBoard.withoutSaving(board, () => {
-        Transforms.setNode(board, { ...themedInsertedElement }, [previousCount]);
-      });
-    }
-
-    const focusedElement = board.children[previousCount] ?? themedInsertedElement ?? insertedElement;
-    focusAndRevealElements(
-      board,
-      focusedElement ? [focusedElement] : [insertElement],
-    );
+    insertElementDirect(board, mind);
+    focusAndRevealElements(board, board.children.slice(-1));
     posthog.capture('markdown_to_mindmap_inserted', { markdown_length: text.trim().length });
     onOpenChange(false);
-  }, [board, boardThemeMode, text, onOpenChange]);
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
-        e.preventDefault();
-        handleInsert();
-      }
-    },
-    [handleInsert]
-  );
+  };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl max-h-[80vh] flex flex-col">
-        <DialogHeader>
-          <DialogTitle>Markdown to Mind Map</DialogTitle>
-          <DialogDescription>
-            Convert markdown lists to mind map diagrams
-          </DialogDescription>
-        </DialogHeader>
-
-        <div className="grid grid-cols-2 gap-4 flex-1 min-h-0">
-          <div className="flex flex-col">
-            <label className="text-sm font-medium mb-2">Markdown</label>
-            <textarea
-              className="flex-1 min-h-[300px] p-3 rounded-md border bg-background font-mono text-sm resize-none focus:outline-none focus:ring-2 focus:ring-ring"
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder="Enter markdown..."
-              spellCheck={false}
-              aria-label="Markdown input"
-            />
-          </div>
-
-          <div className="flex flex-col">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-sm font-medium">Preview</label>
-              <span className="text-xs text-muted-foreground">
-                Ctrl/Cmd + Enter to insert
-              </span>
-            </div>
-            <div className="flex-1 min-h-[300px] rounded-md border bg-muted/30 overflow-hidden">
-              {error ? (
-                <div className="flex items-center justify-center h-full text-destructive text-sm p-4">
-                  {error}
-                </div>
-              ) : previewElements.length > 0 ? (
-                <PreviewCanvas elements={previewElements} theme={board.theme} />
-              ) : (
-                <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
-                  Enter markdown to preview
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="flex justify-end gap-2 pt-4">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button onClick={handleInsert} disabled={previewElements.length === 0}>
-            Insert to Board
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
+    <ImportDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Markdown to mind map"
+      description="Headings and lists become branches."
+      sourceLabel="Markdown"
+      source={text}
+      onSourceChange={setText}
+      elements={elements}
+      theme={board.theme}
+      error={text.trim() && elements.length === 0 ? 'No headings or lists were found in this text.' : null}
+      onInsert={handleInsert}
+    />
   );
 }

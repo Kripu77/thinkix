@@ -4,5 +4,6 @@ export interface TextMarks {
   underlined?: boolean;
   strike?: boolean;
   color?: string;
+  fontFamily?: string;
   fontSize?: string | number;
 }

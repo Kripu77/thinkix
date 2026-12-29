@@ -1,168 +1,56 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { useMyPresence, useOthers } from '@liveblocks/react';
-import type { PlaitBoard } from '@plait/core';
-import {
-  CursorManager,
-  type CursorState,
-  createCursorManager,
-} from '../cursor-manager';
-import type { Cursor, CollaborationUser } from '../types';
-import {
-  getViewport,
-  getViewportContainerElement,
-  documentToScreen,
-  type Viewport,
-} from '../utils';
+import { useEffect, useState } from 'react';
+import { useOthers, useUpdateMyPresence } from '@liveblocks/react';
+import { PlaitBoard } from '@plait/core';
+import { observeBoardGeometry, toBoardCursor, trackRemoteCursors, type RemoteCursors } from '../remote-cursors';
 
-export interface UseCursorTrackingOptions {
-  board: PlaitBoard | null;
-  enabled: boolean;
-  throttleIntervalMs?: number;
-  idleTimeoutMs?: number;
-}
+const NO_CURSORS: RemoteCursors = new Map();
 
-export interface UseCursorTrackingReturn {
-  cursors: Map<string, CursorState>;
-}
-
-export function useCursorTracking({
-  board,
-  enabled,
-  throttleIntervalMs,
-  idleTimeoutMs,
-}: UseCursorTrackingOptions): UseCursorTrackingReturn {
-  const [, updateMyPresence] = useMyPresence();
+export function useCursorTracking(board: PlaitBoard | null): RemoteCursors {
+  const updateMyPresence = useUpdateMyPresence();
   const others = useOthers();
-  const [cursors, setCursors] = useState<Map<string, CursorState>>(new Map());
-  const managerRef = useRef<CursorManager | null>(null);
-  const boardRef = useRef(board);
+  const [tracked, setTracked] = useState({ others, cursors: NO_CURSORS });
+
+  if (tracked.others !== others) {
+    // eslint-disable-next-line react-hooks/purity -- the arrival time is what makes a cursor idle later
+    setTracked({ others, cursors: trackRemoteCursors(tracked.cursors, others, Date.now()) });
+  }
 
   useEffect(() => {
-    boardRef.current = board;
-  }, [board]);
+    if (!board) return;
+    const container = PlaitBoard.getBoardContainer(board);
+    let frame = 0;
+    let pointer: { clientX: number; clientY: number } | null = null;
 
-  useEffect(() => {
-    if (!enabled) return;
-
-    const handleCursorUpdate = (cursor: Cursor | null) => {
-      (updateMyPresence as (patch: object) => void)({ cursor: cursor ?? undefined });
-    };
-
-    const handleCursorsChange = (newCursors: Map<string, CursorState>) => {
-      setCursors(new Map(newCursors));
-    };
-
-    managerRef.current = createCursorManager(
-      handleCursorUpdate,
-      handleCursorsChange,
-      { throttleIntervalMs, idleTimeoutMs }
-    );
-
-    managerRef.current.startTracking();
-
-    return () => {
-      managerRef.current?.destroy();
-      managerRef.current = null;
-    };
-  }, [enabled, updateMyPresence, throttleIntervalMs, idleTimeoutMs]);
-
-  useEffect(() => {
-    if (!enabled || !managerRef.current) return;
-
-    const manager = managerRef.current;
-    let rafId: number | null = null;
-
-    const handlePointerMove = (e: PointerEvent) => {
-      const target = e.target;
-      if (!(target instanceof Element)) return;
-
-      if (!target.closest('.plait-board-container') || !boardRef.current) return;
-
-      const container = getViewportContainerElement(boardRef.current);
-      if (!container) return;
-
-      const rect = container.getBoundingClientRect();
-      const viewport = getViewport(boardRef.current);
-
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-      }
-
-      rafId = requestAnimationFrame(() => {
-        manager.handlePointerMove(
-          e.clientX,
-          e.clientY,
-          rect,
-          viewport,
-          e.pointerType as 'mouse' | 'pen' | 'touch'
-        );
-        rafId = null;
+    const publish = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (pointer) updateMyPresence({ cursor: toBoardCursor(board, pointer.clientX, pointer.clientY) });
       });
     };
-
-    const handlePointerLeave = (e: PointerEvent) => {
-      const target = e.target;
-      if (!(target instanceof Element)) return;
-      
-      const boardContainer = target.closest('.plait-board-container');
-      if (!boardContainer) return;
-
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
-      manager.handlePointerLeave();
+    const handlePointerMove = ({ target, clientX, clientY }: PointerEvent) => {
+      if (!(target instanceof Node) || !container.contains(target)) return;
+      pointer = { clientX, clientY };
+      publish();
+    };
+    // Liveblocks never sends undefined, so only null clears the cursor for others.
+    const hideCursor = () => {
+      cancelAnimationFrame(frame);
+      pointer = null;
+      updateMyPresence({ cursor: null });
     };
 
     document.addEventListener('pointermove', handlePointerMove, { passive: true });
-    document.addEventListener('pointerleave', handlePointerLeave, { passive: true });
-
+    document.documentElement.addEventListener('pointerleave', hideCursor);
+    const stopObserving = observeBoardGeometry(board, publish);
     return () => {
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-      }
       document.removeEventListener('pointermove', handlePointerMove);
-      document.removeEventListener('pointerleave', handlePointerLeave);
+      document.documentElement.removeEventListener('pointerleave', hideCursor);
+      stopObserving();
+      hideCursor();
     };
-  }, [enabled]);
+  }, [board, updateMyPresence]);
 
-  useEffect(() => {
-    if (!enabled || !managerRef.current) return;
-
-    const manager = managerRef.current;
-    const activeConnectionIds = new Set<string>();
-
-    for (const other of others) {
-      const connectionId = String(other.connectionId);
-      activeConnectionIds.add(connectionId);
-      
-      const user = other.presence.user as CollaborationUser | undefined;
-      const cursor = other.presence.cursor as Cursor | undefined;
-      
-      if (user && user.name && user.color) {
-        manager.updateRemoteCursor(connectionId, user, cursor);
-      } else if (cursor) {
-        const defaultUser: CollaborationUser = {
-          id: connectionId,
-          name: `User ${connectionId}`,
-          color: '#64B5F6',
-        };
-        manager.updateRemoteCursor(connectionId, defaultUser, cursor);
-      }
-    }
-
-    manager.removeDisconnectedCursors(activeConnectionIds);
-  }, [enabled, others]);
-
-  return { cursors };
-}
-
-export function useCursorScreenState(
-  cursor: CursorState,
-  viewport: Viewport
-): CursorState & { screenX: number; screenY: number } {
-  const { x: screenX, y: screenY } = documentToScreen(cursor.documentX, cursor.documentY, viewport);
-  return { ...cursor, screenX, screenY };
+  return tracked.cursors;
 }
