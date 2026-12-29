@@ -42,12 +42,13 @@ export function seedFromId(id: string): number {
   return Math.abs(hash) || 1;
 }
 
-/** The same settings Excalidraw uses for its "artist" strokes. */
+/** The settings Excalidraw uses for its "artist" strokes, without the bowing. */
 function getSketchOptions({ stroke, strokeWidth = 2, strokeLineDash }: Partial<Options>): Partial<Options> {
   const isBroken = Boolean(strokeLineDash?.length);
   return {
     roughness: 1,
-    bowing: 1,
+    // Bowing grows with length, which pulls the two strokes of a long line apart.
+    bowing: 0,
     preserveVertices: true,
     // A second pass would fill in the gaps of a dashed line.
     disableMultiStroke: isBroken,
