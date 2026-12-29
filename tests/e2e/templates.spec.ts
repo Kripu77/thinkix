@@ -121,6 +121,7 @@ test('adds a template beside the work with one undo, and makes a new board witho
 
   for (const count of [15, 29]) {
     await openFromMenu(page);
+    await expect(gallery(page).getByRole('combobox')).toBeFocused();
     await page.keyboard.type('architecture');
     await expect(preview(page)).toContainText('Database');
     for (let held = 0; held < 20; held++) await page.keyboard.down('Enter');
@@ -187,12 +188,13 @@ test('says when a board does not load, tries again, and never shows a board that
   await expect(insert).toBeDisabled();
   await option(page, 'Trip plan').click();
   await expect(insert).toBeEnabled();
-  const shown = await preview(page).textContent();
+  await expect(preview(page)).toContainText('Four days in Lisbon');
   const late = page.waitForResponse('**/templates/task-board');
   releaseSlow();
   await (await late).finished();
   await option(page, 'Task board').hover();
-  expect(await preview(page).textContent()).toBe(shown);
+  await expect(preview(page)).not.toContainText('Moving to the new office');
+  await expect(preview(page)).toContainText('Four days in Lisbon');
 
   await page.keyboard.press('Escape');
   await expect(gallery(page)).toHaveCount(0);
