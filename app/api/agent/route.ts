@@ -34,7 +34,7 @@ import { recordReply } from './reply-store';
 import { readUsage, toUsage } from './usage';
 import { addToDailyTotals, hashAddress, isUsageLimitReady, refuseTooMany, refuseUntil } from './usage-limit';
 
-const MAX_BODY_BYTES = 4_300_000;
+const MAX_BODY_BYTES = 4_450_000;
 const MAX_SERVER_STEPS = 10;
 const MAX_REPLY_MS = 285_000;
 
