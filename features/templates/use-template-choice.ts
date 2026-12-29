@@ -45,6 +45,8 @@ const toTemplate = ({ id, name }: OwnTemplate): Template => (
   { id, name, group: 'Yours', about: 'Kept in this browser', keywords: '' }
 );
 
+const describeTemplate = ({ full, about }: Template, version: Version) => (version === 'full' && full ? full : about);
+
 export function useTemplateChoice({ isPaused = false } = {}) {
   const board = useBoard();
   const previewRef = useRef<PlaitBoard>(null);
@@ -109,9 +111,6 @@ export function useTemplateChoice({ isPaused = false } = {}) {
     }
   };
 
-  let about = version === 'full' && template?.full ? template.full : template?.about;
-  if (deleted) about = `Deleted “${deleted.name}”`;
-
   return {
     id,
     own: own?.map(toTemplate),
@@ -126,7 +125,7 @@ export function useTemplateChoice({ isPaused = false } = {}) {
     isPending,
     retry,
     theme: board.theme,
-    about,
+    about: deleted ? `Deleted “${deleted.name}”` : template && describeTemplate(template, version),
     title: purpose === 'create' ? 'New from template' : 'Templates',
     actionLabel: purpose === 'create' ? 'Create board' : 'Insert on board',
     canApply,
