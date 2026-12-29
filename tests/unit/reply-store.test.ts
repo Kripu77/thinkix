@@ -7,7 +7,11 @@ const commands: Record<string, (key: string, ...args: string[]) => unknown> = {
   rpush: (key, item) => store.set(key, [...(store.get(key) ?? []), item]).get(key)!.length,
   rpushx: (key, item) => (store.has(key) ? commands.rpush(key, item) : 0),
   lrange: (key, from) => (store.get(key) ?? []).slice(Number(from)),
-  exists: (key) => Number(store.has(key)),
+  eval: (_script, _count, key, claimKey) => {
+    if (store.has(claimKey)) return 0;
+    store.set(claimKey, ['1']);
+    return commands.rpush(key, '');
+  },
   expire: () => 1,
   del: (key) => Number(store.delete(key)),
   set: (key, value) => store.set(key, [value]) && 'OK',
@@ -15,6 +19,11 @@ const commands: Record<string, (key: string, ...args: string[]) => unknown> = {
 const run = ([name, ...args]: string[]) => ({ result: commands[name.toLowerCase()](...(args.map(String) as [string])) });
 
 const DONE = 'data: [DONE]\n\n';
+async function record(callbacks: Parameters<typeof recordReply>[2] = createCallbacks()) {
+  const recording = await recordReply('ann', 'reply', callbacks);
+  if (!recording || recording === 'refused') throw new Error('The reply was not recorded');
+  return recording;
+}
 const createCallbacks = () => ({ onStop: vi.fn(), onLost: vi.fn() });
 
 beforeEach(() => {
@@ -44,16 +53,16 @@ async function readAll(visitorId: string) {
 }
 
 it('gives a reply back whole after it ended, and only to the visitor who asked for it', async () => {
-  const recording = await recordReply('ann', 'reply', createCallbacks());
-  await recording!.store(ReadableStream.from(['one ', 'two ', DONE]) as ReadableStream<string>);
+  const recording = await record();
+  await recording.store(ReadableStream.from(['one ', 'two ', DONE]) as ReadableStream<string>);
   expect(await readAll('ann')).toBe(`one two ${DONE}`);
   expect(await readAll('bob')).toBeUndefined();
 });
 
 it('stops a running reply for its own visitor only, wherever the stop was sent from', async () => {
   const callbacks = createCallbacks();
-  const recording = await recordReply('ann', 'reply', callbacks);
-  void recording!.store(new ReadableStream());
+  const recording = await record(callbacks);
+  void recording.store(new ReadableStream());
   await stopReply('bob', 'reply');
   await vi.advanceTimersByTimeAsync(5000);
   expect(callbacks.onStop).not.toHaveBeenCalled();
@@ -62,14 +71,25 @@ it('stops a running reply for its own visitor only, wherever the stop was sent f
   expect(callbacks.onStop).toHaveBeenCalled();
 });
 
-it('stops a reply whose stop reached the server first', async () => {
-  const callbacks = createCallbacks();
+it('refuses a reply whose stop reached the server first', async () => {
   await stopReply('ann', 'reply');
-  await recordReply('ann', 'reply', callbacks);
+  expect(await recordReply('ann', 'reply', createCallbacks())).toBe('refused');
+});
+
+it('refuses a second request for the same reply while it runs and after it was stopped', async () => {
+  const callbacks = createCallbacks();
+  const { store: write } = await record(callbacks);
+  const writing = write(new ReadableStream());
+  expect(await recordReply('ann', 'reply', createCallbacks())).toBe('refused');
+  await stopReply('ann', 'reply');
+  expect(await recordReply('ann', 'reply', createCallbacks())).toBe('refused');
+  await vi.advanceTimersByTimeAsync(5000);
+  await writing;
   expect(callbacks.onStop).toHaveBeenCalled();
+  expect(await readReply('ann', 'reply')).toBeUndefined();
 });
 
 it('ends a reply as cut off when the server writing it is gone', async () => {
-  await recordReply('ann', 'reply', createCallbacks());
+  await record();
   expect(await readAll('ann')).toContain('"finishReason":"interrupted"');
 });

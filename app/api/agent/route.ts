@@ -222,6 +222,7 @@ async function streamReply(
     connection.addEventListener('abort', stop);
   };
   const recording = replyId && (await recordReply(visitorId, replyId, { onStop: stop, onLost: stopWithConnection }));
+  if (recording === 'refused') return refuse(409, 'This reply was already asked for. Send your message again.');
   if (!recording) stopWithConnection();
 
   const result = streamText({
