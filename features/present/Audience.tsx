@@ -4,7 +4,7 @@ import { PlaitBoard } from '@plait/core';
 import { useYjsCollaboration, type Presenter } from '@thinkix/collaboration';
 import { Button, cn, toast } from '@thinkix/ui';
 import { stopGlide } from '@/features/board/utils/camera';
-import { useCommentStore } from '@/features/comments';
+import { isCommentOpen, useCommentStore } from '@/features/comments';
 import { holdViewport } from '@/features/storage';
 import { THEME } from '@/shared/constants';
 import { enterTalk, toggleComments, useIsPresenting } from './present-store';
@@ -64,7 +64,7 @@ function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: (
       'keydown',
       ({ key, metaKey, ctrlKey, altKey, shiftKey, repeat, target }) => {
         // An open comment takes Esc first.
-        if (key === 'Escape' && !useCommentStore.getState().openedId) letGo();
+        if (key === 'Escape' && !isCommentOpen(useCommentStore.getState())) letGo();
         const isTyping = target instanceof Element && target.closest('textarea') !== null;
         const hasModifier = metaKey || ctrlKey || altKey || shiftKey;
         if (key.toLowerCase() === 'c' && !hasModifier && !repeat && !isTyping) toggleComments();

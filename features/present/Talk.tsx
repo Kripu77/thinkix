@@ -4,7 +4,7 @@ import { useOptionalYjsCollaboration, type Presenting } from '@thinkix/collabora
 import { sortFrames, type Frame } from '@thinkix/frames';
 import { cn, toast } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
-import { useCommentStore } from '@/features/comments';
+import { isCommentOpen, useCommentStore } from '@/features/comments';
 import { useBoardItems } from '@/features/frames/list/use-board-items';
 import { DEFAULT_TOOL } from '@/shared/constants';
 import { TalkBar } from './TalkBar';
@@ -132,7 +132,7 @@ export function Talk({ presenting }: { presenting: Presenting }) {
       k: toggleLaser,
       c: toggleComments,
       Escape: () => {
-        if (useCommentStore.getState().openedId) useCommentStore.setState({ openedId: null });
+        if (isCommentOpen(useCommentStore.getState())) useCommentStore.setState({ openedId: null });
         else endPresenting(board);
       },
     };
@@ -154,7 +154,7 @@ export function Talk({ presenting }: { presenting: Presenting }) {
   }, [board]);
 
   const startPress = ({ isPrimary, button, clientX: x, clientY: y }: PointerEvent) => {
-    const isClosingComment = useCommentStore.getState().openedId !== null;
+    const isClosingComment = isCommentOpen(useCommentStore.getState());
     press.current = isPrimary && button === 0 && !isClosingComment ? { x, y } : null;
   };
 
