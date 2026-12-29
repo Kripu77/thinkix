@@ -18,6 +18,7 @@ import {
 } from '@/features/collaboration';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
+import { Templates } from '@/features/templates';
 import { countCommentsToShare } from '@thinkix/storage';
 import { THEME } from '@/shared/constants';
 import { setPageTheme } from './page-theme';
@@ -89,6 +90,7 @@ function BoardApp() {
   const canvas = (
     <BoardCanvas boardData={currentBoard}>
       <BoardToolbar />
+      <Templates isShared={roomId !== null} />
       <BoardComments />
       {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
       <BoardLayoutSlots

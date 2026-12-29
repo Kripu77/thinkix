@@ -4,6 +4,7 @@ export {
   animateViewport,
   focusAndRevealElements,
   focusBounds,
+  getFittedViewport,
   getSafeInsertPosition,
   insertElementDirect,
   insertElementsSafely,

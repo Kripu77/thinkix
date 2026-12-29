@@ -44,7 +44,7 @@ type BoardContent = Pick<Board, 'id' | 'viewport'> & Partial<Pick<Board, 'elemen
 
 interface BoardActions {
   initialize: () => Promise<void>;
-  createBoard: (name: string, content?: Partial<Pick<Board, 'elements' | 'theme'>>) => Promise<Board>;
+  createBoard: (name: string, content?: Partial<Pick<Board, 'elements' | 'theme' | 'viewport'>>) => Promise<Board>;
   switchBoard: (id: string) => Promise<Board | null>;
   linkRoom: (roomId: string, boardId: string) => Promise<void>;
   markRoomFilled: (roomId: string) => Promise<void>;

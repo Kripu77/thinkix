@@ -1,0 +1,1480 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "system-full-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Online store, one region",
+            "bold": true,
+            "font-size": "22"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          263,
+          33
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "system-full-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Orange is the path of one order. Change the names, then follow an order through your own version."
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          36
+        ],
+        [
+          680,
+          56
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "system-full-3",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          88
+        ],
+        [
+          200,
+          412
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "system-full-4",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Clients",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          16,
+          101
+        ],
+        [
+          97,
+          125
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "system-full-5",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          264,
+          88
+        ],
+        [
+          480,
+          332
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "system-full-6",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Edge",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          280,
+          101
+        ],
+        [
+          347,
+          125
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "system-full-7",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          544,
+          88
+        ],
+        [
+          760,
+          536
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "system-full-8",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Services",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          560,
+          101
+        ],
+        [
+          653,
+          125
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "system-full-9",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          824,
+          88
+        ],
+        [
+          1040,
+          536
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "system-full-10",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Data",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          840,
+          101
+        ],
+        [
+          905,
+          125
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "system-full-web",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Web app",
+            "bold": true
+          },
+          {
+            "text": "\nNext.js",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          250
+        ],
+        [
+          176,
+          310
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-mobile",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "Mobile app",
+            "bold": true,
+            "color": "#000000"
+          },
+          {
+            "text": "\nReact Native",
+            "font-size": "12",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          338
+        ],
+        [
+          176,
+          398
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-cdn",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "CDN",
+            "bold": true,
+            "color": "#000000"
+          },
+          {
+            "text": "\nPages and images",
+            "font-size": "12",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          288,
+          146
+        ],
+        [
+          456,
+          206
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-gateway",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "API gateway",
+            "bold": true
+          },
+          {
+            "text": "\nSign-in, rate limits",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          288,
+          250
+        ],
+        [
+          456,
+          310
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-accounts",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "Accounts",
+            "bold": true,
+            "color": "#000000"
+          },
+          {
+            "text": "\nPeople and sessions",
+            "font-size": "12",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          568,
+          146
+        ],
+        [
+          736,
+          206
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-orders",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Orders",
+            "bold": true
+          },
+          {
+            "text": "\nCarts and stock",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          568,
+          250
+        ],
+        [
+          736,
+          310
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-payments",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Payments",
+            "bold": true
+          },
+          {
+            "text": "\nCharges and refunds",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          568,
+          354
+        ],
+        [
+          736,
+          414
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-notify",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "Notifications",
+            "bold": true,
+            "color": "#000000"
+          },
+          {
+            "text": "\nEmail and SMS",
+            "font-size": "12",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          568,
+          458
+        ],
+        [
+          736,
+          518
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-db",
+      "type": "geometry",
+      "shape": "database",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Postgres",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          848,
+          140
+        ],
+        [
+          1016,
+          212
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-cache",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "Redis",
+            "bold": true,
+            "color": "#000000"
+          },
+          {
+            "text": "\nCarts, 30 minutes",
+            "font-size": "12",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          848,
+          250
+        ],
+        [
+          1016,
+          310
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-queue",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Event queue",
+            "bold": true
+          },
+          {
+            "text": "\nRetries for a day",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          848,
+          354
+        ],
+        [
+          1016,
+          414
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-cards",
+      "type": "geometry",
+      "shape": "cloud",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Card provider",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          284,
+          342
+        ],
+        [
+          460,
+          426
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-mail",
+      "type": "geometry",
+      "shape": "cloud",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Email service",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          284,
+          446
+        ],
+        [
+          460,
+          530
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-11",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-web",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-cdn",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          100,
+          250
+        ],
+        [
+          100,
+          176
+        ],
+        [
+          288,
+          176
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-13",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-mobile",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-gateway",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          176,
+          368
+        ],
+        [
+          232,
+          368
+        ],
+        [
+          232,
+          280
+        ],
+        [
+          288,
+          280
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-14",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-gateway",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-accounts",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          456,
+          280
+        ],
+        [
+          512,
+          280
+        ],
+        [
+          512,
+          176
+        ],
+        [
+          568,
+          176
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-16",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-accounts",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-db",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          736,
+          176
+        ],
+        [
+          848,
+          176
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-18",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-orders",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-cache",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          736,
+          280
+        ],
+        [
+          848,
+          280
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-20",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-payments",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-cards",
+        "connection": [
+          0.98,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          568,
+          384
+        ],
+        [
+          456.48,
+          384
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-22",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-queue",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-notify",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          932,
+          414
+        ],
+        [
+          932,
+          488
+        ],
+        [
+          736,
+          488
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5,
+      "strokeStyle": "dashed"
+    },
+    {
+      "id": "system-full-23",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-notify",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-mail",
+        "connection": [
+          0.98,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          568,
+          488
+        ],
+        [
+          456.48,
+          488
+        ]
+      ],
+      "strokeColor": "#64748b",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-12",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-web",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-gateway",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          176,
+          280
+        ],
+        [
+          288,
+          280
+        ]
+      ],
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-15",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-gateway",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-orders",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          456,
+          280
+        ],
+        [
+          568,
+          280
+        ]
+      ],
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-17",
+      "type": "arrow-line",
+      "shape": "elbow",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-orders",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-db",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          736,
+          280
+        ],
+        [
+          792,
+          280
+        ],
+        [
+          792,
+          176
+        ],
+        [
+          848,
+          176
+        ]
+      ],
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-19",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-orders",
+        "connection": [
+          0.5,
+          1
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-payments",
+        "connection": [
+          0.5,
+          0
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          652,
+          310
+        ],
+        [
+          652,
+          354
+        ]
+      ],
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-21",
+      "type": "arrow-line",
+      "shape": "straight",
+      "source": {
+        "marker": "none",
+        "boundId": "system-full-payments",
+        "connection": [
+          1,
+          0.5
+        ]
+      },
+      "target": {
+        "marker": "arrow",
+        "boundId": "system-full-queue",
+        "connection": [
+          0,
+          0.5
+        ]
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          736,
+          384
+        ],
+        [
+          848,
+          384
+        ]
+      ],
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "system-full-24",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Settle these before you build",
+            "bold": true,
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          584
+        ],
+        [
+          235,
+          608
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "system-full-25",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "What breaks first at ten times the traffic?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          0,
+          624
+        ],
+        [
+          248,
+          736
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "system-full-26",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Payments is down. What does the customer see?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          264,
+          624
+        ],
+        [
+          512,
+          736
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "system-full-27",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "What can we never lose, and have we tested the backup?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          528,
+          624
+        ],
+        [
+          776,
+          736
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "system-full-28",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Who gets the call at 3 am?",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          792,
+          624
+        ],
+        [
+          1040,
+          736
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

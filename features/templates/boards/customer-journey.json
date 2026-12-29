@@ -1,0 +1,1219 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "journey-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "First week with the app",
+            "bold": true,
+            "font-size": "22"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          260,
+          33
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "One person, five moments. Look for the dip, and fix that before anything else."
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          36
+        ],
+        [
+          498,
+          56
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-3",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          164
+        ],
+        [
+          1052,
+          256
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "journey-4",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Doing",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          12,
+          200
+        ],
+        [
+          60,
+          220
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-5",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          268
+        ],
+        [
+          1052,
+          360
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "journey-6",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Thinking",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          12,
+          304
+        ],
+        [
+          79,
+          324
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-7",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          372
+        ],
+        [
+          1052,
+          548
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "journey-8",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Feeling",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          12,
+          450
+        ],
+        [
+          71,
+          470
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-9",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          560
+        ],
+        [
+          1052,
+          688
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "journey-10",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Make it\nbetter",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          12,
+          604
+        ],
+        [
+          71,
+          644
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-s0",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "Hears about it",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          112,
+          100
+        ],
+        [
+          288,
+          148
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "journey-s1",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "Signs up",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          300,
+          100
+        ],
+        [
+          476,
+          148
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "journey-s2",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "First project",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          488,
+          100
+        ],
+        [
+          664,
+          148
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "journey-s3",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "Invites the team",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          676,
+          100
+        ],
+        [
+          852,
+          148
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "journey-s4",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "Comes back",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          864,
+          100
+        ],
+        [
+          1040,
+          148
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "journey-11",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "A friend sends a link"
+          }
+        ]
+      },
+      "points": [
+        [
+          116,
+          190
+        ],
+        [
+          284,
+          230
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-12",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Tries the email form on a phone"
+          }
+        ]
+      },
+      "points": [
+        [
+          304,
+          190
+        ],
+        [
+          472,
+          230
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-13",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Picks a blank project"
+          }
+        ]
+      },
+      "points": [
+        [
+          492,
+          190
+        ],
+        [
+          660,
+          230
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-14",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Pastes four emails into the invite"
+          }
+        ]
+      },
+      "points": [
+        [
+          680,
+          190
+        ],
+        [
+          848,
+          230
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-15",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Opens it on Monday morning"
+          }
+        ]
+      },
+      "points": [
+        [
+          868,
+          190
+        ],
+        [
+          1036,
+          230
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-16",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "“Is this another to-do app?”"
+          }
+        ]
+      },
+      "points": [
+        [
+          116,
+          294
+        ],
+        [
+          284,
+          334
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-17",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "“Why do you need my phone number?”"
+          }
+        ]
+      },
+      "points": [
+        [
+          304,
+          294
+        ],
+        [
+          472,
+          334
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-18",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "“Where do I even start?”"
+          }
+        ]
+      },
+      "points": [
+        [
+          492,
+          294
+        ],
+        [
+          660,
+          334
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-19",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "“Will they get spammed?”"
+          }
+        ]
+      },
+      "points": [
+        [
+          680,
+          294
+        ],
+        [
+          848,
+          334
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-20",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "“Good, my list is still here.”"
+          }
+        ]
+      },
+      "points": [
+        [
+          868,
+          294
+        ],
+        [
+          1036,
+          334
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-21",
+      "type": "arrow-line",
+      "shape": "curve",
+      "source": {
+        "marker": "none"
+      },
+      "target": {
+        "marker": "none"
+      },
+      "texts": [],
+      "opacity": 1,
+      "points": [
+        [
+          200,
+          430
+        ],
+        [
+          388,
+          486
+        ],
+        [
+          576,
+          512
+        ],
+        [
+          764,
+          452
+        ],
+        [
+          952,
+          404
+        ]
+      ],
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 2
+    },
+    {
+      "id": "journey-m0",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          191,
+          421
+        ],
+        [
+          209,
+          439
+        ]
+      ],
+      "fill": "#10b981",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "journey-22",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Curious"
+          }
+        ]
+      },
+      "points": [
+        [
+          140,
+          396
+        ],
+        [
+          260,
+          416
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-m1",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          379,
+          477
+        ],
+        [
+          397,
+          495
+        ]
+      ],
+      "fill": "#f97316",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "journey-23",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Annoyed"
+          }
+        ]
+      },
+      "points": [
+        [
+          328,
+          504
+        ],
+        [
+          448,
+          524
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-m2",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          567,
+          503
+        ],
+        [
+          585,
+          521
+        ]
+      ],
+      "fill": "#ec4899",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "journey-24",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Lost"
+          }
+        ]
+      },
+      "points": [
+        [
+          516,
+          482
+        ],
+        [
+          636,
+          502
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-m3",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          755,
+          443
+        ],
+        [
+          773,
+          461
+        ]
+      ],
+      "fill": "#ca8a04",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "journey-25",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Careful"
+          }
+        ]
+      },
+      "points": [
+        [
+          704,
+          470
+        ],
+        [
+          824,
+          490
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-m4",
+      "type": "geometry",
+      "shape": "ellipse",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          943,
+          395
+        ],
+        [
+          961,
+          413
+        ]
+      ],
+      "fill": "#10b981",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "journey-26",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Settled"
+          }
+        ]
+      },
+      "points": [
+        [
+          892,
+          422
+        ],
+        [
+          1012,
+          442
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "journey-27",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Show a real board on the home page",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          116,
+          574
+        ],
+        [
+          284,
+          674
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "journey-28",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Drop the phone number",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          304,
+          574
+        ],
+        [
+          472,
+          674
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "journey-29",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Start from a template",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          492,
+          574
+        ],
+        [
+          660,
+          674
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "journey-30",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Show the invite before it goes",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          680,
+          574
+        ],
+        [
+          848,
+          674
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "journey-31",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Email one useful thing on Monday",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          868,
+          574
+        ],
+        [
+          1036,
+          674
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

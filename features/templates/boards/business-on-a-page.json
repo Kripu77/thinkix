@@ -1,0 +1,956 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "business-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "A dog walking business, on one page",
+            "bold": true,
+            "font-size": "22"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          402,
+          33
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "business-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Answer in this order, in plain words. A note you cannot fill is the next thing to find out."
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          36
+        ],
+        [
+          552,
+          56
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "business-3",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          88
+        ],
+        [
+          456,
+          364
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "business-4",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "1. Who is it for?",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          16,
+          101
+        ],
+        [
+          152,
+          125
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "business-5",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "People who work late near the park",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          20,
+          144
+        ],
+        [
+          220,
+          344
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-6",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Owners who cannot walk far",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          236,
+          144
+        ],
+        [
+          436,
+          344
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-7",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          480,
+          88
+        ],
+        [
+          936,
+          364
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "business-8",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "2. What is hard for them?",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          496,
+          101
+        ],
+        [
+          700,
+          125
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "business-9",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "The dog is alone for nine hours",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          500,
+          144
+        ],
+        [
+          700,
+          344
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-10",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "They feel bad about it",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          716,
+          144
+        ],
+        [
+          916,
+          344
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-11",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          960,
+          88
+        ],
+        [
+          1416,
+          364
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "business-12",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "3. What do we do?",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          976,
+          101
+        ],
+        [
+          1133,
+          125
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "business-13",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A one hour walk, four dogs at most",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          980,
+          144
+        ],
+        [
+          1180,
+          344
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-14",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A photo after every walk",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1196,
+          144
+        ],
+        [
+          1396,
+          344
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-15",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          388
+        ],
+        [
+          456,
+          664
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "business-16",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "4. How do they find us?",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          16,
+          401
+        ],
+        [
+          207,
+          425
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "business-17",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A card at the vet",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          20,
+          444
+        ],
+        [
+          220,
+          644
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-18",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Dogs in our yellow leads",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          236,
+          444
+        ],
+        [
+          436,
+          644
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-19",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          480,
+          388
+        ],
+        [
+          936,
+          664
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "business-20",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "5. What do they pay?",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          496,
+          401
+        ],
+        [
+          672,
+          425
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "business-21",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "$25 a walk",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          500,
+          444
+        ],
+        [
+          700,
+          644
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-22",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "$100 for five, paid on Monday",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          716,
+          444
+        ],
+        [
+          916,
+          644
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-23",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          960,
+          388
+        ],
+        [
+          1416,
+          664
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "business-24",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "6. What does it cost us?",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          976,
+          401
+        ],
+        [
+          1171,
+          425
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "business-25",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Insurance, $40 a month",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          980,
+          444
+        ],
+        [
+          1180,
+          644
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-26",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Fuel and treats, $30 a week",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1196,
+          444
+        ],
+        [
+          1396,
+          644
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "business-27",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Try these before you spend any money",
+            "bold": true,
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          704
+        ],
+        [
+          308,
+          728
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "business-28",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Walk three dogs for free",
+            "bold": true
+          },
+          {
+            "text": "\nThis week",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          748
+        ],
+        [
+          456,
+          820
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "business-29",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Ask five owners what they pay now",
+            "bold": true
+          },
+          {
+            "text": "\nBy Sunday",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          480,
+          748
+        ],
+        [
+          936,
+          820
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "business-30",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Leave ten cards at the vet",
+            "bold": true
+          },
+          {
+            "text": "\nSee who calls in two weeks",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          960,
+          748
+        ],
+        [
+          1416,
+          820
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

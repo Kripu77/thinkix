@@ -1,0 +1,651 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "first-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "What to do before the café opens again",
+            "bold": true,
+            "font-size": "22"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          431,
+          33
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "first-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Put each job where it belongs. Start at the top left, and be honest about the bottom right."
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          36
+        ],
+        [
+          574,
+          56
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "first-3",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Helps\na lot",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          230
+        ],
+        [
+          48,
+          270
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "first-4",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Helps\na little",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          522
+        ],
+        [
+          53,
+          562
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "first-5",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          120,
+          112
+        ],
+        [
+          576,
+          388
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1
+    },
+    {
+      "id": "first-6",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Do it now",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          136,
+          125
+        ],
+        [
+          208,
+          145
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "first-7",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Fix the front light",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          140,
+          168
+        ],
+        [
+          340,
+          368
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "first-8",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Put the menu online",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          356,
+          168
+        ],
+        [
+          556,
+          368
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "first-9",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          592,
+          112
+        ],
+        [
+          1048,
+          388
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1
+    },
+    {
+      "id": "first-10",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Plan it",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          608,
+          125
+        ],
+        [
+          660,
+          145
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "first-11",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Buy a second coffee machine",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          612,
+          168
+        ],
+        [
+          812,
+          368
+        ]
+      ],
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "first-12",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Paint the back room",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          828,
+          168
+        ],
+        [
+          1028,
+          368
+        ]
+      ],
+      "fill": "#FAD7A0",
+      "strokeColor": "#E67E22",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "first-13",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          120,
+          404
+        ],
+        [
+          576,
+          680
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1
+    },
+    {
+      "id": "first-14",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "If there is time",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          136,
+          417
+        ],
+        [
+          243,
+          437
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "first-15",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "New aprons",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          140,
+          460
+        ],
+        [
+          340,
+          660
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "first-16",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Tidy the stock cupboard",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          356,
+          460
+        ],
+        [
+          556,
+          660
+        ]
+      ],
+      "fill": "#FFEAA7",
+      "strokeColor": "#F1C40F",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "first-17",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          592,
+          404
+        ],
+        [
+          1048,
+          680
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1
+    },
+    {
+      "id": "first-18",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Not now",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          608,
+          417
+        ],
+        [
+          673,
+          437
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "first-19",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Change the logo",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          612,
+          460
+        ],
+        [
+          812,
+          660
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "first-20",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Build our own app",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          828,
+          460
+        ],
+        [
+          1028,
+          660
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "first-21",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "A day or less",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          136,
+          696
+        ],
+        [
+          232,
+          716
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "first-22",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "More than a day",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          608,
+          696
+        ],
+        [
+          726,
+          716
+        ]
+      ],
+      "autoSize": false
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

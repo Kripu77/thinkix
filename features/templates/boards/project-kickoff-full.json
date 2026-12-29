@@ -1,0 +1,3397 @@
+{
+  "type": "thinkix",
+  "version": 1,
+  "source": "web",
+  "elements": [
+    {
+      "id": "kickoff-full-1",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Faster sign-up: project kickoff",
+            "bold": true,
+            "font-size": "28"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          1400,
+          42
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-2",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "90 minutes with everyone who will do the work. Fill in what you know before the meeting, and use the time for what you do not.",
+            "font-size": "16"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          48
+        ],
+        [
+          1400,
+          72
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-section-1",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          96
+        ],
+        [
+          960,
+          636
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "kickoff-full-3",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "1. Why we are doing this",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          114
+        ],
+        [
+          261,
+          144
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-4",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "If two people would explain it differently, stop here and talk."
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          148
+        ],
+        [
+          408,
+          168
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-5",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "15 min",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          840,
+          115
+        ],
+        [
+          936,
+          145
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-6",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Someone new can sign up in one minute, on a phone",
+            "bold": true
+          },
+          {
+            "text": "\nToday 6 in 10 people leave before the last question",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          192
+        ],
+        [
+          936,
+          296
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-7",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "We will know it worked when",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          28,
+          328
+        ],
+        [
+          233,
+          348
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-8",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Today",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          388,
+          328
+        ],
+        [
+          437,
+          348
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-9",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "1 April",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          572,
+          328
+        ],
+        [
+          623,
+          348
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-10",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Who counts",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          756,
+          328
+        ],
+        [
+          846,
+          348
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-11",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Time to sign up",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          360
+        ],
+        [
+          376,
+          432
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-12",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " 5 minutes",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          384,
+          360
+        ],
+        [
+          560,
+          432
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-13",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " 1 minute"
+          }
+        ]
+      },
+      "points": [
+        [
+          568,
+          360
+        ],
+        [
+          744,
+          432
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-14",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Ravi",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          752,
+          360
+        ],
+        [
+          936,
+          432
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-15",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " People who finish",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          440
+        ],
+        [
+          376,
+          512
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-16",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " 4 in 10",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          384,
+          440
+        ],
+        [
+          560,
+          512
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-17",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " 7 in 10"
+          }
+        ]
+      },
+      "points": [
+        [
+          568,
+          440
+        ],
+        [
+          744,
+          512
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-18",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Ravi",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          752,
+          440
+        ],
+        [
+          936,
+          512
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-19",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Emails about sign-up",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          520
+        ],
+        [
+          376,
+          592
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-20",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " 30 a week",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          384,
+          520
+        ],
+        [
+          560,
+          592
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-21",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " 10 a week"
+          }
+        ]
+      },
+      "points": [
+        [
+          568,
+          520
+        ],
+        [
+          744,
+          592
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-22",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Lena",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          752,
+          520
+        ],
+        [
+          936,
+          592
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-section-2",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1000,
+          96
+        ],
+        [
+          1960,
+          636
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "kickoff-full-23",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "2. What is in, and what is not",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          114
+        ],
+        [
+          1304,
+          144
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-24",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "The right side matters more. It is what you will be asked for in week two."
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          148
+        ],
+        [
+          1487,
+          168
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-25",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "15 min",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1840,
+          115
+        ],
+        [
+          1936,
+          145
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-26",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          192
+        ],
+        [
+          1472,
+          612
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1
+    },
+    {
+      "id": "kickoff-full-27",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "In",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1040,
+          205
+        ],
+        [
+          1086,
+          229
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-28",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Email link sign-in",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1062,
+          240
+        ],
+        [
+          1242,
+          412
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "kickoff-full-29",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "One question a screen",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1254,
+          240
+        ],
+        [
+          1434,
+          412
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "kickoff-full-30",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "The welcome email",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1062,
+          424
+        ],
+        [
+          1242,
+          596
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "kickoff-full-31",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Works on old phones",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1254,
+          424
+        ],
+        [
+          1434,
+          596
+        ]
+      ],
+      "fill": "#ABEBC6",
+      "strokeColor": "#27AE60",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "kickoff-full-32",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": ""
+          }
+        ]
+      },
+      "points": [
+        [
+          1488,
+          192
+        ],
+        [
+          1936,
+          612
+        ]
+      ],
+      "fill": "rgba(100, 116, 139, 0.07)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1
+    },
+    {
+      "id": "kickoff-full-33",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Not this time",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1504,
+          205
+        ],
+        [
+          1625,
+          229
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-34",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Company accounts",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1526,
+          240
+        ],
+        [
+          1706,
+          412
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "kickoff-full-35",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "A new home page",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1718,
+          240
+        ],
+        [
+          1898,
+          412
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "kickoff-full-36",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Google sign-in",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1526,
+          424
+        ],
+        [
+          1706,
+          596
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "kickoff-full-37",
+      "type": "geometry",
+      "shape": "rectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Other languages",
+            "font-size": "16"
+          }
+        ],
+        "autoSize": true
+      },
+      "points": [
+        [
+          1718,
+          424
+        ],
+        [
+          1898,
+          596
+        ]
+      ],
+      "fill": "#F5B7B1",
+      "strokeColor": "#E74C3C",
+      "strokeWidth": 1,
+      "fillStyle": "solid",
+      "subtype": "stickyNote"
+    },
+    {
+      "id": "kickoff-full-section-3",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          676
+        ],
+        [
+          960,
+          1216
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "kickoff-full-38",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "3. Who does what",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          694
+        ],
+        [
+          201,
+          724
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-39",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "One name decides. Everyone else can disagree out loud, then help."
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          728
+        ],
+        [
+          453,
+          748
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-40",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "10 min",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          840,
+          695
+        ],
+        [
+          936,
+          725
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-41",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Name",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          28,
+          772
+        ],
+        [
+          76,
+          792
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-42",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Does",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          216,
+          772
+        ],
+        [
+          259,
+          792
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-43",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Decides",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          580,
+          772
+        ],
+        [
+          644,
+          792
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-44",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Mia",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          804
+        ],
+        [
+          204,
+          880
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-45",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Runs the project, two days a week",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          212,
+          804
+        ],
+        [
+          568,
+          880
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-46",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " What is in and what is not",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          576,
+          804
+        ],
+        [
+          936,
+          880
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-47",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Sam",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          888
+        ],
+        [
+          204,
+          964
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-48",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Designs the screens",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          212,
+          888
+        ],
+        [
+          568,
+          964
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-49",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " How it looks and reads",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          576,
+          888
+        ],
+        [
+          936,
+          964
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-50",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Ravi",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          972
+        ],
+        [
+          204,
+          1048
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-51",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Builds and measures",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          212,
+          972
+        ],
+        [
+          568,
+          1048
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-52",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " How it is built",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          576,
+          972
+        ],
+        [
+          936,
+          1048
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-53",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Lena",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          1056
+        ],
+        [
+          204,
+          1132
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-54",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Talks to customers",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          212,
+          1056
+        ],
+        [
+          568,
+          1132
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-55",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " When it is good enough for them",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          576,
+          1056
+        ],
+        [
+          936,
+          1132
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-section-4",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1000,
+          676
+        ],
+        [
+          1960,
+          1216
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "kickoff-full-56",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "4. The plan",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          694
+        ],
+        [
+          1134,
+          724
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-57",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Four weeks, with a place to stop after each one."
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          728
+        ],
+        [
+          1334,
+          748
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-58",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "20 min",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1840,
+          695
+        ],
+        [
+          1936,
+          725
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-59",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Week 1",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1144,
+          772
+        ],
+        [
+          1336,
+          808
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-60",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Week 2",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1344,
+          772
+        ],
+        [
+          1536,
+          808
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-61",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Week 3",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1544,
+          772
+        ],
+        [
+          1736,
+          808
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-62",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Week 4",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1744,
+          772
+        ],
+        [
+          1936,
+          808
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-63",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Lena",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          850
+        ],
+        [
+          1065,
+          870
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-64",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Watch five people try"
+          }
+        ]
+      },
+      "points": [
+        [
+          1144,
+          834
+        ],
+        [
+          1336,
+          886
+        ]
+      ],
+      "fill": "rgba(234, 179, 8, 0.16)",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-65",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Call ten new people"
+          }
+        ]
+      },
+      "points": [
+        [
+          1544,
+          834
+        ],
+        [
+          1736,
+          886
+        ]
+      ],
+      "fill": "rgba(234, 179, 8, 0.16)",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-66",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Sam",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          922
+        ],
+        [
+          1063,
+          942
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-67",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Draw and test the screens"
+          }
+        ]
+      },
+      "points": [
+        [
+          1144,
+          906
+        ],
+        [
+          1536,
+          958
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-68",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Fix the wording"
+          }
+        ]
+      },
+      "points": [
+        [
+          1744,
+          906
+        ],
+        [
+          1936,
+          958
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-69",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Ravi",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          994
+        ],
+        [
+          1062,
+          1014
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-70",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Build the short form"
+          }
+        ]
+      },
+      "points": [
+        [
+          1344,
+          978
+        ],
+        [
+          1736,
+          1030
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-71",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Open to everyone"
+          }
+        ]
+      },
+      "points": [
+        [
+          1744,
+          978
+        ],
+        [
+          1936,
+          1030
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-72",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Stop and\nlook",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          1082
+        ],
+        [
+          1094,
+          1122
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-73",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Do people get stuck\nwhere we think?"
+          }
+        ]
+      },
+      "points": [
+        [
+          1144,
+          1058
+        ],
+        [
+          1336,
+          1146
+        ]
+      ],
+      "fill": "rgba(236, 72, 153, 0.13)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-74",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Can someone new\ndo it in a minute?"
+          }
+        ]
+      },
+      "points": [
+        [
+          1344,
+          1058
+        ],
+        [
+          1536,
+          1146
+        ]
+      ],
+      "fill": "rgba(236, 72, 153, 0.13)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-75",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Half of sign-ups.\nBetter or worse?"
+          }
+        ]
+      },
+      "points": [
+        [
+          1544,
+          1058
+        ],
+        [
+          1736,
+          1146
+        ]
+      ],
+      "fill": "rgba(236, 72, 153, 0.13)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-76",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "Keep it, or put\nthe old one back"
+          }
+        ]
+      },
+      "points": [
+        [
+          1744,
+          1058
+        ],
+        [
+          1936,
+          1146
+        ]
+      ],
+      "fill": "rgba(236, 72, 153, 0.13)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-section-5",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          0,
+          1256
+        ],
+        [
+          960,
+          1796
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "kickoff-full-77",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "5. What could go wrong",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          1274
+        ],
+        [
+          257,
+          1304
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-78",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Imagine it is April and it failed. What happened?"
+          }
+        ]
+      },
+      "points": [
+        [
+          20,
+          1308
+        ],
+        [
+          331,
+          1328
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-79",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "15 min",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          840,
+          1275
+        ],
+        [
+          936,
+          1305
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-80",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "It failed because",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          28,
+          1352
+        ],
+        [
+          151,
+          1372
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-81",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "How likely",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          336,
+          1352
+        ],
+        [
+          414,
+          1372
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-82",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "What we do about it now",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          484,
+          1352
+        ],
+        [
+          660,
+          1372
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-83",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Who",
+            "bold": true
+          }
+        ]
+      },
+      "points": [
+        [
+          792,
+          1352
+        ],
+        [
+          831,
+          1372
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-84",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Fake accounts poured in",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          1384
+        ],
+        [
+          324,
+          1460
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-85",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Likely"
+          }
+        ]
+      },
+      "points": [
+        [
+          332,
+          1384
+        ],
+        [
+          472,
+          1460
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-86",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Limit sign-ups from one place",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          480,
+          1384
+        ],
+        [
+          780,
+          1460
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-87",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Ravi",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          788,
+          1384
+        ],
+        [
+          936,
+          1460
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-88",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " The email went to spam",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          1468
+        ],
+        [
+          324,
+          1544
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-89",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Likely"
+          }
+        ]
+      },
+      "points": [
+        [
+          332,
+          1468
+        ],
+        [
+          472,
+          1544
+        ]
+      ],
+      "fill": "rgba(249, 115, 22, 0.14)",
+      "strokeColor": "#f97316",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-90",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Test with five mail services",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          480,
+          1468
+        ],
+        [
+          780,
+          1544
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-91",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Ravi",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          788,
+          1468
+        ],
+        [
+          936,
+          1544
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-92",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Old links stopped working",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          1552
+        ],
+        [
+          324,
+          1628
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-93",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Maybe"
+          }
+        ]
+      },
+      "points": [
+        [
+          332,
+          1552
+        ],
+        [
+          472,
+          1628
+        ]
+      ],
+      "fill": "rgba(234, 179, 8, 0.16)",
+      "strokeColor": "#ca8a04",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-94",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Keep them alive for a year",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          480,
+          1552
+        ],
+        [
+          780,
+          1628
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-95",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Ravi",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          788,
+          1552
+        ],
+        [
+          936,
+          1628
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-96",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Sam was away in week 3",
+            "bold": true,
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          24,
+          1636
+        ],
+        [
+          324,
+          1712
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-97",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Certain"
+          }
+        ]
+      },
+      "points": [
+        [
+          332,
+          1636
+        ],
+        [
+          472,
+          1712
+        ]
+      ],
+      "fill": "rgba(236, 72, 153, 0.13)",
+      "strokeColor": "#ec4899",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-98",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Finish the screens in week 2",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          480,
+          1636
+        ],
+        [
+          780,
+          1712
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-99",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " Mia",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          788,
+          1636
+        ],
+        [
+          936,
+          1712
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-section-6",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1000,
+          1256
+        ],
+        [
+          1960,
+          1796
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "rgba(100, 116, 139, 0.45)",
+      "strokeWidth": 1
+    },
+    {
+      "id": "kickoff-full-100",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "6. How we work together",
+            "bold": true,
+            "font-size": "20"
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          1274
+        ],
+        [
+          1271,
+          1304
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-101",
+      "type": "geometry",
+      "shape": "text",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": "Settle it once, so nobody has to ask in week three."
+          }
+        ]
+      },
+      "points": [
+        [
+          1020,
+          1308
+        ],
+        [
+          1349,
+          1328
+        ]
+      ],
+      "autoSize": false
+    },
+    {
+      "id": "kickoff-full-102",
+      "type": "geometry",
+      "shape": "terminal",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "15 min",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1840,
+          1275
+        ],
+        [
+          1936,
+          1305
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-103",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "When we talk",
+            "bold": true,
+            "color": "#000000"
+          },
+          {
+            "text": "\n ",
+            "color": "#000000"
+          },
+          {
+            "text": "\n Ten minutes at 9:30, standing",
+            "color": "#000000"
+          },
+          {
+            "text": "\n Friday: show what works",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          1352
+        ],
+        [
+          1472,
+          1488
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-104",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "Where things live",
+            "bold": true,
+            "color": "#000000"
+          },
+          {
+            "text": "\n ",
+            "color": "#000000"
+          },
+          {
+            "text": "\n This board, and one folder",
+            "color": "#000000"
+          },
+          {
+            "text": "\n If it is not here, it did not happen",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1488,
+          1352
+        ],
+        [
+          1936,
+          1488
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-105",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "How we decide",
+            "bold": true,
+            "color": "#000000"
+          },
+          {
+            "text": "\n ",
+            "color": "#000000"
+          },
+          {
+            "text": "\n The name in part 3 decides",
+            "color": "#000000"
+          },
+          {
+            "text": "\n Within a day, then we move on",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          1504
+        ],
+        [
+          1472,
+          1640
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-106",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "left",
+        "children": [
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16",
+            "color": "#000000"
+          },
+          {
+            "text": " ",
+            "color": "#000000"
+          },
+          {
+            "text": "When you are stuck",
+            "bold": true,
+            "color": "#000000"
+          },
+          {
+            "text": "\n ",
+            "color": "#000000"
+          },
+          {
+            "text": "\n Say so within an hour",
+            "color": "#000000"
+          },
+          {
+            "text": "\n Nobody is late alone",
+            "color": "#000000"
+          }
+        ]
+      },
+      "points": [
+        [
+          1488,
+          1504
+        ],
+        [
+          1936,
+          1640
+        ]
+      ],
+      "fill": "#ffffff",
+      "strokeColor": "#94a3b8",
+      "strokeWidth": 1.5
+    },
+    {
+      "id": "kickoff-full-107",
+      "type": "geometry",
+      "shape": "roundRectangle",
+      "angle": 0,
+      "opacity": 1,
+      "text": {
+        "align": "center",
+        "children": [
+          {
+            "text": "",
+            "font-family": "Phosphor",
+            "font-size": "16"
+          },
+          {
+            "text": " "
+          },
+          {
+            "text": "Tomorrow, 10 AM: Lena calls the first person",
+            "bold": true
+          },
+          {
+            "text": "\nLeave with one thing that happens in the next day",
+            "font-size": "12"
+          }
+        ]
+      },
+      "points": [
+        [
+          1024,
+          1678
+        ],
+        [
+          1936,
+          1754
+        ]
+      ],
+      "fill": "rgba(16, 185, 129, 0.14)",
+      "strokeColor": "#10b981",
+      "strokeWidth": 1.5
+    }
+  ],
+  "viewport": {
+    "zoom": 1
+  },
+  "theme": {
+    "themeColorMode": "default"
+  }
+}

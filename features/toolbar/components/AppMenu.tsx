@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import {
   ArrowClockwiseIcon,
   ChatCircleIcon,
@@ -11,6 +11,7 @@ import {
   FloppyDiskIcon,
   FolderOpenIcon,
   HeartIcon,
+  LayoutIcon,
   LinkSimpleIcon,
   ListIcon,
   MagnifyingGlassIcon,
@@ -67,6 +68,7 @@ import {
 } from '@thinkix/collaboration';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
+import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { ALL_TOOLS, SPONSORS_URL, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteGroup } from './CommandPalette';
@@ -112,6 +114,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const toggleCommentsHidden = useCommentStore((state) => state.toggleHidden);
   const { isHidden: areCommentsHidden } = useCommentMemory();
   const { state: boardState, setActiveTool, toggleHanddrawn } = useBoardState();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isClearDialogOpen, setIsClearDialogOpen] = useState(false);
@@ -120,6 +123,8 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const [isNicknameDialogOpen, setIsNicknameDialogOpen] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleTemplates = () => void openTemplates('insert', menuButtonRef.current);
 
   const persistCurrentBoard = async () => {
     if (currentBoard) await saveCanvas(currentBoard.id, board);
@@ -230,6 +235,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           keywords: ['sketch', 'rough'],
           run: toggleHanddrawn,
         },
+        { id: 'templates', label: 'Templates', icon: <LayoutIcon />, keywords: ['start', 'example'], run: handleTemplates },
         { id: 'open', label: 'Open file', icon: <FolderOpenIcon />, hint: '⌘O', run: handleOpenFile },
         { id: 'save', label: 'Save file', icon: <FloppyDiskIcon />, hint: '⌘S', run: handleSaveFile },
         { id: 'svg', label: 'Export SVG', icon: <FileImageIcon />, run: () => handleExport('svg') },
@@ -270,6 +276,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
         <DropdownMenuTrigger asChild>
           <Button
+            ref={menuButtonRef}
             variant="ghost"
             size="default"
             className={cn(
@@ -292,6 +299,13 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             <MagnifyingGlassIcon />
             Search commands
             <DropdownMenuShortcut>⌘K</DropdownMenuShortcut>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
+          <DropdownMenuItem onSelect={handleTemplates} {...TEMPLATE_PRELOAD}>
+            <LayoutIcon />
+            Templates
           </DropdownMenuItem>
 
           <DropdownMenuSeparator />

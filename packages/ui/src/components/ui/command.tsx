@@ -23,7 +23,7 @@ export function CommandInput({ className, ...props }: ComponentProps<typeof Comm
       <MagnifyingGlassIcon className="size-4 shrink-0 text-muted-foreground" />
       <CommandPrimitive.Input
         className={cn(
-          'h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground max-sm:text-base',
+          'h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground max-sm:text-[16px]',
           className,
         )}
         {...props}
