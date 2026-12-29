@@ -1,16 +1,22 @@
 import {
+  PlaitBoard,
   calcNewViewBox,
   getElementById,
   getHitElementByPoint,
   getRectangleByElements,
   rotateAntiPointsByElement,
   rotatePointsByElement,
-  type PlaitBoard,
   type PlaitElement,
   type Point,
 } from '@plait/core';
 import { toBoardCursor } from '@thinkix/collaboration';
 import type { CommentPlace } from '@thinkix/collaboration/comments';
+
+export interface View {
+  /** The point of the board at the top left of the screen. */
+  origination: Point;
+  zoom: number;
+}
 
 function attach(board: PlaitBoard, point: Point, element?: PlaitElement): CommentPlace {
   const [x, y] = point;
@@ -47,9 +53,11 @@ export function toPoint(board: PlaitBoard, { x, y, elementId, offsetX = 0, offse
 }
 
 /** The board scrolls only one screen past its elements, which is less of it the closer you zoom. */
-export function canScrollTo(board: PlaitBoard, [x, y]: Point, zoom: number): boolean {
+export function canScrollTo(board: PlaitBoard, { origination: [x, y], zoom }: View): boolean {
   const [left, top, width, height] = calcNewViewBox(board, zoom);
-  return x > left && x < left + width && y > top && y < top + height;
+  const screen = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
+  const isInWidth = x >= left && x + screen.width / zoom <= left + width;
+  return isInWidth && y >= top && y + screen.height / zoom <= top + height;
 }
 
 /** Puts items that are nearer than `reach` to the first of a group into that group. */

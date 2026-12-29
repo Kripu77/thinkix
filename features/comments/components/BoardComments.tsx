@@ -6,6 +6,7 @@ import { useBoard } from '@plait-board/react-board';
 import {
   BoardTransforms,
   MAX_ZOOM,
+  MIN_ZOOM,
   PlaitBoard,
   PlaitPointerType,
   getViewBox,
@@ -19,7 +20,7 @@ import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { animateViewport } from '@/features/board/utils';
 import { useCommentMemory } from '../comment-memory';
 import { NEW_COMMENT, isCommentOpen, useCommentStore } from '../comment-store';
-import { canScrollTo, groupByDistance, toPlace, toPoint } from '../place';
+import { canScrollTo, groupByDistance, toPlace, toPoint, type View } from '../place';
 import { getNewestTime } from '../unread';
 import { useCommentMode } from '../use-comment-mode';
 import { CommentComposer } from './CommentComposer';
@@ -183,24 +184,27 @@ function CommentLayer({ onShare }: { onShare?: () => void }) {
     open(comments.createThread(place, text));
   };
 
-  const flyTo = ([x, y]: Point, zoom: number) => {
-    if (!area) return;
-    const { width, height } = area.getBoundingClientRect();
-    animateViewport(board, { origination: [x - width / zoom / 2, y - height / zoom / 2], zoom });
+  const centerOn = ([x, y]: Point, zoom: number): View => {
+    const { width, height } = (area ?? PlaitBoard.getBoardContainer(board)).getBoundingClientRect();
+    return { origination: [x - width / zoom / 2, y - height / zoom / 2], zoom };
   };
 
   const showThread = (thread: CommentThread) => {
     open(thread.id);
     const point = toPoint(board, thread.place);
-    const zoom = Math.min(Math.max(board.viewport.zoom, READABLE_ZOOM.min), READABLE_ZOOM.max);
-    flyTo(point, canScrollTo(board, point, zoom) ? zoom : board.viewport.zoom);
+    let view = centerOn(point, Math.min(Math.max(board.viewport.zoom, READABLE_ZOOM.min), READABLE_ZOOM.max));
+    while (!canScrollTo(board, view) && view.zoom > MIN_ZOOM) {
+      view = centerOn(point, Math.max(view.zoom / 2, MIN_ZOOM));
+    }
+    animateViewport(board, view);
   };
 
   const separate = (pins: { point: Point }[]) => {
     const [first] = pins.map(({ point }) => point);
     const spread = Math.max(...pins.map(({ point: [x, y] }) => Math.hypot(x - first[0], y - first[1])));
     const zoom = Math.min((GROUP_REACH * 2) / spread, MAX_ZOOM);
-    if (spread * zoom >= GROUP_REACH && canScrollTo(board, first, zoom)) flyTo(first, zoom);
+    const view = centerOn(first, zoom);
+    if (spread * zoom >= GROUP_REACH && canScrollTo(board, view)) animateViewport(board, view);
     else start();
   };
 
