@@ -140,6 +140,7 @@ type PromptInputSubmitProps = {
   status?: ChatStatus;
   onStop?: () => void;
   className?: string;
+  disabled?: boolean;
   sendTestId?: string;
   stopTestId?: string;
 };
@@ -148,6 +149,7 @@ export const PromptInputSubmit = ({
   status,
   onStop,
   className,
+  disabled,
   sendTestId,
   stopTestId,
 }: PromptInputSubmitProps) => {
@@ -174,7 +176,7 @@ export const PromptInputSubmit = ({
     <Button
       className={className}
       data-testid={sendTestId}
-      disabled={!text.trim()}
+      disabled={disabled || !text.trim()}
       aria-label="Send"
       size="icon-sm"
       type="submit"

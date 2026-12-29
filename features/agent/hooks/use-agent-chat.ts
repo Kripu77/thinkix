@@ -16,13 +16,26 @@ import { loadChat, saveChat, useBoardStore, type Board, type BoardMetadata } fro
 import { saveCanvas } from '@/features/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { focusAndRevealElements } from '@/features/board/utils';
-import type { BoardContext, AskOutput } from '@thinkix/ai';
+import type { AssistantUsage, BoardContext, AskOutput } from '@thinkix/ai';
+import { USAGE_HEADER } from '@thinkix/ai/models';
 import { useAgentStore } from '../agent-store';
 import { describeSelection } from '../selection';
 import type { BoardDirectory } from '../tools/commands';
+import { findElement } from '../tools/element-tree';
 import type { RunToolOutput } from '../tools/result-types';
 
-const TRANSPORT = new DefaultChatTransport({ api: '/api/agent' });
+const TRANSPORT = new DefaultChatTransport({
+  api: '/api/agent',
+  fetch: async (input, init) => {
+    const response = await fetch(input, init);
+    const header = response.headers.get(USAGE_HEADER);
+    if (header) {
+      const usage: AssistantUsage = JSON.parse(header);
+      useAgentStore.setState({ usage });
+    }
+    return response;
+  },
+});
 
 const FINISH_NOTICES: Partial<Record<FinishReason, string>> = {
   'content-filter': 'Claude declined this request. Try wording it differently.',
@@ -381,9 +394,8 @@ export function useAgentChat() {
     const liveBoard = boardRef.current;
     if (!liveBoard || part?.state !== 'output-available') return;
 
-    // The report to the model names every shape, and unlike the drawing itself it outlives a reload.
-    const { text } = part.output as RunToolOutput;
-    focusAndRevealElements(liveBoard, liveBoard.children.filter(({ id }) => text.includes(`:${id} `)));
+    const { elementIds = [] } = part.output as RunToolOutput;
+    focusAndRevealElements(liveBoard, elementIds.flatMap((id) => findElement(liveBoard.children, id)?.element ?? []));
   }, []);
 
   const stopReply = useCallback(() => {

@@ -18,14 +18,15 @@ import {
   TrendUpIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { useAgentStore } from '../agent-store';
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { readAgentConfig, useAgentStore } from '../agent-store';
 import { useAgentChat, type PendingDeletion } from '../hooks/use-agent-chat';
 import { usePaneMorph } from '../hooks/use-pane-morph';
 import { AgentQuestions } from './AgentQuestions';
 import { AgentToolRenderer } from './AgentToolRenderer';
 import { ChatHistory } from './ChatHistory';
 import { DeleteBoardCard } from './DeleteBoardCard';
+import { UsageNotice, formatResetTime } from './UsageNotice';
 import {
   Conversation,
   ConversationContent,
@@ -144,8 +145,7 @@ interface AgentPaneProps {
 }
 
 export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentPaneProps) {
-  const { isOpen: open, askedIds, close, clearAsked } = useAgentStore();
-  const [isConfigured, setIsConfigured] = useState(true);
+  const { isOpen: open, isConfigured, askedIds, usage, close, clearAsked } = useAgentStore();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = usePaneMorph(open);
   const {
@@ -162,6 +162,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
     showDrawing,
   } = useAgentChat();
 
+  const isOutOfRequests = usage?.remaining === 0;
   const isGenerating = status === 'submitted' || status === 'streaming';
   const lastMessage = messages.at(-1);
   const reply = lastMessage?.role === 'assistant' ? lastMessage : undefined;
@@ -178,12 +179,20 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
     if (!open) return;
     promptRef.current?.focus({ preventScroll: true });
     const controller = new AbortController();
-    fetch('/api/agent', { cache: 'no-store', signal: controller.signal })
-      .then((response) => response.json())
-      .then((config: { isConfigured: boolean }) => setIsConfigured(config.isConfigured))
-      .catch(() => undefined);
+    void readAgentConfig(controller.signal);
     return () => controller.abort();
   }, [open]);
+
+  const resetsAt = usage?.resetsAt;
+  useEffect(() => {
+    if (!open || !resetsAt) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => readAgentConfig(controller.signal), resetsAt - Date.now());
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
+  }, [open, resetsAt]);
 
   useEffect(() => {
     if (askedIds.length > 0) promptRef.current?.focus({ preventScroll: true });
@@ -217,10 +226,13 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
 
   const submitPrompt = (rawText: string) => {
     const text = rawText.trim();
-    if (!text || !isConfigured || isGenerating) return false;
+    if (!text || !isConfigured || isGenerating || isOutOfRequests) return false;
     void sendPrompt(text);
     return true;
   };
+
+  let placeholder = askedIds.length > 0 ? 'What should change here?' : 'Ask for a diagram, or a change to this one';
+  if (usage && isOutOfRequests) placeholder = `Ask again at ${formatResetTime(usage)}`;
 
   const resizeTo = (next: number) => onWidthChange?.(Math.min(Math.max(next, MIN_WIDTH), MAX_WIDTH));
 
@@ -332,6 +344,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
               <li key={label}>
                 <Button
                   className="h-20 w-full flex-col items-start justify-between rounded-lg bg-card p-3 text-left text-xs whitespace-normal"
+                  disabled={isOutOfRequests}
                   onClick={() => submitPrompt(prompt)}
                   variant="outline"
                 >
@@ -342,6 +355,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
             ))}
           </ul>
         )}
+        {usage && <UsageNotice usage={usage} />}
         {askedIds.length > 0 && <SelectionNote count={askedIds.length} onClear={clearAsked} />}
         <PromptInput
           className="space-y-0 rounded-lg border border-input transition-colors duration-150 focus-within:border-ring"
@@ -353,12 +367,16 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
             aria-label="Message Thinkix"
             className="max-h-48 min-h-16 [field-sizing:content]"
             data-testid="agent-prompt-textarea"
-            placeholder={askedIds.length > 0 ? 'What should change here?' : 'Ask for a diagram, or a change to this one'}
+            placeholder={placeholder}
             rows={2}
           />
           <div className="flex items-center justify-between p-1.5">
-            <span className="px-1.5 text-xs text-muted-foreground">{MODEL.name}</span>
+            <span className="px-1.5 text-xs text-muted-foreground tabular-nums">
+              {MODEL.name}
+              {usage && ` · ${usage.remaining} left today`}
+            </span>
             <PromptInputSubmit
+              disabled={isOutOfRequests}
               onStop={stop}
               sendTestId="agent-send-button"
               status={status}

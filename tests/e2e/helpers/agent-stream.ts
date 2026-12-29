@@ -18,10 +18,11 @@ export function buildUIMessageStreamBody(chunks: UIMessageChunk[]): string {
 export async function fulfillUIMessageStream(
   route: Route,
   chunks: UIMessageChunk[],
+  headers: Record<string, string> = {},
 ): Promise<void> {
   await route.fulfill({
     body: buildUIMessageStreamBody(chunks),
-    headers: UI_STREAM_HEADERS,
+    headers: { ...UI_STREAM_HEADERS, ...headers },
     status: 200,
   });
 }

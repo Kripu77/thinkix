@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
 import type { AskInput } from '@thinkix/ai';
+import { USAGE_HEADER } from '@thinkix/ai/models';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
 import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
@@ -422,4 +423,56 @@ test('starts the controls and the canvas where they were when it opens', async (
   });
 
   expect(after).toEqual(before);
+});
+
+test.describe('daily requests', () => {
+  test.use({ timezoneId: 'Australia/Sydney' });
+
+  test('counts down as the server says, warns twice, stops at none and starts again after the reset', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-01-01T22:00:00Z') });
+    let usage = { remaining: 7, limit: 40, resetsAt: Date.parse('2026-01-02T00:00:00Z') };
+    await page.route('**/api/agent', (route) => {
+      if (route.request().method() === 'GET') return route.fulfill({ json: { isConfigured: true, usage } });
+      return fulfillUIMessageStream(route, say('Done.'), { [USAGE_HEADER]: JSON.stringify(usage) });
+    });
+    await openBoard(page);
+    await page.keyboard.press(SHORTCUT);
+
+    const pane = page.getByTestId('agent-pane');
+    const notice = page.getByTestId('usage-notice');
+    const announced = pane.getByRole('status');
+    const sendWith = async (remaining: number) => {
+      usage = { ...usage, remaining };
+      await send(page, `Leaves ${remaining}`);
+      await expect(pane.getByText(`${remaining} left today`)).toBeVisible();
+      await expect(page.getByTestId('agent-send-button')).toBeVisible();
+    };
+
+    await expect(pane.getByText('7 left today')).toBeVisible();
+    await expect(notice).toBeHidden();
+
+    await sendWith(6);
+    await expect(notice).toHaveText('6 requests left today. Resets at 11:00 AM.');
+    await expect(announced.filter({ hasText: '85%' })).toHaveCount(1);
+    await sendWith(5);
+    await expect(announced.filter({ hasText: '85%' })).toHaveCount(1);
+
+    await sendWith(2);
+    await expect(announced.filter({ hasText: '95%' })).toHaveCount(1);
+    await sendWith(1);
+    await expect(notice).toHaveText('1 request left today. Resets at 11:00 AM.');
+
+    await sendWith(0);
+    const prompt = page.getByTestId('agent-prompt-textarea');
+    await expect(prompt).toHaveAttribute('placeholder', 'Ask again at 11:00 AM');
+    await prompt.fill('One more');
+    await prompt.press('Enter');
+    await expect(page.getByTestId('agent-send-button')).toBeDisabled();
+    await expect(prompt).toHaveValue('One more');
+
+    usage = { ...usage, remaining: 40, resetsAt: Date.parse('2026-01-03T00:00:00Z') };
+    await page.clock.fastForward('02:00:00');
+    await expect(page.getByTestId('agent-send-button')).toBeEnabled();
+    await expect(notice).toBeHidden();
+  });
 });
