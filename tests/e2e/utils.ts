@@ -10,6 +10,7 @@ export interface SavedBoard {
   viewport: { zoom: number };
   elements: {
     id: string;
+    frameId?: string;
     type: string;
     shape?: string;
     points?: [number, number][];
