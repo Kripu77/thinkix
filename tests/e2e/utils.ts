@@ -51,6 +51,21 @@ export async function drag(page: Page, from: [number, number], to: [number, numb
   await page.mouse.up();
 }
 
+export const getView = (page: Page) =>
+  page.evaluate(() => {
+    const { a, e, f } = document.querySelector<SVGSVGElement>('.board-host-svg')!.getScreenCTM()!;
+    return { zoom: Number(a.toFixed(2)), x: Math.round(e), y: Math.round(f) };
+  });
+
+// Plait leaves the scroll alone when it is less than a pixel off.
+export const expectView = (page: Page, view: Awaited<ReturnType<typeof getView>>) =>
+  expect
+    .poll(async () => {
+      const { zoom, x, y } = await getView(page);
+      return Math.max(Math.abs(zoom - view.zoom) * 100, Math.abs(x - view.x), Math.abs(y - view.y));
+    })
+    .toBeLessThanOrEqual(1);
+
 export function elementCount(page: Page) {
   return page.locator('[data-board="true"]').getAttribute('data-element-count').then(Number);
 }

@@ -1,20 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { MOD, drag, elementCount, openBoard, pickTool } from './utils';
-
-const getView = (page: Page) =>
-  page.evaluate(() => {
-    const { a, e, f } = document.querySelector<SVGSVGElement>('.board-host-svg')!.getScreenCTM()!;
-    return { zoom: Number(a.toFixed(2)), x: Math.round(e), y: Math.round(f) };
-  });
-
-// Plait leaves the scroll alone when it is less than a pixel off.
-const expectView = (page: Page, view: Awaited<ReturnType<typeof getView>>) =>
-  expect
-    .poll(async () => {
-      const { zoom, x, y } = await getView(page);
-      return Math.max(Math.abs(zoom - view.zoom) * 100, Math.abs(x - view.x), Math.abs(y - view.y));
-    })
-    .toBeLessThanOrEqual(1);
+import { MOD, drag, elementCount, expectView, getView, openBoard, pickTool } from './utils';
 
 async function drawTwoFrames(page: Page) {
   await openBoard(page);
