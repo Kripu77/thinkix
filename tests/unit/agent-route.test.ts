@@ -1,6 +1,7 @@
 // The default environment drops cookie headers from a request.
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { USAGE_HEADER } from '@thinkix/ai';
 import { GET, POST } from '@/app/api/agent/route';
 
 const KEY = 'test-key';
@@ -36,9 +37,9 @@ describe('/api/agent', () => {
   });
 
   it('says whether a key is set without revealing it', async () => {
-    expect(await get().json()).toEqual({ isConfigured: true });
+    expect(await (await get()).json()).toEqual({ isConfigured: true });
     vi.stubEnv('ANTHROPIC_API_KEY', ' ');
-    expect(await get().json()).toEqual({ isConfigured: false });
+    expect(await (await get()).json()).toEqual({ isConfigured: false });
     expect((await post({ messages: [userMessage('Hi')] })).status).toBe(503);
   });
 
@@ -131,9 +132,11 @@ describe('/api/agent usage limit', () => {
   const answerStore = async (init?: RequestInit) => {
     const commands: string[][] = JSON.parse(String(init?.body));
     return Response.json(
-      commands.map(([, , , key, limit]) => {
-        used.set(key, (used.get(key) ?? 0) + 1);
-        return { result: [used.get(key), Number(limit)] };
+      commands.map(([, , , key, limit, , amount]) => {
+        const count = (used.get(key) ?? 0) + Number(amount ?? 0);
+        if (amount === undefined) return { result: [Number(limit) - count, Number(limit)] };
+        used.set(key, count);
+        return { result: [count, Number(limit)] };
       }),
     );
   };
@@ -141,18 +144,16 @@ describe('/api/agent usage limit', () => {
     fetchMock.mockImplementation((url, init) =>
       String(url).startsWith(STORE_URL) ? answer(init) : Promise.resolve(Response.json({}, { status: 401 })),
     );
-  const postAs = ({ cookie = '', address = '203.0.113.1' }, body = '{') =>
-    route.POST(
-      new Request('http://localhost/api/agent', {
-        method: 'POST',
-        headers: { cookie, 'x-forwarded-for': address },
-        body,
-      }),
+  // Both are refused as malformed after they are counted, so neither needs an answer.
+  const MESSAGE = JSON.stringify({ messages: [{ role: 'user' }] });
+  const STEP = JSON.stringify({ messages: [{ role: 'assistant' }] });
+  const send = (method: 'GET' | 'POST', { cookie = '', address = '203.0.113.1' }, body?: string) =>
+    route[method](
+      new Request('http://localhost/api/agent', { method, headers: { cookie, 'x-forwarded-for': address }, body }),
     );
-  const visit = async (address?: string) => ({
-    address,
-    cookie: String((await postAs({ address })).headers.get('set-cookie')).split(';')[0],
-  });
+  const postAs = (visitor: { cookie?: string; address?: string }, body = STEP) => send('POST', visitor, body);
+  const visit = async () => ({ cookie: String((await send('GET', {})).headers.get('set-cookie')).split(';')[0] });
+  const readRemaining = async (visitor: { cookie: string }) => (await (await send('GET', visitor)).json()).usage.remaining;
   const usedBy = (kind: string) => [...used].filter(([key]) => key.includes(`:${kind}:`)).map(([, count]) => count);
   const validBody = JSON.stringify({ messages: [userMessage('Hi')] });
   const expectNoModelCall = () =>
@@ -176,19 +177,21 @@ describe('/api/agent usage limit', () => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    vi.useRealTimers();
     fetchMock.mockReset();
   });
 
   it('stops one fast visitor, but neither the rest of their office nor the day for everyone', async () => {
     const visitor = await visit();
-    for (let count = 1; count < 60; count++) expect((await postAs(visitor)).status).toBe(400);
+    for (let count = 0; count < 60; count++) expect((await postAs(visitor)).status).toBe(400);
     const refused = await postAs(visitor, validBody);
 
     expect(refused.status).toBe(429);
     expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
     expect(Number(refused.headers.get('retry-after'))).toBeLessThanOrEqual(600);
     expect(await refused.text()).toContain('too fast');
-    expect(usedBy('day')).toEqual([60]);
+    expect(usedBy('site-steps')).toEqual([60]);
+    expect(await readRemaining(visitor)).toBe(40);
     expect([...used.keys()].join()).not.toContain('203.0.113.1');
     expect((await postAs({})).status).toBe(400);
     expectNoModelCall();
@@ -201,14 +204,48 @@ describe('/api/agent usage limit', () => {
     expectNoModelCall();
   });
 
+  it('gives each visitor 40 messages a day, and counts neither the steps of a reply nor a look at the number', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 0, 1, 1) });
+    const visitor = await visit();
+    for (let sent = 1; sent <= 40; sent++) {
+      // Slow enough for the ten minute limit.
+      vi.setSystemTime(Date.now() + 60_000);
+      const { headers } = await postAs(visitor, MESSAGE);
+      const usage = { remaining: 40 - sent, limit: 40, resetsAt: Date.UTC(2026, 0, 2) };
+      expect(JSON.parse(String(headers.get(USAGE_HEADER)))).toEqual(usage);
+      expect((await postAs(visitor)).status).toBe(400);
+      expect(await readRemaining(visitor)).toBe(40 - sent);
+    }
+
+    const refused = await postAs(visitor, validBody);
+    expect(refused.status).toBe(429);
+    expect(await refused.text()).toContain('today’s requests are used up');
+    expect((await postAs(visitor)).status).toBe(400);
+    vi.setSystemTime(Date.UTC(2026, 0, 2));
+    expect(await readRemaining(visitor)).toBe(40);
+    expectNoModelCall();
+  });
+
+  it('stops faked steps after 200 in a day, and then shows nothing left', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 0, 1, 1) });
+    const visitor = await visit();
+    for (let count = 0; count < 200; count++) {
+      vi.setSystemTime(Date.now() + 60_000);
+      expect((await postAs(visitor)).status).toBe(400);
+    }
+    expect((await postAs(visitor)).status).toBe(429);
+    expect(await readRemaining(visitor)).toBe(0);
+  });
+
   it('stops everyone once the whole site has used up the day', async () => {
     for (let count = 0; count < 1000; count++) {
       expect((await postAs({ address: `visitor-${count}` })).status).toBe(400);
     }
-    const refused = await postAs({ address: 'newcomer' }, validBody);
+    const newcomer = { ...(await visit()), address: 'newcomer' };
+    const refused = await postAs(newcomer, validBody);
 
     expect(refused.status).toBe(429);
-    expect(Number(refused.headers.get('retry-after'))).toBeGreaterThan(0);
+    expect(await readRemaining(newcomer)).toBe(40);
     expect(await refused.text()).toContain('limit for everyone');
     expectNoModelCall();
   });
@@ -237,11 +274,11 @@ describe('/api/agent usage limit', () => {
   });
 
   it.each(['KV_REST_API_URL', 'VISITOR_SECRET'])('stays closed in production until %s is set', async (name) => {
-    const isConfigured = async () => (await route.GET(new Request('http://localhost/api/agent')).json()).isConfigured;
+    const isConfigured = async () => (await (await send('GET', {})).json()).isConfigured;
     expect(await isConfigured()).toBe(true);
     vi.stubEnv(name, '');
     expect(await isConfigured()).toBe(false);
     expect((await postAs({}, validBody)).status).toBe(503);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expectNoModelCall();
   });
 });

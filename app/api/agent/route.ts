@@ -12,11 +12,11 @@ import {
   type UIMessage,
 } from 'ai';
 import { z } from 'zod';
-import { MODEL, toolSchemas, type AskOutput } from '@thinkix/ai';
+import { MODEL, USAGE_HEADER, toolSchemas, type AskOutput } from '@thinkix/ai';
 import { SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
 import { webSearch } from '@thinkix/ai/tools';
 import { resolveVisitor } from '../visitor';
-import { isUsageLimitReady, refuseOverLimit } from './usage-limit';
+import { countStep, isUsageLimitReady, readUsage } from './usage-limit';
 
 const MAX_BODY_LENGTH = 2_000_000;
 const MAX_OUTPUT_TOKENS = 32_000;
@@ -53,7 +53,7 @@ const TOOLS = {
 };
 
 const requestSchema = z.object({
-  messages: z.array(z.unknown()).min(1),
+  messages: z.array(z.looseObject({ role: z.string() })).min(1),
 });
 
 // Anthropic refuses a turn with nothing in it, which is what a reply cut off this early leaves behind.
@@ -102,8 +102,13 @@ function parseJson(body: string): unknown {
 
 export const dynamic = 'force-dynamic';
 
-export function GET(request: Request) {
-  return Response.json({ isConfigured: Boolean(readApiKey() && resolveVisitor(request)) && isUsageLimitReady() });
+export async function GET(request: Request) {
+  const visitor = resolveVisitor(request);
+  if (!visitor || !readApiKey() || !isUsageLimitReady()) return Response.json({ isConfigured: false });
+
+  const response = Response.json({ isConfigured: true, usage: await readUsage(visitor.id) });
+  response.headers.append('Set-Cookie', visitor.setCookie);
+  return response;
 }
 
 export async function POST(request: Request) {
@@ -119,9 +124,6 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
   const apiKey = readApiKey();
   if (!apiKey) return refuse(503, 'Set ANTHROPIC_API_KEY on the server to use the assistant.');
 
-  const refusal = await refuseOverLimit(request, visitorId);
-  if (refusal) return refusal;
-
   const body = await request.text();
   if (body.length > MAX_BODY_LENGTH) {
     return refuse(413, 'This conversation is too long. Start a new chat.');
@@ -130,8 +132,16 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
   const parsed = requestSchema.safeParse(parseJson(body));
   if (!parsed.success) return refuse(400, 'The request is not valid.');
 
+  const { messages } = parsed.data;
+  const { refusal, usage } = await countStep(request, visitorId, messages.at(-1)?.role === 'user');
+  const response = refusal ?? (await streamReply(messages, apiKey, request.signal));
+  if (usage) response.headers.set(USAGE_HEADER, JSON.stringify(usage));
+  return response;
+}
+
+async function streamReply(history: unknown[], apiKey: string, abortSignal: AbortSignal): Promise<Response> {
   const validated = await safeValidateUIMessages({
-    messages: parsed.data.messages,
+    messages: history,
     dataSchemas: { context: boardContextSchema },
   });
   // The AI SDK downloads linked files from this server, so a client could reach private addresses.
@@ -162,7 +172,7 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
     maxOutputTokens: MAX_OUTPUT_TOKENS,
     stopWhen: stepCountIs(MAX_SERVER_STEPS),
     providerOptions: { anthropic: ANTHROPIC_OPTIONS },
-    abortSignal: request.signal,
+    abortSignal,
     onError: () => undefined,
   });
 
