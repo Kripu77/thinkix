@@ -265,14 +265,14 @@ export function getSafeInsertPosition(board: PlaitBoard): [number, number] {
 export function insertElementsSafely(board: PlaitBoard, elements: PlaitElement[]): void {
   if (!elements.length) return;
 
-  const previousCount = board.children.length;
+  const previousIds = new Set(board.children.map(({ id }) => id));
   board.insertFragment(
     { elements: structuredClone(elements) },
     getSafeInsertPosition(board),
     // A paste would put a mind map inside whatever is selected.
     WritableClipboardOperationType.duplicate
   );
-  focusAndRevealElements(board, board.children.slice(previousCount));
+  focusAndRevealElements(board, board.children.filter(({ id }) => !previousIds.has(id)));
 }
 
 export function insertElementDirect(board: PlaitBoard, element: PlaitElement): void {
