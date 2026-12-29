@@ -64,9 +64,9 @@ export class FrameComponent
     current: PlaitPluginElementContext<PlaitElement, PlaitBoard>,
     previous: PlaitPluginElementContext<PlaitElement, PlaitBoard>,
   ): void {
-    if (current.element !== previous.element || current.hasThemeChanged) this.drawSlide();
     if (current.selected || previous.selected) this.drawSelection();
-    // The zoom and the number of a frame change without the frame itself.
+    // The board's theme and zoom, and the number of a frame, change without the frame itself.
+    this.drawSlide();
     this.drawName();
   }
 
