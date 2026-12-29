@@ -26,6 +26,15 @@ export function markSaved(boardId: string, elements: PlaitElement[], theme?: Pla
   if (canvas && !canvas.docId) canvas.doc.markShown(elements, theme);
 }
 
+function readStored(stored: Uint8Array): BoardDoc | undefined {
+  try {
+    const doc = BoardDoc.from(stored);
+    return doc.isSeeded ? doc : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 const isSameContent = (a: unknown[], b: unknown[]) =>
   a.length === b.length && (a as PlaitElement[]).every((element, index) => isSameElement(element, b[index] as PlaitElement));
 
@@ -63,12 +72,12 @@ export async function recordSave(
     return;
   }
   const stored = (await db.syncDocs.get(row.id))?.doc;
-  if (!stored) {
+  const merged = stored && readStored(stored);
+  if (!merged) {
     await stopSyncingBoard(mark);
     return;
   }
 
-  const merged = BoardDoc.from(stored);
   await keepStrayRow(row, mark, merged);
   if (elements) {
     const canvasDoc = openCanvasDoc(row, mark, stored);
@@ -91,8 +100,8 @@ export const openSyncedDoc = (boardId: string, leftRoomId?: string) =>
       db.syncDocs.get(boardId),
     ]);
     if (!row || !mark || !stored) return undefined;
-    const merged = BoardDoc.from(stored.doc);
-    if (!merged.isSeeded) {
+    const merged = readStored(stored.doc);
+    if (!merged) {
       await stopSyncingBoard(mark);
       return undefined;
     }
@@ -282,7 +291,7 @@ export const keepDeletedBoard = (boardId: string) =>
     ]);
     await Promise.all([db.syncMarks.delete(boardId), db.syncDocs.delete(boardId)]);
     if (!row || !mark) return undefined;
-    const doc = stored && BoardDoc.from(stored.doc);
+    const doc = stored && readStored(stored.doc);
     if (doc) await keepStrayRow(row, mark, doc);
     const name = `${row.name} (kept here)`;
     await db.boards.put({ ...row, elements: doc?.read() ?? row.elements, name, isLocalOnly: true, updatedAt: Date.now() });
