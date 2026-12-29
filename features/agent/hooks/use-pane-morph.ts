@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useAgentStore } from '../agent-store';
 
-const BOARD_CONTROLS = '.board-wrapper > .absolute';
+const BOARD_CONTROLS = '[data-moves-with-pane]';
 const LONGEST_SLIDE = 500;
 
 export function usePaneMorph(isOpen: boolean) {
@@ -19,7 +19,6 @@ export function usePaneMorph(isOpen: boolean) {
   );
 
   useLayoutEffect(() => {
-    // The browser shortens a transition that turns back.
     const transitions = (paneRef.current?.getAnimations() ?? []) as CSSTransition[];
     const timing = transitions.find(({ transitionProperty }) => transitionProperty === 'scale')?.effect?.getTiming();
     if (!timing) return;

@@ -38,7 +38,6 @@ async function seed(page: Page, saved: SavedDatabase) {
   );
 }
 
-// A dump of what the release before chats and shared rooms stored.
 test('opens and saves a board drawn before the database was upgraded', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', ({ message }) => errors.push(message));

@@ -1,4 +1,3 @@
-// The default environment drops cookie headers.
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { USAGE_HEADER } from '@thinkix/ai';
@@ -64,7 +63,7 @@ describe('/api/agent', () => {
       stream: true,
       thinking: { type: 'adaptive', display: 'summarized' },
       output_config: { effort: 'medium' },
-      context_management: { edits: [{ type: 'compact_20260112', trigger: { type: 'input_tokens', value: 450_000 } }] },
+      context_management: { edits: [{ type: 'compact_20260112', trigger: { type: 'input_tokens', value: 270_300 } }] },
     });
     expect(body.temperature).toBeUndefined();
     expect(body.tools.map(({ name }: { name: string }) => name)).toEqual(['draw', 'run', 'web_search', 'ask']);

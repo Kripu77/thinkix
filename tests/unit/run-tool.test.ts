@@ -23,7 +23,6 @@ interface MockMindElement extends PlaitElement {
 
 function createTestBoard(elements: PlaitElement[] = []): PlaitBoard {
   const board = withHistory(createBoard(elements, {}));
-  // Like Plait, pasting gives every element a new id.
   board.insertFragment = (fragment) => {
     fragment?.elements?.forEach((element) => {
       board.apply({

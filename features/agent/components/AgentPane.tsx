@@ -10,7 +10,7 @@ import {
   type UIMessage,
 } from 'ai';
 import {
-  FlowArrowIcon,
+  FrameCornersIcon,
   GitForkIcon,
   NotePencilIcon,
   SelectionIcon,
@@ -48,7 +48,7 @@ const MAX_WIDTH = 600;
 const RESIZE_STEP = 24;
 export const DEFAULT_AGENT_WIDTH = 384;
 
-const LEGACY_SETTINGS_KEY = 'thinkix-agent-settings';
+const LEGACY_API_KEY_STORAGE = 'thinkix-agent-settings';
 
 const SUGGESTIONS = [
   {
@@ -64,10 +64,10 @@ const SUGGESTIONS = [
       'Draw a decision flowchart for renting versus buying a home, with decision nodes for finances, lifestyle, location and timeline.',
   },
   {
-    Icon: FlowArrowIcon,
-    label: 'Product launch',
+    Icon: FrameCornersIcon,
+    label: 'Product launch slides',
     prompt:
-      'Draw a product launch flow from research through development, testing, marketing and release, with decision points and the work that runs in parallel.',
+      'Make a short product launch presentation in four frames: the problem, who it is for, the launch plan and how we will measure success. Put one simple diagram in each frame, in that order, so I can present it.',
   },
   {
     Icon: TrendUpIcon,
@@ -186,8 +186,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
   const isWaiting = isGenerating && isBetweenSteps(reply?.parts.at(-1));
 
   useEffect(() => {
-    // Older versions kept the API key in the browser.
-    localStorage.removeItem(LEGACY_SETTINGS_KEY);
+    localStorage.removeItem(LEGACY_API_KEY_STORAGE);
   }, []);
 
   useEffect(() => {
@@ -222,8 +221,8 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
   }, [waitingCardId, paneRef]);
 
   const returnToPrompt = () => {
-    // Focusing after a tap would open the phone keyboard.
-    if (document.activeElement?.matches(':focus-visible')) promptRef.current?.focus();
+    const isUsingKeyboard = document.activeElement?.matches(':focus-visible');
+    if (isUsingKeyboard) promptRef.current?.focus();
   };
 
   const submitAnswer = (toolCallId: string, answers: string[][]) => {
@@ -267,7 +266,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange }: AgentP
       className={cn(
         'fixed inset-y-0 right-0 z-40 flex max-w-full flex-col border-l bg-card text-card-foreground ease-settle max-sm:!w-full',
         'transition-[scale,box-shadow,opacity] [transition-duration:200ms,200ms,80ms]',
-        'origin-[calc(100%-2.4rem)_2.4rem] min-[1100px]:origin-[calc(100%-9rem)_2.4rem] max-sm:origin-[calc(100%-2.4rem)_5.9rem]',
+        'origin-[calc(100%-2.4rem)_2.4rem] min-[1200px]:origin-[calc(100%-9rem)_2.4rem] max-sm:origin-[calc(100%-2.4rem)_5.9rem]',
         !open && 'scale-10 opacity-0 shadow-dialog [transition-delay:0ms,0ms,120ms]',
       )}
       data-testid="agent-pane"

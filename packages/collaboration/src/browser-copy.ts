@@ -7,7 +7,6 @@ interface BrowserCopyEvents {
 }
 
 export function keepBrowserCopy(databaseName: string, ydoc: Y.Doc, { onLoad, onLost }: BrowserCopyEvents): () => void {
-  // A throwing write would break off the Yjs event it runs in.
   const copy = new Y.Doc();
   const storage = new IndexeddbPersistence(databaseName, copy);
 
@@ -34,7 +33,7 @@ export function keepBrowserCopy(databaseName: string, ydoc: Y.Doc, { onLoad, onL
     ydoc.on('update', store);
     store(Y.encodeStateAsUpdate(ydoc));
   });
-  // The only sign that the browser refused to open the database.
+  // Nothing else tells us that the browser refused the database.
   storage.get('').catch(drop);
 
   return stop;

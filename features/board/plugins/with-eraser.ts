@@ -2,14 +2,13 @@ import {
   PlaitBoard,
   PlaitElement,
   throttleRAF,
-  toHostPoint,
-  toViewBoxPoint,
   distanceBetweenPointAndPoint,
   CoreTransforms,
   HIT_DISTANCE_BUFFER,
   type Point,
 } from '@plait/core';
 import { isDrawingMode } from '@plait/common';
+import { toBoardPoint } from '@thinkix/plait-utils';
 import { LaserPointer } from '../utils';
 import { withBoundArrows } from '../utils/bound-arrows';
 import { ERASER_POINTER } from '@/shared/constants';
@@ -36,7 +35,7 @@ export const withEraser = (board: PlaitBoard) => {
   };
 
   const markElementsUpTo = ({ x, y }: PointerEvent) => {
-    const point = toViewBoxPoint(board, toHostPoint(board, x, y));
+    const point = toBoardPoint(board, x, y);
     const from = lastPoint ?? point;
     const steps = Math.max(1, Math.ceil(distanceBetweenPointAndPoint(...from, ...point) / HIT_DISTANCE_BUFFER));
     for (let step = 1; step <= steps; step++) {
@@ -59,7 +58,7 @@ export const withEraser = (board: PlaitBoard) => {
     elementsToDelete.clear();
     if (elementsToRemove.length === 0) return;
 
-    CoreTransforms.removeElements(board, withBoundArrows(board.children, elementsToRemove));
+    CoreTransforms.removeElements(board, withBoundArrows(board, elementsToRemove));
     posthog.capture('elements_deleted', {
       count: elementsToRemove.length,
       element_types: elementsToRemove.map(({ type }) => type),

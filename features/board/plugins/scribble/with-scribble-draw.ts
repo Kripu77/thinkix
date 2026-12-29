@@ -2,11 +2,10 @@ import {
   PlaitBoard,
   Transforms,
   distanceBetweenPointAndPoint,
-  toHostPoint,
-  toViewBoxPoint,
   type Point,
 } from '@plait/core';
 import { isDrawingMode } from '@plait/common';
+import { toBoardPoint } from '@thinkix/plait-utils';
 import { createScribbleElement } from './helpers';
 import { INK_POINTER } from './types';
 import { ScribbleRenderer } from './scribble-renderer';
@@ -28,7 +27,7 @@ export const withScribbleDraw = (board: PlaitBoard) => {
   const addPoint = ({ x, y, pressure, tiltX, tiltY }: PointerEvent): boolean => {
     const point = processor.addPoint([x, y], { pressure, tiltX, tiltY });
     if (!point) return false;
-    currentPath.push(toViewBoxPoint(board, toHostPoint(board, point[0], point[1])));
+    currentPath.push(toBoardPoint(board, ...point));
     return true;
   };
 
@@ -79,7 +78,6 @@ export const withScribbleDraw = (board: PlaitBoard) => {
     pointerUp(event);
   };
 
-  // Fires alone when the pointer is released over a toolbar.
   board.globalPointerUp = (event: PointerEvent) => {
     finishDrawing();
     globalPointerUp(event);

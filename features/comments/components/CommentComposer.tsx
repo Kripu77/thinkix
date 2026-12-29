@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import { ArrowUpIcon, XIcon } from '@phosphor-icons/react';
-import { Button, Hint, Textarea } from '@thinkix/ui';
+import { HintButton, Textarea } from '@thinkix/ui';
 
 const MAX_COMMENT_LENGTH = 5000;
 
@@ -41,17 +41,13 @@ export function CommentComposer({ label, text, autoFocus, isDisabled, onTextChan
         value={text}
       />
       {onCancel && (
-        <Hint label="Cancel">
-          <Button aria-label="Cancel" onClick={onCancel} size="icon-sm" variant="ghost">
-            <XIcon />
-          </Button>
-        </Hint>
+        <HintButton label="Cancel" onClick={onCancel}>
+          <XIcon />
+        </HintButton>
       )}
-      <Hint label="Send" shortcut="↵">
-        <Button aria-label="Send" disabled={!canSend} onClick={send} size="icon-sm">
-          <ArrowUpIcon />
-        </Button>
-      </Hint>
+      <HintButton disabled={!canSend} label="Send" onClick={send} shortcut="↵" variant="default">
+        <ArrowUpIcon />
+      </HintButton>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import {
   CrosshairSimpleIcon,
   CursorIcon,
   EyeIcon,
+  FrameCornersIcon,
   GlobeIcon,
   type Icon as PhosphorIcon,
   MagnifyingGlassIcon,
@@ -47,6 +48,7 @@ const ACTIVITIES: Record<string, Activity> = {
   rm: { Icon: TrashIcon, running: 'Deleting elements', done: 'Deleted elements' },
   echo: { Icon: ChatCircleIcon, running: 'Replying', done: 'Replied to a comment' },
   mv: { Icon: ChatCircleIcon, running: 'Updating a comment', done: 'Updated a comment' },
+  frame: { Icon: FrameCornersIcon, running: 'Making a frame', done: 'Made a frame' },
   select: { Icon: CursorIcon, running: 'Selecting', done: 'Selected elements' },
 };
 const UNKNOWN: Activity = { Icon: CircleDashedIcon, running: 'Working', done: 'Done' };

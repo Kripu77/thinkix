@@ -4,6 +4,7 @@ import { useId, type KeyboardEvent, type ReactNode } from 'react';
 import type { PlaitElement, PlaitTheme } from '@plait/core';
 import { Button, Textarea } from '@thinkix/ui';
 import { BoardPreview } from '@/features/board/components/BoardPreview';
+import { isShortcut } from '@/features/board/utils/keyboard';
 import { PreviewDialog } from './PreviewDialog';
 
 interface ImportDialogProps {
@@ -43,10 +44,9 @@ export function ImportDialog({
   const canInsert = elements.length > 0 && !error && !isPending;
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-      event.preventDefault();
-      if (canInsert) onInsert();
-    }
+    if (!isShortcut('enter', event.nativeEvent)) return;
+    event.preventDefault();
+    if (canInsert) onInsert();
   };
 
   return (

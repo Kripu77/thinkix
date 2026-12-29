@@ -1,11 +1,7 @@
-import {
-  PlaitBoard,
-  toHostPoint,
-  toHostPointFromViewBoxPoint,
-  toScreenPointFromHostPoint,
-  toViewBoxPoint,
-} from '@plait/core';
-import type { CollaborationUser, Cursor } from './types';
+import { PlaitBoard } from '@plait/core';
+import { toClientPoint } from '@thinkix/plait-utils';
+import { readPresence, type Cursor } from './presence';
+import type { CollaborationUser } from './types';
 import { toUser } from './user-identity';
 
 const IDLE_TIMEOUT_MS = 30_000;
@@ -20,14 +16,14 @@ export type RemoteCursors = ReadonlyMap<number, RemoteCursor>;
 
 interface RemotePeer {
   connectionId: number;
-  // Anything in `presence` is only what that browser claims.
   id?: string;
-  presence: { name?: string; cursor?: Cursor | null };
+  presence: unknown;
 }
 
 export function trackRemoteCursors(previous: RemoteCursors, peers: readonly RemotePeer[], now: number): RemoteCursors {
   const next = new Map<number, RemoteCursor>();
-  for (const { connectionId, id, presence: { name, cursor } } of peers) {
+  for (const { connectionId, id, presence } of peers) {
+    const { name, cursor } = readPresence(presence);
     const user = toUser(id, name);
     if (!user || !cursor) continue;
     const known = previous.get(connectionId);
@@ -37,18 +33,10 @@ export function trackRemoteCursors(previous: RemoteCursors, peers: readonly Remo
   return next;
 }
 
-export function toBoardCursor(board: PlaitBoard, clientX: number, clientY: number): Cursor {
-  const [x, y] = toViewBoxPoint(board, toHostPoint(board, clientX, clientY));
-  return { x, y };
-}
-
 export function placeRemoteCursors(board: PlaitBoard, cursors: RemoteCursors, now: number) {
   const frame = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
   return [...cursors].flatMap(([id, { user, cursor, lastMovedAt }]) => {
-    const [clientX, clientY] = toScreenPointFromHostPoint(
-      board,
-      toHostPointFromViewBoxPoint(board, [cursor.x, cursor.y]),
-    );
+    const [clientX, clientY] = toClientPoint(board, cursor.x, cursor.y);
     const x = clientX - frame.left;
     const y = clientY - frame.top;
     const isVisible =

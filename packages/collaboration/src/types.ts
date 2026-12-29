@@ -1,13 +1,7 @@
-// Type aliases, because Liveblocks presence needs an index signature.
 export type CollaborationUser = {
   id: string;
   name: string;
   color: string;
-};
-
-export type Cursor = {
-  x: number;
-  y: number;
 };
 
 export interface BoardElement {

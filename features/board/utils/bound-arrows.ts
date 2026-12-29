@@ -1,19 +1,21 @@
-import { depthFirstRecursion, type PlaitElement } from '@plait/core';
+import { depthFirstRecursion, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { PlaitDrawElement, type PlaitArrowLine } from '@plait/draw';
+
+type Children = Pick<PlaitBoard, 'children'>;
 
 const ENDS = ['source', 'target'] as const;
 
-// Plait throws on an arrow whose shape is gone.
-export function withBoundArrows(children: PlaitElement[], elements: PlaitElement[]): PlaitElement[] {
+function addArrows(board: Children, elements: PlaitElement[], match: 'some' | 'every'): PlaitElement[] {
   const ids = new Set(elements.map(({ id }) => id));
-  const arrows = children.filter(
-    (element) =>
-      !ids.has(element.id) &&
-      PlaitDrawElement.isArrowLine(element) &&
-      ENDS.some((end) => ids.has(element[end].boundId ?? '')),
-  );
+  const arrows = board.children
+    .filter(PlaitDrawElement.isArrowLine)
+    .filter((arrow) => !ids.has(arrow.id) && ENDS[match]((end) => ids.has(arrow[end].boundId ?? '')));
   return [...elements, ...arrows];
 }
+
+export const withBoundArrows = (board: Children, elements: PlaitElement[]) => addArrows(board, elements, 'some');
+
+export const withArrowsBetween = (board: PlaitBoard, elements: PlaitElement[]) => addArrows(board, elements, 'every');
 
 export function detachMissingShapes(elements: PlaitElement[]): PlaitElement[] {
   const ids = new Set<string>();

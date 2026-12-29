@@ -84,7 +84,7 @@ function fillIn(board: PlaitBoard, elements: PlaitElement[], assignments: string
       return [match.element.id, words];
     }),
   );
-  const leftOut = new Set(withBoundArrows(elements, elements.filter(({ id }) => wordsById.get(id) === '')));
+  const leftOut = new Set(withBoundArrows({ children: elements }, elements.filter(({ id }) => wordsById.get(id) === '')));
   return elements.filter((element) => !leftOut.has(element)).map((element) => {
     const words = wordsById.get(element.id);
     return words ? { ...element, ...rewrite(board, element, words) } : element;

@@ -1,5 +1,6 @@
-import { getHitElementByPoint, PlaitBoard, toHostPoint, toViewBoxPoint } from '@plait/core';
+import { getHitElementByPoint, PlaitBoard } from '@plait/core';
 import { BasicShapes, DrawTransforms, editText, type PlaitGeometry } from '@plait/draw';
+import { toBoardPoint } from '@thinkix/plait-utils';
 
 export function withTextTyping(board: PlaitBoard): PlaitBoard {
   const { dblClick, globalPointerUp } = board;
@@ -18,7 +19,7 @@ export function withTextTyping(board: PlaitBoard): PlaitBoard {
 
   board.dblClick = (event) => {
     dblClick(event);
-    const point = toViewBoxPoint(board, toHostPoint(board, event.x, event.y));
+    const point = toBoardPoint(board, event.x, event.y);
     if (PlaitBoard.hasBeenTextEditing(board) || getHitElementByPoint(board, point)) return;
     const countBefore = board.children.length;
     DrawTransforms.insertText(board, point, 'Text');

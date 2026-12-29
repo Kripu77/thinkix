@@ -14,7 +14,7 @@ export function CollaborateButton({ onClick }: CollaborateButtonProps) {
       variant="ghost"
       size="sm"
       onClick={onClick}
-      className={cn(THEME.surface.floating, THEME.toolbar.button, 'h-11 w-auto rounded-xl px-3.5 @max-[1100px]:hidden')}
+      className={cn(THEME.toolbar.floatingButton, 'px-3.5 @max-[1200px]:hidden')}
       data-testid="collaborate-button"
     >
       <UsersIcon />

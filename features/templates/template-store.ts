@@ -15,7 +15,6 @@ interface TemplateStore {
   close: () => void;
 }
 
-// The key that closed the gallery may still be held.
 function ignoreHeldKey(): void {
   const pressedAgain = new AbortController();
   const handleKeyDown = (event: KeyboardEvent) => {

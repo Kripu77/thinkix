@@ -186,10 +186,9 @@ function findById<T extends Element>(svg: SVGSVGElement, attribute: string, valu
 function findNodeElement(svg: SVGSVGElement, node: GraphNode): SVGGraphicsElement | null {
   const byId = findById<SVGGraphicsElement>(svg, 'id', node.domId ?? node.id);
   if (byId) return byId;
-  // Class and state renderers renumber DOM ids between parsing and drawing.
   const stem = (node.domId ?? node.id).replace(/-\d+$/, '');
-  const numbered = new RegExp(`^${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-\\d+$`);
-  return [...svg.querySelectorAll<SVGGraphicsElement>('g.node')].find((element) => numbered.test(element.id)) ?? null;
+  const renumbered = new RegExp(`^${stem.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-\\d+$`);
+  return [...svg.querySelectorAll<SVGGraphicsElement>('g.node')].find((element) => renumbered.test(element.id)) ?? null;
 }
 
 function readEdgePath(svg: SVGSVGElement, edge: GraphEdge): { points: Point[]; curved: boolean } | null {

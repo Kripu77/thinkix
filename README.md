@@ -56,6 +56,24 @@ Copy the template if you want server-backed AI, collaboration, analytics, or web
 cp .env.example .env.local
 ```
 
+### Run Redis Locally (Optional)
+
+With Docker, you can test request limits and replies that survive a reload:
+
+```bash
+docker compose up -d   # start
+docker compose down    # stop, and clear the counts
+```
+
+Then set these in `.env.local`:
+
+```bash
+KV_REST_API_URL=http://localhost:8079
+KV_REST_API_TOKEN=local-only
+```
+
+Once they are set, the assistant needs Redis running. Remove them to work without it.
+
 ### Run the App
 
 ```bash
@@ -135,7 +153,7 @@ bun run test:e2e
 
 ### App Surface
 
-- `app/page.tsx` hosts the main board experience
+- `app/page.tsx` loads the board and its room, and `app/board-layout.tsx` lays out the canvas, the bars and the assistant
 - `app/api/agent` streams AI responses and tool calls
 - `app/api/collaboration/auth` handles collaboration auth
 

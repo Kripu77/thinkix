@@ -18,17 +18,17 @@ export function GridToolbar() {
   const gridConfig = useGridConfig();
   const { type } = gridConfig.config;
 
-  // Mounting a board fires no change event.
   useEffect(() => refreshGrid(board), [board]);
 
   if (state.isMobile) return null;
 
   return (
     <div
+      data-moves-with-pane
       data-testid="canvas-mode-toolbar"
       className={cn(
         THEME.control.container,
-        'absolute right-4 bottom-4 @max-[1100px]:bottom-18',
+        'pointer-events-auto absolute right-4 bottom-4 @max-[1200px]:bottom-18',
       )}
     >
       <DropdownMenu>

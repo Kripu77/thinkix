@@ -73,7 +73,7 @@
 
 :root {
   color-scheme: light;
-  /* Must match DEFAULT_FONT_FAMILY in patches/@plait%2Fcommon, or text is measured in another font. */
+  /* Text is measured with DEFAULT_FONT_FAMILY in patches/@plait%2Fcommon. */
   --board-font: Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Noto Sans',
     'Noto Sans CJK SC', 'Microsoft Yahei', 'Hiragino Sans GB', Arial, sans-serif;
   --background: #ffffff;
@@ -235,7 +235,6 @@
   }
 }
 
-/* The canvas keeps its size until the pane covers the strip it gives up, so it resizes once and out of sight. */
 @keyframes hold-canvas {
   from,
   to {
@@ -272,13 +271,12 @@
   --board-font: 'Shantell Sans', Geist, sans-serif;
 }
 
-/* Plait sizes a mind map's main node for ROOT_TOPIC_FONT_SIZE. */
 .plait-board-container .root > .text .plait-text-container {
   font-size: 18px;
   line-height: 27px;
 }
 
-/* Plait measures text to the pixel but glyphs grow at some zooms, so leave room and centre the lines that are really drawn. */
+/* Glyphs outgrow the width Plait measured at some zooms. */
 .plait-text-container {
   width: calc(100% + 4px) !important;
   height: 100%;
@@ -400,7 +398,7 @@
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
     transition-delay: 0s !important;
   }
 }
@@ -410,7 +408,6 @@
   scrollbar-width: none;
 }
 
-/* Every corner holds a control, so the badge sits above the zoom buttons. */
 #liveblocks-badge {
   bottom: 5rem !important;
   z-index: 10 !important;

@@ -2,7 +2,6 @@ import { uniqueNamesGenerator, adjectives, animals } from 'unique-names-generato
 import type { CollaborationUser } from './types';
 
 const STORAGE_KEY_NAME = 'thinkix:collaboration:name';
-// Earlier versions kept an id here that everyone in a room could see.
 const STORAGE_KEY_OLD_USER = 'thinkix:collaboration:user';
 const STORAGE_KEY_OLD_SECRET = 'thinkix:collaboration:secret';
 

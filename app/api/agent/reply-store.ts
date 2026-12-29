@@ -1,14 +1,12 @@
 import { connectRedis, redisPrefix } from '../redis';
 
-// Each write is one paid command, and how a reply notices a stop.
 const WRITE_EVERY_MS = 2000;
 const READ_EVERY_MS = 1000;
 const SILENT_AFTER_MS = 10_000;
 const RUNNING_SECONDS = 360;
 const KEEP_AFTER_END_SECONDS = 300;
 const CLAIM_SECONDS = RUNNING_SECONDS + KEEP_AFTER_END_SECONDS;
-// In one step, so a stop cannot come between the claim and the list.
-const START_SCRIPT = `
+const ATOMIC_START_SCRIPT = `
 if not redis.call('SET', KEYS[2], 1, 'NX', 'EX', ARGV[2]) then return 0 end
 redis.call('RPUSH', KEYS[1], '')
 redis.call('EXPIRE', KEYS[1], ARGV[1])
@@ -35,7 +33,7 @@ export async function recordReply(
   if (!redis) return undefined;
   const key = keyOf(visitorId, replyId);
   try {
-    const isNew = await redis.eval(START_SCRIPT, [key, claimKeyOf(key)], [RUNNING_SECONDS, CLAIM_SECONDS]);
+    const isNew = await redis.eval(ATOMIC_START_SCRIPT, [key, claimKeyOf(key)], [RUNNING_SECONDS, CLAIM_SECONDS]);
     if (!isNew) return 'refused';
   } catch (error) {
     console.error('[agent] reply store', error);

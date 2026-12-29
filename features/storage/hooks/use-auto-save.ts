@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { PlaitOperation, type PlaitBoard } from '@plait/core';
 import { isSameElement, useOptionalSyncBus, type BoardElement } from '@thinkix/collaboration';
 import { useBoardStore } from '@thinkix/storage';
+import { getHeldCamera } from '@/features/board/utils/camera';
 
 const SAVE_DELAY = 500;
 
@@ -12,16 +13,17 @@ interface UseAutoSaveOptions {
   enabled?: boolean;
 }
 
+const getViewportToSave = (board: PlaitBoard) => getHeldCamera(board) ?? board.viewport;
+
 export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: string) {
   return useBoardStore.getState().saveBoard({
     id: boardId,
     elements: board.children,
-    viewport: board.viewport,
+    viewport: getViewportToSave(board),
     theme: board.theme,
   }, editedInRoomId);
 }
 
-// Plait sets values it already has when a board opens.
 function changesBoard(operation: PlaitOperation): boolean {
   if (operation.type === 'set_node') {
     return JSON.stringify(operation.properties) !== JSON.stringify(operation.newProperties);
@@ -33,7 +35,10 @@ function onBoardChange(board: PlaitBoard, listener: (isOnlyView: boolean) => voi
   const { afterChange } = board;
   board.afterChange = () => {
     afterChange();
-    const changes = board.operations.filter(changesBoard);
+    const isViewHeld = getHeldCamera(board) !== undefined;
+    const changes = board.operations.filter(
+      (operation) => changesBoard(operation) && !(isViewHeld && PlaitOperation.isSetViewportOperation(operation)),
+    );
     if (changes.length > 0) listener(changes.every(PlaitOperation.isSetViewportOperation));
   };
   return () => {
@@ -48,7 +53,6 @@ function isStored(elements: BoardElement[]): boolean {
 
 export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
   const [boardId] = useState(() => useBoardStore.getState().currentBoard?.id);
-  // After a switch the provider briefly holds the previous canvas.
   const [previousCanvas] = useState(board);
   const syncBus = useOptionalSyncBus()?.syncBus;
 
@@ -62,9 +66,8 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     const save = () => {
       clearTimeout(timer);
       timer = undefined;
-      // Another tab may hold newer shapes.
       if (!hasNewContent) {
-        void useBoardStore.getState().saveBoard({ id: boardId, viewport: board.viewport }, editedInRoomId);
+        void useBoardStore.getState().saveBoard({ id: boardId, viewport: getViewportToSave(board) }, editedInRoomId);
         return;
       }
       hasNewContent = false;

@@ -1,6 +1,7 @@
 import { RectangleClient, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { Node, type Descendant } from 'slate';
+import { getFrameRect, isFrame } from '@thinkix/plait-utils';
 import { STICKY_FILL_TO_COLOR } from '@/shared/constants';
 import { getShapeName } from '../drawing/shapes';
 import { resolveLineEnds } from './connection-graph';
@@ -35,6 +36,7 @@ const ELEMENT_REFERENCE_PREFIXES = new Set([
   'mind_child',
   'line',
   'image',
+  'frame',
 ]);
 
 export function normalizeElementReference(reference: string): string {
@@ -72,6 +74,7 @@ export function getTextBody(element: PlaitElement): TextBody | undefined {
 }
 
 export function getElementText(element: PlaitElement): string {
+  if (isFrame(element)) return element.name;
   const body = getTextBody(element);
   return body ? Node.string(body as unknown as Descendant).replace(ICON, '') : '';
 }
@@ -79,7 +82,8 @@ export function getElementText(element: PlaitElement): string {
 function getAnnotations(element: PlaitElement, detail: Detail): string {
   const classId = element.metadata?.classId;
   const group = detail === 'full' && element.groupId;
-  return `${classId ? ` class:${classId}` : ''}${group ? ` group:${group}` : ''}`;
+  const { frameId } = element;
+  return `${classId ? ` class:${classId}` : ''}${group ? ` group:${group}` : ''}${frameId ? ` frame:${frameId}` : ''}`;
 }
 
 function getTextFormatting(element: PlaitElement): string {
@@ -147,6 +151,12 @@ export function serializeElement(
 
   if (element.type === 'geometry') {
     return `${serializeGeometry(element, detail)}${annotations}`;
+  }
+
+  if (isFrame(element)) {
+    const { x, y, width, height } = getFrameRect(element);
+    const size = ` at ${Math.round(x)},${Math.round(y)} size ${Math.round(width)}x${Math.round(height)}`;
+    return `frame:${element.id} "${element.name}"${detail === 'full' ? size : ''}`;
   }
 
   switch (getElementCategory(element)) {

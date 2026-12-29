@@ -28,8 +28,8 @@ import { countStep, isUsageLimitReady, readUsage } from './usage-limit';
 
 const MAX_BODY_BYTES = 4_300_000;
 const MAX_OUTPUT_TOKENS = 32_000;
-const MAX_CONTEXT_TOKENS = 500_000;
-const COMPACT_AT_TOKENS = MAX_CONTEXT_TOKENS * 0.9;
+const MAX_CONTEXT_TOKENS = 318_000;
+const COMPACT_AT_TOKENS = MAX_CONTEXT_TOKENS * 0.85;
 const MAX_SERVER_STEPS = 10;
 const MAX_REPLY_MS = 285_000;
 
@@ -52,7 +52,6 @@ const ANTHROPIC_OPTIONS = {
   },
 } satisfies AnthropicLanguageModelOptions;
 
-// Cached for every visitor, so nothing personal may go in it.
 const INSTRUCTIONS: SystemModelMessage = {
   role: 'system',
   content: SYSTEM_PROMPT,
@@ -88,11 +87,9 @@ const requestSchema = z.object({
 const PART_TYPES = new Set(['text', 'reasoning', 'step-start', 'data-context']);
 const TOOL_STATES = new Set(['input-streaming', 'input-available', 'output-available', 'output-error']);
 
-// The AI SDK fetches linked files and runs tools the client calls approved.
 const isWrittenHere = (part: UIMessage['parts'][number]) =>
   isStaticToolUIPart(part) ? TOOL_STATES.has(part.state) && !part.approval : PART_TYPES.has(part.type);
 
-// Anthropic refuses an empty turn, which a cut-off reply leaves behind.
 const isCutOff = (part: UIMessage['parts'][number]) =>
   (isReasoningUIPart(part) && part.state === 'streaming') || (isTextUIPart(part) && !part.text.trim());
 

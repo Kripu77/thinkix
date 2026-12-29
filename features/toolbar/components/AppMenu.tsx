@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowClockwiseIcon,
   ChatCircleIcon,
@@ -16,6 +16,7 @@ import {
   ListIcon,
   MagnifyingGlassIcon,
   PaletteIcon,
+  PresentationIcon,
   ScribbleIcon,
   SquaresFourIcon,
   TrashIcon,
@@ -69,11 +70,16 @@ import {
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
+import { CursorMenuItems } from '@/features/collaboration/components/cursor-menu-items';
+import { toggleCursors, useCursorVisibility } from '@/features/collaboration/cursor-store';
+import { useIsInTalk, usePresentAction } from '@/features/present';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { ALL_TOOLS, SPONSORS_URL, THEME } from '@/shared/constants';
-import { CommandPalette, type PaletteGroup } from './CommandPalette';
+import { CommandPalette, type PaletteAction, type PaletteGroup } from './CommandPalette';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
+import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { redrawBoard, syncElementsForBoardTheme } from '@/features/board/utils';
+import { isShortcut } from '@/features/board/utils/keyboard';
 import posthog from 'posthog-js';
 
 interface AppMenuProps {
@@ -112,6 +118,9 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const { toggle: toggleCommenting } = useCommentMode();
   const toggleCommentsHidden = useCommentStore((state) => state.toggleHidden);
   const { isHidden: areCommentsHidden } = useCommentMemory();
+  const cursorVisibility = useCursorVisibility();
+  const isInTalk = useIsInTalk();
+  const present = usePresentAction();
   const { state: boardState, setActiveTool, toggleHanddrawn } = useBoardState();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
@@ -187,7 +196,6 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       setIsClearDialogOpen(false);
       const elementCount = board.children.length;
       clearSelectedElement(board);
-      // Old undo steps point at paths that no longer exist.
       board.history = { undos: [], redos: [] };
       redrawBoard(board, listRender, []);
       syncBusContext?.emitLocalChange([]);
@@ -195,24 +203,37 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       posthog.capture('board_cleared', { element_count: elementCount });
     });
 
-  const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
+  const handleShortcut = (event: KeyboardEvent) => {
     const openPalette = () => setIsPaletteOpen((open) => !open);
-    const handler = { k: openPalette, o: handleOpenFile, s: handleSaveFile }[event.key.toLowerCase()];
+    const handlers = { k: openPalette, o: handleOpenFile, s: handleSaveFile };
+    const handler = Object.entries(handlers).find(([key]) => isShortcut(key, event))?.[1];
     if (!handler) return;
     event.preventDefault();
     if (!isBusy && !event.repeat) void handler();
-  });
-
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => handleShortcut(event);
-    window.addEventListener('keydown', listener);
-    return () => window.removeEventListener('keydown', listener);
-  }, []);
+  };
+  useWindowKeys(handleShortcut, { isOff: isInTalk });
 
   const currentThemeMode = getBoardThemeMode(board.theme);
   const currentThemeLabel =
     BOARD_THEME_OPTIONS.find((theme) => theme.value === currentThemeMode)?.label ?? 'Light';
+
+  const areCursorsHidden = cursorVisibility === 'hidden';
+  const presentAction: PaletteAction = {
+    id: 'present',
+    label: present.hint,
+    icon: <PresentationIcon />,
+    hint: '⌘↵',
+    keywords: ['slides', 'talk', 'frames'],
+    run: present.run,
+  };
+  const cursorsAction: PaletteAction = {
+    id: 'cursors',
+    label: areCursorsHidden ? 'Show cursors' : 'Hide cursors',
+    icon: areCursorsHidden ? <EyeIcon /> : <EyeSlashIcon />,
+    hint: '⇧V',
+    keywords: ['people', 'pointers'],
+    run: toggleCursors,
+  };
 
   const paletteGroups: PaletteGroup[] = [
     {
@@ -227,6 +248,8 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           hint: '⇧C',
           run: toggleCommentsHidden,
         },
+        ...(present.isReady ? [presentAction] : []),
+        ...(collaborationContext ? [cursorsAction] : []),
         {
           id: 'handdrawn',
           label: boardState.handdrawn ? 'Turn off hand-drawn style' : 'Turn on hand-drawn style',
@@ -408,6 +431,13 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               ))}
             </DropdownMenuSubContent>
           </DropdownMenuSub>
+
+          {collaborationContext && (
+            <>
+              <DropdownMenuSeparator />
+              <CursorMenuItems />
+            </>
+          )}
 
           <DropdownMenuSeparator />
 

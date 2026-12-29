@@ -23,7 +23,6 @@ const leavesOf = (element: PlaitElement) => (element.data?.topic ?? element.text
 
 describe('text transforms', () => {
   beforeEach(() => {
-    // findPath reads maps that only a mounted board fills.
     vi.spyOn(PlaitBoard, 'findPath').mockImplementation((board, element) => [
       board.children.findIndex(({ id }) => id === element.id),
     ]);

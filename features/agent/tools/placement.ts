@@ -1,9 +1,8 @@
 import {
-  BoardTransforms,
   getElementsInGroupByElement,
-  PlaitBoard,
   RectangleClient,
   Transforms,
+  type PlaitBoard,
   type PlaitElement,
   type Point,
 } from '@plait/core';
@@ -42,21 +41,6 @@ export function findFreePosition(board: PlaitBoard, width: number, height: numbe
     }
   }
   return [Math.max(...occupied.map((area) => area.x + area.width)) + GAP, 0];
-}
-
-export function panToElement(board: PlaitBoard, element: PlaitElement): void {
-  if (!element.points?.length) return;
-  const [centerX, centerY] = RectangleClient.getCenterPointByPoints(element.points);
-
-  try {
-    const { width, height } = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
-    const { zoom } = board.viewport;
-    BoardTransforms.updateViewport(board, [
-      centerX - width / zoom / 2,
-      centerY - height / zoom / 2,
-    ]);
-  } catch {
-  }
 }
 
 export function moveTo(board: PlaitBoard, element: PlaitElement, [x, y]: Point) {

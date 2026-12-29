@@ -1,4 +1,4 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 
 export const MOD = process.platform === 'darwin' ? 'Meta' : 'Control';
 
@@ -7,9 +7,10 @@ const SHAPES_MENU = ['rectangle', 'ellipse', 'diamond', 'triangle', 'roundRectan
 export interface SavedBoard {
   id: string;
   name: string;
-  viewport: { zoom: number };
+  viewport: { zoom: number; origination?: [number, number] };
   elements: {
     id: string;
+    frameId?: string;
     type: string;
     shape?: string;
     points?: [number, number][];
@@ -50,6 +51,21 @@ export async function drag(page: Page, from: [number, number], to: [number, numb
   await page.mouse.up();
 }
 
+export const getView = (page: Page) =>
+  page.evaluate(() => {
+    const { a, e, f } = document.querySelector<SVGSVGElement>('.board-host-svg')!.getScreenCTM()!;
+    return { zoom: Number(a.toFixed(2)), x: Math.round(e), y: Math.round(f) };
+  });
+
+// Plait leaves the scroll alone when it is less than a pixel off.
+export const expectView = (page: Page, view: Awaited<ReturnType<typeof getView>>) =>
+  expect
+    .poll(async () => {
+      const { zoom, x, y } = await getView(page);
+      return Math.max(Math.abs(zoom - view.zoom) * 100, Math.abs(x - view.x), Math.abs(y - view.y));
+    })
+    .toBeLessThanOrEqual(1);
+
 export function elementCount(page: Page) {
   return page.locator('[data-board="true"]').getAttribute('data-element-count').then(Number);
 }
@@ -70,3 +86,38 @@ export function savedBoards(page: Page): Promise<SavedBoard[]> {
       }),
   );
 }
+
+interface Corners {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+export async function drawFrames(page: Page): Promise<Corners[]> {
+  for (const x of [300, 700]) {
+    await pickTool(page, 'Frame');
+    await drag(page, [x, 250], [x + 320, 430]);
+    await page.keyboard.press('Enter');
+  }
+  const readFrames = async () =>
+    (await savedBoards(page)).flatMap(({ elements }) => elements).filter(({ type }) => type === 'frame');
+  await expect.poll(async () => (await readFrames()).length).toBe(2);
+  return (await readFrames()).map(({ points }) => {
+    const [[left, top], [right, bottom]] = points!;
+    return { left, top, right, bottom };
+  });
+}
+
+export const expectFitted = (bar: Locator, frame: Corners) =>
+  expect
+    .poll(() =>
+      bar.evaluate((element, { left, top, right, bottom }) => {
+        const toScreen = document.querySelector<SVGSVGElement>('.board-host-svg')!.getScreenCTM()!;
+        const start = new DOMPoint(left, top).matrixTransform(toScreen);
+        const end = new DOMPoint(right, bottom).matrixTransform(toScreen);
+        const isInside = start.x > -2 && start.y > -2 && end.x < innerWidth + 2 && end.y < element.getBoundingClientRect().top;
+        return isInside && Math.max((end.x - start.x) / innerWidth, (end.y - start.y) / innerHeight) > 0.7;
+      }, frame),
+    )
+    .toBe(true);

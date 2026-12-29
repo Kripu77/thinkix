@@ -3,7 +3,7 @@ import type { AskInput } from '@thinkix/ai';
 import { USAGE_HEADER } from '@thinkix/ai/models';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
-import { FAKE_ROOM, fakeLiveblocks } from './helpers/liveblocks';
+import { fakeLiveblocks, openRoom } from './helpers/liveblocks';
 import { drag, elementCount, openBoard, pickTool, savedBoards } from './utils';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
@@ -24,10 +24,12 @@ const DRAWING = `flow
     b: Done
   a -> b`;
 
-const draw = (drawing: string): UIMessageChunk[] => [
+const draw = (...drawings: string[]): UIMessageChunk[] => [
   { type: 'start' },
   { type: 'start-step' },
-  { type: 'tool-input-available', input: { drawing }, toolCallId: 'draw', toolName: 'draw' },
+  ...drawings.map((drawing, index): UIMessageChunk => (
+    { type: 'tool-input-available', input: { drawing }, toolCallId: `draw-${index}`, toolName: 'draw' }
+  )),
   { type: 'finish-step' },
   { type: 'finish', finishReason: 'tool-calls' },
 ];
@@ -145,6 +147,28 @@ test('centres a label that nearly fits on fewer lines, in a box that is no talle
   expect(texts).toHaveLength(2);
   for (const { offset } of texts) expect(offset).toBeLessThan(2);
   expect(Math.min(...texts.map(({ spare }) => spare))).toBeLessThan(8);
+});
+
+test('frames several drawings made in one step, which are then presented in order', async ({ page }) => {
+  await openPane(page, async (route, turn) => {
+    const { messages } = route.request().postDataJSON();
+    const texts = messages.at(-1).parts.map(({ output }: { output?: { text: string } }) => output?.text);
+    const find = (label: string) => texts.join('\n').match(new RegExp(`\\w+:([\\w-]+)[^\\n]*"${label}`))?.[1];
+    const frames = `frame "Problem" ${find('Start')} ${find('Done')} && frame "Success" ${find('Paid teams')}`;
+    await fulfillUIMessageStream(route, [draw(DRAWING, 'mind Success\n  - Paid teams'), run(frames), say('Framed.')][turn - 1]);
+  });
+  await send(page, 'Make two slides');
+  await expect(page.getByTestId('agent-message-list')).toContainText('Framed.');
+  await expect(page.locator('.frame-name')).toHaveText(['1Problem', '2Success']);
+
+  const [{ elements }] = await savedBoards(page);
+  const [problem, success] = elements.filter(({ type }) => type === 'frame');
+  expect(problem.points![1][0]).toBeLessThan(success.points![0][0]);
+  const loose = elements.filter(({ type, frameId }) => !frameId && type !== 'frame' && type !== 'group');
+  expect(loose).toEqual([]);
+
+  await page.getByTestId('present-button').click();
+  await expect(page.getByTestId('talk-bar')).toContainText('1 / 2Problem');
 });
 
 test('draws while the reply is still arriving, keeps it when stopped, and undoes it in one go', async ({ page }) => {
@@ -443,7 +467,7 @@ test('cannot name the other boards while this one is shared', async ({ page }) =
   await send(page, 'Make a board');
   await expect(page.getByTestId('agent-message-list')).toContainText('Made it.');
 
-  await page.goto(`/?room=${FAKE_ROOM}`);
+  await openRoom(page);
   await page.getByTestId('agent-toggle').click();
   await page.getByRole('button', { name: 'New chat' }).click();
   await send(page, 'What boards do I have?');
@@ -471,7 +495,7 @@ test('lists every page of a shared board’s comments', async ({ page }) => {
     lastRequest = JSON.stringify(route.request().postDataJSON().messages.at(-1));
     await fulfillUIMessageStream(route, turn === 1 ? run('ls comments') : say('Read them.'));
   });
-  await page.goto(`/?room=${FAKE_ROOM}`);
+  await openRoom(page);
   await page.getByTestId('agent-toggle').click();
   await send(page, 'What do people say?');
   await expect(page.getByTestId('agent-message-list')).toContainText('Read them.');

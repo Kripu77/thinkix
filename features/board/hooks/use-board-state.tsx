@@ -100,7 +100,6 @@ export function BoardProvider({ children }: BoardProviderProps) {
  
       if (tool === 'image') {
         selectImage(currentBoard, 400, async ({ url: temporaryUrl, ...size }) => {
-          // The picker's blob URL dies with the page.
           const url = await readFileAsURL(await (await fetch(temporaryUrl)).blob());
           URL.revokeObjectURL(temporaryUrl);
           DrawTransforms.insertImage(currentBoard, { url, ...size });

@@ -8,13 +8,7 @@ import {
   deleteFragment,
   duplicateElements,
 } from '@plait/core';
-import {
-  cn, Button } from '@thinkix/ui';
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from '@thinkix/ui';
+import { Button, cn } from '@thinkix/ui';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -35,57 +29,15 @@ import {
   THEME,
 } from '@/shared/constants';
 import { keepBoardFocus } from './keep-board-focus';
+import { ToolbarButton } from './ToolbarButton';
 import { useToolShortcuts } from './use-tool-shortcuts';
-
-interface ToolbarButtonProps {
-  label: string;
-  shortcut?: string;
-  isMobile: boolean;
-  isActive?: boolean;
-  className?: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}
-
-function ToolbarButton({
-  label,
-  shortcut,
-  isMobile,
-  isActive,
-  className,
-  onClick,
-  children,
-}: ToolbarButtonProps) {
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          className={cn(THEME.toolbar.button, isActive && THEME.toolbar.buttonSelected, className)}
-          aria-label={label}
-          aria-pressed={isActive}
-          onPointerDown={keepBoardFocus}
-          onClick={onClick}
-        >
-          {children}
-        </Button>
-      </TooltipTrigger>
-      {!isMobile && (
-        <TooltipContent side="bottom">
-          {label}
-          {shortcut && <kbd className="ml-2 font-sans opacity-60">{shortcut}</kbd>}
-        </TooltipContent>
-      )}
-    </Tooltip>
-  );
-}
 
 export function BoardToolbar() {
   const board = useBoard();
   const { state, setActiveTool, toggleHanddrawn } = useBoardState();
   const { activeTool, handdrawn, isMobile } = state;
   const { isPlacing } = useCommentMode();
+  const buttonProps = { isHintOff: isMobile, onPointerDown: keepBoardFocus };
   useToolShortcuts();
 
   const selectedElements = getSelectedElements(board);
@@ -97,7 +49,7 @@ export function BoardToolbar() {
       key={tool.id}
       label={tool.label}
       shortcut={tool.shortcut}
-      isMobile={isMobile}
+      {...buttonProps}
       isActive={activeTool === tool.id && !isPlacing}
       onClick={() => setActiveTool(tool.id)}
     >
@@ -106,7 +58,7 @@ export function BoardToolbar() {
   );
 
   return (
-      <div className="absolute inset-x-0 top-4 z-50 mx-auto w-fit max-w-[calc(100cqw-1rem)]">
+      <div className="pointer-events-auto min-w-0" data-moves-with-pane>
         <div className={cn(THEME.toolbar.container, 'no-scrollbar max-w-full overflow-x-auto')} data-testid="board-toolbar">
           {BASIC_TOOLS.map(renderTool)}
 
@@ -158,7 +110,7 @@ export function BoardToolbar() {
 
           <ToolbarButton
             label="Hand-drawn style"
-            isMobile={isMobile}
+            {...buttonProps}
             isActive={handdrawn}
             onClick={toggleHanddrawn}
           >
@@ -177,14 +129,14 @@ export function BoardToolbar() {
               <div className={THEME.toolbar.separator} />
               <ToolbarButton
                 label="Duplicate"
-                isMobile={isMobile}
+                {...buttonProps}
                 onClick={() => duplicateElements(board)}
               >
                 <CopyIcon className={THEME.toolbar.icon} />
               </ToolbarButton>
               <ToolbarButton
                 label="Delete"
-                isMobile={isMobile}
+                {...buttonProps}
                 className="hover:bg-destructive/10 hover:text-destructive"
                 onClick={() => deleteFragment(board)}
               >

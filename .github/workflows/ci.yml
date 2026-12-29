@@ -45,7 +45,6 @@ jobs:
 
   e2e:
     name: E2E Tests
-    # The installed Playwright has no browsers for newer Ubuntu images.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     env:

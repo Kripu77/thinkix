@@ -1,8 +1,9 @@
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlaitBoard } from '@plait/core';
-import { CursorOverlay, useCursorTracking } from '@thinkix/collaboration';
-import { placeRemoteCursors, toBoardCursor, trackRemoteCursors } from '../src/remote-cursors';
+import { CursorOverlay, useSharedCursor } from '@thinkix/collaboration';
+import { toBoardPoint } from '@thinkix/plait-utils';
+import { placeRemoteCursors, trackRemoteCursors } from '../src/remote-cursors';
 
 const { liveblocks } = vi.hoisted(() => ({
   liveblocks: { others: [] as unknown[], updateMyPresence: vi.fn() },
@@ -46,6 +47,7 @@ describe('cursors', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.spyOn(PlaitBoard, 'isAlive').mockReturnValue(true);
     vi.spyOn(PlaitBoard, 'getBoardContainer').mockImplementation((b) => geometry.get(b)!.container as HTMLDivElement);
     vi.spyOn(PlaitBoard, 'getViewportContainer').mockImplementation((b) => geometry.get(b)!.container);
     vi.spyOn(PlaitBoard, 'getHost').mockImplementation((b) => geometry.get(b)!.host);
@@ -67,7 +69,7 @@ describe('cursors', () => {
   });
 
   it('sends board coordinates, then null once the pointer leaves the page', () => {
-    renderHook(() => useCursorTracking(board));
+    renderHook(() => useSharedCursor(board));
     container.dispatchEvent(new PointerEvent('pointermove', { clientX: 210, clientY: 120, bubbles: true }));
     vi.advanceTimersByTime(20);
     expect(liveblocks.updateMyPresence).toHaveBeenLastCalledWith({ cursor: { x: 200, y: 100 } });
@@ -79,7 +81,7 @@ describe('cursors', () => {
   });
 
   it('sends the new board point when the board pans under a still pointer', () => {
-    renderHook(() => useCursorTracking(board));
+    renderHook(() => useSharedCursor(board));
     container.dispatchEvent(new PointerEvent('pointermove', { clientX: 210, clientY: 120, bubbles: true }));
     scroll.left = 40;
     container.dispatchEvent(new Event('scroll'));
@@ -102,6 +104,7 @@ describe('cursors', () => {
     ['a cleared cursor', { cursor: null }],
     ['a peer without a name yet', { name: undefined }],
     ['a peer whose name is not text', { name: { a: 1 } }],
+    ['a cursor that is not a point', { cursor: { x: '5', y: null } }],
   ])('ignores %s', (_name, presence) => {
     expect(trackRemoteCursors(new Map(), [peer(5, presence)], 0).size).toBe(0);
   });
@@ -111,15 +114,15 @@ describe('cursors', () => {
     ['a zoomed desktop', { frame: new DOMRect(0, 60, 1600, 900), zoom: 0.5, viewBox: { x: -300, y: -40 } }],
     ['a panned board', { frame: new DOMRect(8, 8, 900, 700), zoom: 1, viewBox: { x: 0, y: 0 }, scroll: { left: 150, top: 80 } }],
   ])('shows the peer at the same board point on %s', (_name, receiverGeometry) => {
-    const cursor = toBoardCursor(board, 410, 320);
+    const [x, y] = toBoardPoint(board, 410, 320);
     const { board: receiver } = createFakeBoard(receiverGeometry);
     const { frame, zoom, viewBox, scroll: pan = { left: 0, top: 0 } } = { scroll: undefined, ...receiverGeometry };
 
-    const [placed] = placeRemoteCursors(receiver, trackRemoteCursors(new Map(), [peer(0, { cursor })], 0), 0);
+    const [placed] = placeRemoteCursors(receiver, trackRemoteCursors(new Map(), [peer(0, { cursor: { x, y } })], 0), 0);
 
-    expect(cursor).toEqual({ x: 300, y: 200 });
+    expect([x, y]).toEqual([300, 200]);
     expect(placed).toMatchObject({ x: (300 - viewBox.x) * zoom - pan.left, y: (200 - viewBox.y) * zoom - pan.top });
-    expect(toBoardCursor(receiver, placed.x + frame.x, placed.y + frame.y)).toEqual(cursor);
+    expect(toBoardPoint(receiver, placed.x + frame.x, placed.y + frame.y)).toEqual([x, y]);
   });
 
   it('leaves out cursors outside the visible board', () => {
@@ -127,7 +130,7 @@ describe('cursors', () => {
   });
 
   it('overlay drops an idle cursor on its own', () => {
-    render(<CursorOverlay board={board} cursors={trackRemoteCursors(new Map(), [peer(150)], Date.now())} />);
+    render(<CursorOverlay board={board} showsNames cursors={trackRemoteCursors(new Map(), [peer(150)], Date.now())} />);
     expect(screen.queryByText('Swift Fox')).not.toBeNull();
 
     act(() => void vi.advanceTimersByTime(36_000));

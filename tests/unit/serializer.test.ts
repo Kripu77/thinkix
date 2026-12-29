@@ -58,6 +58,16 @@ describe('serializeElement', () => {
     ],
     [branch, 'mind:m2 "Branch" children:1', 'mind:m2\n  root: "Branch"\n  children: 1\n    - mind:m3 "Leaf"'],
     [element('i', 'image', { points: POINTS }), 'image:i', 'image:i at 100,200 size 200x200'],
+    [
+      element('f', 'frame', { name: 'Kick off', order: 'a0', points: POINTS }),
+      'frame:f "Kick off"',
+      'frame:f "Kick off" at 100,200 size 200x200',
+    ],
+    [
+      shape('s', 'In', { points: POINTS, frameId: 'f' }),
+      'shape:s rectangle "In" frame:f',
+      'shape:s rectangle "In" at 100,200 size 200x200 frame:f',
+    ],
     [line('l', 'a', 'b'), 'line:l id:a -> id:b', 'line:l id:a -> id:b'],
     [line('l'), 'line:l (unconnected)', 'line:l (unconnected)'],
   ])('serializes %j', (target, summary, full) => {
@@ -166,6 +176,12 @@ describe('a board read as laid out', () => {
         'text:alsoLeft "Also left"',
         'mind:map "Ideas" children:0',
       ],
+    ],
+    [
+      'a slide: what the frame holds',
+      [element('f', 'frame', { name: 'Kick off', order: 'a0', ...at(1900, -100, 500, 300) }), ...flow],
+      '“Kick off” and 1 diagram',
+      ['frame:f "Kick off"', '  shape:a rectangle "a"', '  shape:b rectangle "b"', 'line:l id:a -> id:b'],
     ],
     ['an empty board', [], '', ['']],
   ])('reads %s', (_, elements, row, lines) => {

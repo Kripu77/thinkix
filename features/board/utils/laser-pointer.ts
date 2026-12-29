@@ -13,13 +13,12 @@ import {
 
 const MIN_TRAIL_POINTS = 3;
 
-export class LaserPointer {
+export class LaserTrail {
   private track: IOriginalPointData[] = [];
   private canvas: HTMLCanvasElement | null = null;
   private frameId: number | null = null;
-  private listeners = new AbortController();
 
-  public init(board: PlaitBoard): void {
+  public init(board: PlaitBoard): HTMLElement {
     this.destroy();
 
     const boardContainer = PlaitBoard.getBoardContainer(board);
@@ -31,14 +30,10 @@ export class LaserPointer {
     container.appendChild(canvas);
 
     this.canvas = canvas;
-    this.listeners = new AbortController();
-    container.addEventListener('pointermove', this.handlePointerMove, {
-      signal: this.listeners.signal,
-    });
+    return container;
   }
 
   public destroy(): void {
-    this.listeners.abort();
     if (this.frameId !== null) cancelAnimationFrame(this.frameId);
     this.canvas?.remove();
     this.canvas = null;
@@ -46,12 +41,17 @@ export class LaserPointer {
     this.track = [];
   }
 
-  private handlePointerMove = (event: PointerEvent): void => {
+  public add(clientX: number, clientY: number): void {
     if (!this.canvas) return;
     const { x, y } = this.canvas.getBoundingClientRect();
-    this.track.push({ x: event.clientX - x, y: event.clientY - y, time: Date.now() });
+    this.track.push({ x: clientX - x, y: clientY - y, time: Date.now() });
     this.frameId ??= requestAnimationFrame(this.draw);
-  };
+  }
+
+  public clear(): void {
+    this.track = [];
+    this.frameId ??= requestAnimationFrame(this.draw);
+  }
 
   private draw = (): void => {
     this.frameId = null;
@@ -59,7 +59,6 @@ export class LaserPointer {
     if (!this.canvas || !context) return;
 
     const ratio = window.devicePixelRatio || 1;
-    // Assigning the size also clears the canvas.
     this.canvas.width = this.canvas.clientWidth * ratio;
     this.canvas.height = this.canvas.clientHeight * ratio;
     context.scale(ratio, ratio);
@@ -84,4 +83,22 @@ export class LaserPointer {
     context.arc(point.x, point.y, 5, 0, Math.PI * 2);
     context.fill();
   };
+}
+
+export class LaserPointer extends LaserTrail {
+  private listeners = new AbortController();
+
+  public override init(board: PlaitBoard): HTMLElement {
+    const container = super.init(board);
+    this.listeners = new AbortController();
+    container.addEventListener('pointermove', ({ clientX, clientY }) => this.add(clientX, clientY), {
+      signal: this.listeners.signal,
+    });
+    return container;
+  }
+
+  public override destroy(): void {
+    this.listeners.abort();
+    super.destroy();
+  }
 }

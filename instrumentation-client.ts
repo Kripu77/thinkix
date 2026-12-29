@@ -1,6 +1,5 @@
 import posthog from "posthog-js";
 
-// The room id is the only key to a shared board, so keep it out of analytics.
 const removeRoomId = (text: string) => text.replace(/(room(?:Id)?=|\/rooms\/)[\w-]+/gi, '$1removed');
 
 const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
@@ -11,7 +10,6 @@ if (posthogKey) {
     ui_host: "https://us.posthog.com",
     defaults: "2026-01-30",
 
-    // Feature flag requests skip before_send.
     mask_personal_data_properties: true,
     custom_personal_data_properties: ["room"],
     before_send: (event) => {

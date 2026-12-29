@@ -3,17 +3,17 @@ import {
   type PlaitElement,
   type Point,
   type Viewport,
-  BoardTransforms,
+  RectangleClient,
   Transforms,
   PlaitBoard as PlaitBoardStatic,
   PlaitElement as PlaitElementStatic,
   getBoundingRectangleByElements,
   getRectangleByElements,
-  getViewportOrigination,
   WritableClipboardOperationType,
 } from '@plait/core';
 import { createLogger } from '@thinkix/shared';
 import { withBoundArrows } from './bound-arrows';
+import { centerCamera, fitCamera, getHeldCamera, glideTo, prefersStill } from './camera';
 
 const logger = createLogger('utils:insertion');
 
@@ -22,38 +22,13 @@ const FOCUS_PADDING = 96;
 const MIN_FOCUS_ZOOM = 0.18;
 const SCREEN_EDGE = 16;
 const TOOLBAR_HEIGHT = 72;
-const VIEWPORT_ANIMATION_DURATION = 360;
 
-const viewportAnimations = new WeakMap<PlaitBoard, AbortController>();
 const revealScheduleFrames = new WeakMap<PlaitBoard, number>();
-
-interface ViewportTarget {
-  origination: [number, number];
-  zoom: number;
-}
-
-interface RectLike {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
-function cancelFrame(
-  frameMap: WeakMap<PlaitBoard, number>,
-  board: PlaitBoard
-): void {
-  const frameId = frameMap.get(board);
-  if (frameId !== undefined) {
-    cancelAnimationFrame(frameId);
-    frameMap.delete(board);
-  }
-}
 
 function getElementsRectangle(
   board: PlaitBoard,
   elements: PlaitElement[]
-): RectLike | null {
+): RectangleClient | null {
   if (!elements.length) return null;
 
   try {
@@ -76,105 +51,10 @@ function getElementsRectangle(
   }
 }
 
-export function calculateFocusedViewport(
-  bounds: RectLike,
-  container: Pick<DOMRect, 'width' | 'height'>,
-  currentZoom: number,
-  padding: number = FOCUS_PADDING
-): ViewportTarget | null {
-  if (
-    !Number.isFinite(bounds.width) ||
-    !Number.isFinite(bounds.height) ||
-    bounds.width <= 0 ||
-    bounds.height <= 0 ||
-    !Number.isFinite(container.width) ||
-    !Number.isFinite(container.height) ||
-    container.width <= 0 ||
-    container.height <= 0
-  ) {
-    return null;
-  }
-
-  const paddedWidth = bounds.width + padding * 2;
-  const paddedHeight = bounds.height + padding * 2;
-  const fitZoom = Math.min(
-    container.width / paddedWidth,
-    container.height / paddedHeight,
-    1
-  );
-  const zoom = Math.max(
-    MIN_FOCUS_ZOOM,
-    Math.min(currentZoom, fitZoom)
-  );
-  const centerX = bounds.x + bounds.width / 2;
-  const centerY = bounds.y + bounds.height / 2;
-
-  return {
-    origination: [
-      centerX - container.width / (2 * zoom),
-      centerY - container.height / (2 * zoom),
-    ],
-    zoom,
-  };
-}
-
-export function animateViewport(
-  board: PlaitBoard,
-  target: ViewportTarget,
-  duration = VIEWPORT_ANIMATION_DURATION,
-): void {
-  viewportAnimations.get(board)?.abort();
-
-  const startOrigination = getViewportOrigination(board) ?? [0, 0];
-  const startZoom = board.viewport.zoom;
-  const deltaX = target.origination[0] - startOrigination[0];
-  const deltaY = target.origination[1] - startOrigination[1];
-  const deltaZoom = target.zoom - startZoom;
-  const startTime = performance.now();
-
-  const isThere = Math.abs(deltaX) < 1 && Math.abs(deltaY) < 1 && Math.abs(deltaZoom) < 0.01;
-  if (isThere || prefersStill()) {
-    BoardTransforms.updateViewport(board, target.origination, target.zoom);
-    return;
-  }
-
-  const animation = new AbortController();
-  const { signal } = animation;
-  viewportAnimations.set(board, animation);
-  const container = PlaitBoardStatic.getBoardContainer(board);
-  container.addEventListener('wheel', () => animation.abort(), { passive: true, signal });
-  container.addEventListener('pointerdown', () => animation.abort(), { signal });
-
-  const tick = (now: number) => {
-    if (signal.aborted) return;
-    const progress = Math.min(
-      1,
-      (now - startTime) / duration
-    );
-    const eased = 1 - Math.pow(1 - progress, 3);
-
-    BoardTransforms.updateViewport(
-      board,
-      [
-        startOrigination[0] + deltaX * eased,
-        startOrigination[1] + deltaY * eased,
-      ],
-      startZoom + deltaZoom * eased
-    );
-
-    if (progress < 1) requestAnimationFrame(tick);
-    else animation.abort();
-  };
-
-  requestAnimationFrame(tick);
-}
-
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const REVEAL_MS = 520;
 const STROKE_MS = 600;
 const GLIDE_MS = 520;
-
-const prefersStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function drawStrokes(group: SVGGElement, delay: number): void {
   for (const path of group.querySelectorAll('path')) {
@@ -245,34 +125,40 @@ export function animateEdit(board: PlaitBoard, before: PlaitElement[], edited: P
   const moved = board.children.filter(({ id, points }) => previous.has(id) && previous.get(id) !== points);
   // The glide has to start before Plait shows the change.
   requestAnimationFrame(() => {
-    animateElements([], withBoundArrows(board.children, moved).map((element) => ({ element, from: previous.get(element.id) })));
+    animateElements([], withBoundArrows(board, moved).map((element) => ({ element, from: previous.get(element.id) })));
     if (moved.includes(edited) || !PlaitElementStatic.hasMounted(edited)) return;
     PlaitElementStatic.getElementG(edited).animate([{ opacity: 0.3 }, { opacity: 1 }], { duration: REVEAL_MS / 2, easing: EASE_OUT });
   });
 }
 
 export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'width' | 'height'>): Viewport {
-  const clear = { width: container.width - SCREEN_EDGE * 2, height: container.height - TOOLBAR_HEIGHT * 2 };
   const bounds = getElementsRectangle(drawn, drawn.children);
-  const fitted = bounds && calculateFocusedViewport(bounds, clear, 1, 0);
-  return (fitted && calculateFocusedViewport(bounds, container, fitted.zoom, 0)) ?? { zoom: 1 };
+  if (!bounds) return { zoom: 1 };
+  const clear = { width: container.width - SCREEN_EDGE * 2, height: container.height - TOOLBAR_HEIGHT * 2 };
+  const { zoom } = fitCamera(bounds, clear, { minZoom: MIN_FOCUS_ZOOM, maxZoom: 1 });
+  return centerCamera(RectangleClient.getCenterPoint(bounds), container, zoom);
 }
 
 export function focusBounds(
   board: PlaitBoard,
-  bounds: RectLike,
+  bounds: RectangleClient,
   duration?: number,
   maxZoom = board.viewport.zoom,
-): RectLike | undefined {
+): RectangleClient | undefined {
+  if (getHeldCamera(board)) return undefined;
   const container = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
-  const target = calculateFocusedViewport(bounds, container, maxZoom);
-  if (!target) return undefined;
-  animateViewport(board, target, duration);
+  const sizes = [bounds.width, bounds.height, container.width, container.height];
+  if (!sizes.every((size) => Number.isFinite(size) && size > 0)) return undefined;
+  const target = fitCamera(RectangleClient.inflate(bounds, FOCUS_PADDING * 2), container, {
+    minZoom: MIN_FOCUS_ZOOM,
+    maxZoom: Math.min(maxZoom, 1),
+  });
+  glideTo(board, target, duration);
   const { origination: [x, y], zoom } = target;
   return { x, y, width: container.width / zoom, height: container.height / zoom };
 }
 
-function flashBounds(board: PlaitBoard, bounds: RectLike): void {
+function flashBounds(board: PlaitBoard, bounds: RectangleClient): void {
   if (typeof document === 'undefined') return;
 
   const host = PlaitBoardStatic.getElementHost(board);
@@ -335,7 +221,7 @@ export function focusAndRevealElements(
     return;
   }
 
-  cancelFrame(revealScheduleFrames, board);
+  cancelAnimationFrame(revealScheduleFrames.get(board) ?? 0);
 
   const schedule = () => {
     const targetElements = elements.filter((element) =>

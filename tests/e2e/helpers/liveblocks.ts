@@ -1,17 +1,20 @@
-import type { BrowserContext, Page, WebSocketRoute } from '@playwright/test';
+import { expect, type BrowserContext, type Page, type WebSocketRoute } from '@playwright/test';
 
-export const FAKE_ROOM = 'fake-room';
+const FAKE_ROOM = 'fake-room';
 const PAGE_SIZE = 50;
 const THREAD_METADATA_UPDATED = 401;
 const COMMENT_CREATED = 402;
 const COMMENT_EDITED = 403;
 const THREAD_DELETED = 407;
 const THREAD_UPDATED = 408;
-const ROOM_STATE = 104;
-const YDOC = 300;
+export const UPDATE_PRESENCE = 100;
+export const USER_JOINED = 101;
+export const ROOM_STATE = 104;
+export const YDOC = 300;
+const OWN_ACTOR = 1;
 const EMPTY_YDOC = { update: 'AAA=', stateVector: 'AA==' };
 const VISITOR_ID = 'anon_visitor';
-const SCOPES = ['room:write', 'comments:write'];
+export const SCOPES = ['room:write', 'comments:write'];
 
 function createToken(uid: string, room: string) {
   const payload = { k: 'acc', uid, perms: { [room]: SCOPES }, iat: 0, exp: 4_000_000_000 };
@@ -25,22 +28,39 @@ type Thread = { id: string; resolved: boolean; metadata: Record<string, unknown>
 export const texts = ({ comments }: Thread) =>
   comments.map(({ body }) => body?.content.map(({ children }) => children.map(({ text }) => text).join('')).join('\n'));
 
+export async function openRoom(page: Page) {
+  await page.goto(`/?room=${FAKE_ROOM}`);
+  const status = page.getByTestId('collaboration-status-text').or(page.getByLabel(/Just you|online/));
+  await expect(status.filter({ visible: true })).toBeVisible();
+  await expect(page.locator('[data-board="true"]')).toBeVisible();
+}
+
 export async function fakeLiveblocks(page: Page | BrowserContext) {
   const threads: Thread[] = [];
-  const room = { threads, isRefusing: false, isLosingAnswers: false, isNextPageFailing: false, addThread, removeThread, setOffline };
+  const room = { threads, isRefusing: false, isLosingAnswers: false, isNextPageFailing: false, addThread, removeThread, setOffline, addPeer, changePeer };
   const sockets = new Set<WebSocketRoute>();
   const usedIds = new Set<string>();
   let isOffline = false;
 
-  const announce = (type: number, threadId: string) => {
-    for (const socket of sockets) socket.send(JSON.stringify({ type, threadId }));
+  const send = (message: object) => {
+    for (const socket of sockets) socket.send(JSON.stringify(message));
   };
+  const announce = (type: number, threadId: string) => send({ type, threadId });
 
   function setOffline(offline: boolean) {
     isOffline = offline;
     if (!offline) return;
     for (const socket of sockets) void socket.close();
     sockets.clear();
+  }
+
+  function addPeer(actor: number, presence: object) {
+    send({ type: USER_JOINED, actor, id: `anon_${actor}`, info: {}, scopes: SCOPES });
+    send({ type: UPDATE_PRESENCE, actor, data: presence, targetActor: OWN_ACTOR });
+  }
+
+  function changePeer(actor: number, presence: object) {
+    send({ type: UPDATE_PRESENCE, actor, data: presence });
   }
 
   function addThread(id: string, authorName: string, text: string, metadata: object, extra: Partial<Thread> = {}) {
@@ -67,7 +87,7 @@ export async function fakeLiveblocks(page: Page | BrowserContext) {
     if (isOffline) return void ws.close();
     sockets.add(ws);
     ws.onClose(() => void sockets.delete(ws));
-    ws.send(JSON.stringify({ type: ROOM_STATE, actor: 1, nonce: 'n', scopes: SCOPES, users: {}, meta: {} }));
+    ws.send(JSON.stringify({ type: ROOM_STATE, actor: OWN_ACTOR, nonce: 'n', scopes: SCOPES, users: {}, meta: {} }));
     ws.onMessage((message) => {
       if (message === 'ping') return ws.send('pong');
       for (const { type } of JSON.parse(String(message))) {

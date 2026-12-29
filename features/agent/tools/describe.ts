@@ -1,4 +1,5 @@
 import type { PlaitElement } from '@plait/core';
+import { isFrame } from '@thinkix/plait-utils';
 import { pluralize } from './commands/command';
 import { readOutline, walkParts, type Drawing } from './outline';
 import { getElementCategory, getElementName, getTextBody } from './serializer';
@@ -13,6 +14,7 @@ const NOUNS: Record<string, string> = {
   shape: 'shape',
   line: 'line',
   image: 'image',
+  frame: 'frame',
 };
 
 const listWords = new Intl.ListFormat('en');
@@ -43,7 +45,8 @@ function getTitle({ parts }: Drawing): PlaitElement | undefined {
 }
 
 export function describeBoard(elements: PlaitElement[]): string {
-  const drawings = readOutline(elements).filter(({ parts }) => parts.length > 0);
+  const frames = elements.filter(isFrame);
+  const drawings = readOutline(elements.filter((element) => !isFrame(element))).filter(({ parts }) => parts.length > 0);
   const titles = drawings.flatMap((drawing) => getTitle(drawing) ?? []);
   const untitled = drawings.filter((drawing) => !getTitle(drawing));
   const diagrams = untitled.filter(({ arrows }) => arrows.length > 0);
@@ -53,6 +56,7 @@ export function describeBoard(elements: PlaitElement[]): string {
 
   const names = titles.slice(0, MAX_TITLES).map((title) => describeElements([title]));
   if (titles.length > MAX_TITLES) names.push(`${titles.length - MAX_TITLES} more`);
+  if (frames.length > 0) names.push(describeElements(frames));
   if (diagrams.length > 0) names.push(pluralize(diagrams.length, 'diagram'));
   names.push(...(loose.length === 1 ? [describeElements(loose)] : countElements(loose)));
   return listWords.format(names);

@@ -1,4 +1,5 @@
 import { PlaitBoard, getViewportOrigination, type Point, type RectangleClient } from '@plait/core';
+import { mixRects, prefersStill } from '@/features/board/utils/camera';
 
 const DOT_SPACING = 20;
 const MIN_SCREEN_SPACING = 14;
@@ -27,19 +28,9 @@ function getDistance([x, y]: Point, rect: RectangleClient): number {
   return Math.hypot(dx, dy);
 }
 
-function ease(from: RectangleClient, to: RectangleClient, amount: number): RectangleClient {
-  const mix = (a: number, b: number) => a + (b - a) * amount;
-  return {
-    x: mix(from.x, to.x),
-    y: mix(from.y, to.y),
-    width: mix(from.width, to.width),
-    height: mix(from.height, to.height),
-  };
-}
-
 export class DrawingField {
   private canvas = document.createElement('canvas');
-  private isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private isStill = prefersStill();
   private targets = new Map<string, RectangleClient>();
   private shapes = new Map<string, RectangleClient>();
   private landed = new Set<string>();
@@ -109,7 +100,7 @@ export class DrawingField {
     context.setTransform(scale, 0, 0, scale, -originX * scale, -originY * scale);
 
     for (const [key, rect] of this.shapes) {
-      this.shapes.set(key, ease(rect, this.targets.get(key)!, this.isStill ? 1 : FOLLOW));
+      this.shapes.set(key, mixRects(rect, this.targets.get(key)!, this.isStill ? 1 : FOLLOW));
     }
     const view = { x: originX, y: originY, width: clientWidth / zoom, height: clientHeight / zoom };
     this.drawDots(context, view, zoom, now);
@@ -153,7 +144,6 @@ export class DrawingField {
     const travelled = this.isStill ? span / 2 : (now * SHEEN_SPEED) % span;
     const at = this.area.x - SHEEN_WIDTH + travelled;
     const sheen = context.createLinearGradient(at - SHEEN_WIDTH / 2, this.area.y, at + SHEEN_WIDTH / 2, this.area.y + SHEEN_WIDTH * 0.4);
-    // Plain transparent is black underneath, which leaves grey edges.
     sheen.addColorStop(0, `rgb(from ${this.colors.ochre} r g b / 0)`);
     sheen.addColorStop(0.3, this.colors.ochre);
     sheen.addColorStop(0.55, this.colors.gold);

@@ -128,7 +128,6 @@ const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
       reportChange();
       return;
     }
-    // An undo or another person changed this text, so it is no step to undo.
     PlaitHistoryBoard.withMerging(board, () => PlaitHistoryBoard.withoutSaving(board, reportChange));
   };
 
