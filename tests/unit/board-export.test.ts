@@ -119,6 +119,19 @@ describe('board export', () => {
     expect(downloads).toHaveLength(1);
   });
 
+  it.each([['svg', exportAsSvg], ['png', (board: PlaitBoard) => exportAsPng(board, true)], ['jpg', exportAsJpg]])(
+    'puts what is in a selected frame in the %s',
+    async (_, exportBoard) => {
+      const frame = { id: 'f', type: 'frame', name: 'f', order: 'a0', points: [[0, 0], [9, 9]] } as PlaitElement;
+      const [member, other] = [{ id: 'in', frameId: 'f' }, { id: 'out' }] as PlaitElement[];
+      vi.mocked(getSelectedElements).mockReturnValueOnce([frame, member]);
+      vi.spyOn(PlaitElement, 'getElementG').mockReturnValue(document.createElement('g') as never);
+      const second = { id: 'second', frameId: 'f' } as PlaitElement;
+      await exportBoard(createBoard({}, 'default', [frame, member, second, other]));
+      expect(vi.mocked(toSvgData).mock.lastCall?.[1]?.elements).toEqual([frame, member, second]);
+    },
+  );
+
   it('exports an empty board at a usable size', async () => {
     const svg = await exportedSvg(createBoard({ type: 'dot' }, 'default', []));
     expect(svg.getAttribute('viewBox')).toBe('0 0 1200 800');

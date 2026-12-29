@@ -119,6 +119,7 @@
       "name": "@thinkix/file-utils",
       "version": "0.0.1",
       "dependencies": {
+        "@thinkix/frames": "workspace:*",
         "@thinkix/shared": "workspace:*",
         "browser-fs-access": "^0.38.0",
         "html-to-image": "1.11.13",
