@@ -11,11 +11,7 @@ import {
 } from '@plait/core';
 import { toBoardCursor } from '@thinkix/collaboration';
 import type { CommentPlace } from '@thinkix/collaboration/comments';
-
-export interface View {
-  origination: Point;
-  zoom: number;
-}
+import type { Camera } from '@thinkix/frames';
 
 function attach(board: PlaitBoard, point: Point, element?: PlaitElement): CommentPlace {
   const [x, y] = point;
@@ -50,7 +46,8 @@ export function toPoint(board: PlaitBoard, { x, y, elementId, offsetX = 0, offse
   return rotatePointsByElement([point], element)?.[0] ?? point;
 }
 
-export function canScrollTo(board: PlaitBoard, { origination: [x, y], zoom }: View): boolean {
+/** The board scrolls only one screen past its elements, which is less of it the closer you zoom. */
+export function canScrollTo(board: PlaitBoard, { origination: [x, y], zoom }: Camera): boolean {
   const [left, top, width, height] = calcNewViewBox(board, zoom);
   const screen = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
   const isInWidth = x >= left && x + screen.width / zoom <= left + width;

@@ -10,7 +10,7 @@ import {
   getRectangleByElements,
   WritableClipboardOperationType,
 } from '@plait/core';
-import type { Camera } from '@thinkix/frames';
+import { centerCamera, type Camera, type Rect } from '@thinkix/frames';
 import { createLogger } from '@thinkix/shared';
 import { getHeldCamera, glideTo, prefersStill } from './camera';
 
@@ -24,17 +24,10 @@ const TOOLBAR_HEIGHT = 72;
 
 const revealScheduleFrames = new WeakMap<PlaitBoard, number>();
 
-interface RectLike {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-
 function getElementsRectangle(
   board: PlaitBoard,
   elements: PlaitElement[]
-): RectLike | null {
+): Rect | null {
   if (!elements.length) return null;
 
   try {
@@ -58,7 +51,7 @@ function getElementsRectangle(
 }
 
 export function calculateFocusedViewport(
-  bounds: RectLike,
+  bounds: Rect,
   container: Pick<DOMRect, 'width' | 'height'>,
   currentZoom: number,
   padding: number = FOCUS_PADDING
@@ -87,16 +80,7 @@ export function calculateFocusedViewport(
     MIN_FOCUS_ZOOM,
     Math.min(currentZoom, fitZoom)
   );
-  const centerX = bounds.x + bounds.width / 2;
-  const centerY = bounds.y + bounds.height / 2;
-
-  return {
-    origination: [
-      centerX - container.width / (2 * zoom),
-      centerY - container.height / (2 * zoom),
-    ],
-    zoom,
-  };
+  return centerCamera([bounds.x + bounds.width / 2, bounds.y + bounds.height / 2], container, zoom);
 }
 
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -179,10 +163,10 @@ export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'w
 /** Glides to `bounds` and returns the part of the board that will be in view. A talk keeps its own view. */
 export function focusBounds(
   board: PlaitBoard,
-  bounds: RectLike,
+  bounds: Rect,
   duration?: number,
   maxZoom = board.viewport.zoom,
-): RectLike | undefined {
+): Rect | undefined {
   if (getHeldCamera(board)) return undefined;
   const container = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
   const target = calculateFocusedViewport(bounds, container, maxZoom);
@@ -192,7 +176,7 @@ export function focusBounds(
   return { x, y, width: container.width / zoom, height: container.height / zoom };
 }
 
-function flashBounds(board: PlaitBoard, bounds: RectLike): void {
+function flashBounds(board: PlaitBoard, bounds: Rect): void {
   if (typeof document === 'undefined') return;
 
   const host = PlaitBoardStatic.getElementHost(board);

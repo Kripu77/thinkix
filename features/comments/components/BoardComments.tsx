@@ -14,6 +14,7 @@ import {
 } from '@plait/core';
 import { observeBoardGeometry, useOptionalSyncBus } from '@thinkix/collaboration';
 import type { CommentPlace, CommentThread } from '@thinkix/collaboration/comments';
+import { centerCamera } from '@thinkix/frames';
 import { cn } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
@@ -21,7 +22,7 @@ import { glideTo } from '@/features/board/utils';
 import type { BoardComments as Comments } from '../board-comments';
 import { useCommentMemory } from '../comment-memory';
 import { NEW_COMMENT, isCommentOpen, useCommentStore } from '../comment-store';
-import { canScrollTo, groupByDistance, toPlace, toPoint, type View } from '../place';
+import { canScrollTo, groupByDistance, toPlace, toPoint } from '../place';
 import { getNewestTime } from '../unread';
 import { useCommentMode } from '../use-comment-mode';
 import { CommentComposer } from './CommentComposer';
@@ -180,27 +181,25 @@ function CommentLayer({ isShown }: { isShown: boolean }) {
     open(comments.createThread(place, text));
   };
 
-  const centerOn = ([x, y]: Point, zoom: number): View => {
-    const { width, height } = (area ?? PlaitBoard.getBoardContainer(board)).getBoundingClientRect();
-    return { origination: [x - width / zoom / 2, y - height / zoom / 2], zoom };
-  };
+  const centerOn = (point: Point, zoom: number) =>
+    centerCamera(point, (area ?? PlaitBoard.getBoardContainer(board)).getBoundingClientRect(), zoom);
 
   const showThread = (thread: CommentThread) => {
     open(thread.id);
     const point = toPoint(board, thread.place);
-    let view = centerOn(point, Math.min(Math.max(board.viewport.zoom, READABLE_ZOOM.min), READABLE_ZOOM.max));
-    while (!canScrollTo(board, view) && view.zoom > MIN_ZOOM) {
-      view = centerOn(point, Math.max(view.zoom / 2, MIN_ZOOM));
+    let camera = centerOn(point, Math.min(Math.max(board.viewport.zoom, READABLE_ZOOM.min), READABLE_ZOOM.max));
+    while (!canScrollTo(board, camera) && camera.zoom > MIN_ZOOM) {
+      camera = centerOn(point, Math.max(camera.zoom / 2, MIN_ZOOM));
     }
-    glideTo(board, view);
+    glideTo(board, camera);
   };
 
   const separate = (pins: { point: Point }[]) => {
     const [first] = pins.map(({ point }) => point);
     const spread = Math.max(...pins.map(({ point: [x, y] }) => Math.hypot(x - first[0], y - first[1])));
     const zoom = Math.min((GROUP_REACH * 2) / spread, MAX_ZOOM);
-    const view = centerOn(first, zoom);
-    if (spread * zoom >= GROUP_REACH && canScrollTo(board, view)) glideTo(board, view);
+    const camera = centerOn(first, zoom);
+    if (spread * zoom >= GROUP_REACH && canScrollTo(board, camera)) glideTo(board, camera);
     else start();
   };
 
