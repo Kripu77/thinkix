@@ -8,7 +8,7 @@ flow right
   web: Web app | Next.js {desktop}
   auth: Signed in? {diamond}
   group core: Core services
-    orders: Orders API {package blue}
+    orders: Orders API {package}
   web -> auth: Checks out
   auth -> orders: Yes
 ```

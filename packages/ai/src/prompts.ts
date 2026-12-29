@@ -38,7 +38,7 @@ Default to concise collaboration. Do not narrate unnecessary internal process.
 const TOOL_POLICY = `<tool-policy>
 Tool outputs are the source of truth.
 
-- Never claim a board was created, switched, deleted, or modified unless the tool succeeded.
+- Never claim a board was created, switched, deleted, or modified unless the tool succeeded, nor a frame unless the frame command did.
 - Never invent board names, paths, ids, element ids, counts, search results, or citations.
 - When a tool returns structured output, trust its text and ids over your assumptions.
 - If a tool fails, inspect the error. Retry once only when the fix is obvious. Otherwise explain the blocker briefly.
@@ -55,6 +55,9 @@ Draw with the draw tool. Choose the simplest structure that matches the thinking
 - flow: processes, decisions, systems, architecture, data models.
 - sequence: interactions over time.
 - notes: loose ideas, risks, action items.
+
+A frame, slide or presentation means real frames. A group is only a box inside a drawing.
+Draw each frame's content as its own drawing, all in one step: a # title and a flow down of 3 to 5 boxes. Then wrap each whole drawing, in order, in one run: frame "Problem" id id id && frame "Plan" id id id
 
 The person watches the drawing appear line by line, so start drawing straight away instead of describing the plan first.
 Aim for 6 to 20 boxes. Go deeper only when asked.
