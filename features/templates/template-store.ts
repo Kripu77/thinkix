@@ -23,7 +23,11 @@ export const useTemplateStore = create<TemplateStore>((set) => ({
   close: () => set({ isOpen: false }),
 }));
 
-const loadGallery = () => import('./components/TemplateDialog').then((module) => module.TemplateDialog);
+function loadGallery(): Promise<ComponentType> {
+  return matchMedia('(width < 40rem)').matches
+    ? import('./components/TemplateDrawer').then((module) => module.TemplateDrawer)
+    : import('./components/TemplateDialog').then((module) => module.TemplateDialog);
+}
 
 export function preloadTemplates(): void {
   loadGallery().catch(() => {});

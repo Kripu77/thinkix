@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import templates from '../../features/templates/templates.json' with { type: 'json' };
 import { createSharedRoom } from './helpers/shared-room';
 import { drag, elementCount, MOD, openAppMenu, openBoard, pickTool, savedBoards } from './utils';
@@ -165,4 +165,54 @@ test('adds a template to a shared board, where an empty board shows no button', 
   await guest.keyboard.press(`${MOD}+z`);
   await expect.poll(() => elementCount(host)).toBe(0);
   await expect(startButton(host)).toHaveCount(0);
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  async function dragDown(page: Page, target: Locator, distance: number) {
+    const { x, y, width, height } = (await target.boundingBox())!;
+    const touch = await page.context().newCDPSession(page);
+    const move = (type: 'touchStart' | 'touchMove', offset: number) =>
+      touch.send('Input.dispatchTouchEvent', { type, touchPoints: [{ x: x + width / 2, y: y + height / 2 + offset }] });
+    await move('touchStart', 0);
+    for (let step = 1; step <= 8; step++) await move('touchMove', (distance * step) / 8);
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+
+  test('chooses with one tap, inserts the Full version, and closes when the preview is dragged down', async ({ page }) => {
+    await openBoard(page);
+    await startButton(page).tap();
+    await expect(preview(page)).toContainText('Saturday market');
+    const search = gallery(page).getByRole('combobox');
+    await expect(search).not.toBeFocused();
+    const insert = gallery(page).getByRole('button', { name: 'Insert on board' });
+
+    await search.tap();
+    await search.fill('kanban');
+    await expect(preview(page)).toHaveCount(0);
+    await expect(insert).toHaveCount(0);
+    await search.press('Enter');
+    await expect(insert).toBeEnabled();
+    await expect(search).not.toBeFocused();
+    expect(await elementCount(page)).toBe(0);
+
+    await search.tap();
+    await search.fill('retro');
+    await option(page, 'Team retro').tap();
+    await expect(preview(page)).toContainText('How did this month go?');
+    await gallery(page).getByRole('radio', { name: 'Full' }).tap();
+    await expect(preview(page)).toContainText('April retro');
+    await insert.tap();
+    await expect(gallery(page)).toHaveCount(0);
+    await expect.poll(() => elementCount(page)).toBe(113);
+
+    await openFromMenu(page);
+    // A trial tap waits until the drawer has stopped sliding.
+    await insert.tap({ trial: true });
+    await dragDown(page, preview(page), 450);
+    await expect(gallery(page)).toHaveCount(0);
+    await expect(page.getByTestId('app-menu-button')).toBeFocused();
+    expect(await elementCount(page)).toBe(113);
+  });
 });

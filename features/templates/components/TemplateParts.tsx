@@ -9,15 +9,24 @@ import {
 } from '@thinkix/ui';
 import { BoardPreview } from '@/features/board/components/BoardPreview';
 import { TEMPLATE_ICONS } from '../icons';
-import { getBoardFile, TEMPLATES } from '../list';
+import { getBoardFile, TEMPLATES, type Version } from '../list';
 import { loadBoard } from '../load-board';
 import type { TemplateChoice } from '../use-template-choice';
 
 const GROUPS = [...new Set(TEMPLATES.map(({ group }) => group))];
 
-export function TemplateList({ version }: Pick<TemplateChoice, 'version'>) {
+interface TemplateListProps {
+  version: Version;
+  onSelect?: () => void;
+}
+
+export function TemplateList({ version, onSelect }: TemplateListProps) {
   return (
-    <CommandList className="max-h-none min-h-0 flex-1">
+    <CommandList
+      className="max-h-none min-h-0 flex-1 overscroll-contain"
+      // Search would lose focus before the click, and the list would move away under the finger.
+      onMouseDown={(event) => event.preventDefault()}
+    >
       <CommandEmpty>Nothing found.</CommandEmpty>
       {GROUPS.map((group) => (
         <CommandGroup heading={group} key={group}>
@@ -27,6 +36,7 @@ export function TemplateList({ version }: Pick<TemplateChoice, 'version'>) {
               <CommandItem
                 key={template.id}
                 keywords={[template.name, group, template.keywords]}
+                onSelect={onSelect}
                 onPointerEnter={() => void loadBoard(getBoardFile(template, version))}
                 value={template.id}
               >
@@ -38,6 +48,15 @@ export function TemplateList({ version }: Pick<TemplateChoice, 'version'>) {
         </CommandGroup>
       ))}
     </CommandList>
+  );
+}
+
+export function TemplateAbout({ about, template }: TemplateChoice) {
+  return (
+    <>
+      <span className="sr-only">{template?.name}. </span>
+      {about}
+    </>
   );
 }
 
@@ -70,10 +89,10 @@ export function VersionToggle({ setVersion, template, version }: TemplateChoice)
   if (!template?.full) return null;
   return (
     <ToggleGroup aria-label="Version" className="flex gap-0.5" onValueChange={setVersion} value={version}>
-      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs" value="simple">
+      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs max-sm:h-11 max-sm:text-sm" value="simple">
         Simple
       </ToggleGroupItem>
-      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs" value="full">
+      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs max-sm:h-11 max-sm:text-sm" value="full">
         Full
       </ToggleGroupItem>
     </ToggleGroup>

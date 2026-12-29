@@ -5,12 +5,12 @@ import { Button, Command, CommandInput } from '@thinkix/ui';
 import { PreviewDialog } from '@/features/dialogs/components/PreviewDialog';
 import { useTemplateStore } from '../template-store';
 import { useTemplateChoice } from '../use-template-choice';
-import { TemplateList, TemplatePreview, VersionToggle } from './TemplateParts';
+import { TemplateAbout, TemplateList, TemplatePreview, VersionToggle } from './TemplateParts';
 
 export function TemplateDialog() {
   const { isOpen, opener, close } = useTemplateStore();
   const choice = useTemplateChoice();
-  const { about, actionLabel, applyTemplate, choose, elements, id, isPending, template, version } = choice;
+  const { actionLabel, applyTemplate, choose, elements, id, isPending, version } = choice;
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
@@ -30,12 +30,7 @@ export function TemplateDialog() {
       description="Everything in them can be moved, edited or deleted."
       preview={<TemplatePreview {...choice} />}
       isPending={isPending}
-      status={
-        <>
-          <span className="sr-only">{template?.name}. </span>
-          {about}
-        </>
-      }
+      status={<TemplateAbout {...choice} />}
       actions={
         <>
           <VersionToggle {...choice} />

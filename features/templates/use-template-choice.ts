@@ -31,15 +31,15 @@ function useBoardFile(file: string | undefined) {
     };
   }, [file, attempt]);
 
-  const isPending = file !== loaded.file;
+  const isPending = file !== undefined && file !== loaded.file;
   const retry = () => {
     setLoaded({});
     setAttempt((count) => count + 1);
   };
-  return { elements: isPending ? undefined : loaded.elements, isPending, retry };
+  return { elements: file && !isPending ? loaded.elements : undefined, isPending, retry };
 }
 
-export function useTemplateChoice() {
+export function useTemplateChoice({ isPaused = false } = {}) {
   const board = useBoard();
   const { purpose, close } = useTemplateStore();
   const [id, choose] = useState(TEMPLATES[0].id);
@@ -47,7 +47,7 @@ export function useTemplateChoice() {
 
   const template = TEMPLATES.find((candidate) => candidate.id === id);
   const file = template && getBoardFile(template, version);
-  const { elements: source, isPending, retry } = useBoardFile(file);
+  const { elements: source, isPending, retry } = useBoardFile(isPaused ? undefined : file);
   const themeMode = getBoardThemeMode(board.theme);
   const elements = useMemo(() => source && syncElementsForBoardTheme(source, themeMode), [source, themeMode]);
 
