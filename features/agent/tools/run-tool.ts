@@ -8,7 +8,7 @@ import {
   type CommandResult,
   type CommandContext,
 } from './commands';
-import { fail } from './commands/command';
+import { fail, pluralize } from './commands/command';
 import type { RunToolOutput } from './result-types';
 
 export interface RunOptions {
@@ -91,6 +91,7 @@ export async function executeRun(
   let updatedAt = options.currentBoardUpdatedAt ?? Date.now();
   let boards = (!options.isShared && options.boards) || [];
   let result = fail('no command provided');
+  let changeCount = 0;
   let previousOperator: (typeof chain)[number]['operator'] = null;
 
   const syncCurrentBoard = () => {
@@ -132,6 +133,7 @@ export async function executeRun(
     }
     syncCurrentBoard();
 
+    if (result.persistBoard) changeCount++;
     if (result.persistBoard && boardId && options.onBoardPersist) {
       result = await persist(
         { board, id: boardId, name: boardName, createdAt, updatedAt },
@@ -144,6 +146,9 @@ export async function executeRun(
     if (step.operator !== '|') outputs.push(result.output);
   }
 
-  const { exitCode, summary } = result;
+  const { exitCode, persistBoard } = result;
+  const summary = persistBoard && changeCount > 1
+    ? `${result.summary}, plus ${pluralize(changeCount - 1, 'more change')}`
+    : result.summary;
   return { type: 'run-result', text: outputs.join('\n') || result.output, exitCode, summary };
 }
