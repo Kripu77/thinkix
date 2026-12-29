@@ -1,11 +1,8 @@
-import type { Cursor } from '@thinkix/collaboration/types';
+import type { RoomPresence } from '@thinkix/collaboration/types';
 
 declare global {
   interface Liveblocks {
-    Presence: {
-      cursor?: Cursor | null;
-      name?: string;
-    };
+    Presence: RoomPresence;
     UserMeta: {
       id: string;
     };
