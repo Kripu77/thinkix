@@ -8,7 +8,17 @@ export interface SavedBoard {
   id: string;
   name: string;
   viewport: { zoom: number };
-  elements: { type: string; shape?: string; points?: [number, number][]; url?: string; fill?: string; children?: unknown[] }[];
+  elements: {
+    id: string;
+    type: string;
+    shape?: string;
+    points?: [number, number][];
+    url?: string;
+    fill?: string;
+    children?: unknown[];
+    source?: { boundId?: string };
+    target?: { boundId?: string };
+  }[];
 }
 
 export async function openBoard(page: Page) {

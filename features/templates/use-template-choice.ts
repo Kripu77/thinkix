@@ -1,0 +1,94 @@
+import { useEffect, useMemo, useState } from 'react';
+import { useBoard } from '@plait-board/react-board';
+import type { PlaitElement } from '@plait/core';
+import posthog from 'posthog-js';
+import { getBoardThemeMode } from '@thinkix/shared';
+import { toast } from '@thinkix/ui';
+import { focusAndRevealElements, insertElementsSafely, syncElementsForBoardTheme } from '@/features/board/utils';
+import { useBoardStore } from '@/features/storage';
+import { getBoardFile, TEMPLATES, type Version } from './list';
+import { loadBoard } from './load-board';
+import { useTemplateStore } from './template-store';
+
+interface LoadedBoard {
+  file?: string;
+  elements?: PlaitElement[];
+}
+
+function useBoardFile(file: string | undefined) {
+  const [loaded, setLoaded] = useState<LoadedBoard>({});
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    if (!file) return;
+    let isCurrent = true;
+    const show = (elements?: PlaitElement[]) => {
+      if (isCurrent) setLoaded({ file, elements });
+    };
+    loadBoard(file).then(show, () => show());
+    return () => {
+      isCurrent = false;
+    };
+  }, [file, attempt]);
+
+  const isPending = file !== loaded.file;
+  const retry = () => {
+    setLoaded({});
+    setAttempt((count) => count + 1);
+  };
+  return { elements: isPending ? undefined : loaded.elements, isPending, retry };
+}
+
+export function useTemplateChoice() {
+  const board = useBoard();
+  const { purpose, close } = useTemplateStore();
+  const [id, choose] = useState(TEMPLATES[0].id);
+  const [version, setVersion] = useState<Version>('simple');
+
+  const template = TEMPLATES.find((candidate) => candidate.id === id);
+  const file = template && getBoardFile(template, version);
+  const { elements: source, isPending, retry } = useBoardFile(file);
+  const themeMode = getBoardThemeMode(board.theme);
+  const elements = useMemo(() => source && syncElementsForBoardTheme(source, themeMode), [source, themeMode]);
+
+  const insert = (added: PlaitElement[]) => {
+    const previousCount = board.children.length;
+    insertElementsSafely(board, added);
+    focusAndRevealElements(board, board.children.slice(previousCount));
+  };
+
+  const create = (name: string, copied: PlaitElement[]) =>
+    useBoardStore
+      .getState()
+      .createBoard(name, { elements: structuredClone(copied), theme: board.theme })
+      .catch((error: unknown) => {
+        posthog.captureException(error);
+        toast.error('The board was not created', { description: 'This browser could not save it.' });
+      });
+
+  const applyTemplate = () => {
+    // The gallery keeps taking keys while it fades out.
+    if (!template || !elements || !useTemplateStore.getState().isOpen) return;
+    close();
+    if (purpose === 'create') void create(template.name, elements);
+    else insert(elements);
+    posthog.capture('template_used', { template: file, purpose });
+  };
+
+  return {
+    id,
+    choose,
+    template,
+    version,
+    setVersion,
+    elements,
+    isPending,
+    retry,
+    theme: board.theme,
+    about: version === 'full' && template?.full ? template.full : template?.about,
+    actionLabel: purpose === 'create' ? 'Create board' : 'Insert on board',
+    applyTemplate,
+  };
+}
+
+export type TemplateChoice = ReturnType<typeof useTemplateChoice>;

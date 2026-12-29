@@ -1,0 +1,168 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { expect, test, type Page } from '@playwright/test';
+import templates from '../../features/templates/templates.json' with { type: 'json' };
+import { createSharedRoom } from './helpers/shared-room';
+import { drag, elementCount, MOD, openAppMenu, openBoard, pickTool, savedBoards } from './utils';
+
+const BOARDS = 'features/templates/boards';
+
+const startButton = (page: Page) => page.getByRole('button', { name: 'Start from a template' });
+const gallery = (page: Page) => page.getByRole('dialog', { name: 'Templates' });
+const option = (page: Page, name: string) => gallery(page).getByRole('option', { name, exact: true });
+const preview = (page: Page) => gallery(page).locator('.board-host-svg');
+
+async function openFromMenu(page: Page) {
+  await openAppMenu(page);
+  await page.getByRole('menuitem', { name: 'Templates' }).click();
+  await expect(preview(page)).toBeVisible();
+}
+
+function watchBoardRequests(page: Page) {
+  const files: string[] = [];
+  page.on('request', (request) => {
+    const file = new URL(request.url()).pathname.match(/^\/templates\/(.+)$/)?.[1];
+    if (file) files.push(file);
+  });
+  return files;
+}
+
+function readBoardTexts(): string[] {
+  const texts: string[] = [];
+  for (const file of readdirSync(BOARDS)) {
+    JSON.parse(readFileSync(`${BOARDS}/${file}`, 'utf8'), (key, value) => {
+      // The app says shorter things of its own, such as "Signed in".
+      if (key === 'text' && typeof value === 'string' && value.length > 24) texts.push(value);
+      return value;
+    });
+  }
+  return texts;
+}
+
+test('loads nothing of the templates before the gallery opens, then only the board that is chosen', async ({ page }) => {
+  const scripts: Promise<string>[] = [];
+  page.on('response', (response) => {
+    if (response.request().resourceType() === 'script') scripts.push(response.text());
+  });
+  const requested = watchBoardRequests(page);
+  await openBoard(page);
+  await page.waitForLoadState('networkidle');
+
+  const firstLoad = (await Promise.all(scripts)).join('\n');
+  const names = templates.flatMap(({ name, about }) => [name, about]);
+  const texts = [...names, ...readBoardTexts()];
+  expect(texts.length).toBeGreaterThan(300);
+  expect(firstLoad).toContain('Start from a template');
+  expect(texts.filter((text) => firstLoad.includes(text))).toEqual([]);
+  expect(requested).toEqual([]);
+
+  await startButton(page).click();
+  await expect(preview(page)).toContainText('Saturday market');
+  expect(requested).toEqual(['brainstorm']);
+  await option(page, 'Team retro').click();
+  await expect(preview(page)).toContainText('How did this month go?');
+  expect(requested).toEqual(['brainstorm', 'team-retro']);
+  await gallery(page).getByRole('radio', { name: 'Full' }).click();
+  await expect(gallery(page).getByRole('status')).toContainText('75 minutes');
+  await expect(preview(page)).toContainText('April retro');
+  expect(requested).toEqual(['brainstorm', 'team-retro', 'team-retro-full']);
+});
+
+test('adds a template beside the work with one undo, and makes a new board without touching the old one', async ({ page }) => {
+  await openBoard(page);
+  await expect(startButton(page)).toBeVisible();
+  await pickTool(page, 'rectangle');
+  await expect(startButton(page)).toHaveCount(0);
+  await drag(page, [300, 200], [400, 280]);
+  await expect.poll(() => elementCount(page)).toBe(1);
+
+  for (const count of [15, 29]) {
+    await openFromMenu(page);
+    await page.keyboard.type('architecture');
+    await expect(preview(page)).toContainText('Database');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect.poll(() => elementCount(page)).toBe(count);
+  }
+  await expect.poll(async () => (await savedBoards(page))[0].elements.length).toBe(29);
+  const [{ elements }] = await savedBoards(page);
+  const ids = new Set(elements.map(({ id }) => id));
+  expect(ids.size).toBe(29);
+  const ends = elements.flatMap(({ source, target }) => [source?.boundId, target?.boundId]).filter(Boolean);
+  expect(ends).toHaveLength(16);
+  expect(ends.filter((id) => !ids.has(id!))).toEqual([]);
+  const left = (element: (typeof elements)[number]) => Math.min(...element.points!.map(([x]) => x));
+  const [, workEnd] = elements[0].points!;
+  expect(Math.min(...elements.slice(1).map(left))).toBeGreaterThan(workEnd[0]);
+
+  await page.keyboard.press(`${MOD}+z`);
+  await expect.poll(() => elementCount(page)).toBe(15);
+  await page.keyboard.press(`${MOD}+z`);
+  await expect.poll(() => elementCount(page)).toBe(1);
+
+  await page.getByRole('button', { name: 'My Board' }).click();
+  await page.getByRole('button', { name: 'New from template' }).click();
+  await option(page, 'Team retro').click();
+  await gallery(page).getByRole('button', { name: 'Create board' }).click();
+  await expect(page.getByRole('button', { name: 'Team retro' })).toBeVisible();
+  await expect.poll(() => elementCount(page)).toBe(46);
+  const boards = await savedBoards(page);
+  expect(boards.map((board) => [board.name, board.elements.length]).sort()).toEqual([['My Board', 1], ['Team retro', 46]]);
+});
+
+test('says when a board does not load, tries again, and never shows a board that arrives late', async ({ page }) => {
+  let isOffline = true;
+  let releaseSlow = () => {};
+  const slow = new Promise<void>((resolve) => (releaseSlow = resolve));
+  await page.route('**/templates/brainstorm', (route) => (isOffline ? route.abort() : route.continue()));
+  await page.route('**/templates/task-board', async (route) => {
+    await slow;
+    await route.continue();
+  });
+  await openBoard(page);
+  await startButton(page).click();
+  const insert = gallery(page).getByRole('button', { name: 'Insert on board' });
+  await expect(gallery(page).getByRole('alert')).toContainText('did not load');
+  await expect(insert).toBeDisabled();
+  await page.keyboard.press('Enter');
+  isOffline = false;
+  await gallery(page).getByRole('button', { name: 'Try again' }).click();
+  await expect(preview(page)).toContainText('Saturday market');
+  expect(await elementCount(page)).toBe(0);
+
+  await option(page, 'Task board').click();
+  await expect(preview(page)).toHaveCount(0);
+  await expect(insert).toBeDisabled();
+  await option(page, 'Trip plan').click();
+  await expect(insert).toBeEnabled();
+  const shown = await preview(page).textContent();
+  const late = page.waitForResponse('**/templates/task-board');
+  releaseSlow();
+  await (await late).finished();
+  await option(page, 'Task board').hover();
+  expect(await preview(page).textContent()).toBe(shown);
+
+  await page.keyboard.press('Escape');
+  await expect(gallery(page)).toHaveCount(0);
+  await expect(startButton(page)).toBeFocused();
+});
+
+test('adds a template to a shared board, where an empty board shows no button', async ({ page: host, browser }) => {
+  const guest = await (await browser.newContext()).newPage();
+  const room = createSharedRoom();
+  await room.join(host);
+  await room.join(guest);
+  await openBoard(host);
+  await host.getByTestId('collaborate-button').click();
+  await expect(host.getByTestId('collaboration-status-text')).toBeVisible();
+  await expect(startButton(host)).toHaveCount(0);
+  await guest.goto(host.url());
+  await expect(guest.getByRole('button', { name: 'Select', exact: true })).toBeVisible();
+  await expect(startButton(guest)).toHaveCount(0);
+
+  await openFromMenu(guest);
+  await gallery(guest).getByRole('button', { name: 'Insert on board' }).click();
+  await expect.poll(() => elementCount(host)).toBe(37);
+  await guest.keyboard.press(`${MOD}+z`);
+  await expect.poll(() => elementCount(host)).toBe(0);
+  await expect(startButton(host)).toHaveCount(0);
+});

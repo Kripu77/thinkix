@@ -20,6 +20,7 @@ export interface PaletteAction {
   icon?: ReactNode;
   hint?: string;
   keywords?: string[];
+  preload?: () => void;
   run: () => void;
 }
 
@@ -40,6 +41,11 @@ export function CommandPalette({ groups, open, onOpenChange }: CommandPalettePro
     action.run();
   };
 
+  const preload = (id: string) => {
+    const actions = groups.flatMap((group) => group.actions);
+    actions.find((action) => action.id === id)?.preload?.();
+  };
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -48,7 +54,7 @@ export function CommandPalette({ groups, open, onOpenChange }: CommandPalettePro
       >
         <DialogTitle className="sr-only">Commands</DialogTitle>
         <DialogDescription className="sr-only">Search for a tool, a board or an action.</DialogDescription>
-        <Command label="Commands">
+        <Command label="Commands" onValueChange={preload}>
           <CommandInput className="h-11 text-base" placeholder="Search tools, boards and actions" />
           <CommandList>
             <CommandEmpty>Nothing found.</CommandEmpty>

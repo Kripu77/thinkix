@@ -1,9 +1,10 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   CaretDownIcon,
   CheckIcon,
+  LayoutIcon,
   PencilSimpleIcon,
   PlusIcon,
   TrashIcon,
@@ -25,6 +26,7 @@ import {
   Separator,
 } from '@thinkix/ui';
 import { useBoardStore, type BoardMetadata } from '@thinkix/storage';
+import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { THEME } from '@/shared/constants';
 import posthog from 'posthog-js';
 
@@ -47,6 +49,7 @@ export function BoardSwitcher({
   onRenameBoard,
   loading = false,
 }: BoardSwitcherProps) {
+  const switcherRef = useRef<HTMLButtonElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
@@ -109,7 +112,7 @@ export function BoardSwitcher({
     <>
       <Popover modal open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
-          <Button variant="ghost" size="default" className={cn(THEME.surface.floating, 'h-11 w-44 justify-start px-3 hover:bg-accent @max-[1100px]:w-36')}>
+          <Button ref={switcherRef} variant="ghost" size="default" className={cn(THEME.surface.floating, 'h-11 w-44 justify-start px-3 hover:bg-accent @max-[1100px]:w-36')}>
             <LogoMark className="size-5" />
             <span className="truncate">
               {currentBoard?.name ?? (loading ? 'Loading…' : 'Select board')}
@@ -204,6 +207,18 @@ export function BoardSwitcher({
               >
                 <PlusIcon />
                 New board
+              </Button>
+              <Button
+                variant="ghost"
+                className="w-full justify-start px-2 font-normal max-sm:h-9"
+                onClick={() => {
+                  setIsOpen(false);
+                  void openTemplates('create', switcherRef.current);
+                }}
+                {...TEMPLATE_PRELOAD}
+              >
+                <LayoutIcon />
+                New from template
               </Button>
             </>
           )}
