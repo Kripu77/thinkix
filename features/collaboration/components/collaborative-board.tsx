@@ -35,7 +35,7 @@ function applyTheme(board: PlaitBoard, theme: PlaitTheme) {
   }
 }
 
-function BoardSync() {
+function BoardSync({ roomId }: { roomId: string | null }) {
   const { board } = useBoardState();
   const { doc } = useYjsCollaboration();
   const { syncBus } = useSyncBus();
@@ -49,7 +49,8 @@ function BoardSync() {
       doc.markShown(board.children as BoardElement[]);
     };
 
-    doc.seedIfNew(board.children as BoardElement[], board.theme);
+    const isGuest = useBoardStore.getState().currentBoard?.joinedRoomId === roomId;
+    if (!isGuest) doc.seedIfNew(board.children as BoardElement[], board.theme);
     showDoc();
     const stopRemote = doc.onRemoteChange(showDoc);
     const stopLocal = syncBus.subscribeToLocalChanges((elements) => doc.write(elements));
@@ -61,7 +62,7 @@ function BoardSync() {
       stopLocal();
       restoreHistory();
     };
-  }, [board, doc, syncBus]);
+  }, [board, doc, roomId, syncBus]);
 
   return null;
 }
@@ -104,7 +105,7 @@ interface CollaborativeBoardProps {
 export function CollaborativeBoard({ roomId, children }: CollaborativeBoardProps) {
   const room = (
     <CollaborationErrorBoundary>
-      <BoardSync />
+      <BoardSync roomId={roomId} />
       <RemoteCursors />
       <OfflineWarning />
       <CommentRoom />

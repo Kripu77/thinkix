@@ -18,6 +18,8 @@ export interface Board {
   elements: PlaitElement[];
   viewport: Viewport;
   theme: PlaitTheme;
+  /** Set on the local copy of someone else's room. */
+  joinedRoomId?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -164,7 +166,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
       const linked = linkedId && (await db.boards.get(linkedId));
       if (linked) return linked;
 
-      const newBoard = createEmptyBoard('Shared board');
+      const newBoard = { ...createEmptyBoard('Shared board'), joinedRoomId: roomId };
       await db.boards.add(newBoard);
       await db.metadata.put({ key: roomKey(roomId), value: newBoard.id });
       return newBoard;

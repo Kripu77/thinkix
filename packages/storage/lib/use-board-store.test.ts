@@ -133,7 +133,7 @@ describe('rooms', () => {
     await saveBoard({ id: first, elements: drawing, viewport: own.viewport, theme: own.theme });
     expect((await switchBoard(own.id))?.elements).toEqual([]);
     expect(await openRoomBoard('room-a')).toBe(first);
-    expect(useBoardStore.getState().currentBoard?.elements).toEqual(drawing);
+    expect(useBoardStore.getState().currentBoard).toMatchObject({ elements: drawing, joinedRoomId: 'room-a' });
   });
 
   it('keeps the host on the board they shared', async () => {
@@ -141,5 +141,6 @@ describe('rooms', () => {
     const shared = await createBoard('Plan');
     await linkRoom('room-b', shared.id);
     expect(await openRoomBoard('room-b')).toBe(shared.id);
+    expect(useBoardStore.getState().currentBoard?.joinedRoomId).toBeUndefined();
   });
 });

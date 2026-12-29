@@ -8,6 +8,7 @@ export interface BoardDto {
   elements: unknown[];
   viewport: Viewport;
   theme?: PlaitTheme;
+  joinedRoomId?: string;
   createdAt: number;
   updatedAt: number;
 }

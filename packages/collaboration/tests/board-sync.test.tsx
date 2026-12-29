@@ -8,7 +8,8 @@ import { CollaborativeBoard } from '@/features/collaboration';
 import { BoardDoc } from '../src/board-doc';
 import * as boardState from '@/features/board/hooks/use-board-state';
 
-const { transport } = vi.hoisted(() => ({
+const { store, transport } = vi.hoisted(() => ({
+  store: { currentBoard: {} as { joinedRoomId?: string }, updateBoardTheme: vi.fn() },
   transport: { holdSync: false, providers: [] as { online: boolean; sync: () => void }[] },
 }));
 
@@ -20,9 +21,8 @@ vi.mock('@/features/board/hooks/use-board-state', async () => {
 vi.mock('@/features/board/grid', () => ({ refreshGrid: vi.fn() }));
 vi.mock('@/features/comments', () => ({ CommentRoom: () => null }));
 vi.mock('@thinkix/storage', () => {
-  const state = { currentBoard: null, updateBoardTheme: vi.fn() };
-  const useBoardStore = (selector: (s: typeof state) => unknown) => selector(state);
-  return { useBoardStore: Object.assign(useBoardStore, { getState: () => state }) };
+  const useBoardStore = (selector: (s: typeof store) => unknown) => selector(store);
+  return { useBoardStore: Object.assign(useBoardStore, { getState: () => store }) };
 });
 
 async function liveblocksReact() {
@@ -99,7 +99,8 @@ const flush = () => act(async () => { await new Promise((resolve) => setTimeout(
 let roomId: string;
 let roomCount = 0;
 
-async function join(initial: BoardElement[] = [], room = roomId) {
+async function join(initial: BoardElement[] = [], room = roomId, joinedRoomId?: string) {
+  store.currentBoard = { joinedRoomId };
   const board = { children: initial, viewport: { zoom: 1 }, theme: { themeColorMode: 'default' }, undo: vi.fn(), redo: vi.fn() };
   let emitLocalChange: (elements: BoardElement[]) => void = () => {};
 
@@ -136,6 +137,8 @@ async function join(initial: BoardElement[] = [], room = roomId) {
     },
   };
 }
+
+const joinAsGuest = (localCopy: BoardElement[] = []) => join(localCopy, roomId, roomId);
 
 describe('collaborative board sync', () => {
   beforeEach(() => {
@@ -242,6 +245,20 @@ describe('collaborative board sync', () => {
 
     expect(ids(alice)).toEqual([]);
     expect(ids(bob)).toEqual([]);
+  });
+
+  it('keeps the host board, and what a guest drew, when the guest connects first', async () => {
+    const guest = await joinAsGuest();
+    act(() => guest.edit([rect('from-guest')]));
+    const host = await join([rect('a'), rect('b')]);
+
+    expect(ids(host)).toEqual(['a', 'b', 'from-guest']);
+    expect(ids(guest)).toEqual(['a', 'b', 'from-guest']);
+  });
+
+  it('never fills a room from the copy a guest kept of it', async () => {
+    const guest = await joinAsGuest([rect('old')]);
+    expect(ids(guest)).toEqual([]);
   });
 
   it('does not carry one room into the next', async () => {

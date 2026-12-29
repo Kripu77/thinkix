@@ -34,12 +34,14 @@ export class BoardDoc {
     });
   }
 
+  // A guest may have drawn first, so only this mark says whether the shared board is in.
   seedIfNew(elements: BoardElement[], theme: PlaitTheme): void {
-    if (this.elements.size > 0 || this.meta.has('order')) return;
+    if (this.meta.has('isSeeded')) return;
     this.ydoc.transact(() => {
       elements.forEach((element) => this.elements.set(element.id, element));
       this.meta.set('order', elements.map(({ id }) => id));
       this.meta.set('theme', theme);
+      this.meta.set('isSeeded', true);
     });
   }
 
