@@ -73,7 +73,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `ANTHROPIC_API_KEY` | Turns on the assistant. Read only on the server, never sent to the browser. |
 | `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis store that counts assistant requests. The Upstash integration on the Vercel Marketplace sets both. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. |
 
-The assistant has no login, so requests are limited: 60 per visitor and 180 per network address every 10 minutes, and 1,000 a day (UTC) for the whole site. One question usually takes 2 to 5 requests. A visitor is remembered by the cookie `VISITOR_SECRET` signs. A production build refuses every request when that secret or the store is missing, or the store does not answer. `bun dev` runs without either, and nothing is limited until a store is set.
+The assistant has no login, so each visitor gets 40 requests a day. A request is one message; the pane shows how many are left, and they come back at midnight UTC. Answering one usually takes 2 to 5 steps, which have their own limits: 60 per visitor and 180 per network address every 10 minutes, 200 a day per visitor, and 1,000 a day for the whole site. A visitor is remembered by the cookie `VISITOR_SECRET` signs. A production build refuses every request when that secret or the store is missing, or the store does not answer. `bun dev` runs without either, and nothing is limited until a store is set.
 
 The address comes from the `x-forwarded-for` header, which Vercel sets itself. On another host, make sure your proxy overwrites it.
 
