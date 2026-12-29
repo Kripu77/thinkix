@@ -57,7 +57,6 @@ import {
   exportAsPng,
   exportAsJpg,
 } from '@thinkix/file-utils';
-import { isFrame } from '@thinkix/frames';
 import { saveCanvas, useBoardStore } from '@/features/storage';
 import { MarkdownToMindmapDialog, MermaidToBoardDialog, MermaidIcon } from '@/features/dialogs';
 import {
@@ -73,7 +72,7 @@ import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/co
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { CursorMenuItems } from '@/features/collaboration/components/cursor-menu-items';
 import { useCursorStore } from '@/features/collaboration/cursor-store';
-import { startPresenting } from '@/features/present';
+import { usePresentAction } from '@/features/present';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { ALL_TOOLS, SPONSORS_URL, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteAction, type PaletteGroup } from './CommandPalette';
@@ -118,6 +117,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const toggleCommentsHidden = useCommentStore((state) => state.toggleHidden);
   const { isHidden: areCommentsHidden } = useCommentMemory();
   const { visibility: cursorVisibility, toggle: toggleCursors } = useCursorStore();
+  const present = usePresentAction();
   const { state: boardState, setActiveTool, toggleHanddrawn } = useBoardState();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [isPaletteOpen, setIsPaletteOpen] = useState(false);
@@ -222,11 +222,11 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const areCursorsHidden = cursorVisibility === 'hidden';
   const presentAction: PaletteAction = {
     id: 'present',
-    label: 'Present',
+    label: present.hint,
     icon: <PresentationIcon />,
     hint: '⌘↵',
     keywords: ['slides', 'talk', 'frames'],
-    run: () => startPresenting(board),
+    run: present.run,
   };
   const cursorsAction: PaletteAction = {
     id: 'cursors',
@@ -250,7 +250,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           hint: '⇧C',
           run: toggleCommentsHidden,
         },
-        ...(board.children.some(isFrame) ? [presentAction] : []),
+        ...(present.isReady ? [presentAction] : []),
         ...(collaborationContext ? [cursorsAction] : []),
         {
           id: 'handdrawn',
