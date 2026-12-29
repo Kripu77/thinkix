@@ -15,6 +15,12 @@ test('mobile offers collaboration in the app menu instead', async ({ page }) => 
   await expect(page.getByTestId('app-menu-start-collaboration')).toBeVisible();
 });
 
+test('the page that carries a visitor cookie is never kept by a shared cache', async ({ request }) => {
+  const headers = (await request.get('/')).headers();
+  expect(headers['set-cookie']).toContain('thinkix_visitor=');
+  expect(headers['cache-control']).toContain('private');
+});
+
 test('starting to share keeps the canvas, copies the link and says so', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   // The room never answers, so this runs without a Liveblocks account.
