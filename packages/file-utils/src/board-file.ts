@@ -6,14 +6,12 @@ import type {
   Viewport,
 } from '@plait/core';
 import { fileOpen, fileSave } from 'browser-fs-access';
-import { isBoardThemeMode } from '@thinkix/shared';
+import { hasUnsafeUrl, isBoardThemeMode, isPoint, isRecord, isTopLevelElement } from '@thinkix/shared';
 import { isAbortError } from './filesystem';
 
 const FILE_EXTENSION = 'thinkix';
 const MIME_TYPE = 'application/json';
 const FILE_VERSION = 1;
-const URL_KEYS = ['url', 'href', 'src'];
-const EXECUTABLE_URL = /^(javascript|vbscript|data(?!:image\/)):/i;
 
 interface BoardFile {
   type: 'thinkix';
@@ -22,44 +20,6 @@ interface BoardFile {
   elements: PlaitElement[];
   viewport: Viewport;
   theme?: PlaitTheme;
-}
-
-type UnknownRecord = Record<string, unknown>;
-
-function isRecord(value: unknown): value is UnknownRecord {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function isPoint(value: unknown): boolean {
-  return Array.isArray(value) && value.length === 2 && value.every(Number.isFinite);
-}
-
-function isElement(value: unknown): value is PlaitElement {
-  if (!isRecord(value) || typeof value.id !== 'string' || !value.id) return false;
-  const { points, children } = value;
-  return (
-    (points === undefined || (Array.isArray(points) && points.every(isPoint))) &&
-    (children === undefined || (Array.isArray(children) && children.every(isElement)))
-  );
-}
-
-function isTopLevelElement(value: unknown): value is PlaitElement {
-  return (
-    isElement(value) &&
-    typeof value.type === 'string' &&
-    (value.type === 'group' || Boolean(value.points?.length))
-  );
-}
-
-function hasUnsafeUrl(value: unknown): boolean {
-  if (Array.isArray(value)) return value.some(hasUnsafeUrl);
-  if (!isRecord(value)) return false;
-  return Object.entries(value).some(([key, entry]) =>
-    typeof entry === 'string'
-      ? // Browsers skip control characters and spaces when they read a scheme.
-        URL_KEYS.includes(key) && EXECUTABLE_URL.test(entry.replace(/[\s\p{Cc}]/gu, ''))
-      : hasUnsafeUrl(entry),
-  );
 }
 
 function parseViewport(value: unknown): Viewport {
@@ -129,11 +89,12 @@ export async function saveBoardToFile(board: PlaitBoard, name = 'board'): Promis
   }
 }
 
-function assertDrawable(board: PlaitBoard, elements: PlaitElement[]): void {
+export function canDraw(board: PlaitBoard, element: PlaitElement): boolean {
   try {
-    elements.forEach((element) => board.drawElement({ element } as PlaitPluginElementContext));
+    board.drawElement({ element } as PlaitPluginElementContext);
+    return true;
   } catch {
-    throw new Error('This board file contains an element Thinkix cannot draw.');
+    return false;
   }
 }
 
@@ -145,7 +106,9 @@ export async function loadBoardFromFile(board: PlaitBoard): Promise<(BoardFile &
       mimeTypes: [MIME_TYPE],
     });
     const boardFile = parseBoardFile(await file.text());
-    assertDrawable(board, boardFile.elements);
+    if (!boardFile.elements.every((element) => canDraw(board, element))) {
+      throw new Error('This board file contains an element Thinkix cannot draw.');
+    }
     return { ...boardFile, name: file.name.replace(/\.[^.]+$/, '') };
   } catch (error) {
     if (isAbortError(error)) return null;

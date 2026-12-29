@@ -40,6 +40,7 @@ import { useAutoSave } from '@/features/storage';
 import { PencilModeIndicator } from './PencilModeIndicator';
 import type { Board as StorageBoard } from '@thinkix/storage';
 import { useOptionalSyncBus, type BoardElement, validateBoardElements, logger } from '@thinkix/collaboration';
+import { canDraw } from '@thinkix/file-utils';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { syncElementsForBoardTheme, THINKIX_MIND_THEME_COLORS } from '../utils';
 
@@ -97,7 +98,8 @@ function RemoteSyncHandler({
     if (!syncBusContext) return;
 
     return syncBusContext.syncBus.subscribeToRemoteChanges((elements: BoardElement[]) => {
-      const normalized = syncElementsForBoardTheme(detachMissingShapes(elements), getBoardThemeMode(board.theme));
+      const drawable = elements.filter((element) => canDraw(board, element));
+      const normalized = syncElementsForBoardTheme(detachMissingShapes(drawable), getBoardThemeMode(board.theme));
       onElementsChange(normalized);
       board.children = normalized;
       const selected = getSelectedElements(board).map(({ id }) => getElementById(board, id));

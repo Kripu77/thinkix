@@ -1,5 +1,6 @@
 import * as Y from 'yjs';
 import type { PlaitBoard, PlaitTheme } from '@plait/core';
+import { hasUnsafeUrl, isBoardThemeMode, isTopLevelElement } from '@thinkix/shared';
 import type { BoardElement } from './types';
 
 const LOCAL_ORIGIN = Symbol('local');
@@ -18,14 +19,19 @@ export class BoardDoc {
   private boardElements: BoardElement[] = [];
 
   get theme(): PlaitTheme | null {
-    return (this.meta.get('theme') as PlaitTheme | undefined) ?? null;
+    const theme = this.meta.get('theme') as PlaitTheme | undefined;
+    return isBoardThemeMode(theme?.themeColorMode) ? theme! : null;
   }
 
+  // Anyone with the room link can write to it, so its content is checked like an opened file.
   read(): BoardElement[] {
-    const order = (this.meta.get('order') as string[] | undefined) ?? [];
-    const ordered = new Set(order);
-    const unordered = [...this.elements.keys()].filter((id) => !ordered.has(id));
-    return [...order, ...unordered].flatMap((id) => this.elements.get(id) ?? []);
+    const order = this.meta.get('order');
+    const ids = new Set<string>([...(Array.isArray(order) ? order : []), ...this.elements.keys()]);
+    return [...ids].flatMap((id) => {
+      const element = this.elements.get(id);
+      const isSafe = isTopLevelElement(element) && element.id === id && !hasUnsafeUrl(element);
+      return isSafe ? element : [];
+    });
   }
 
   seedIfNew(elements: BoardElement[], theme: PlaitTheme): void {

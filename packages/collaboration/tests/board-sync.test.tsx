@@ -5,6 +5,7 @@ import * as Y from 'yjs';
 import type { PlaitBoard } from '@plait/core';
 import { useSyncBus, type BoardElement } from '@thinkix/collaboration';
 import { CollaborativeBoard, Room } from '@/features/collaboration';
+import { BoardDoc } from '../src/board-doc';
 import * as boardState from '@/features/board/hooks/use-board-state';
 
 const { transport } = vi.hoisted(() => ({
@@ -88,7 +89,7 @@ vi.mock('@liveblocks/yjs', async () => {
 });
 
 const { BoardContext } = boardState as unknown as { BoardContext: React.Context<unknown> };
-const rect = (id: string, x = 0): BoardElement => ({ id, type: 'geometry', x });
+const rect = (id: string, x = 0): BoardElement => ({ id, type: 'geometry', points: [[x, 0], [x + 1, 1]], x });
 const ids = (peer: { board: { children: BoardElement[] } }) => peer.board.children.map(({ id }) => id);
 const flush = () => act(async () => { await new Promise((resolve) => setTimeout(resolve)); });
 
@@ -250,5 +251,30 @@ describe('collaborative board sync', () => {
 
     expect(ids(alice)).toEqual(['room-two']);
     expect(ids(other)).toEqual(['room-two']);
+  });
+
+  it('ignores damaged or unsafe content written straight into the room, without deleting it', () => {
+    const doc = new BoardDoc();
+    const elements = doc.ydoc.getMap('elements');
+    const good = rect('good');
+    const bad = {
+      'no-points': { id: 'no-points', type: 'geometry' },
+      'not-an-object': 'text',
+      'wrong-id': rect('good'),
+      'loose-arrow': { ...rect('loose-arrow'), type: 'arrow-line' },
+      'unsafe-image': { ...rect('unsafe-image'), type: 'image', url: 'java\nscript:alert(1)' },
+    };
+    Object.entries({ good, ...bad }).forEach(([id, element]) => elements.set(id, element));
+    doc.ydoc.getMap('meta').set('theme', { themeColorMode: 'nope' });
+
+    for (const order of ['good', 7, ['good', 'good', null, 'missing']]) {
+      doc.ydoc.getMap('meta').set('order', order);
+      expect(doc.read()).toEqual([good]);
+    }
+    expect(doc.theme).toBeNull();
+
+    doc.markShown(doc.read());
+    doc.write([rect('good', 5)]);
+    expect(elements.size).toBe(6);
   });
 });
