@@ -20,7 +20,6 @@ export type RemoteCursors = ReadonlyMap<number, RemoteCursor>;
 
 interface RemotePeer {
   connectionId: number;
-  // Anything in `presence` is only what that browser claims.
   id?: string;
   presence: { name?: string; cursor?: Cursor | null };
 }

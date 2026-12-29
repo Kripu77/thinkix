@@ -18,7 +18,6 @@ function createTitle(messages: Chat['messages']): string {
 export function useChats(): ChatSummary[] | null | undefined {
   return useLiveQuery(async () => {
     try {
-      // Reading only the index leaves the messages on disk.
       const keys = await db.chats.orderBy(CHAT_SUMMARY_INDEX).reverse().keys();
       return (keys as unknown as [number, string, string, string][]).map(
         ([updatedAt, title, id, boardId]) => ({ updatedAt, title, id, boardId }),
@@ -74,7 +73,6 @@ export async function openReply(chat: ChatContent, replyId: string, previousId?:
 const putToolRun = (chat: Chat, reply: OpenReply, toolCallId: string, run: ToolRun | null) =>
   db.chats.put({ ...chat, openReply: { ...reply, toolRuns: { ...reply.toolRuns, [toolCallId]: run } } });
 
-// Only 'new' may act: how a 'started' call ended is unknown.
 export async function claimToolRun(
   chatId: string,
   replyId: string,

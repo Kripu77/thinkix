@@ -6,7 +6,6 @@ import { elementCount, openBoard, savedBoards } from './utils';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
 
-// A reload and a drawing outlast five seconds on a busy machine.
 const expect = baseExpect.configure({ timeout: 15_000 });
 
 type ReplyServer = Awaited<ReturnType<typeof startReplyServer>>;

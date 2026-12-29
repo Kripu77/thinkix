@@ -73,7 +73,6 @@ export async function executeRun(
   options: RunOptions,
 ): Promise<RunToolOutput> {
   const chain = parseChain(command);
-  // The person can take minutes, and the board may have moved on.
   if (chain.length > 1 && chain.some((step) => parseCommand(step.command).name === 'rmdir')) {
     const { output, ...refusal } = fail(
       'rmdir: run it on its own, one board at a time. Nothing in this command was run.',

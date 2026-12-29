@@ -153,7 +153,6 @@ export class DrawingField {
     const travelled = this.isStill ? span / 2 : (now * SHEEN_SPEED) % span;
     const at = this.area.x - SHEEN_WIDTH + travelled;
     const sheen = context.createLinearGradient(at - SHEEN_WIDTH / 2, this.area.y, at + SHEEN_WIDTH / 2, this.area.y + SHEEN_WIDTH * 0.4);
-    // Plain transparent is black underneath, which leaves grey edges.
     sheen.addColorStop(0, `rgb(from ${this.colors.ochre} r g b / 0)`);
     sheen.addColorStop(0.3, this.colors.ochre);
     sheen.addColorStop(0.55, this.colors.gold);

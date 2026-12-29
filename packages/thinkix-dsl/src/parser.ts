@@ -149,7 +149,6 @@ export class DrawingParser {
     node.icon = icon ?? node.icon;
     node.shape = shape ?? node.shape;
     node.color = color ?? node.color;
-    // A node keeps its first home, so groups never contain each other.
     if (!node.isDeclared) Object.assign(node, { parentId, isGroup, isDeclared: true });
 
     if (node.isGroup) this.open.push({ indent, key: node.id });

@@ -1,4 +1,3 @@
-// Type aliases, because Liveblocks presence needs an index signature.
 export type CollaborationUser = {
   id: string;
   name: string;

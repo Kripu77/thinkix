@@ -187,7 +187,6 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       setIsClearDialogOpen(false);
       const elementCount = board.children.length;
       clearSelectedElement(board);
-      // Old undo steps point at paths that no longer exist.
       board.history = { undos: [], redos: [] };
       redrawBoard(board, listRender, []);
       syncBusContext?.emitLocalChange([]);

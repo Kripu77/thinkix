@@ -1,6 +1,5 @@
 import { connectRedis, redisPrefix } from '../redis';
 
-// Each write is one paid command, and how a reply notices a stop.
 const WRITE_EVERY_MS = 2000;
 const READ_EVERY_MS = 1000;
 const SILENT_AFTER_MS = 10_000;

@@ -54,7 +54,6 @@ function collectConnected(
   neighbours: Map<string, Set<string>>,
 ): Set<string> {
   const connected = new Set([startId]);
-  // A Set also iterates over ids added during the loop.
   for (const id of connected) {
     neighbours.get(id)?.forEach((neighbour) => connected.add(neighbour));
   }

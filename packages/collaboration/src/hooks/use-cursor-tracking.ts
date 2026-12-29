@@ -34,7 +34,6 @@ export function useCursorTracking(board: PlaitBoard | null): RemoteCursors {
       pointer = { clientX, clientY };
       publish();
     };
-    // Liveblocks never sends undefined.
     const hideCursor = () => {
       cancelAnimationFrame(frame);
       pointer = null;

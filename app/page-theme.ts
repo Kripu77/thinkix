@@ -3,7 +3,6 @@ import { STORAGE_KEYS } from '@/shared/constants/storage';
 
 const DARK_THEMES = BOARD_THEME_OPTIONS.map(({ value }) => value).filter(isDarkBoardTheme);
 
-// IndexedDB only answers after first paint.
 export const PAGE_THEME_SCRIPT = `try {
   const theme = localStorage.getItem('${STORAGE_KEYS.PAGE_THEME}');
   if (theme) {

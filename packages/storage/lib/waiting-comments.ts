@@ -82,7 +82,6 @@ export async function assignCommentsToRoom(
     for (const start of getStarts(comments)) {
       if (start.roomId === roomId) continue;
       const thread = comments.filter(({ threadId }) => threadId === start.threadId);
-      // Liveblocks accepts an id only once, in any room.
       const wasTried = start.roomId !== undefined;
       const threadId = wasTried ? createThreadId() : start.threadId;
       await db.comments.bulkDelete(thread.map(({ id }) => id));

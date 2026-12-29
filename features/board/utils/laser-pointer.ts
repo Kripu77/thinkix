@@ -59,7 +59,6 @@ export class LaserPointer {
     if (!this.canvas || !context) return;
 
     const ratio = window.devicePixelRatio || 1;
-    // Assigning the size also clears the canvas.
     this.canvas.width = this.canvas.clientWidth * ratio;
     this.canvas.height = this.canvas.clientHeight * ratio;
     context.scale(ratio, ratio);

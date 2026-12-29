@@ -402,7 +402,6 @@ export function useAgentChat() {
         run = { errorText: err instanceof Error ? err.message : 'Unknown error' };
       }
 
-      // Reporting back would restart a reply that was stopped.
       if (signal.aborted) return;
       if (replyId) {
         const boardId = currentBoardRef.current?.id ?? '';

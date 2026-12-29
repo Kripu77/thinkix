@@ -79,7 +79,6 @@ export const withScribbleDraw = (board: PlaitBoard) => {
     pointerUp(event);
   };
 
-  // Fires alone when the pointer is released over a toolbar.
   board.globalPointerUp = (event: PointerEvent) => {
     finishDrawing();
     globalPointerUp(event);

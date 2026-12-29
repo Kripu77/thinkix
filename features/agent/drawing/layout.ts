@@ -115,7 +115,6 @@ function measure(board: PlaitBoard, leaves: CustomText[], fontSize = FONT_SIZE, 
   return measureElement(board, richText(leaves), { fontSize, fontFamily: DEFAULT_FONT_FAMILY }, maxWidth);
 }
 
-// Off whole pixels, an arrow between two middles needs a tiny step.
 const toEvenSize = ({ width, height }: Size): Size => ({
   width: Math.ceil(width / 2) * 2,
   height: Math.ceil(height / 2) * 2,

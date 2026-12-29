@@ -26,7 +26,6 @@ export interface OpenReply {
   id: string;
   messageCount: number;
   partCount: number;
-  // Null until the call's result is stored.
   toolRuns: Record<string, ToolRun | null>;
 }
 
