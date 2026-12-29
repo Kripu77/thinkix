@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
+import { inspect } from 'node:util';
+import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GET, POST } from '@/app/api/auth/[...all]/route';
 import { isSignInReady, readPerson } from '@/app/api/auth/auth';
@@ -85,9 +85,8 @@ describe('sign-in without its settings', () => {
 });
 
 describe.skipIf(!SETTINGS.DATABASE_URL)('sign-in', () => {
-  beforeAll(async () => {
+  beforeAll(() => {
     for (const [name, value] of Object.entries(SETTINGS)) vi.stubEnv(name, value);
-    await migrate(connectDatabase(), { migrationsFolder: 'app/api/db/migrations' });
   });
 
   beforeEach(() => {
@@ -126,6 +125,35 @@ describe.skipIf(!SETTINGS.DATABASE_URL)('sign-in', () => {
     expect(await read(cookie)).toMatchObject({ plan: 'free' });
     const [stored] = await connectDatabase().select().from(session).where(eq(session.userId, id));
     expect(stored.expiresAt).toEqual(expiresAt);
+  });
+
+  it('keeps no provider token, even after a second sign-in', async () => {
+    const profile = createProfile();
+    await signIn('google', profile);
+    await signIn('google', profile);
+    const [{ id }] = await findUsers(profile.email);
+    const [stored] = await connectDatabase().select().from(account).where(eq(account.userId, id));
+    expect(stored).toMatchObject({ accessToken: null, refreshToken: null, idToken: null });
+  });
+
+  it.each([
+    ['session', 'GET', 'get-session'],
+    ['account', 'POST', 'delete-user'],
+  ])('keeps people out of the logs when the %s table fails', async (table, method, path) => {
+    const { cookie } = await signIn('google', createProfile());
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const [name, away] = [sql.identifier(table), sql.identifier(`${table}_away`)];
+    await connectDatabase().execute(sql`ALTER TABLE ${name} RENAME TO ${away}`);
+    try {
+      const headers = { cookie, origin: ORIGIN, 'content-type': 'application/json' };
+      const request = new Request(`${ORIGIN}/api/auth/${path}`, { method, headers, body: method === 'POST' ? '{}' : null });
+      expect((await (method === 'POST' ? POST : GET)(request)).status).toBe(500);
+    } finally {
+      await connectDatabase().execute(sql`ALTER TABLE ${away} RENAME TO ${name}`);
+    }
+    const logged = log.mock.calls.flat().map((detail) => inspect(detail)).join();
+    expect(logged).toContain('does not exist');
+    expect(logged).not.toContain('params');
   });
 
   it('gives one person with a verified email one account across GitHub and Google', async () => {

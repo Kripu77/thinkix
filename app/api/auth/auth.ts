@@ -3,6 +3,7 @@ import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { clearPerson, type Person } from '../allowance';
 import * as schema from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
+import { hideValues } from '../db/hide-values';
 
 const SETTINGS = [
   'DATABASE_URL',
@@ -21,20 +22,26 @@ const readProvider = (name: 'GITHUB' | 'GOOGLE') => ({
   clientSecret: process.env[`${name}_CLIENT_SECRET`],
 });
 
+const dropTokens = { before: async () => ({ data: { accessToken: null, refreshToken: null, idToken: null } }) };
+
+// Clearing again afterwards catches a request that began mid-delete.
+const clearUsage = ({ id }: { id: string }) => clearPerson(id);
+
 const createAuth = () =>
   betterAuth({
     baseURL: process.env.BETTER_AUTH_URL,
     secret: process.env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(connectDatabase(), { provider: 'pg', schema, transaction: true }),
     socialProviders: { github: readProvider('GITHUB'), google: readProvider('GOOGLE') },
-    account: { encryptOAuthTokens: true },
+    databaseHooks: { account: { create: dropTokens, update: dropTokens } },
     user: {
       // An unverified address could hold the account its real owner needs.
       validateUserInfo: ({ user, source }) =>
         source.action === 'sign-in' || user.emailVerified ? undefined : { error: 'email_not_verified' },
-      deleteUser: { enabled: true, beforeDelete: ({ id }) => clearPerson(id) },
+      deleteUser: { enabled: true, beforeDelete: clearUsage, afterDelete: clearUsage },
     },
-    onAPIError: { errorURL: '/' },
+    onAPIError: { errorURL: '/', throw: true },
+    logger: { log: (level, ...details) => console[level]('[auth]', ...details.map(hideValues)) },
   });
 
 let auth: ReturnType<typeof createAuth> | undefined;

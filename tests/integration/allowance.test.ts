@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import { eq, inArray, sql } from 'drizzle-orm';
-import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearPerson, openRequest, readAllowance, type OpenRequest, type Person } from '@/app/api/allowance';
 import { MONTHLY_LIMITS } from '@/app/api/allowance/limits';
@@ -48,9 +47,8 @@ async function spend(person: Person, cost: bigint) {
 const readUsed = async (person: Person) => (await readAllowance(person)).used;
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
-  beforeAll(async () => {
+  beforeAll(() => {
     vi.stubEnv('DATABASE_URL', process.env.TEST_DATABASE_URL);
-    await migrate(connectDatabase(), { migrationsFolder: 'app/api/db/migrations' });
   });
 
   beforeEach(() => {
