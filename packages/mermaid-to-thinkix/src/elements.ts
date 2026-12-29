@@ -97,3 +97,19 @@ export function group(members: PlaitElement[], parent?: PlaitGroup): PlaitGroup 
 export function image(url: string, width: number, height: number): PlaitElement {
   return { id: idCreator(), type: 'image', angle: 0, url, points: [[0, 0], [width, height]] };
 }
+
+export function positionOnLine(points: Point[], [x, y]: Point): number {
+  let travelled = 0;
+  let best = { distance: Infinity, at: 0 };
+  for (let index = 1; index < points.length; index++) {
+    const [x1, y1] = points[index - 1];
+    const [x2, y2] = points[index];
+    const length = Math.hypot(x2 - x1, y2 - y1);
+    if (length === 0) continue;
+    const ratio = Math.min(1, Math.max(0, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / length ** 2));
+    const distance = Math.hypot(x1 + (x2 - x1) * ratio - x, y1 + (y2 - y1) * ratio - y);
+    if (distance < best.distance) best = { distance, at: travelled + length * ratio };
+    travelled += length;
+  }
+  return travelled > 0 ? best.at / travelled : 0.5;
+}

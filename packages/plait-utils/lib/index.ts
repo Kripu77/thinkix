@@ -1,2 +1,2 @@
 export { applyTextMark, applyTextColor, applyFontSize, getTextMarks } from './text-transforms';
-export { parseMarkdownToMindElement } from './markdown-parser';
+export { createRootTopic, createTopic, parseMarkdownToMindElement } from './markdown-parser';

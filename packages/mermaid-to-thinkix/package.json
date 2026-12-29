@@ -11,6 +11,10 @@
       "import": "./src/index.ts",
       "types": "./src/index.ts"
     },
+    "./elements": {
+      "import": "./src/elements.ts",
+      "types": "./src/elements.ts"
+    },
     "./package.json": "./package.json"
   },
   "scripts": {

@@ -8,7 +8,7 @@ import {
   type GeometryStyleOptions,
   type PlaitGeometry,
 } from '@plait/draw';
-import { FILLS, HAIRLINE, INK, OUTLINE, attach, group, line, richText, shape, textBlock } from './elements';
+import { FILLS, HAIRLINE, INK, OUTLINE, attach, group, line, positionOnLine, richText, shape, textBlock } from './elements';
 import { centerOf, measureShape, readLabel, readPath, toHexColor, type Label } from './measure';
 import type { GraphData, GraphEdge, GraphNode, RenderedDiagram } from './render';
 import type { MermaidToBoardResult } from './index';
@@ -139,22 +139,6 @@ function alongLine(points: Point[], distance: number): { point: Point; direction
     remaining -= length;
   }
   return { point: points[0], direction: [1, 0] };
-}
-
-function positionOnLine(points: Point[], [x, y]: Point): number {
-  let travelled = 0;
-  let best = { distance: Infinity, at: 0 };
-  for (let index = 1; index < points.length; index++) {
-    const [x1, y1] = points[index - 1];
-    const [x2, y2] = points[index];
-    const length = Math.hypot(x2 - x1, y2 - y1);
-    if (length === 0) continue;
-    const ratio = Math.min(1, Math.max(0, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / length ** 2));
-    const distance = Math.hypot(x1 + (x2 - x1) * ratio - x, y1 + (y2 - y1) * ratio - y);
-    if (distance < best.distance) best = { distance, at: travelled + length * ratio };
-    travelled += length;
-  }
-  return travelled > 0 ? best.at / travelled : 0.5;
 }
 
 export function lineEnd(points: Point[], type: string | undefined): { marker: ArrowLineMarkerType; extras: PlaitElement[] } {

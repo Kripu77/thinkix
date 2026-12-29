@@ -13,7 +13,7 @@ interface OpenTopic {
   element: MindElement;
 }
 
-function createTopic(text: string, options: Record<string, unknown> = {}): MindElement {
+export function createTopic(text: string, options: Record<string, unknown> = {}): MindElement {
   const element = createMindElement(text, options) as MindElement;
   const topic = element.data.topic as { children: Array<{ text: string }> };
   topic.children = topic.children.map((leaf) => ({
@@ -22,6 +22,10 @@ function createTopic(text: string, options: Record<string, unknown> = {}): MindE
     'font-size': DEFAULT_MIND_FONT_SIZE,
   }));
   return element;
+}
+
+export function createRootTopic(text: string): MindElement {
+  return createTopic(text, { type: 'mindmap', isRoot: true, layout: MindLayoutType.right });
 }
 
 export function parseMarkdownToMindElement(markdown: string): MindElement | null {
@@ -37,11 +41,7 @@ export function parseMarkdownToMindElement(markdown: string): MindElement | null
   const isUnique = topics.filter(({ level }) => level === firstHeading?.level).length === 1;
   const rootTopic = isUnique ? firstHeading : undefined;
 
-  const root = createTopic(rootTopic?.text ?? 'Mind Map', {
-    type: 'mindmap',
-    isRoot: true,
-    layout: MindLayoutType.right,
-  });
+  const root = createRootTopic(rootTopic?.text ?? 'Mind Map');
 
   const ancestors: OpenTopic[] = [];
   for (const topic of topics) {
