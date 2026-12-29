@@ -107,7 +107,7 @@ test('a guest follows a talk on a smaller screen, lets go, rejoins, and stays wh
   await expectFitted(guest, first);
   await host.keyboard.press('Escape');
   await expect(guest.getByText('Ada stopped presenting')).toBeVisible();
-  await expect(card(guest)).toHaveCount(0);
+  await expect(card(guest)).toBeHidden();
 });
 
 test('a latecomer lands on the frame on show, moves to a later talk, and gets the view back after it', async ({ browser }) => {
@@ -136,7 +136,7 @@ test('a latecomer lands on the frame on show, moves to a later talk, and gets th
     await expect(rival.getByTestId('talk-bar')).toBeVisible();
   });
   await expect(host.getByText('Linus is presenting now')).toBeVisible();
-  await expect(host.getByTestId('talk-bar')).toHaveCount(0);
+  await expect(host.getByTestId('talk-bar')).toBeHidden();
   await guest.emulateMedia({ reducedMotion: 'reduce' });
   await button(guest, 'Follow').click();
   await expectFitted(guest, first);

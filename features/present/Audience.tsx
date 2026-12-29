@@ -1,11 +1,12 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { PlaitBoard } from '@plait/core';
 import { useYjsCollaboration, type Presenter } from '@thinkix/collaboration';
 import { Button, cn, toast } from '@thinkix/ui';
-import { releaseCamera, stopGlide } from '@/features/board/utils/camera';
+import { prefersStill, releaseCamera, stopGlide } from '@/features/board/utils/camera';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
 import { THEME } from '@/shared/constants';
+import { Fade } from './Fade';
 import { enterTalk, toggleComments, useIsPresenting } from './present-store';
 import { showFrame } from './show-frame';
 import { useSurroundStore } from './surround-store';
@@ -76,11 +77,7 @@ function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: (
 
 function FollowBorder({ leader }: { leader: Presenter }) {
   return (
-    <div
-      className="pointer-events-none absolute inset-0 z-50 border-2"
-      data-testid="follow-border"
-      style={{ borderColor: leader.color }}
-    >
+    <div className="absolute inset-0 border-2" data-testid="follow-border" style={{ borderColor: leader.color }}>
       <span
         className="absolute top-0 left-1/2 max-w-64 -translate-x-1/2 truncate rounded-b-md px-2.5 pt-0.5 pb-1 text-xs font-medium text-white"
         role="status"
@@ -88,6 +85,62 @@ function FollowBorder({ leader }: { leader: Presenter }) {
       >
         Following {leader.name}
       </span>
+    </div>
+  );
+}
+
+// The width follows from the words and buttons inside, so there is none that CSS could start from.
+function useSmoothWidth(ref: RefObject<HTMLElement | null>, content: string): void {
+  const lastWidth = useRef<number>(undefined);
+
+  useLayoutEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const [running] = element.getAnimations();
+    const from = running ? element.offsetWidth : lastWidth.current;
+    running?.cancel();
+    const to = element.offsetWidth;
+    lastWidth.current = to;
+    if (from === undefined || from === to || prefersStill()) return;
+    element.animate({ width: [`${from}px`, `${to}px`] }, { duration: 200, easing: 'ease-out' });
+  }, [ref, content]);
+}
+
+interface FollowCardProps {
+  presenter: Presenter;
+  isFollowing: boolean;
+  isAsking: boolean;
+  onFollow: () => void;
+  onLetGo: () => void;
+  onDecline: () => void;
+}
+
+function FollowCard({ presenter, isFollowing, isAsking, onFollow, onLetGo, onDecline }: FollowCardProps) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const followLabel = isAsking ? 'Follow' : `Follow ${presenter.name}`;
+  const label = isFollowing ? 'Stop following' : followLabel;
+  useSmoothWidth(cardRef, label);
+
+  return (
+    <div
+      className={cn(THEME.toolbar.container, 'pointer-events-auto h-11 max-w-full justify-center gap-1 overflow-clip px-1.5')}
+      data-testid="follow-card"
+      ref={cardRef}
+    >
+      {isAsking && (
+        <>
+          <span className="min-w-0 truncate pr-1 pl-2 text-sm" role="status">
+            {presenter.name} is presenting
+          </span>
+          <Button onClick={onDecline} variant="ghost">
+            Not now
+          </Button>
+        </>
+      )}
+      {/* One button for both, so the keyboard stays on it. */}
+      <Button key="follow" onClick={isFollowing ? onLetGo : onFollow} variant={isAsking ? 'default' : 'ghost'}>
+        {label}
+      </Button>
     </div>
   );
 }
@@ -123,40 +176,31 @@ export function Audience() {
   });
   useEffect(() => handleTalkChange(), [newestTalk, isPresenting]);
 
-  if (!newest || isPresenting) return null;
-
-  const isAsking = !leader && declinedTalk !== newestTalk;
-  const followLabel = isAsking ? 'Follow' : `Follow ${newest.name}`;
+  const isCardShown = newest !== undefined && !isPresenting;
   return (
     <>
-      {leader && (
-        <>
-          <FollowedView frameId={leader.presenting.frameId} onLetGo={letGo} />
-          <FollowBorder leader={leader} />
-        </>
-      )}
-      <div className="pointer-events-none absolute inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-2 @max-[1200px]:not-data-following:bottom-18" data-following={leader ? '' : undefined}>
-        <div className={cn(THEME.toolbar.container, 'pointer-events-auto h-11 max-w-full gap-1 px-1.5')} data-testid="follow-card">
-          {isAsking && (
-            <>
-              <span className="min-w-0 truncate pr-1 pl-2 text-sm" role="status">
-                {newest.name} is presenting
-              </span>
-              <Button onClick={() => setDeclinedTalk(newest.presenting.startedAt)} variant="ghost">
-                Not now
-              </Button>
-            </>
-          )}
-          {/* One button for both, so the keyboard stays on it. */}
-          <Button
-            key="follow"
-            onClick={() => (leader ? letGo() : setFollowing(newest.presenting.startedAt))}
-            variant={isAsking ? 'default' : 'ghost'}
-          >
-            {leader ? 'Stop following' : followLabel}
-          </Button>
-        </div>
-      </div>
+      {leader && <FollowedView frameId={leader.presenting.frameId} onLetGo={letGo} />}
+      <Fade className="z-50" isShown={leader !== undefined}>
+        {leader && <FollowBorder leader={leader} />}
+      </Fade>
+      <Fade
+        className={cn(
+          'top-auto bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-2',
+          isCardShown && !leader && '@max-[1200px]:-translate-y-14',
+        )}
+        isShown={isCardShown}
+      >
+        {newest && (
+          <FollowCard
+            isAsking={!leader && declinedTalk !== newestTalk}
+            isFollowing={leader !== undefined}
+            onDecline={() => setDeclinedTalk(newest.presenting.startedAt)}
+            onFollow={() => setFollowing(newest.presenting.startedAt)}
+            onLetGo={letGo}
+            presenter={newest}
+          />
+        )}
+      </Fade>
     </>
   );
 }

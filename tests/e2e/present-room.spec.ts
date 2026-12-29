@@ -44,8 +44,8 @@ test('Present follows a talk that is running, from every place that offers it', 
   for (const start of starts) {
     await start();
     await expect(stop).toBeVisible();
-    await expect(page.getByTestId('talk-bar')).toHaveCount(0);
-    await expect(page.getByTestId('board-toolbar')).toHaveCount(0);
+    await expect(page.getByTestId('talk-bar')).toBeHidden();
+    await expect(page.getByTestId('board-toolbar')).toBeHidden();
     await stop.click();
     await expect(page.getByTestId('board-toolbar')).toBeVisible();
     // Following moved the view, so the frame is picked in the list.
@@ -77,7 +77,7 @@ test('C shows comments in a talk to someone who keeps them hidden, and they stay
   await expect(pin(page)).toHaveCount(1);
 
   await page.keyboard.press('Escape');
-  await expect(page.getByTestId('talk-bar')).toHaveCount(0);
+  await expect(page.getByTestId('talk-bar')).toBeHidden();
   await expect(pin(page)).toHaveCount(0);
 
   room.addPeer(AMBER, { name: 'Amber Falcon' });

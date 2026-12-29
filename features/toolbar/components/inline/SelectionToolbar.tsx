@@ -1,6 +1,6 @@
 'use client';
 
-import { memo, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import {
   getSelectedElements,
@@ -28,7 +28,7 @@ import {
 } from '@plait/draw';
 import { MindElement } from '@plait/mind';
 import { isFrame } from '@thinkix/frames';
-import { isNoColor, cn, Button, Hint, LogoMark } from '@thinkix/ui';
+import { isNoColor, cn, Button, HeldContent, Hint, LogoMark } from '@thinkix/ui';
 import { useFloating, flip, offset, shift } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';
 import { getMemorizeKey } from '@plait/draw';
@@ -69,12 +69,6 @@ const TEXT_MARKS = [
 const CLEAR_SPACE = { top: 72, right: 8, bottom: 8, left: 8 };
 
 const SEPARATOR = cn(THEME.toolbar.separator, 'max-sm:hidden');
-
-const HeldContent = memo(
-  ({ children }: { isHeld: boolean; children: ReactNode }) => children,
-  (_, next) => next.isHeld,
-);
-HeldContent.displayName = 'HeldContent';
 
 export function SelectionToolbar() {
   const board = useBoard();

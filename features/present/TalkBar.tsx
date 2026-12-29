@@ -121,7 +121,7 @@ export function TalkBar({
   return (
     <div
       className={cn(
-        'pointer-events-none absolute inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-2 transition-[opacity,translate] duration-200',
+        'pointer-events-none absolute inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-2 transition-[opacity,translate] duration-200 in-inert:translate-y-2 starting:translate-y-2',
         isIdle && 'translate-y-2 opacity-0',
       )}
     >

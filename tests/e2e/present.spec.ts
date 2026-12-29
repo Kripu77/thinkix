@@ -26,7 +26,7 @@ test('a talk starts at the selected frame, changes nothing on the board and ends
   await expect.poll(async () => (await getView(page)).zoom).toBeGreaterThan(2);
 
   await page.keyboard.press('Escape');
-  await expect(bar).toHaveCount(0);
+  await expect(bar).toBeHidden();
   await expectView(page, before);
   expect(await elementCount(page)).toBe(2);
 });

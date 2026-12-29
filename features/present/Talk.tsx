@@ -173,7 +173,7 @@ export function Talk({ presenting }: { presenting: Presenting }) {
   return (
     <section aria-label="Presentation">
       <div
-        className={cn('absolute inset-0 z-20 touch-none outline-none select-none', (isIdle || isLaserOn) && 'cursor-none')}
+        className={cn('pointer-events-auto absolute inset-0 z-20 touch-none outline-none select-none', (isIdle || isLaserOn) && 'cursor-none')}
         data-testid="talk-stage"
         onContextMenu={(event) => event.preventDefault()}
         onPointerCancel={() => (press.current = null)}
