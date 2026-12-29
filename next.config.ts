@@ -19,6 +19,8 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: [
           { key: "Content-Security-Policy", value: "img-src 'self' data: blob:; frame-ancestors 'self'" },
+          // The address holds the room id, and /ingest would pass a full Referer on to PostHog.
+          { key: "Referrer-Policy", value: "strict-origin" },
         ],
       },
     ];
