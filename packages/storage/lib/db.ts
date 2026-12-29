@@ -22,12 +22,25 @@ export interface MetadataDto {
   isDetached?: true;
 }
 
+export type ToolRun = { output: unknown } | { errorText: string };
+
+/** The reply a chat is waiting for. Everything needed to read it again from the start after a reload. */
+export interface OpenReply {
+  id: string;
+  /** How much of the chat was there when the reply was asked for. */
+  messageCount: number;
+  partCount: number;
+  /** Tool calls of this reply by id. Null from before a call acts until its result is stored. */
+  toolRuns: Record<string, ToolRun | null>;
+}
+
 export interface ChatDto {
   id: string;
   title: string;
   boardId: string;
   messages: UIMessage[];
   updatedAt: number;
+  openReply?: OpenReply;
 }
 
 /** A comment on a board that is not shared, or one its room has not confirmed yet. */

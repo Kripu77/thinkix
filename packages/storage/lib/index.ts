@@ -1,6 +1,17 @@
 export { getRoomDatabaseName, useBoardStore } from './use-board-store';
 export type { Board, BoardMetadata, SaveStatus } from './use-board-store';
-export { deleteChat, loadChat, restoreChat, saveChat, useChats } from './chats';
+export {
+  claimToolRun,
+  deleteChat,
+  dropReply,
+  endReply,
+  finishToolRun,
+  loadChat,
+  openReply,
+  restoreChat,
+  saveChat,
+  useChats,
+} from './chats';
 export type { Chat, ChatSummary } from './chats';
 export {
   addWaitingComment,
@@ -14,3 +25,4 @@ export {
   useWaitingComments,
 } from './waiting-comments';
 export type { WaitingComment } from './waiting-comments';
+export type { ToolRun } from './db';
