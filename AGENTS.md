@@ -27,10 +27,13 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/board` | `BoardCanvas`, the Plait plugins, grid, insertion helpers. |
 | `features/agent` | Assistant pane and the board commands Claude calls (`tools/commands`). |
 | `features/collaboration` | Room, invite and status UI. `useRoomSession`: the `?room=` parameter alone decides whether a tab collaborates. |
+| `features/frames` | The frame plugin, its actions, and the frame list. |
+| `features/present` | Present mode: the talk's state, bar and camera moves. |
 | `features/dialogs` | Mermaid and Markdown import. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | Models, system prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
+| `packages/frames` | What a frame is: its fields, members, order and camera fit. No React, DOM or Plait. |
 | `packages/thinkix-dsl` | The language the assistant draws in: streaming parser and the guide the model reads. No dependencies. Its layout is in `features/agent/drawing`. |
 | `packages/mermaid-to-thinkix` | Renders with Mermaid, reads the laid-out SVG, returns Plait elements. |
 | `packages/shared` | Types and theme logic, no JSX. |
@@ -45,7 +48,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 - **Screen and board positions** convert through Plait (`toHostPoint`, `toViewBoxPoint` and their inverses). They read the DOM; the stored viewport lags behind panning.
 - **Controls come from shadcn.** Reuse `packages/ui` first, install a missing one from shadcn, and build by hand only when shadcn has nothing that fits.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.
-- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only.
+- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The camera glide while presenting is the single exception.
 - **Plugin order** in `BoardCanvas.tsx` matters.
 - Do not add webpack or Turbopack aliases for `@plait/*`.
 
