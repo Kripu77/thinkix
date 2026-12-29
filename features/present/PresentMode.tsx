@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { isShortcut, keepsItsKeys } from '@/features/board/utils/keyboard';
 import { Audience } from './Audience';
 import { Fade } from './Fade';
 import { Surround } from './Surround';
@@ -9,16 +10,13 @@ import { Talk } from './Talk';
 import { usePresentStore } from './present-store';
 import { usePresentAction } from './use-present-action';
 
-const KEEPS_ENTER = 'form, input, textarea, [contenteditable="true"], [role="dialog"], [role="menu"]';
-
 function PresentShortcut() {
   const { run } = usePresentAction();
   const start = useEffectEvent(run);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      const isShortcut = event.key === 'Enter' && (event.metaKey || event.ctrlKey) && !event.shiftKey && !event.altKey;
-      if (!isShortcut || (event.target instanceof Element && event.target.closest(KEEPS_ENTER))) return;
+      if (!isShortcut('enter', event) || keepsItsKeys(event.target)) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       if (!event.repeat) start();

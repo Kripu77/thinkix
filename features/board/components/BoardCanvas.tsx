@@ -48,6 +48,7 @@ import {
   syncElementsForBoardTheme,
   THINKIX_MIND_THEME_COLORS,
 } from '../utils';
+import { isField } from '../utils/keyboard';
 
 import '@/app/styles/plait-react-board.css';
 
@@ -178,8 +179,7 @@ function BoardCanvasInner({
   useEffect(() => {
     if (!board) return;
     const releaseBoard = ({ target }: FocusEvent) => {
-      const isField = target instanceof HTMLElement && target.matches('input, textarea, [contenteditable="true"]');
-      if (isField && !PlaitBoard.getBoardContainer(board).contains(target)) board.selection = null;
+      if (isField(target) && !PlaitBoard.getBoardContainer(board).contains(target as Node)) board.selection = null;
     };
     document.addEventListener('focusin', releaseBoard);
     return () => document.removeEventListener('focusin', releaseBoard);

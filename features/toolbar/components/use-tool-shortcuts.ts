@@ -3,12 +3,11 @@ import { getSelectedElements, PlaitBoard } from '@plait/core';
 import { MindElement } from '@plait/mind';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { keepsItsKeys } from '@/features/board/utils/keyboard';
 import { toggleCursors } from '@/features/collaboration/cursor-store';
 import { useCommentMode, useCommentStore } from '@/features/comments';
 import { useIsInTalk } from '@/features/present';
 import { DEFAULT_TOOL, TOOL_SHORTCUTS } from '@/shared/constants';
-
-const KEEPS_ITS_KEYS = 'form, input, textarea, [contenteditable="true"], [role="dialog"], [role="menu"], [role="slider"]';
 
 export function useToolShortcuts(): void {
   const { board, state, setActiveTool } = useBoardState();
@@ -34,7 +33,7 @@ export function useToolShortcuts(): void {
 
   const handleKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (!board || event.metaKey || event.ctrlKey || event.altKey || event.isComposing || event.repeat) return;
-    if (event.target instanceof Element && event.target.closest(KEEPS_ITS_KEYS)) return;
+    if (keepsItsKeys(event.target)) return;
     if (PlaitBoard.hasBeenTextEditing(board)) return;
 
     const act = findAction(board, event);

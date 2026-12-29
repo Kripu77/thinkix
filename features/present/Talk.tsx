@@ -5,6 +5,7 @@ import { sortFrames, type Frame } from '@thinkix/plait-utils';
 import { cn, toast } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
+import { isField } from '@/features/board/utils/keyboard';
 import { useBoardItems } from '@/features/board/hooks/use-board-items';
 import { DEFAULT_TOOL } from '@/shared/constants';
 import { TalkBar } from './TalkBar';
@@ -97,8 +98,7 @@ export function Talk({ presenting }: { presenting: Presenting }) {
 
   const pressKey = useEffectEvent((event: KeyboardEvent) => {
     const { key, target, shiftKey } = event;
-    if (event.isComposing) return;
-    if (target instanceof Element && target.closest('input, textarea, [contenteditable="true"]')) return;
+    if (event.isComposing || isField(target)) return;
 
     const hasModifier = event.metaKey || event.ctrlKey || event.altKey;
     const frame = /^[1-9]$/.test(key) ? frames[Number(key) - 1] : undefined;

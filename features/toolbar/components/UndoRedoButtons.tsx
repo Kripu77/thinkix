@@ -5,6 +5,7 @@ import { ArrowUUpLeftIcon, ArrowUUpRightIcon } from '@phosphor-icons/react';
 import { useBoard } from '@plait-board/react-board';
 import { HintButton } from '@thinkix/ui';
 import { useUndoRedo } from '@thinkix/collaboration';
+import { isField, isShortcut } from '@/features/board/utils/keyboard';
 import { useIsInTalk } from '@/features/present';
 import { THEME } from '@/shared/constants';
 import posthog from 'posthog-js';
@@ -28,30 +29,11 @@ export function UndoRedoButtons() {
   useEffect(() => {
     if (isInTalk) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || !(event.metaKey || event.ctrlKey) || event.altKey) {
-        return;
-      }
-
-      const target = event.target;
-      if (
-        target instanceof HTMLElement &&
-        (target.isContentEditable ||
-          !!target.closest(
-            'input, textarea, select, [contenteditable="true"], [data-slate-editor="true"]',
-          ))
-      ) {
-        return;
-      }
-
-      const key = event.key.toLowerCase();
-
-      if (key === 'z' && !event.shiftKey && canUndo) {
+      if (event.defaultPrevented || isField(event.target)) return;
+      if (isShortcut('z', event) && canUndo) {
         event.preventDefault();
         undo();
-        return;
-      }
-
-      if ((key === 'y' || (key === 'z' && event.shiftKey)) && canRedo) {
+      } else if ((isShortcut('y', event) || isShortcut('shift+z', event)) && canRedo) {
         event.preventDefault();
         redo();
       }

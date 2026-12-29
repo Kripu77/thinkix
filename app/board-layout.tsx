@@ -13,6 +13,7 @@ import {
 } from '@/features/collaboration';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { withFrames } from '@/features/frames/plugin/with-frames';
+import { isShortcut } from '@/features/board/utils/keyboard';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
@@ -56,8 +57,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
   useEffect(() => {
     if (isInTalk) return;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.shiftKey || event.altKey || !(event.metaKey || event.ctrlKey)) return;
-      if (event.key.toLowerCase() !== 'j') return;
+      if (!isShortcut('j', event)) return;
       event.preventDefault();
       if (!event.repeat) toggleAgent();
     };

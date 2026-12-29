@@ -4,6 +4,7 @@ import { PlaitBoard } from '@plait/core';
 import { useYjsCollaboration, type Presenter } from '@thinkix/collaboration';
 import { Button, cn, toast } from '@thinkix/ui';
 import { prefersStill, releaseCamera, stopGlide } from '@/features/board/utils/camera';
+import { isField } from '@/features/board/utils/keyboard';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
 import { THEME } from '@/shared/constants';
 import { Fade } from './Fade';
@@ -61,9 +62,8 @@ function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: (
       'keydown',
       ({ key, metaKey, ctrlKey, altKey, shiftKey, repeat, target }) => {
         if (key === 'Escape' && !isCommentOpen(useCommentStore.getState())) letGo();
-        const isTyping = target instanceof Element && target.closest('textarea') !== null;
         const hasModifier = metaKey || ctrlKey || altKey || shiftKey;
-        if (key.toLowerCase() === 'c' && !hasModifier && !repeat && !isTyping) toggleComments();
+        if (key.toLowerCase() === 'c' && !hasModifier && !repeat && !isField(target)) toggleComments();
       },
       { capture: true, signal },
     );

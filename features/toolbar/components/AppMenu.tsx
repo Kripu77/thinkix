@@ -78,6 +78,7 @@ import { ALL_TOOLS, SPONSORS_URL, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteAction, type PaletteGroup } from './CommandPalette';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
 import { redrawBoard, syncElementsForBoardTheme } from '@/features/board/utils';
+import { isShortcut } from '@/features/board/utils/keyboard';
 import posthog from 'posthog-js';
 
 interface AppMenuProps {
@@ -202,9 +203,9 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
     });
 
   const handleShortcut = useEffectEvent((event: KeyboardEvent) => {
-    if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return;
     const openPalette = () => setIsPaletteOpen((open) => !open);
-    const handler = { k: openPalette, o: handleOpenFile, s: handleSaveFile }[event.key.toLowerCase()];
+    const handlers = { k: openPalette, o: handleOpenFile, s: handleSaveFile };
+    const handler = Object.entries(handlers).find(([key]) => isShortcut(key, event))?.[1];
     if (!handler) return;
     event.preventDefault();
     if (!isBusy && !event.repeat) void handler();
