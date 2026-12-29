@@ -1,6 +1,7 @@
-import { Transforms, type PlaitElement } from '@plait/core';
+import { DEFAULT_FONT_FAMILY, measureElement } from '@plait/common';
+import { Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
-import { estimateStickySize, isStickyColorName } from '@/features/board/utils';
+import { isStickyColorName } from '@/features/board/utils';
 import { STICKY_COLORS } from '@/shared/constants';
 import { isPlainColor } from '@thinkix/shared';
 import { describeElements } from '../describe';
@@ -11,11 +12,15 @@ import {
   getTextBody,
   serializeWithDiagram,
   type TextBody,
+  type TextLeaf,
 } from '../serializer';
 import { fail, succeed, type CommandSpec } from './command';
 
 type Properties = Record<string, unknown>;
 
+const LABEL_FONT_SIZE = 14;
+const LABEL_INSET = 8;
+const MAX_LABEL_WIDTH = 720;
 const COLOR_PROPERTIES = ['fill', 'stroke', 'textColor'];
 
 const TEXT_MARKS: Record<string, string> = {
@@ -31,37 +36,61 @@ function withTextBody(element: PlaitElement, body: TextBody): Properties {
     : { text: body };
 }
 
-function styleText(element: PlaitElement, style: Properties): Properties | null {
+const ONLY_ICONS = /^[\ue000-\uf8ff\u2002]+$/;
+
+/** Keeps an icon in front, and the look of the first line and of the lines below it. */
+function replaceWords(leaves: TextLeaf[], text: string): TextLeaf[] {
+  const iconCount = leaves.findIndex((leaf) => !ONLY_ICONS.test(leaf.text));
+  const icons = iconCount < 0 ? leaves : leaves.slice(0, iconCount);
+  const [title, details] = leaves.slice(icons.length);
+  const [lineStart] = /^\n\u2002*/.exec(details?.text ?? '') ?? [];
+  const titleEnd = lineStart ? text.indexOf('\n') : -1;
+  if (titleEnd < 0) return [...icons, { ...title, text }];
+  return [
+    ...icons,
+    { ...title, text: text.slice(0, titleEnd) },
+    { ...details, text: text.slice(titleEnd).replace(/\n\u2002*/g, lineStart!) },
+  ];
+}
+
+function editText(element: PlaitElement, edit: (leaves: TextLeaf[]) => TextLeaf[]): Properties | null {
   const isTextElement = ['geometry', 'mindmap', 'mind_child'].includes(element.type ?? '');
   if (!isTextElement) return null;
 
   const body = getTextBody(element);
   const children = body?.children.length ? body.children : [{ text: '' }];
-  // Otherwise the tail of the old formatted text survives.
-  const runs = 'text' in style ? children.slice(0, 1) : children;
   return withTextBody(element, {
     ...(body ?? { autoSize: true }),
-    children: runs.map((leaf) => ({ ...leaf, ...style })),
+    children: edit(children),
   });
 }
 
+const styleText = (element: PlaitElement, style: Properties) =>
+  editText(element, (leaves) => leaves.map((leaf) => ({ ...leaf, ...style })));
+
+/** A label on the bare board keeps its width, so longer words would wrap over what is below it. */
+function widenLabel({ shape, autoSize, points, text }: PlaitElement, board: PlaitBoard): Properties {
+  if (shape !== BasicShapes.text || autoSize || !points) return {};
+  const { width } = measureElement(board, text, { fontSize: LABEL_FONT_SIZE, fontFamily: DEFAULT_FONT_FAMILY }, MAX_LABEL_WIDTH);
+  const [start, [endX, endY]] = points;
+  return { points: [start, [Math.max(endX, start[0] + Math.ceil(width) + LABEL_INSET), endY]] };
+}
+
 function getPropertyUpdate(
+  board: PlaitBoard,
   element: PlaitElement,
   key: string,
   value: string,
 ): Properties | { warning: string } {
-  const styled = (style: Properties) =>
-    styleText(element, style) ?? { warning: `${key} does not apply to this element` };
+  const orWarn = (update: Properties | null) => update ?? { warning: `${key} does not apply to this element` };
+  const styled = (style: Properties) => orWarn(styleText(element, style));
 
   if (Object.hasOwn(TEXT_MARKS, key)) return styled({ [TEXT_MARKS[key]]: value === 'true' });
 
   switch (key) {
     case 'text': {
-      const update = styled({ text: value });
-      if (getElementCategory(element) !== 'sticky' || !element.points) return update;
-      const [[x, y]] = element.points;
-      const { width, height } = estimateStickySize(value);
-      return { ...update, points: [[x, y], [x + width, y + height]] };
+      const update = editText(element, (leaves) => replaceWords(leaves, value));
+      return orWarn(update && { ...update, ...widenLabel({ ...element, ...update }, board) });
     }
     case 'fill':
       return { fill: value };
@@ -150,7 +179,7 @@ Examples:
       if (classId && COLOR_PROPERTIES.includes(key)) {
         classStyles[key] = value;
       } else {
-        const update = getPropertyUpdate({ ...match.element, ...updates }, key, value);
+        const update = getPropertyUpdate(board, { ...match.element, ...updates }, key, value);
         if ('warning' in update) {
           warnings.push(`[warning] ${update.warning}`);
           continue;

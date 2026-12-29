@@ -6,7 +6,7 @@ import { detectDiagrams, resolveLineEnds } from './connection-graph';
 
 type Detail = 'summary' | 'full';
 
-interface TextLeaf {
+export interface TextLeaf {
   text: string;
   bold?: boolean;
   italic?: boolean;
