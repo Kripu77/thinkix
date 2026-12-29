@@ -92,6 +92,18 @@ it('frees an item that is dragged out', async () => {
   expect(find(board, 'a').frameId).toBeUndefined();
 });
 
+it('frees an item as soon as it is out, because the board is saved during the drag as well', async () => {
+  const board = await render([frame('f', [100, 100]), stroke('a', [200, 150], 'f')]);
+  await point(board, 'pointerdown', [225, 150]);
+  await point(board, 'pointermove', [700, 170]);
+  expect(find(board, 'a').frameId).toBeUndefined();
+
+  await point(board, 'pointermove', [230, 160]);
+  await point(board, 'pointerup', [230, 160]);
+  expect(find(board, 'a').frameId).toBe('f');
+  expect(steps(board)).toBe(1);
+});
+
 it('moves a frame with its contents and never collects what it passes over', async () => {
   const board = await render([frame('f', [100, 100]), stroke('in', [150, 150], 'f'), stroke('loose', [700, 150])]);
   await drag(board, [250, 100], [500, 100], [850, 100]);

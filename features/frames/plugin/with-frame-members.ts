@@ -10,7 +10,6 @@ import {
   getSelectedTargetElements,
   hotkeys,
   isInPlaitBoard,
-  isMovingElements,
   type PlaitOperation,
 } from '@plait/core';
 import { findFrameFor, isFrame, type Frame } from '@thinkix/frames';
@@ -54,13 +53,6 @@ export function withFrameMembers(board: PlaitBoard): PlaitBoard {
     }
   };
 
-  // Before Plait ends the move, so that joining or leaving a frame is part of the same undo step.
-  const drop = () => {
-    if (!isMovingElements(board)) return;
-    settleMoved(board, getMovingElements(board));
-    lightUp([]);
-  };
-
   board.apply = (operation) => {
     const isUndoing = PlaitHistoryBoard.isSaving(board) === false;
     const adjusted = isUndoing ? operation : adjustToFrames(board, operation);
@@ -80,16 +72,21 @@ export function withFrameMembers(board: PlaitBoard): PlaitBoard {
 
   board.afterChange = () => {
     afterChange();
-    if (isMovingElements(board)) lightUp(findLandings(board, getMovingElements(board)).map(({ frame }) => frame));
+    const moving = getMovingElements(board);
+    if (moving.length > 0) {
+      lightUp(findLandings(board, moving).map(({ frame }) => frame));
+      // Plait drops the operations of this change once it returns. The board can be saved before the pointer lifts.
+      queueMicrotask(() => settleMoved(board, moving));
+    }
   };
 
   board.globalPointerMove = (event) => {
-    if (!isInPlaitBoard(board, event.x, event.y)) drop();
+    if (!isInPlaitBoard(board, event.x, event.y)) lightUp([]);
     globalPointerMove(event);
   };
 
   board.globalPointerUp = (event) => {
-    drop();
+    lightUp([]);
     globalPointerUp(event);
   };
 
