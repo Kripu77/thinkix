@@ -6,13 +6,13 @@ All notable changes to Thinkix will be documented in this file.
 
 ### Added
 
-- Templates: 21 boards in six groups, eight of them with a Simple and a Full version. The assistant can start from one too.
-- Frames, and a present mode that moves through them with a laser, comments and followers on a shared board
+- 21 templates in six groups. Eight have a Simple and a Full version, and the assistant can start from any of them.
+- Frames, and a present mode that shows them in order. It has a laser, and people on a shared board can follow it.
 - Comments, on shared boards and on boards you have not shared
 - Diagrams that draw line by line while the assistant is still writing
-- The assistant can rearrange a layout, ask you a question, and work on only what you selected
+- The assistant can rearrange a layout and ask you a question. It can also work on only the part you select.
 - Voice input for the assistant, in browsers that support it
-- Assistant replies that carry on after a reload
+- Assistant replies that continue after a page reload
 - A phone layout
 
 ### Changed

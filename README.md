@@ -21,9 +21,11 @@ The board has shapes, arrows, text, sticky notes, mind maps, images and freehand
 
 ### Ask the assistant
 
-Press `Cmd/Ctrl + J` and say what you want. The diagram appears on the board line by line while the assistant is still writing it.
+Press `Cmd/Ctrl + J` and describe a diagram. It appears on the board line by line while the assistant is still writing it.
 
-The assistant can read the board, search it, edit what is there and rearrange a layout. You can select part of the board and ask about only that part. You can dictate a message in browsers that support it. The assistant can start from a template, and it can search the web when the server has a search key. It runs on Claude Haiku 5.5.
+The assistant can read, search, edit and rearrange the board. It can start from a template. It can search the web when the server has an `EXA_API_KEY`. It runs on Claude Haiku 5.5.
+
+Select part of the board to ask about only that part. In browsers with speech recognition, you can dictate a message.
 
 Some prompts to try:
 
@@ -33,21 +35,21 @@ Some prompts to try:
 
 ### Start from a template
 
-There are 21 templates in six groups: Ideas, Team, Business, Study, Home and Engineering. Eight of them come in two versions. Simple gives you the structure, and Full has more to work with. Open them from the menu, or from the button on an empty board.
+There are 21 templates in six groups: Ideas, Team, Business, Study, Home and Engineering. Eight of them have a Simple and a Full version. The Simple brainstorm is a set of grouped notes with dots to vote. The Full one is a 50 minute workshop. Open the templates from the main menu, or from the button on an empty board.
 
 ### Present with frames
 
-Draw a frame around each part of the board, then press Present. Thinkix moves from frame to frame in order. You can point with the laser and show or hide comments. On a shared board, other people can follow your talk.
+Draw a frame around each part of the board, then press Present. Thinkix shows the frames in order. You can point with the laser and show or hide comments. On a shared board, other people can follow your screen as you present.
 
 ### Work together
 
-Share a link and other people join the board with live cursors. Anyone on the board can pin a comment, reply and resolve it. Comments also work on a board you have not shared, and they move to the shared board when you share it.
+Send a link, and other people can edit the board with you. You see their cursors move. Anyone on the board can pin a comment, reply and resolve it. Comments also work on a board you have not shared, and other people see them once you share it.
 
 ### Use it on a phone
 
 On a small screen the tools move into bars at the top and bottom. The assistant and the templates open over the board.
 
-### Bring work in and out
+### Import and export
 
 Paste Mermaid to get an editable diagram, or Markdown to get a mind map. Save a board as a `.thinkix` file, or export it as SVG, PNG or JPG.
 
@@ -65,7 +67,7 @@ Paste Mermaid to get an editable diagram, or Markdown to get a mind map. Save a 
 | `C` | Comment |
 | `K` | Laser |
 
-During a talk, `←` and `→` move between frames, `G` lists them and `Esc` ends the talk.
+While you present, `←` and `→` move between frames, `G` lists them and `Esc` stops presenting.
 
 ## Run it yourself
 
@@ -78,7 +80,7 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000). Drawing, templates, frames and comments work without any keys.
 
-To turn on the assistant, shared boards, web search or analytics, copy the template and fill in what you need:
+To turn on the assistant, shared boards, web search or analytics, copy the example file and fill in the keys you need:
 
 ```bash
 cp .env.example .env.local
@@ -89,8 +91,8 @@ cp .env.example .env.local
 | Variable | Purpose |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Turns on the assistant. |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis, which counts assistant requests and keeps a reply going after a reload. The Upstash integration on the Vercel Marketplace sets both. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. |
-| `VISITOR_SECRET` | Signs the cookie that remembers a visitor. In production, the assistant and shared boards both need one of at least 32 characters (`openssl rand -base64 32`). Changing it gives everyone a new identity. |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Upstash Redis, which counts assistant requests and stores a running reply, so that it continues after a page reload. The Upstash integration on the Vercel Marketplace sets both. `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` work too. |
+| `VISITOR_SECRET` | Signs the cookie that identifies a visitor. In production, the assistant and shared boards both need one of at least 32 characters (`openssl rand -base64 32`). If you change it, every visitor counts as a new one. |
 | `LIVEBLOCKS_SECRET_KEY` | Turns on shared boards. |
 | `EXA_API_KEY` | Lets the assistant search the web. |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Turns on PostHog analytics. |
@@ -109,13 +111,13 @@ The assistant usually takes 2 to 5 steps to answer a request. Steps have their o
 | One network address | 180 every 10 minutes |
 | The whole site | 1,000 a day |
 
-A production build refuses every request when `VISITOR_SECRET` or Redis is missing, or when Redis does not answer. `bun dev` runs without either, and sets no limits until you add Redis.
+In a production build, the assistant refuses every request when `VISITOR_SECRET` or Redis is missing, or when Redis does not answer. `bun dev` runs without either, and sets no limits until you add Redis.
 
-The address comes from the `x-forwarded-for` header, which Vercel sets itself. On another host, make sure your proxy overwrites it.
+The network address comes from the `x-forwarded-for` header, which Vercel sets itself. On another host, make sure your proxy overwrites it.
 
 ### Run Redis locally (optional)
 
-With Docker, you can test request limits and replies that survive a reload:
+You need Redis to test the request limits, and replies that continue after a page reload. Docker can run it:
 
 ```bash
 docker compose up -d   # start
@@ -151,7 +153,7 @@ thinkix/
 ├── app/                     # Pages, styles and API routes
 │   └── api/
 │       ├── agent/           # Streams the assistant's replies
-│       └── collaboration/   # Gives out Liveblocks tokens
+│       └── collaboration/   # Creates Liveblocks tokens
 ├── features/
 │   ├── agent/               # Assistant pane, its board commands and live drawing
 │   ├── board/               # Canvas, plugins and grid
