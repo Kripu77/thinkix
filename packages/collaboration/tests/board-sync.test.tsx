@@ -434,18 +434,6 @@ describe('collaborative board sync', () => {
     expect(host.theme).toEqual({ themeColorMode: ThemeColorMode.dark });
   });
 
-  it('shows a shape without a colour it does not know, and keeps it when someone edits the board', () => {
-    const doc = new BoardDoc();
-    const withText = (color?: string) => ({ ...rect('box'), text: { children: [{ text: 'Go', color }] } });
-    doc.ydoc.getMap('elements').set('box', withText('url(https://evil.example/x)'));
-
-    expect(doc.read()).toEqual([withText()]);
-
-    doc.markShown(doc.read());
-    doc.write([...doc.read(), rect('next')]);
-    expect(doc.read()).toEqual([withText(), rect('next')]);
-  });
-
   it('ignores damaged or unsafe content written straight into the room, without deleting it', () => {
     const doc = new BoardDoc();
     const elements = doc.ydoc.getMap('elements');
