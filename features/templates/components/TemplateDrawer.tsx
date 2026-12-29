@@ -19,7 +19,7 @@ function DrawerGallery() {
   const listRef = useRef<HTMLDivElement>(null);
   const [isTyping, setIsTyping] = useState(false);
   const choice = useTemplateChoice({ isPaused: isTyping });
-  const { about, actionLabel, applyTemplate, choose, elements, id, isPending, own, template, title, version } = choice;
+  const { about, actionLabel, applyTemplate, canApply, choose, id, isPending, own, template, title, version } = choice;
 
   useEffect(() => {
     if (!isTyping) listRef.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
@@ -70,7 +70,7 @@ function DrawerGallery() {
         {!isTyping && (
           <div className="flex gap-3 border-t p-3">
             <TemplateOptions {...choice} />
-            <Button className="h-12 flex-1" disabled={!elements} onClick={applyTemplate}>
+            <Button className="h-12 flex-1" disabled={!canApply} onClick={applyTemplate}>
               {actionLabel}
             </Button>
           </div>

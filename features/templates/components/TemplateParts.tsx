@@ -110,14 +110,14 @@ export function TemplatePreview({ elements, isPending, previewRef, retry, templa
 export function TemplateOptions({ deleteChosen, undoDelete, setVersion, template, version }: TemplateChoice) {
   if (undoDelete) {
     return (
-      <Button className="max-sm:h-12" onClick={undoDelete} size="sm" variant="outline">
+      <Button className="max-sm:h-12" key="undo" onClick={undoDelete} size="sm" variant="outline">
         Undo
       </Button>
     );
   }
   if (deleteChosen) {
     return (
-      <Button className="max-sm:h-12" onClick={deleteChosen} size="sm" variant="ghost">
+      <Button className="max-sm:h-12" key="delete" onClick={deleteChosen} size="sm" variant="ghost">
         <TrashIcon />
         Delete
       </Button>

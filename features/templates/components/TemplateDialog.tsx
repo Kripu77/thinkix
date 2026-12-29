@@ -10,7 +10,7 @@ import { TemplateList, TemplateOptions, TemplatePreview } from './TemplateParts'
 export function TemplateDialog() {
   const { isOpen, close } = useTemplateStore();
   const choice = useTemplateChoice();
-  const { about, actionLabel, applyTemplate, choose, elements, id, isPending, own, title, version } = choice;
+  const { about, actionLabel, applyTemplate, canApply, choose, id, isPending, own, title, version } = choice;
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Safari marks the Enter that accepted a word only by its 229.
@@ -37,7 +37,7 @@ export function TemplateDialog() {
       status={about}
       options={<TemplateOptions {...choice} />}
       action={
-        <Button size="sm" onClick={applyTemplate} disabled={!elements}>
+        <Button size="sm" onClick={applyTemplate} disabled={!canApply}>
           {actionLabel}
           <kbd aria-hidden className="font-sans opacity-60">
             ↵

@@ -311,6 +311,7 @@ test('keeps a board as your own template, inserts it and brings back a deleted o
   await option(page, 'My Board').click();
   await gallery(page).getByRole('button', { name: 'Delete' }).click();
   await expect(option(page, 'My Board')).toHaveCount(0);
+  await expect(gallery(page).getByRole('button', { name: 'Insert on board' })).toBeDisabled();
   await gallery(page).getByRole('button', { name: 'Undo' }).click();
   await expect(gallery(page).getByRole('status')).toHaveText('Kept in this browser');
   await gallery(page).getByRole('button', { name: 'Insert on board' }).click();

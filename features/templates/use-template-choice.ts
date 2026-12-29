@@ -80,8 +80,10 @@ export function useTemplateChoice({ isPaused = false } = {}) {
       });
   };
 
+  const canApply = elements !== undefined && !deleted;
+
   const applyTemplate = () => {
-    if (!template || !elements || !useTemplateStore.getState().isOpen) return;
+    if (deleted || !template || !elements || !useTemplateStore.getState().isOpen) return;
     close();
     if (purpose === 'create') void create(template.name, elements);
     else insertElementsSafely(board, elements);
@@ -89,14 +91,22 @@ export function useTemplateChoice({ isPaused = false } = {}) {
   };
 
   const deleteOwn = async (own: OwnTemplate) => {
-    await deleteOwnTemplate(own.id);
-    useTemplateStore.setState({ chosenId: undefined });
-    setDeleted(own);
+    try {
+      await deleteOwnTemplate(own.id);
+      useTemplateStore.setState({ chosenId: undefined });
+      setDeleted(own);
+    } catch {
+      toast.error('The template was not deleted', { description: 'This browser could not change it.' });
+    }
   };
 
   const undoDelete = async (own: OwnTemplate) => {
-    await restoreOwnTemplate(own);
-    choose(own.id);
+    try {
+      await restoreOwnTemplate(own);
+      choose(own.id);
+    } catch {
+      toast.error('The template did not come back', { description: 'This browser could not save it. Try Undo again.' });
+    }
   };
 
   let about = version === 'full' && template?.full ? template.full : template?.about;
@@ -119,6 +129,7 @@ export function useTemplateChoice({ isPaused = false } = {}) {
     about,
     title: purpose === 'create' ? 'New from template' : 'Templates',
     actionLabel: purpose === 'create' ? 'Create board' : 'Insert on board',
+    canApply,
     applyTemplate,
   };
 }
