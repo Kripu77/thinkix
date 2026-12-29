@@ -27,12 +27,11 @@ import {
   DrawTransforms,
 } from '@plait/draw';
 import { MindElement } from '@plait/mind';
-import { isNoColor, cn, Button } from '@thinkix/ui';
+import { isNoColor, cn, Button, LogoMark } from '@thinkix/ui';
 import { useFloating, flip, offset, shift } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';
 import { getMemorizeKey } from '@plait/draw';
 import {
-  SparkleIcon,
   TextBIcon,
   TextItalicIcon,
   TextStrikethroughIcon,
@@ -231,7 +230,7 @@ export function SelectionToolbar() {
         data-testid="ask-about-selection"
         onClick={() => askAbout(selectedElements.map(({ id }) => id))}
       >
-        <SparkleIcon className="size-4.5 text-spark" />
+        <LogoMark className="size-4.5" />
         <span className="max-sm:hidden">Ask</span>
       </Button>
       {(hasFill || hasStroke || hasText) && <div className={SEPARATOR} />}

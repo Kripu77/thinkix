@@ -55,4 +55,23 @@ function TooltipContent({
   )
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
+interface HintProps {
+  label: string
+  shortcut?: string
+  children: React.ReactElement
+}
+
+/** Names a button on hover and focus, with its shortcut. */
+function Hint({ label, shortcut, children }: HintProps) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="bottom">
+        {label}
+        {shortcut && <kbd className="ml-2 font-sans opacity-60">{shortcut}</kbd>}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
+export { Hint, Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }

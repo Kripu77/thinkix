@@ -2,9 +2,8 @@
 
 import { Suspense, useEffect, useLayoutEffect, useState, type CSSProperties } from 'react';
 import dynamic from 'next/dynamic';
-import { SparkleIcon } from '@phosphor-icons/react';
 import { getBoardThemeMode } from '@thinkix/shared';
-import { Button, LoadingLogo, Toaster, TooltipProvider, cn } from '@thinkix/ui';
+import { Button, Hint, LoadingLogo, LogoMark, Toaster, TooltipProvider, cn } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
 import { BoardProvider, useBoardState } from '@/features/board/hooks/use-board-state';
@@ -99,24 +98,25 @@ function BoardApp() {
         }
         topRight={
           <>
-            <Button
-              aria-label="Ask Thinkix"
-              aria-pressed={isAgentOpen}
-              className={cn(THEME.surface.floating, THEME.toolbar.button, 'h-11 w-auto min-w-11 rounded-xl px-3')}
-              data-testid="agent-toggle"
-              onClick={toggleAgent}
-              size="icon"
-              title="Ask Thinkix (⌘J)"
-              variant="ghost"
-            >
-              <SparkleIcon />
-              {!roomId && (
-                <span className="flex items-center gap-2 @max-[1100px]:hidden">
-                  Ask
-                  <kbd className="font-sans text-xs text-muted-foreground">⌘J</kbd>
-                </span>
-              )}
-            </Button>
+            <Hint label="Ask Thinkix" shortcut="⌘J">
+              <Button
+                aria-label="Ask Thinkix"
+                aria-pressed={isAgentOpen}
+                className={cn(THEME.surface.floating, THEME.toolbar.button, 'h-11 w-auto min-w-11 rounded-xl px-3')}
+                data-testid="agent-toggle"
+                onClick={toggleAgent}
+                size="icon"
+                variant="ghost"
+              >
+                <LogoMark />
+                {!roomId && (
+                  <span className="flex items-center gap-2 @max-[1100px]:hidden">
+                    Ask
+                    <kbd className="font-sans text-xs text-muted-foreground">⌘J</kbd>
+                  </span>
+                )}
+              </Button>
+            </Hint>
             {roomId ? (
               <CollaborationStatusBar roomId={roomId} onDisableCollaboration={leaveRoom} />
             ) : (
@@ -144,7 +144,7 @@ function BoardApp() {
 
 export default function HomePage() {
   return (
-    <TooltipProvider delayDuration={300}>
+    <TooltipProvider delayDuration={300} disableHoverableContent>
       <BoardProvider>
         <Suspense fallback={<LoadingScreen />}>
           <BoardApp />

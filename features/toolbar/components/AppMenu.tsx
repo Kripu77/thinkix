@@ -11,7 +11,6 @@ import {
   MagnifyingGlassIcon,
   PaletteIcon,
   ScribbleIcon,
-  SparkleIcon,
   SquaresFourIcon,
   TrashIcon,
   TreeStructureIcon,
@@ -42,6 +41,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  LogoMark,
 } from '@thinkix/ui';
 import {
   saveBoardToFile,
@@ -205,7 +205,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
     {
       heading: 'Actions',
       actions: [
-        { id: 'ask', label: 'Ask Thinkix', icon: <SparkleIcon />, hint: '⌘J', keywords: ['ai', 'chat'], run: toggleAgent },
+        { id: 'ask', label: 'Ask Thinkix', icon: <LogoMark className="size-4" />, hint: '⌘J', keywords: ['ai', 'chat'], run: toggleAgent },
         {
           id: 'handdrawn',
           label: boardState.handdrawn ? 'Turn off hand-drawn style' : 'Turn on hand-drawn style',
