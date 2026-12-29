@@ -1,5 +1,5 @@
-import { IS_TEXT_EDITABLE, PlaitBoard, Transforms, createForeignObject, createG } from '@plait/core';
-import { getFrameRect, sortFrames, type Frame, type Point } from '@thinkix/frames';
+import { IS_TEXT_EDITABLE, PlaitBoard, Transforms, createForeignObject, createG, type Point } from '@plait/core';
+import { getFrameRect, sortFrames, type Frame } from '@thinkix/plait-utils';
 import { renameFrame } from './rename-frame';
 
 export const FRAME_NAME_HEIGHT = 28;

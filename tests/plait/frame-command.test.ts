@@ -1,6 +1,6 @@
 import { act } from '@testing-library/react';
 import type { PlaitBoard, PlaitElement } from '@plait/core';
-import { sortFrames } from '@thinkix/frames';
+import { sortFrames } from '@thinkix/plait-utils';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { executeRun } from '@/features/agent/tools/run-tool';
 import { withScribble } from '@/features/board/plugins/scribble';

@@ -9,7 +9,7 @@ import {
   EyeIcon,
 } from '@phosphor-icons/react';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
-import type { Frame } from '@thinkix/frames';
+import type { Frame } from '@thinkix/plait-utils';
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Hint, cn, toast } from '@thinkix/ui';
 import { FrameThumbnail } from '@/features/frames';
 import { THEME } from '@/shared/constants';

@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { PlaitBoard } from '@plait/core';
 import type { DrawingTool } from '@thinkix/shared';
-import { isFrame } from '@thinkix/frames';
+import { isFrame } from '@thinkix/plait-utils';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { useBoardItems } from '@/features/board/hooks/use-board-items';
 import { DEFAULT_TOOL } from '@/shared/constants';

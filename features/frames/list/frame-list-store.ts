@@ -1,4 +1,4 @@
-import { isFrame } from '@thinkix/frames';
+import { isFrame } from '@thinkix/plait-utils';
 import { create } from 'zustand';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { useBoardItems } from '@/features/board/hooks/use-board-items';

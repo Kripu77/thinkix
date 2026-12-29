@@ -1,6 +1,6 @@
-import { PlaitBoard, getRectangleByElements } from '@plait/core';
-import { fitCamera, getFrameRect, isFrame, type Camera, type Rect } from '@thinkix/frames';
-import { glideTo, moveTo } from '@/features/board/utils/camera';
+import { PlaitBoard, getRectangleByElements, type RectangleClient } from '@plait/core';
+import { getFrameRect, isFrame } from '@thinkix/plait-utils';
+import { fitCamera, glideTo, moveTo, type Camera } from '@/features/board/utils/camera';
 import { surroundOnTheWay, useSurroundStore } from './surround-store';
 
 const TALK_GLIDE_MS = 720;
@@ -9,7 +9,7 @@ const BOARD_PADDING = 48;
 const BAR_HEIGHT = 72;
 const OUTLINE = 3;
 
-function getView(board: PlaitBoard, frameId: string | null): { camera: Camera; hole: Rect | null } | null {
+function getView(board: PlaitBoard, frameId: string | null): { camera: Camera; hole: RectangleClient | null } | null {
   const { width, height } = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
   const room = { width, height: height - BAR_HEIGHT };
   if (frameId === null) {

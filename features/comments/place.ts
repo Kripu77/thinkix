@@ -9,9 +9,9 @@ import {
   type PlaitElement,
   type Point,
 } from '@plait/core';
+import type { Camera } from '@/features/board/utils/camera';
 import { toBoardCursor } from '@thinkix/collaboration';
 import type { CommentPlace } from '@thinkix/collaboration/comments';
-import type { Camera } from '@thinkix/frames';
 
 function attach(board: PlaitBoard, point: Point, element?: PlaitElement): CommentPlace {
   const [x, y] = point;

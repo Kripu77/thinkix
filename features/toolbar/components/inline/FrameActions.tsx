@@ -3,7 +3,7 @@
 import type { PlaitElement } from '@plait/core';
 import { useBoard } from '@plait-board/react-board';
 import { BoundingBoxIcon, PencilSimpleIcon, PlayIcon } from '@phosphor-icons/react';
-import { isFrame } from '@thinkix/frames';
+import { isFrame } from '@thinkix/plait-utils';
 import { Button, Hint, cn } from '@thinkix/ui';
 import { editFrameName } from '@/features/frames/plugin/frame-component';
 import { fitFrame, widenFrame } from '@/features/frames/plugin/frame-shape';

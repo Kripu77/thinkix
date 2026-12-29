@@ -119,7 +119,7 @@
       "name": "@thinkix/file-utils",
       "version": "0.0.1",
       "dependencies": {
-        "@thinkix/frames": "workspace:*",
+        "@thinkix/plait-utils": "workspace:*",
         "@thinkix/shared": "workspace:*",
         "browser-fs-access": "^0.38.0",
         "html-to-image": "1.11.13",
@@ -129,16 +129,6 @@
       },
       "peerDependencies": {
         "@plait/core": "^0.92.1",
-      },
-    },
-    "packages/frames": {
-      "name": "@thinkix/frames",
-      "version": "0.0.1",
-      "dependencies": {
-        "fractional-indexing": "4.0.0",
-      },
-      "devDependencies": {
-        "typescript": "^5",
       },
     },
     "packages/mermaid-to-thinkix": {
@@ -164,8 +154,8 @@
       "name": "@thinkix/plait-utils",
       "version": "0.0.1",
       "dependencies": {
-        "@thinkix/frames": "workspace:*",
         "@thinkix/shared": "workspace:*",
+        "fractional-indexing": "4.0.0",
       },
       "devDependencies": {
         "typescript": "^5",
@@ -869,8 +859,6 @@
     "@thinkix/collaboration": ["@thinkix/collaboration@workspace:packages/collaboration"],
 
     "@thinkix/file-utils": ["@thinkix/file-utils@workspace:packages/file-utils"],
-
-    "@thinkix/frames": ["@thinkix/frames@workspace:packages/frames"],
 
     "@thinkix/mermaid-to-thinkix": ["@thinkix/mermaid-to-thinkix@workspace:packages/mermaid-to-thinkix"],
 

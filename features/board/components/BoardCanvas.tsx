@@ -39,7 +39,7 @@ import { PencilModeIndicator } from './PencilModeIndicator';
 import type { Board as StorageBoard } from '@thinkix/storage';
 import { useOptionalSyncBus, type BoardElement, validateBoardElements, logger } from '@thinkix/collaboration';
 import { canDraw } from '@thinkix/file-utils';
-import { framesFirst } from '@thinkix/frames';
+import { framesFirst } from '@thinkix/plait-utils';
 import { getBoardThemeMode } from '@thinkix/shared';
 import {
   areBoardFontsLoaded,

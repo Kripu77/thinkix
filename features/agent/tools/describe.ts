@@ -1,5 +1,5 @@
 import { RectangleClient, type PlaitElement } from '@plait/core';
-import { isFrame } from '@thinkix/frames';
+import { isFrame } from '@thinkix/plait-utils';
 import { pluralize } from './commands/command';
 import { getElementCategory, getElementText } from './serializer';
 

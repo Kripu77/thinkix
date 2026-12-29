@@ -13,7 +13,7 @@ import {
   type PlaitElement,
   type Point,
 } from '@plait/core';
-import type { Frame } from '@thinkix/frames';
+import type { Frame } from '@thinkix/plait-utils';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { withScribble } from '@/features/board/plugins/scribble';
 import { editFrameName } from '@/features/frames/plugin/frame-component';

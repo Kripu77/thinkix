@@ -16,11 +16,10 @@ import {
   type Point,
 } from '@plait/core';
 import { RESIZE_HANDLE_DIAMETER, getRectangleResizeHandleRefs, withResize } from '@plait/common';
-import { getFrameRect, isFrame } from '@thinkix/frames';
-import { getFrames, insertFrame, settleFrame } from '@thinkix/plait-utils';
+import { getFrameRect, getFrames, insertFrame, isFrame, settleFrame, updateElement } from '@thinkix/plait-utils';
 import { FRAME_POINTER } from '@/shared/constants';
 import { editFrameName } from './frame-component';
-import { getFramePoints, resizeFrame } from './frame-shape';
+import { getFramePoints } from './frame-shape';
 
 const CLICK_REACH = 24;
 const CLICK_SIZE = [960, 540] as const;
@@ -144,7 +143,7 @@ export function withFrameResize(board: PlaitBoard): PlaitBoard {
     onResize: ({ element, rectangle, handleIndex }, { endPoint, isShift }) => {
       if (!rectangle || handleIndex === undefined) return;
       const oppositeCorner = RectangleClient.getCornerPoints(rectangle)[(handleIndex + 2) % 4];
-      resizeFrame(board, element.id, getFramePoints(oppositeCorner, endPoint, isShift));
+      updateElement(board, element.id, { points: getFramePoints(oppositeCorner, endPoint, isShift) });
     },
     afterResize: ({ element }) => PlaitHistoryBoard.withMerging(board, () => settleFrame(board, element.id)),
   });

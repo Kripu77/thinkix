@@ -3,6 +3,7 @@ import {
   type PlaitElement,
   type Point,
   type Viewport,
+  RectangleClient,
   Transforms,
   PlaitBoard as PlaitBoardStatic,
   PlaitElement as PlaitElementStatic,
@@ -10,9 +11,8 @@ import {
   getRectangleByElements,
   WritableClipboardOperationType,
 } from '@plait/core';
-import { centerCamera, type Camera, type Rect } from '@thinkix/frames';
 import { createLogger } from '@thinkix/shared';
-import { getHeldCamera, glideTo, prefersStill } from './camera';
+import { centerCamera, getHeldCamera, glideTo, prefersStill, type Camera } from './camera';
 
 const logger = createLogger('utils:insertion');
 
@@ -27,7 +27,7 @@ const revealScheduleFrames = new WeakMap<PlaitBoard, number>();
 function getElementsRectangle(
   board: PlaitBoard,
   elements: PlaitElement[]
-): Rect | null {
+): RectangleClient | null {
   if (!elements.length) return null;
 
   try {
@@ -51,7 +51,7 @@ function getElementsRectangle(
 }
 
 export function calculateFocusedViewport(
-  bounds: Rect,
+  bounds: RectangleClient,
   container: Pick<DOMRect, 'width' | 'height'>,
   currentZoom: number,
   padding: number = FOCUS_PADDING
@@ -161,10 +161,10 @@ export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'w
 
 export function focusBounds(
   board: PlaitBoard,
-  bounds: Rect,
+  bounds: RectangleClient,
   duration?: number,
   maxZoom = board.viewport.zoom,
-): Rect | undefined {
+): RectangleClient | undefined {
   if (getHeldCamera(board)) return undefined;
   const container = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
   const target = calculateFocusedViewport(bounds, container, maxZoom);
@@ -174,7 +174,7 @@ export function focusBounds(
   return { x, y, width: container.width / zoom, height: container.height / zoom };
 }
 
-function flashBounds(board: PlaitBoard, bounds: Rect): void {
+function flashBounds(board: PlaitBoard, bounds: RectangleClient): void {
   if (typeof document === 'undefined') return;
 
   const host = PlaitBoardStatic.getElementHost(board);

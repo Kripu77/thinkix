@@ -12,9 +12,9 @@ import {
   getViewBox,
   type Point,
 } from '@plait/core';
+import { centerCamera } from '@/features/board/utils/camera';
 import { observeBoardGeometry, useOptionalSyncBus } from '@thinkix/collaboration';
 import type { CommentPlace, CommentThread } from '@thinkix/collaboration/comments';
-import { centerCamera } from '@thinkix/frames';
 import { cn } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useBoardState } from '@/features/board/hooks/use-board-state';

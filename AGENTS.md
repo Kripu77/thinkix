@@ -33,7 +33,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | Models, system prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
-| `packages/frames` | What a frame is: its fields, members, order and camera fit. No React, DOM or Plait. |
+| `packages/plait-utils` | Helpers on a Plait board: what a frame is, its members and order; text marks; Markdown to a mind map. |
 | `packages/thinkix-dsl` | The language the assistant draws in: streaming parser and the guide the model reads. No dependencies. Its layout is in `features/agent/drawing`. |
 | `packages/mermaid-to-thinkix` | Renders with Mermaid, reads the laid-out SVG, returns Plait elements. |
 | `packages/shared` | Types and theme logic, no JSX. |

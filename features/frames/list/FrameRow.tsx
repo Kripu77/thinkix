@@ -2,7 +2,7 @@ import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useBoard } from '@plait-board/react-board';
 import { isSelectedElement } from '@plait/core';
-import type { Frame } from '@thinkix/frames';
+import type { Frame } from '@thinkix/plait-utils';
 import { Input, cn } from '@thinkix/ui';
 import { renameFrame } from '../plugin/rename-frame';
 import { FrameThumbnail } from './FrameThumbnail';

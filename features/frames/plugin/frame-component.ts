@@ -15,7 +15,7 @@ import {
   hasResizeHandle,
   type ActiveGenerator,
 } from '@plait/common';
-import { isFrame, type Frame } from '@thinkix/frames';
+import { isFrame, type Frame } from '@thinkix/plait-utils';
 import { getBoardFillColors, getBoardThemeMode, getGridColors } from '@thinkix/shared';
 import { FrameName } from './frame-name';
 

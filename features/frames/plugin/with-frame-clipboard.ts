@@ -15,8 +15,7 @@ import {
 } from '@plait/core';
 import { buildClipboardData } from '@plait/common';
 import { PlaitDrawElement } from '@plait/draw';
-import { findFrameFor, getFrameRect, getMembers, isFrame, sortFrames } from '@thinkix/frames';
-import { getFrames, insertFrame } from '@thinkix/plait-utils';
+import { findFrameFor, getFrameRect, getFrames, getMembers, insertFrame, isFrame, sortFrames } from '@thinkix/plait-utils';
 import { focusBounds } from '@/features/board/utils';
 
 const COPY_GAP = 80;
@@ -40,8 +39,7 @@ export function withFrameClipboard(board: PlaitBoard): PlaitBoard {
 
   const getContents = (source: PlaitElement[]) => {
     const known = new Set(source.map(({ id }) => id));
-    const frameIds = new Set(source.filter(isFrame).map(({ id }) => id));
-    return getMembers(board.children, frameIds).filter(({ id }) => !known.has(id));
+    return getMembers(board.children, source).filter(({ id }) => !known.has(id));
   };
 
   const getArrowsBetween = (elements: PlaitElement[]) => {

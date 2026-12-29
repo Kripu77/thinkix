@@ -5,6 +5,7 @@ import {
   insertElementDirect,
   insertElementsSafely,
 } from '@/features/board/utils/insertion';
+import { fitCamera } from '@/features/board/utils/camera';
 
 const bounds = vi.hoisted(() => vi.fn());
 vi.mock('@plait/core', async (importOriginal) => ({
@@ -81,5 +82,24 @@ describe('calculateFocusedViewport', () => {
   it('ignores content without a size', () => {
     const size = { width: 1200, height: 800 };
     expect(calculateFocusedViewport({ x: 0, y: 0, width: 0, height: 180 }, size, 1)).toBeNull();
+  });
+});
+
+describe('fitCamera', () => {
+  it.each([
+    ['landscape', { width: 1000, height: 500 }, 2.3],
+    ['portrait', { width: 400, height: 1000 }, 1.8],
+  ])('fills a %s view and centres the frame', (_, container, expectedZoom) => {
+    const { zoom, origination } = fitCamera({ x: 100, y: 50, width: 200, height: 200 }, container, 20);
+    expect(zoom).toBeCloseTo(expectedZoom);
+    expect(origination[0] + container.width / zoom / 2).toBeCloseTo(200);
+    expect(origination[1] + container.height / zoom / 2).toBeCloseTo(150);
+  });
+
+  it('stays within the zoom that Plait allows', () => {
+    const view = { width: 800, height: 600 };
+    expect(fitCamera({ x: 0, y: 0, width: 0, height: 0 }, view, 20).zoom).toBe(4);
+    expect(fitCamera({ x: 0, y: 0, width: 1e6, height: 1 }, view, 20).zoom).toBe(0.1);
+    expect(fitCamera({ x: 0, y: 0, width: 100, height: 100 }, { width: 30, height: 30 }, 20).zoom).toBe(0.1);
   });
 });

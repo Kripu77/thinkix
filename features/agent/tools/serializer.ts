@@ -1,7 +1,7 @@
 import type { PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { Node, type Descendant } from 'slate';
-import { getFrameRect, isFrame } from '@thinkix/frames';
+import { getFrameRect, isFrame } from '@thinkix/plait-utils';
 import { STICKY_FILL_TO_COLOR } from '@/shared/constants';
 import { detectDiagrams, resolveLineEnds } from './connection-graph';
 

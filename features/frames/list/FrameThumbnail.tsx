@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { HOST_CLASS_NAME, PlaitElement } from '@plait/core';
-import { getFrameRect, getMembers, type Frame } from '@thinkix/frames';
+import { getFrameRect, getMembers, type Frame } from '@thinkix/plait-utils';
 import { getBoardFillColors, getBoardThemeMode } from '@thinkix/shared';
 import { useBoardItems } from '@/features/board/hooks/use-board-items';
 
@@ -23,8 +23,8 @@ export function FrameThumbnail({ frame }: { frame: Frame }) {
   const board = useBoard();
   const items = useBoardItems();
   const memberIds = useMemo(
-    () => getMembers(items, new Set([frame.id])).map(({ id }) => id).join(),
-    [items, frame.id],
+    () => getMembers(items, [frame]).map(({ id }) => id).join(),
+    [items, frame],
   );
   const svgRef = useRef<SVGSVGElement>(null);
 
@@ -33,7 +33,7 @@ export function FrameThumbnail({ frame }: { frame: Frame }) {
     if (!svg) return;
 
     const { x, y, width, height } = getFrameRect(frame);
-    const drawings = getMembers(board.children, new Set([frame.id])).flatMap(
+    const drawings = getMembers(board.children, [frame]).flatMap(
       (member) => PlaitElement.getContainerG(member, { suppressThrow: true }) ?? [],
     );
     const draw = () => {

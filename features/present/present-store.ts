@@ -9,10 +9,10 @@ import {
 } from '@plait/core';
 import { getTextManages } from '@plait/common';
 import { useOptionalYjsCollaboration, type Presenting } from '@thinkix/collaboration';
-import { sortFrames, type Camera } from '@thinkix/frames';
+import { sortFrames } from '@thinkix/plait-utils';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
-import { getHeldCamera, glideTo, holdCamera, releaseCamera } from '@/features/board/utils/camera';
+import { getHeldCamera, glideTo, holdCamera, releaseCamera, type Camera } from '@/features/board/utils/camera';
 import { useCommentMemory, useCommentStore } from '@/features/comments';
 import { surroundOnTheWay } from './surround-store';
 

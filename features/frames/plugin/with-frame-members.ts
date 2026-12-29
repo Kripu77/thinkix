@@ -12,8 +12,7 @@ import {
   isInPlaitBoard,
   type PlaitOperation,
 } from '@plait/core';
-import { findFrameFor, isFrame, type Frame } from '@thinkix/frames';
-import { getFrames } from '@thinkix/plait-utils';
+import { findFrameFor, getFrames, isFrame, type Frame } from '@thinkix/plait-utils';
 import { toast } from '@thinkix/ui';
 import { findLandings, settleMoved } from './frame-members';
 

@@ -17,7 +17,6 @@ import {
   Transforms,
 } from '@plait/core';
 import { PropertyTransforms, StrokeStyle } from '@plait/common';
-import { applyTextMark, applyTextColor, applyFontFamily, applyFontSize } from '@thinkix/plait-utils';
 import {
   PlaitDrawElement,
   isClosedDrawElement,
@@ -27,7 +26,7 @@ import {
   DrawTransforms,
 } from '@plait/draw';
 import { MindElement } from '@plait/mind';
-import { isFrame } from '@thinkix/frames';
+import { applyFontFamily, applyFontSize, applyTextColor, applyTextMark, isFrame } from '@thinkix/plait-utils';
 import { isNoColor, cn, Button, HeldContent, Hint, LogoMark } from '@thinkix/ui';
 import { useFloating, flip, offset, shift } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';

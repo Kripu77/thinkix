@@ -1,6 +1,5 @@
-import { Transforms, type PlaitBoard, type Point } from '@plait/core';
-import { getFrameRect, getMembers, type Frame } from '@thinkix/frames';
-import { getFitPoints, settleFrame } from '@thinkix/plait-utils';
+import { RectangleClient, type PlaitBoard, type Point } from '@plait/core';
+import { getFitPoints, getFrameRect, getMembers, settleFrame, updateElement, type Frame } from '@thinkix/plait-utils';
 
 const RATIO = 16 / 9;
 const MIN_WIDTH = 80;
@@ -16,25 +15,17 @@ export function getFramePoints([x, y]: Point, [endX, endY]: Point, isWide: boole
   return [[left, top], [left + width, top + height]];
 }
 
-export function resizeFrame(board: PlaitBoard, frameId: string, points: [Point, Point]): void {
-  const index = board.children.findIndex(({ id }) => id === frameId);
-  if (index === -1) return;
-  Transforms.setNode(board, { points }, [index]);
-}
-
 export function fitFrame(board: PlaitBoard, frame: Frame): void {
-  const members = getMembers(board.children, new Set([frame.id]));
+  const members = getMembers(board.children, [frame]);
   if (members.length === 0) return;
-  resizeFrame(board, frame.id, getFitPoints(board, members));
+  updateElement(board, frame.id, { points: getFitPoints(board, members) });
   settleFrame(board, frame.id);
 }
 
 export function widenFrame(board: PlaitBoard, frame: Frame): void {
-  const { x, y, width, height } = getFrameRect(frame);
-  const newWidth = Math.max(width, height * RATIO);
-  const newHeight = newWidth / RATIO;
-  const left = x + (width - newWidth) / 2;
-  const top = y + (height - newHeight) / 2;
-  resizeFrame(board, frame.id, [[left, top], [left + newWidth, top + newHeight]]);
+  const rect = getFrameRect(frame);
+  const newWidth = Math.max(rect.width, rect.height * RATIO);
+  const wide = RectangleClient.getRectangleByCenterPoint(RectangleClient.getCenterPoint(rect), newWidth, newWidth / RATIO);
+  updateElement(board, frame.id, { points: RectangleClient.getPoints(wide) });
   settleFrame(board, frame.id);
 }

@@ -1,16 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { createBoard, type PlaitElement, type Point, type RectangleClient } from '@plait/core';
 import {
   findFrameFor,
-  fitCamera,
   framesFirst,
   getMembers,
   isFrame,
-  placeFrame,
-  settleMembers,
+  moveFrame,
+  settleFrame,
   sortFrames,
   type Frame,
-  type Point,
-} from '../src';
+} from '../lib/frames';
 
 const frame = (id: string, order = 'a0', points: [Point, Point] = [[0, 0], [100, 100]]): Frame => ({
   id,
@@ -19,7 +18,7 @@ const frame = (id: string, order = 'a0', points: [Point, Point] = [[0, 0], [100,
   order,
   points,
 });
-const shape = (id: string, frameId?: string) => ({ id, type: 'geometry', frameId });
+const shape = (id: string, frameId?: string) => ({ id, type: 'geometry', frameId }) as PlaitElement;
 const ids = (items: { id: string }[]) => items.map(({ id }) => id);
 
 describe('membership', () => {
@@ -36,9 +35,15 @@ describe('membership', () => {
 
   it('never puts a frame in a frame', () => {
     expect(findFrameFor(small, { x: 100, y: 100, width: 100, height: 100 }, [large])).toBeUndefined();
-    expect(getMembers([{ ...small, frameId: 'large' }, shape('a', 'large')], new Set(['large']))).toHaveLength(1);
+    expect(getMembers([{ ...small, frameId: 'large' }, shape('a', 'large')], [large])).toHaveLength(1);
   });
 });
+
+function boardOf(children: PlaitElement[], rect: RectangleClient | null = null) {
+  const board = createBoard(children);
+  board.getRectangle = () => rect;
+  return board;
+}
 
 describe('settling members after a frame is drawn or resized', () => {
   const resized = frame('f', 'a0', [[0, 0], [100, 100]]);
@@ -46,16 +51,18 @@ describe('settling members after a frame is drawn or resized', () => {
   const outside = { x: 95, y: 40, width: 16, height: 20 };
 
   it.each([
-    ['a loose item inside joins', shape('a'), inside, [['a', 'f']]],
-    ['a loose item outside stays loose', shape('a'), outside, []],
-    ['a member inside stays', shape('a', 'f'), inside, []],
-    ['a member outside is freed', shape('a', 'f'), outside, [['a', undefined]]],
-    ['a member of another frame stays there', shape('a', 'other'), inside, []],
-    ['an item of a deleted frame counts as loose', shape('a', 'deleted'), inside, [['a', 'f']]],
-    ['an item of a deleted frame outside is not touched', shape('a', 'deleted'), outside, []],
-    ['a frame inside never joins', frame('small'), inside, []],
-  ])('%s', (_, item, rect, changes) => {
-    expect([...settleMembers(resized, [resized, frame('other'), item], () => rect)]).toEqual(changes);
+    ['a loose item inside joins', shape('a'), inside, 'f'],
+    ['a loose item outside stays loose', shape('a'), outside, undefined],
+    ['a member inside stays', shape('a', 'f'), inside, 'f'],
+    ['a member outside is freed', shape('a', 'f'), outside, undefined],
+    ['a member of another frame stays there', shape('a', 'other'), inside, 'other'],
+    ['an item of a deleted frame counts as loose', shape('a', 'deleted'), inside, 'f'],
+    ['an item of a deleted frame outside is not touched', shape('a', 'deleted'), outside, 'deleted'],
+    ['a frame inside never joins', frame('small'), inside, undefined],
+  ])('%s', (_, item, rect, frameId) => {
+    const board = boardOf([resized, frame('other'), item], rect);
+    settleFrame(board, 'f');
+    expect(board.children[2].frameId).toBe(frameId);
   });
 });
 
@@ -68,12 +75,6 @@ describe('layers', () => {
 });
 
 describe('order', () => {
-  const place = (frames: Frame[], id: string, index: number) => {
-    const orders = placeFrame(frames, id, index);
-    const known = frames.some((item) => item.id === id) ? frames : [...frames, frame(id)];
-    return { orders, sorted: sortFrames(known.map((item) => ({ ...item, order: orders.get(item.id) ?? item.order }))) };
-  };
-
   it.each([
     ['separate orders, with one write', ['a0', 'a1', 'a2'], true],
     ['equal orders', ['a0', 'a0', 'a0'], false],
@@ -84,10 +85,12 @@ describe('order', () => {
     for (const id of ['a', 'b', 'c', 'new']) {
       const others = ids(frames).filter((other) => other !== id);
       for (let index = 0; index <= others.length; index++) {
-        const placed = place(frames, id, index);
-        expect(placed.sorted[index].id).toBe(id);
-        expect(ids(placed.sorted).filter((other) => other !== id)).toEqual(others);
-        expect(placed.orders.size).toBeLessThanOrEqual(isSound ? 1 : others.length + 1);
+        const board = boardOf(id === 'new' ? [...frames, frame(id)] : frames);
+        moveFrame(board, id, index);
+        const sorted = sortFrames(board.children);
+        expect(sorted[index].id).toBe(id);
+        expect(ids(sorted).filter((other) => other !== id)).toEqual(others);
+        expect(board.operations.length).toBeLessThanOrEqual(isSound ? 1 : others.length + 1);
       }
     }
   });
@@ -100,23 +103,4 @@ it.each([
   ['a corner that is not a number', { points: [[0, 0], [Number.NaN, 1]] }],
 ])('does not trust a frame with %s', (_, fields) => {
   expect(isFrame({ ...frame('a'), ...fields })).toBe(false);
-});
-
-describe('fitCamera', () => {
-  it.each([
-    ['landscape', { width: 1000, height: 500 }, 2.3],
-    ['portrait', { width: 400, height: 1000 }, 1.8],
-  ])('fills a %s view and centres the frame', (_, container, expectedZoom) => {
-    const { zoom, origination } = fitCamera({ x: 100, y: 50, width: 200, height: 200 }, container, 20);
-    expect(zoom).toBeCloseTo(expectedZoom);
-    expect(origination[0] + container.width / zoom / 2).toBeCloseTo(200);
-    expect(origination[1] + container.height / zoom / 2).toBeCloseTo(150);
-  });
-
-  it('stays within the zoom that Plait allows', () => {
-    const view = { width: 800, height: 600 };
-    expect(fitCamera({ x: 0, y: 0, width: 0, height: 0 }, view, 20).zoom).toBe(4);
-    expect(fitCamera({ x: 0, y: 0, width: 1e6, height: 1 }, view, 20).zoom).toBe(0.1);
-    expect(fitCamera({ x: 0, y: 0, width: 100, height: 100 }, { width: 30, height: 30 }, 20).zoom).toBe(0.1);
-  });
 });

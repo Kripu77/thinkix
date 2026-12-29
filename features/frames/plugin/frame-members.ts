@@ -1,6 +1,5 @@
 import { PlaitGroupElement, type PlaitBoard, type PlaitElement } from '@plait/core';
-import { findFrameFor, isFrame, type Frame } from '@thinkix/frames';
-import { getFrames, getItemRect, setFrame } from '@thinkix/plait-utils';
+import { findFrameFor, getFrames, getItemRect, isFrame, updateElement, type Frame } from '@thinkix/plait-utils';
 import { withBoundArrows } from '@/features/board/utils/bound-arrows';
 
 export function findLandings(board: PlaitBoard, moved: PlaitElement[]): { item: PlaitElement; frame?: Frame }[] {
@@ -14,6 +13,6 @@ export function findLandings(board: PlaitBoard, moved: PlaitElement[]): { item: 
 
 export function settleMoved(board: PlaitBoard, moved: PlaitElement[]): void {
   for (const { item, frame } of findLandings(board, withBoundArrows(board, moved))) {
-    if (item.frameId !== frame?.id) setFrame(board, item.id, frame?.id);
+    if (item.frameId !== frame?.id) updateElement(board, item.id, { frameId: frame?.id });
   }
 }

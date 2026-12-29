@@ -1,7 +1,6 @@
 import { getElementsInGroupByElement, idCreator, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { PlaitDrawElement } from '@plait/draw';
-import { isFrame } from '@thinkix/frames';
-import { getFitPoints, getFrames, insertFrame, settleFrame } from '@thinkix/plait-utils';
+import { getFitPoints, getFrames, insertFrame, isFrame, settleFrame } from '@thinkix/plait-utils';
 import { detectDiagrams } from '../connection-graph';
 import { fail, succeed, type CommandSpec } from './command';
 import { findElements } from './elements';

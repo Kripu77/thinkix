@@ -1,8 +1,8 @@
-import type { Rect } from '@thinkix/frames';
+import type { RectangleClient } from '@plait/core';
 import { create } from 'zustand';
 
 interface SurroundStore {
-  hole: Rect | null;
+  hole: RectangleClient | null;
   opacity: number;
 }
 
@@ -10,7 +10,7 @@ export const useSurroundStore = create<SurroundStore>(() => ({ hole: null, opaci
 
 const mix = (from: number, to: number, progress: number) => from + (to - from) * progress;
 
-function mixRects(from: Rect, to: Rect, progress: number): Rect {
+function mixRects(from: RectangleClient, to: RectangleClient, progress: number): RectangleClient {
   return {
     x: mix(from.x, to.x, progress),
     y: mix(from.y, to.y, progress),
@@ -19,7 +19,7 @@ function mixRects(from: Rect, to: Rect, progress: number): Rect {
   };
 }
 
-export function surroundOnTheWay(hole: Rect | null): (progress: number) => void {
+export function surroundOnTheWay(hole: RectangleClient | null): (progress: number) => void {
   const from = useSurroundStore.getState();
   const target = hole ?? from.hole;
   if (!target) return () => {};

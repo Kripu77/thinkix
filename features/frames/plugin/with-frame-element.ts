@@ -10,7 +10,7 @@ import {
   type PlaitElement,
   type Point,
 } from '@plait/core';
-import { FRAME_TYPE, getFrameRect, isFrame, type Frame } from '@thinkix/frames';
+import { FRAME_TYPE, getFrameRect, isFrame, type Frame } from '@thinkix/plait-utils';
 import { ERASER_POINTER } from '@/shared/constants';
 import { FrameComponent, editFrameName, isOnFrameName } from './frame-component';
 

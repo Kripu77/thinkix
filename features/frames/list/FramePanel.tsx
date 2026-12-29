@@ -2,7 +2,8 @@ import { useMemo, useRef } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { PlaitBoard, PlaitHistoryBoard, Transforms } from '@plait/core';
 import { PlusIcon, XIcon } from '@phosphor-icons/react';
-import { fitCamera, getFrameRect, placeFrame, sortFrames, type Frame } from '@thinkix/frames';
+import { getFrameRect, moveFrame, sortFrames, type Frame } from '@thinkix/plait-utils';
+import { fitCamera } from '@/features/board/utils/camera';
 import { Button, Hint, cn } from '@thinkix/ui';
 import { SortableList } from '@thinkix/ui/sortable-list';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
@@ -16,14 +17,8 @@ const TOP_BARS_HEIGHT = 108;
 const BOTTOM_BARS_HEIGHT = 72;
 const FRAME_PADDING = 32;
 
-function moveFrame(board: PlaitBoard, frameId: string, index: number): void {
-  const orders = placeFrame(sortFrames(board.children), frameId, index);
-  PlaitHistoryBoard.withNewBatch(board, () => {
-    board.children.forEach(({ id }, position) => {
-      const order = orders.get(id);
-      if (order) Transforms.setNode(board, { order }, [position]);
-    });
-  });
+function reorderFrame(board: PlaitBoard, frameId: string, index: number): void {
+  PlaitHistoryBoard.withNewBatch(board, () => moveFrame(board, frameId, index));
   // Plait takes undo keys only while it has a selection.
   board.selection ??= { anchor: [0, 0], focus: [0, 0] };
 }
@@ -58,7 +53,7 @@ export default function FramePanel() {
       <SortableList
         className="flex min-h-0 flex-col gap-0.5 overflow-auto overscroll-contain px-1.5 pb-1.5 @max-2xl:flex-row"
         items={frames}
-        onMove={(id, index) => moveFrame(board, id, index)}
+        onMove={(id, index) => reorderFrame(board, id, index)}
       >
         {(frame, index, handle) => (
           <FrameRow

@@ -8,7 +8,7 @@ import {
   type BoardBackground,
   type GridFrame,
 } from '@thinkix/shared';
-import { getMembers, isFrame } from '@thinkix/frames';
+import { getMembers } from '@thinkix/plait-utils';
 import { sanitizeFileName } from './board-file';
 import { download } from './filesystem';
 
@@ -43,8 +43,7 @@ async function assertImagesLoad(roots: Element[]): Promise<void> {
 
 function getSelectedWithContents(board: PlaitBoard): PlaitElement[] {
   const selected = getSelectedElements(board);
-  const frameIds = new Set(selected.filter(isFrame).map(({ id }) => id));
-  return [...new Set([...selected, ...getMembers(board.children, frameIds)])];
+  return [...new Set([...selected, ...getMembers(board.children, selected)])];
 }
 
 async function renderElements(board: PlaitBoard): Promise<string> {

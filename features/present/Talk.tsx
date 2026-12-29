@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { useOptionalYjsCollaboration, type Presenting } from '@thinkix/collaboration';
-import { sortFrames, type Frame } from '@thinkix/frames';
+import { sortFrames, type Frame } from '@thinkix/plait-utils';
 import { cn, toast } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { isCommentOpen, useCommentStore } from '@/features/comments';

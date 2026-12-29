@@ -39,7 +39,6 @@
       "@thinkix/plait-utils": ["./packages/plait-utils/lib"],
       "@thinkix/storage": ["./packages/storage/lib"],
       "@thinkix/shared": ["./packages/shared/src"],
-      "@thinkix/frames": ["./packages/frames/src"],
       "@thinkix/file-utils": ["./packages/file-utils/src"],
       "@thinkix/mermaid-to-thinkix": ["./packages/mermaid-to-thinkix/src"],
       "@thinkix/mermaid-to-thinkix/elements": ["./packages/mermaid-to-thinkix/src/elements"],

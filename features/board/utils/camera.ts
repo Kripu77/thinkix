@@ -1,5 +1,32 @@
-import { BoardTransforms, getViewportOrigination, PlaitBoard } from '@plait/core';
-import type { Camera } from '@thinkix/frames';
+import {
+  BoardTransforms,
+  MAX_ZOOM,
+  MIN_ZOOM,
+  PlaitBoard,
+  RectangleClient,
+  getViewportOrigination,
+  type Point,
+} from '@plait/core';
+
+export interface Camera {
+  origination: Point;
+  zoom: number;
+}
+
+type Size = Pick<RectangleClient, 'width' | 'height'>;
+
+export function centerCamera([x, y]: Point, { width, height }: Size, zoom: number): Camera {
+  return { origination: [x - width / (2 * zoom), y - height / (2 * zoom)], zoom };
+}
+
+// Plait skips its own limits when it is given a camera.
+export function fitCamera(rect: RectangleClient, container: Size, padding: number): Camera {
+  const fitZoom = Math.min(
+    (container.width - padding * 2) / Math.max(rect.width, 1),
+    (container.height - padding * 2) / Math.max(rect.height, 1),
+  );
+  return centerCamera(RectangleClient.getCenterPoint(rect), container, Math.min(Math.max(fitZoom, MIN_ZOOM), MAX_ZOOM));
+}
 
 const DEFAULT_GLIDE_MS = 360;
 

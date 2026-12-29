@@ -1,10 +1,9 @@
-import { PlaitHistoryBoard, Transforms, type PlaitBoard } from '@plait/core';
-import { isFrame } from '@thinkix/frames';
+import { PlaitHistoryBoard, type PlaitBoard } from '@plait/core';
+import { getFrames, updateElement } from '@thinkix/plait-utils';
 
 export function renameFrame(board: PlaitBoard, frameId: string, { value, defaultValue }: Pick<HTMLInputElement, 'value' | 'defaultValue'>): void {
   if (value === defaultValue) return;
-  const index = board.children.findIndex((element) => element.id === frameId && isFrame(element));
   const newName = value.trim();
-  if (index === -1 || !newName || newName === board.children[index].name) return;
-  PlaitHistoryBoard.withNewBatch(board, () => Transforms.setNode(board, { name: newName }, [index]));
+  if (!newName || getFrames(board).every(({ id, name }) => id !== frameId || name === newName)) return;
+  PlaitHistoryBoard.withNewBatch(board, () => updateElement(board, frameId, { name: newName }));
 }
