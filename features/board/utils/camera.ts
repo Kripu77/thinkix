@@ -20,12 +20,16 @@ export function centerCamera([x, y]: Point, { width, height }: Size, zoom: numbe
 }
 
 // Plait skips its own limits when it is given a camera.
-export function fitCamera(rect: RectangleClient, container: Size, padding: number): Camera {
+export function fitCamera(
+  rect: RectangleClient,
+  container: Size,
+  { padding = 0, minZoom = MIN_ZOOM, maxZoom = MAX_ZOOM } = {},
+): Camera {
   const fitZoom = Math.min(
     (container.width - padding * 2) / Math.max(rect.width, 1),
     (container.height - padding * 2) / Math.max(rect.height, 1),
   );
-  return centerCamera(RectangleClient.getCenterPoint(rect), container, Math.min(Math.max(fitZoom, MIN_ZOOM), MAX_ZOOM));
+  return centerCamera(RectangleClient.getCenterPoint(rect), container, Math.max(Math.min(fitZoom, maxZoom), minZoom));
 }
 
 const DEFAULT_GLIDE_MS = 360;

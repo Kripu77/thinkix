@@ -1,4 +1,4 @@
-import { PlaitBoard, getRectangleByElements, type RectangleClient } from '@plait/core';
+import { PlaitBoard, RectangleClient, getRectangleByElements } from '@plait/core';
 import { getFrameRect, isFrame } from '@thinkix/plait-utils';
 import { fitCamera, glideTo, moveTo, type Camera } from '@/features/board/utils/camera';
 import { surroundOnTheWay, useSurroundStore } from './surround-store';
@@ -15,21 +15,13 @@ function getView(board: PlaitBoard, frameId: string | null): { camera: Camera; h
   if (frameId === null) {
     if (board.children.length === 0) return null;
     const content = getRectangleByElements(board, board.children, true);
-    return { camera: fitCamera(content, room, BOARD_PADDING), hole: null };
+    return { camera: fitCamera(content, room, { padding: BOARD_PADDING }), hole: null };
   }
 
   const frame = board.children.find(({ id }) => id === frameId);
   if (!isFrame(frame)) return null;
   const rect = getFrameRect(frame);
-  return {
-    camera: fitCamera(rect, room, 0),
-    hole: {
-      x: rect.x + OUTLINE,
-      y: rect.y + OUTLINE,
-      width: Math.max(rect.width - OUTLINE * 2, 0),
-      height: Math.max(rect.height - OUTLINE * 2, 0),
-    },
-  };
+  return { camera: fitCamera(rect, room), hole: RectangleClient.getOutlineRectangle(rect, OUTLINE) };
 }
 
 export function showFrame(board: PlaitBoard, frameId: string | null): void {

@@ -32,7 +32,7 @@ function openFrame(board: PlaitBoard, frame: Frame, panel: HTMLElement): void {
   const left = isStrip ? 0 : list.right - view.left;
   const bottom = isStrip ? view.bottom - list.top : BOTTOM_BARS_HEIGHT;
   const free = { width: view.width - left, height: view.height - TOP_BARS_HEIGHT - bottom };
-  const { origination: [x, y], zoom } = fitCamera(getFrameRect(frame), free, FRAME_PADDING);
+  const { origination: [x, y], zoom } = fitCamera(getFrameRect(frame), free, { padding: FRAME_PADDING });
   glideTo(board, { origination: [x - left / zoom, y - TOP_BARS_HEIGHT / zoom], zoom });
 }
 

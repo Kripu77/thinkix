@@ -12,7 +12,7 @@ import {
   WritableClipboardOperationType,
 } from '@plait/core';
 import { createLogger } from '@thinkix/shared';
-import { centerCamera, getHeldCamera, glideTo, prefersStill, type Camera } from './camera';
+import { centerCamera, fitCamera, getHeldCamera, glideTo, prefersStill } from './camera';
 
 const logger = createLogger('utils:insertion');
 
@@ -48,39 +48,6 @@ function getElementsRectangle(
     );
     return null;
   }
-}
-
-export function calculateFocusedViewport(
-  bounds: RectangleClient,
-  container: Pick<DOMRect, 'width' | 'height'>,
-  currentZoom: number,
-  padding: number = FOCUS_PADDING
-): Camera | null {
-  if (
-    !Number.isFinite(bounds.width) ||
-    !Number.isFinite(bounds.height) ||
-    bounds.width <= 0 ||
-    bounds.height <= 0 ||
-    !Number.isFinite(container.width) ||
-    !Number.isFinite(container.height) ||
-    container.width <= 0 ||
-    container.height <= 0
-  ) {
-    return null;
-  }
-
-  const paddedWidth = bounds.width + padding * 2;
-  const paddedHeight = bounds.height + padding * 2;
-  const fitZoom = Math.min(
-    container.width / paddedWidth,
-    container.height / paddedHeight,
-    1
-  );
-  const zoom = Math.max(
-    MIN_FOCUS_ZOOM,
-    Math.min(currentZoom, fitZoom)
-  );
-  return centerCamera([bounds.x + bounds.width / 2, bounds.y + bounds.height / 2], container, zoom);
 }
 
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -153,10 +120,11 @@ function getScale(from: Point[], to: Point[]): string {
 }
 
 export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'width' | 'height'>): Viewport {
-  const clear = { width: container.width - SCREEN_EDGE * 2, height: container.height - TOOLBAR_HEIGHT * 2 };
   const bounds = getElementsRectangle(drawn, drawn.children);
-  const fitted = bounds && calculateFocusedViewport(bounds, clear, 1, 0);
-  return (fitted && calculateFocusedViewport(bounds, container, fitted.zoom, 0)) ?? { zoom: 1 };
+  if (!bounds) return { zoom: 1 };
+  const clear = { width: container.width - SCREEN_EDGE * 2, height: container.height - TOOLBAR_HEIGHT * 2 };
+  const { zoom } = fitCamera(bounds, clear, { minZoom: MIN_FOCUS_ZOOM, maxZoom: 1 });
+  return centerCamera(RectangleClient.getCenterPoint(bounds), container, zoom);
 }
 
 export function focusBounds(
@@ -167,8 +135,12 @@ export function focusBounds(
 ): RectangleClient | undefined {
   if (getHeldCamera(board)) return undefined;
   const container = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
-  const target = calculateFocusedViewport(bounds, container, maxZoom);
-  if (!target) return undefined;
+  const sizes = [bounds.width, bounds.height, container.width, container.height];
+  if (!sizes.every((size) => Number.isFinite(size) && size > 0)) return undefined;
+  const target = fitCamera(RectangleClient.inflate(bounds, FOCUS_PADDING * 2), container, {
+    minZoom: MIN_FOCUS_ZOOM,
+    maxZoom: Math.min(maxZoom, 1),
+  });
   glideTo(board, target, duration);
   const { origination: [x, y], zoom } = target;
   return { x, y, width: container.width / zoom, height: container.height / zoom };

@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlaitBoard, PlaitElement } from '@plait/core';
 import {
-  calculateFocusedViewport,
   insertElementDirect,
   insertElementsSafely,
 } from '@/features/board/utils/insertion';
@@ -58,48 +57,23 @@ describe('inserting elements', () => {
   });
 });
 
-describe('calculateFocusedViewport', () => {
-  it('zooms out just enough to fit and centres the content', () => {
-    const { zoom, origination } = calculateFocusedViewport(
-      { x: 100, y: 200, width: 1200, height: 800 },
-      { width: 800, height: 600 },
-      1,
-    )!;
-    expect(zoom).toBeCloseTo(800 / 1392);
-    expect(origination[0] + 400 / zoom).toBeCloseTo(700);
-    expect(origination[1] + 300 / zoom).toBeCloseTo(600);
-  });
-
-  it('keeps the current zoom when the content already fits', () => {
-    const viewport = calculateFocusedViewport(
-      { x: 40, y: 60, width: 240, height: 180 },
-      { width: 1200, height: 800 },
-      0.8,
-    );
-    expect(viewport?.zoom).toBe(0.8);
-  });
-
-  it('ignores content without a size', () => {
-    const size = { width: 1200, height: 800 };
-    expect(calculateFocusedViewport({ x: 0, y: 0, width: 0, height: 180 }, size, 1)).toBeNull();
-  });
-});
-
 describe('fitCamera', () => {
+  const wide = { width: 1000, height: 500 };
+
   it.each([
-    ['landscape', { width: 1000, height: 500 }, 2.3],
-    ['portrait', { width: 400, height: 1000 }, 1.8],
-  ])('fills a %s view and centres the frame', (_, container, expectedZoom) => {
-    const { zoom, origination } = fitCamera({ x: 100, y: 50, width: 200, height: 200 }, container, 20);
+    ['fills a wide view', wide, { padding: 20 }, 2.3],
+    ['fills a tall view', { width: 400, height: 1000 }, { padding: 20 }, 1.8],
+    ['does not zoom in past a limit', wide, { maxZoom: 0.8 }, 0.8],
+    ['does not zoom out past a limit', wide, { minZoom: 3 }, 3],
+    ['keeps to what Plait allows when there is no room', { width: 30, height: 30 }, { padding: 20 }, 0.1],
+  ])('%s, with the content in the middle', (_, container, options, expectedZoom) => {
+    const { zoom, origination } = fitCamera({ x: 100, y: 50, width: 200, height: 200 }, container, options);
     expect(zoom).toBeCloseTo(expectedZoom);
     expect(origination[0] + container.width / zoom / 2).toBeCloseTo(200);
     expect(origination[1] + container.height / zoom / 2).toBeCloseTo(150);
   });
 
-  it('stays within the zoom that Plait allows', () => {
-    const view = { width: 800, height: 600 };
-    expect(fitCamera({ x: 0, y: 0, width: 0, height: 0 }, view, 20).zoom).toBe(4);
-    expect(fitCamera({ x: 0, y: 0, width: 1e6, height: 1 }, view, 20).zoom).toBe(0.1);
-    expect(fitCamera({ x: 0, y: 0, width: 100, height: 100 }, { width: 30, height: 30 }, 20).zoom).toBe(0.1);
+  it('keeps to what Plait allows when there is nothing to fit', () => {
+    expect(fitCamera({ x: 0, y: 0, width: 0, height: 0 }, wide).zoom).toBe(4);
   });
 });
