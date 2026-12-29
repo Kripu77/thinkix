@@ -3,16 +3,16 @@ import {
   type PlaitElement,
   type Point,
   type Viewport,
-  BoardTransforms,
   Transforms,
   PlaitBoard as PlaitBoardStatic,
   PlaitElement as PlaitElementStatic,
   getBoundingRectangleByElements,
   getRectangleByElements,
-  getViewportOrigination,
   WritableClipboardOperationType,
 } from '@plait/core';
+import type { Camera } from '@thinkix/frames';
 import { createLogger } from '@thinkix/shared';
+import { glideTo, prefersStill } from './camera';
 
 const logger = createLogger('utils:insertion');
 
@@ -21,32 +21,14 @@ const FOCUS_PADDING = 96;
 const MIN_FOCUS_ZOOM = 0.18;
 const SCREEN_EDGE = 16;
 const TOOLBAR_HEIGHT = 72;
-const VIEWPORT_ANIMATION_DURATION = 360;
 
-const viewportAnimations = new WeakMap<PlaitBoard, AbortController>();
 const revealScheduleFrames = new WeakMap<PlaitBoard, number>();
-
-interface ViewportTarget {
-  origination: [number, number];
-  zoom: number;
-}
 
 interface RectLike {
   x: number;
   y: number;
   width: number;
   height: number;
-}
-
-function cancelFrame(
-  frameMap: WeakMap<PlaitBoard, number>,
-  board: PlaitBoard
-): void {
-  const frameId = frameMap.get(board);
-  if (frameId !== undefined) {
-    cancelAnimationFrame(frameId);
-    frameMap.delete(board);
-  }
 }
 
 function getElementsRectangle(
@@ -80,7 +62,7 @@ export function calculateFocusedViewport(
   container: Pick<DOMRect, 'width' | 'height'>,
   currentZoom: number,
   padding: number = FOCUS_PADDING
-): ViewportTarget | null {
+): Camera | null {
   if (
     !Number.isFinite(bounds.width) ||
     !Number.isFinite(bounds.height) ||
@@ -117,64 +99,12 @@ export function calculateFocusedViewport(
   };
 }
 
-export function animateViewport(
-  board: PlaitBoard,
-  target: ViewportTarget,
-  duration = VIEWPORT_ANIMATION_DURATION,
-): void {
-  viewportAnimations.get(board)?.abort();
-
-  const startOrigination = getViewportOrigination(board) ?? [0, 0];
-  const startZoom = board.viewport.zoom;
-  const deltaX = target.origination[0] - startOrigination[0];
-  const deltaY = target.origination[1] - startOrigination[1];
-  const deltaZoom = target.zoom - startZoom;
-  const startTime = performance.now();
-
-  const isThere = Math.abs(deltaX) < 1 && Math.abs(deltaY) < 1 && Math.abs(deltaZoom) < 0.01;
-  if (isThere || prefersStill()) {
-    BoardTransforms.updateViewport(board, target.origination, target.zoom);
-    return;
-  }
-
-  const animation = new AbortController();
-  const { signal } = animation;
-  viewportAnimations.set(board, animation);
-  const container = PlaitBoardStatic.getBoardContainer(board);
-  container.addEventListener('wheel', () => animation.abort(), { passive: true, signal });
-  container.addEventListener('pointerdown', () => animation.abort(), { signal });
-
-  const tick = (now: number) => {
-    if (signal.aborted) return;
-    const progress = Math.min(
-      1,
-      (now - startTime) / duration
-    );
-    const eased = 1 - Math.pow(1 - progress, 3);
-
-    BoardTransforms.updateViewport(
-      board,
-      [
-        startOrigination[0] + deltaX * eased,
-        startOrigination[1] + deltaY * eased,
-      ],
-      startZoom + deltaZoom * eased
-    );
-
-    if (progress < 1) requestAnimationFrame(tick);
-    else animation.abort();
-  };
-
-  requestAnimationFrame(tick);
-}
-
 const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const REVEAL_MS = 520;
 const STROKE_MS = 600;
 const GLIDE_MS = 520;
 
-const prefersStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+/** Draws each line of an arrow from its start to its end. */
 function drawStrokes(group: SVGGElement, delay: number): void {
   for (const path of group.querySelectorAll('path')) {
     if (path.hasAttribute('stroke-dasharray')) continue;
@@ -255,7 +185,7 @@ export function focusBounds(
   const container = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
   const target = calculateFocusedViewport(bounds, container, maxZoom);
   if (!target) return undefined;
-  animateViewport(board, target, duration);
+  glideTo(board, target, duration);
   const { origination: [x, y], zoom } = target;
   return { x, y, width: container.width / zoom, height: container.height / zoom };
 }
@@ -323,7 +253,7 @@ export function focusAndRevealElements(
     return;
   }
 
-  cancelFrame(revealScheduleFrames, board);
+  cancelAnimationFrame(revealScheduleFrames.get(board) ?? 0);
 
   const schedule = () => {
     const targetElements = elements.filter((element) =>

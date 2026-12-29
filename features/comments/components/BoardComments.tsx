@@ -17,7 +17,7 @@ import type { CommentPlace, CommentThread } from '@thinkix/collaboration/comment
 import { cn } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
-import { animateViewport } from '@/features/board/utils';
+import { glideTo } from '@/features/board/utils';
 import type { BoardComments as Comments } from '../board-comments';
 import { useCommentMemory } from '../comment-memory';
 import { NEW_COMMENT, isCommentOpen, useCommentStore } from '../comment-store';
@@ -193,7 +193,7 @@ function CommentLayer() {
     while (!canScrollTo(board, view) && view.zoom > MIN_ZOOM) {
       view = centerOn(point, Math.max(view.zoom / 2, MIN_ZOOM));
     }
-    animateViewport(board, view);
+    glideTo(board, view);
   };
 
   const separate = (pins: { point: Point }[]) => {
@@ -201,7 +201,7 @@ function CommentLayer() {
     const spread = Math.max(...pins.map(({ point: [x, y] }) => Math.hypot(x - first[0], y - first[1])));
     const zoom = Math.min((GROUP_REACH * 2) / spread, MAX_ZOOM);
     const view = centerOn(first, zoom);
-    if (spread * zoom >= GROUP_REACH && canScrollTo(board, view)) animateViewport(board, view);
+    if (spread * zoom >= GROUP_REACH && canScrollTo(board, view)) glideTo(board, view);
     else start();
   };
 
