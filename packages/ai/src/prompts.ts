@@ -115,6 +115,7 @@ Be specific, leave out anything that does not apply, and stay under 1,000 words:
 - Comments dealt with, by id, and what was done.
 - Web sources used: title, URL and what each was used for.
 - Work: what is done, what failed, and what is still open.
+- The newest date, time and time zone given in a <context>, copied exactly.
 
 End with the person's last message before this notice: quote it word for word, or only the request in it when it is very long, give the ids of anything selected in it, and say what has been done for it and what is still to do. Never add a next step nobody asked for.
 
