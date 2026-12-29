@@ -1,9 +1,4 @@
-import {
-  BoardTransforms,
-  PlaitBoard,
-  type PlaitElement,
-  type Point,
-} from '@plait/core';
+import type { PlaitBoard, PlaitElement, Point } from '@plait/core';
 import { walkElements } from './element-tree';
 
 interface Bounds {
@@ -62,19 +57,4 @@ export function findFreePosition(board: PlaitBoard, width: number, height: numbe
     }
   }
   return [Math.max(...occupied.map(({ maxX }) => maxX)) + GAP, 0];
-}
-
-export function panToElement(board: PlaitBoard, element: PlaitElement): void {
-  const bounds = getElementsBounds([element]);
-  if (!bounds) return;
-
-  try {
-    const { width, height } = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
-    const { zoom } = board.viewport;
-    BoardTransforms.updateViewport(board, [
-      (bounds.minX + bounds.maxX - width / zoom) / 2,
-      (bounds.minY + bounds.maxY - height / zoom) / 2,
-    ]);
-  } catch {
-  }
 }

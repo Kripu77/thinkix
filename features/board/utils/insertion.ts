@@ -12,7 +12,7 @@ import {
 } from '@plait/core';
 import type { Camera } from '@thinkix/frames';
 import { createLogger } from '@thinkix/shared';
-import { glideTo, prefersStill } from './camera';
+import { getHeldCamera, glideTo, prefersStill } from './camera';
 
 const logger = createLogger('utils:insertion');
 
@@ -176,12 +176,14 @@ export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'w
   return (fitted && calculateFocusedViewport(bounds, container, fitted.zoom, 0)) ?? { zoom: 1 };
 }
 
+/** Glides to `bounds` and returns the part of the board that will be in view. A talk keeps its own view. */
 export function focusBounds(
   board: PlaitBoard,
   bounds: RectLike,
   duration?: number,
   maxZoom = board.viewport.zoom,
 ): RectLike | undefined {
+  if (getHeldCamera(board)) return undefined;
   const container = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
   const target = calculateFocusedViewport(bounds, container, maxZoom);
   if (!target) return undefined;
