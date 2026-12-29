@@ -1,18 +1,21 @@
-import { Graph, layout } from '@dagrejs/dagre';
+import type { ElkExtendedEdge, ElkNode, LayoutOptions } from 'elkjs/lib/elk-api';
 import type { PlaitBoard, PlaitElement, Point, RectangleClient } from '@plait/core';
 import { Alignment, DEFAULT_FONT_FAMILY, StrokeStyle, measureElement, type CustomText } from '@plait/common';
 import {
   ArrowLineMarkerType,
+  ArrowLineShape,
   BasicShapes,
   FlowchartSymbols,
   createGeometryElement,
+  getNearestPoint,
   type GeometryShapes,
   type PlaitGeometry,
 } from '@plait/draw';
 import { FILLS, HAIRLINE, attach, line, positionOnLine, richText, shape } from '@thinkix/mermaid-to-thinkix/elements';
 import { createRootTopic, createTopic } from '@thinkix/plait-utils';
 import { createStickyNoteElement, estimateStickySize } from '@/features/board/utils';
-import { STICKY_COLORS } from '@/shared/constants';
+import type { StickyColorName } from '@/shared/constants';
+import { runElk } from './elk';
 import type { Block, FlowEdge, FlowNode, GraphBlock, NodeShape, Topic } from './parse';
 
 export interface PlacedElement {
@@ -21,6 +24,8 @@ export interface PlacedElement {
   element: PlaitElement;
   parentKey?: string;
   isBackground?: boolean;
+  /** A box no arrow has reached yet, which will still move a lot. */
+  isLoose?: boolean;
 }
 
 interface PlacedBlock {
@@ -37,14 +42,20 @@ type CreateElement = (key: string, element: PlaitElement) => PlaitElement;
 
 const FONT_SIZE = 14;
 const TITLE_FONT_SIZE = 22;
+const LABEL_FONT_SIZE = 12;
+const LABEL_ROOM: Size = { width: 24, height: 8 };
+const MIN_STEP = 12;
 const MAX_TEXT_WIDTH = 200;
 const INDENT = '\u2002';
 const PADDING: Size = { width: 40, height: 24 };
+// What Plait itself keeps free around the text of a box, both sides together.
+const TEXT_INSET = 12;
 const MIN_SIZE: Size = { width: 88, height: 44 };
 const BLOCK_GAP = 64;
 const TITLE_GAP = 28;
-const GROUP_HEADER = 32;
-const GROUP_INSET = 14;
+const GROUP_HEADER = 48;
+const GROUP_INSET = 16;
+const TITLE_MARGIN = 8;
 const ACTOR_GAP = 64;
 const MESSAGE_GAP = 52;
 const SELF_MESSAGE: Size = { width: 48, height: 26 };
@@ -52,11 +63,54 @@ const TOPIC_HEIGHT = 58;
 const NOTE_GAP = 20;
 const NOTES_PER_ROW = 4;
 
-const SHAPES: Record<NodeShape, { kind: GeometryShapes; grow?: Partial<Size>; scale?: Size }> = {
+const CONNECTOR = '#64748b';
+const NODE_STROKE = '#94a3b8';
+const GROUP_STYLE = { fill: 'rgba(100, 116, 139, 0.07)', strokeColor: 'rgba(100, 116, 139, 0.45)', strokeWidth: HAIRLINE };
+
+// Translucent, so one drawing suits every board theme.
+const TINTS: Record<StickyColorName, { fill: string; strokeColor: string }> = {
+  yellow: { fill: 'rgba(234, 179, 8, 0.16)', strokeColor: '#ca8a04' },
+  blue: { fill: 'rgba(59, 130, 246, 0.14)', strokeColor: '#3b82f6' },
+  green: { fill: 'rgba(16, 185, 129, 0.14)', strokeColor: '#10b981' },
+  pink: { fill: 'rgba(236, 72, 153, 0.13)', strokeColor: '#ec4899' },
+  purple: { fill: 'rgba(139, 92, 246, 0.15)', strokeColor: '#8b5cf6' },
+  orange: { fill: 'rgba(249, 115, 22, 0.14)', strokeColor: '#f97316' },
+};
+
+const SPACING: LayoutOptions = {
+  'elk.spacing.nodeNode': '36',
+  'elk.spacing.edgeNode': '24',
+  'elk.spacing.edgeEdge': '32',
+  'elk.layered.spacing.nodeNodeBetweenLayers': '56',
+  'elk.layered.spacing.edgeNodeBetweenLayers': '24',
+  'elk.layered.spacing.edgeEdgeBetweenLayers': '16',
+};
+
+const ELK_OPTIONS: LayoutOptions = {
+  'elk.algorithm': 'layered',
+  'elk.edgeRouting': 'ORTHOGONAL',
+  'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
+  'elk.json.shapeCoords': 'ROOT',
+  'elk.json.edgeCoords': 'ROOT',
+  'elk.edgeLabels.inline': 'true',
+  // Keeps the order things were written in, so the drawing stays put while it grows.
+  'elk.layered.considerModelOrder.strategy': 'PREFER_NODES',
+  'elk.layered.cycleBreaking.strategy': 'MODEL_ORDER',
+  'elk.layered.nodePlacement.strategy': 'BRANDES_KOEPF',
+  'elk.spacing.componentComponent': '48',
+  ...SPACING,
+};
+
+const GROUP_OPTIONS: LayoutOptions = {
+  ...SPACING,
+  'elk.padding': `[top=${GROUP_HEADER},left=${GROUP_INSET + 8},bottom=${GROUP_INSET + 8},right=${GROUP_INSET + 8}]`,
+};
+
+const SHAPES: Record<NodeShape, { kind: GeometryShapes; textWidth?: number; grow?: Partial<Size>; scale?: Size }> = {
   box: { kind: BasicShapes.roundRectangle },
   pill: { kind: FlowchartSymbols.terminal, grow: { width: 16 } },
   oval: { kind: BasicShapes.ellipse, scale: { width: 1.25, height: 1.35 } },
-  diamond: { kind: BasicShapes.diamond, scale: { width: 1.5, height: 1.8 } },
+  diamond: { kind: BasicShapes.diamond, textWidth: 136, grow: { width: -20, height: -8 }, scale: { width: 2, height: 2 } },
   database: { kind: FlowchartSymbols.database, grow: { height: 28 } },
   document: { kind: FlowchartSymbols.document, grow: { height: 16 } },
   cloud: { kind: BasicShapes.cloud, scale: { width: 1.4, height: 1.7 } },
@@ -67,6 +121,12 @@ function measure(board: PlaitBoard, leaves: CustomText[], fontSize = FONT_SIZE, 
   return measureElement(board, richText(leaves), { fontSize, fontFamily: DEFAULT_FONT_FAMILY }, maxWidth);
 }
 
+// Middles have to land on whole pixels, or an arrow between two of them needs a tiny step.
+const toEvenSize = ({ width, height }: Size): Size => ({
+  width: Math.ceil(width / 2) * 2,
+  height: Math.ceil(height / 2) * 2,
+});
+
 function getLeaves({ label, fields }: FlowNode): CustomText[] {
   if (fields.length === 0) return [{ text: label }];
   const rows = fields.map((field) => `\n${INDENT}${field}`);
@@ -76,12 +136,20 @@ function getLeaves({ label, fields }: FlowNode): CustomText[] {
 // A list of fields needs straight sides, whatever shape was asked for.
 const getShape = ({ shape: name, fields }: FlowNode) => SHAPES[fields.length > 0 ? 'box' : name];
 
+/** A wrapped word can fit back on its line once the box has padding, so grow until the lines settle. */
+function measureInBox(board: PlaitBoard, leaves: CustomText[], maxWidth: number): Size {
+  const text = measure(board, leaves, FONT_SIZE, maxWidth);
+  const room = Math.ceil(text.width) + PADDING.width - TEXT_INSET;
+  const settled = measure(board, leaves, FONT_SIZE, room);
+  return settled.width > text.width ? measureInBox(board, leaves, room) : text;
+}
+
 function getNodeSize(board: PlaitBoard, node: FlowNode): Size {
-  const text = measure(board, getLeaves(node), FONT_SIZE, MAX_TEXT_WIDTH);
-  const { grow, scale = { width: 1, height: 1 } } = getShape(node);
+  const { textWidth = MAX_TEXT_WIDTH, grow, scale = { width: 1, height: 1 } } = getShape(node);
+  const text = measureInBox(board, getLeaves(node), textWidth);
   const width = (text.width + PADDING.width + (grow?.width ?? 0)) * scale.width;
   const height = (text.height + PADDING.height + (grow?.height ?? 0)) * scale.height;
-  return { width: Math.ceil(Math.max(width, MIN_SIZE.width)), height: Math.ceil(Math.max(height, MIN_SIZE.height)) };
+  return toEvenSize({ width: Math.max(width, MIN_SIZE.width), height: Math.max(height, MIN_SIZE.height) });
 }
 
 function drawText(board: PlaitBoard, text: string, [x, y]: Point, fontSize: number): PlaitGeometry {
@@ -95,92 +163,256 @@ function drawText(board: PlaitBoard, text: string, [x, y]: Point, fontSize: numb
 }
 
 function drawNode(node: FlowNode, rect: RectangleClient): PlaitGeometry {
-  const colors = node.color && STICKY_COLORS[node.color];
+  const style = node.color ? TINTS[node.color] : { fill: FILLS.surface, strokeColor: NODE_STROKE };
   const element = shape(
     getShape(node).kind,
     rect,
-    colors && { fill: colors.fill, strokeColor: colors.stroke },
+    style,
     { rect, leaves: getLeaves(node) },
   );
   if (node.fields.length > 0) element.text!.align = Alignment.left;
   return element;
 }
 
+const getLabelLeaves = (text: string) => [{ text, 'font-size': String(LABEL_FONT_SIZE) }];
+
+const measureLabel = (board: PlaitBoard, text: string) =>
+  measure(board, getLabelLeaves(text), LABEL_FONT_SIZE, MAX_TEXT_WIDTH);
+
 function drawEdge(edge: FlowEdge, points: Point[], ends: (PlaitGeometry | undefined)[], labelAt?: Point): PlaitElement {
   const marker = (isShown: boolean) => (isShown ? ArrowLineMarkerType.arrow : ArrowLineMarkerType.none);
   return line(points, {
-    curved: true,
+    strokeColor: CONNECTOR,
     source: attach(ends[0], points[0], marker(edge.hasStartArrow)),
     target: attach(ends[1], points[points.length - 1], marker(edge.hasEndArrow)),
-    texts: labelAt ? [{ text: richText([{ text: edge.label }]), position: positionOnLine(points, labelAt) }] : [],
+    texts: labelAt ? [{ text: richText(getLabelLeaves(edge.label)), position: positionOnLine(points, labelAt) }] : [],
     ...(edge.isDashed && { strokeStyle: StrokeStyle.dashed }),
   });
 }
 
-function layoutFlow(board: PlaitBoard, block: GraphBlock, [left, top]: Point, create: CreateElement): PlacedBlock {
+/** Slides a stretch that is free to move over to the one after it, when only a tiny step keeps them apart. */
+function removeSmallSteps(points: Point[]): Point[] {
+  for (let index = 1; index + 2 < points.length; index++) {
+    const [before, from, to, after] = points.slice(index - 1, index + 3);
+    const step = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    if (step >= MIN_STEP) continue;
+    const axis = from[0] === to[0] ? 1 : 0;
+    const slide = (point: Point, value: number): Point => (axis === 0 ? [value, point[1]] : [point[0], value]);
+    if (index > 1) {
+      return removeSmallSteps([...points.slice(0, index - 1), slide(before, to[axis]), ...points.slice(index + 2)]);
+    }
+    if (index + 3 < points.length) {
+      return removeSmallSteps([...points.slice(0, index), slide(after, from[axis]), ...points.slice(index + 3)]);
+    }
+  }
+  return points;
+}
+
+/** Moves a group's title along its header, past any arrow that comes in from above. */
+function clearOfLines([[x1, y1], [x2, y2]]: [Point, Point], limit: number, routes: Iterable<Point[]>): [Point, Point] {
+  const width = x2 - x1;
+  const crossings = [...routes]
+    .flatMap((points) => points.slice(1).map((to, index) => [points[index], to]))
+    .filter(([from, to]) => from[0] === to[0] && Math.min(from[1], to[1]) < y2 && Math.max(from[1], to[1]) > y1)
+    .map(([from]) => from[0])
+    .sort((a, b) => a - b);
+  let left = x1;
+  for (const crossing of crossings) {
+    if (crossing > left - TITLE_MARGIN && crossing < left + width) left = crossing + TITLE_MARGIN;
+  }
+  return left + width <= limit ? [[left, y1], [left + width, y2]] : [[x1, y1], [x2, y2]];
+}
+
+/** ELK sees every shape as a rectangle, so carry on in the same direction until the real outline. */
+function reachOutline(element: PlaitGeometry, end: Point, before: Point): Point {
+  const length = Math.hypot(end[0] - before[0], end[1] - before[1]);
+  if (length === 0) return end;
+  const step = [(end[0] - before[0]) / length, (end[1] - before[1]) / length];
+  const [[left, top], [right, bottom]] = element.points;
+  const limit = Math.max(right - left, bottom - top) / 2;
+  for (let travelled = 0; travelled < limit; travelled++) {
+    const point: Point = [end[0] + step[0] * travelled, end[1] + step[1] * travelled];
+    const [x, y] = getNearestPoint(element, point);
+    if (Math.hypot(x - point[0], y - point[1]) < 1) return point;
+  }
+  return end;
+}
+
+const SIDES = {
+  NORTH: { x: 0.5, y: 0 },
+  EAST: { x: 1, y: 0.5 },
+  SOUTH: { x: 0.5, y: 1 },
+  WEST: { x: 0, y: 0.5 },
+};
+type Side = keyof typeof SIDES;
+
+const PORT_SIDES: Record<GraphBlock['direction'], { entry: Side; exits: Side[] }> = {
+  right: { entry: 'WEST', exits: ['EAST', 'SOUTH', 'NORTH'] },
+  down: { entry: 'NORTH', exits: ['SOUTH', 'EAST', 'WEST'] },
+};
+
+const portId = (nodeId: string, side: Side) => `${nodeId}/${side}`;
+
+/** Arrows meet a box at the middle of a side. Each branch of a decision gets its own side, the longest straight ahead. */
+function chooseSides({ nodes, edges, direction }: GraphBlock): Map<FlowEdge, { source: Side; target: Side }> {
+  const { entry, exits } = PORT_SIDES[direction];
+  const edgesFrom = Map.groupBy(edges, ({ from }) => from);
+  const countAhead = (id: string, seen: Set<string>): number => {
+    if (seen.has(id)) return seen.size;
+    seen.add(id);
+    edgesFrom.get(id)?.forEach(({ to }) => countAhead(to, seen));
+    return seen.size;
+  };
+
+  const sides = new Map(edges.map((edge) => [edge, { source: exits[0], target: entry }]));
+  for (const node of nodes.values()) {
+    if (getShape(node) !== SHAPES.diamond) continue;
+    const ahead = ({ to }: FlowEdge) => countAhead(to, new Set([node.id]));
+    const branches = [...(edgesFrom.get(node.id) ?? [])].sort((a, b) => ahead(b) - ahead(a));
+    branches.forEach((edge, index) => (sides.get(edge)!.source = exits[index % exits.length]));
+  }
+  return sides;
+}
+
+function toElkNode(board: PlaitBoard, node: FlowNode, childrenOf: Map<string | undefined, FlowNode[]>): ElkNode {
+  const children = childrenOf.get(node.id);
+  if (!children) {
+    const { width, height } = getNodeSize(board, node);
+    return {
+      id: node.id,
+      width,
+      height,
+      layoutOptions: { 'elk.portConstraints': 'FIXED_POS' },
+      ports: Object.entries(SIDES).map(([side, { x, y }]) => ({
+        id: portId(node.id, side as Side),
+        x: width * x,
+        y: height * y,
+        layoutOptions: { 'elk.port.side': side },
+      })),
+    };
+  }
+  const title = measure(board, [{ text: node.label, bold: true }]);
+  return {
+    id: node.id,
+    children: children.map((child) => toElkNode(board, child, childrenOf)),
+    layoutOptions: {
+      ...GROUP_OPTIONS,
+      'elk.nodeSize.constraints': 'MINIMUM_SIZE',
+      'elk.nodeSize.minimum': `(${Math.ceil(title.width) + GROUP_INSET * 3}, 0)`,
+    },
+  };
+}
+
+function toElkEdge(
+  board: PlaitBoard,
+  edge: FlowEdge,
+  index: number,
+  childrenOf: Map<string | undefined, FlowNode[]>,
+  sides: { source: Side; target: Side },
+): ElkExtendedEdge {
+  const label = edge.label && measureLabel(board, edge.label);
+  return {
+    id: String(index),
+    sources: [childrenOf.has(edge.from) ? edge.from : portId(edge.from, sides.source)],
+    targets: [childrenOf.has(edge.to) ? edge.to : portId(edge.to, sides.target)],
+    ...(label && { labels: [{ text: edge.label, ...toEvenSize({ width: label.width + LABEL_ROOM.width, height: label.height + LABEL_ROOM.height }) }] }),
+  };
+}
+
+const flattenElk = (node: ElkNode): ElkNode[] => [node, ...(node.children ?? []).flatMap(flattenElk)];
+
+async function layoutFlow(
+  board: PlaitBoard,
+  block: GraphBlock,
+  [left, top]: Point,
+  create: CreateElement,
+): Promise<PlacedBlock> {
   const nodes = [...block.nodes.values()];
   const childrenOf = Map.groupBy(nodes, ({ parentId }) => parentId);
-  const isFilledGroup = (node: FlowNode) => node.isGroup && childrenOf.has(node.id);
-  // Dagre can only connect plain nodes, so an arrow to a group ends at the first node inside it.
-  const resolveEnd = (id: string): string => {
-    const node = block.nodes.get(id)!;
-    return isFilledGroup(node) ? resolveEnd(childrenOf.get(id)![0].id) : id;
-  };
-
-  const graph = new Graph({ compound: true, multigraph: true });
-  const hasGroups = nodes.some(isFilledGroup);
-  const rankdir = block.direction === 'right' ? 'LR' : 'TB';
-  graph.setGraph({ rankdir, nodesep: 40, ranksep: hasGroups ? 72 : 56, edgesep: hasGroups ? 44 : 24 });
-  for (const node of nodes) graph.setNode(node.id, isFilledGroup(node) ? {} : getNodeSize(board, node));
-  for (const { id, parentId } of nodes) if (parentId) graph.setParent(id, parentId);
-  block.edges.forEach((edge, index) => {
-    const label = edge.label && measure(board, [{ text: edge.label }], FONT_SIZE, MAX_TEXT_WIDTH);
-    const size = label ? { width: label.width + 20, height: label.height + 8, labelpos: 'c' } : {};
-    graph.setEdge(resolveEnd(edge.from), resolveEnd(edge.to), size, String(index));
+  const sides = chooseSides(block);
+  const graph = await runElk({
+    id: '/',
+    layoutOptions: { ...ELK_OPTIONS, 'elk.direction': block.direction === 'right' ? 'RIGHT' : 'DOWN' },
+    children: (childrenOf.get(undefined) ?? []).map((node) => toElkNode(board, node, childrenOf)),
+    edges: block.edges.map((edge, index) => toElkEdge(board, edge, index, childrenOf, sides.get(edge)!)),
   });
-  layout(graph);
 
-  const offsetY = top + (hasGroups ? GROUP_HEADER : 0);
+  const boxes = new Map(flattenElk(graph).map((node) => [node.id, node]));
   const rectOf = (id: string): RectangleClient => {
-    const { x, y, width, height } = graph.node(id) as RectangleClient;
-    return { x: left + x - width / 2, y: offsetY + y - height / 2, width, height };
+    const { x = 0, y = 0, width = 0, height = 0 } = boxes.get(id)!;
+    return { x: Math.round(left + x), y: Math.round(top + y), width, height };
   };
 
-  const drawn = new Map<string, PlaitGeometry>();
-  const placed: PlacedElement[] = nodes.filter(({ isGroup }) => isGroup).flatMap((group) => {
-    const { x, y, width, height } = rectOf(group.id);
-    const header = isFilledGroup(group) ? GROUP_HEADER - GROUP_INSET : 0;
-    const rect = { x, y: y - header, width, height: height + header };
-    const fill = group.color ? STICKY_COLORS[group.color].fill : FILLS.mutedSurface;
-    const frame = create(
-      `${group.id}/frame`,
-      shape(BasicShapes.roundRectangle, rect, { fill, strokeWidth: HAIRLINE }),
-    );
-    const title = drawText(board, group.label, [x + GROUP_INSET, rect.y + GROUP_INSET], FONT_SIZE);
-    drawn.set(group.id, frame as PlaitGeometry);
-    return [
-      { key: `${group.id}/frame`, element: frame, isBackground: true },
-      { key: `${group.id}/title`, element: create(`${group.id}/title`, title), isBackground: true },
-    ];
-  });
+  const routes = new Map(
+    (graph.edges ?? []).flatMap((routed) =>
+      (routed.sections ?? []).slice(0, 1).map(({ startPoint, bendPoints = [], endPoint }) => {
+        const route = [startPoint, ...bendPoints, endPoint];
+        return [routed, removeSmallSteps(route.map(({ x, y }) => [Math.round(left + x), Math.round(top + y)]))];
+      }),
+    ),
+  );
 
-  for (const node of nodes) {
-    if (node.isGroup) continue;
-    const element = create(node.id, drawNode(node, rectOf(node.id))) as PlaitGeometry;
-    drawn.set(node.id, element);
-    placed.push({ key: node.id, element });
+  const connected = new Set(block.edges.flatMap(({ from, to }) => [from, to]));
+  const drawn = new Map<string, PlaitGeometry>();
+  const placed: PlacedElement[] = [];
+
+  const placeGroup = (group: FlowNode) => {
+    if (drawn.has(group.id)) return;
+    if (group.parentId) placeGroup(block.nodes.get(group.parentId)!);
+    const rect = rectOf(group.id);
+    const frameKey = `${group.id}/frame`;
+    const titleKey = `${group.id}/title`;
+    const style = group.color ? { ...GROUP_STYLE, strokeColor: TINTS[group.color].strokeColor } : GROUP_STYLE;
+    const frame = create(frameKey, shape(BasicShapes.roundRectangle, rect, style));
+    const title = drawText(board, group.label, [rect.x + GROUP_INSET, rect.y + GROUP_INSET - 2], FONT_SIZE);
+    title.points = clearOfLines(title.points, rect.x + rect.width - GROUP_INSET, routes.values());
+    drawn.set(group.id, frame as PlaitGeometry);
+    placed.push(
+      { key: frameKey, element: frame, isBackground: true },
+      { key: titleKey, element: create(titleKey, title), isBackground: true },
+    );
+  };
+
+  const pendingEdges = new Set(graph.edges ?? []);
+  const placeReadyEdges = () => {
+    for (const routed of pendingEdges) {
+      const edge = block.edges[Number(routed.id)];
+      const ends = [drawn.get(edge.from), drawn.get(edge.to)];
+      const points = routes.get(routed);
+      if (!ends[0] || !ends[1] || !points) continue;
+
+      const last = points.length - 1;
+      const first = reachOutline(ends[0], points[0], points[1]);
+      points[last] = reachOutline(ends[1], points[last], points[last - 1]);
+      points[0] = first;
+      const [label] = routed.labels ?? [];
+      const labelAt: Point | undefined = label && [
+        left + label.x! + label.width! / 2,
+        top + label.y! + label.height! / 2,
+      ];
+      const key = `edge/${routed.id}`;
+      placed.push({ key, element: create(key, { ...drawEdge(edge, points, ends, labelAt), shape: ArrowLineShape.elbow }) });
+      pendingEdges.delete(routed);
+    }
+  };
+
+  const along = block.direction === 'right' ? 'x' : 'y';
+  const inReadingOrder = nodes
+    .map((node) => ({ node, rect: rectOf(node.id) }))
+    .sort((a, b) => a.rect[along] - b.rect[along] || a.rect.x + a.rect.y - b.rect.x - b.rect.y);
+  for (const { node, rect } of inReadingOrder) {
+    if (node.isGroup) {
+      if (!childrenOf.has(node.id)) placeGroup(node);
+    } else {
+      if (node.parentId) placeGroup(block.nodes.get(node.parentId)!);
+      const element = create(node.id, drawNode(node, rect)) as PlaitGeometry;
+      drawn.set(node.id, element);
+      placed.push({ key: node.id, element, isLoose: !connected.has(node.id) });
+    }
+    placeReadyEdges();
   }
 
-  block.edges.forEach((edge, index) => {
-    const ends = [resolveEnd(edge.from), resolveEnd(edge.to)];
-    const route = graph.edge(ends[0], ends[1], String(index)) as { points: { x: number; y: number }[]; x?: number; y?: number };
-    const points = route.points.map(({ x, y }): Point => [left + x, offsetY + y]);
-    const labelAt: Point | undefined = edge.label ? [left + route.x!, offsetY + route.y!] : undefined;
-    const key = `edge/${index}`;
-    placed.push({ key, element: create(key, drawEdge(edge, points, ends.map((id) => drawn.get(id)), labelAt)) });
-  });
-
-  return { placed, height: (graph.graph().height ?? 0) + offsetY - top };
+  return { placed, height: graph.height ?? 0 };
 }
 
 function layoutSequence(board: PlaitBoard, block: GraphBlock, [left, top]: Point, create: CreateElement): PlacedBlock {
@@ -190,7 +422,7 @@ function layoutSequence(board: PlaitBoard, block: GraphBlock, [left, top]: Point
     edge,
     from: indexOf.get(edge.from)!,
     to: indexOf.get(edge.to)!,
-    label: edge.label ? measure(board, [{ text: edge.label }]) : { width: 0, height: 0 },
+    label: edge.label ? measureLabel(board, edge.label) : { width: 0, height: 0 },
   }));
 
   actors.forEach((actor, index) => {
@@ -221,13 +453,14 @@ function layoutSequence(board: PlaitBoard, block: GraphBlock, [left, top]: Point
     const key = `edge/${index}`;
     const labelAt: Point = isSelf ? [loopX, y + SELF_MESSAGE.height / 2] : [(x1 + x2) / 2, y];
     const element = drawEdge(edge, points, [], edge.label ? labelAt : undefined);
-    return { key, element: create(key, { ...element, shape: 'straight' }) };
+    return { key, element: create(key, element) };
   });
   bottom += MESSAGE_GAP / 2;
 
   const heads = actors.flatMap(({ node, size, x }): PlacedElement[] => {
     const rect = { x: left + x - size.width / 2, y: top, width: size.width, height: headHeight };
     const lifeline = line([[left + x, top + headHeight], [left + x, bottom]], {
+      strokeColor: NODE_STROKE,
       strokeWidth: HAIRLINE,
       strokeStyle: StrokeStyle.dashed,
     });
@@ -275,7 +508,12 @@ function layoutNotes(
   return { placed, height: Math.ceil(notes.length / NOTES_PER_ROW) * (height + NOTE_GAP) };
 }
 
-function layoutBlock(board: PlaitBoard, block: Block, origin: Point, create: CreateElement): PlacedBlock {
+async function layoutBlock(
+  board: PlaitBoard,
+  block: Block,
+  origin: Point,
+  create: CreateElement,
+): Promise<PlacedBlock> {
   switch (block.kind) {
     case 'title': {
       const element = drawText(board, block.text, origin, TITLE_FONT_SIZE);
@@ -292,24 +530,30 @@ function layoutBlock(board: PlaitBoard, block: Block, origin: Point, create: Cre
   }
 }
 
-export function layoutDrawing(
+export async function layoutDrawing(
   board: PlaitBoard,
   blocks: Block[],
   [left, top]: Point,
   idOf: (key: string) => string,
-): PlacedElement[] {
+): Promise<PlacedElement[]> {
+  const drawing: PlacedElement[] = [];
   let y = top;
-  return blocks.flatMap((block, index) => {
+  for (const [index, block] of blocks.entries()) {
     const nameOf = (key: string) => `${index}/${key}`;
-    const { placed, height } = layoutBlock(board, block, [left, y], (key, element) => ({
+    const { placed, height } = await layoutBlock(board, block, [left, y], (key, element) => ({
       ...element,
       id: idOf(nameOf(key)),
     }));
     y += height + (block.kind === 'title' ? TITLE_GAP : BLOCK_GAP);
-    return placed.map((item) => ({
-      ...item,
-      key: nameOf(item.key),
-      ...(item.parentKey && { parentKey: nameOf(item.parentKey) }),
-    }));
-  });
+    const isStillWriting = index === blocks.length - 1;
+    for (const item of placed) {
+      drawing.push({
+        ...item,
+        key: nameOf(item.key),
+        isLoose: item.isLoose && isStillWriting,
+        ...(item.parentKey && { parentKey: nameOf(item.parentKey) }),
+      });
+    }
+  }
+  return drawing;
 }

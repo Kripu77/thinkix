@@ -61,9 +61,10 @@ function readText(raw: string): string {
 function readLabel(raw: string): { text: string; shape?: NodeShape; color?: StickyColorName } {
   const [, body, list] = ATTRIBUTES.exec(raw.trim()) ?? [];
   const words = list?.split(/[\s,]+/).filter(Boolean) ?? [];
-  const isAttributeList = words.length > 0 && words.every((word) => isShape(word) || isColor(word));
-  if (!isAttributeList) return { text: readText(raw) };
-  return { text: readText(body), shape: words.find(isShape), color: words.find(isColor) };
+  const shape = words.find(isShape);
+  const color = words.find(isColor);
+  if (!shape && !color) return { text: readText(raw) };
+  return { text: readText(body), shape, color };
 }
 
 /** Reads a drawing while it is still being written: every finished line adds one thing to `blocks`. */

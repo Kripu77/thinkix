@@ -84,7 +84,9 @@ export function line(points: Point[], options: LineOptions = {}): PlaitElement {
 export function attach(element: PlaitGeometry | undefined, end: Point, marker: ArrowLineMarkerType): ArrowLineHandle {
   if (!element) return { marker };
   const { x, y, width, height } = RectangleClient.getRectangleByPoints(element.points);
-  const [edgeX, edgeY] = getNearestPoint(element, end);
+  const nearest = getNearestPoint(element, end);
+  const isOnEdge = Math.hypot(nearest[0] - end[0], nearest[1] - end[1]) < 1;
+  const [edgeX, edgeY] = isOnEdge ? end : nearest;
   return { marker, boundId: element.id, connection: [(edgeX - x) / width, (edgeY - y) / height] };
 }
 

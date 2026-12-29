@@ -1,12 +1,16 @@
 import { PlaitBoard, getViewportOrigination, type Point, type RectangleClient } from '@plait/core';
 
 const DOT_SPACING = 20;
-const MIN_SCREEN_SPACING = 12;
-const REACH = 160;
-const RIPPLE_SPEED = 0.55;
-const RIPPLE_WIDTH = 46;
-const RIPPLE_LIFE = 900;
-const FADE_MS = 450;
+const MIN_SCREEN_SPACING = 14;
+const REACH = 200;
+const RIPPLE_SPEED = 0.45;
+const RIPPLE_WIDTH = 50;
+const RIPPLE_LIFE = 1100;
+const FADE_MS = 700;
+const SHEEN_WIDTH = 360;
+const SHEEN_SPEED = 0.55;
+const FOLLOW = 0.16;
+const PLACEHOLDER_RADIUS = 10;
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
@@ -23,13 +27,26 @@ function getDistance([x, y]: Point, rect: RectangleClient): number {
   return Math.hypot(dx, dy);
 }
 
-/** Lights up the board's dots around a drawing in progress, with a ripple from each new shape. */
+function ease(from: RectangleClient, to: RectangleClient, amount: number): RectangleClient {
+  const mix = (a: number, b: number) => a + (b - a) * amount;
+  return {
+    x: mix(from.x, to.x),
+    y: mix(from.y, to.y),
+    width: mix(from.width, to.width),
+    height: mix(from.height, to.height),
+  };
+}
+
+/** Lights up the board around a drawing in progress, and shimmers where the next shapes will land. */
 export class DrawingField {
   private canvas = document.createElement('canvas');
   private isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  private shapes: RectangleClient[] = [];
+  private targets = new Map<string, RectangleClient>();
+  private shapes = new Map<string, RectangleClient>();
+  private landed = new Set<string>();
   private ripple: { at: Point; startedAt: number } | null = null;
   private frame = 0;
+  private colors: [string, string];
 
   constructor(
     private board: PlaitBoard,
@@ -39,15 +56,23 @@ export class DrawingField {
     this.canvas.ariaHidden = 'true';
     this.canvas.className = 'drawing-field';
     PlaitBoard.getBoardContainer(board).append(this.canvas);
+    const style = getComputedStyle(this.canvas);
+    this.colors = [style.getPropertyValue('--spark'), style.getPropertyValue('--spark-alt')];
     this.frame = requestAnimationFrame(this.draw);
   }
 
-  follow(area: RectangleClient, shapes: RectangleClient[], newest?: RectangleClient) {
+  follow(area: RectangleClient, targets: Map<string, RectangleClient>, landed: Set<string>) {
     this.area = area;
-    this.shapes = shapes;
-    if (!newest || this.isStill) return;
-    const at: Point = [newest.x + newest.width / 2, newest.y + newest.height / 2];
-    this.ripple = { at, startedAt: performance.now() };
+    this.targets = targets;
+    this.landed = landed;
+    this.shapes = new Map([...targets].map(([key, rect]) => [key, this.shapes.get(key) ?? rect]));
+  }
+
+  land(key: string) {
+    this.landed.add(key);
+    const rect = this.targets.get(key);
+    if (!rect || this.isStill) return;
+    this.ripple = { at: [rect.x + rect.width / 2, rect.y + rect.height / 2], startedAt: performance.now() };
   }
 
   stop() {
@@ -76,31 +101,72 @@ export class DrawingField {
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, this.canvas.width, this.canvas.height);
     context.setTransform(scale, 0, 0, scale, -originX * scale, -originY * scale);
-    context.fillStyle = getComputedStyle(this.canvas).color;
 
+    for (const [key, rect] of this.shapes) {
+      this.shapes.set(key, ease(rect, this.targets.get(key)!, this.isStill ? 1 : FOLLOW));
+    }
+    const view = { x: originX, y: originY, width: clientWidth / zoom, height: clientHeight / zoom };
+    this.drawDots(context, view, zoom, now);
+    this.drawPlaceholders(context, zoom, now);
+  };
+
+  private drawDots(context: CanvasRenderingContext2D, view: RectangleClient, zoom: number, now: number) {
     let spacing = DOT_SPACING;
     while (spacing * zoom < MIN_SCREEN_SPACING) spacing *= 2;
     const { x, y, width, height } = this.area;
-    const startX = Math.ceil(Math.max(x - REACH, originX) / spacing) * spacing;
-    const startY = Math.ceil(Math.max(y - REACH, originY) / spacing) * spacing;
-    const endX = Math.min(x + width + REACH, originX + clientWidth / zoom);
-    const endY = Math.min(y + height + REACH, originY + clientHeight / zoom);
+    const startX = Math.ceil(Math.max(x - REACH, view.x) / spacing) * spacing;
+    const startY = Math.ceil(Math.max(y - REACH, view.y) / spacing) * spacing;
+    const endX = Math.min(x + width + REACH, view.x + view.width);
+    const endY = Math.min(y + height + REACH, view.y + view.height);
     const seconds = this.isStill ? 0 : now / 1000;
+    const shapes = [...this.shapes].filter(([key]) => !key.endsWith('/frame')).map(([, rect]) => rect);
 
     for (let dotX = startX; dotX <= endX; dotX += spacing) {
       for (let dotY = startY; dotY <= endY; dotY += spacing) {
         const dot: Point = [dotX, dotY];
         const reach = clamp(1 - getDistance(dot, this.area) / REACH);
-        if (reach === 0 || this.shapes.some((rect) => getDistance(dot, rect) < 4)) continue;
+        if (reach === 0 || shapes.some((rect) => getDistance(dot, rect) < 6)) continue;
 
-        const light = clamp(reach * (0.16 + 0.84 * getGlow(dotX, dotY, seconds)) + this.getRipple(dot, now));
-        context.globalAlpha = 0.6 * light;
+        const glow = getGlow(dotX, dotY, seconds);
+        const ripple = this.getRipple(dot, now);
+        const light = clamp(reach * (0.2 + 0.8 * glow) + ripple);
+        context.fillStyle = this.colors[ripple > glow ? 1 : 0];
+        context.globalAlpha = 0.2 + 0.75 * light;
         context.beginPath();
-        context.arc(dotX, dotY, (0.7 + 1.7 * light) / Math.sqrt(zoom), 0, Math.PI * 2);
+        context.arc(dotX, dotY, (0.9 + 2.1 * light) / Math.sqrt(zoom), 0, Math.PI * 2);
         context.fill();
       }
     }
-  };
+  }
+
+  private drawPlaceholders(context: CanvasRenderingContext2D, zoom: number, now: number) {
+    const span = this.area.width + this.area.height * 0.4 + SHEEN_WIDTH * 2;
+    const travelled = this.isStill ? span / 2 : (now * SHEEN_SPEED) % span;
+    const at = this.area.x - SHEEN_WIDTH + travelled;
+    const sheen = context.createLinearGradient(at - SHEEN_WIDTH / 2, this.area.y, at + SHEEN_WIDTH / 2, this.area.y + SHEEN_WIDTH * 0.4);
+    sheen.addColorStop(0, 'transparent');
+    sheen.addColorStop(0.35, this.colors[0]);
+    sheen.addColorStop(0.65, this.colors[1]);
+    sheen.addColorStop(1, 'transparent');
+
+    context.lineWidth = 1 / zoom;
+    for (const [key, { x, y, width, height }] of this.shapes) {
+      if (this.landed.has(key)) continue;
+      context.beginPath();
+      context.roundRect(x, y, width, height, PLACEHOLDER_RADIUS);
+      const isFrame = key.endsWith('/frame');
+      context.fillStyle = context.strokeStyle = this.colors[0];
+      context.globalAlpha = isFrame ? 0.03 : 0.1;
+      context.fill();
+      context.globalAlpha = 0.3;
+      context.stroke();
+      context.fillStyle = context.strokeStyle = sheen;
+      context.globalAlpha = isFrame ? 0.06 : 0.4;
+      context.fill();
+      context.globalAlpha = 0.9;
+      context.stroke();
+    }
+  }
 
   private getRipple([x, y]: Point, now: number): number {
     if (!this.ripple) return 0;

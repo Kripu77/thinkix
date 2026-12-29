@@ -117,7 +117,8 @@ export function calculateFocusedViewport(
 
 function animateViewport(
   board: PlaitBoard,
-  target: ViewportFocusTarget
+  target: ViewportFocusTarget,
+  duration = VIEWPORT_ANIMATION_DURATION,
 ): void {
   cancelFrame(viewportAnimationFrames, board);
 
@@ -140,7 +141,7 @@ function animateViewport(
   const tick = (now: number) => {
     const progress = Math.min(
       1,
-      (now - startTime) / VIEWPORT_ANIMATION_DURATION
+      (now - startTime) / duration
     );
     const eased = 1 - Math.pow(1 - progress, 3);
 
@@ -164,69 +165,82 @@ function animateViewport(
   viewportAnimationFrames.set(board, requestAnimationFrame(tick));
 }
 
-function revealElements(elements: PlaitElement[]): void {
-  const isStill = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  elements.slice(0, MAX_REVEAL_ELEMENTS).forEach((element, index) => {
-    const group = PlaitElementStatic.getContainerG(element, {
-      suppressThrow: true,
-    });
+const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const REVEAL_MS = 520;
+const STROKE_MS = 600;
+const GLIDE_MS = 520;
 
-    if (!group) {
-      return;
-    }
+const prefersStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const isFadeOnly = isStill || (element.type?.includes('line') ?? false);
-    const delay = Math.min(index * 28, 220);
-
-    group.style.transformBox = 'fill-box';
-    group.style.transformOrigin = 'center center';
-    group.animate?.(
-      isFadeOnly
-        ? [{ opacity: 0 }, { opacity: 1 }]
-        : [
-            { opacity: 0, transform: 'translateY(14px) scale(0.94)' },
-            { opacity: 1, transform: 'translateY(0) scale(1)' },
-          ],
-      {
-        duration: isFadeOnly ? 260 : 420,
-        delay,
-        easing: isFadeOnly
-          ? 'cubic-bezier(0.16, 1, 0.3, 1)'
-          : 'cubic-bezier(0.22, 1, 0.36, 1)',
-        fill: 'both',
-      }
+/** Draws each line of an arrow from its start to its end. */
+function drawStrokes(group: SVGGElement): void {
+  for (const path of group.querySelectorAll('path')) {
+    if (path.hasAttribute('stroke-dasharray')) continue;
+    const length = path.getTotalLength();
+    path.animate(
+      [
+        { strokeDasharray: `${length}`, strokeDashoffset: length },
+        { strokeDasharray: `${length}`, strokeDashoffset: 0 },
+      ],
+      { duration: STROKE_MS, easing: 'ease-in-out', fill: 'backwards' },
     );
-  });
+  }
 }
 
-const GLIDE_MS = 260;
+function revealElements(elements: PlaitElement[]): void {
+  const isStill = prefersStill();
+  elements.slice(0, MAX_REVEAL_ELEMENTS).forEach((element, index) => {
+    const group = PlaitElementStatic.getContainerG(element, { suppressThrow: true });
+    if (!group?.animate) return;
+
+    const isLine = element.type?.includes('line') ?? false;
+    const start = isStill || isLine ? {} : { transform: 'scale(0.9)', transformOrigin: 'center', transformBox: 'fill-box' };
+    const end = isStill || isLine ? {} : { transform: 'none', transformOrigin: 'center', transformBox: 'fill-box' };
+    group.animate([{ opacity: 0, ...start }, { opacity: 1, ...end }], {
+      duration: isLine ? REVEAL_MS / 2 : REVEAL_MS,
+      delay: Math.min(index * 28, 220),
+      easing: EASE_OUT,
+      fill: 'backwards',
+    });
+    if (isLine && !isStill) drawStrokes(group);
+  });
+}
 
 /** Shows new elements, and lets moved ones glide from where they were. */
 export function animateElements(
   added: PlaitElement[],
-  moved: { element: PlaitElement; from?: Point }[],
+  moved: { element: PlaitElement; from?: Point[] }[],
 ): void {
   revealElements(added);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (prefersStill()) return;
   for (const { element, from } of moved) {
     const group = PlaitElementStatic.getContainerG(element, { suppressThrow: true });
-    const to = element.points?.[0];
+    const to = element.points;
     if (!group?.animate || !from || !to) continue;
 
     if (element.type === 'arrow-line') {
-      group.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: GLIDE_MS });
+      group.animate([{ opacity: 0 }, { opacity: 0 }, { opacity: 1 }], { duration: GLIDE_MS * 1.4 });
       continue;
     }
-    const { e, f } = new DOMMatrix(getComputedStyle(group).transform);
-    const start = `translate(${from[0] - to[0] + e}px, ${from[1] - to[1] + f}px)`;
-    group.animate([{ transform: start }, { transform: 'none' }], { duration: GLIDE_MS, easing: 'ease-out' });
+    const origin = { transformOrigin: '0 0', transformBox: 'fill-box' };
+    const start = `translate(${from[0][0] - to[0][0]}px, ${from[0][1] - to[0][1]}px) scale(${getScale(from, to)})`;
+    group.animate([{ transform: start, ...origin }, { transform: 'none', ...origin }], {
+      duration: GLIDE_MS,
+      easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
+    });
   }
 }
 
-export function focusBounds(board: PlaitBoard, bounds: RectLike): void {
+function getScale(from: Point[], to: Point[]): string {
+  if (from.length !== 2 || to.length !== 2) return '1';
+  const [x, y] = [0, 1].map((axis) => (from[1][axis] - from[0][axis]) / (to[1][axis] - to[0][axis]));
+  return `${x}, ${y}`;
+}
+
+export function focusBounds(board: PlaitBoard, bounds: RectLike, duration?: number): void {
   const container = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
   const target = calculateFocusedViewport(bounds, container, board.viewport.zoom);
-  if (target) animateViewport(board, target);
+  if (target) animateViewport(board, target, duration);
 }
 
 function flashBounds(board: PlaitBoard, bounds: RectLike): void {

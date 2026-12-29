@@ -1,6 +1,7 @@
 import {
   PlaitBoard,
   PlaitHistoryBoard,
+  RectangleClient,
   Transforms,
   getRectangleByElements,
   idCreator,
@@ -23,8 +24,14 @@ import { DrawingField } from './drawing-field';
 import { layoutDrawing, type PlacedElement } from './layout';
 import { DrawingParser, MAX_LINES } from './parse';
 
-const TICK_MS = 48;
+// Boxes glide to a new layout, so leave each glide time to finish before the next one.
+const LAYOUT_EVERY_MS = 640;
+const REVEAL_BUDGET_MS = 4500;
+const REVEAL_STEP_MS = { min: 45, max: 150 };
+const FOLLOW_MS = 800;
 const EMPTY_AREA = { width: 420, height: 240 };
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const isSame = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -36,7 +43,12 @@ export class BoardDrawing {
   private written = new Map<string, PlaitElement>();
   private backgroundCount = 0;
   private firstIndex: number;
-  private timer?: ReturnType<typeof setTimeout>;
+  private placed: PlacedElement[] = [];
+  private isStale = false;
+  private isFinished = false;
+  private isStopped = false;
+  private laidOutAt = -Infinity;
+  private running?: Promise<void>;
   private field?: DrawingField;
   private isFollowing = true;
   private startedAt = performance.now();
@@ -56,13 +68,21 @@ export class BoardDrawing {
 
   /** `text` is everything written so far. */
   read(text: string) {
-    if (this.parser.read(text)) this.timer ??= setTimeout(() => this.draw(), TICK_MS);
+    if (this.isStopped || !this.parser.read(text)) return;
+    // A failed layout is reported by finish.
+    this.start().catch(() => undefined);
   }
 
-  finish(text: string): RunToolOutput {
+  /** Resolves once everything is on the board, or with nothing when it was stopped first. */
+  async finish(text: string): Promise<RunToolOutput | undefined> {
     this.parser.read(text, true);
-    this.draw();
-    this.stop();
+    this.isFinished = true;
+    try {
+      await this.start();
+      if (this.isStopped) return undefined;
+    } finally {
+      this.stop();
+    }
 
     const elements = this.getElements();
     if (elements.length === 0) return this.report(1, '[error] Nothing was drawn. Start with flow, sequence, mind or notes.');
@@ -94,8 +114,7 @@ export class BoardDrawing {
 
   /** Keeps what is already on the board, for a reply that was stopped or failed. */
   stop() {
-    clearTimeout(this.timer);
-    this.timer = undefined;
+    this.isStopped = true;
     this.field?.stop();
     this.field = undefined;
     if (!PlaitBoard.getHost(this.board)) return;
@@ -114,33 +133,70 @@ export class BoardDrawing {
     return id;
   };
 
-  private draw() {
-    clearTimeout(this.timer);
-    this.timer = undefined;
-    const placed = layoutDrawing(this.board, this.parser.blocks, this.origin, this.idOf);
+  private start(): Promise<void> {
+    this.isStale = true;
+    this.running ??= this.run();
+    return this.running;
+  }
+
+  /** Puts things on the board one at a time, however quickly the text arrives. */
+  private async run() {
+    try {
+      while (!this.isStopped) {
+        const waitForLayout = this.laidOutAt + LAYOUT_EVERY_MS - performance.now();
+        if (this.isStale && (this.isFinished || waitForLayout <= 0)) await this.layOut();
+        if (this.isStopped) return;
+
+        const waiting = this.placed.filter(({ key, isLoose }) => !this.written.has(key) && (this.isFinished || !isLoose));
+        if (waiting.length > 0) {
+          this.add(waiting[0]);
+          await sleep(Math.min(Math.max(REVEAL_BUDGET_MS / waiting.length, REVEAL_STEP_MS.min), REVEAL_STEP_MS.max));
+        } else if (this.isStale) {
+          await sleep(Math.max(waitForLayout, 0));
+        } else {
+          return;
+        }
+      }
+    } finally {
+      this.running = undefined;
+    }
+  }
+
+  private async layOut() {
+    this.isStale = false;
+    const placed = await layoutDrawing(this.board, this.parser.blocks, this.origin, this.idOf);
+    if (this.isStopped) return;
+    this.laidOutAt = performance.now();
     const themed = syncElementsForBoardTheme(
       placed.map(({ element }) => element),
       getBoardThemeMode(this.board.theme),
     );
+    this.placed = placed.map((item, index) => ({ ...item, element: themed[index] }));
 
-    const isFirst = this.written.size === 0;
-    const added: PlaitElement[] = [];
-    const moved: { element: PlaitElement; from?: Point }[] = [];
-    // The whole drawing is one step to undo.
-    PlaitHistoryBoard[isFirst ? 'withNewBatch' : 'withMerging'](this.board, () => {
-      placed.forEach((item, index) => {
-        const element = themed[index];
-        const previous = this.written.get(item.key);
-        if (!previous) {
-          if (this.insert(item, element)) added.push(element);
-        } else if (!isSame(previous, element) && this.update(previous, element)) {
-          moved.push({ element, from: previous.points?.[0] });
-        }
-        this.written.set(item.key, element);
-      });
-      this.removeReplaced(new Set(placed.map(({ key }) => key)));
+    const moved: { element: PlaitElement; from?: Point[] }[] = [];
+    PlaitHistoryBoard.withMerging(this.board, () => {
+      for (const { key, element } of this.placed) {
+        const previous = this.written.get(key);
+        if (!previous || isSame(previous, element)) continue;
+        if (this.update(previous, element)) moved.push({ element, from: previous.points });
+        this.written.set(key, element);
+      }
+      this.removeReplaced(new Set(this.placed.map(({ key }) => key)));
     });
-    if (PlaitBoard.getHost(this.board)) this.show(added, moved);
+    if (PlaitBoard.getHost(this.board)) this.showLayout(moved);
+  }
+
+  private add(item: PlacedElement) {
+    // The whole drawing is one step to undo.
+    const method = this.written.size === 0 ? 'withNewBatch' : 'withMerging';
+    this.written.set(item.key, item.element);
+    PlaitHistoryBoard[method](this.board, () => {
+      if (!this.insert(item, item.element) || !PlaitBoard.getHost(this.board)) return;
+      requestAnimationFrame(() => {
+        animateElements([item.element], []);
+        this.field?.land(item.key);
+      });
+    });
   }
 
   /** A box named by an arrow can turn out to be a group, which is drawn differently. */
@@ -174,17 +230,24 @@ export class BoardDrawing {
     return true;
   }
 
-  private show(added: PlaitElement[], moved: { element: PlaitElement; from?: Point }[]) {
+  private showLayout(moved: { element: PlaitElement; from?: Point[] }[]) {
+    const shapes = this.placed.filter(({ element }) => element.type !== 'arrow-line' && element.points?.length === 2);
+    const rects = new Map(shapes.map(({ key, element }) => [key, RectangleClient.getRectangleByPoints(element.points!)]));
+    const landed = new Set(this.written.keys());
     requestAnimationFrame(() => {
+      if (!PlaitBoard.getHost(this.board)) return;
+      animateElements([], moved);
+      const elements = this.placed.map(({ element }) => element);
+      const corners = elements.flatMap(({ points = [] }) => points);
+      const area = corners.length > 1 ? RectangleClient.getRectangleByPoints(corners) : undefined;
+      if (!area) return;
       const mounted = this.getElements();
-      if (mounted.length === 0 || !PlaitBoard.getHost(this.board)) return;
-
-      animateElements(added, moved);
-      const rectOf = (element: PlaitElement) => getRectangleByElements(this.board, [element], false);
-      const bounds = getRectangleByElements(this.board, mounted, true);
-      const newest = added.findLast(({ id }) => mounted.some((element) => element.id === id));
-      this.field?.follow(bounds, mounted.filter(({ type }) => type !== 'arrow-line').map(rectOf), newest && rectOf(newest));
-      if (this.isFollowing) focusBounds(this.board, bounds);
+      // Mind maps lay themselves out, so only the board knows how big they are.
+      const bounds = mounted.length > 0
+        ? RectangleClient.getBoundingRectangle([area, getRectangleByElements(this.board, mounted, true)])
+        : area;
+      this.field?.follow(bounds, rects, landed);
+      if (this.isFollowing) focusBounds(this.board, bounds, FOLLOW_MS);
     });
   }
 }
