@@ -26,9 +26,11 @@ function readOldName(): unknown {
   }
 }
 
-export function storeName(name: string): void {
+const nameKey = (accountName?: string) => (accountName ? `${STORAGE_KEY_NAME}:${accountName}` : STORAGE_KEY_NAME);
+
+export function storeName(name: string, accountName?: string): void {
   try {
-    localStorage.setItem(STORAGE_KEY_NAME, name);
+    localStorage.setItem(nameKey(accountName), name);
   } catch {
     return;
   }
@@ -38,7 +40,16 @@ function createName(): string {
   return uniqueNamesGenerator({ dictionaries: [adjectives, animals], separator: ' ', style: 'capital' });
 }
 
-export function getOrCreateName(): string {
+function getAccountName(accountName: string): string {
+  try {
+    return localStorage.getItem(nameKey(accountName)) || accountName;
+  } catch {
+    return accountName;
+  }
+}
+
+export function getOrCreateName(accountName?: string): string {
+  if (accountName) return getAccountName(accountName);
   try {
     const name = [localStorage.getItem(STORAGE_KEY_NAME), readOldName()].find(isName) ?? createName();
     storeName(name);
