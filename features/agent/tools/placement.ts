@@ -1,57 +1,32 @@
 import {
   BoardTransforms,
   PlaitBoard,
+  RectangleClient,
   type PlaitElement,
   type Point,
 } from '@plait/core';
-import { walkElements } from './element-tree';
-
-interface Bounds {
-  minX: number;
-  minY: number;
-  maxX: number;
-  maxY: number;
-}
 
 const GAP = 30;
 const GRID_SIZE = 20;
 const MIND_RADIUS = 150;
 const ANCHOR_RADIUS = 50;
 
-function getElementsBounds(elements: PlaitElement[]): Bounds | null {
-  const points = [...walkElements(elements)].flatMap(({ element }) => element.points ?? []);
-  if (points.length === 0) return null;
-
-  const bounds = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
-  for (const [x, y] of points) {
-    bounds.minX = Math.min(bounds.minX, x);
-    bounds.minY = Math.min(bounds.minY, y);
-    bounds.maxX = Math.max(bounds.maxX, x);
-    bounds.maxY = Math.max(bounds.maxY, y);
-  }
-  return bounds;
-}
-
-function getOccupiedBounds(element: PlaitElement): Bounds[] {
-  const bounds = getElementsBounds([element]);
-  if (!bounds) return [];
-  if (element.points?.length !== 1) return [bounds];
-
-  const radius = element.type === 'mindmap' ? MIND_RADIUS : ANCHOR_RADIUS;
-  return [{
-    minX: bounds.minX - radius,
-    minY: bounds.minY - radius,
-    maxX: bounds.maxX + radius,
-    maxY: bounds.maxY + radius,
-  }];
+function getOccupiedAreas({ type, points }: PlaitElement): RectangleClient[] {
+  if (!points?.length) return [];
+  const area = RectangleClient.getRectangleByPoints(points);
+  if (points.length > 1) return [area];
+  return [RectangleClient.expand(area, type === 'mindmap' ? MIND_RADIUS : ANCHOR_RADIUS)];
 }
 
 export function findFreePosition(board: PlaitBoard, width: number, height: number): Point {
-  const occupied = board.children.flatMap(getOccupiedBounds);
+  const occupied = board.children.flatMap(getOccupiedAreas);
   const isFree = (x: number, y: number) =>
     occupied.every(
-      ({ minX, minY, maxX, maxY }) =>
-        x >= maxX + GAP || x + width + GAP <= minX || y >= maxY + GAP || y + height + GAP <= minY,
+      (area) =>
+        x >= area.x + area.width + GAP ||
+        x + width + GAP <= area.x ||
+        y >= area.y + area.height + GAP ||
+        y + height + GAP <= area.y,
     );
 
   for (let row = 0; row < GRID_SIZE; row++) {
@@ -61,19 +36,19 @@ export function findFreePosition(board: PlaitBoard, width: number, height: numbe
       if (isFree(x, y)) return [x, y];
     }
   }
-  return [Math.max(...occupied.map(({ maxX }) => maxX)) + GAP, 0];
+  return [Math.max(...occupied.map((area) => area.x + area.width)) + GAP, 0];
 }
 
 export function panToElement(board: PlaitBoard, element: PlaitElement): void {
-  const bounds = getElementsBounds([element]);
-  if (!bounds) return;
+  if (!element.points?.length) return;
+  const [centerX, centerY] = RectangleClient.getCenterPointByPoints(element.points);
 
   try {
     const { width, height } = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
     const { zoom } = board.viewport;
     BoardTransforms.updateViewport(board, [
-      (bounds.minX + bounds.maxX - width / zoom) / 2,
-      (bounds.minY + bounds.maxY - height / zoom) / 2,
+      centerX - width / zoom / 2,
+      centerY - height / zoom / 2,
     ]);
   } catch {
   }
