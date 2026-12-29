@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { Page, WebSocketRoute } from '@playwright/test';
 
 export const FAKE_ROOM = 'fake-room';
@@ -38,7 +39,7 @@ export async function fakeLiveblocks(page: Page) {
 
   await page.route('**/api/collaboration/auth', (route) => {
     const user = route.request().postDataJSON();
-    userId = user.userId;
+    userId = `anon_${createHash('sha256').update(user.userSecret).digest('hex')}`;
     return route.fulfill({ json: { token: createToken(userId, user.room) } });
   });
   await page.routeWebSocket(/liveblocks\.io/, (ws) => {

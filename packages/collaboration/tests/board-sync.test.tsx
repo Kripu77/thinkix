@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import * as Y from 'yjs';
 import { ThemeColorMode, type PlaitBoard } from '@plait/core';
 import { useSyncBus, type BoardElement } from '@thinkix/collaboration';
@@ -96,6 +96,14 @@ const rect = (id: string, x = 0): BoardElement => ({ id, type: 'geometry', point
 const ids = (peer: { board: { children: BoardElement[] } }) => peer.board.children.map(({ id }) => id);
 const flush = () => act(async () => { await new Promise((resolve) => setTimeout(resolve)); });
 
+async function enterRoom<T>(show: () => T): Promise<T> {
+  const visits = transport.providers.length;
+  const shown = show();
+  await waitFor(() => expect(transport.providers.length).toBeGreaterThan(visits));
+  await flush();
+  return shown;
+}
+
 let roomId: string;
 let roomCount = 0;
 
@@ -122,8 +130,7 @@ async function join(initial: BoardElement[] = [], room = roomId, joinedRoomId?: 
       </CollaborativeBoard>
     </BoardContext.Provider>
   );
-  const view = render(tree(room));
-  await flush();
+  const view = await enterRoom(() => render(tree(room)));
   return {
     board,
     provider: transport.providers.at(-1)!,
@@ -131,10 +138,7 @@ async function join(initial: BoardElement[] = [], room = roomId, joinedRoomId?: 
       board.children = elements;
       emitLocalChange(elements);
     },
-    async moveTo(id: string) {
-      view.rerender(tree(id));
-      await flush();
-    },
+    moveTo: (id: string) => enterRoom(() => view.rerender(tree(id))),
   };
 }
 

@@ -1,10 +1,11 @@
+import { createHash } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { Liveblocks } from '@liveblocks/node';
 
 const FIELD_FORMATS = {
   // Liveblocks treats `*` as a wildcard, so a loose room name could grant access to every room.
   room: /^[\w-]{1,128}$/,
-  userId: /^anon_[\da-f-]{36}$/,
+  userSecret: /^[\da-f-]{36}$/,
   userName: /\S/,
   userColor: /^#[\da-f]{6}$/i,
 };
@@ -19,6 +20,11 @@ function isAuthRequest(body: unknown): body is AuthRequest {
   });
 }
 
+// Everyone in a room sees the ids, so only the secret behind one may claim it.
+function toPublicId(secret: string) {
+  return `anon_${createHash('sha256').update(secret).digest('hex')}`;
+}
+
 export async function POST(request: NextRequest) {
   const secret = process.env.LIVEBLOCKS_SECRET_KEY;
   if (!secret) {
@@ -31,7 +37,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const session = new Liveblocks({ secret }).prepareSession(body.userId, {
+    const session = new Liveblocks({ secret }).prepareSession(toPublicId(body.userSecret), {
       userInfo: { name: body.userName.slice(0, MAX_NAME_LENGTH), color: body.userColor },
     });
     session.allow(body.room, session.FULL_ACCESS);

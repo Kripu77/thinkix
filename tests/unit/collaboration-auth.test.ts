@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
+import { getOrCreateIdentity } from '@thinkix/collaboration';
 import { POST } from '@/app/api/collaboration/auth/route';
 
 const { allow, prepareSession } = vi.hoisted(() => {
@@ -15,7 +16,7 @@ vi.mock('@liveblocks/node', () => ({
 
 const valid = {
   room: '6f9619ff-8b86-4d01-b42d-00cf4fc964ff',
-  userId: 'anon_6f9619ff-8b86-4d01-b42d-00cf4fc964ff',
+  userSecret: '3f2504e0-4f89-41d3-9a0c-0305e82c3301',
   userName: '用户 "x"',
   userColor: '#E57373',
 };
@@ -33,10 +34,22 @@ describe('POST /api/collaboration/auth', () => {
     vi.clearAllMocks();
   });
 
-  it('grants access to the requested room only', async () => {
-    const response = await post(valid);
+  it('grants access to the requested room only, under the id the browser shows', async () => {
+    const { secret, user } = await getOrCreateIdentity();
+    const response = await post({ ...valid, userSecret: secret });
     expect(response.status).toBe(200);
     expect(allow.mock.calls).toEqual([[valid.room, 'full']]);
+    expect(prepareSession).toHaveBeenCalledExactlyOnceWith(user.id, expect.anything());
+  });
+
+  it('does not let someone who saw a public id become that person', async () => {
+    await post(valid);
+    const [[victimId]] = prepareSession.mock.calls as unknown as [[string]];
+    prepareSession.mockClear();
+
+    await post({ ...valid, userId: victimId, userSecret: victimId });
+    await post({ ...valid, userId: victimId, userSecret: crypto.randomUUID() });
+    expect(prepareSession).not.toHaveBeenCalledWith(victimId, expect.anything());
   });
 
   it.each([
@@ -44,7 +57,7 @@ describe('POST /api/collaboration/auth', () => {
     ['a wildcard prefix', { ...valid, room: 'team-*' }],
     ['no room', { ...valid, room: undefined }],
     ['an oversized room', { ...valid, room: 'a'.repeat(129) }],
-    ['a user id we did not issue', { ...valid, userId: 'admin' }],
+    ['a secret that is not a UUID', { ...valid, userSecret: 'admin' }],
     ['a blank name', { ...valid, userName: '  ' }],
     ['a non-string name', { ...valid, userName: { toString: 'x' } }],
     ['a colour that is not hex', { ...valid, userColor: 'url(https://evil.test)' }],
@@ -58,7 +71,7 @@ describe('POST /api/collaboration/auth', () => {
 
   it('truncates an oversized name', async () => {
     await post({ ...valid, userName: 'n'.repeat(10_000) });
-    expect(prepareSession).toHaveBeenCalledWith(valid.userId, {
+    expect(prepareSession).toHaveBeenCalledWith(expect.any(String), {
       userInfo: { name: 'n'.repeat(50), color: valid.userColor },
     });
   });

@@ -5,7 +5,7 @@ const getInitials = (name: string) =>
   name.trim().split(/\s+/).slice(0, 2).map((word) => [...word][0]).join('').toUpperCase();
 
 interface AvatarProps {
-  userId: string;
+  userId?: string;
   name: string;
   /** Leave out where the name is already written beside it. */
   label?: string;

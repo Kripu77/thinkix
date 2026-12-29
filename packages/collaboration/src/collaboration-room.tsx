@@ -16,7 +16,7 @@ import { LiveblocksYjsProvider } from '@liveblocks/yjs';
 import type { PlaitTheme } from '@plait/core';
 import { BoardDoc } from './board-doc';
 import type { BoardElement, CollaborationUser } from './types';
-import { getOrCreateUser, isUser, setStoredUser } from './user-identity';
+import { getOrCreateIdentity, isUser, setStoredUser, type Identity } from './user-identity';
 
 const PRESENCE_THROTTLE_MS = 50;
 const NOT_CONFIGURED = 501;
@@ -50,11 +50,11 @@ export function useYjsCollaboration(): CollaborationContextValue {
   return context;
 }
 
-async function authenticate(user: CollaborationUser, room?: string) {
+async function authenticate({ secret, user }: Identity, room?: string) {
   const response = await fetch('/api/collaboration/auth', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ room, userId: user.id, userName: user.name, userColor: user.color }),
+    body: JSON.stringify({ room, userSecret: secret, userName: user.name, userColor: user.color }),
   });
   if (response.ok) return response.json();
   if (response.status >= 500 && response.status !== NOT_CONFIGURED) {
@@ -101,17 +101,25 @@ interface LiveRoomProps {
 }
 
 function LiveRoom({ roomId, onSession, onError, children }: LiveRoomProps) {
-  const [user, setUser] = useState(getOrCreateUser);
+  const [identity, setIdentity] = useState<Identity | null>(null);
+
+  useEffect(() => {
+    void getOrCreateIdentity().then(setIdentity);
+  }, []);
 
   const renameUser = useCallback((name: string) => {
-    const renamed = { ...user, name };
-    setUser(renamed);
-    setStoredUser(renamed);
-  }, [user]);
+    if (!identity) return;
+    const user = { ...identity.user, name };
+    setIdentity({ ...identity, user });
+    setStoredUser(user);
+  }, [identity]);
+
+  if (!identity) return null;
+  const { user } = identity;
 
   return (
     <LiveblocksProvider
-      authEndpoint={(room) => authenticate(user, room)}
+      authEndpoint={(room) => authenticate(identity, room)}
       badgeLocation="bottom-left"
       throttle={PRESENCE_THROTTLE_MS}
     >
