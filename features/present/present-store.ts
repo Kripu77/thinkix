@@ -40,6 +40,13 @@ export function useIsInTalk(): boolean {
   return isPresenting || typeof session?.following === 'number';
 }
 
+export function useShownFrameId(): string | null | undefined {
+  const presenting = usePresentStore((store) => store.presenting);
+  const { following, presenters } = useOptionalYjsCollaboration() ?? {};
+  const followed = typeof following === 'number' ? presenters?.[0]?.presenting : undefined;
+  return (presenting ?? followed)?.frameId;
+}
+
 export function useShowsComments(): boolean {
   const isInTalk = useIsInTalk();
   const showsComments = usePresentStore((store) => store.showsComments);

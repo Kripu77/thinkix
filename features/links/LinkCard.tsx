@@ -3,13 +3,18 @@
 import { useEffect, useMemo, useRef, type Ref } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { PlaitBoard, PlaitElement, PlaitPointerType, Transforms, getElementById } from '@plait/core';
-import { ArrowSquareOutIcon, CopyIcon, GlobeSimpleIcon, LinkBreakIcon, PencilSimpleIcon } from '@phosphor-icons/react';
-import { getLink, getSiteName, setLink, type Link } from '@thinkix/plait-utils';
+import { ArrowSquareOutIcon, CopyIcon, GlobeSimpleIcon, LinkBreakIcon, PencilSimpleIcon, PlayIcon, StopIcon } from '@phosphor-icons/react';
+import { getLink, getSiteName, getVideo, setLink, type Link } from '@thinkix/plait-utils';
+import { getVideoAddress } from '@thinkix/shared';
 import { Button, HintButton, Popover, PopoverAnchor, PopoverContent, toast } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { blurBoard, focusBoard } from '@/features/board/plugins/with-board-focus';
 import { useIsInTalk } from '@/features/present/present-store';
-import { closeLink, findLinkedId, showLinkCard, showLinkField, useLinkStore } from './link-store';
+import { removeVideo } from '@/features/videos/set-video';
+import { useClearOfPlayer } from '@/features/videos/use-clear-of-player';
+import { playVideo, stopVideo, useVideoStore } from '@/features/videos/video-store';
+import { closeLink, findLinkedId, findVideoId, showLinkCard, showLinkField, useLinkStore } from './link-store';
+import { openTapped } from './open-tapped';
 
 const PEEK_MS = 300;
 const MAX_CLICK_MOVE = 5;
@@ -45,10 +50,9 @@ function useLinkIcons(board: PlaitBoard) {
     container.addEventListener(
       'click',
       (event) => {
-        const id = findLinkedId(event.target);
-        if (!id || !isFree() || getMove(event) > MAX_CLICK_MOVE) return;
+        if (!isFree() || getMove(event) > MAX_CLICK_MOVE) return;
         peek.stay();
-        showLinkCard(id);
+        openTapped(board, event.target);
       },
       { signal },
     );
@@ -77,10 +81,26 @@ function useLinkIcons(board: PlaitBoard) {
 interface CardContentProps {
   element: PlaitElement;
   link: Link;
-  openRef: Ref<HTMLAnchorElement>;
+  isVideo: boolean;
+  openRef: Ref<HTMLElement>;
 }
 
-function CardContent({ element, link: { url, title, src }, openRef }: CardContentProps) {
+function PlayButton({ element, ref }: { element: PlaitElement; ref: Ref<HTMLElement> }) {
+  const isPlaying = useVideoStore(({ playing }) => playing?.elementId === element.id);
+  const change = () => {
+    closeLink();
+    if (isPlaying) stopVideo();
+    else playVideo(element);
+  };
+  return (
+    <Button className="mr-auto" onClick={change} ref={ref as Ref<HTMLButtonElement>} size="sm">
+      {isPlaying ? <StopIcon weight="fill" /> : <PlayIcon weight="fill" />}
+      {isPlaying ? 'Stop' : 'Play'}
+    </Button>
+  );
+}
+
+function CardContent({ element, link: { url, title, src }, isVideo, openRef }: CardContentProps) {
   const board = useBoard();
   const isInTalk = useIsInTalk();
 
@@ -91,11 +111,12 @@ function CardContent({ element, link: { url, title, src }, openRef }: CardConten
     );
   const edit = () => {
     Transforms.addSelectionWithTemporaryElements(board, [element]);
-    showLinkField(element.id);
+    showLinkField(element.id, isVideo);
   };
   const remove = () => {
     closeLink();
-    setLink(board, element, null);
+    if (isVideo) removeVideo(board, element);
+    else setLink(board, element, null);
   };
 
   return (
@@ -112,12 +133,16 @@ function CardContent({ element, link: { url, title, src }, openRef }: CardConten
         </div>
       </div>
       <div className="mt-1.5 flex items-center gap-1">
-        <Button asChild className="mr-auto" size="sm">
-          <a href={url} onClick={closeLink} ref={openRef} rel="noopener" target="_blank">
-            <ArrowSquareOutIcon />
-            Open
-          </a>
-        </Button>
+        {isVideo ? (
+          <PlayButton element={element} ref={openRef} />
+        ) : (
+          <Button asChild className="mr-auto" size="sm">
+            <a href={url} onClick={closeLink} ref={openRef as Ref<HTMLAnchorElement>} rel="noopener" target="_blank">
+              <ArrowSquareOutIcon />
+              Open
+            </a>
+          </Button>
+        )}
         <HintButton label="Copy" onClick={copy}>
           <CopyIcon className="size-4.5" />
         </HintButton>
@@ -140,11 +165,16 @@ function BoardLinkCard() {
   const board = useBoard();
   const isInTalk = useIsInTalk();
   const peek = useLinkIcons(board);
-  const { openId, view, isPeek } = useLinkStore();
-  const openRef = useRef<HTMLAnchorElement>(null);
+  const { openId, view, isPeek, isVideo } = useLinkStore();
+  const openRef = useRef<HTMLElement>(null);
+  const clearOfPlayer = useClearOfPlayer();
   const element = openId ? getElementById(board, openId) : undefined;
-  const link = element && view === 'card' ? getLink(element, board) : undefined;
-  const isGone = openId !== null && (!element || (view === 'card' && !link));
+  const isCard = view === 'card';
+  const video = element && isCard && isVideo ? getVideo(element) : undefined;
+  const saved = element && isCard && !isVideo ? getLink(element, board) : undefined;
+  const link = video ? { url: getVideoAddress(video), title: video.title } : saved;
+  const isGone = openId !== null && (!element || (isCard && !link));
+  const part = isVideo ? '[data-video]' : '[data-link]';
 
   useEffect(() => {
     if (isGone) closeLink();
@@ -156,11 +186,11 @@ function BoardLinkCard() {
         getBoundingClientRect: () => {
           const owner = openId ? getElementById(board, openId) : undefined;
           const group = owner && PlaitElement.hasMounted(owner) ? PlaitElement.getElementG(owner) : undefined;
-          return (group?.querySelector('[data-link]') ?? group)?.getBoundingClientRect() ?? new DOMRect();
+          return (group?.querySelector(part) ?? group)?.getBoundingClientRect() ?? new DOMRect();
         },
       },
     }),
-    [board, openId],
+    [board, openId, part],
   );
 
   return (
@@ -178,13 +208,14 @@ function BoardLinkCard() {
           event.preventDefault();
           if (!isPeek) openRef.current?.focus();
         }}
-        onPointerDownOutside={(event) => findLinkedId(event.target) && event.preventDefault()}
+        onPointerDownOutside={(event) => (findLinkedId(event.target) ?? findVideoId(event.target)) && event.preventDefault()}
         onPointerEnter={peek.stay}
         onPointerLeave={peek.leave}
+        ref={clearOfPlayer}
         side="bottom"
         updatePositionStrategy="always"
       >
-        {element && link && <CardContent element={element} link={link} openRef={openRef} />}
+        {element && link && <CardContent element={element} isVideo={isVideo} link={link} openRef={openRef} />}
       </PopoverContent>
     </Popover>
   );

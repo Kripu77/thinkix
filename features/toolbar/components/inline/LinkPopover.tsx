@@ -1,22 +1,33 @@
 import { useState, type FormEvent } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import type { PlaitElement } from '@plait/core';
+import { MindElement } from '@plait/mind';
 import { LinkSimpleIcon } from '@phosphor-icons/react';
-import { getLink, readAddress } from '@thinkix/plait-utils';
+import { canHoldLink, getLink, getVideo, readAddress } from '@thinkix/plait-utils';
+import { getVideoAddress, readVideo } from '@thinkix/shared';
 import { Button, Input } from '@thinkix/ui';
 import { focusBoard } from '@/features/board/plugins/with-board-focus';
 import { addLink } from '@/features/links/add-link';
+import { changeVideo, pasteAddress } from '@/features/links/paste-address';
 import { closeLink, showLinkField, useLinkStore } from '@/features/links/link-store';
 import { InlinePopover } from './InlinePopover';
 
 function LinkField({ element }: { element: PlaitElement }) {
   const board = useBoard();
-  const url = getLink(element, board)?.url;
+  const isVideo = useLinkStore((store) => store.isVideo) || !canHoldLink(board, element);
+  const video = isVideo ? getVideo(element) : undefined;
+  const url = video ? getVideoAddress(video) : getLink(element, board)?.url;
   const [isWrong, setIsWrong] = useState(false);
 
   const leaveField = () => {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
     focusBoard(board);
+  };
+
+  const saveAddress = (address: string) => {
+    if (video) return changeVideo(board, element, address);
+    if (!url && MindElement.isMindElement(board, element) && readVideo(address)) return pasteAddress(board, address, [0, 0]);
+    addLink(board, element, address);
   };
 
   const save = (event: FormEvent<HTMLFormElement>) => {
@@ -26,7 +37,7 @@ function LinkField({ element }: { element: PlaitElement }) {
     setIsWrong(address === null);
     if (!address) return;
     closeLink();
-    if (address !== url) addLink(board, element, address);
+    if (address !== url) saveAddress(address);
     leaveField();
   };
 

@@ -56,6 +56,24 @@ it.each<[string, () => Response, object]>([
   expect(await preview('https://example.com/')).toEqual(expected);
 });
 
+const VIDEO = 'https://youtu.be/YE7VzlLtp-4?t=5';
+const OEMBED = `https://www.youtube.com/oembed?${new URLSearchParams({ format: 'json', url: VIDEO })}`;
+
+it.each<[number, object]>([
+  [200, { title: 'Big Buck Bunny' }],
+  [401, { title: 'The page', icon: ICON_URL, problem: 'embedding' }],
+  [403, { title: 'The page', icon: ICON_URL, problem: 'private' }],
+  [404, { title: 'The page', icon: ICON_URL, problem: 'gone' }],
+  [500, {}],
+])('asks YouTube about a video, and reads a %i', async (status, expected) => {
+  serve({
+    [OEMBED]: () => new Response(JSON.stringify({ title: 'Big Buck Bunny' }), { status }),
+    [VIDEO]: () => html('<title>The page</title>'),
+    'https://youtu.be/favicon.ico': ICON,
+  });
+  expect(await preview(VIDEO)).toEqual(expected);
+});
+
 it.each([
   ['tags that never close', '<div>'.repeat(100_000)],
   ['thousands of attributes', `<a ${Array.from({ length: 80_000 }, (_, index) => `a${index}`).join(' ')}>`],

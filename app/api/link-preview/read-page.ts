@@ -1,4 +1,5 @@
 import { fetchUntrustedUrl, readResponseWithSizeLimit } from '@ai-sdk/provider-utils';
+import { readVideo, type VideoProblem } from '@thinkix/shared';
 import { createGuardedFetch } from 'guarded-fetch';
 import { Tokenizer, TokenizerMode, type Token } from 'parse5';
 
@@ -24,7 +25,10 @@ const TEXT_STATES: Partial<Record<string, Tokenizer['state']>> = {
 export interface PagePreview {
   title?: string;
   icon?: string;
+  problem?: VideoProblem;
 }
+
+const VIDEO_PROBLEMS: Partial<Record<number, VideoProblem>> = { 401: 'embedding', 403: 'private', 404: 'gone' };
 
 // The other end can send brotli that harms an older Node.
 const guardedFetch = createGuardedFetch({ blockedEncodings: ['br'] });
@@ -99,7 +103,7 @@ async function readIcon(url: string, signal: AbortSignal): Promise<string | unde
   return `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
 }
 
-export async function readPage(url: string): Promise<PagePreview> {
+async function readSite(url: string): Promise<PagePreview> {
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   const response = await open(url, signal);
   const type = getType(response);
@@ -111,3 +115,16 @@ export async function readPage(url: string): Promise<PagePreview> {
   if (!URL.canParse(iconAddress, pageUrl)) return { title };
   return { title, icon: await readIcon(new URL(iconAddress, pageUrl).href, signal).catch(() => undefined) };
 }
+
+async function readVideoPage(url: string): Promise<PagePreview> {
+  const address = `https://www.youtube.com/oembed?${new URLSearchParams({ format: 'json', url })}`;
+  const response = await open(address, AbortSignal.timeout(TIMEOUT_MS));
+  const problem = VIDEO_PROBLEMS[response.status];
+  if (!response.ok) await response.body?.cancel();
+  if (problem) return { ...(await readSite(url)), problem };
+  if (!response.ok) return {};
+  const { title } = JSON.parse((await readStart(response)).toString());
+  return { title: title.slice(0, MAX_TITLE_LENGTH) };
+}
+
+export const readPage = (url: string) => (readVideo(url) ? readVideoPage(url) : readSite(url));

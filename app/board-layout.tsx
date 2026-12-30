@@ -19,12 +19,13 @@ import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
+import { withVideoSize } from '@/features/videos/with-video-size';
 import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
 import { COMMAND_KEYS, THEME } from '@/shared/constants';
 import { LoadingScreen } from './loading-screen';
 
 const DEFAULT_AGENT_WIDTH = 384;
-const FEATURE_PLUGINS = [withFrames];
+const FEATURE_PLUGINS = [withFrames, withVideoSize];
 
 const BoardCanvas = dynamic(() => import('@/features/board').then((mod) => mod.BoardCanvas), {
   ssr: false,
@@ -40,6 +41,7 @@ const FrameList = dynamic(() => import('@/features/frames').then((mod) => mod.Fr
 const FrameListButton = dynamic(() => import('@/features/frames').then((mod) => mod.FrameListButton), { ssr: false });
 const PresentButton = dynamic(() => import('@/features/present').then((mod) => mod.PresentButton), { ssr: false });
 const LinkCard = dynamic(() => import('@/features/links/LinkCard').then((mod) => mod.LinkCard), { ssr: false });
+const VideoPlayer = dynamic(() => import('@/features/videos/VideoPlayer').then((mod) => mod.VideoPlayer), { ssr: false });
 const PresentMode = dynamic(() => import('@/features/present').then((mod) => mod.PresentMode), { ssr: false });
 const AgentPane = dynamic(() => import('@/features/agent').then((mod) => mod.AgentPane), { ssr: false });
 
@@ -144,6 +146,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
             <BoardComments isShown={showsComments} />
             {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
             <LinkCard />
+            <VideoPlayer />
             <PresentMode />
             {bars}
           </BoardCanvas>

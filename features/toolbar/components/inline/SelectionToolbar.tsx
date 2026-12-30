@@ -9,6 +9,7 @@ import {
   isMovingElements,
   isSelectionMoving,
   PlaitBoard,
+  RectangleClient,
   Transforms,
 } from '@plait/core';
 import {
@@ -18,14 +19,16 @@ import {
   ArrowLineShape,
   DrawTransforms,
 } from '@plait/draw';
-import { canHoldLink, isFrame, toClientPoint } from '@thinkix/plait-utils';
+import { canHoldLink, getVideo, isFrame, toClientPoint } from '@thinkix/plait-utils';
 import { cn, Button, HeldContent, HintButton, LogoMark, useIsCompact } from '@thinkix/ui';
-import { useFloating, flip, offset, shift, type MiddlewareState } from '@floating-ui/react';
+import { useFloating, flip, offset, shift, useMergeRefs, type MiddlewareState } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';
-import { ChatCircleIcon } from '@phosphor-icons/react';
+import { ChatCircleIcon, StopIcon } from '@phosphor-icons/react';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { isCommentOpen, toSelectionPlace, useCommentMode, useCommentStore } from '@/features/comments';
 import { FRAME_NAME_HEIGHT } from '@/features/frames/plugin/frame-name';
+import { useClearOfPlayer } from '@/features/videos/use-clear-of-player';
+import { stopVideo, useVideoStore } from '@/features/videos/video-store';
 import { THEME } from '@/shared/constants';
 import { SelectionActions } from '../SelectionActions';
 import { ArrowDropdown } from './ArrowDropdown';
@@ -87,6 +90,10 @@ export function SelectionToolbar() {
     };
   }, [board]);
 
+  const player = useVideoStore((store) => store.player);
+  const playingId = useVideoStore((store) => store.playing?.elementId);
+  const floatingRef = useMergeRefs([refs.setFloating, useClearOfPlayer()]);
+
   const selectedElements = getSelectedElements(board);
   const showToolbar =
     selectedElements.length > 0 &&
@@ -108,9 +115,15 @@ export function SelectionToolbar() {
     const [right, bottom] = toClientPoint(board, x + width, y + height);
 
     refs.setPositionReference({
-      getBoundingClientRect: () => new DOMRect(left, top - nameHeight, right - left, bottom - top + nameHeight),
+      getBoundingClientRect: () => {
+        const picked = new DOMRect(left, top - nameHeight, right - left, bottom - top + nameHeight);
+        const playing = player?.getBoundingClientRect();
+        if (!playing || !RectangleClient.isHit(picked, playing)) return picked;
+        const { x, y, width, height } = RectangleClient.getBoundingRectangle([picked, playing]);
+        return new DOMRect(x, y, width, height);
+      },
     });
-  }, [board, board.viewport, showToolbar, x, y, width, height, nameHeight, refs]);
+  }, [board, board.viewport, showToolbar, x, y, width, height, nameHeight, player, refs]);
 
   const handleArrowMarkerChange = (end: 'source' | 'target', marker: ArrowLineMarkerType) => {
     const elements = getSelectedElements(board);
@@ -160,7 +173,12 @@ export function SelectionToolbar() {
       >
         <ChatCircleIcon className="size-4.5" />
       </HintButton>
-      {picked && canHoldLink(board, picked) && <LinkPopover element={picked} key={picked.id} />}
+      {picked && (canHoldLink(board, picked) || getVideo(picked)) && <LinkPopover element={picked} key={picked.id} />}
+      {picked && picked.id === playingId && (
+        <HintButton label="Stop the video" onClick={stopVideo}>
+          <StopIcon className="size-4.5" weight="fill" />
+        </HintButton>
+      )}
       <FrameActions elements={selectedElements} />
       {(hasStyle || hasText) && <div className={cn(THEME.toolbar.separator, 'compact:hidden')} />}
       {hasStyle && <StylePopover colors={colors} hasFill={hasFill} />}
@@ -181,7 +199,7 @@ export function SelectionToolbar() {
   return (
     <Presence.Presence present={showToolbar}>
       <div
-        ref={refs.setFloating}
+        ref={floatingRef}
         style={floatingStyles}
         data-testid="selection-toolbar"
         data-state={showToolbar ? 'open' : 'closed'}

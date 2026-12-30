@@ -1,3 +1,4 @@
+import type { VideoProblem } from '@thinkix/shared';
 import { loadBitmap } from '@/features/board/plugins/add-image-interactions';
 
 const ICON_SIZE = 32;
@@ -8,6 +9,7 @@ const MAX_NAME_LENGTH = 60;
 export interface Preview {
   title?: string;
   src?: string;
+  problem?: VideoProblem;
 }
 
 export function shortenTitle(title: string): string {
@@ -44,6 +46,6 @@ export async function readPreview(url: string): Promise<Preview> {
   if (url.startsWith('mailto:')) return {};
   const response = await fetch('/api/link-preview', { method: 'POST', body: JSON.stringify({ url }) });
   if (!response.ok) return {};
-  const { title, icon }: { title?: string; icon?: string } = await response.json();
-  return { title, src: icon && (await drawIcon(icon).catch(() => undefined)) };
+  const { icon, ...page }: Omit<Preview, 'src'> & { icon?: string } = await response.json();
+  return { ...page, src: icon && (await drawIcon(icon).catch(() => undefined)) };
 }

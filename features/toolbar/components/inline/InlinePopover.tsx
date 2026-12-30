@@ -3,6 +3,7 @@
 import type { KeyboardEventHandler, ReactNode } from 'react';
 import { ATTACHED_ELEMENT_CLASS_NAME } from '@plait/core';
 import { cn, Popover, PopoverContent, PopoverTrigger } from '@thinkix/ui';
+import { useClearOfPlayer } from '@/features/videos/use-clear-of-player';
 
 interface InlinePopoverProps {
   label: string;
@@ -22,6 +23,7 @@ const focusMenu = (event: Event) => {
 };
 
 export function InlinePopover({ label, trigger, testId, className, onKeyDown, onCloseAutoFocus, children, ...state }: InlinePopoverProps) {
+  const clearOfPlayer = useClearOfPlayer();
   return (
     <Popover {...state}>
       <PopoverTrigger
@@ -37,6 +39,7 @@ export function InlinePopover({ label, trigger, testId, className, onKeyDown, on
         onCloseAutoFocus={onCloseAutoFocus}
         onKeyDown={onKeyDown}
         onOpenAutoFocus={focusMenu}
+        ref={clearOfPlayer}
         side="top"
       >
         {children}

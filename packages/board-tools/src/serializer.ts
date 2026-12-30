@@ -1,7 +1,7 @@
 import { RectangleClient, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { Node, type Descendant } from 'slate';
-import { getFrameRect, isFrame, isIconLeaf, isLinkLeaf, readAddress } from '@thinkix/plait-utils';
+import { getFrameRect, getVideo, isFrame, isIconLeaf, isLinkLeaf, readAddress } from '@thinkix/plait-utils';
 import { STICKY_FILL_TO_COLOR } from '@thinkix/shared';
 import { getShapeName } from './drawing/shapes';
 import { resolveLineEnds } from './connection-graph';
@@ -128,8 +128,13 @@ function serializeGeometry(element: PlaitElement, detail: Detail): string {
   return `${category}:${element.id}${alias}${text && ` ${JSON.stringify(text)}`}${getLinkNote(element)}${getPlace(element, detail)}${stickyColor}${formatting}`;
 }
 
+function getPictureNote(element: PlaitElement): string {
+  if (getVideo(element)) return ' with a video';
+  return getImageUrl(element) ? ' with an image' : '';
+}
+
 const getMindLabel = (element: PlaitElement) =>
-  `${JSON.stringify(getElementText(element) || 'Untitled')}${getImageUrl(element) ? ' with an image' : ''}${getLinkNote(element)}`;
+  `${JSON.stringify(getElementText(element) || 'Untitled')}${getPictureNote(element)}${getLinkNote(element)}`;
 
 function serializeMindBranches(children: PlaitElement[] = [], depth = 2): string[] {
   return children.flatMap((child) => [
