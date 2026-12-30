@@ -1,0 +1,112 @@
+import {
+  RectangleClient,
+  WritableClipboardOperationType,
+  WritableClipboardType,
+  addOrCreateClipboardContext,
+  cacheSelectedElements,
+  getSelectedElements,
+  idCreator,
+  type PlaitBoard,
+  type PlaitElement,
+  type Point,
+} from '@plait/core';
+import { buildClipboardData } from '@plait/common';
+import { findFrameFor, getFrames, getMembers, insertFrame, isFrame, sortFrames } from '@thinkix/plait-utils';
+import { withArrowsBetween } from './bound-arrows';
+
+const COPY_GAP = 80;
+
+const isSamePoint = (a: Point, b: Point) => a[0] === b[0] && a[1] === b[1];
+const movePoint = ([x, y]: Point, [offsetX, offsetY]: Point): Point => [x + offsetX, y + offsetY];
+
+export function addFrameClipboard(
+  board: PlaitBoard,
+  onCopied?: (frameIds: Set<string>, isInPlace: boolean) => void,
+): PlaitBoard {
+  const { getRelatedFragment, getDeletedFragment, buildFragment, insertFragment } = board;
+  let isMoveOnly = true;
+  let copiedRect: RectangleClient | null = null;
+
+  const withoutRelatedMembers = <T,>(run: () => T): T => {
+    isMoveOnly = false;
+    try {
+      return run();
+    } finally {
+      isMoveOnly = true;
+    }
+  };
+
+  const getContents = (source: PlaitElement[]) => {
+    const known = new Set(source.map(({ id }) => id));
+    return getMembers(board.children, source).filter(({ id }) => !known.has(id));
+  };
+
+  board.getRelatedFragment = (elements, originData) => {
+    const contents = isMoveOnly ? getContents(originData?.length ? originData : getSelectedElements(board)) : [];
+    return getRelatedFragment([...elements, ...contents], originData);
+  };
+
+  board.getDeletedFragment = (data) =>
+    withoutRelatedMembers(() => getDeletedFragment([...data, ...getSelectedElements(board).filter(isFrame)]));
+
+  board.buildFragment = (clipboardContext, rectangle, operationType, originData) => {
+    copiedRect = rectangle;
+    const source = originData?.length ? originData : getSelectedElements(board);
+    const frames = source.filter(isFrame);
+    if (frames.length === 0) {
+      return withoutRelatedMembers(() => buildFragment(clipboardContext, rectangle, operationType, originData));
+    }
+
+    const everything = withArrowsBetween(board, [...source, ...getContents(source)]);
+    // The delete that follows a cut takes what is selected.
+    if (operationType === WritableClipboardOperationType.cut) cacheSelectedElements(board, everything);
+    const context = addOrCreateClipboardContext(clipboardContext, {
+      text: '',
+      type: WritableClipboardType.elements,
+      elements: buildClipboardData(board, frames, rectangle ? [rectangle.x, rectangle.y] : [0, 0]),
+    });
+    return withoutRelatedMembers(() => buildFragment(context, rectangle, operationType, everything));
+  };
+
+  board.insertFragment = (clipboardData, targetPoint, operationType) => {
+    const elements = clipboardData?.elements;
+    if (!elements?.length) {
+      insertFragment(clipboardData, targetPoint, operationType);
+      return;
+    }
+
+    const copies = sortFrames(elements);
+    let offset = targetPoint;
+    // Plait puts a duplicate over the original, where a frame would hide.
+    const isInPlace =
+      operationType === WritableClipboardOperationType.duplicate &&
+      copiedRect !== null &&
+      isSamePoint(targetPoint, RectangleClient.getCenterPoint(copiedRect));
+    if (copies.length > 0 && isInPlace && copiedRect) offset = [copiedRect.x, copiedRect.y + copiedRect.height + COPY_GAP];
+
+    const newIds = new Map<string, string>();
+    for (const { id, name, points: [start, end] } of copies) {
+      const newId = idCreator();
+      newIds.set(id, newId);
+      const isTaken = getFrames(board).some((frame) => frame.name === name);
+      insertFrame(board, {
+        id: newId,
+        name: isTaken ? `${name} copy` : name,
+        points: [movePoint(start, offset), movePoint(end, offset)],
+      });
+    }
+
+    const frames = getFrames(board);
+    const contents = elements
+      .filter((element) => !isFrame(element))
+      .map(({ frameId, ...element }): PlaitElement => {
+        const rect = RectangleClient.getRectangleByPoints((element.points ?? []).map((point) => movePoint(point, offset)));
+        const newFrameId = newIds.get(frameId) ?? findFrameFor(element, rect, frames)?.id;
+        return newFrameId ? { ...element, frameId: newFrameId } : element;
+      });
+    insertFragment({ ...clipboardData, elements: contents }, offset, operationType);
+    if (copies.length > 0) onCopied?.(new Set(newIds.values()), isInPlace);
+  };
+
+  return board;
+}

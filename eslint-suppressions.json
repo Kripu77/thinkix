@@ -114,11 +114,6 @@
       "count": 1
     }
   },
-  "features/frames/plugin/with-frame-clipboard.ts": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
   "features/frames/plugin/with-frame-draw.ts": {
     "no-restricted-syntax": {
       "count": 2
@@ -187,6 +182,11 @@
   "packages/board-tools/src/drawing/layout.ts": {
     "no-restricted-syntax": {
       "count": 2
+    }
+  },
+  "packages/board-tools/src/elements/frame-clipboard.ts": {
+    "no-restricted-syntax": {
+      "count": 3
     }
   },
   "packages/board-tools/src/elements/theme-elements.ts": {
