@@ -7,11 +7,13 @@ import { findFaults } from '../../../tests/__utils__/diagram-faults';
 import { DECISIONS, RIDE_SHARING } from '../../../tests/__utils__/drawings';
 import { boardCommands } from '../src/commands';
 import type { CommandSpec } from '../src/commands/command';
+import { refuseWithReason } from '../src/commands/folders';
 import { layoutDrawing } from '../src/drawing/layout';
 import { getSafeInsertPosition } from '../src/placement';
 import { executeRun } from '../src/run-tool';
 import { createServerBoard } from '../src/server/board';
 import { runElk } from '../src/server/elk';
+import { measureText } from '../src/server/measure-text';
 
 const templates = {
   list: async () =>
@@ -95,21 +97,41 @@ it('knows how much room a mind map takes', async () => {
   expect(rects.some((rect, index) => rects.slice(index + 1).some((other) => RectangleClient.isHit(rect, other)))).toBe(false);
 });
 
+it('sees the new size of a mind map after an edit', async () => {
+  const board = createServerBoard([]);
+  await run(board, 'cp /templates/team/project-kickoff');
+  getSafeInsertPosition(board);
+  await run(board, `patch ${board.children[0].id} text="A far longer title than the one that was here before"`);
+  expect(getSafeInsertPosition(board)).toEqual(getSafeInsertPosition(createServerBoard(structuredClone(board.children))));
+});
+
+it('measures a very long word without holding up the server', async () => {
+  const board = createServerBoard([]);
+  await run(board, 'touch text Hi');
+  const started = performance.now();
+  await run(board, `patch ${board.children[0].id} size=200x50 text=${'x'.repeat(12_000)}`);
+  expect(performance.now() - started).toBeLessThan(3000);
+  expect(measureText('Hello', '14px Geist')).toBeGreaterThan(20);
+}, 60_000);
+
 it('stops at a command that breaks partway, and says the board is not fit to save', async () => {
   const board = createServerBoard([]);
   const breaks: CommandSpec = {
     help: '',
     run: async () => {
-      insertFrame(board, { id: 'half', name: 'Half', points: [[0, 0], [100, 100]] });
+      insertFrame(board, { id: `half-${board.children.length}`, name: 'Half', points: [[0, 0], [100, 100]] });
       throw new Error('broke');
     },
   };
   const commands = { ...boardCommands, breaks };
   const options = { board, currentBoardId: 'b', currentBoardName: 'Plan', commands, runElk };
   expect(await executeRun('breaks ; touch sticky After', options)).toMatchObject({ exitCode: 1, isHalfDone: true });
-  expect(board.children.map(({ id }) => id)).toEqual(['half']);
+  expect(board.children.map(({ id }) => id)).toEqual(['half-0']);
+
+  const breaksInFolder = { ...boardCommands, breaks: { ...breaks, run: () => refuseWithReason('folder', async () => breaks.run([], { ...options, boards: [] })) } };
+  expect(await executeRun('breaks ; touch sticky After', { ...options, commands: breaksInFolder })).toMatchObject({ isHalfDone: true });
 
   const refused = await executeRun('cat nope ; ls templates/none ; touch sticky After', options);
   expect(refused.isHalfDone).toBeUndefined();
-  expect(board.children).toHaveLength(2);
+  expect(board.children).toHaveLength(3);
 });

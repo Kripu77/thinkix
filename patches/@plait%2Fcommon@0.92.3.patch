@@ -1,5 +1,5 @@
 diff --git a/fesm2022/plait-common.mjs b/fesm2022/plait-common.mjs
-index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..df80c8016513c5dc97f8589d2302345fd742a5de 100644
+index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3e8e2b564bd69b2f97c78d8561e81edcd7b47724 100644
 --- a/fesm2022/plait-common.mjs
 +++ b/fesm2022/plait-common.mjs
 @@ -1,4 +1,4 @@
@@ -127,13 +127,15 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..df80c8016513c5dc97f8589d2302345f
                      lineText.push([]);
                      lineText[lineText.length - 1].push(char);
                  }
-@@ -2154,13 +2173,15 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+@@ -2154,13 +2173,17 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
                      lineText[lineText.length - 1].push(char);
                      lineWidth += width;
                  }
 +                const endsWord = /[\s\-\u3000-\u9fff\uac00-\ud7af]/.test(char);
-+                word = endsWord ? '' : word + char;
-+                measured = endsWord ? 0 : grown;
++                // A link or a pasted key would be measured again from its start for every letter.
++                const startsOver = endsWord || word.length >= 64;
++                word = startsOver ? '' : word + char;
++                measured = startsOver ? 0 : grown;
 +                wordWidth = endsWord ? 0 : wordWidth + width;
              }
          });
