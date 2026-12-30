@@ -50,6 +50,13 @@ export interface WaitingCommentDto {
   isResolved?: boolean;
 }
 
+export interface TemplateDto {
+  id: string;
+  name: string;
+  elements: unknown[];
+  updatedAt: number;
+}
+
 export const CHAT_SUMMARY_INDEX = '[updatedAt+title+id+boardId]';
 
 export class ThinkixDB extends Dexie {
@@ -57,6 +64,7 @@ export class ThinkixDB extends Dexie {
   metadata!: Table<MetadataDto, string>;
   chats!: Table<ChatDto, string>;
   comments!: Table<WaitingCommentDto, string>;
+  templates!: Table<TemplateDto, string>;
 
   constructor() {
     super('thinkix-storage-v2');
@@ -66,6 +74,7 @@ export class ThinkixDB extends Dexie {
     });
     this.version(2).stores({ chats: `id, ${CHAT_SUMMARY_INDEX}` });
     this.version(3).stores({ comments: 'id, boardId, roomId, threadId' });
+    this.version(4).stores({ templates: 'id, updatedAt' });
   }
 }
 
