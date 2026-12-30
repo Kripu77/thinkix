@@ -4,3 +4,4 @@ export { createRootTopic, createTopic, parseMarkdownToMindElement } from './mark
 export * from './frames';
 export * from './positions';
 export * from './links';
+export * from './videos';
