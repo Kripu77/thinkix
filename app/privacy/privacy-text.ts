@@ -52,7 +52,7 @@ export const PRIVACY_TEXT = [
   {
     heading: 'Questions',
     paragraphs: [
-      'Thinkix is run by [YOUR NAME]. For anything private, including your account or your data, email [YOUR EMAIL]. For bugs and ideas, open an issue at github.com/Kripu77/thinkix/issues. Issues are public.',
+      'Thinkix is run by Kripu Khadka. For anything private, including your account or your data, email khadkakripu4@gmail.com. For bugs and ideas, open an issue at github.com/Kripu77/thinkix/issues. Issues are public.',
     ],
   },
 ];
