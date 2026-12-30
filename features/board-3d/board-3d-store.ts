@@ -15,7 +15,7 @@ export const useBoard3DStore = create<Board3DStore>(() => ({
   Stage: null,
   isWanted: false,
   isOpen: false,
-  angle: { polar: 0.9, azimuth: -0.5 },
+  angle: { polar: 0.8, azimuth: -0.5 },
 }));
 
 export function useIsBoardAway(): boolean {

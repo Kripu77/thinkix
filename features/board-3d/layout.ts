@@ -4,14 +4,16 @@ import { Vector3 } from 'three';
 import { BLOCK_HEIGHT } from './solids';
 import type { Floor } from './floors';
 
-const LEVEL_GAP = 20;
+const FIRST_LIFT = 24;
+const LEVEL_GAP = BLOCK_HEIGHT + 8;
 const MIN_STACK_GAP = 160;
 const STACK_GAP_RATIO = 0.7;
 
 export type Offsets = ReadonlyMap<string, Vector3>;
 
 export function getSpread(floors: readonly Floor[]): Offsets {
-  return new Map(floors.map(({ id, level }) => [id, new Vector3(0, 0, level * LEVEL_GAP)]));
+  const getLift = (level: number) => (level === 0 ? 0 : FIRST_LIFT + (level - 1) * LEVEL_GAP);
+  return new Map(floors.map(({ id, level }) => [id, new Vector3(0, 0, getLift(level))]));
 }
 
 export function getStack(floors: readonly Floor[]): Offsets {

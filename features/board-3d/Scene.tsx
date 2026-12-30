@@ -5,10 +5,11 @@ import type { PlaitGeometry } from '@plait/draw';
 import { getBackground } from '@thinkix/file-utils';
 import { getFrameRect } from '@thinkix/plait-utils';
 import { getBoardThemeMode } from '@thinkix/shared';
-import { MOUSE, MathUtils, Matrix4, TOUCH, Vector3, type Group, type PerspectiveCamera } from 'three';
+import { Color, MOUSE, MathUtils, Matrix4, TOUCH, Vector3, type Group, type PerspectiveCamera } from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
 import { centerCamera, mix, prefersStill, type Camera } from '@/features/board/utils/camera';
 import { Bridge, getBridgePath } from './Bridge';
+import { FrameShadow } from './FrameShadow';
 import { Sheet } from './Sheet';
 import type { Bridge as BridgeData, Floor } from './floors';
 import { findAnchor, type Anchor, type OnScreen } from './find-anchor';
@@ -23,9 +24,11 @@ import { slideWithTrackpad } from './wheel';
 const TILT_MS = 600;
 const VISIT_MS = 450;
 const REST_MS = 150;
-const MAX_POLAR = 1.35;
+const MAX_POLAR = 1.1;
+const DESK_TONE = 0.08;
 const MIN_RISE = 0.001;
 const START_SCALE: [number, number, number] = [1, -1, MIN_RISE];
+const MID_GREY = new Color(0.5, 0.5, 0.5);
 const PULL_BACK = 1.15;
 const FARTHEST = 3;
 const BLOCK_SHARE = 0.4;
@@ -71,7 +74,8 @@ export function Scene({ board, floors, bridges, isStacked, home, angle, isOpen, 
   const { gl, invalidate, size } = useThree();
   const camera = useThree((state) => state.camera) as PerspectiveCamera;
   const theme = getBoardThemeMode(board.theme);
-  const background = useMemo(() => {
+  const [background] = useState(() => new Color());
+  const paper = useMemo(() => {
     const { color } = getBackground(board);
     return resolveColor(color, color);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -258,7 +262,7 @@ export function Scene({ board, floors, bridges, isStacked, home, angle, isOpen, 
     },
     [painter],
   );
-  useEffect(() => invalidate(), [offsets, floors, background, invalidate]);
+  useEffect(() => invalidate(), [offsets, floors, paper, invalidate]);
 
   const placeLabels = () => {
     for (const { id, frame } of floors) {
@@ -310,6 +314,7 @@ export function Scene({ board, floors, bridges, isStacked, home, angle, isOpen, 
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     placeLabels();
+    background.copy(paper).lerp(MID_GREY, DESK_TONE * rig.current!.scale.z);
 
     const lens = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     if (lens.equals(lastLens.current)) return;
@@ -338,6 +343,7 @@ export function Scene({ board, floors, bridges, isStacked, home, angle, isOpen, 
             theme={theme}
           />
         ))}
+        {floors.map(({ id, frame }) => frame && <FrameShadow frame={frame} key={id} offset={offsets.get(id)!} />)}
         {bridges.map(({ arrow }) => (
           <Bridge arrow={arrow} board={board} key={arrow.id} path={paths.get(arrow.id)!} />
         ))}

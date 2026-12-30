@@ -5,12 +5,16 @@ const VERTEX = `
   attribute vec4 side;
   varying vec2 vPoint;
   varying vec4 vSide;
+  varying float vRise;
   void main() {
+    vRise = length(modelMatrix[2].xyz);
     vPoint = position.xy;
     vSide = side;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
+
+const SHADE = 0.32;
 
 const FRAGMENT = `
   uniform sampler2D overview;
@@ -19,15 +23,20 @@ const FRAGMENT = `
   uniform vec4 detailArea;
   uniform vec3 paper;
   uniform float backing;
+  uniform sampler2D shadow;
   varying vec2 vPoint;
   varying vec4 vSide;
+  varying float vRise;
   void main() {
     vec2 near = (vPoint - detailArea.xy) / detailArea.zw;
-    vec4 far = texture2D(overview, (vPoint - overviewArea.xy) / overviewArea.zw);
+    vec2 whole = (vPoint - overviewArea.xy) / overviewArea.zw;
+    vec4 far = texture2D(overview, whole);
     vec4 sharp = texture2D(detail, near);
     vec2 inside = step(vec2(0.0), near) * step(near, vec2(1.0));
     vec4 picture = mix(far, sharp, inside.x * inside.y);
     picture += vec4(paper, 1.0) * (1.0 - picture.a) * backing;
+    float shade = texture2D(shadow, whole).a * ${SHADE} * vRise * (1.0 - backing);
+    picture = vec4(picture.rgb * (1.0 - shade), picture.a + shade * (1.0 - picture.a));
     gl_FragColor = mix(vec4(vSide.rgb, 1.0), picture, vSide.a);
   }
 `;
@@ -46,6 +55,7 @@ export function createFloorMaterials(): FloorMaterials {
     overviewArea: { value: NOWHERE.clone() },
     detailArea: { value: NOWHERE.clone() },
     paper: { value: new Color() },
+    shadow: { value: new Texture() },
   };
   const shaders = { vertexShader: VERTEX, fragmentShader: FRAGMENT };
   return {
@@ -58,6 +68,10 @@ export function createFloorMaterials(): FloorMaterials {
     }),
     solid: new ShaderMaterial({ ...shaders, uniforms: { ...shared, backing: { value: 1 } } }),
   };
+}
+
+export function setShadow({ sheet }: FloorMaterials, shadow: Texture): void {
+  sheet.uniforms.shadow.value = shadow;
 }
 
 export type Layer = 'overview' | 'detail';

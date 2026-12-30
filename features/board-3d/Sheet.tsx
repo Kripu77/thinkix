@@ -1,13 +1,13 @@
 import { useEffect, useMemo, type Ref } from 'react';
-import type { ThreeEvent } from '@react-three/fiber';
+import { useThree, type ThreeEvent } from '@react-three/fiber';
 import { PlaitElement, RectangleClient, type PlaitBoard } from '@plait/core';
 import type { PlaitGeometry } from '@plait/draw';
 import type { BoardThemeMode } from '@thinkix/shared';
 import { PlaneGeometry, type Group, type Vector3 } from 'three';
 import { watchDrawings } from '@/features/board/utils/watch-drawings';
-import type { FloorMaterials } from './floor-material';
+import { setShadow, type FloorMaterials } from './floor-material';
 import type { Floor } from './floors';
-import { createSolids } from './solids';
+import { createShadow, createSolids } from './solids';
 
 interface SheetProps {
   board: PlaitBoard;
@@ -28,7 +28,15 @@ export function Sheet({ board, floor, theme, offset, materials, onChange, onVisi
   );
   const solids = useMemo(() => createSolids(board, floor, theme), [board, floor, theme]);
   useEffect(() => () => plane.dispose(), [plane]);
-  useEffect(() => () => solids?.dispose(), [solids]);
+  useEffect(() => () => solids.dispose(), [solids]);
+
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    const shadow = createShadow(board, floor);
+    setShadow(materials, shadow);
+    invalidate();
+    return () => shadow.dispose();
+  }, [board, floor, materials, invalidate]);
 
   useEffect(() => {
     const drawings = items.flatMap((item) => PlaitElement.getContainerG(item, { suppressThrow: true }) ?? []);
@@ -45,7 +53,7 @@ export function Sheet({ board, floor, theme, offset, materials, onChange, onVisi
   return (
     <group position={offset} ref={ref}>
       <mesh geometry={plane} material={materials.sheet} renderOrder={floor.level} />
-      {solids && <mesh geometry={solids} material={materials.solid} onDoubleClick={visit} />}
+      <mesh geometry={solids} material={materials.solid} onDoubleClick={visit} />
     </group>
   );
 }
