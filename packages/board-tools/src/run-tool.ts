@@ -28,6 +28,14 @@ function upsertBoardDirectory(
     : [...boards, nextBoard];
 }
 
+async function attempt(run: () => ReturnType<CommandSpec['run']>): Promise<CommandResult> {
+  try {
+    return await run();
+  } catch (err) {
+    return fail(`execution failed: ${err instanceof Error ? err.message : String(err)}`);
+  }
+}
+
 async function runCommand(
   name: string,
   args: string[],
@@ -54,11 +62,10 @@ Use <command> --help for usage.`;
     );
   }
 
-  try {
-    return await run(args, context);
-  } catch (err) {
-    return fail(`execution failed: ${err instanceof Error ? err.message : String(err)}`);
-  }
+  const { children } = context.board;
+  const result = await attempt(() => run(args, context));
+  const isHalfDone = result.exitCode !== 0 && !result.persistBoard && context.board.children !== children;
+  return isHalfDone ? { ...result, isHalfDone } : result;
 }
 
 async function persist(
@@ -149,9 +156,10 @@ export async function executeRun(
     }
 
     if (step.operator !== '|') outputs.push(result.output);
+    if (result.isHalfDone) break;
   }
 
-  const { exitCode, persistBoard } = result;
+  const { exitCode, persistBoard, isHalfDone } = result;
   const summary = persistBoard && changeCount > 1
     ? `${result.summary}, plus ${pluralize(changeCount - 1, 'more change')}`
     : result.summary;
@@ -160,6 +168,7 @@ export async function executeRun(
     text: outputs.join('\n') || result.output,
     exitCode,
     summary,
+    ...(isHalfDone && { isHalfDone }),
     images: images.length > 0 ? images : undefined,
   };
 }

@@ -49,6 +49,7 @@ export interface CommandContext {
 export interface CommandResult {
   output: string;
   exitCode: number;
+  isHalfDone?: boolean;
   summary?: string;
   nextBoard?: BoardHandle;
   deletedBoardId?: string;

@@ -6,6 +6,7 @@ import { expect, it } from 'vitest';
 import { findFaults } from '../../../tests/__utils__/diagram-faults';
 import { DECISIONS, RIDE_SHARING } from '../../../tests/__utils__/drawings';
 import { boardCommands } from '../src/commands';
+import type { CommandSpec } from '../src/commands/command';
 import { layoutDrawing } from '../src/drawing/layout';
 import { getSafeInsertPosition } from '../src/placement';
 import { executeRun } from '../src/run-tool';
@@ -92,4 +93,23 @@ it('knows how much room a mind map takes', async () => {
   const rects = board.children[0].children!.map((topic) => board.getRectangle(topic)!);
   expect(x).toBeGreaterThan(Math.max(...rects.map((rect) => rect.x + rect.width)));
   expect(rects.some((rect, index) => rects.slice(index + 1).some((other) => RectangleClient.isHit(rect, other)))).toBe(false);
+});
+
+it('stops at a command that breaks partway, and says the board is not fit to save', async () => {
+  const board = createServerBoard([]);
+  const breaks: CommandSpec = {
+    help: '',
+    run: async () => {
+      insertFrame(board, { id: 'half', name: 'Half', points: [[0, 0], [100, 100]] });
+      throw new Error('broke');
+    },
+  };
+  const commands = { ...boardCommands, breaks };
+  const options = { board, currentBoardId: 'b', currentBoardName: 'Plan', commands, runElk };
+  expect(await executeRun('breaks ; touch sticky After', options)).toMatchObject({ exitCode: 1, isHalfDone: true });
+  expect(board.children.map(({ id }) => id)).toEqual(['half']);
+
+  const refused = await executeRun('cat nope ; ls templates/none ; touch sticky After', options);
+  expect(refused.isHalfDone).toBeUndefined();
+  expect(board.children).toHaveLength(2);
 });

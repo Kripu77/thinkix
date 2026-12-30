@@ -209,11 +209,6 @@
       "count": 9
     }
   },
-  "packages/board-tools/src/serializer.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "packages/collaboration/src/comments/assistant-comments.ts": {
     "no-restricted-syntax": {
       "count": 1
