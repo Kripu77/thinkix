@@ -1,0 +1,69 @@
+import { createHash } from 'node:crypto';
+import { Liveblocks, LiveblocksError } from '@liveblocks/node';
+import { BoardDoc } from '@thinkix/collaboration/board-doc';
+import type { AgentBoard } from './agent-boards';
+import { AgentRefusal, logFailure } from './refusal';
+
+const PRESENCE_SECONDS = 30;
+const NEVER_OPENED = 'This board has nothing in it online yet. Ask the person to open it once in Thinkix, then try again.';
+
+export interface Author {
+  id: string;
+  name: string;
+  appName: string;
+}
+
+export interface ChangeNotice {
+  changeId: string;
+  added: string[];
+  changedCount: number;
+  removedCount: number;
+  cursor: { x: number; y: number };
+}
+
+export interface Place {
+  key: string;
+  load: () => Promise<BoardDoc>;
+  save: (update: Uint8Array) => Promise<void>;
+  announce: (author: Author, notice: ChangeNotice) => Promise<void>;
+}
+
+const hash = (value: string) => createHash('sha256').update(value).digest('hex');
+
+function connectLiveblocks(): Liveblocks {
+  const secret = process.env.LIVEBLOCKS_SECRET_KEY;
+  if (!secret) throw new AgentRefusal('Shared boards are not set up on this server.', 503);
+  return new Liveblocks({ secret });
+}
+
+export function openRoom(roomId: string): Place {
+  const liveblocks = connectLiveblocks();
+  return {
+    key: hash(`room:${roomId}`),
+    async load() {
+      const update = await liveblocks.getYjsDocumentAsBinaryUpdate(roomId).catch((error: unknown) => {
+        if (error instanceof LiveblocksError && error.status === 404) throw new AgentRefusal(NEVER_OPENED, 404);
+        throw error;
+      });
+      const doc = BoardDoc.from(new Uint8Array(update));
+      if (doc.isEmpty) throw new AgentRefusal(NEVER_OPENED, 404);
+      return doc;
+    },
+    save: (update) => liveblocks.sendYjsBinaryUpdate(roomId, update),
+    async announce({ id, name, appName }, { cursor, ...change }) {
+      const sent = await Promise.allSettled([
+        liveblocks.setPresence(roomId, { userId: id, userInfo: { name }, data: { name, cursor }, ttl: PRESENCE_SECONDS }),
+        liveblocks.broadcastEvent(roomId, { type: 'agent-changed', appName, ...change }),
+      ]);
+      for (const result of sent) if (result.status === 'rejected') logFailure('announce', result.reason);
+    },
+  };
+}
+
+export const openPlace = ({ roomId }: AgentBoard): Place => openRoom(roomId);
+
+export const createAuthor = (board: AgentBoard, client: { id: string; name: string }): Author => ({
+  id: `agent_${hash(`${board.id}/${client.id}`).slice(0, 16)}`,
+  name: `${board.personName}’s ${client.name}`,
+  appName: client.name,
+});
