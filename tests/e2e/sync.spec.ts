@@ -373,6 +373,7 @@ test('signing out can remove synced boards here without deleting them from the a
   const { server, first, boardId } = await startWithBoard(browser);
   await draw(first.page, 'star', [500, 200]);
   await openAppMenu(first.page);
+  await first.page.getByTestId('app-menu-account-trigger').click();
   await first.page.getByRole('menuitem', { name: 'Sign out' }).click();
   await first.page.getByRole('button', { name: 'Remove and sign out' }).click();
   await expect.poll(() => first.account).toBe(null);
@@ -386,6 +387,7 @@ test('signing out offline keeps a board whose changes were not sent', async ({ b
   first.isOffline = true;
   await draw(first.page, 'star', [500, 200]);
   await openAppMenu(first.page);
+  await first.page.getByTestId('app-menu-account-trigger').click();
   await first.page.getByRole('menuitem', { name: 'Sign out' }).click();
   await first.page.getByRole('button', { name: 'Remove and sign out' }).click();
   await expect(first.page.getByText('1 board stayed in this browser')).toBeVisible();
