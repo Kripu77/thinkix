@@ -1,9 +1,12 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useRef, type KeyboardEvent, type MouseEvent } from 'react';
+import { CaretLeftIcon, CheckIcon } from '@phosphor-icons/react';
 import {
-  Command,
+  Button,
+  Command as CommandMenu,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -12,66 +15,127 @@ import {
   DialogContent,
   DialogDescription,
   DialogTitle,
+  Kbd,
 } from '@thinkix/ui';
+import { MAIN_GROUPS, PAGES, type Command, type Page } from './use-commands';
 
-export interface PaletteAction {
-  id: string;
-  label: string;
-  icon?: ReactNode;
-  hint?: string;
-  keywords?: string[];
-  run: () => void;
-}
-
-export interface PaletteGroup {
-  heading: string;
-  actions: PaletteAction[];
+export interface PaletteView {
+  isOpen: boolean;
+  page: Page | null;
+  search: string;
 }
 
 interface CommandPaletteProps {
-  groups: PaletteGroup[];
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  commands: Command[];
+  view: PaletteView;
+  onViewChange: (view: PaletteView) => void;
 }
 
-export function CommandPalette({ groups, open, onOpenChange }: CommandPaletteProps) {
-  const select = (action: PaletteAction) => {
-    onOpenChange(false);
-    action.run();
+const keepSearchFocused = (event: MouseEvent) => event.preventDefault();
+
+function getGroups({ page, search }: PaletteView) {
+  if (page) return [page];
+  return search.trim() ? [...MAIN_GROUPS, ...PAGES] : MAIN_GROUPS;
+}
+
+export function CommandPalette({ commands, view, onViewChange }: CommandPaletteProps) {
+  const { isOpen, page, search } = view;
+  const inputRef = useRef<HTMLInputElement>(null);
+  const focusBefore = useRef<Element | null>(null);
+
+  const close = () => onViewChange({ ...view, isOpen: false });
+  const goBack = () => onViewChange({ isOpen: true, page: null, search: '' });
+
+  const select = (command: Command) => {
+    close();
+    command.run();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Backspace' && page && !search && !event.repeat) goBack();
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={close}>
       <DialogContent
-        className="top-[18%] max-w-xl translate-y-0 gap-0 overflow-hidden bg-popover p-0 [&>button]:hidden"
+        className="top-[16%] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 max-sm:top-3 [&>button]:hidden"
         data-testid="command-palette"
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          const isFocusTaken = document.activeElement !== document.body;
+          if (!isFocusTaken && focusBefore.current instanceof HTMLElement) focusBefore.current.focus({ preventScroll: true });
+        }}
+        onEscapeKeyDown={(event) => {
+          if (!page) return;
+          event.preventDefault();
+          goBack();
+        }}
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          focusBefore.current = document.activeElement;
+          inputRef.current?.focus();
+        }}
       >
-        <DialogTitle className="sr-only">Commands</DialogTitle>
-        <DialogDescription className="sr-only">Search for a tool, a board or an action.</DialogDescription>
-        <Command label="Commands">
-          <CommandInput className="h-11 text-base" placeholder="Search tools, boards and actions" />
-          <CommandList>
+        <DialogTitle className="sr-only">{page ?? 'Commands'}</DialogTitle>
+        <DialogDescription className="sr-only">
+          {page ? 'Press Escape to go back to all commands.' : 'Search for a tool, a board or an action.'}
+        </DialogDescription>
+        <CommandMenu label={page ?? 'Commands'} onKeyDown={handleKeyDown}>
+          <CommandInput
+            icon={
+              page && (
+                <Button
+                  aria-label="Back"
+                  className="-mx-1.5"
+                  onClick={goBack}
+                  onMouseDown={keepSearchFocused}
+                  size="icon-sm"
+                  tabIndex={-1}
+                  variant="ghost"
+                >
+                  <CaretLeftIcon />
+                </Button>
+              )
+            }
+            onValueChange={(value) => onViewChange({ ...view, search: value })}
+            placeholder={page ? `Search ${page.toLowerCase()}` : 'Search tools, boards and actions'}
+            ref={inputRef}
+            value={search}
+          />
+          <CommandList onMouseDown={keepSearchFocused}>
             <CommandEmpty>Nothing found.</CommandEmpty>
-            {groups.map(({ heading, actions }) => (
-              <CommandGroup heading={heading} key={heading}>
-                {actions.map((action) => (
-                  <CommandItem
-                    key={action.id}
-                    keywords={[action.label, heading, ...(action.keywords ?? [])]}
-                    onSelect={() => select(action)}
-                    value={action.id}
-                  >
-                    {action.icon}
-                    <span className="truncate">{action.label}</span>
-                    {action.hint && (
-                      <kbd className="ml-auto pl-4 font-mono text-2xs text-muted-foreground">{action.hint}</kbd>
-                    )}
-                  </CommandItem>
-                ))}
+            {getGroups(view).map((group) => (
+              <CommandGroup heading={group} key={group}>
+                {commands
+                  .filter((command) => command.group === group)
+                  .map((command) => (
+                    <CommandItem
+                      key={command.id}
+                      keywords={[command.label, group, command.keywords ?? '']}
+                      onSelect={() => select(command)}
+                      shortcut={command.keys}
+                      value={command.id}
+                    >
+                      {command.icon}
+                      <span className="flex-1 truncate">{command.label}</span>
+                      {command.isCurrent && <CheckIcon aria-label="Current" />}
+                    </CommandItem>
+                  ))}
               </CommandGroup>
             ))}
           </CommandList>
-        </Command>
+          <CommandFooter>
+            <span>
+              <Kbd keys="ArrowUp+ArrowDown" /> Move
+            </span>
+            <span>
+              <Kbd keys="enter" /> Open
+            </span>
+            <span>
+              <Kbd keys="escape" /> {page ? 'Back' : 'Close'}
+            </span>
+          </CommandFooter>
+        </CommandMenu>
       </DialogContent>
     </Dialog>
   );

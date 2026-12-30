@@ -5,6 +5,7 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip"
 
 import { cn } from "../../lib/utils"
 import { Button } from "./button"
+import { Kbd, toAriaKeys } from "./kbd"
 
 function TooltipProvider({
   delayDuration = 0,
@@ -67,11 +68,13 @@ interface HintProps {
 function Hint({ label, shortcut, side = "bottom", isHintOff, children }: HintProps) {
   return (
     <Tooltip>
-      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipTrigger asChild aria-keyshortcuts={toAriaKeys(shortcut)}>
+        {children}
+      </TooltipTrigger>
       {!isHintOff && (
-        <TooltipContent side={side}>
+        <TooltipContent className="flex items-center gap-2" side={side}>
           {label}
-          {shortcut && <kbd className="ml-2 font-sans opacity-60">{shortcut}</kbd>}
+          {shortcut && <Kbd isOnFill keys={shortcut} />}
         </TooltipContent>
       )}
     </Tooltip>

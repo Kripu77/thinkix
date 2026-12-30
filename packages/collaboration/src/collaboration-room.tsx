@@ -80,6 +80,7 @@ async function authenticate(room?: string) {
 type Session = CollaborationContextValue | null;
 
 interface CollaborationProviderProps {
+  accountName?: string;
   roomId: string | null;
   databaseName: string;
   room: ReactNode;
@@ -87,14 +88,21 @@ interface CollaborationProviderProps {
   children: ReactNode;
 }
 
-export function CollaborationProvider({ roomId, databaseName, room, onError, children }: CollaborationProviderProps) {
+export function CollaborationProvider({ accountName, roomId, databaseName, room, onError, children }: CollaborationProviderProps) {
   const [session, setSession] = useState<Session>(null);
 
   return (
     <>
       <CollaborationContext.Provider value={session}>{children}</CollaborationContext.Provider>
       {roomId && (
-        <LiveRoom key={roomId} roomId={roomId} databaseName={databaseName} onError={onError} onSession={setSession}>
+        <LiveRoom
+          key={roomId}
+          accountName={accountName}
+          roomId={roomId}
+          databaseName={databaseName}
+          onError={onError}
+          onSession={setSession}
+        >
           {room}
         </LiveRoom>
       )}
@@ -103,6 +111,7 @@ export function CollaborationProvider({ roomId, databaseName, room, onError, chi
 }
 
 interface LiveRoomProps {
+  accountName?: string;
   roomId: string;
   databaseName: string;
   onSession: (session: Session) => void;
@@ -110,13 +119,15 @@ interface LiveRoomProps {
   children: ReactNode;
 }
 
-function LiveRoom({ roomId, databaseName, onSession, onError, children }: LiveRoomProps) {
-  const [name, setName] = useState(getOrCreateName);
+function LiveRoom({ accountName, roomId, databaseName, onSession, onError, children }: LiveRoomProps) {
+  const [renamed, setRenamed] = useState<{ name: string; accountName?: string }>();
+  const startingName = useMemo(() => getOrCreateName(accountName), [accountName]);
+  const name = renamed && renamed.accountName === accountName ? renamed.name : startingName;
 
   const renameUser = useCallback((newName: string) => {
-    setName(newName);
-    storeName(newName);
-  }, []);
+    setRenamed({ name: newName, accountName });
+    storeName(newName, accountName);
+  }, [accountName]);
 
   return (
     <LiveblocksProvider

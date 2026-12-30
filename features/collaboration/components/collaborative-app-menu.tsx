@@ -19,15 +19,12 @@ export function CollaborativeAppMenu({ boardName, onDisableCollaboration, roomId
   const session = useOptionalYjsCollaboration();
   if (!session) return <AppMenu boardName={boardName} />;
 
-  const { user, userCount, renameUser } = session;
+  const { user, renameUser } = session;
   return (
     <AppMenu
       boardName={boardName}
       collaboration={{
-        enabled: true,
-        user,
-        userCount,
-        roomId,
+        userName: user.name,
         onShare: () => void shareLink(roomId),
         onChangeNickname: renameUser,
         onLeave: onDisableCollaboration,

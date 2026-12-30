@@ -1,6 +1,7 @@
 import type { AssistantUsage } from '@thinkix/ai';
 
 export const isUsedUp = ({ usedShare }: AssistantUsage) => usedShare >= 1;
+export const isLow = ({ usedShare }: AssistantUsage) => usedShare >= 0.85;
 
 export function getUsedPercent(usage: AssistantUsage): number {
   return isUsedUp(usage) ? 100 : Math.min(99, Math.round(usage.usedShare * 100));
