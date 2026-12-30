@@ -161,9 +161,10 @@ function BoardCanvasInner({
   const boardTheme = boardData?.theme ?? DEFAULT_THEME;
   const boardThemeMode = getBoardThemeMode(boardTheme);
 
-  const [value, setValue] = useState<PlaitElement[]>(() =>
+  const [startElements] = useState<PlaitElement[]>(() =>
     syncElementsForBoardTheme(detachMissingShapes(boardData?.elements ?? initialValue ?? []), boardThemeMode),
   );
+  const [elements, setElements] = useState(startElements);
 
   useEffect(() => {
     if (boardData) {
@@ -186,8 +187,8 @@ function BoardCanvasInner({
   }, [board]);
 
   const handleChange = (data: BoardChangeData) => {
-    setValue(data.children);
-    if (!syncBusContext || data.children === value) return;
+    setElements(data.children);
+    if (!syncBusContext || data.children === elements) return;
 
     const { valid, invalid } = validateBoardElements(data.children);
     if (invalid.length > 0) {
@@ -215,7 +216,7 @@ function BoardCanvasInner({
       data-handdrawn={state.handdrawn}
     >
       <Wrapper
-        value={value}
+        value={startElements}
         options={DEFAULT_BOARD_OPTIONS}
         plugins={plugins}
         theme={boardTheme}
@@ -224,8 +225,8 @@ function BoardCanvasInner({
       >
         <div
           data-board="true"
-          data-element-count={value.length}
-          data-has-elements={value.length > 0 ? 'true' : 'false'}
+          data-element-count={elements.length}
+          data-has-elements={elements.length > 0 ? 'true' : 'false'}
           data-board-theme={boardThemeMode}
           className="w-full h-full"
         >
@@ -235,7 +236,7 @@ function BoardCanvasInner({
           />
         </div>
         <ReleaseElements />
-        <RemoteSyncHandler onElementsChange={setValue} />
+        <RemoteSyncHandler onElementsChange={setElements} />
         <HanddrawnSync enabled={state.handdrawn} />
         <PencilModeIndicator />
         {children}
