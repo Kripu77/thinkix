@@ -12,3 +12,17 @@ test('paints the saved theme before any app code runs', async ({ page }) => {
   await page.reload();
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(9, 10, 15)');
 });
+
+test('a side menu stays open and in reach of a mouse in a narrow window', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openBoard(page);
+  await openAppMenu(page);
+  await page.getByTestId('app-menu-theme-trigger').click();
+  const dark = page.getByTestId('app-menu-theme-dark');
+  await expect(dark).toBeInViewport({ ratio: 1 });
+  const box = (await dark.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+  await page.mouse.down();
+  await page.mouse.up();
+  await expect(page.locator('html')).toHaveClass(/dark/);
+});

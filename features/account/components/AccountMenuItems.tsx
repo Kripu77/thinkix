@@ -34,7 +34,7 @@ export function AccountMenuItems() {
       <DropdownMenuSub>
         <DropdownMenuSubTrigger data-testid="app-menu-account-trigger">
           <UserCircleIcon />
-          <span className="max-w-40 truncate">{accountName}</span>
+          <span className="max-w-40 truncate max-sm:max-w-28">{accountName}</span>
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
           <DropdownMenuItem asChild>

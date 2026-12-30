@@ -43,7 +43,7 @@ export function DropdownMenuSubContent({
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.SubContent>) {
   // Two menus side by side do not fit on a phone, so the second covers the first.
-  const sideOffset = window.innerWidth < 640 ? -120 : 6
+  const sideOffset = window.innerWidth < 640 ? -48 : 6
   return (
     <DropdownMenuPrimitive.Portal>
       <DropdownMenuPrimitive.SubContent
