@@ -15,6 +15,11 @@ interface InlinePopoverProps {
   children: ReactNode;
 }
 
+const focusMenu = (event: Event) => {
+  event.preventDefault();
+  (event.currentTarget as HTMLElement).focus();
+};
+
 export function InlinePopover({ label, trigger, testId, className, onCloseAutoFocus, children, ...state }: InlinePopoverProps) {
   return (
     <Popover {...state}>
@@ -29,6 +34,7 @@ export function InlinePopover({ label, trigger, testId, className, onCloseAutoFo
       <PopoverContent
         className={cn(ATTACHED_ELEMENT_CLASS_NAME, 'z-[80] w-72 pointer-coarse:w-79', className)}
         onCloseAutoFocus={onCloseAutoFocus}
+        onOpenAutoFocus={focusMenu}
         side="top"
       >
         {children}

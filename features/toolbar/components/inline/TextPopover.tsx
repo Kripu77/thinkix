@@ -1,10 +1,13 @@
 import { useBoard } from '@plait-board/react-board';
 import { applyFontFamily, applyFontSize, applyTextColor, applyTextMark } from '@thinkix/plait-utils';
 import { BOARD_FONTS, type ElementColors } from '@thinkix/shared';
-import { Button, isNoColor, Slider, ToggleGroup, ToggleGroupItem } from '@thinkix/ui';
+import { cn, HintButton, isNoColor, Slider, ToggleGroup, ToggleGroupItem } from '@thinkix/ui';
 import { TEXT_MARKS } from '@/shared/constants';
 import { ColorSwatches, getSwatchStyle } from './ColorSwatches';
 import { InlinePopover } from './InlinePopover';
+
+const JOINED = 'flex gap-0.5 rounded-md bg-muted p-0.5';
+const JOINED_ITEM = 'h-7 w-auto flex-1 rounded-sm text-sm font-normal hover:bg-card/60';
 
 export function TextPopover({ colors: { text, textMarks } }: { colors: ElementColors }) {
   const board = useBoard();
@@ -20,31 +23,30 @@ export function TextPopover({ colors: { text, textMarks } }: { colors: ElementCo
         </span>
       }
     >
-      <div className="mb-2 flex gap-1">
-        {TEXT_MARKS.map(({ mark, label, icon: Icon }) => (
-          <Button
+      <div aria-label="Text style" className={cn(JOINED, 'mb-2')} role="group">
+        {TEXT_MARKS.map(({ mark, label, icon: Icon, keys }) => (
+          <HintButton
             aria-pressed={Boolean(textMarks[mark])}
-            aria-label={label}
-            className="aria-pressed:bg-accent"
+            className={cn(JOINED_ITEM, 'aria-pressed:bg-card aria-pressed:shadow-float')}
             key={mark}
+            label={label}
             onClick={() => applyTextMark(board, mark)}
-            size="icon-sm"
-            title={label}
-            variant="ghost"
+            shortcut={keys}
+            side="top"
           >
-            <Icon className="size-4.5" />
-          </Button>
+            <Icon className="size-4.5" weight="bold" />
+          </HintButton>
         ))}
       </div>
       <ToggleGroup
         aria-label="Font"
-        className="mb-2 flex flex-col"
+        className={cn(JOINED, 'mb-3')}
         onValueChange={(family) => applyFontFamily(board, family)}
         value={textMarks.fontFamily}
       >
         {BOARD_FONTS.map(({ label, family }) => (
           <ToggleGroupItem
-            className="w-full justify-start rounded-sm px-2 text-sm"
+            className={cn(JOINED_ITEM, 'data-[state=on]:bg-card data-[state=on]:shadow-float')}
             key={family}
             style={{ fontFamily: family }}
             value={family}
@@ -53,7 +55,8 @@ export function TextPopover({ colors: { text, textMarks } }: { colors: ElementCo
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <div className="mb-3 flex items-center gap-2 px-2">
+      <div className="mb-3 flex items-center gap-3">
+        <span className="text-xs text-muted-foreground">Size</span>
         <Slider
           aria-label="Font size"
           className="flex-1"
