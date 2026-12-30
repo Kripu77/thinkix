@@ -29,6 +29,7 @@ const START_SCALE: [number, number, number] = [1, -1, MIN_RISE];
 const PULL_BACK = 1.15;
 const FARTHEST = 3;
 const BLOCK_SHARE = 0.4;
+const LABEL_GAP = 8;
 
 interface Flight {
   from: View;
@@ -234,7 +235,6 @@ export function Scene({ board, floors, bridges, isStacked, home, angle, isOpen, 
     const corners = [...getCorners(floors, spread), ...getCorners(floors, stack)];
     const whole = corners.length > 0 ? getFittedView(corners, readView(), size).distance : 0;
     controls.current!.maxDistance = FARTHEST * Math.max(whole, getFlatView(home, size).distance);
-     
   }, [floors, spread, stack, home, size]);
 
   const tilt = useEffectEvent(() => {
@@ -267,9 +267,12 @@ export function Scene({ board, floors, bridges, isStacked, home, angle, isOpen, 
       const corners = [[left, top], [right, top], [right, bottom], [left, bottom]].map(([x, y]) => toScreen(id, x, y));
       const isBeside = progress > 0.5;
       const corner = corners.reduce((best, next) => ((isBeside ? next.x < best.x : next.y < best.y) ? next : best));
-      const shift = isBeside ? 'translate(calc(-100% - 12px), -50%)' : 'translate(0, calc(-100% - 6px))';
+      const isCornerShown = corner.x >= 0 && corner.x <= size.width;
+      const edge = isBeside ? `${corner.x - LABEL_GAP}px - 100%` : `${corner.x}px`;
+      const x = isCornerShown ? `clamp(${LABEL_GAP}px, ${edge}, ${size.width - LABEL_GAP}px - 100%)` : `calc(${edge})`;
+      const y = isBeside ? `calc(${corner.y}px - 50%)` : `calc(${corner.y - LABEL_GAP}px - 100%)`;
       label.style.visibility = corner.depth > 0 ? 'visible' : 'hidden';
-      label.style.transform = `translate(${corner.x}px, ${corner.y}px) ${shift}`;
+      label.style.transform = `translate(${x}, ${y})`;
     }
     for (const [id, path] of paths) {
       const label = labels.get(id);
