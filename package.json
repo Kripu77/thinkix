@@ -32,6 +32,7 @@
     "@floating-ui/react": "^0.27.17",
     "@liveblocks/node": "3.14.1",
     "@octokit/webhooks-methods": "6.0.0",
+    "@paper-design/shaders": "0.0.84",
     "@phosphor-icons/react": "2.1.10",
     "@plait-board/react-board": "0.4.0-2",
     "@plait-board/react-text": "^0.4.0-0",
