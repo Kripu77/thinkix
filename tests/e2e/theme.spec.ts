@@ -15,8 +15,13 @@ test('paints the saved theme before any app code runs', async ({ page }) => {
 
 test('a side menu stays open and in reach of a mouse in a narrow window', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/api/auth/get-session', (route) =>
+    route.fulfill({ json: { user: { name: 'Bartholomew Featherstonehaugh', email: 'bart@example.com' } } }),
+  );
+  await page.route('**/api/account', (route) => route.fulfill({ json: { hasGitHub: true, isSupporter: true } }));
   await openBoard(page);
   await openAppMenu(page);
+  await expect(page.getByTestId('app-menu-account-trigger')).toContainText('Supporter');
   await page.getByTestId('app-menu-theme-trigger').click();
   const dark = page.getByTestId('app-menu-theme-dark');
   await expect(dark).toBeInViewport({ ratio: 1 });
