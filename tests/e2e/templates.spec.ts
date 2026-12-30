@@ -350,12 +350,15 @@ test('keeps a board as your own template, inserts it and brings back a deleted o
   await openPro(page);
   await openBoard(page);
   await openAppMenu(page);
+  await page.getByTestId('app-menu-file-trigger').click();
   await expect(page.getByRole('menuitem', { name: 'Save as a template' })).toBeDisabled();
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await pickTool(page, 'rectangle');
   await drag(page, [400, 300], [560, 400]);
   await expect.poll(() => elementCount(page)).toBe(1);
   await openAppMenu(page);
+  await page.getByTestId('app-menu-file-trigger').click();
   await page.getByRole('menuitem', { name: 'Save as a template' }).click();
   await expect(page.getByText('Saved “My Board” as a template')).toBeVisible();
 
