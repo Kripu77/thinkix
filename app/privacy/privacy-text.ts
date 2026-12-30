@@ -46,6 +46,13 @@ export const PRIVACY_TEXT = [
     ],
   },
   {
+    heading: 'When you pay for Pro',
+    paragraphs: [
+      'Stripe takes the payment. We give it your email address and your Thinkix account number. It tells us what you chose, what you paid, and when Pro renews or ends.',
+      'We store your Stripe customer and subscription numbers, the price you chose, whether Pro is active, and its dates. We never see your full card number, and we store no part of it.',
+    ],
+  },
+  {
     heading: 'What we count',
     paragraphs: [
       'For your usage limit we record when each reply ran, its size and what it cost, but not what it said. Guests are counted with a random number in a cookie. Your network address is scrambled before we count with it, and that count is deleted within two days.',
@@ -57,6 +64,7 @@ export const PRIVACY_TEXT = [
     paragraphs: [
       'Choose Delete my account on Plan and usage. Your name, email address, picture and sign-ins are deleted straight away. Usage records from the free plan stay for our costs, with nothing that links them to you. Your boards stay in your browser.',
       'A sponsorship carries on until you end it on GitHub. Its record stays under your GitHub account number, and so does any usage on Pro that came with it.',
+      'If you pay for Pro through Stripe, deleting your account cancels it. The payment record and your usage on Pro stay under your Stripe numbers, and Stripe keeps its own records.',
     ],
   },
   {
@@ -73,6 +81,7 @@ export const SUBPROCESSORS = [
   { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
   { name: 'Neon', gets: 'Accounts, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
   { name: 'PostHog', gets: 'Which tools are used, page speed, errors, and replays with text and pictures hidden', policy: 'https://posthog.com/privacy' },
+  { name: 'Stripe', gets: 'Your email address and payments for Pro', policy: 'https://stripe.com/privacy' },
   { name: 'Upstash', gets: 'Short-lived replies and usage counts', policy: 'https://upstash.com/trust/privacy.pdf' },
   { name: 'Vercel', gets: 'Every request to the site, with its network address', policy: 'https://vercel.com/legal/privacy-notice' },
 ];

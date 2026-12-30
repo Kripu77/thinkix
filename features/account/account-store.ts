@@ -4,9 +4,17 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { readAgentConfig } from '@/features/agent/agent-store';
 
+export interface ProPlan {
+  source: 'sponsor' | 'stripe';
+  state: 'active' | 'ending' | 'past_due';
+  paidUntil?: string;
+  endsAt?: string;
+}
+
 interface Support {
   hasGitHub: boolean;
   isSupporter: boolean;
+  pro?: ProPlan;
 }
 
 export type Session =
@@ -47,7 +55,7 @@ const post = (path: string, body: object = {}) =>
     body: JSON.stringify(body),
   });
 
-async function readSupport(session: Session): Promise<void> {
+export async function readSupport(session = useAccountStore.getState().session): Promise<void> {
   const response = await fetch('/api/account', { cache: 'no-store' }).catch(() => undefined);
   if (!response?.ok) return;
   const support: Support = await response.json();

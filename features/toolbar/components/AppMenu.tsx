@@ -52,6 +52,7 @@ import {
   logger,
 } from '@thinkix/collaboration';
 import { AccountMenuItems, SignInDialog } from '@/features/account';
+import { ProSetup } from '@/features/pro/ProSetup';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { COMMAND_KEYS, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteView } from './CommandPalette';
@@ -337,6 +338,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       </DropdownMenu>
 
       <SignInDialog />
+      <ProSetup />
 
       <CommandPalette commands={commands} view={palette} onViewChange={setPalette} />
 

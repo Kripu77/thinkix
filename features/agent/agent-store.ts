@@ -36,11 +36,10 @@ export async function readAgentConfig(signal?: AbortSignal): Promise<void> {
   useAgentStore.setState({ city: undefined });
   try {
     const response = await fetch('/api/agent', { cache: 'no-store', signal });
-    const { isConfigured, model, usage, city }: Pick<AgentStore, 'isConfigured' | 'model' | 'usage' | 'city'> = await response.json();
+    const { usage, ...status }: Pick<AgentStore, 'isConfigured' | 'model' | 'usage' | 'city'> =
+      await response.json();
     useAgentStore.setState(({ usage: known }) => ({
-      isConfigured,
-      model,
-      city,
+      ...status,
       usage: usage && { ...usage, isLongChat: known?.isLongChat },
     }));
   } catch {

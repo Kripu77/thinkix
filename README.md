@@ -97,7 +97,9 @@ cp .env.example .env.local
 | `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` | Sign-in. The URL is the address people open, such as `http://localhost:3000`. |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | The two ways to sign in. Sign-in stays off until all four and the settings above are set. |
 | `GITHUB_WEBHOOK_SECRET` | Checks that a sponsorship event really came from GitHub |
-| `PRO_OPEN` | `true` gives Pro to people who pay for it. Leave it empty to keep Pro hidden. |
+| `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Pro payments through Stripe. The second one checks that a payment event really came from Stripe. |
+| `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`, `STRIPE_PORTAL_CONFIGURATION` | Ids of the two Pro prices and the billing page. `bun scripts/set-up-stripe.ts` creates them once and prints them. |
+| `PRO_OPEN` | `true` sells Pro and gives it to people who pay. Leave it empty to keep Pro hidden. It is read when the app is built. |
 | `VISITOR_SECRET` | Signs the cookie that identifies a visitor. In production, the assistant and shared boards both need one of at least 32 characters (`openssl rand -base64 32`). If you change it, every visitor counts as a new one. |
 | `LIVEBLOCKS_SECRET_KEY` | Turns on shared boards. |
 | `EXA_API_KEY` | Lets the assistant search the web. |

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { AssistantUsage } from '@thinkix/ai';
 import { Button, Popover, PopoverContent, PopoverTrigger, cn } from '@thinkix/ui';
-import { describeUsage, formatResetDate, getUsedPercent, isLow } from './describe-usage';
+import { describeReset, describeUsage, getUsedPercent, isLow } from './describe-usage';
 import { UsageMeter } from './UsageMeter';
 
 const RING = { cx: 10, cy: 10, r: 7.5, fill: 'none', strokeWidth: 2.5, pathLength: 100 };
@@ -44,7 +44,7 @@ export function UsageButton({ usage }: { usage: AssistantUsage }) {
         </p>
         <UsageMeter usage={usage} />
         <p className="flex justify-between gap-3">
-          {usage.resetsAt ? `Resets on ${formatResetDate(usage.resetsAt)}` : 'Starts with your first message'}
+          {describeReset(usage)}
           <Link className="font-medium text-foreground hover:underline" href={`/plan${location.search}`} prefetch={false}>
             Details
           </Link>

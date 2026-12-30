@@ -1,0 +1,20 @@
+import { MONTHLY_MESSAGES } from '@/features/usage/monthly-messages';
+
+const count = (messages: number) => messages.toLocaleString('en-AU');
+
+export const FREE_FEATURES = [
+  'Every drawing tool, frames and present mode',
+  'Live editing and comments with a link',
+  `About ${count(MONTHLY_MESSAGES.guest)} messages a month to the assistant, or ${count(MONTHLY_MESSAGES.free)} with an account`,
+  'All Thinkix templates',
+  'Boards and chats kept in your browser',
+  'Export to PNG, SVG and .thinkix',
+];
+
+export const PRO_FEATURES = [
+  'Everything in Free',
+  `About ${count(MONTHLY_MESSAGES.pro)} messages a month to the assistant`,
+  'An assistant that knows your name and city',
+];
+
+export const TEAM_FEATURES = ['Everything in Pro', 'One usage limit shared by the team'];

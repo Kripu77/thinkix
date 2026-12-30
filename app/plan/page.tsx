@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { ConnectGitHub, DeleteAccount, SignInButton, SupporterBadge } from '@/features/account';
+import { ConnectGitHub, DeleteAccount, SignInButton } from '@/features/account';
+import { CurrentPlan } from '@/features/pro/CurrentPlan';
 import { PlanPage } from '@/features/usage/PlanPage';
 import { SitePage } from '../site-page';
 
@@ -9,7 +10,7 @@ export default function Plan() {
   return (
     <SitePage>
       <PlanPage
-        badge={<SupporterBadge />}
+        plan={<CurrentPlan />}
         account={
           <>
             <SignInButton />

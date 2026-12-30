@@ -72,7 +72,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('sponsors', () => {
     const other = await join();
 
     expect(await findPro(sponsor)).toMatchObject({ payer: expect.stringMatching(/^sponsor:/) });
-    expect(await readSupport(sponsor)).toEqual({ hasGitHub: true, isSupporter: true });
+    expect(await readSupport(sponsor)).toMatchObject({ hasGitHub: true, isSupporter: true, pro: { source: 'sponsor', state: 'active' } });
     expect(await findPro(other)).toBeUndefined();
     expect(await readSupport(other)).toEqual({ hasGitHub: true, isSupporter: false });
   });

@@ -18,5 +18,12 @@ export function describeUsage(usage: AssistantUsage): string {
   return `${used} · ${describeMessagesLeft(usage)} left`;
 }
 
+export const WAITS_FOR_PAYMENT = 'Your next month starts once your payment goes through.';
+
 export const formatResetDate = (resetsAt: number) =>
   new Date(resetsAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long' });
+
+export function describeReset({ plan, resetsAt }: AssistantUsage): string {
+  if (resetsAt) return `Resets on ${formatResetDate(resetsAt)}.`;
+  return plan === 'pro' ? WAITS_FOR_PAYMENT : 'Your month starts with your first message.';
+}

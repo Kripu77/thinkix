@@ -238,6 +238,21 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('the monthly allowance', () => {
     expect((await spend(returned, cents(1))).resetsAt).toEqual(new Date('2027-03-10'));
   });
 
+  it('starts the next Pro month only once it is paid', async () => {
+    const { id } = await createMember();
+    const createPro = (paidUntil: string): Person => (
+      { plan: 'pro', id, userId: id, name: 'Ada', since: new Date('2027-02-05T15:00Z'), paidUntil: new Date(paidUntil) }
+    );
+    const unpaid = createPro('2027-03-05T15:00Z');
+    await spend(unpaid, cents(200));
+
+    for (const later of ['2027-03-05T08:00Z', '2027-03-15T08:00Z']) {
+      vi.setSystemTime(new Date(later));
+      expect((await readAllowance(unpaid)).used).toBe(cents(200));
+    }
+    expect((await readAllowance(createPro('2027-04-05T15:00Z'))).used).toBe(BigInt(0));
+  });
+
   it('opens nothing for an account that was deleted after it was read', async () => {
     const person = await createMember();
     await connectDatabase().delete(user).where(eq(user.id, person.id));
