@@ -1,161 +1,39 @@
-import type { PlaitBoard } from '@plait/core';
-import { parseChain, parseCommand } from './chain-parser';
-import {
-  commands,
-  COMMAND_LIST,
-  type BoardDirectory,
-  type BoardHandle,
-  type CommandResult,
-  type CommandContext,
-} from './commands';
-import { fail, pluralize } from './commands/command';
-import type { RunToolOutput } from './result-types';
+import { PlaitBoard, Transforms } from '@plait/core';
+import type { BoardView, CommandContext } from '@thinkix/board-tools/commands/command';
+import type { TemplateSource } from '@thinkix/board-tools/folders/templates';
+import { executeRun as run, type RunOptions as Options } from '@thinkix/board-tools/run-tool';
+import { animateEdit, focusAndRevealElements, focusBounds } from '@/features/board/utils';
+import { useCommentStore } from '@/features/comments/comment-store';
+import { loadBoard } from '@/features/templates/load-board';
+import { runElk } from '../drawing/elk';
+import { commands } from './commands';
+import { readImage } from './read-image';
 
-export interface RunOptions {
-  board: PlaitBoard;
-  currentBoardId: string | null;
-  currentBoardName: string;
-  currentBoardCreatedAt?: number;
-  currentBoardUpdatedAt?: number;
-  boards?: BoardDirectory[];
-  isShared?: boolean;
-  onBoardSwitch?: CommandContext['onBoardSwitch'];
-  onBoardCreate?: CommandContext['onBoardCreate'];
-  confirmBoardDelete?: CommandContext['confirmBoardDelete'];
-  onBoardDelete?: CommandContext['onBoardDelete'];
-  onBoardPersist?: (board: BoardHandle) => Promise<boolean | void> | boolean | void;
-}
+const view: BoardView = {
+  animate: animateEdit,
+  focus(board, area) {
+    if (PlaitBoard.getHost(board)) focusBounds(board, area);
+  },
+  reveal(board, added) {
+    focusAndRevealElements(board, added);
+    // Plait selects what it inserts a tick later.
+    setTimeout(() => Transforms.addSelectionWithTemporaryElements(board, []));
+  },
+};
 
-function upsertBoardDirectory(
-  boards: BoardDirectory[],
-  nextBoard: BoardDirectory,
-): BoardDirectory[] {
-  return boards.some((board) => board.id === nextBoard.id)
-    ? boards.map((board) => (board.id === nextBoard.id ? nextBoard : board))
-    : [...boards, nextBoard];
-}
+const templates: TemplateSource = {
+  // Imported here to keep the list out of the first page load.
+  list: async () => (await import('@/features/templates/list')).describeBoardFiles(),
+  load: loadBoard,
+};
 
-async function runCommand(
-  name: string,
-  args: string[],
-  context: CommandContext,
-): Promise<CommandResult> {
-  if (!Object.hasOwn(commands, name)) {
-    return { output: `[error] ${name}: command not found\n${COMMAND_LIST}`, exitCode: 127 };
-  }
+const getComments: CommandContext['getComments'] = (boardId) => {
+  const { source } = useCommentStore.getState();
+  return source?.boardId === boardId ? source.assistant : null;
+};
 
-  try {
-    return await commands[name](args, context);
-  } catch (err) {
-    return fail(`execution failed: ${err instanceof Error ? err.message : String(err)}`);
-  }
-}
+const browser = { commands, runElk, view, templates, getComments, readImage };
 
-async function persist(
-  board: BoardHandle,
-  result: CommandResult,
-  onBoardPersist: NonNullable<RunOptions['onBoardPersist']>,
-): Promise<CommandResult> {
-  try {
-    if ((await onBoardPersist(board)) !== false) return result;
-  } catch (err) {
-    console.error('Failed to persist board after command:', err);
-  }
-  return {
-    output: `${result.output}\n[error] the change is on the canvas but could not be saved`,
-    exitCode: 1,
-    summary: 'The change is on the board but couldn’t be saved',
-  };
-}
+export type RunOptions = Omit<Options, keyof typeof browser>;
 
-export async function executeRun(
-  command: string,
-  options: RunOptions,
-): Promise<RunToolOutput> {
-  const chain = parseChain(command);
-  if (chain.length > 1 && chain.some((step) => parseCommand(step.command).name === 'rmdir')) {
-    const { output, ...refusal } = fail(
-      'rmdir: run it on its own, one board at a time. Nothing in this command was run.',
-      'A board can only be deleted on its own',
-    );
-    return { type: 'run-result', text: output, ...refusal };
-  }
-
-  const outputs: string[] = [];
-  const images: string[] = [];
-
-  let board = options.board;
-  let boardId = options.currentBoardId;
-  let boardName = options.currentBoardName;
-  let createdAt = options.currentBoardCreatedAt ?? Date.now();
-  let updatedAt = options.currentBoardUpdatedAt ?? Date.now();
-  let boards = (!options.isShared && options.boards) || [];
-  let result = fail('no command provided');
-  let changeCount = 0;
-  let previousOperator: (typeof chain)[number]['operator'] = null;
-
-  const syncCurrentBoard = () => {
-    if (!boardId) return;
-    boards = upsertBoardDirectory(boards, {
-      id: boardId,
-      name: boardName,
-      elementCount: board.children.length,
-    });
-  };
-  syncCurrentBoard();
-
-  for (const step of chain) {
-    const isSkipped =
-      (previousOperator === '&&' && result.exitCode !== 0) ||
-      (previousOperator === '||' && result.exitCode === 0);
-    previousOperator = step.operator;
-    if (isSkipped) continue;
-
-    const { name, args } = parseCommand(step.command);
-    result = await runCommand(name, args, {
-      board,
-      currentBoardId: boardId,
-      currentBoardName: boardName,
-      boards,
-      isShared: options.isShared,
-      onBoardSwitch: options.onBoardSwitch,
-      onBoardCreate: options.onBoardCreate,
-      confirmBoardDelete: options.confirmBoardDelete,
-      onBoardDelete: options.onBoardDelete,
-    });
-
-    images.push(...(result.images ?? []));
-    if (result.nextBoard) {
-      ({ board, id: boardId, name: boardName, createdAt, updatedAt } = result.nextBoard);
-    }
-    if (result.deletedBoardId) {
-      const { deletedBoardId } = result;
-      boards = boards.filter(({ id }) => id !== deletedBoardId);
-    }
-    syncCurrentBoard();
-
-    if (result.persistBoard) changeCount++;
-    if (result.persistBoard && boardId && options.onBoardPersist) {
-      result = await persist(
-        { board, id: boardId, name: boardName, createdAt, updatedAt },
-        result,
-        options.onBoardPersist,
-      );
-      updatedAt = Date.now();
-    }
-
-    if (step.operator !== '|') outputs.push(result.output);
-  }
-
-  const { exitCode, persistBoard } = result;
-  const summary = persistBoard && changeCount > 1
-    ? `${result.summary}, plus ${pluralize(changeCount - 1, 'more change')}`
-    : result.summary;
-  return {
-    type: 'run-result',
-    text: outputs.join('\n') || result.output,
-    exitCode,
-    summary,
-    images: images.length > 0 ? images : undefined,
-  };
-}
+export const executeRun = (command: string, options: RunOptions) => run(command, { ...browser, ...options });

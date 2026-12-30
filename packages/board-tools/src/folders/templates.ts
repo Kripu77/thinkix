@@ -1,15 +1,15 @@
-import { Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
+import type { PlaitBoard, PlaitElement } from '@plait/core';
 import { getBoardThemeMode } from '@thinkix/shared';
-import { insertElementsSafely, syncElementsForBoardTheme } from '@/features/board/utils';
-import { withBoundArrows } from '@/features/board/utils/bound-arrows';
-import { loadBoard } from '@/features/templates/load-board';
-import { pluralize, succeed } from '../commands/command';
+import { pluralize, succeed, type CommandContext } from '../commands/command';
+import { withBoundArrows } from '../elements/bound-arrows';
+import { syncElementsForBoardTheme } from '../elements/theme-elements';
 import { findElement } from '../element-tree';
+import { insertCopies } from '../placement';
 import { serializeElement } from '../serializer';
 import { rewrite } from '../text-edit';
 import type { Folder } from './folder';
 
-interface TemplateFile {
+export interface TemplateFile {
   path: string;
   file: string;
   name: string;
@@ -17,20 +17,14 @@ interface TemplateFile {
   keywords: string;
 }
 
-async function listFiles(): Promise<TemplateFile[]> {
-  // Imported here to keep the list out of the first page load.
-  const { getBoardFile, TEMPLATES } = await import('@/features/templates/list');
-  return TEMPLATES.flatMap((template) => {
-    const { id, group, name, about, keywords, full } = template;
-    const toFile = (file: string, line: string) => ({
-      path: `/templates/${group.toLowerCase()}/${file}`,
-      file,
-      name,
-      about: line,
-      keywords,
-    });
-    return full ? [toFile(id, about), toFile(getBoardFile(template, 'full'), full)] : [toFile(id, about)];
-  });
+export interface TemplateSource {
+  list: () => Promise<TemplateFile[]>;
+  load: (file: string) => Promise<PlaitElement[]>;
+}
+
+function getSource({ templates }: CommandContext): TemplateSource {
+  if (!templates) throw new Error('Templates are not available here');
+  return templates;
 }
 
 const HOW_TO_FILL = `Not on the board yet. Add it once, already filled in: cp <path> <id>="new words" <id>="Title\\nDetail" <id>=""
@@ -50,8 +44,8 @@ const describeFiles = (files: TemplateFile[]) => files.map(({ path, about }) => 
 const describeParts = (elements: PlaitElement[]) =>
   elements.map((element) => serializeElement(element, 'full', elements)).join('\n');
 
-async function findFiles(path: string[]): Promise<TemplateFile[]> {
-  const files = await listFiles();
+async function findFiles(path: string[], ctx: CommandContext): Promise<TemplateFile[]> {
+  const files = await getSource(ctx).list();
   const findIn = (folder: string[]) => {
     const start = ['/templates', ...folder, ''].join('/').toLowerCase();
     return files.filter((file) => `${file.path}/`.startsWith(start));
@@ -66,11 +60,11 @@ async function findFiles(path: string[]): Promise<TemplateFile[]> {
   throw new Error(`No such template. Choose from:\n${describeFiles(group.length > 0 ? group : files)}`);
 }
 
-async function openTemplate(path: string[]): Promise<{ name: string; elements: PlaitElement[] }> {
-  const files = await findFiles(path);
+async function openTemplate(path: string[], ctx: CommandContext): Promise<{ name: string; elements: PlaitElement[] }> {
+  const files = await findFiles(path, ctx);
   if (path.length < 2) throw new Error(`Name one template. Choose from:\n${describeFiles(files)}`);
   const [{ file, name }] = files;
-  const elements = await loadBoard(file);
+  const elements = await getSource(ctx).load(file);
   return { name, elements: elements.filter(({ isExample }) => !isExample) };
 }
 
@@ -96,21 +90,21 @@ async function refuseChange(): Promise<never> {
 }
 
 export const templates: Folder = {
-  async list(path) {
-    const files = await findFiles(path);
+  async list(path, ctx) {
+    const files = await findFiles(path, ctx);
     return succeed(path.length === 0 ? describeGroups(files) : describeFiles(files), { summary: 'Looked at the templates' });
   },
 
-  async read(path) {
-    const { name, elements } = await openTemplate(path);
+  async read(path, ctx) {
+    const { name, elements } = await openTemplate(path, ctx);
     return succeed(`${HOW_TO_FILL}\n${describeParts(elements)}`, {
       summary: `Read the template “${name}”`,
     });
   },
 
-  async search(path, _ctx, words) {
+  async search(path, ctx, words) {
     const pattern = words.join(' ');
-    const files = await findFiles(path);
+    const files = await findFiles(path, ctx);
     const matches = files.filter(({ name, about, keywords }) =>
       `${name} ${about} ${keywords}`.toLowerCase().includes(pattern.toLowerCase()),
     );
@@ -119,12 +113,12 @@ export const templates: Folder = {
     });
   },
 
-  async copy(path, { board }, words) {
-    const { name, elements } = await openTemplate(path);
+  async copy(path, ctx, words) {
+    const { board, view } = ctx;
+    const { name, elements } = await openTemplate(path, ctx);
     const filled = syncElementsForBoardTheme(fillIn(board, elements, words), getBoardThemeMode(board.theme));
-    insertElementsSafely(board, filled);
-    // Plait selects what it inserts a tick later.
-    setTimeout(() => Transforms.addSelectionWithTemporaryElements(board, []));
+    const copies = insertCopies(board, filled);
+    view?.reveal(board, copies);
     return succeed(`Added ${pluralize(filled.length, 'element')} to the board. Use ls for their new ids.`, {
       summary: `Added “${name}”`,
       persistBoard: true,

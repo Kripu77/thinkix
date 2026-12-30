@@ -24,59 +24,9 @@
       "count": 1
     }
   },
-  "features/agent/drawing/graph-layout.ts": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "features/agent/drawing/layout.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "features/agent/hooks/use-agent-chat.ts": {
     "no-restricted-syntax": {
       "count": 3
-    }
-  },
-  "features/agent/tools/arrange.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "features/agent/tools/chain-parser.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "features/agent/tools/commands/patch.ts": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "features/agent/tools/connection-graph.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "features/agent/tools/outline.ts": {
-    "no-restricted-syntax": {
-      "count": 3
-    }
-  },
-  "features/agent/tools/placement.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
-  "features/agent/tools/run-tool.ts": {
-    "no-restricted-syntax": {
-      "count": 9
-    }
-  },
-  "features/agent/tools/serializer.ts": {
-    "no-restricted-syntax": {
-      "count": 1
     }
   },
   "features/board/components/BoardCanvas.tsx": {
@@ -144,11 +94,6 @@
       "count": 1
     }
   },
-  "features/board/utils/theme-elements.ts": {
-    "no-restricted-syntax": {
-      "count": 5
-    }
-  },
   "features/collaboration/hooks/use-room-session.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -167,11 +112,6 @@
   "features/frames/list/FrameThumbnail.tsx": {
     "no-restricted-syntax": {
       "count": 1
-    }
-  },
-  "features/frames/plugin/with-frame-clipboard.ts": {
-    "no-restricted-syntax": {
-      "count": 3
     }
   },
   "features/frames/plugin/with-frame-draw.ts": {
@@ -212,6 +152,61 @@
   "features/templates/use-template-choice.ts": {
     "no-restricted-syntax": {
       "count": 1
+    }
+  },
+  "packages/board-tools/src/arrange.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/board-tools/src/chain-parser.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/board-tools/src/commands/patch.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/board-tools/src/connection-graph.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/board-tools/src/drawing/graph-layout.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/board-tools/src/drawing/layout.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/board-tools/src/elements/frame-clipboard.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/board-tools/src/elements/theme-elements.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "packages/board-tools/src/outline.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/board-tools/src/placement.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/board-tools/src/run-tool.ts": {
+    "no-restricted-syntax": {
+      "count": 9
     }
   },
   "packages/collaboration/src/comments/assistant-comments.ts": {

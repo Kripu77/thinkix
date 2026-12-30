@@ -10,9 +10,9 @@ import {
 import { FILLS, HAIRLINE, attach, line, positionOnLine, richText, shape } from '@thinkix/mermaid-to-thinkix/elements';
 import type { Block, FlowEdge, FlowNode, GraphBlock, Topic } from 'thinkix-dsl';
 import { createRootTopic, createTopic } from '@thinkix/plait-utils';
-import { createStickyNoteElement, estimateStickySize, loadBoardFonts } from '@/features/board/utils';
-import type { StickyColorName } from '@/shared/constants';
-import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize, type GraphArrow, type GraphBox } from './graph-layout';
+import { createStickyNoteElement, estimateStickySize } from '../elements/sticky-note';
+import type { StickyColorName } from '@thinkix/shared';
+import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize, type GraphArrow, type GraphBox, type RunElk } from './graph-layout';
 import { getIconLeaves } from './icons';
 import { SHAPES, type Size } from './shapes';
 
@@ -139,6 +139,7 @@ async function layoutFlow(
   block: GraphBlock,
   [left, top]: Point,
   create: CreateElement,
+  runElk: RunElk,
 ): Promise<PlacedBlock> {
   const nodes = [...block.nodes.values()];
   const childrenOf = Map.groupBy(nodes, ({ parentId }) => parentId);
@@ -153,7 +154,7 @@ async function layoutFlow(
     to,
     ...(label && { labelSize: measureLabel(board, label) }),
   }));
-  const { rects, routes, height } = await layoutGraph(boxes, arrows, block.direction, () => [left, top]);
+  const { rects, routes, height } = await layoutGraph(runElk, boxes, arrows, block.direction, () => [left, top]);
   const lines = [...routes.values()].map(({ points }) => points);
 
   const connected = new Set(block.edges.flatMap(({ from, to }) => [from, to]));
@@ -310,6 +311,7 @@ async function layoutBlock(
   block: Block,
   origin: Point,
   create: CreateElement,
+  runElk: RunElk,
 ): Promise<PlacedBlock> {
   switch (block.kind) {
     case 'title': {
@@ -317,7 +319,7 @@ async function layoutBlock(
       return { placed: [{ key: 'title', element: create('title', element) }], height: element.points[1][1] - origin[1] };
     }
     case 'flow':
-      return layoutFlow(board, block, origin, create);
+      return layoutFlow(board, block, origin, create, runElk);
     case 'sequence':
       return layoutSequence(board, block, origin, create);
     case 'mind':
@@ -332,16 +334,16 @@ export async function layoutDrawing(
   blocks: Block[],
   [left, top]: Point,
   idOf: (key: string) => string,
+  runElk: RunElk,
 ): Promise<PlacedElement[]> {
   const drawing: PlacedElement[] = [];
-  await loadBoardFonts();
   let y = top;
   for (const [index, block] of blocks.entries()) {
     const nameOf = (key: string) => `${index}/${key}`;
     const { placed, height } = await layoutBlock(board, block, [left, y], (key, element) => ({
       ...element,
       id: idOf(nameOf(key)),
-    }));
+    }), runElk);
     y += height + (block.kind === 'title' ? TITLE_GAP : BLOCK_GAP);
     const isStillWriting = index === blocks.length - 1;
     for (const item of placed) {

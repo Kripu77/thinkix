@@ -1,5 +1,4 @@
 import {
-  getSelectedElements,
   idCreator,
   isPointInPolygon,
   RectangleClient,
@@ -9,7 +8,7 @@ import {
   type Selection,
 } from '@plait/core';
 import { isClosedPoints, isHitPolyLine, isRectangleHitRotatedPoints } from '@plait/draw';
-import { INK_POINTER, SCRIBBLE_ELEMENT_TYPE, ScribbleElement } from './types';
+import { INK_POINTER, SCRIBBLE_ELEMENT_TYPE, ScribbleElement } from '@thinkix/board-tools/elements/scribble';
 
 const NEIGHBOUR_WEIGHT = Math.exp(-0.5);
 
@@ -52,10 +51,6 @@ export const checkRectangleHitScribble = (
     element.points,
     element.angle
   );
-};
-
-export const getSelectedScribbles = (board: PlaitBoard) => {
-  return getSelectedElements(board).filter(ScribbleElement.isScribble);
 };
 
 export function applyGaussianSmoothing(points: Point[]): Point[] {

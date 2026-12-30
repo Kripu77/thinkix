@@ -1,7 +1,7 @@
 import { Generator } from '@plait/common';
 import { PlaitBoard, setStrokeLinecap } from '@plait/core';
 import { getFillByElement, getStrokeColorByElement, getStrokeWidthByElement } from '@plait/draw';
-import type { ScribbleElement } from './types';
+import type { ScribbleElement } from '@thinkix/board-tools/elements/scribble';
 import { applyGaussianSmoothing } from './helpers';
 
 export class ScribbleRenderer extends Generator<ScribbleElement> {

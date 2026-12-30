@@ -23,6 +23,7 @@ Workspace model:
 
 Navigation:
   ls              list elements in the current board
+  ls --page <n>   the next 100 elements
   ls /            list all boards
   ls -a           list all boards
   cd <board>      switch to a board by unique name or id

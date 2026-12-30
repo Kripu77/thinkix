@@ -16,7 +16,7 @@ import {
 } from '@plait/mind';
 import { getTextMarks } from '@thinkix/plait-utils';
 import type { ElementColors, StrokeFillProperties } from '@thinkix/shared';
-import { ScribbleElement } from '@/features/board/plugins/scribble/types';
+import { ScribbleElement } from '@thinkix/board-tools/elements/scribble';
 
 const DEFAULT_FONT_SIZE = 14;
 

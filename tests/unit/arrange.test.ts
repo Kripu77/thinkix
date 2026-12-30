@@ -11,8 +11,9 @@ import {
 } from '@plait/core';
 import { withDraw } from '@plait/draw';
 import { DrawingParser } from 'thinkix-dsl';
-import { layoutDrawing } from '@/features/agent/drawing/layout';
+import { layoutDrawing } from '@thinkix/board-tools/drawing/layout';
 import { executeRun } from '@/features/agent/tools/run-tool';
+import { runElk } from '@/features/agent/drawing/elk';
 import { findFaults } from '../__utils__/diagram-faults';
 
 const elk = vi.hoisted(() => ({ beforeLayout: () => {} }));
@@ -63,7 +64,7 @@ async function draw(...drawings: string[]): Promise<PlaitBoard> {
     const parser = new DrawingParser();
     parser.read(source, true);
     const idOf = (key: string) => (index === 0 ? '' : `${index}-`) + key.split('/').slice(1).join('/');
-    const placed = await layoutDrawing(board, parser.blocks, [index * 3000, 0], idOf);
+    const placed = await layoutDrawing(board, parser.blocks, [index * 3000, 0], idOf, runElk);
     elements.push(...placed.map(({ element }) => ({ ...element, ...('fill' in element && { fill: '#12ab9f' }) })));
   }
   return createTestBoard(elements);

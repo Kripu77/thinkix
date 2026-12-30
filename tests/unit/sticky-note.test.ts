@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BoardTransforms, PlaitBoard, Transforms, type PlaitElement } from '@plait/core';
 import { STICKY_NOTE_POINTER } from '@/shared/constants';
 import { withStickyNote } from '@/features/board/plugins/with-sticky-note';
-import { estimateStickySize, isStickyColorName } from '@/features/board/utils/sticky-note';
+import { estimateStickySize, isStickyColorName } from '@thinkix/board-tools/elements/sticky-note';
 
 vi.mock('@plait/core', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@plait/core')>()),

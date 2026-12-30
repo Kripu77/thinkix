@@ -9,8 +9,9 @@ import {
 } from '@plait/core';
 import { editText, type PlaitGeometry } from '@plait/draw';
 import { toBoardPoint } from '@thinkix/plait-utils';
-import { STICKY_NOTE_POINTER, DEFAULT_STICKY_COLOR, STICKY_COLORS } from '@/shared/constants';
-import { STICKY_SIZE, createStickyNoteElement, isStickyNote } from '../utils/sticky-note';
+import { STICKY_NOTE_POINTER } from '@/shared/constants';
+import { DEFAULT_STICKY_COLOR, STICKY_COLORS } from '@thinkix/shared';
+import { STICKY_SIZE, createStickyNoteElement, isStickyNote } from '@thinkix/board-tools/elements/sticky-note';
 import { StickyNoteComponent, drawStickyPaper } from './sticky-note-component';
 
 const MIN_DRAG = 8;

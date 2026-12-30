@@ -1,27 +1,18 @@
-import { withBoundArrows } from '@/features/board/utils/bound-arrows';
 import {
-  PlaitBoard,
   RectangleClient,
   Transforms,
   duplicateElements,
   idCreator,
-  setSelectedElementsWithGroup,
   type PlaitElement,
   type Point,
 } from '@plait/core';
 import { BasicShapes, createGeometryElement } from '@plait/draw';
-import { getBoardInkColors, getBoardThemeMode } from '@thinkix/shared';
-import {
-  createStickyNoteElement,
-  estimateStickySize,
-  focusBounds,
-  isStickyColorName,
-} from '@/features/board/utils';
-import { DEFAULT_STICKY_COLOR } from '@/shared/constants';
+import { getBoardInkColors, getBoardThemeMode, DEFAULT_STICKY_COLOR } from '@thinkix/shared';
+import { withBoundArrows } from '../elements/bound-arrows';
+import { createStickyNoteElement, estimateStickySize, isStickyColorName } from '../elements/sticky-note';
 import { describeBoard, describeElements } from '../describe';
 import { findElement, walkElements, type ElementMatch } from '../element-tree';
 import { findFreePosition } from '../placement';
-import { readImage } from '../read-image';
 import {
   getElementText,
   getImageUrl,
@@ -57,7 +48,7 @@ export function findElements(
   return { matches: [...matchById.values()], errors };
 }
 
-function reportWithErrors(lines: string[], errors: string[], extra: Partial<CommandResult> = {}): CommandResult {
+export function reportWithErrors(lines: string[], errors: string[], extra: Partial<CommandResult> = {}): CommandResult {
   const output = [...lines, ...errors.map((error) => `[error] ${error}`)].join('\n');
   return errors.length > 0 ? { ...extra, output, exitCode: 1, summary: undefined } : succeed(output, extra);
 }
@@ -66,6 +57,7 @@ export const ls: CommandSpec = {
   help: `ls — list board contents
 Usage: ls [options]
   ls          list elements in current board
+  ls --page <n>    the next 100 elements
   ls /        list all boards
   ls /templates    list the templates
   ls -a       list all boards`,
@@ -74,7 +66,12 @@ Usage: ls [options]
     if (!ctx.currentBoardId) return fail('ls: not in a board. Use cd <board> first.');
 
     const elements = ctx.board.children;
-    return succeed(serializeOutline(elements) || 'Board is empty.', {
+    const asked = /--page(?:[= ](\S+))?/.exec(args.join(' '));
+    const page = asked ? Number(asked[1]) : 1;
+    if (!Number.isInteger(page) || page < 1) return fail('ls: say which page: ls --page 2');
+    const outline = serializeOutline(elements, page);
+    if (!outline && elements.length > 0) return fail(`ls: there is no page ${page}`);
+    return succeed(outline || 'Board is empty.', {
       summary: elements.length > 0 ? `Found ${describeBoard(elements)}` : 'The board is empty',
     });
   },
@@ -86,7 +83,7 @@ Usage: cat <element-id> [element-id ...]
   cat --image <element-id> [element-id ...]    see the pictures too`,
   minArgs: 1,
   needsBoard: true,
-  async run(args, { board }) {
+  async run(args, { board, readImage }) {
     const references = args.filter((arg) => arg !== '--image');
     if (references.length === 0) return fail('cat: say which image to open: cat --image <element-id>');
     const { matches, errors } = findElements('cat', references, board.children);
@@ -95,6 +92,7 @@ Usage: cat <element-id> [element-id ...]
     const opened = args.includes('--image') ? elements : [];
     for (const element of opened) {
       try {
+        if (!readImage) throw new Error('Pictures are not available here');
         images.push(await readImage(board, getImageUrl(element) ?? ''));
       } catch {
         errors.push(`cat: ${element.id}: The picture could not be opened`);
@@ -161,7 +159,7 @@ Examples:
     if (!element) return fail(`touch: unknown type '${type}'. Use: shape, sticky, text`);
 
     Transforms.insertNode(ctx.board, element, [ctx.board.children.length]);
-    if (PlaitBoard.getHost(ctx.board)) focusBounds(ctx.board, RectangleClient.getRectangleByPoints(element.points ?? []));
+    ctx.view?.focus(ctx.board, RectangleClient.getRectangleByPoints(element.points ?? []));
     const [detail] = serializeWithPlace([element], ctx.board.children);
     return succeed(`Created ${detail}`, { summary: `Added ${describeElements([element])}`, persistBoard: true });
   },
@@ -217,33 +215,6 @@ Usage: cp <element-id>
       summary: `Duplicated ${describeElements([copy.element])}`,
       persistBoard: true,
     });
-  },
-};
-
-export const select: CommandSpec = {
-  help: `select — highlight elements on the canvas
-Usage: select <element-id> [element-id ...]
-  select --clear    clear selection`,
-  minArgs: 1,
-  needsBoard: true,
-  run(args, { board }) {
-    if (args[0] === '--clear') {
-      setSelectedElementsWithGroup(board, [], false);
-      return succeed('Selection cleared', { summary: 'Cleared the selection' });
-    }
-
-    const { matches, errors } = findElements('select', args, board.children);
-    const elements = matches.map(({ element }) => element);
-    if (elements.length > 0) setSelectedElementsWithGroup(board, elements, false);
-
-    const details = elements
-      .slice(0, 10)
-      .map((element) => serializeElement(element, 'summary', board.children));
-    return reportWithErrors(
-      [`Selected ${pluralize(elements.length, 'element')}`, ...details],
-      errors,
-      { summary: `Selected ${describeElements(elements)}` },
-    );
   },
 };
 

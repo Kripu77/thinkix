@@ -1,4 +1,7 @@
-import type { PlaitBoard } from '@plait/core';
+import type { PlaitBoard, PlaitElement, RectangleClient } from '@plait/core';
+import type { AssistantComments } from '@thinkix/collaboration/comments';
+import type { RunElk } from '../drawing/graph-layout';
+import type { TemplateSource } from '../folders/templates';
 
 export interface BoardDirectory {
   id: string;
@@ -20,12 +23,23 @@ export interface BoardDeleteResult {
   nextBoard?: BoardHandle;
 }
 
+export interface BoardView {
+  animate: (board: PlaitBoard, before: PlaitElement[], edited?: PlaitElement) => void;
+  focus: (board: PlaitBoard, area: RectangleClient) => void;
+  reveal: (board: PlaitBoard, added: PlaitElement[]) => void;
+}
+
 export interface CommandContext {
   board: PlaitBoard;
   currentBoardId: string | null;
   currentBoardName: string;
   boards: BoardDirectory[];
   isShared?: boolean;
+  runElk: RunElk;
+  view?: BoardView;
+  templates?: TemplateSource;
+  getComments?: (boardId: string | null) => AssistantComments | null | undefined;
+  readImage?: (board: PlaitBoard, url: string) => Promise<string>;
   onBoardSwitch?: (boardId: string) => Promise<BoardHandle | null> | BoardHandle | null;
   onBoardCreate?: (name: string) => Promise<BoardHandle> | BoardHandle;
   confirmBoardDelete?: (board: BoardDirectory) => Promise<boolean>;
@@ -35,6 +49,7 @@ export interface CommandContext {
 export interface CommandResult {
   output: string;
   exitCode: number;
+  isHalfDone?: boolean;
   summary?: string;
   nextBoard?: BoardHandle;
   deletedBoardId?: string;
@@ -52,6 +67,7 @@ export interface CommandSpec {
   minArgs?: number;
   needsBoard?: boolean;
   reachesOtherBoards?: boolean;
+  refusalInChain?: CommandResult;
   run: Command;
 }
 

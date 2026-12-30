@@ -12,11 +12,11 @@ Usage: arrange right|down [element-id ...] [/ element-id ...]
 Each part still flows the same way inside, so it is never one exact column or row.`,
   minArgs: 1,
   needsBoard: true,
-  run([direction, ...words], { board }) {
+  run([direction, ...words], ctx) {
     if (direction !== 'right' && direction !== 'down') return fail(`arrange: ${direction}: say right or down first`);
     const columns = words.join(' ').split(' / ').map((ids) => ids.split(' ').filter(Boolean));
     return refuseWithReason('arrange', async () => {
-      const names = await arrangeElements(board, direction, columns);
+      const names = await arrangeElements(ctx, direction, columns);
       const [way, first] = direction === 'right' ? ['Left to right', 'on the left'] : ['Top to bottom', 'on top'];
       const split = columns.length > 1 ? ` The first part is ${first}, and no part is one exact column or row.` : '';
       return succeed(

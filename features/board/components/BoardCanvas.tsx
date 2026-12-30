@@ -19,7 +19,7 @@ import { addEmojiRenderer } from '../plugins/add-emoji-renderer';
 import { addImageInteractions } from '../plugins/add-image-interactions';
 import { addTextRenderer } from '../plugins/add-text-renderer';
 import { withTextNormalization } from '../plugins/with-text-normalization';
-import { detachMissingShapes } from '../utils/bound-arrows';
+import { detachMissingShapes } from '@thinkix/board-tools/elements/bound-arrows';
 import { withBoardFocus } from '../plugins/with-board-focus';
 import { withTextTyping } from '../plugins/with-text-typing';
 import { withScribble } from '../plugins/scribble';
@@ -43,13 +43,9 @@ import { useOptionalSyncBus, type BoardElement, validateBoardElements, logger } 
 import { canDraw } from '@thinkix/file-utils';
 import { framesFirst } from '@thinkix/plait-utils';
 import { getBoardThemeMode } from '@thinkix/shared';
-import {
-  areBoardFontsLoaded,
-  loadBoardFonts,
-  redrawBoard,
-  syncElementsForBoardTheme,
-  THINKIX_MIND_THEME_COLORS,
-} from '../utils';
+import { THINKIX_MIND_THEME_COLORS } from '@thinkix/board-tools/elements/mind-theme';
+import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-elements';
+import { areBoardFontsLoaded, loadBoardFonts, redrawBoard } from '../utils';
 import { isField } from '../utils/keyboard';
 
 import '@/app/styles/plait-react-board.css';

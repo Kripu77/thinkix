@@ -5,7 +5,7 @@ import { useId } from 'react';
 import type { PendingDeletion } from '../hooks/use-agent-chat';
 import { useSyncing } from '@/features/sync/use-syncing';
 import { describeDeletion } from '@/features/sync/words';
-import { pluralize } from '../tools/commands/command';
+import { pluralize } from '@thinkix/board-tools/commands/command';
 
 type DeleteBoardCardProps = Pick<PendingDeletion, 'board' | 'answer'>;
 
