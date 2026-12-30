@@ -14,7 +14,7 @@ interface RichText extends BaseText {
   'font-size'?: string | number;
 }
 
-type MarkKey = 'bold' | 'italic' | 'underlined' | 'strike';
+export type TextMark = 'bold' | 'italic' | 'underlined' | 'strike';
 
 function isRichText(node: unknown): node is RichText {
   return (
@@ -27,7 +27,7 @@ function isRichText(node: unknown): node is RichText {
 
 function withLeafProperty(
   text: SlateElement,
-  key: MarkKey | 'color' | 'font-family' | 'font-size',
+  key: TextMark | 'color' | 'font-family' | 'font-size',
   value: string | true | null,
 ): SlateElement {
   return {
@@ -41,7 +41,7 @@ function withLeafProperty(
   };
 }
 
-function getMarkValue(text: SlateElement, mark: MarkKey): boolean | undefined {
+function getMarkValue(text: SlateElement, mark: TextMark): boolean | undefined {
   for (const child of text.children) {
     if (isRichText(child) && child[mark] === true) return true;
     if (isRichText(child) && child[mark] === false) return false;
@@ -75,7 +75,7 @@ function applyTextChange(
 
 export function applyTextMark(
   board: PlaitBoard,
-  mark: MarkKey,
+  mark: TextMark,
   elements: PlaitElement[] = getSelectedElements(board)
 ): void {
   applyTextChange(board, elements, (text) =>
@@ -111,7 +111,7 @@ export function getTextMarks(element: PlaitElement, board?: PlaitBoard): TextMar
   const text = getText(element, board);
   const leaves = Array.isArray(text?.children) ? text.children.filter(isRichText) : [];
   const lastValue = (key: 'color' | 'font-family' | 'font-size') => leaves.findLast((leaf) => leaf[key])?.[key];
-  const markValue = (mark: MarkKey) => (text ? getMarkValue(text, mark) : undefined);
+  const markValue = (mark: TextMark) => (text ? getMarkValue(text, mark) : undefined);
 
   return {
     bold: markValue('bold'),

@@ -17,13 +17,15 @@ export function InlinePopover({ label, trigger, testId, className, children }: I
     <Popover>
       <PopoverTrigger
         aria-label={label}
-        className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent max-sm:gap-1 max-sm:px-1 pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center"
+        className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center"
         data-testid={testId}
         title={label}
       >
         {trigger}
       </PopoverTrigger>
-      <PopoverContent className={cn(ATTACHED_ELEMENT_CLASS_NAME, 'z-[80]', className)}>{children}</PopoverContent>
+      <PopoverContent className={cn(ATTACHED_ELEMENT_CLASS_NAME, 'z-[80] w-72 pointer-coarse:w-79', className)} side="top">
+        {children}
+      </PopoverContent>
     </Popover>
   );
 }

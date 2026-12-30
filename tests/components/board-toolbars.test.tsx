@@ -9,10 +9,12 @@ import {
   duplicateElements,
   getSelectedElements,
   isDragging,
+  withOptions,
   type PlaitElement,
 } from '@plait/core';
 import { TooltipProvider } from '@thinkix/ui';
 import { useBoard } from '@plait-board/react-board';
+import { withScribble } from '@/features/board/plugins/scribble';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { CanvasModePanel } from '@/features/board/grid/components/CanvasModePanel';
 import { BoardToolbar } from '@/features/toolbar/components/BoardToolbar';
@@ -51,7 +53,7 @@ function select(...elements: PlaitElement[]) {
 }
 
 beforeEach(() => {
-  board = createBoard([]);
+  board = withScribble(withOptions(createBoard([])));
   board.undo = vi.fn();
   board.redo = vi.fn();
   select();
@@ -120,9 +122,33 @@ describe('ZoomToolbar', () => {
 });
 
 describe('SelectionToolbar', () => {
-  it('shows the new values when the selection or the element changes', () => {
+  const drawn = (type: string, fields = {}) => rectangle({ type, text: undefined, ...fields });
+  const text = rectangle({ shape: 'text' });
+  const arrow = drawn('arrow-line', { shape: 'straight', source: {}, target: {}, texts: [] });
+  const picture = drawn('image', { url: 'data:,' });
+
+  it.each([
+    ['mind node', [{ id: 'a', type: 'mind_child', fill: '#fff', strokeColor: '#000', data: { topic: { children: [{ text: 'Hi' }] } }, children: [] }], ['Style', 'Text']],
+    ['shape', [rectangle()], ['Style', 'Text']],
+    ['sticky note', [rectangle({ isStickyNote: true, fill: '#FFD700' })], ['Style', 'Text']],
+    ['text label', [text], ['Text']],
+    ['arrow', [arrow], ['Style', 'Line']],
+    ['scribble', [drawn('scribble')], ['Style']],
+    ['frame', [drawn('frame', { name: 'Frame 1', order: 'a0' })], ['Present from here', 'Frame options']],
+    ['picture', [picture], []],
+    ['shape and picture', [rectangle(), picture], ['Style', 'Text']],
+    ['text label and arrow', [text, arrow], ['Style', 'Text']],
+  ])('shows only what a %s can use', (_kind, elements, expected) => {
+    select(...(elements as PlaitElement[]));
+    render(<SelectionToolbar />, { wrapper: TooltipProvider });
+    const [, , ...names] = screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'));
+    expect(names).toEqual(expected);
+  });
+
+  it('shows the new values when the selection or the element changes', async () => {
     select(rectangle());
     const { rerender } = render(<SelectionToolbar />, { wrapper: TooltipProvider });
+    await userEvent.click(screen.getByRole('button', { name: 'Text' }));
     expect(screen.getByText('24')).toBeInTheDocument();
     select(rectangle({ text: { children: [{ text: 'Hi', 'font-size': '48' }] } }));
     rerender(<SelectionToolbar />);

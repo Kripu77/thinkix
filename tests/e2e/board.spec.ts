@@ -146,7 +146,7 @@ test('a shape can be moved, and recoloured from its toolbar', async ({ page }) =
   await drag(page, [600, 252], [650, 302]);
   await expect.poll(async () => (await savedBoards(page))[0].elements[0].points).not.toEqual(before.points);
 
-  await page.getByTestId('fill-button').click();
+  await page.getByRole('button', { name: 'Style', exact: true }).click();
   await page.locator('[data-testid^="color-swatch-"]').nth(3).click();
   await expect.poll(async () => (await savedBoards(page))[0].elements[0].fill).toMatch(/^#/);
 });
@@ -213,7 +213,7 @@ test('mind map text fills its node at any size', async ({ page }) => {
 
   await pickTool(page, 'Select');
   await page.keyboard.press(`${MOD}+a`);
-  await page.getByRole('button', { name: 'Font', exact: true }).click();
+  await page.getByTestId('selection-toolbar').getByRole('button', { name: 'Text' }).click();
   await page.getByRole('slider').press('End');
   await expect(page.locator('[data-slate-leaf]')).not.toHaveCSS('font-size', '18px');
   await expect.poll(misalignment).toBeLessThan(5);
@@ -300,7 +300,7 @@ test('hand-drawn style redraws what is already there, and turns back off', async
   await expect(text).toHaveCSS('font-family', /^"?Shantell Sans/);
 
   await page.mouse.click(600, 350);
-  await page.getByRole('button', { name: 'Font', exact: true }).click();
+  await page.getByTestId('selection-toolbar').getByRole('button', { name: 'Text' }).click();
   await page.getByRole('radio', { name: 'Code', exact: true }).click();
   await expect(text.locator('[data-slate-leaf]')).toHaveCSS('font-family', /^"JetBrains Mono"/);
   await toggle.click();
