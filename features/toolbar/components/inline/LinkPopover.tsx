@@ -42,6 +42,7 @@ function LinkField({ element }: { element: PlaitElement }) {
         aria-label="Address"
         autoCapitalize="none"
         autoComplete="off"
+        autoFocus
         className="min-w-0 flex-1"
         defaultValue={url}
         inputMode="url"
