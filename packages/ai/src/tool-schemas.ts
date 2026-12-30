@@ -1,10 +1,14 @@
 import { z } from 'zod';
 import { LANGUAGE_GUIDE } from 'thinkix-dsl';
 
-const draw = {
-  description: `Draw on the current board in the board language. Each line appears on the board as you write it, and the board does the layout, so never write positions.
+export const describeDraw = (opening: string) => `${opening}
 
-${LANGUAGE_GUIDE}`,
+${LANGUAGE_GUIDE}`;
+
+const draw = {
+  description: describeDraw(
+    'Draw on the current board in the board language. Each line appears on the board as you write it, and the board does the layout, so never write positions.',
+  ),
   parameters: z.object({
     drawing: z.string().describe('The drawing in the board language, with real line breaks'),
   }),

@@ -45,6 +45,10 @@ Draw a frame around each part of the board, then press Present. Thinkix shows th
 
 Send a link, and other people can edit the board with you. You see their cursors move. Anyone on the board can pin a comment, reply and resolve it. Comments also work on a board you have not shared, and other people see them once you share it.
 
+### Connect your own agent
+
+Claude Code, Codex, Cursor and other agents that support MCP can read, draw on and edit your shared boards. Open **Connect an agent** in the menu and follow the steps for yours. Then press **Connect**. It can use every board you share, now or later, and make new ones. Boards that are only in your browser stay private. Anyone on the board can undo an agent's last change for 24 hours.
+
 ### Use it on a phone
 
 On a small screen the tools move into bars at the top and bottom. The assistant and the templates open over the board.
@@ -100,6 +104,7 @@ cp .env.example .env.local
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Pro payments through Stripe. The second one checks that a payment event really came from Stripe. |
 | `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`, `STRIPE_PORTAL_CONFIGURATION` | Ids of the two Pro prices and the billing page. `bun scripts/set-up-stripe.ts` creates them once and prints them. |
 | `PRO_OPEN` | `true` sells Pro and gives it to people who pay. Leave it empty to keep Pro hidden. It is read when the app is built. |
+| `MCP_OPEN` | `true` lets people connect their own agents at `/api/mcp`. It also needs sign-in, Redis and `LIVEBLOCKS_SECRET_KEY`. Leave it empty to keep it hidden. It is read when the app is built. |
 | `VISITOR_SECRET` | Signs the cookie that identifies a visitor. In production, the assistant and shared boards both need one of at least 32 characters (`openssl rand -base64 32`). If you change it, every visitor counts as a new one. |
 | `LIVEBLOCKS_SECRET_KEY` | Turns on shared boards. |
 | `EXA_API_KEY` | Lets the assistant search the web. |
@@ -165,12 +170,15 @@ thinkix/
 ├── app/                     # Pages, styles and API routes
 │   └── api/
 │       ├── agent/           # Streams the assistant's replies
+│       ├── agents/          # Boards for people's own agents
+│       ├── mcp/             # The MCP server
 │       └── collaboration/   # Creates Liveblocks tokens
 ├── features/
 │   ├── agent/               # Assistant pane, its board commands and live drawing
 │   ├── board/               # Canvas, plugins and grid
 │   ├── collaboration/       # Sharing, rooms and cursors
 │   ├── comments/            # Pins, threads and the comment list
+│   ├── connected-agents/    # Agents dialog, consent page and notices
 │   ├── dialogs/             # Mermaid and Markdown import
 │   ├── frames/              # Frames and the frame list
 │   ├── present/             # Present mode

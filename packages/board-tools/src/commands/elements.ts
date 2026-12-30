@@ -58,9 +58,7 @@ export const ls: CommandSpec = {
 Usage: ls [options]
   ls          list elements in current board
   ls --page <n>    the next 100 elements
-  ls /        list all boards
-  ls /templates    list the templates
-  ls -a       list all boards`,
+  ls /        list all boards`,
   run(args, ctx) {
     if (args.includes('/') || args.includes('-a')) return listBoards(ctx);
     if (!ctx.currentBoardId) return fail('ls: not in a board. Use cd <board> first.');
@@ -79,8 +77,7 @@ Usage: ls [options]
 
 export const cat: CommandSpec = {
   help: `cat — read element details
-Usage: cat <element-id> [element-id ...]
-  cat --image <element-id> [element-id ...]    see the pictures too`,
+Usage: cat <element-id> [element-id ...]`,
   minArgs: 1,
   needsBoard: true,
   async run(args, { board, readImage }) {
@@ -193,13 +190,12 @@ Examples:
 };
 
 export const cp: CommandSpec = {
-  help: `cp — duplicate an element, or put a template on the open board
-Usage: cp <element-id>
-  cp /templates/<group>/<name> <id>="new words" ...`,
+  help: `cp — duplicate an element
+Usage: cp <element-id>`,
   minArgs: 1,
   needsBoard: true,
   run([reference, ...rest], ctx) {
-    if (rest.length > 0) return fail('cp: takes one thing and puts it on the open board. For another board, use cd or mkdir first');
+    if (rest.length > 0) return fail('cp: takes one thing and puts it on the same board');
     const match = findElement(ctx.board.children, reference);
     if (!match) return fail(`cp: ${reference}: No such element`);
 

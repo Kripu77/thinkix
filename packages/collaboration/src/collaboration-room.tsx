@@ -22,7 +22,7 @@ import { usePresenters } from './hooks/use-presenters';
 import { readPresence, type Presenting } from './presence';
 import type { Presenter } from './presenters';
 import type { BoardElement, CollaborationUser } from './types';
-import { getColor, getOrCreateName, storeName, toUser } from './user-identity';
+import { getColor, getOrCreateName, isAgent, storeName, toUser } from './user-identity';
 
 const PRESENCE_THROTTLE_MS = 50;
 const NOT_CONFIGURED = 501;
@@ -165,7 +165,10 @@ function RoomSession({ name, databaseName, renameUser, onSession, onError, child
     shallow,
   );
   const peers = useMemo(
-    () => sentByOthers.map(([connectionId, { id, ...presence }]) => ({ connectionId, id, ...readPresence(presence) })),
+    () =>
+      sentByOthers
+        .filter(([, { id }]) => !isAgent(id))
+        .map(([connectionId, { id, ...presence }]) => ({ connectionId, id, ...readPresence(presence) })),
     [sentByOthers],
   );
   const others = useMemo(() => peers.flatMap(({ id, name }) => toUser(id, name) ?? []), [peers]);

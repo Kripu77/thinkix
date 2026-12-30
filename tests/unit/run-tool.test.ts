@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createBoard, idCreator, withHistory, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
 import { withDraw } from '@plait/draw';
 import { executeRun, type RunOptions } from '@/features/agent/tools/run-tool';
+import { executeRun as runTool } from '@thinkix/board-tools/run-tool';
 import { parseChain, parseCommand } from '@thinkix/board-tools/chain-parser';
 import { getElementText } from '@thinkix/board-tools/serializer';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
@@ -378,7 +379,7 @@ describe('command chains', () => {
     ['cat nope && rm a ; rm b', ['a']],
     ['pwd || rm a && rm b', ['a']],
     ['cat nope || rm a && rm b', []],
-    ['nope ; rm a', ['b']],
+    ['rm a ; nope', ['a', 'b']],
     ['cat nope &&\nrm a\nrm b', ['a']],
   ])('%s leaves %j', async (command, remaining) => {
     const board = createTestBoard([shape('a'), shape('b')]);
@@ -390,6 +391,15 @@ describe('command chains', () => {
     const output = await run('rm nope ; rm a', createTestBoard([shape('a')]));
     expect(output.text).toContain('rm: nope: No such element');
     expect(output.text).toContain('Removed 1 element');
+  });
+
+  it('stops when a chain takes too long, and says it is half done', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const slow = { help: '', run: () => ({ output: 'done', exitCode: vi.setSystemTime(Date.now() + 600) && 0 }) };
+    const output = await runTool('slow ; slow ; slow', {
+      board: createTestBoard(), currentBoardId: 'board-1', currentBoardName: '', commands: { slow }, maxDuration: 1000, runElk: vi.fn(),
+    }).finally(() => vi.useRealTimers());
+    expect(output).toMatchObject({ exitCode: 1, isHalfDone: true, text: expect.stringMatching(/^done\ndone\n\[error\] stopped here/) });
   });
 
   it.each([

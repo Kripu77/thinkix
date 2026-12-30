@@ -45,7 +45,7 @@ async function exchangeBoard(accountId: string, boardId: string): Promise<void> 
 }
 
 async function dropDeletedBoard(boardId: string): Promise<void> {
-  if (await whileClosed(boardId, () => removeSentBoard(boardId))) return;
+  if (await whileClosed(boardId, () => removeSentBoard(boardId, true))) return;
   const kept = await keepDeletedBoard(boardId);
   if (!kept) return;
   toast(`“${kept.before}” was deleted on another device`, { description: `Your copy stays here as “${kept.name}”.` });

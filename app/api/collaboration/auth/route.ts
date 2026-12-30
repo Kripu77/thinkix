@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Liveblocks } from '@liveblocks/node';
 import { z } from 'zod';
 import { resolveVisitor } from '../../visitor';
+import { roomIdSchema } from '../room-id';
 
-const requestSchema = z.object({ room: z.string().regex(/^[\w-]{1,128}$/) });
+const requestSchema = z.object({ room: roomIdSchema });
 
 const refuse = (status: number, error: string) => NextResponse.json({ error }, { status });
 

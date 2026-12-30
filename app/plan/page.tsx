@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ConnectGitHub, DeleteAccount, SignInButton } from '@/features/account';
 import { Backdrop } from '@/features/backdrop';
+import { ConnectedApps } from '@/features/connected-agents';
 import { CurrentPlan } from '@/features/pro/CurrentPlan';
 import { CloudSync, SyncCard } from '@/features/sync';
 import { PlanPage } from '@/features/usage/PlanPage';
@@ -17,6 +18,7 @@ export default function Plan() {
           <>
             <CurrentPlan />
             <SyncCard />
+            <ConnectedApps />
           </>
         }
         account={

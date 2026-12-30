@@ -9,6 +9,7 @@ import {
   detachRooms,
   findRooms,
   getRoomDatabaseName,
+  rememberDeletedRooms,
   removeBoardRows,
   roomKey,
   type Board,
@@ -50,7 +51,7 @@ interface BoardActions {
   switchBoard: (id: string) => Promise<Board | null>;
   linkRoom: (roomId: string, boardId: string) => Promise<void>;
   markRoomFilled: (roomId: string) => Promise<void>;
-  openRoomBoard: (roomId: string) => Promise<RoomBoard>;
+  openRoomBoard: (roomId: string, name?: string) => Promise<RoomBoard>;
   setOpenRoom: (openRoom: BoardState['openRoom']) => void;
   deleteBoard: (id: string) => Promise<Board | null>;
   renameBoard: (id: string, name: string) => Promise<void>;
@@ -192,7 +193,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   },
 
   linkRoom: async (roomId, boardId) => {
-    await db.metadata.put({ key: roomKey(roomId), value: boardId, isUnfilled: true });
+    await db.metadata.put({ key: roomKey(roomId), value: boardId, isUnfilled: true, openedAt: Date.now() });
   },
 
   markRoomFilled: async (roomId) => {
@@ -201,15 +202,18 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
   setOpenRoom: (openRoom) => set({ openRoom }),
 
-  openRoomBoard: async (roomId) => {
+  openRoomBoard: async (roomId, name = 'Shared board') => {
     const { roomBoard, isUnfilled } = await db.transaction('rw', db.boards, db.metadata, async () => {
       const link = await db.metadata.get(roomKey(roomId));
       const linked = link && !link.isDetached && (await db.boards.get(link.value));
-      if (linked) return { roomBoard: linked, isUnfilled: link.isUnfilled === true };
+      if (linked) {
+        await db.metadata.update(link.key, { openedAt: Date.now() });
+        return { roomBoard: linked, isUnfilled: link.isUnfilled === true };
+      }
 
-      const newBoard = createEmptyBoard(await createFreeName('Shared board'));
+      const newBoard = createEmptyBoard(await createFreeName(name));
       await db.boards.add(newBoard);
-      await db.metadata.put({ key: roomKey(roomId), value: newBoard.id, isJoined: true });
+      await db.metadata.put({ key: roomKey(roomId), value: newBoard.id, isJoined: true, openedAt: Date.now() });
       return { roomBoard: newBoard, isUnfilled: false };
     });
 
@@ -235,6 +239,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     const links = await db.transaction('rw', BOARD_TABLES, async () => {
       const mark = await db.syncMarks.get(id);
       const roomLinks = await removeBoardRows(id);
+      await rememberDeletedRooms(roomLinks);
       if (mark && mark.accountId === (await readSyncAccount())) await db.syncMarks.put({ ...mark, isDeleted: true });
       return roomLinks;
     });

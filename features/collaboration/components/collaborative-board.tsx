@@ -21,6 +21,7 @@ import { WarningIcon } from '@phosphor-icons/react';
 import { useAccountName } from '@/features/account';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { CommentRoom } from '@/features/comments';
+import { AgentNotices } from '@/features/connected-agents';
 import { TalkLaser, useIsInTalk } from '@/features/present';
 import { useCursorVisibility } from '../cursor-store';
 import { showShareProblem } from '../share-link';
@@ -154,7 +155,7 @@ interface CollaborativeBoardProps {
 
 export function CollaborativeBoard({ roomId, area, children }: CollaborativeBoardProps) {
   const accountName = useAccountName();
-  const room = area && createPortal(
+  const room = area && roomId && createPortal(
     <CollaborationErrorBoundary>
       <BoardSync />
       <OwnCursor />
@@ -162,6 +163,7 @@ export function CollaborativeBoard({ roomId, area, children }: CollaborativeBoar
       <TalkLaser />
       <OfflineWarning />
       <CommentRoom />
+      <AgentNotices roomId={roomId} />
     </CollaborationErrorBoundary>,
     area,
   );

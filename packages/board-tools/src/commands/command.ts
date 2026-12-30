@@ -6,7 +6,8 @@ import type { TemplateSource } from '../folders/templates';
 export interface BoardDirectory {
   id: string;
   name: string;
-  elementCount: number;
+  elementCount?: number;
+  kind?: string;
 }
 
 export interface BoardHandle {

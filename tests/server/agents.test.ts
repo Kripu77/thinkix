@@ -1,0 +1,477 @@
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { BoardElement } from '@thinkix/collaboration';
+import { BoardDoc } from '@thinkix/collaboration/board-doc';
+import { readAgentRequest } from '@/features/account/agent-request';
+import { GET as authGet, POST as authPost } from '@/app/api/auth/[...all]/route';
+import { GET as wellKnown } from '@/app/.well-known/[...path]/route';
+import { GET as status } from '@/app/api/agents/route';
+import { POST as openMade } from '@/app/api/agents/open/route';
+import { DELETE as disconnect } from '@/app/api/agents/apps/route';
+import { DELETE as withdraw, POST as shareAll } from '@/app/api/agents/boards/route';
+import { POST as readLastChange } from '@/app/api/agents/last-change/route';
+import { POST as undo } from '@/app/api/agents/undo/route';
+import { POST as mcp } from '@/app/api/mcp/route';
+import { oauthConsent, oauthRefreshToken, user } from '@/app/api/db/auth-schema';
+import { agentBoards } from '@/app/api/db/agent-schema';
+import { connectDatabase } from '@/app/api/db/client';
+import { FakeLiveblocks, FakeRedis } from '../__utils__/fake-services';
+
+const ORIGIN = 'http://localhost:3000';
+const APP_ID = 'https://made-up.example/client.json';
+const APP_RETURN = 'http://127.0.0.1:4100/callback';
+const ALL_SCOPES = 'boards:read boards:edit offline_access';
+
+const { redis, calls } = vi.hoisted(() => ({
+  redis: { current: undefined as unknown },
+  calls: new Map<string, number>(),
+}));
+
+vi.mock('@/app/api/allowance', () => ({ clearPerson: vi.fn() }));
+vi.mock('@/app/api/redis', () => ({ connectRedis: () => redis.current, redisPrefix: (kind: string) => kind }));
+vi.mock('@upstash/ratelimit', () => ({
+  Ratelimit: class {
+    static fixedWindow = (amount: number) => amount;
+    constructor(private config: { limiter: number; prefix: string }) {}
+    async limit(id: string) {
+      const key = `${this.config.prefix}:${id}`;
+      calls.set(key, (calls.get(key) ?? 0) + 1);
+      return { success: calls.get(key)! <= this.config.limiter };
+    }
+  },
+}));
+vi.mock('@better-auth/cimd/node', () => ({
+  fetchClientMetadataResource: async () =>
+    Response.json({
+      client_id: APP_ID,
+      client_name: 'Made-up\nApp',
+      redirect_uris: [APP_RETURN],
+      token_endpoint_auth_method: 'none',
+      grant_types: ['authorization_code', 'refresh_token'],
+      response_types: ['code'],
+    }),
+}));
+
+const liveblocks = new FakeLiveblocks();
+const profile = { id: '', email: '' };
+
+async function answerOutside(input: string | URL | Request, init?: RequestInit): Promise<Response> {
+  const url = input instanceof Request ? input.url : String(input);
+  const github: Record<string, unknown> = {
+    'https://github.com/login/oauth/access_token': { access_token: 'token', token_type: 'bearer' },
+    'https://api.github.com/user': { id: profile.id, login: 'sam', email: profile.email },
+    'https://api.github.com/user/emails': [{ email: profile.email, verified: true, primary: true }],
+  };
+  return url in github ? Response.json(github[url]) : liveblocks.answer(input, init);
+}
+
+const readCookies = (response: Response) => response.headers.getSetCookie().map((cookie) => cookie.split(';')[0]).join('; ');
+
+const createRequest = (path: string, body?: object, cookie = '') =>
+  new Request(`${ORIGIN}${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: { 'Content-Type': 'application/json', origin: ORIGIN, cookie },
+    body: body && JSON.stringify(body),
+  });
+
+async function logIn(scope = ALL_SCOPES) {
+  const verifier = randomBytes(32).toString('base64url');
+  const asked = new URLSearchParams({
+    client_id: APP_ID,
+    redirect_uri: APP_RETURN,
+    response_type: 'code',
+    scope: ALL_SCOPES,
+    state: 'app-state',
+    resource: `${ORIGIN}/api/mcp`,
+    code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+    code_challenge_method: 'S256',
+  });
+  const sentToSignIn = await authGet(createRequest(`/api/auth/oauth2/authorize?${asked}`));
+  const signInPage = new URL(sentToSignIn.headers.get('location')!, ORIGIN);
+  const signInQuery = readAgentRequest(`${signInPage.search}&utm_source=added`);
+
+  const started = await authPost(
+    createRequest('/api/auth/sign-in/social', { provider: 'github', callbackURL: '/', oauth_query: signInQuery }),
+  );
+  const state = new URL((await started.json()).url).searchParams.get('state');
+  const callback = createRequest(`/api/auth/callback/github?code=code&state=${state}`, undefined, readCookies(started));
+  callback.headers.set('accept', 'text/html');
+  const back = await authGet(callback);
+  const consentPage = new URL(back.headers.get('location')!, ORIGIN);
+  const cookie = readCookies(back);
+
+  const agreed = await authPost(
+    createRequest('/api/auth/oauth2/consent', { accept: true, scope, oauth_query: readAgentRequest(consentPage.search) }, cookie),
+  );
+  const returned = new URL((await agreed.json()).url);
+  const exchanged = await authPost(
+    new Request(`${ORIGIN}/api/auth/oauth2/token`, {
+      method: 'POST',
+      body: new URLSearchParams({
+        grant_type: 'authorization_code',
+        client_id: APP_ID,
+        redirect_uri: APP_RETURN,
+        code: returned.searchParams.get('code')!,
+        code_verifier: verifier,
+        resource: `${ORIGIN}/api/mcp`,
+      }),
+    }),
+  );
+  const tokens = await exchanged.json();
+  return { signInPage, consentPage, cookie, token: tokens.access_token as string, tokens };
+}
+
+async function connect(token: string, options: ConstructorParameters<typeof Client>[1] = {}) {
+  const client = new Client({ name: 'test', version: '1.0.0' }, options);
+  const fetchRoute = async (input: string | URL | Request, init?: RequestInit) => {
+    const request = new Request(input, init);
+    return request.method === 'POST' ? mcp(request) : new Response(null, { status: 405 });
+  };
+  const requestInit = { headers: { authorization: `Bearer ${token}` } };
+  await client.connect(new StreamableHTTPClientTransport(new URL(`${ORIGIN}/api/mcp`), { fetch: fetchRoute, requestInit }));
+  const call = async (name: string, input: Record<string, unknown>) => {
+    const { content, isError } = await client.callTool({ name, arguments: input });
+    return { text: (content as { text: string }[]).map(({ text }) => text).join('\n'), isError: Boolean(isError) };
+  };
+  return { client, call };
+}
+
+const shape = (id: string, changes: Partial<BoardElement> = {}): BoardElement => ({
+  id,
+  type: 'geometry',
+  shape: 'rectangle',
+  points: [[0, 0], [100, 60]],
+  text: { children: [{ text: id }] },
+  ...changes,
+});
+
+function openRoom(elements: BoardElement[]): { roomId: string; doc: BoardDoc } {
+  const doc = new BoardDoc();
+  doc.seedIfNew(elements, { themeColorMode: 'default' } as never);
+  const roomId = `room-${randomUUID()}`;
+  liveblocks.rooms.set(roomId, doc.ydoc);
+  return { roomId, doc };
+}
+
+async function share(cookie: string, elements: BoardElement[], name = 'Plan') {
+  const room = openRoom(elements);
+  await shareAll(createRequest('/api/agents/boards', { boards: [{ roomId: room.roomId, name }], personName: 'Quiet Otter' }, cookie));
+  const [{ id }] = await connectDatabase().select().from(agentBoards).where(eq(agentBoards.roomId, room.roomId));
+  return { ...room, id };
+}
+
+const idsOf = (doc: BoardDoc) => doc.read().map(({ id }) => id);
+
+describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
+  beforeAll(() => {
+    vi.stubEnv('DATABASE_URL', process.env.TEST_DATABASE_URL);
+    vi.stubEnv('BETTER_AUTH_SECRET', 'only-for-tests-only-for-tests-only-for-tests');
+    vi.stubEnv('BETTER_AUTH_URL', ORIGIN);
+    vi.stubEnv('LIVEBLOCKS_SECRET_KEY', 'sk_test');
+    for (const name of ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET']) vi.stubEnv(name, name);
+    vi.stubEnv('MCP_OPEN', 'true');
+    vi.stubGlobal('fetch', answerOutside);
+  });
+
+  beforeEach(() => {
+    redis.current = new FakeRedis();
+    calls.clear();
+    liveblocks.events.length = 0;
+    liveblocks.presence.length = 0;
+    Object.assign(profile, { id: String(Math.floor(Math.random() * 1e12)), email: `${randomUUID()}@example.com` });
+  });
+
+  afterAll(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it('tells an app how to log in', async () => {
+    const refused = await mcp(createRequest('/api/mcp', {}));
+    expect(refused.status).toBe(401);
+    const challenge = refused.headers.get('www-authenticate')!;
+    expect(challenge).toContain(`scope="${ALL_SCOPES}"`);
+    const resourceUrl = /resource_metadata="([^"]+)"/.exec(challenge)![1];
+    const resource = await (await wellKnown(new Request(resourceUrl))).json();
+    expect(resource).toMatchObject({ resource: `${ORIGIN}/api/mcp` });
+
+    const { origin, pathname } = new URL(resource.authorization_servers[0]);
+    const server = await (await wellKnown(new Request(`${origin}/.well-known/oauth-authorization-server${pathname}`))).json();
+    expect(server.client_id_metadata_document_supported).toBe(true);
+    expect(server.token_endpoint_auth_methods_supported).toEqual(expect.arrayContaining(['none', 'private_key_jwt']));
+    expect(server.registration_endpoint).toBeUndefined();
+  });
+
+  it('logs an app in through GitHub, and lets a read only one do no more than read', async () => {
+    const { signInPage, consentPage, cookie, token } = await logIn('boards:read offline_access');
+    expect(signInPage.pathname).toBe('/sign-in');
+    expect(consentPage.pathname).toBe('/consent');
+    const { id, doc } = await share(cookie, [shape('a')]);
+
+    const { client, call } = await connect(token);
+    expect((await client.listTools()).tools.map(({ name }) => name)).toEqual(['read']);
+    expect((await call('read', { board: id, command: 'ls' })).text).toContain('shape:a');
+    for (const command of ['ls && rm a', 'ls && echo hi >> comments/x/y']) {
+      expect(await call('read', { board: id, command })).toMatchObject({
+        isError: true,
+        text: expect.stringContaining('nothing was run\nAvailable commands: ls, cat, grep'),
+      });
+    }
+    await expect(call('run', { board: id, command: 'rm a' })).rejects.toThrow();
+    await expect(call('draw', { board: id, drawing: 'flow\n  b: B' })).rejects.toThrow();
+    expect(idsOf(doc)).toEqual(['a']);
+  });
+
+  it.each([
+    ['today’s', { versionNegotiation: { mode: 'auto' } } as const],
+    ['the older', {}],
+  ])('reads, draws and changes a board for a client on %s version', async (_, options) => {
+    const { cookie, token } = await logIn();
+    const { roomId, id, doc } = await share(cookie, [shape('a')]);
+    const { client, call } = await connect(token, options);
+    const { tools } = await client.listTools();
+    expect(tools.map(({ name, annotations }) => [name, annotations?.readOnlyHint, annotations?.destructiveHint])).toEqual([
+      ['read', true, undefined],
+      ['draw', false, false],
+      ['run', false, true],
+    ]);
+    expect(JSON.stringify(tools)).not.toMatch(/\bcd\b|--image|\/templates|ls -a/);
+
+    const results = [
+      await call('read', { command: 'ls /' }),
+      await call('draw', { board: 'Plan', drawing: 'flow right\n  web: Web app\n  db: Orders\n  web -> db: Reads' }),
+      await call('run', { board: id, command: 'patch a text="Said \\"hi\\"" && touch sticky "Note"' }),
+      await call('read', { board: id, command: 'ls' }),
+    ];
+    expect(results.map(({ isError }) => isError)).toEqual([false, false, false, false]);
+    expect(results[0].text).toContain(`/Plan/ (shared, id: ${id})`);
+    expect(results[3].text).toContain('"Said \\"hi\\""');
+    expect(JSON.stringify(results)).not.toContain(roomId);
+    expect(doc.read()).toHaveLength(5);
+
+    const [drawn, changed] = liveblocks.events;
+    expect(drawn).toMatchObject({ type: 'agent-changed', appName: 'Made-up App', changedCount: 0, removedCount: 0 });
+    expect(drawn.added).toHaveLength(3);
+    expect(changed).toMatchObject({ changedCount: 1, removedCount: 0 });
+    expect(liveblocks.presence[0]).toMatchObject({
+      userId: expect.stringMatching(/^agent_/),
+      data: { name: 'Quiet Otter’s Made-up App' },
+    });
+  });
+
+  it('keeps an agent out of boards that are withdrawn, someone else’s, or not yet online', async () => {
+    const owner = await logIn();
+    const theirs = await share(owner.cookie, [shape('secret')], 'Theirs');
+    Object.assign(profile, { id: String(Math.floor(Math.random() * 1e12)), email: `${randomUUID()}@example.com` });
+    const { cookie, token } = await logIn();
+    const { call } = await connect(token);
+    expect((await call('read', { command: 'ls /' })).text).toContain('no shared boards yet');
+
+    const own = await share(cookie, [shape('a')], 'Mine');
+    for (const board of [theirs.id, theirs.roomId, 'Theirs']) {
+      expect(await call('read', { board, command: 'ls' })).toMatchObject({ isError: true, text: expect.stringContaining('No such board') });
+    }
+    expect((await call('read', { board: 'Mine', command: 'ls' })).isError).toBe(false);
+    liveblocks.rooms.delete(own.roomId);
+    const offline = await call('read', { board: 'Mine', command: 'ls' });
+    expect(offline.text).toContain('open it once');
+    expect(offline.text).not.toContain(own.roomId);
+
+    const withdrawn = await withdraw(createRequest('/api/agents/boards', { roomIds: [own.roomId, theirs.roomId] }, cookie));
+    expect(await withdrawn.json()).toEqual({ removedIds: [own.roomId] });
+    expect((await (await connect(owner.token)).call('read', { command: 'ls /' })).text).toContain('Theirs');
+    expect((await call('run', { board: own.id, command: 'rm a' })).isError).toBe(true);
+  });
+
+  it('makes a board, lets the agent draw on it at once, and opens it only for its owner', async () => {
+    const { cookie, token } = await logIn();
+    const { call } = await connect(token);
+    expect((await call('run', { command: 'touch sticky "x"' })).text).toContain('Say which board');
+
+    const before = new Set(liveblocks.rooms.keys());
+    const made = await call('run', { command: 'mkdir "Launch plan"' });
+    const id = /\/open\/(\w+)/.exec(made.text)![1];
+    const [roomId] = [...liveblocks.rooms.keys()].filter((room) => !before.has(room));
+    expect(made).toMatchObject({ isError: false, text: expect.stringContaining('"Launch plan"') });
+    expect(made.text).not.toContain(roomId);
+    expect((await call('draw', { board: id, drawing: 'flow\n  one: One' })).isError).toBe(false);
+    expect(await (await openMade(createRequest('/api/agents/open', { id }, cookie))).json()).toEqual({ roomId, name: 'Launch plan' });
+
+    expect((await call('run', { command: 'mkdir Q1 - Q2' })).text).toContain('Made the board "Q1 - Q2"');
+    const inChain = await call('run', { board: id, command: 'mkdir Two && touch sticky "x"' });
+    expect(inChain).toMatchObject({ isError: true, text: expect.stringContaining('a call of its own') });
+    expect((await call('run', { command: 'mkdir --help' })).text).toContain('Usage: mkdir');
+    for (const name of Array(8).fill('More')) await call('run', { command: `mkdir ${name}` });
+    expect(await call('run', { command: 'mkdir Eleven' })).toMatchObject({ isError: true, text: expect.stringContaining('10 boards in a day') });
+
+    Object.assign(profile, { id: String(Math.floor(Math.random() * 1e12)), email: `${randomUUID()}@example.com` });
+    const stranger = await logIn();
+    expect((await openMade(createRequest('/api/agents/open', { id }, stranger.cookie))).status).toBe(404);
+    expect((await openMade(createRequest('/api/agents/open', { id }))).status).toBe(401);
+    expect((await (await connect(stranger.token)).call('read', { command: 'ls /' })).text).toContain('no shared boards yet');
+  });
+
+  it('stops a disconnected app at once, though its token still works', async () => {
+    const { cookie, token, tokens } = await logIn();
+    const { apps } = await (await status(createRequest('/api/agents', undefined, cookie))).json();
+    expect(apps).toEqual([expect.objectContaining({ id: APP_ID, name: 'Made-up App', canEdit: true })]);
+    const { client } = await connect(token);
+
+    await disconnect(createRequest('/api/agents/apps', { id: APP_ID }, cookie));
+    await expect(client.listTools()).rejects.toThrow();
+    const { roomId } = openRoom([]);
+    await shareAll(createRequest('/api/agents/boards', { boards: [{ roomId, name: 'Later' }], personName: 'Sam' }, cookie));
+    expect(await connectDatabase().select().from(agentBoards).where(eq(agentBoards.roomId, roomId))).toEqual([]);
+    const refreshed = await authPost(
+      new Request(`${ORIGIN}/api/auth/oauth2/token`, {
+        method: 'POST',
+        body: new URLSearchParams({ grant_type: 'refresh_token', client_id: APP_ID, refresh_token: tokens.refresh_token }),
+      }),
+    );
+    expect(refreshed.status).toBeGreaterThanOrEqual(400);
+  });
+
+  it('saves nothing for a change that is too big, goes too far, or cannot be undone', async () => {
+    const { cookie, token } = await logIn();
+    const many = Array.from({ length: 51 }, (_, index) => shape(`s${index}`));
+    const { doc } = await share(cookie, many);
+    const { call } = await connect(token);
+
+    const tooMany = await call('run', { board: 'Plan', command: `rm ${idsOf(doc).join(' ')}` });
+    expect(tooMany).toMatchObject({ isError: true, text: expect.stringContaining('at most 50') });
+    const tooBig = await call('run', { board: 'Plan', command: 'touch sticky "x" && rm s0 && nope' });
+    expect(tooBig).toMatchObject({ isError: true, text: expect.stringContaining('nothing was run') });
+    const tooLong = await call('run', { board: 'Plan', command: 'cp s0;'.repeat(101) });
+    expect(tooLong).toMatchObject({ isError: true, text: expect.stringContaining('at most 100 commands') });
+    expect(idsOf(doc)).toHaveLength(51);
+
+    (redis.current as FakeRedis).isDown = true;
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect((await call('run', { board: 'Plan', command: 'rm s0' })).isError).toBe(true);
+    expect(JSON.stringify(logged.mock.calls)).not.toContain('secret-value');
+    logged.mockRestore();
+    expect(idsOf(doc)).toHaveLength(51);
+  });
+
+  it('allows 20 changes a minute', async () => {
+    const { cookie, token } = await logIn();
+    await share(cookie, [shape('a')]);
+    const { call } = await connect(token);
+    for (const command of Array(20).fill('grep x')) await call('run', { board: 'Plan', command });
+    expect(await call('run', { board: 'Plan', command: 'rm a' })).toMatchObject({ isError: true, text: expect.stringContaining('20 writes') });
+    expect((await call('read', { board: 'Plan', command: 'ls' })).isError).toBe(false);
+  });
+
+  it('keeps two drawings sent together apart, and what a person did meanwhile', async () => {
+    const { cookie, token } = await logIn();
+    const { doc } = await share(cookie, [shape('a')]);
+    const { call } = await connect(token);
+    const draw = () => call('draw', { board: 'Plan', drawing: 'flow\n  one: One' });
+    const both = Promise.all([draw(), draw()]);
+    doc.markShown(doc.read());
+    doc.write([...doc.read(), shape('person')]);
+    await both;
+
+    const drawn = doc.read().filter(({ id }) => id !== 'a' && id !== 'person');
+    expect(drawn).toHaveLength(2);
+    expect(drawn[0].points).not.toEqual(drawn[1].points);
+    expect(idsOf(doc)).toContain('person');
+  });
+
+  it('saves nothing over a shape someone changed meanwhile', async () => {
+    const { cookie, token } = await logIn();
+    const { doc } = await share(cookie, [shape('a'), shape('b')]);
+    const { call } = await connect(token);
+    const patch = { board: 'Plan', command: 'patch a text="Agent"' };
+    const moveDuringLoad = (id: string) =>
+      vi.spyOn(liveblocks, 'answer').mockImplementationOnce(async (input, init) => {
+        const loaded = await answerAsUsual(input, init);
+        doc.markShown(doc.read());
+        doc.write(doc.read().map((element) => (element.id === id ? { ...element, points: [[500, 0], [600, 60]] } : element)));
+        return loaded;
+      });
+    const answerAsUsual = liveblocks.answer;
+
+    moveDuringLoad('a');
+    expect(await call('run', patch)).toMatchObject({ isError: true, text: expect.stringContaining('Nothing was saved') });
+    expect(doc.read()[0]).toMatchObject({ points: [[500, 0], [600, 60]], text: { children: [{ text: 'a' }] } });
+
+    moveDuringLoad('b');
+    expect(await call('run', patch)).toMatchObject({ isError: false });
+    expect(doc.read().map(({ points }) => points![0])).toEqual([[500, 0], [500, 0]]);
+  });
+
+  it('undoes the last change, but not what someone changed since', async () => {
+    const { cookie, token } = await logIn();
+    const frame = { id: 'f', type: 'frame', name: 'One', order: 'a0', points: [[-50, -50], [400, 400]] } as BoardElement;
+    const arrow = {
+      id: 'arrow', type: 'arrow-line', shape: 'straight', texts: [], opacity: 1, points: [[100, 30], [200, 30]],
+      source: { boundId: 'a', connection: [1, 0.5], marker: 'none' }, target: { boundId: 'b', connection: [0, 0.5], marker: 'arrow' },
+    } as unknown as BoardElement;
+    const inFrame = [shape('a', { frameId: 'f' }), shape('b', { frameId: 'f', points: [[200, 0], [300, 60]] })];
+    const { roomId, doc } = await share(cookie, [frame, ...inFrame, arrow, shape('c')]);
+    const before = structuredClone(doc.read());
+    const { call } = await connect(token);
+    const undoLast = async () => {
+      const { change } = await (await readLastChange(createRequest('/api/agents/last-change', { roomId }))).json();
+      return undo(createRequest('/api/agents/undo', { roomId, changeId: change.id }));
+    };
+
+    await call('run', { board: 'Plan', command: 'rm f a && patch c text="New" && touch sticky "Added"' });
+    expect(idsOf(doc)).toHaveLength(3);
+    expect(await (await undoLast()).json()).toEqual({ skippedCount: 0 });
+    expect(doc.read()).toEqual(before);
+
+    await call('run', { board: 'Plan', command: 'patch c text="New" && patch b text="New"' });
+    const { change } = await (await readLastChange(createRequest('/api/agents/last-change', { roomId }))).json();
+    doc.markShown(doc.read());
+    doc.write(doc.read().map((element) => (element.id === 'c' ? shape('c', { fill: 'red' }) : element)));
+    expect(await (await undoLast()).json()).toEqual({ skippedCount: 1 });
+    expect(doc.read().find(({ id }) => id === 'c')).toMatchObject({ fill: 'red' });
+    expect(doc.read().find(({ id }) => id === 'b')).toEqual(before.find(({ id }) => id === 'b'));
+    expect((await undo(createRequest('/api/agents/undo', { roomId, changeId: change.id }))).status).toBe(404);
+  });
+
+  it('can still undo the change before a save that was refused', async () => {
+    const { cookie, token } = await logIn();
+    const { roomId, doc } = await share(cookie, [shape('a'), shape('b')]);
+    const { call } = await connect(token);
+    const readLast = async () => (await (await readLastChange(createRequest('/api/agents/last-change', { roomId }))).json()).change;
+
+    await call('run', { board: 'Plan', command: 'rm a' });
+    const kept = await readLast();
+    liveblocks.isRefusingSaves = true;
+    const refused = await call('run', { board: 'Plan', command: 'rm b' });
+    liveblocks.isRefusingSaves = false;
+
+    expect(refused).toMatchObject({ isError: true, text: expect.stringContaining('Nothing was saved') });
+    expect(await readLast()).toEqual(kept);
+    await undo(createRequest('/api/agents/undo', { roomId, changeId: kept.id }));
+    expect(idsOf(doc)).toEqual(['a', 'b']);
+  });
+
+  it('forgets everything when the account goes, and asks guests to sign in', async () => {
+    const { cookie } = await logIn();
+    await share(cookie, [shape('a')]);
+    expect((await status(createRequest('/api/agents'))).status).toBe(401);
+    const database = connectDatabase();
+    const [{ id }] = await database.select().from(user).where(eq(user.email, profile.email));
+    await database.delete(user).where(eq(user.id, id));
+    for (const table of [agentBoards, oauthConsent, oauthRefreshToken]) {
+      expect(await database.select().from(table).where(eq(table.userId, id))).toEqual([]);
+    }
+  });
+
+  it('is not there until it is open', async () => {
+    vi.stubEnv('MCP_OPEN', '');
+    const responses = [
+      await mcp(createRequest('/api/mcp', {})),
+      await wellKnown(createRequest('/.well-known/oauth-protected-resource/api/mcp')),
+      await status(createRequest('/api/agents')),
+    ];
+    vi.stubEnv('MCP_OPEN', 'true');
+    expect(responses.map((response) => response.status)).toEqual([404, 404, 404]);
+  });
+});

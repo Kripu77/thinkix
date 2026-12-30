@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, JetBrains_Mono, Shantell_Sans } from "next/font/google";
+import { AgentsOpenProvider } from "@/features/connected-agents/agents-open";
 import { ProOpenProvider } from "@/features/pro/pro-open";
+import { isMcpOpen } from "./api/mcp/is-mcp-open";
 import { isProOpen } from "./api/plan/is-pro-open";
 import { PAGE_THEME_SCRIPT } from "./page-theme";
 import "./globals.css";
@@ -31,7 +33,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: PAGE_THEME_SCRIPT }} />
       </head>
       <body className="antialiased">
-        <ProOpenProvider isProOpen={isProOpen()}>{children}</ProOpenProvider>
+        <ProOpenProvider isProOpen={isProOpen()}>
+          <AgentsOpenProvider isOpen={isMcpOpen()}>{children}</AgentsOpenProvider>
+        </ProOpenProvider>
       </body>
     </html>
   );
