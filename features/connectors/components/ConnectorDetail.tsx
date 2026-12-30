@@ -6,29 +6,15 @@ import {
   CaretRightIcon,
   ClockCountdownIcon,
   EyeIcon,
-  FileTextIcon,
   FolderSimpleIcon,
-  ChatTextIcon,
-  ListBulletsIcon,
-  MagnifyingGlassIcon,
-  PencilSimpleIcon,
-  UserCircleIcon,
 } from '@phosphor-icons/react';
 import { Button, cn, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@thinkix/ui';
 import { useSession } from '@/features/account/account-store';
-import { UNUSED_DAYS, type Action, type Connector } from '../catalog';
+import { UNUSED_DAYS, type Connector } from '../catalog';
 import { readRepositories, type Connection, type Repositories } from '../connector-api';
 import { closeDetail, describeState, endConnection, readDaysLeft, startLogin } from '../connector-store';
+import { ACTION_ICONS } from './action-icons';
 import { AppLogo } from './AppLogo';
-
-const ACTION_ICONS: Record<Action, ComponentType<{ className?: string }>> = {
-  search: MagnifyingGlassIcon,
-  list: ListBulletsIcon,
-  open: FileTextIcon,
-  person: UserCircleIcon,
-  edit: PencilSimpleIcon,
-  comment: ChatTextIcon,
-};
 
 type Part = ComponentType<{ className?: string; children?: ReactNode }>;
 

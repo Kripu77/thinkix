@@ -11,6 +11,7 @@ const INTERACTIVE =
 
 interface TraceProps {
   Icon: PhosphorIcon;
+  logo?: ReactNode;
   title: string;
   detail?: string;
   isRunning?: boolean;
@@ -21,9 +22,10 @@ interface TraceProps {
   action?: { label: string; Icon: PhosphorIcon; onClick: () => void };
 }
 
-export function Trace({ Icon, title, detail, isRunning, isError, children, isOpen, onOpenChange, action }: TraceProps) {
+export function Trace({ Icon, logo, title, detail, isRunning, isError, children, isOpen, onOpenChange, action }: TraceProps) {
   const line = (
     <>
+      {logo}
       <Icon aria-hidden className="size-4 shrink-0" />
       {isRunning ? (
         <Shimmer>{title}</Shimmer>

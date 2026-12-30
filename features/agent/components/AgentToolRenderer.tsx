@@ -14,15 +14,33 @@ import {
   type Icon as PhosphorIcon,
   MagnifyingGlassIcon,
   PencilSimpleIcon,
+  PlugsConnectedIcon,
   PlusIcon,
   ShapesIcon,
   TrashIcon,
   WarningIcon,
 } from '@phosphor-icons/react';
+import dynamic from 'next/dynamic';
+import { toast } from '@thinkix/ui';
 import type { WebSearchToolOutput } from '@thinkix/ai/tools';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
+import { isUse, readLookup } from '../connector-parts';
 import { WebSearchResults } from './WebSearchResults';
+import type { ConnectorLineProps } from '@/features/connectors/components/ConnectorLine';
 import { Trace } from './ai-elements/trace';
+
+const PlainConnectorLine = () => <Trace Icon={PlugsConnectedIcon} title="Using a connected app" />;
+
+const ConnectorLine = dynamic<ConnectorLineProps>(
+  () =>
+    import('@/features/connectors/components/ConnectorLine')
+      .then((module) => module.ConnectorLine)
+      .catch(() => {
+        toast.error('Part of the chat did not load', { description: 'Check your connection, then reload the page.' });
+        return PlainConnectorLine;
+      }),
+  { loading: PlainConnectorLine, ssr: false },
+);
 
 type ToolPart = ToolUIPart | DynamicToolUIPart;
 
@@ -71,13 +89,15 @@ function getFailure(part: ToolPart, { running }: Activity): string | undefined {
   return error ?? (exitCode ? (summary ?? `${running} didn’t work`) : undefined);
 }
 
-interface AgentToolRendererProps {
-  part: ToolPart;
-  isActive: boolean;
+interface AgentToolRendererProps extends Omit<ConnectorLineProps, 'lookup'> {
   onShowDrawing: (toolCallId: string) => void;
 }
 
-export function AgentToolRenderer({ part, isActive, onShowDrawing }: AgentToolRendererProps) {
+export function AgentToolRenderer({ onShowDrawing, ...line }: AgentToolRendererProps) {
+  const { part, isActive } = line;
+  const lookup = readLookup(part);
+  if (lookup || isUse(part)) return <ConnectorLine {...line} lookup={lookup} />;
+
   const activity = getActivity(part);
   const { Icon, running, done } = activity;
   const isUnfinished = part.state === 'input-streaming' || part.state === 'input-available';

@@ -20,11 +20,13 @@ import {
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { useBoardStore } from '@thinkix/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { PlugButton } from '@/features/connectors/components/PlugButton';
 import { useIsProOpen } from '@/features/pro/pro-open';
 import { SEND_LATER_KEY, useProStore } from '@/features/pro/pro-store';
 import { formatResetDate, isUsedUp, UsageButton } from '@/features/usage';
 import { forgetLongChat, readAgentConfig, useAgentStore } from '../agent-store';
 import { isCompaction } from '../compaction';
+import { isRepeated } from '../connector-parts';
 import { useAgentChat, type PendingDeletion } from '../hooks/use-agent-chat';
 import { usePaneMorph } from '../hooks/use-pane-morph';
 import { AgentQuestions } from './AgentQuestions';
@@ -117,6 +119,8 @@ function isBetweenSteps(part: MessagePartData | undefined): boolean {
 interface MessagePartProps {
   part: MessagePartData;
   isActive: boolean;
+  isLatest: boolean;
+  onConnect: () => void;
   pendingDeletion: PendingDeletion | null;
   onShowDrawing: (toolCallId: string) => void;
   onAnswer?: (toolCallId: string, answers: string[][]) => void;
@@ -141,7 +145,8 @@ function SelectionNote({ count, onClear }: { count: number; onClear?: () => void
   );
 }
 
-function MessagePart({ part, isActive, pendingDeletion, onShowDrawing, onAnswer }: MessagePartProps) {
+function MessagePart({ part, pendingDeletion, onAnswer, ...line }: MessagePartProps) {
+  const { isActive } = line;
   if (isCompaction(part)) return <CompactionPart isActive={isActive} part={part} />;
   if (isTextUIPart(part)) {
     return (
@@ -162,7 +167,7 @@ function MessagePart({ part, isActive, pendingDeletion, onShowDrawing, onAnswer 
   if (part.toolCallId === pendingDeletion?.toolCallId) {
     return <DeleteBoardCard answer={pendingDeletion.answer} board={pendingDeletion.board} />;
   }
-  return <AgentToolRenderer isActive={isActive} onShowDrawing={onShowDrawing} part={part} />;
+  return <AgentToolRenderer {...line} part={part} />;
 }
 
 interface AgentPaneProps {
@@ -294,6 +299,11 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     if (waiting && prompt?.value === waiting) prompt.form?.requestSubmit();
   }, [canSendWaiting]);
 
+  const keepQuestion = () => {
+    const question = messages.findLast(({ role }) => role === 'user')?.parts.find(isTextUIPart)?.text;
+    if (question && !promptRef.current?.value) sessionStorage.setItem(DRAFT_KEY, question);
+  };
+
   const showDrawingOnBoard = (toolCallId: string) => {
     showBoard();
     showDrawing(toolCallId);
@@ -379,16 +389,20 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
         <ConversationContent className={cn(messages.length === 0 && 'p-0')} data-testid="agent-message-list">
           {messages.map((message) => (
             <Message from={message.role} key={message.id}>
-              {message.parts.map((part, index) => (
-                <MessagePart
-                  isActive={isGenerating && message === reply}
-                  key={index}
-                  onAnswer={openQuestions.some((question) => question === part) ? submitAnswer : undefined}
-                  onShowDrawing={showDrawingOnBoard}
-                  pendingDeletion={deletionToConfirm}
-                  part={part}
-                />
-              ))}
+              {message.parts.map((part, index) =>
+                isRepeated(message.parts, index) ? null : (
+                  <MessagePart
+                    isActive={isGenerating && message === reply}
+                    isLatest={message === lastMessage}
+                    key={index}
+                    onAnswer={openQuestions.some((question) => question === part) ? submitAnswer : undefined}
+                    onConnect={keepQuestion}
+                    onShowDrawing={showDrawingOnBoard}
+                    pendingDeletion={deletionToConfirm}
+                    part={part}
+                  />
+                ),
+              )}
               {isWaiting && message === reply && <Reasoning isStreaming />}
             </Message>
           ))}
@@ -450,10 +464,13 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
             rows={2}
           />
           <div className="flex items-center justify-between p-1.5">
-            <span className="px-1.5 text-xs text-muted-foreground">
-              <span role="status">{SPEECH_CAPTIONS[speech]}</span>
-              {speech === 'off' && model?.name}
-            </span>
+            <div className="flex items-center">
+              <PlugButton isShown={open} onReturn={() => useAgentStore.setState({ isOpen: true })} />
+              <span className="px-1.5 text-xs text-muted-foreground">
+                <span role="status">{SPEECH_CAPTIONS[speech]}</span>
+                {speech === 'off' && model?.name}
+              </span>
+            </div>
             <div className="flex gap-1">
               {usage && !hasNoneLeft && <UsageButton usage={usage} />}
               <SpeechInput onProblem={showNotice} promptRef={promptRef} />
