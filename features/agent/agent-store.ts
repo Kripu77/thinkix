@@ -6,6 +6,7 @@ interface AgentStore {
   isConfigured: boolean;
   askedIds: string[];
   speech: 'off' | 'listening' | 'unheard';
+  model?: { name: string };
   usage?: AssistantUsage;
   toggle: () => void;
   close: () => void;
@@ -27,8 +28,8 @@ export const useAgentStore = create<AgentStore>((set) => ({
 export async function readAgentConfig(signal: AbortSignal): Promise<void> {
   try {
     const response = await fetch('/api/agent', { cache: 'no-store', signal });
-    const { isConfigured, usage }: Pick<AgentStore, 'isConfigured' | 'usage'> = await response.json();
-    useAgentStore.setState({ isConfigured, usage });
+    const { isConfigured, model, usage }: Pick<AgentStore, 'isConfigured' | 'model' | 'usage'> = await response.json();
+    useAgentStore.setState({ isConfigured, model, usage });
   } catch {
   }
 }

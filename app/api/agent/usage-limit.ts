@@ -3,12 +3,14 @@ import { Ratelimit } from '@upstash/ratelimit';
 import type { Redis } from '@upstash/redis';
 import type { AssistantUsage } from '@thinkix/ai';
 import { connectRedis, isRedisConfigured, redisPrefix } from '../redis';
+import { toUtcDay, type StepRecord } from './models';
 
 const REQUESTS_PER_DAY = 40;
 const STEPS_PER_DAY = 200;
 const STEPS_PER_VISITOR = 60;
 const STEPS_PER_ADDRESS = 180;
-const SITE_STEPS_PER_DAY = 1000;
+const NANO_DOLLARS = 1_000_000_000;
+const DAY_SECONDS = 86_400;
 
 type LimitWindow = Parameters<typeof Ratelimit.fixedWindow>[1];
 
@@ -16,7 +18,28 @@ const blockedUntil = new Map<string, number>();
 
 const isLimitRequired = () => process.env.NODE_ENV === 'production';
 
-export const isUsageLimitReady = () => isRedisConfigured() || !isLimitRequired();
+function readSiteLimit(): number | undefined {
+  const dollars = process.env.DAILY_AI_LIMIT_USD?.trim() ?? '';
+  return /^\d+(\.\d+)?$/.test(dollars) ? Math.round(Number(dollars) * NANO_DOLLARS) : undefined;
+}
+
+export const isUsageLimitReady = () =>
+  isRedisConfigured() ? readSiteLimit() !== undefined : !isLimitRequired();
+
+const siteTotalKey = (day: Date) => `${redisPrefix('cost')}:${toUtcDay(day)}`;
+
+export async function addToSiteTotal(records: StepRecord[]): Promise<void> {
+  const cost = records.reduce((total, record) => total + record.cost, 0n);
+  // A write that is tried again could be counted twice.
+  const redis = connectRedis({ retries: 0 });
+  if (!redis || cost === 0n) return;
+  const key = siteTotalKey(records[0].startedAt);
+  try {
+    await redis.multi().incrby(key, Number(cost)).expire(key, 2 * DAY_SECONDS).exec();
+  } catch (error) {
+    console.error('[agent] site total', error);
+  }
+}
 
 function createLimits(redis: Redis) {
   const create = (kind: string, amount: number, window: LimitWindow) =>
@@ -33,7 +56,6 @@ function createLimits(redis: Redis) {
     daySteps: create('day-steps', STEPS_PER_DAY, '1 d'),
     visitorSteps: create('visitor-steps', STEPS_PER_VISITOR, '10 m'),
     addressSteps: create('address-steps', STEPS_PER_ADDRESS, '10 m'),
-    siteSteps: create('site-steps', SITE_STEPS_PER_DAY, '1 d'),
   };
 }
 
@@ -82,8 +104,11 @@ export async function countStep(request: Request, visitorId: string, isNewReques
 
   try {
     const redis = connectRedis();
-    if (!redis) return { refusal: new Response('The assistant is not set up on this site yet.', { status: 503 }) };
-    const { requests, daySteps, visitorSteps, addressSteps, siteSteps } = createLimits(redis);
+    const siteLimit = readSiteLimit();
+    if (!redis || siteLimit === undefined) {
+      return { refusal: new Response('The assistant is not set up on this site yet.', { status: 503 }) };
+    }
+    const { requests, daySteps, visitorSteps, addressSteps } = createLimits(redis);
 
     const [ownRequests, ownDay, ...recent] = await Promise.all([
       isNewRequest
@@ -101,8 +126,12 @@ export async function countStep(request: Request, visitorId: string, isNewReques
       const tooFast = recent.find(({ success }) => !success);
       if (tooFast) return refuseUntil(tooFast.reset, 'You are going too fast. Wait up to 10 minutes, then try again.');
 
-      const site = await siteSteps.limit('all');
-      if (!site.success) return refuseUntil(site.reset, 'Today’s limit for everyone is used up. Try again tomorrow.');
+      const now = new Date();
+      const siteTotal = (await redis.get<number>(siteTotalKey(now))) ?? 0;
+      const midnight = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
+      if (siteTotal >= siteLimit) {
+        return refuseUntil(midnight, 'Today’s limit for everyone is used up. Try again after midnight UTC.');
+      }
     };
 
     const refusal = await findRefusal();

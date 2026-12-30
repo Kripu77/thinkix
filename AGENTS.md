@@ -23,6 +23,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | Path | What it owns |
 | --- | --- |
 | `app/api/agent` | The only place that talks to Anthropic. `GET` says whether a key is set, `POST` streams a reply. `replies/[id]` reads a running reply again or stops it. |
+| `app/api/agent/models` | The model registry and dated price lists, server only. Nothing else names a model. The meter turns every call and search into a cost in whole nano-dollars. |
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
 | `features/board` | `BoardCanvas`, the Plait plugins, grid, insertion helpers. |
 | `features/agent` | Assistant pane and the board commands Claude calls (`tools/commands`). |
@@ -34,7 +35,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/toolbar` | Board, zoom and selection toolbars, and the main menu. |
 | `features/dialogs` | Mermaid and Markdown import. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
-| `packages/ai` | Models, system prompt, tool schemas, web search. |
+| `packages/ai` | System prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
 | `packages/file-utils` | Opens and saves `.thinkix` files, and exports SVG, PNG and JPG. |
 | `packages/plait-utils` | Helpers on a Plait board: what a frame is, its members and order; text marks; Markdown to a mind map. |

@@ -1,4 +1,5 @@
-import { createAnthropic, type AnthropicLanguageModelOptions } from '@ai-sdk/anthropic';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { createAnthropic } from '@ai-sdk/anthropic';
 import {
   APICallError,
   convertToModelMessages,
@@ -16,46 +17,26 @@ import {
   toUIMessageStream,
   type UIMessage,
   type UIMessageChunk,
+  wrapLanguageModel,
 } from 'ai';
 import { after } from 'next/server';
 import { z } from 'zod';
-import { MODEL, USAGE_HEADER, toolSchemas, type AskOutput } from '@thinkix/ai';
-import { COMPACTION_PROMPT, SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
+import { USAGE_HEADER, toolSchemas, type AskOutput } from '@thinkix/ai';
+import { SYSTEM_PROMPT, boardContextSchema, formatBoardContext } from '@thinkix/ai/prompts';
 import { webSearch } from '@thinkix/ai/tools';
 import { resolveVisitor } from '../visitor';
+import { createMeter, MODEL } from './models';
 import { recordReply } from './reply-store';
-import { countStep, isUsageLimitReady, readUsage } from './usage-limit';
+import { addToSiteTotal, countStep, isUsageLimitReady, readUsage } from './usage-limit';
 
 const MAX_BODY_BYTES = 4_300_000;
-const MAX_OUTPUT_TOKENS = 32_000;
-const MAX_CONTEXT_TOKENS = 318_000;
-const COMPACT_AT_TOKENS = MAX_CONTEXT_TOKENS * 0.85;
 const MAX_SERVER_STEPS = 10;
 const MAX_REPLY_MS = 285_000;
-
-const ANTHROPIC_OPTIONS = {
-  thinking: {
-    type: 'adaptive',
-    display: 'summarized',
-    blockBinding: { prefixMismatchBehavior: 'drop_block' },
-  },
-  effort: 'medium',
-  cacheControl: { type: 'ephemeral' },
-  contextManagement: {
-    edits: [
-      {
-        type: 'compact_20260112',
-        trigger: { type: 'input_tokens', value: COMPACT_AT_TOKENS },
-        instructions: COMPACTION_PROMPT,
-      },
-    ],
-  },
-} satisfies AnthropicLanguageModelOptions;
 
 const INSTRUCTIONS: SystemModelMessage = {
   role: 'system',
   content: SYSTEM_PROMPT,
-  providerOptions: { anthropic: { cacheControl: { type: 'ephemeral', ttl: '1h' } } },
+  providerOptions: MODEL.instructionOptions,
 };
 
 const TOOLS = {
@@ -71,7 +52,6 @@ const TOOLS = {
   web_search: tool({
     description: toolSchemas.web_search.description,
     inputSchema: toolSchemas.web_search.parameters,
-    execute: ({ query, numResults }) => webSearch(query, numResults),
   }),
   ask: tool({
     description: toolSchemas.ask.description,
@@ -138,9 +118,10 @@ export const maxDuration = 300;
 
 export async function GET(request: Request) {
   const visitor = resolveVisitor(request);
-  if (!visitor || !readApiKey() || !isUsageLimitReady()) return Response.json({ isConfigured: false });
+  const model = { name: MODEL.name };
+  if (!visitor || !readApiKey() || !isUsageLimitReady()) return Response.json({ isConfigured: false, model });
 
-  const response = Response.json({ isConfigured: true, usage: await readUsage(visitor.id) });
+  const response = Response.json({ isConfigured: true, model, usage: await readUsage(visitor.id) });
   response.headers.append('Set-Cookie', visitor.setCookie);
   return response;
 }
@@ -219,27 +200,41 @@ async function streamReply(
   if (recording === 'refused') return refuse(409, 'This reply was already asked for. Send your message again.');
   if (!recording) stopWithConnection();
 
+  const inRequest = AsyncLocalStorage.snapshot();
+  const keepAlive = <Result,>(work: Promise<Result>) => {
+    inRequest(() => after(work));
+    return work;
+  };
+  const meter = createMeter(MODEL, (records) => keepAlive(addToSiteTotal(records)));
+  const tools = {
+    ...TOOLS,
+    web_search: tool({
+      ...TOOLS.web_search,
+      execute: ({ query, numResults }) => keepAlive(meter.search(() => webSearch(query, numResults))),
+    }),
+  };
+
   const result = streamText({
-    model: createAnthropic({ apiKey })(MODEL.id),
+    model: wrapLanguageModel({ model: createAnthropic({ apiKey })(MODEL.id), middleware: meter.middleware }),
     instructions: INSTRUCTIONS,
     messages,
-    tools: TOOLS,
-    maxOutputTokens: MAX_OUTPUT_TOKENS,
+    tools,
+    maxOutputTokens: MODEL.maxOutputTokens,
     stopWhen: isStepCount(MAX_SERVER_STEPS),
-    providerOptions: { anthropic: ANTHROPIC_OPTIONS },
+    providerOptions: MODEL.options,
     abortSignal: AbortSignal.any([reply.signal, AbortSignal.timeout(MAX_REPLY_MS)]),
     onError: () => undefined,
   });
 
   const stream = result.stream.pipeThrough(
-    new TransformStream<TextStreamPart<typeof TOOLS>, TextStreamPart<typeof TOOLS>>({
+    new TransformStream<TextStreamPart<typeof tools>, TextStreamPart<typeof tools>>({
       transform(part, controller) {
         if (part.type !== 'custom') controller.enqueue(part);
       },
     }),
   );
   return createUIMessageStreamResponse({
-    stream: toUIMessageStream({ stream, tools: TOOLS, onError: describeError }).pipeThrough(endAsCutOff()),
+    stream: toUIMessageStream({ stream, tools, onError: describeError }).pipeThrough(endAsCutOff()),
     consumeSseStream: recording ? ({ stream: copy }) => after(recording.store(copy)) : undefined,
   });
 }
