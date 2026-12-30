@@ -96,7 +96,7 @@ export function PlanPage({ account, plan }: { account: ReactNode; plan: ReactNod
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <h1 className="mb-2 text-2xl font-semibold tracking-tight">Plan and usage</h1>
       {plan}
-      <section aria-label="Usage this month" className="flex min-h-42 flex-col gap-2.5 night-card sm:min-h-36">
+      <section aria-label="Usage this month" className="flex min-h-42 flex-col gap-2.5 page-card sm:min-h-36">
         <MonthlyUsage />
       </section>
       <BoardCopy />

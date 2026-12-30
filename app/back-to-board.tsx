@@ -6,7 +6,7 @@ import { BoardLink } from '@/features/usage/BoardLink';
 
 export function BackToBoard() {
   return (
-    <Button asChild size="lg" variant="ghost">
+    <Button asChild className="h-11 rounded-xl bg-card shadow-float" size="lg" variant="ghost">
       <BoardLink>
         <ArrowLeftIcon />
         Back to the board

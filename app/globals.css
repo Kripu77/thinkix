@@ -74,21 +74,8 @@
   font-display: block;
 }
 
-@utility night-card {
-  @apply rounded-xl p-6 text-card-foreground;
-  --accent: color-mix(in oklab, var(--spark) 14%, transparent);
-  --border: color-mix(in oklab, var(--foreground) 13%, transparent);
-  --lit: color-mix(in oklab, var(--spark) 26%, var(--background));
-  border: 1px solid color-mix(in oklab, var(--spark-glow) 22%, transparent);
-  background: linear-gradient(
-    to top right in oklab,
-    color-mix(in oklab, var(--lit) 86%, transparent),
-    color-mix(in oklab, var(--background) 84%, transparent) 75%
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--spark-glow) 16%, transparent),
-    0 32px 64px -12px var(--shade);
-  backdrop-filter: blur(24px);
+@utility page-card {
+  @apply rounded-xl bg-card p-6 text-card-foreground shadow-float;
 }
 
 :root,

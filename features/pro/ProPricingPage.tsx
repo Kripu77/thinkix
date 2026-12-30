@@ -20,7 +20,14 @@ export function ProPricingPage({ modelName }: { modelName: string }) {
     <div className="mx-auto flex max-w-5xl flex-col gap-12 sm:pt-8">
       <header className="flex flex-col gap-3 text-center">
         <h1 className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-          Free in your browser. Pro when you need more.
+          Free in your browser.{' '}
+          <span className="relative inline-block">
+            Pro
+            <svg aria-hidden className="absolute -inset-x-1 -bottom-2 h-3 w-[calc(100%+8px)] fill-none stroke-spark" preserveAspectRatio="none" viewBox="0 0 100 14">
+              <path d="M3 8.5C22 4 58 2.6 96 5.2 70 5.6 44 7.4 24 11.2" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" vectorEffect="non-scaling-stroke" />
+            </svg>
+          </span>{' '}
+          when you need more.
         </h1>
         <p className="text-muted-foreground">Draw, present and share for nothing.</p>
       </header>
@@ -35,7 +42,7 @@ export function ProPricingPage({ modelName }: { modelName: string }) {
         }
       />
 
-      <section aria-label="Questions" className="grid gap-x-10 gap-y-6 night-card sm:p-8 md:grid-cols-2">
+      <section aria-label="Questions" className="grid gap-x-10 gap-y-6 page-card sm:p-8 md:grid-cols-2">
         {QUESTIONS.map(([question, answer]) => (
           <div key={question}>
             <h2 className="font-semibold">{question}</h2>

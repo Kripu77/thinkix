@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 export const PageCard = ({ top, title, children }: { top?: ReactNode; title: ReactNode; children: ReactNode }) => (
-  <section className="mx-auto mt-6 grid max-w-sm gap-5 night-card sm:mt-12">
+  <section className="mx-auto mt-6 grid max-w-sm gap-5 page-card sm:mt-12">
     {top}
     <h1 className="text-xl font-semibold tracking-tight text-balance wrap-anywhere">{title}</h1>
     {children}
@@ -22,7 +22,7 @@ interface RowCardProps {
 }
 
 export const RowCard = ({ icon, title, action, children }: RowCardProps) => (
-  <section className="flex flex-wrap items-center gap-x-3 gap-y-4 night-card">
+  <section className="flex flex-wrap items-center gap-x-3 gap-y-4 page-card">
     <span className="self-start text-spark [&_svg]:size-5">{icon}</span>
     <div className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground">
       <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">{title}</h2>

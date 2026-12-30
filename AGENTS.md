@@ -46,7 +46,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/usage` | The usage meter, and the plan and pricing pages. |
 | `features/pro` | Prices, the Pro dialog, and what happens after someone pays. |
 | `features/sync` | Sends synced boards to the account and brings them back: the offer, sign-out and the state on the plan page. `packages/storage/lib/synced-boards.ts` keeps each board's Yjs document and mark beside its row. |
-| `features/backdrop` | The galaxy behind every page except the board, drawn with `shaders` in the theme's own colours. `app/site-page.tsx` puts it there, and keeps those pages always dark. It never loads on the board, sends no telemetry, and shows nothing without WebGPU. |
+| `features/backdrop` | The dots behind every page except the board, drawn with `shaders` in the theme's own colours. They swell in slow waves and swirl around the pointer. `app/site-page.tsx` puts them there. They never load on the board, send no telemetry, and show nothing without WebGPU. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | System prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
@@ -75,7 +75,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 - **Screen and board positions** convert through `toBoardPoint` and `toClientPoint` in `packages/plait-utils`. They read the DOM; the stored viewport lags behind panning.
 - **Controls come from shadcn.** Reuse `packages/ui` first, install a missing one from shadcn, and build by hand only when shadcn has nothing that fits.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.
-- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting and the slow galaxy behind every page except the board.
+- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting and the dots behind every page except the board.
 - **Plugin order** in `BoardCanvas.tsx` matters.
 - Do not add webpack or Turbopack aliases for `@plait/*`.
 

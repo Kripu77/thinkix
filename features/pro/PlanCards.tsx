@@ -23,7 +23,7 @@ interface PlanCardProps {
 
 function PlanCard({ Icon, name, price, purpose, action, features, isMain }: PlanCardProps) {
   return (
-    <section className={cn('flex flex-col gap-4 night-card', isMain && 'outline-2 outline-spark')}>
+    <section className={cn('flex flex-col gap-4 page-card', isMain && 'outline-2 outline-spark')}>
       <h2 className="flex items-center gap-2 font-semibold">
         <Icon className="size-5 text-spark" />
         {name}
@@ -42,9 +42,7 @@ export function PlanCards({ openBoard }: { openBoard: ReactNode }) {
 
   return (
     <div className="flex flex-col items-center gap-6">
-      <div className="night-card rounded-lg p-0 [--card:var(--lit)] [--muted:transparent]">
-        <BillingSwitch />
-      </div>
+      <BillingSwitch />
       <div className="grid w-full gap-4 md:grid-cols-3">
         <PlanCard
           Icon={PencilSimpleIcon}
