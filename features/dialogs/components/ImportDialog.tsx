@@ -44,7 +44,7 @@ export function ImportDialog({
   const canInsert = elements.length > 0 && !error && !isPending;
 
   const handleKeyDown = (event: KeyboardEvent) => {
-    if (!isShortcut('enter', event.nativeEvent)) return;
+    if (!isShortcut('mod+enter', event.nativeEvent)) return;
     event.preventDefault();
     if (canInsert) onInsert();
   };

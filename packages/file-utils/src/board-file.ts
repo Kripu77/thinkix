@@ -9,8 +9,8 @@ import { fileOpen, fileSave } from 'browser-fs-access';
 import { hasUnsafeUrl, isBoardThemeMode, isPoint, isRecord, isTopLevelElement } from '@thinkix/shared';
 import { isAbortError } from './filesystem';
 
-const FILE_EXTENSION = 'thinkix';
-const MIME_TYPE = 'application/json';
+export const FILE_EXTENSION = 'thinkix';
+export const MIME_TYPE = 'application/json';
 const FILE_VERSION = 1;
 
 interface BoardFile {
@@ -63,7 +63,7 @@ export function sanitizeFileName(name: string): string {
   return name.replace(/[^\p{L}\p{M}\p{N}_\-\s]/gu, '').trim() || 'board';
 }
 
-export function serializeBoard(board: PlaitBoard): string {
+export function serializeBoard(board: Pick<PlaitBoard, 'children' | 'viewport' | 'theme'>): string {
   const file: BoardFile = {
     type: 'thinkix',
     version: FILE_VERSION,

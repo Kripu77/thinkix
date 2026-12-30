@@ -5,6 +5,7 @@ import { PlaitOperation, type PlaitBoard } from '@plait/core';
 import { isSameElement, useOptionalSyncBus, type BoardElement } from '@thinkix/collaboration';
 import { useBoardStore } from '@thinkix/storage';
 import { getHeldCamera } from '@/features/board/utils/camera';
+import { askToKeepBoards } from '../ask-to-keep-boards';
 
 const SAVE_DELAY = 500;
 
@@ -73,6 +74,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
       hasNewContent = false;
       void saveCanvas(boardId, board, editedInRoomId).then((isSaved) => {
         hasNewContent ||= !isSaved;
+        if (isSaved) void askToKeepBoards();
       });
     };
     const flush = () => {

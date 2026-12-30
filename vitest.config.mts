@@ -13,6 +13,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'default',
+          globalSetup: ['./tests/__mocks__/database.mts'],
           setupFiles: ['./tests/__mocks__/setup.mts'],
           include: [
             'tests/**/*.test.{ts,tsx}',

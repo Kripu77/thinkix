@@ -14,6 +14,7 @@
     "@thinkix/plait-utils": "workspace:*",
     "@thinkix/shared": "workspace:*",
     "browser-fs-access": "^0.38.0",
+    "fflate": "0.8.2",
     "html-to-image": "1.11.13"
   },
   "peerDependencies": {

@@ -115,6 +115,10 @@ function mapBoardDtoToBoard(boardDto: BoardDto): Board {
   };
 }
 
+export async function loadBoards(): Promise<Board[]> {
+  return (await db.boards.toArray()).map(mapBoardDtoToBoard);
+}
+
 function toBoardMetadata({ id, name, elements, createdAt, updatedAt }: BoardDto): BoardMetadata {
   return { id, name, elementCount: elements.length, createdAt, updatedAt };
 }
