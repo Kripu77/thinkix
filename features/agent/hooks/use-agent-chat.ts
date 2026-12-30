@@ -558,10 +558,11 @@ export function useAgentChat() {
     async (text: string) => {
       setNotice(null);
       if (!(await takeChat())) return false;
-      const { askedIds, clearAsked } = useAgentStore.getState();
+      const { askedIds, city, clearAsked } = useAgentStore.getState();
       const activeBoard = currentBoardRef.current;
       const context: BoardContext = {
         today: describeLocalTime(),
+        city,
         boardCount: boardsRef.current.length,
         boardId: activeBoard?.id ?? '',
         boardName: activeBoard?.name.slice(0, 200) ?? '',

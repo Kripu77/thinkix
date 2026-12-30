@@ -27,6 +27,7 @@ export const PRIVACY_TEXT = [
       'The assistant can open pictures on your board. Any it opens go to Anthropic too, on the same terms.',
       'If the assistant searches the web, the search goes to Exa. Exa may use searches to train its own models, so don’t ask it to look up anything private.',
       'We hold a copy of each reply for about five minutes after it ends, so a reload doesn’t lose it. We don’t store what you wrote.',
+      'On Pro, your account name and rough city go to Anthropic too, so replies can fit you. The city is worked out from your network address, and we don’t store it.',
       'If you dictate, your browser turns speech into text, and some browsers send the sound to their maker to do it. We never receive the sound.',
     ],
   },
@@ -67,7 +68,7 @@ export const PRIVACY_TEXT = [
 ];
 
 export const SUBPROCESSORS = [
-  { name: 'Anthropic', gets: 'Messages and board content you send to the assistant', policy: 'https://www.anthropic.com/legal/privacy' },
+  { name: 'Anthropic', gets: 'Messages and board content you send to the assistant, and on Pro your name and rough city', policy: 'https://www.anthropic.com/legal/privacy' },
   { name: 'Exa', gets: 'Web searches the assistant makes', policy: 'https://exa.ai/privacy-policy' },
   { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
   { name: 'Neon', gets: 'Accounts, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },

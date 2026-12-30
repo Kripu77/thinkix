@@ -56,7 +56,12 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 ## Rules that are easy to break
 
 - **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY`, `VISITOR_SECRET`, the database addresses and the sign-in secrets are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`.
-- **Conversation history is append-only.** Claude's thinking blocks stop working when earlier turns change, and the prompt cache misses. Board context travels as a data part on each user message, not in the system prompt. The system prompt and tools are one cache shared by everyone, so nothing personal or dated goes in them. At about 270,000 tokens Claude writes a summary into its own reply. From then on the browser keeps the whole chat but sends only from the summary on. The summary can repeat the system prompt, so never show it.
+- **Conversation history is append-only.** Claude's thinking blocks stop working when earlier turns change, and the prompt cache misses. Board context travels as a data part on each user message, not in the system prompt. At about 270,000 tokens Claude writes a summary into its own reply. From then on the browser keeps the whole chat but sends only from the summary on. The summary can repeat the system prompt, so never show it.
+- **The prompt has three layers**, and the first two are the same on every request of a chat, or the cache misses. No time or place goes in either.
+  1. Everyone: tools and system prompt, one cache for all plans. Every plan sends the same tools. If a plan ever leaves one out, the server refuses it instead of hiding it.
+  2. This person: a second system block, built on the server from the account and only for Pro. It holds their name. Memory will go here as it was when the chat started. Anything newer goes on the next message.
+  3. The newest message: local time, city, board and selection.
+- **A chat keeps its model.** Once there is a second model, a chat stays on the one it started with, because caches and thinking belong to one model.
 - **A tool call acts once.** A reply is read again from its start after a reload, so `onToolCall` claims each call in the saved chat before it acts. A drawing is the exception: its ids come from the call, so it finds the shapes it already put down.
 - **Screen and board positions** convert through `toBoardPoint` and `toClientPoint` in `packages/plait-utils`. They read the DOM; the stored viewport lags behind panning.
 - **Controls come from shadcn.** Reuse `packages/ui` first, install a missing one from shadcn, and build by hand only when shadcn has nothing that fits.

@@ -54,9 +54,9 @@ export async function readPerson({ headers }: Request, visitorId: string): Promi
   const session = isSignInReady() ? await getAuth().api.getSession({ headers, query }) : null;
   if (!session) return { plan: 'guest', id: visitorId };
 
-  const { id: userId, createdAt } = session.user;
+  const { id: userId, name, createdAt } = session.user;
   const pro = await findPro(userId);
   return pro
-    ? { plan: 'pro', id: pro.payer, userId, since: pro.since }
+    ? { plan: 'pro', id: pro.payer, userId, since: pro.since, name }
     : { plan: 'free', id: userId, userId, since: createdAt };
 }

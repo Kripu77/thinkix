@@ -17,7 +17,8 @@ it.each([
   vi.useFakeTimers({ now: new Date('2026-12-28T22:05:00Z') });
   const today = describeLocalTime();
   expect(today).toBe(expected);
-  expect(boardContextSchema.parse({ ...saved, today })).toEqual({ ...saved, today });
+  const context = { ...saved, today, city: 'Sydney, AU' };
+  expect(boardContextSchema.parse(context)).toEqual(context);
 });
 
 it('sends a context saved with only a date exactly as it was first sent', () => {
