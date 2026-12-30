@@ -36,7 +36,11 @@ export function AccountMenuItems() {
         <DropdownMenuSubTrigger data-testid="app-menu-account-trigger">
           <UserCircleIcon />
           <span className="max-w-40 truncate max-sm:max-w-28">{accountName}</span>
-          {session.status === 'signed-in' && <SupporterBadge />}
+          {session.status === 'signed-in' && (
+            <span className="max-sm:hidden">
+              <SupporterBadge />
+            </span>
+          )}
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
           <DropdownMenuItem asChild>
