@@ -72,7 +72,7 @@ function Boards({ roomId, boardName, onShare }: AgentsDialogProps) {
   const isThisBoard = (board: AgentBoard) => roomId !== null && board.roomId === roomId;
   const ordered = [...boards.filter(isThisBoard), ...boards.filter((board) => !isThisBoard(board))];
   return (
-    <Section title="Boards your apps can use">
+    <Section title="Your apps can draw on">
       {!roomId && <ShareThisBoard boardName={boardName} onShare={onShare} />}
       {ordered.map((board) => (
         <BoardSwitch board={board} isOpen={isThisBoard(board)} key={board.roomId ?? board.id} />

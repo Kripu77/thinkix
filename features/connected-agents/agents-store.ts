@@ -76,8 +76,10 @@ export const readAgents = () =>
     const roomIds = shared.map(({ roomId }) => roomId);
     const { boards: turnedOn, apps } = await send<Pick<AgentsStore, 'boards' | 'apps'>>('POST', '', { roomIds });
     const here = shared.map((board) => ({ ...board, id: turnedOn.find(({ roomId }) => roomId === board.roomId)?.id }));
+    // Sharing a board again gives it another room.
+    const listed = here.filter((board) => board.id || here.find(({ boardId }) => boardId === board.boardId) === board);
     const elsewhere = turnedOn.filter(({ roomId }) => !roomId);
-    useAgentsStore.setState({ boards: [...here, ...elsewhere], apps });
+    useAgentsStore.setState({ boards: [...listed, ...elsewhere], apps });
   });
 
 export const readLastChange = (roomId: string) =>

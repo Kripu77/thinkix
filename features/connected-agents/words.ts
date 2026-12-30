@@ -12,6 +12,12 @@ export function describeChange({ appName, addedCount, changedCount, removedCount
   return `${appName} ${listWords.format(parts.filter((part) => part !== false))}`;
 }
 
+export function nameBoards(boards: { name: string }[]): string {
+  const names = boards.slice(0, 2).map(({ name }) => name);
+  const others = boards.length - names.length;
+  return listWords.format(others > 0 ? [...names, `${others} more`] : names);
+}
+
 export const describeUndo = (skippedCount: number) =>
   skippedCount > 0 ? `${countItems(skippedCount)} stayed, because someone changed them since.` : undefined;
 

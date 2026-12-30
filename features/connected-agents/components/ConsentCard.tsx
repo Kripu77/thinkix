@@ -1,115 +1,69 @@
 'use client';
 
 import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { WarningIcon } from '@phosphor-icons/react';
+import { CaretDownIcon, ChalkboardIcon, EyeIcon, LockSimpleIcon, PencilSimpleIcon, PlugIcon, PlusIcon, type Icon } from '@phosphor-icons/react';
 import { getOrCreateName } from '@thinkix/collaboration/user-identity';
-import { Button, Checkbox, RadioGroup, RadioGroupItem, toast } from '@thinkix/ui';
+import { Button, Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger, Switch, toast } from '@thinkix/ui';
+import { LogoMark } from '@thinkix/ui/components/ui/loading-logo';
 import { useAccountName, useSession } from '@/features/account';
 import { readAgents, saveBoard, useAgentsStore, type AgentBoard } from '../agents-store';
 import { describeRequest, readAppName, sendAnswer, type AgentRequest, type Answer } from '../consent';
+import { nameBoards } from '../words';
 import { AppIcon, findApp } from './AppIcon';
 import { Note, PageCard } from './PageCard';
-
-const CHOICES = [
-  { value: 'read', label: 'Read only', allows: 'See the boards you pick.' },
-  { value: 'edit', label: 'Read and edit', allows: 'Also draw, change and delete things on them, and make new boards.' },
-] as const;
 
 const neverChanges = () => () => {};
 const readSearch = () => location.search;
 
 const useSearch = () => useSyncExternalStore(neverChanges, readSearch, () => undefined);
 
-const Fact = ({ name, children }: { name: string; children: ReactNode }) => (
-  <div className="flex flex-wrap justify-between gap-x-4">
-    <dt className="text-muted-foreground">{name}</dt>
-    <dd className="font-medium wrap-anywhere">{children}</dd>
-  </div>
+const Badge = ({ children }: { children: ReactNode }) => (
+  <span className="grid size-11 place-items-center rounded-xl border bg-accent [&_svg]:size-6">{children}</span>
 );
 
-interface BoardPickerProps {
-  isRead: boolean;
-  changed: Set<AgentBoard>;
-  canMake: boolean;
-  onToggle: (board: AgentBoard) => void;
-  onRead: () => void;
-}
+const Ability = ({ Icon, children }: { Icon: Icon; children: ReactNode }) => (
+  <li className="flex items-start gap-3">
+    <Icon className="mt-0.5 size-4 shrink-0 text-spark" />
+    <span className="min-w-0 wrap-anywhere">{children}</span>
+  </li>
+);
 
-function BoardPicker({ isRead, changed, canMake, onToggle, onRead }: BoardPickerProps) {
-  const boards = useAgentsStore((state) => state.boards);
-  if (!isRead) {
-    return (
-      <div className="flex items-center justify-between gap-4">
-        <Note>Reading your boards…</Note>
-        <Button onClick={onRead} variant="outline">
-          Try again
-        </Button>
-      </div>
-    );
-  }
-  return (
-    <fieldset className="grid gap-2 text-sm">
-      <legend className="mb-2 font-medium">Boards it can use</legend>
-      {boards.length === 0 ? (
-        <p className="text-muted-foreground">
-          You have no shared boards in this browser yet.{' '}
-          {canMake ? 'Once it’s connected, ask it to make one.' : 'Share one, then turn it on under “Connect an AI app” in the menu.'}
-        </p>
-      ) : (
-        <>
-          <div className="grid max-h-44 overflow-y-auto rounded-lg border p-1">
-            {boards.map((board) => (
-              <label
-                className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-accent"
-                key={board.roomId ?? board.id}
-              >
-                <Checkbox checked={Boolean(board.id) !== changed.has(board)} onCheckedChange={() => onToggle(board)} />
-                <span className="min-w-0 truncate">{board.name}</span>
-              </label>
-            ))}
-          </div>
-          <p className="text-muted-foreground">Your other connected apps can use these too. You can change this at any time.</p>
-        </>
-      )}
-    </fieldset>
-  );
+const Choice = ({ Icon, name, children }: { Icon: Icon; name: string; children: ReactNode }) => (
+  <label className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-accent">
+    <Icon className="size-4 shrink-0 text-muted-foreground" />
+    <span className="min-w-0 flex-1 truncate">{name}</span>
+    {children}
+  </label>
+);
+
+function suggestBoards(): Set<AgentBoard> {
+  const { boards } = useAgentsStore.getState();
+  return new Set(boards.some(({ id }) => id) ? [] : boards.slice(0, 1));
 }
 
 function RequestCard({ request, email }: { request: AgentRequest; email: string }) {
-  const [appName, setAppName] = useState<string>();
-  const [choice, setChoice] = useState<Answer | undefined>(request.canAskToEdit ? undefined : 'read');
-  const [changed, setChanged] = useState(new Set<AgentBoard>());
+  const boards = useAgentsStore((state) => state.boards);
   const personName = useAccountName();
+  const [appName, setAppName] = useState<string>();
+  const [canEdit, setCanEdit] = useState(request.canAskToEdit);
+  const [changed, setChanged] = useState(new Set<AgentBoard>());
+  const [boardsState, setBoardsState] = useState<'reading' | 'read' | 'failed'>('reading');
   const [state, setState] = useState<'asking' | 'sending' | 'done' | 'failed'>('asking');
 
-  const [areBoardsRead, setAreBoardsRead] = useState(false);
-
-  const readBoards = useCallback(async () => {
-    setAreBoardsRead(false);
-    setAreBoardsRead(await readAgents());
-    setChanged(new Set());
+  const showBoards = useCallback((isRead: boolean) => {
+    setChanged(suggestBoards());
+    setBoardsState(isRead ? 'read' : 'failed');
   }, []);
+  const readBoards = () => readAgents().then(showBoards);
 
-  useEffect(() => void readAgents().then(setAreBoardsRead), []);
+  useEffect(() => void readAgents().then(showBoards), [showBoards]);
 
   useEffect(() => {
     readAppName(request.clientId).then(setAppName, () => setState('failed'));
   }, [request.clientId]);
 
+  const isIncluded = (board: AgentBoard) => Boolean(board.id) !== changed.has(board);
   const toggle = (board: AgentBoard) => setChanged(changed.symmetricDifference(new Set([board])));
-
-  const allow = async (picked: Answer) => {
-    setState('sending');
-    try {
-      for (const board of changed) await saveBoard(board, !board.id, getOrCreateName(personName));
-    } catch (error) {
-      toast.error('Your boards were not saved', { description: error instanceof Error ? error.message : 'Try again.' });
-      await readBoards();
-      setState('asking');
-      return;
-    }
-    await answer(picked);
-  };
 
   const answer = async (picked: Answer) => {
     setState('sending');
@@ -120,6 +74,19 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
     } catch {
       setState('failed');
     }
+  };
+
+  const connect = async () => {
+    setState('sending');
+    try {
+      for (const board of changed) await saveBoard(board, !board.id, getOrCreateName(personName));
+    } catch (error) {
+      toast.error('Your boards were not saved', { description: error instanceof Error ? error.message : 'Try again.' });
+      await readBoards();
+      setState('asking');
+      return;
+    }
+    await answer(canEdit ? 'edit' : 'read');
   };
 
   if (state === 'failed') {
@@ -136,59 +103,75 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
       </PageCard>
     );
   }
-  if (!appName) return <PageCard title="Connect an app"><Note>Checking the app…</Note></PageCard>;
+  if (boardsState === 'failed') {
+    return (
+      <PageCard title="Your boards could not be read">
+        <Button onClick={() => void readBoards()} size="lg">
+          Try again
+        </Button>
+      </PageCard>
+    );
+  }
+  if (!appName || boardsState === 'reading') return <PageCard title="Connect an app"><Note>Checking the app…</Note></PageCard>;
 
-  const choices = CHOICES.filter(({ value }) => value === 'read' || request.canAskToEdit);
+  const included = boards.filter(isIncluded);
   return (
-    <PageCard title={`Let “${appName}” use your boards?`}>
-      <p className="text-sm text-muted-foreground">
-        It only reaches the boards you pick. The app chose its own name, and we haven’t checked it.
-      </p>
-      <dl className="grid gap-1.5 text-sm">
-        <Fact name="Its ID comes from">
-          <span className="flex items-center gap-1.5">
+    <PageCard
+      top={
+        <div aria-hidden className="flex items-center gap-3">
+          <Badge>
             <AppIcon app={findApp(request.clientId)} />
-            {request.idSite ?? 'Thinkix'}
-          </span>
-        </Fact>
-        <Fact name="Sends you back to">{request.isLocal ? 'This computer' : request.returnsTo}</Fact>
-        <Fact name="Your account">{email}</Fact>
-      </dl>
-      <RadioGroup aria-label="What the app can do" onValueChange={(value) => setChoice(value as Answer)} value={choice ?? ''}>
-        {choices.map(({ value, label, allows }) => (
-          <label
-            className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition-colors duration-150 hover:bg-accent has-data-[state=checked]:border-primary"
-            key={value}
-          >
-            <RadioGroupItem className="mt-0.5" value={value} />
-            <span>
-              <span className="block font-medium">{label}</span>
-              <span className="text-muted-foreground">{allows}</span>
-            </span>
-          </label>
-        ))}
-      </RadioGroup>
-      <BoardPicker
-        canMake={choice === 'edit'}
-        changed={changed}
-        isRead={areBoardsRead}
-        onRead={() => void readBoards()}
-        onToggle={toggle}
-      />
-      {request.isLocal && (
-        <p className="flex items-start gap-2 text-sm">
-          <WarningIcon className="mt-0.5 size-4 shrink-0 text-warning" />
-          Any program on this computer could be asking. Only allow it if you just started this yourself.
-        </p>
-      )}
-      <div className="flex justify-end gap-2">
-        <Button disabled={state === 'sending'} onClick={() => void answer('refuse')} size="lg" variant="outline">
+          </Badge>
+          <PlugIcon className="size-5 text-spark" />
+          <Badge>
+            <LogoMark />
+          </Badge>
+        </div>
+      }
+      title={`Connect ${appName} to Thinkix?`}
+    >
+      <ul className="grid gap-2.5 text-sm">
+        {included.length > 0 && (
+          <Ability Icon={canEdit ? PencilSimpleIcon : EyeIcon}>
+            {canEdit ? 'Draw on and change' : 'Look at'} <strong className="font-semibold">{nameBoards(included)}</strong>
+          </Ability>
+        )}
+        {canEdit && <Ability Icon={PlusIcon}>Make new boards for you</Ability>}
+        <Ability Icon={LockSimpleIcon}>
+          {included.length > 0 || canEdit ? 'It can’t see your other boards' : 'It can’t see any of your boards yet'}
+        </Ability>
+      </ul>
+      <Collapsible className="text-sm">
+        <CollapsibleTrigger className="group flex items-center gap-1.5 rounded-md text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
+          Change this
+          <CaretDownIcon className="size-3.5 transition-transform duration-150 group-data-[state=open]:rotate-180" />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="mt-3 grid max-h-56 overflow-y-auto rounded-lg border p-1">
+          {request.canAskToEdit && (
+            <Choice Icon={PencilSimpleIcon} name="Let it draw and make changes">
+              <Switch checked={canEdit} onCheckedChange={setCanEdit} />
+            </Choice>
+          )}
+          {boards.map((board) => (
+            <Choice Icon={ChalkboardIcon} key={board.roomId ?? board.id} name={board.name}>
+              <Checkbox checked={isIncluded(board)} onCheckedChange={() => toggle(board)} />
+            </Choice>
+          ))}
+          <p className="px-2 py-2 text-muted-foreground">Only shared boards are listed. All your connected apps use the same ones.</p>
+        </CollapsibleContent>
+      </Collapsible>
+      <div className="grid gap-2">
+        <Button disabled={state === 'sending'} onClick={() => void connect()} size="lg">
+          Connect
+        </Button>
+        <Button disabled={state === 'sending'} onClick={() => void answer('refuse')} size="lg" variant="ghost">
           Cancel
         </Button>
-        <Button disabled={!choice || !areBoardsRead || state === 'sending'} onClick={() => choice && void allow(choice)} size="lg">
-          Allow
-        </Button>
       </div>
+      <p className="text-xs text-muted-foreground wrap-anywhere">
+        Asked by {request.idSite ?? 'an app'} {request.isLocal ? 'on this computer' : `and sends you to ${request.returnsTo}`}. Only
+        connect if you just started this yourself. You’re signed in as {email}.
+      </p>
     </PageCard>
   );
 }
@@ -207,7 +190,7 @@ export function ConsentCard() {
   if (session.status !== 'signed-in') {
     return (
       <PageCard title="Sign in first">
-        <Note>Then you choose what the app can do.</Note>
+        <Note>Then you can connect your app.</Note>
         <Button asChild size="lg">
           <a href={`/sign-in${search}`}>Sign in</a>
         </Button>

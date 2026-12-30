@@ -42,7 +42,7 @@ export const PRIVACY_TEXT = [
   {
     heading: 'When you connect an agent',
     paragraphs: [
-      'You can let an app like Claude Code or Codex use your boards. It can read only the shared boards you turn on and the new ones it makes for you. What it reads goes to that app and the AI company behind it, under their terms.',
+      'You can let an app like Claude Code or Codex use your boards. It can read only the shared boards named when you connect it, others you turn on, and the new ones it makes for you. What it reads goes to that app and the AI company behind it, under their terms.',
       'We store which apps you connected and when they last renewed their access. For each of those boards, we store its link, its name and the name you go by on it.',
       'We keep a copy of an agent’s last change to each board for 24 hours, so anyone on the board can undo it. People on the board see your name beside the app’s.',
       'You can disconnect an app or turn a board off at any time. What the app already read stays with it.',
