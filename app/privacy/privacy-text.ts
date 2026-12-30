@@ -44,6 +44,7 @@ export const PRIVACY_TEXT = [
     paragraphs: [
       'You can connect GitHub and choose which repositories the assistant may look at. You agree on GitHub’s own site, and we never see your password. GitHub gives us a key. We encrypt it and keep it in our database. We delete it when you disconnect, when you delete your account, or when you haven’t used the app for 14 days.',
       'When any of those happens, we also ask GitHub to end the login.',
+      'The assistant looks at the app only when your question needs it. What it reads passes through our server to your browser, and goes to Anthropic with the rest of the chat. We don’t store it. On a shared board, everyone there can see what the assistant draws from it.',
     ],
   },
   {

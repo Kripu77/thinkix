@@ -27,7 +27,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/db` | The Drizzle schema, SQL migrations and the only database connection. A production build on Vercel runs the migrations, so each must also work with the version that is live. |
 | `app/api/allowance` | Each person's monthly usage limit. Ledger rows are never edited: a correction is a new row. |
 | `app/api/plan` | Who has paid, through GitHub Sponsors or Stripe, plus Stripe's checkout and billing page. A Stripe event only says which subscription to fetch: what Stripe says now is what gets saved. `findPro` is the only answer to "is this person Pro?", and says no until `PRO_OPEN` is on. |
-| `app/api/connectors` | Logins to a person's own apps. The only place that sees their keys, which `seal.ts` encrypts for one row each. One refresh runs at a time, under a row lock. `clean` runs daily and ends a login after 14 days without use. |
+| `app/api/connectors` | Logins to a person's own apps. The only place that sees their keys, which `seal.ts` encrypts for one row each. One refresh runs at a time, under a row lock. `call.ts` is the only way to an app's tools: it checks the login, our list and the inputs before anything is sent. `clean` runs daily and ends a login after 14 days without use. |
 | `app/api/webhooks` | Signed events from outside. Each is saved once, with the change it caused. |
 | `app/api/auth` | Sign-in with Better Auth. `readPerson` says who a request belongs to: an account, or the visitor cookie. |
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
@@ -42,7 +42,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/dialogs` | Mermaid and Markdown import. |
 | `features/account` | Sign-in dialog, the account's menu items and account deletion. |
 | `features/usage` | The usage meter, and the plan and pricing pages. |
-| `features/connectors` | The connectors page. `catalog.ts` lists the apps and the tools we allow: what is not on it does not exist. An app stays hidden while its settings are missing. The board may import only `ready-connectors.tsx`. |
+| `features/connectors` | The connectors page. `catalog.ts` lists the apps and the tools we allow: what is not on it does not exist. An app stays hidden while its settings are missing. The board may import only `ready-connectors.tsx`, `connection-store.ts` and `PlugButton.tsx`; the rest loads on first use. After changing a tool, run `bun scripts/check-connector-tools.ts github <account>`. |
 | `features/pro` | Prices, the Pro dialog, and what happens after someone pays. |
 | `features/sync` | Sends synced boards to the account and brings them back: the offer, sign-out and the state on the plan page. `packages/storage/lib/synced-boards.ts` keeps each board's Yjs document and mark beside its row. |
 | `features/backdrop` | The moving ink behind the cards on the plan and pricing pages. It frames whatever carries `data-ink-frame`. |
