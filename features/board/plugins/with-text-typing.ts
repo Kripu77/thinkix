@@ -28,9 +28,10 @@ export function withTextTyping(board: PlaitBoard): PlaitBoard {
   };
 
   board.dblClick = (event) => {
-    dblClick(event);
     const point = toBoardPoint(board, event.x, event.y);
-    if (PlaitBoard.hasBeenTextEditing(board) || getHitElementByPoint(board, point)) return;
+    const isTaken = Boolean(getHitElementByPoint(board, point));
+    dblClick(event);
+    if (isTaken || PlaitBoard.hasBeenTextEditing(board)) return;
     const countBefore = board.children.length;
     DrawTransforms.insertText(board, point, 'Text');
     editCreatedText(countBefore);
