@@ -45,24 +45,20 @@ export function UndoRedoButtons() {
     { action: 'redo', label: 'Redo', shortcut: 'mod+shift+z', Icon: ArrowUUpRightIcon, disabled: !canRedo },
   ] as const;
 
-  return (
-    <div className={THEME.control.container}>
-        {buttons.map(({ action, label, shortcut, Icon, disabled }) => (
-          <HintButton
-            key={action}
-            className={THEME.control.button}
-            data-testid={`${action}-button`}
-            disabled={disabled}
-            label={label}
-            onClick={() => handleClick(action)}
-            onPointerDown={keepBoardFocus}
-            shortcut={shortcut}
-            side="top"
-            size="icon"
-          >
-            <Icon className={THEME.control.icon} />
-          </HintButton>
-        ))}
-    </div>
-  );
+  return buttons.map(({ action, label, shortcut, Icon, disabled }) => (
+    <HintButton
+      key={action}
+      className={THEME.control.button}
+      data-testid={`${action}-button`}
+      disabled={disabled}
+      label={label}
+      onClick={() => handleClick(action)}
+      onPointerDown={keepBoardFocus}
+      shortcut={shortcut}
+      side="top"
+      size="icon"
+    >
+      <Icon className={THEME.control.icon} />
+    </HintButton>
+  ));
 }

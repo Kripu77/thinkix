@@ -15,7 +15,7 @@ interface FontControlProps {
   onSizeChange: (size: string) => void;
 }
 
-export function FontControl({
+export function FontOptions({
   currentFontFamily,
   currentFontSize,
   onFamilyChange,
@@ -24,15 +24,7 @@ export function FontControl({
   const size = parseInt(currentFontSize, 10) || 16;
 
   return (
-    <InlinePopover
-      label="Font"
-      trigger={
-        <>
-          <TextTIcon className="size-4.5" />
-          <span className="text-xs tabular-nums">{size}</span>
-        </>
-      }
-    >
+    <>
       <ToggleGroup
         aria-label="Font"
         className="mb-3 flex flex-col"
@@ -61,6 +53,22 @@ export function FontControl({
           className="flex-1"
         />
       </div>
+    </>
+  );
+}
+
+export function FontControl(props: FontControlProps) {
+  return (
+    <InlinePopover
+      label="Font"
+      trigger={
+        <>
+          <TextTIcon className="size-4.5" />
+          <span className="text-xs tabular-nums">{parseInt(props.currentFontSize, 10) || 16}</span>
+        </>
+      }
+    >
+      <FontOptions {...props} />
     </InlinePopover>
   );
 }

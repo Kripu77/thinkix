@@ -5,6 +5,7 @@
 @source "../node_modules/@streamdown/*/dist/*.js";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant compact (@media ((width < 40rem) or ((pointer: coarse) and (width < 64rem))));
 
 @theme inline {
   --color-background: var(--background);

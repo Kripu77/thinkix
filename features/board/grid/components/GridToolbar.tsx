@@ -45,7 +45,7 @@ export function GridToolbar() {
             <CaretUpIcon className="size-3.5" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" side="top">
+        <DropdownMenuContent align="end" className="w-66" side="top">
           <CanvasModePanel {...gridConfig} />
         </DropdownMenuContent>
       </DropdownMenu>

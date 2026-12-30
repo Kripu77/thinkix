@@ -22,7 +22,7 @@ export function MobileGridMenu() {
           <GridNineIcon className={THEME.toolbar.icon} />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" side="bottom">
+      <DropdownMenuContent align="end" className="w-66" side="bottom">
         <CanvasModePanel {...gridConfig} />
       </DropdownMenuContent>
     </DropdownMenu>

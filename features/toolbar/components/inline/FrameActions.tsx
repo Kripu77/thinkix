@@ -24,10 +24,10 @@ export function FrameActions({ elements }: FrameActionsProps) {
 
   return (
     <>
-      <div className={cn(THEME.toolbar.separator, 'max-sm:hidden')} />
-      <HintButton className="px-2 max-sm:px-1" label={presentHint} onClick={run} size="sm">
+      <div className={cn(THEME.toolbar.separator, 'compact:hidden')} />
+      <HintButton className="px-2 compact:hidden" label={presentHint} onClick={run} size="sm">
         <PlayIcon className="size-4.5" />
-        <span className="max-sm:hidden">{label}</span>
+        <span>{label}</span>
       </HintButton>
       <HintButton label="Rename" onClick={() => editFrameName(frame)}>
         <PencilSimpleIcon className="size-4.5" />

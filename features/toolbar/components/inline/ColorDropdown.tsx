@@ -43,7 +43,7 @@ export function ColorDropdown({
     <InlinePopover
       label={label}
       testId={`${type}-button`}
-      className="w-72"
+      className="w-72 pointer-coarse:w-79"
       trigger={
         <>
           <Icon className="size-4.5" />

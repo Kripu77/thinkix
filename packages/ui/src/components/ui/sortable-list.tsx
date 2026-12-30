@@ -47,7 +47,7 @@ function SortableRow({ item, children }: SortableRowProps) {
           {...attributes}
           {...listeners}
           aria-label={`Move ${item.name}`}
-          className="grid h-11 w-5 shrink-0 cursor-grab touch-none place-items-center rounded-sm text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
+          className="grid h-11 w-5 shrink-0 pointer-coarse:w-8 cursor-grab touch-none place-items-center rounded-sm text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
           onKeyDown={handleKeyDown}
           ref={setActivatorNodeRef}
           type="button"
