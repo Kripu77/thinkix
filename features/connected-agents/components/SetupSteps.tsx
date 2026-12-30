@@ -17,7 +17,7 @@ async function copy(text: string): Promise<void> {
 
 export function CopyLine({ label, children }: { label: string; children: string }) {
   return (
-    <div className="flex items-start gap-1 rounded-lg bg-muted py-1 pr-1 pl-3">
+    <div className="flex items-start gap-1 rounded-lg border bg-muted py-1 pr-1 pl-3">
       <code className="min-w-0 flex-1 self-center py-1 font-mono text-xs wrap-anywhere whitespace-pre-wrap">{children}</code>
       <Button aria-label={`Copy ${label}`} onClick={() => void copy(children)} size="icon" variant="ghost">
         <CopyIcon />

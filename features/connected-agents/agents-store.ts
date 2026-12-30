@@ -2,6 +2,8 @@ import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
 import { describeChange, describeUndo } from './words';
 
+const CHANGE_TOAST = 'agent-change';
+
 export interface AgentBoard {
   id: string;
   name: string;
@@ -33,7 +35,10 @@ interface AgentsStore {
 
 export const useAgentsStore = create<AgentsStore>(() => ({ isDialogOpen: false, boards: [], apps: [], lastChange: null }));
 
-export const openAgents = () => useAgentsStore.setState({ isDialogOpen: true });
+export function openAgents(): void {
+  toast.dismiss(CHANGE_TOAST);
+  useAgentsStore.setState({ isDialogOpen: true });
+}
 export const closeAgents = () => useAgentsStore.setState({ isDialogOpen: false });
 
 async function send<Answer>(method: 'POST' | 'DELETE', path: string, body: object): Promise<Answer> {
@@ -89,13 +94,13 @@ export const undoChange = (roomId: string, changeId: string) =>
   attempt('That change was not undone', async () => {
     const { skippedCount } = await send<{ skippedCount: number }>('POST', '/undo', { roomId, changeId });
     useAgentsStore.setState(({ lastChange }) => ({ lastChange: lastChange?.id === changeId ? null : lastChange }));
-    toast('Undone', { id: 'agent-change', description: describeUndo(skippedCount), action: undefined });
+    toast('Undone', { id: CHANGE_TOAST, description: describeUndo(skippedCount), action: undefined });
   });
 
 export function noticeChange(roomId: string, change: LastChange): void {
   useAgentsStore.setState({ lastChange: change });
   toast(describeChange(change), {
-    id: 'agent-change',
+    id: CHANGE_TOAST,
     description: undefined,
     action: { label: 'Undo', onClick: () => void undoChange(roomId, change.id) },
   });
