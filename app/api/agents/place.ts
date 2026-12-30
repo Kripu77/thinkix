@@ -15,6 +15,7 @@ export interface Author {
   id: string;
   name: string;
   appName: string;
+  appAddress: string;
 }
 
 export interface ChangeNotice extends Omit<AgentChange, 'type' | 'appName'> {
@@ -86,4 +87,5 @@ export const createAuthor = (board: AgentBoard, client: { id: string; name: stri
   id: `agent_${hash(`${board.id}/${client.id}`).slice(0, 16)}`,
   name: `${board.personName}’s ${client.name}`,
   appName: client.name,
+  appAddress: client.id,
 });

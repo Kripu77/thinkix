@@ -355,7 +355,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
 
     const answered = await call('run', { board: id, command: `echo "Done" >> ${path} && mv ${path} comments/${id}/resolved/` });
     expect(answered).toMatchObject({ isError: false, text: expect.stringContaining('Resolved th_1') });
-    expect(thread).toMatchObject({ resolved: true, comments: [comment, { metadata: { authorName: 'Quiet Otter’s Made-up App' } }] });
+    expect(thread).toMatchObject({ resolved: true, comments: [comment, { metadata: { authorName: 'Quiet Otter’s Made-up App', agentAddress: APP_ID } }] });
     expect(thread.comments[1].userId).toMatch(/^agent_/);
 
     liveblocks.isOutOfComments = true;

@@ -10,7 +10,7 @@ const NOT_TAKEN = 'This reply was not sent. Shared boards may be out of comments
 const isStatus = (error: unknown, from: number, to = from) =>
   error instanceof LiveblocksError && error.status >= from && error.status <= to;
 
-export function openComments(liveblocks: Liveblocks, roomId: string, { id: userId, name }: Author): AssistantComments {
+export function openComments(liveblocks: Liveblocks, roomId: string, { id: userId, name, appAddress }: Author): AssistantComments {
   const ask = async <Answer>(request: Promise<Answer>, refusal = NOT_REACHED): Promise<Answer> => {
     try {
       return await request;
@@ -35,7 +35,7 @@ export function openComments(liveblocks: Liveblocks, roomId: string, { id: userI
       return thread && toCommentThreads([thread])[0];
     },
     async reply(threadId, text) {
-      const data = { userId, body: toCommentBody(text), metadata: { authorName: name } };
+      const data = { userId, body: toCommentBody(text), metadata: { authorName: name, agentAddress: appAddress } };
       await ask(liveblocks.createComment({ roomId, threadId, data }), NOT_TAKEN);
     },
     async setResolved(threadId, isResolved) {

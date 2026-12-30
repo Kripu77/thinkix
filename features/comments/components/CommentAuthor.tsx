@@ -1,18 +1,20 @@
-import { PlugIcon } from '@phosphor-icons/react';
+import { RobotIcon } from '@phosphor-icons/react';
 import { Avatar } from '@thinkix/collaboration';
 import { LogoMark } from '@thinkix/ui';
 import { isAgent } from '@thinkix/collaboration/user-identity';
 import type { BoardComment } from '@thinkix/collaboration/comments';
+import { AppIcon, findApp } from '@/features/connected-agents/components/AppIcon';
 import { formatAge } from '../format-age';
 
-export type CommentAuthor = Pick<BoardComment, 'authorId' | 'authorName' | 'isAssistant'>;
+export type CommentAuthor = Pick<BoardComment, 'authorId' | 'authorName' | 'isAssistant' | 'agentAddress'>;
 
-export function CommentAvatar({ authorId, authorName, isAssistant }: CommentAuthor) {
+export function CommentAvatar({ authorId, authorName, isAssistant, agentAddress = '' }: CommentAuthor) {
   if (isAssistant) return <LogoMark className="size-6 shrink-0" />;
   if (!isAgent(authorId)) return <Avatar name={authorName} userId={authorId} />;
+  const app = findApp(agentAddress);
   return (
     <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full border bg-accent text-accent-foreground">
-      <PlugIcon className="size-3.5" />
+      {app ? <AppIcon app={app} /> : <RobotIcon className="size-4" />}
     </span>
   );
 }
