@@ -207,7 +207,7 @@ export function Stage() {
             <ArrowsInIcon />
           </BarButton>
           <div className={THEME.toolbar.separator} />
-          <Button className="h-9 gap-2 px-3 max-sm:h-10" onClick={() => void leave()} variant="ghost">
+          <Button className="h-9 gap-2 px-3 max-sm:h-10 pointer-coarse:h-11" onClick={() => void leave()} variant="ghost">
             Back to flat
             <Kbd keys={COMMAND_KEYS.view3d} />
           </Button>
