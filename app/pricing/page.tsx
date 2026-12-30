@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SignInButton } from '@/features/account';
+import { Backdrop } from '@/features/backdrop';
 import { ProPricingPage } from '@/features/pro/ProPricingPage';
 import { PricingPage } from '@/features/usage/PricingPage';
 import { MODEL } from '../api/agent/models';
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function Pricing() {
   return (
     <SitePage>
+      <Backdrop />
       {isProOpen() ? <ProPricingPage modelName={MODEL.name} /> : <PricingPage account={<SignInButton />} />}
     </SitePage>
   );
