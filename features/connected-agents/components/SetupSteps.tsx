@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { CopyIcon } from '@phosphor-icons/react';
 import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, toast } from '@thinkix/ui';
+import { AppIcon, type AppId } from './AppIcon';
 
 const CURSOR_CLIENT_ID = 'https://cursor.com/oauth/mcp-client.json';
 
@@ -27,7 +28,7 @@ export function CopyLine({ label, children }: { label: string; children: string 
 }
 
 interface AppSetup {
-  id: string;
+  id: AppId;
   name: string;
   steps: (address: string) => ReactNode[];
 }
@@ -102,7 +103,7 @@ const APPS: AppSetup[] = [
 ];
 
 export function SetupSteps() {
-  const [appId, setAppId] = useState(APPS[0].id);
+  const [appId, setAppId] = useState<string>(APPS[0].id);
   const address = `${location.origin}/api/mcp`;
   const { steps } = APPS.find(({ id }) => id === appId)!;
 
@@ -117,7 +118,10 @@ export function SetupSteps() {
         <SelectContent>
           {APPS.map(({ id, name }) => (
             <SelectItem key={id} value={id}>
-              {name}
+              <span className="flex items-center gap-2">
+                <AppIcon app={id} />
+                {name}
+              </span>
             </SelectItem>
           ))}
         </SelectContent>

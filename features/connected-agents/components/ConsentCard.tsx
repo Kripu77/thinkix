@@ -5,6 +5,7 @@ import { WarningIcon } from '@phosphor-icons/react';
 import { Button, RadioGroup, RadioGroupItem } from '@thinkix/ui';
 import { useSession } from '@/features/account';
 import { describeRequest, readAppName, sendAnswer, type AgentRequest, type Answer } from '../consent';
+import { AppIcon, findApp } from './AppIcon';
 
 const CHOICES = [
   { value: 'read', label: 'Read only', allows: 'See the boards you turn on.' },
@@ -79,7 +80,12 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
         It only reaches boards you turn on for your agents. The app chose its own name, and we haven’t checked it.
       </p>
       <dl className="grid gap-1.5 text-sm">
-        <Fact name="Its ID comes from">{request.idSite ?? 'Thinkix'}</Fact>
+        <Fact name="Its ID comes from">
+          <span className="flex items-center gap-1.5">
+            <AppIcon app={findApp(request.clientId)} />
+            {request.idSite ?? 'Thinkix'}
+          </span>
+        </Fact>
         <Fact name="Sends you back to">{request.isLocal ? 'This computer' : request.returnsTo}</Fact>
         <Fact name="Your account">{email}</Fact>
       </dl>

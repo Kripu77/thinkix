@@ -6,6 +6,7 @@ import { Button } from '@thinkix/ui';
 import { useSession } from '@/features/account/account-store';
 import { disconnectApp, readAgents, useAgentsStore } from '../agents-store';
 import { describeDay } from '../words';
+import { AppIcon, findApp } from './AppIcon';
 
 export function AppList() {
   const apps = useAgentsStore((state) => state.apps);
@@ -13,6 +14,7 @@ export function AppList() {
     <ul className="grid gap-3">
       {apps.map((app) => (
         <li className="flex items-center gap-3 text-sm" key={app.id}>
+          <AppIcon app={findApp(app.id)} />
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium">{app.name}</span>
             <span className="text-muted-foreground">
