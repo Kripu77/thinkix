@@ -14,6 +14,7 @@ import { AgentRefusal, logFailure, SaveRefused } from './refusal';
 
 const MAX_ELEMENTS = 5000;
 const MAX_DELETIONS = 50;
+const CHANGED_MEANWHILE = 'Someone just changed the same shapes. Nothing was saved. Read the board again, then try again.';
 const LOCK = { lease: 30_000, retry: { attempts: 40, delay: 250 } };
 
 export function requireRedis(): Redis {
@@ -77,6 +78,8 @@ export async function changeBoard(place: Place, author: Author, change: Change):
     if (items.length === 0) return output;
 
     checkSize(before, after);
+    const changedMeanwhile = new Set(compare(before, (await place.load()).read()).map(({ id }) => id));
+    if (items.some(({ id }) => changedMeanwhile.has(id))) throw new AgentRefusal(CHANGED_MEANWHILE, 409);
     const previous = await readChange(redis, place);
     const { id: changeId, addedCount, changedCount, removedCount } = await keepChange(redis, place, author, items);
     // Browsers need the ids first, or a drawing shows before it plays in.
@@ -105,7 +108,7 @@ export async function undoLastChange(place: Place, changeId: string): Promise<{ 
     doc.markShown(doc.read(), doc.theme ?? undefined);
     const { elements, skippedCount } = revert(doc.shown.elements, change);
     await saveTo(place, doc, elements);
-    await dropChange(redis, place);
+    await dropChange(redis, place).catch((error: unknown) => logFailure('forget', error));
     return { skippedCount };
   });
 }

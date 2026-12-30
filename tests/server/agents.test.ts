@@ -497,6 +497,29 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     expect(idsOf(doc)).toContain('person');
   });
 
+  it('saves nothing over a shape someone changed meanwhile', async () => {
+    const { cookie, token } = await logIn();
+    const { doc } = await share(cookie, [shape('a'), shape('b')]);
+    const { call } = await connect(token);
+    const patch = { board: 'Plan', command: 'patch a text="Agent"' };
+    const moveDuringLoad = (id: string) =>
+      vi.spyOn(liveblocks, 'answer').mockImplementationOnce(async (input, init) => {
+        const loaded = await answerAsUsual(input, init);
+        doc.markShown(doc.read());
+        doc.write(doc.read().map((element) => (element.id === id ? { ...element, points: [[500, 0], [600, 60]] } : element)));
+        return loaded;
+      });
+    const answerAsUsual = liveblocks.answer;
+
+    moveDuringLoad('a');
+    expect(await call('run', patch)).toMatchObject({ isError: true, text: expect.stringContaining('Nothing was saved') });
+    expect(doc.read()[0]).toMatchObject({ points: [[500, 0], [600, 60]], text: { children: [{ text: 'a' }] } });
+
+    moveDuringLoad('b');
+    expect(await call('run', patch)).toMatchObject({ isError: false });
+    expect(doc.read().map(({ points }) => points![0])).toEqual([[500, 0], [500, 0]]);
+  });
+
   it('undoes the last change, but not what someone changed since', async () => {
     const { cookie, token } = await logIn();
     const frame = { id: 'f', type: 'frame', name: 'One', order: 'a0', points: [[-50, -50], [400, 400]] } as BoardElement;

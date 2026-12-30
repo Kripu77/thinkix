@@ -9,6 +9,8 @@ import { openComments } from './comments';
 import { AgentRefusal, logFailure, SaveRefused } from './refusal';
 
 const PRESENCE_SECONDS = 30;
+// Shorter than the lock on a board, which must not run out during a save.
+const DEADLINE = 25_000;
 const NEVER_OPENED = 'This board has nothing in it online yet. Ask the person to open it once in Thinkix, then try again.';
 
 export interface Author {
@@ -50,12 +52,13 @@ export async function createRoom(): Promise<string> {
 
 export function openRoom(roomId: string): Place {
   const liveblocks = connectLiveblocks();
+  const deadline = { signal: AbortSignal.timeout(DEADLINE) };
   const attempt = (sent: Promise<void>) => sent.catch((error: unknown) => logFailure('announce', error));
-  const broadcast = (event: AgentEvent) => attempt(liveblocks.broadcastEvent(roomId, event));
+  const broadcast = (event: AgentEvent) => attempt(liveblocks.broadcastEvent(roomId, event, deadline));
   return {
     key: hash(`room:${roomId}`),
     async load() {
-      const update = await liveblocks.getYjsDocumentAsBinaryUpdate(roomId).catch((error: unknown) => {
+      const update = await liveblocks.getYjsDocumentAsBinaryUpdate(roomId, {}, deadline).catch((error: unknown) => {
         if (error instanceof LiveblocksError && error.status === 404) throw new AgentRefusal(NEVER_OPENED, 404);
         throw error;
       });
@@ -64,7 +67,7 @@ export function openRoom(roomId: string): Place {
       return doc;
     },
     async save(update) {
-      await liveblocks.sendYjsBinaryUpdate(roomId, update).catch((error: unknown) => {
+      await liveblocks.sendYjsBinaryUpdate(roomId, update, {}, deadline).catch((error: unknown) => {
         // After a 5xx or a timeout the change may still have been saved.
         if (error instanceof LiveblocksError && error.status < 500) throw new SaveRefused();
         throw error;
@@ -73,7 +76,7 @@ export function openRoom(roomId: string): Place {
     announceDrawing: (added) => broadcast({ type: 'agent-drawing', added }),
     async announce({ id, name, appName, appAddress }, { cursor, ...change }) {
       await Promise.all([
-        attempt(liveblocks.setPresence(roomId, { userId: id, userInfo: { name }, data: { name, cursor }, ttl: PRESENCE_SECONDS })),
+        attempt(liveblocks.setPresence(roomId, { userId: id, userInfo: { name }, data: { name, cursor }, ttl: PRESENCE_SECONDS }, deadline)),
         broadcast({ type: 'agent-changed', appName, appAddress, ...change }),
       ]);
     },
