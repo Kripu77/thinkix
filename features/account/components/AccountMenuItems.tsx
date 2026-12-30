@@ -44,7 +44,7 @@ export function AccountMenuItems() {
           <UserCircleIcon />
           <span className="max-w-40 truncate max-sm:max-w-28">{accountName}</span>
           {session.status === 'signed-in' && (
-            <span className="max-sm:hidden">
+            <span className="flex max-sm:hidden">
               <SupporterBadge />
             </span>
           )}
