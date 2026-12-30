@@ -29,6 +29,9 @@ interface Gesture {
   watch: AbortController;
 }
 
+const gestures = new WeakMap<PlaitBoard, Gesture>();
+const pinchedBoards = new WeakSet<PlaitBoard>();
+
 function shiftEvent(event: PointerEvent, offset: Point | null | undefined): PointerEvent {
   if (!offset) return event;
   const [x, y] = offset;
@@ -63,17 +66,16 @@ function getHandleOffset(board: PlaitBoard, { x, y }: PointerEvent): Point | nul
 
 export function withTouch(board: PlaitBoard): PlaitBoard {
   const { pointerDown, pointerMove, pointerUp, globalPointerUp, touchStart, touchMove } = board;
-  let gesture: Gesture | null = null;
-  let isPinching = false;
 
   const isSelecting = () => PlaitBoard.isPointer(board, PlaitPointerType.selection);
 
   const endGesture = () => {
-    gesture?.watch.abort();
-    gesture = null;
+    gestures.get(board)?.watch.abort();
+    gestures.delete(board);
   };
 
   const cancelGesture = (event: PointerEvent) => {
+    const gesture = gestures.get(board);
     if (!gesture) return;
     const { pointer, lastChange, redos } = gesture;
     endGesture();
@@ -92,16 +94,16 @@ export function withTouch(board: PlaitBoard): PlaitBoard {
     endGesture();
     const handleOffset = isSelecting() && !PlaitBoard.hasBeenTextEditing(board) ? getHandleOffset(board, event) : null;
     const watch = new AbortController();
-    gesture = {
+    gestures.set(board, {
       handleOffset,
       isPanning: !handleOffset && (isSelecting() || PlaitBoard.isPointer(board, PlaitPointerType.hand)),
       pointer: board.pointer,
       lastChange: board.history.undos.at(-1),
       redos: board.history.redos,
       watch,
-    };
+    });
     window.addEventListener('pointercancel', cancelGesture, { signal: watch.signal });
-    return gesture;
+    return handleOffset;
   };
 
   const getTapOffset = ({ x, y }: PointerEvent): Point | undefined => {
@@ -120,25 +122,27 @@ export function withTouch(board: PlaitBoard): PlaitBoard {
       pointerDown(event);
       return;
     }
-    isPinching = !event.isPrimary;
-    if (isPinching) {
+    if (!event.isPrimary) {
+      pinchedBoards.add(board);
       cancelGesture(event);
       return;
     }
-    const { handleOffset } = startGesture(event);
+    pinchedBoards.delete(board);
+    const handleOffset = startGesture(event);
     // Plait places text where the pointer last moved, and a finger never hovers.
     if (PlaitBoard.isPointer(board, BasicShapes.text)) pointerMove(event);
     pointerDown(shiftEvent(event, handleOffset));
   };
 
   board.pointerMove = (event) => {
+    const gesture = gestures.get(board);
     if (!isTouchEvent(event)) pointerMove(event);
     else if (gesture) pointerMove(shiftEvent(event, gesture.handleOffset));
   };
 
   board.pointerUp = (event) => {
     if (!isTouchEvent(event)) pointerUp(event);
-    else if (!isPinching) pointerUp(isSelecting() ? shiftEvent(event, getTapOffset(event)) : event);
+    else if (!pinchedBoards.has(board)) pointerUp(isSelecting() ? shiftEvent(event, getTapOffset(event)) : event);
   };
 
   board.globalPointerUp = (event) => {
@@ -147,6 +151,7 @@ export function withTouch(board: PlaitBoard): PlaitBoard {
   };
 
   board.touchStart = (event) => {
+    const gesture = gestures.get(board);
     // Plait would cancel this touch, and with it the double tap.
     if (!gesture?.handleOffset) touchStart(event);
     const { target } = event;
@@ -159,6 +164,7 @@ export function withTouch(board: PlaitBoard): PlaitBoard {
   };
 
   board.touchMove = (event) => {
+    const gesture = gestures.get(board);
     if (gesture && !gesture.isPanning && event.cancelable) event.preventDefault();
     touchMove(event);
   };
