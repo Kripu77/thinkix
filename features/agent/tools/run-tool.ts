@@ -82,6 +82,7 @@ export async function executeRun(
   }
 
   const outputs: string[] = [];
+  const images: string[] = [];
 
   let board = options.board;
   let boardId = options.currentBoardId;
@@ -123,6 +124,7 @@ export async function executeRun(
       onBoardDelete: options.onBoardDelete,
     });
 
+    images.push(...(result.images ?? []));
     if (result.nextBoard) {
       ({ board, id: boardId, name: boardName, createdAt, updatedAt } = result.nextBoard);
     }
@@ -149,5 +151,11 @@ export async function executeRun(
   const summary = persistBoard && changeCount > 1
     ? `${result.summary}, plus ${pluralize(changeCount - 1, 'more change')}`
     : result.summary;
-  return { type: 'run-result', text: outputs.join('\n') || result.output, exitCode, summary };
+  return {
+    type: 'run-result',
+    text: outputs.join('\n') || result.output,
+    exitCode,
+    summary,
+    images: images.length > 0 ? images : undefined,
+  };
 }

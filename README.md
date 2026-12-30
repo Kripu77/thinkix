@@ -23,7 +23,7 @@ The board has shapes, arrows, text, sticky notes, mind maps, images and freehand
 
 Press `Cmd/Ctrl + J` and describe a diagram. It appears on the board line by line while the assistant is still writing it.
 
-The assistant can read, search, edit and rearrange the board. It can start from a template. It can search the web when the server has an `EXA_API_KEY`. It runs on Claude Haiku 5.5.
+The assistant can read, search, edit and rearrange the board. It can start from a template. It can look at an image on the board when you ask about it. It can search the web when the server has an `EXA_API_KEY`. It runs on Claude Haiku 5.5.
 
 Select part of the board to ask about only that part. In browsers with speech recognition, you can dictate a message.
 

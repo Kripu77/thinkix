@@ -21,8 +21,10 @@ import { DEFAULT_STICKY_COLOR } from '@/shared/constants';
 import { describeBoard, describeElements } from '../describe';
 import { findElement, walkElements, type ElementMatch } from '../element-tree';
 import { findFreePosition } from '../placement';
+import { readImage } from '../read-image';
 import {
   getElementText,
+  getImageUrl,
   serializeElement,
   serializeOutline,
   serializeWithPlace,
@@ -57,7 +59,7 @@ export function findElements(
 
 function reportWithErrors(lines: string[], errors: string[], extra: Partial<CommandResult> = {}): CommandResult {
   const output = [...lines, ...errors.map((error) => `[error] ${error}`)].join('\n');
-  return errors.length > 0 ? { output, exitCode: 1, persistBoard: extra.persistBoard } : succeed(output, extra);
+  return errors.length > 0 ? { ...extra, output, exitCode: 1, summary: undefined } : succeed(output, extra);
 }
 
 export const ls: CommandSpec = {
@@ -80,14 +82,27 @@ Usage: ls [options]
 
 export const cat: CommandSpec = {
   help: `cat — read element details
-Usage: cat <element-id> [element-id ...]`,
+Usage: cat <element-id> [element-id ...]
+  cat --image <element-id> [element-id ...]    see the pictures too`,
   minArgs: 1,
   needsBoard: true,
-  run(args, { board }) {
-    const { matches, errors } = findElements('cat', args, board.children);
+  async run(args, { board }) {
+    const references = args.filter((arg) => arg !== '--image');
+    if (references.length === 0) return fail('cat: say which image to open: cat --image <element-id>');
+    const { matches, errors } = findElements('cat', references, board.children);
     const elements = matches.map(({ element }) => element);
+    const images: string[] = [];
+    const opened = args.includes('--image') ? elements : [];
+    for (const element of opened) {
+      try {
+        images.push(await readImage(board, getImageUrl(element) ?? ''));
+      } catch {
+        errors.push(`cat: ${element.id}: The picture could not be opened`);
+      }
+    }
     return reportWithErrors(serializeWithPlace(elements, board.children, 'full'), errors, {
       summary: `Read ${describeElements(elements)}`,
+      images,
     });
   },
 };

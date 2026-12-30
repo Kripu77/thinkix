@@ -11,9 +11,14 @@ vi.mock('next/server', async (importOriginal) => ({
 }));
 
 const allowance = { plan: 'guest', limit: 100n, used: 0n, resetsAt: new Date('2027-02-01') };
+const openRequest = vi.fn<(person: unknown, need: bigint) => Promise<object>>(async () => ({
+  status: 'open',
+  allowance,
+  request: { hold: 10n ** 9n, save: async () => {}, close: async () => {} },
+}));
 vi.mock('@/app/api/allowance', () => ({
   readAllowance: async () => allowance,
-  openRequest: async () => ({ status: 'open', allowance, request: { hold: 10n ** 9n, save: async () => {}, close: async () => {} } }),
+  openRequest: (person: unknown, need: bigint) => openRequest(person, need),
 }));
 
 vi.mock('@/app/api/auth/auth', () => ({ readPerson: vi.fn(async () => ({ plan: 'guest', id: 'anon' })) }));
@@ -24,6 +29,7 @@ const signInAs = (plan: 'free' | 'pro', name: string) => {
 };
 
 const KEY = 'test-key';
+const WEBP = 'UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
 const fetchMock = vi.fn<typeof fetch>();
 
 const userMessage = (text: string) => ({ id: '1', role: 'user', parts: [{ type: 'text', text }] });
@@ -213,6 +219,18 @@ describe('/api/agent', () => {
     expect(messages.at(-1).content[0].content).toBe(JSON.stringify(output));
   });
 
+  it('shows Claude an image the assistant opened, and no letters of it as text', async () => {
+    failWith(401);
+    const output = { type: 'run-result', text: 'image:i', exitCode: 0, summary: 'Read 1 image' };
+    const look = { type: 'tool-run', toolCallId: 'look', state: 'output-available', input: { command: 'cat i' }, output: { ...output, images: [WEBP] } };
+    await (await post(replyWith(look))).text();
+    const { messages } = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(messages.at(-1).content[0].content).toEqual([
+      { type: 'text', text: JSON.stringify(output) },
+      { type: 'image', source: { type: 'base64', media_type: 'image/webp', data: WEBP } },
+    ]);
+  });
+
   it('streams only parts that a chat opened or saved by the previous version can read', async () => {
     const usage = { input_tokens: 1, output_tokens: 1 };
     const message = { id: 'msg', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', content: [], stop_reason: null, stop_sequence: null, usage };
@@ -249,7 +267,7 @@ describe('/api/agent', () => {
     ],
     ['a search the client approved itself', replyWith({ ...search, state: 'approval-responded', approval }), 400],
     ['an approval on a finished search', replyWith({ ...search, state: 'output-available', output: {}, approval }), 400],
-    ['a conversation with too many bytes, however few letters', { messages: [userMessage('न'.repeat(1_450_000))] }, 413],
+    ['a conversation with too many bytes, however few letters', { messages: [userMessage('न'.repeat(1_500_000))] }, 413],
   ])('refuses %s without fetching anything', async (_name, body, status) => {
     vi.stubEnv('EXA_API_KEY', KEY);
     const response = await post(body);
@@ -370,6 +388,16 @@ describe('/api/agent usage limit', () => {
 
     vi.setSystemTime(Date.UTC(2027, 0, 2));
     expect((await postAs(newcomer, validBody)).status).toBe(200);
+  });
+
+  it('holds the image price only for what Claude is shown as an image', async () => {
+    const images = [WEBP + 'A'.repeat(900_000)];
+    const needFor = async (type: string) => {
+      const part = { type, toolCallId: 'look', state: 'output-available', input: {}, output: { type: 'run-result', images } };
+      await (await postAs({}, JSON.stringify(replyWith(part)))).text();
+      return openRequest.mock.lastCall![1];
+    };
+    expect(await needFor('tool-draw')).toBeGreaterThan(5n * (await needFor('tool-run')));
   });
 
   it('gives a new visitor their cookie with a streamed reply', async () => {
