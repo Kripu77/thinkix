@@ -4,7 +4,7 @@ import { getLineHeightByFontSize } from '@plait/common';
 import type { PlaitTextBoard, TextProps, CustomText, ParagraphElement } from '@plait/common';
 import { PlaitHistoryBoard, type PlaitBoard } from '@plait/core';
 import type { Element as SlateElement, Descendant } from 'slate';
-import { createEditor, Transforms, Range } from 'slate';
+import { createEditor, Editor, Transforms, Range } from 'slate';
 import { withHistory } from 'slate-history';
 import {
   Slate,
@@ -16,7 +16,9 @@ import {
 } from 'slate-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { isKeyHotkey } from 'is-hotkey';
+import type { TextMark } from '@thinkix/plait-utils';
 import { ICON_FONT } from '@thinkix/shared';
+import { findTextMark } from '../utils/keyboard';
 import { renderComponent } from './render-component';
 
 const DEFAULT_CHINESE_TEXT = '文本';
@@ -94,6 +96,15 @@ const Element = (props: RenderElementProps) => {
   );
 };
 
+function toggleMark(editor: ReactEditor, mark: TextMark): void {
+  const picked = getSelection();
+  // Slate hears about a new selection up to 100ms late.
+  if (picked) Transforms.select(editor, ReactEditor.toSlateRange(editor, picked, { exactMatch: false, suppressThrow: false }));
+  const marks = Editor.marks(editor) as Record<string, unknown> | null;
+  if (marks?.[mark]) Editor.removeMark(editor, mark);
+  else Editor.addMark(editor, mark, true);
+}
+
 const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
   const { board, text, readonly, onChange, onComposition, afterInit } = props;
 
@@ -136,6 +147,12 @@ const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
   };
 
   const onKeyDown: React.KeyboardEventHandler = (event) => {
+    const textMark = findTextMark(event.nativeEvent);
+    if (textMark) {
+      event.preventDefault();
+      toggleMark(editor, textMark);
+      return;
+    }
     const { selection } = editor;
     if (selection && Range.isCollapsed(selection)) {
       if (isKeyHotkey('left', event.nativeEvent)) {

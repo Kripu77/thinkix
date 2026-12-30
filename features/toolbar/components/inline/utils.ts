@@ -102,7 +102,7 @@ export function hasStrokeProperty(board: PlaitBoard, elements: PlaitElement[]): 
     if (MindElement.isMindElement(board, el)) return true;
     if (ScribbleElement.isScribble(el)) return true;
     if (PlaitDrawElement.isDrawElement(el)) {
-      return !PlaitDrawElement.isImage(el);
+      return !PlaitDrawElement.isImage(el) && !PlaitDrawElement.isText(el);
     }
     return false;
   });
