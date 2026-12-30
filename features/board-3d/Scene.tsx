@@ -238,6 +238,7 @@ export function Scene({ board, floors, bridges, isStacked, home, angle, isOpen, 
   }, [floors, spread, stack, home, size]);
 
   const tilt = useEffectEvent(() => {
+    if (flight.current) return;
     const flat = getFlatView(home, size);
     showView(flat);
     hasMoved.current = false;

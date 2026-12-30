@@ -15,6 +15,7 @@ import {
 } from '@phosphor-icons/react';
 import { useBoard, useListRender } from '@plait-board/react-board';
 import {
+  ATTACHED_ELEMENT_CLASS_NAME,
   ThemeColorMode,
   clearSelectedElement,
 } from '@plait/core';
@@ -330,7 +331,12 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               </DropdownMenuItem>
             ))}
           </MenuSection>
-          <DropdownMenuItem onSelect={() => void openBoard3D()} shortcut={COMMAND_KEYS.view3d} {...BOARD_3D_PRELOAD}>
+          <DropdownMenuItem
+            className={ATTACHED_ELEMENT_CLASS_NAME}
+            onSelect={() => void openBoard3D()}
+            shortcut={COMMAND_KEYS.view3d}
+            {...BOARD_3D_PRELOAD}
+          >
             <CubeIcon />
             3D view
           </DropdownMenuItem>
