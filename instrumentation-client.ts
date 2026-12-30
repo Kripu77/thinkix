@@ -30,6 +30,8 @@ if (posthogKey) {
     session_recording: {
       maskAllInputs: true,
       maskTextSelector: '*',
+      // Masked text still leaves names, links and pictures in attributes.
+      blockSelector: '.plait-board-container, img, a, [type="radio"], [type="checkbox"], [title], [aria-label]:not(aside, section)',
       recordHeaders: false,
       recordBody: false,
       maskCapturedNetworkRequestFn: (request) => ({ ...request, name: request.name && removeRoomId(request.name) }),

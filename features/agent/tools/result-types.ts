@@ -4,4 +4,5 @@ export interface RunToolOutput {
   exitCode: number;
   summary?: string;
   elementIds?: string[];
+  images?: string[];
 }

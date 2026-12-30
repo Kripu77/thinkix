@@ -31,7 +31,7 @@ import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { focusAndRevealElements } from '@/features/board/utils';
 import type { AssistantUsage, BoardContext, AskOutput } from '@thinkix/ai';
 import { USAGE_HEADER } from '@thinkix/ai/models';
-import { useAgentStore } from '../agent-store';
+import { readAgentConfig, useAgentStore } from '../agent-store';
 import { dropSummarised } from '../compaction';
 import { describeLocalTime } from '../local-time';
 import { getReplyStart, hasBegun, holdChat, readReplyAgain, RETRY_MS, stopReplyOnServer } from '../open-reply';
@@ -42,6 +42,7 @@ import type { RunToolOutput } from '../tools/result-types';
 
 async function fetchReply(...request: Parameters<typeof fetch>): Promise<Response> {
   const response = await fetch(...request);
+  useAgentStore.setState({ needsSignIn: response.status === 401 });
   const header = response.headers.get(USAGE_HEADER);
   if (header) {
     const usage: AssistantUsage = JSON.parse(header);
@@ -323,6 +324,7 @@ export function useAgentChat() {
       console.error('Failed to close the reply:', err);
     } finally {
       release?.();
+      void readAgentConfig();
     }
   }, [chat.id]);
 

@@ -1,0 +1,130 @@
+import { randomUUID } from 'node:crypto';
+import { and, eq, inArray, lte, min, sql } from 'drizzle-orm';
+import { addAmounts, type StepRecord } from '../agent/models';
+import { RUNNING_SECONDS } from '../agent/reply-store';
+import { aiHolds, aiLedger, aiUsage } from '../db/ai-schema';
+import { user } from '../db/auth-schema';
+import { connectDatabase } from '../db/client';
+import { MONTHLY_LIMITS } from './limits';
+import { findMonth } from './month';
+
+export type Plan = 'guest' | 'free' | 'pro';
+export type Person = { plan: 'guest'; id: string } | { plan: 'free' | 'pro'; id: string; since: Date };
+
+export interface Allowance {
+  plan: Plan;
+  limit: bigint;
+  used: bigint;
+  resetsAt?: Date;
+}
+
+export interface OpenRequest {
+  hold: bigint;
+  save: (records: StepRecord[], replyId?: string) => Promise<void>;
+  close: () => Promise<void>;
+}
+
+type OpenResult = { allowance: Allowance & { resetsAt: Date } } & (
+  | { status: 'open'; request: OpenRequest }
+  | { status: 'used-up' | 'busy' }
+);
+
+type Usage = typeof aiUsage.$inferSelect;
+type Queries = Pick<ReturnType<typeof connectDatabase>, 'select'>;
+
+const toAllowance = ({ plan, used, endsAt }: Usage) => ({
+  plan,
+  limit: MONTHLY_LIMITS[plan],
+  used,
+  resetsAt: endsAt,
+});
+
+async function findStart(queries: Queries, person: Person): Promise<Date | undefined> {
+  if (person.plan !== 'guest') return person.since;
+  const [first] = await queries
+    .select({ startsAt: min(aiUsage.startsAt) })
+    .from(aiUsage)
+    .where(and(eq(aiUsage.personId, person.id), eq(aiUsage.plan, 'guest')));
+  return first.startsAt ?? undefined;
+}
+
+async function saveRecords(usageId: string, requestId: string, records: StepRecord[], replyId?: string) {
+  if (records.length === 0) return;
+  const rows = records.map(({ tokens, ...record }) => ({ ...record, ...tokens, usageId, requestId, replyId }));
+  await connectDatabase().transaction(async (tx) => {
+    const added = await tx.insert(aiLedger).values(rows).onConflictDoNothing().returning({ cost: aiLedger.cost });
+    const cost = addAmounts(added.map((row) => row.cost));
+    await tx
+      .update(aiUsage)
+      .set({ used: sql`${aiUsage.used} + ${cost}` })
+      .where(eq(aiUsage.id, usageId));
+  });
+}
+
+async function closeRequest(requestId: string): Promise<void> {
+  await connectDatabase().delete(aiHolds).where(eq(aiHolds.requestId, requestId));
+}
+
+export async function openRequest(person: Person, need: bigint): Promise<OpenResult> {
+  return connectDatabase().transaction(async (tx) => {
+    if (person.plan !== 'guest') {
+      const [found] = await tx.select({ id: user.id }).from(user).where(eq(user.id, person.id)).for('key share');
+      if (!found) throw new Error('The account was deleted.');
+    }
+    const now = new Date();
+    const month = findMonth((await findStart(tx, person)) ?? now, now);
+    // Setting used to itself locks the row, new or not.
+    const [usage] = await tx
+      .insert(aiUsage)
+      .values({ plan: person.plan, personId: person.id, ...month })
+      .onConflictDoUpdate({
+        target: [aiUsage.personId, aiUsage.plan, aiUsage.startsAt],
+        set: { used: sql`${aiUsage.used}` },
+      })
+      .returning();
+    const allowance = toAllowance(usage);
+
+    await tx.delete(aiHolds).where(and(eq(aiHolds.usageId, usage.id), lte(aiHolds.expiresAt, now)));
+    const left = allowance.limit - allowance.used;
+    if (left <= 0) return { status: 'used-up', allowance };
+
+    const holds = await tx.select({ amount: aiHolds.amount }).from(aiHolds).where(eq(aiHolds.usageId, usage.id));
+    const isFree = need <= left - addAmounts(holds.map((hold) => hold.amount));
+    if (!isFree && holds.length > 0) return { status: 'busy', allowance };
+
+    const id = randomUUID();
+    const hold = isFree ? need : left;
+    const expiresAt = new Date(now.getTime() + RUNNING_SECONDS * 1000);
+    await tx.insert(aiHolds).values({ requestId: id, usageId: usage.id, amount: hold, expiresAt });
+    return {
+      status: 'open',
+      allowance,
+      request: {
+        hold,
+        save: (records, replyId) => saveRecords(usage.id, id, records, replyId),
+        close: () => closeRequest(id),
+      },
+    };
+  });
+}
+
+export async function readAllowance(person: Person): Promise<Allowance> {
+  const database = connectDatabase();
+  const unused = { plan: person.plan, limit: MONTHLY_LIMITS[person.plan], used: 0n };
+  const start = await findStart(database, person);
+  if (!start) return unused;
+
+  const { startsAt, endsAt } = findMonth(start, new Date());
+  const [usage] = await database
+    .select()
+    .from(aiUsage)
+    .where(and(eq(aiUsage.personId, person.id), eq(aiUsage.plan, person.plan), eq(aiUsage.startsAt, startsAt)));
+  return usage ? toAllowance(usage) : { ...unused, resetsAt: endsAt };
+}
+
+export async function clearPerson(userId: string): Promise<void> {
+  await connectDatabase()
+    .update(aiUsage)
+    .set({ personId: null })
+    .where(and(eq(aiUsage.personId, userId), inArray(aiUsage.plan, ['free', 'pro'])));
+}

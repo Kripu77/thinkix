@@ -34,7 +34,7 @@ export function readFileAsURL(file: Blob): Promise<string> {
   });
 }
 
-function loadBitmap(url: string): Promise<HTMLImageElement> {
+export function loadBitmap(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);

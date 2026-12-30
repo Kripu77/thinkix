@@ -83,6 +83,62 @@ test('draws the diagram the assistant asks for, reports back what is on the boar
   expect(JSON.stringify(bodies[1].messages.slice(0, 1))).toBe(JSON.stringify(bodies[0].messages));
 });
 
+const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1500"><rect width="1500" height="1500" fill="red"/></svg>`;
+
+test('opens an image only when asked, once, smaller and on the board colour, and still has it after a reload', async ({ page }) => {
+  interface Body { messages: { parts: { type: string; output?: { images?: string[] } }[] }[] }
+  const bodies: Body[] = [];
+  const answer = async (route: Route, turn: number) => {
+    bodies.push(route.request().postDataJSON());
+    const [{ elements: [{ id }] }] = await savedBoards(page);
+    await fulfillUIMessageStream(route, [run(`cat ${id}`), run(`cat --image ${id}`), say('Half red.'), run(`cat --image ${id}`), say('Still red.')][turn - 1]);
+  };
+  const findImages = ({ messages }: Body) => messages.flatMap(({ parts }) => parts.flatMap(({ output }) => output?.images ?? []));
+  await openPane(page, answer);
+  const choosing = page.waitForEvent('filechooser');
+  await pickTool(page, 'Image');
+  await (await choosing).setFiles({ name: 'half.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(PICTURE) });
+  await expect.poll(async () => (await savedBoards(page))[0].elements.length).toBe(1);
+
+  const host = page.locator('.board-host-svg');
+  const board = await host.evaluate((element) => getComputedStyle(element).backgroundColor);
+  // A tab in the background has not painted the board yet.
+  await host.evaluate((element) => {
+    window.requestAnimationFrame = () => 0;
+    element.style.removeProperty('background-color');
+  });
+  await send(page, 'What is in the picture?');
+  const messages = page.getByTestId('agent-message-list');
+  await expect(messages).toContainText('Half red.');
+  expect(bodies.slice(0, 2).flatMap(findImages)).toEqual([]);
+  const [image] = findImages(bodies[2]);
+  const seen = await page.evaluate(async (data) => {
+    const bitmap = await createImageBitmap(await (await fetch(`data:image/webp;base64,${data}`)).blob());
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const [red, green, blue, alpha] = context.getImageData(1900, 500, 1, 1).data;
+    return { size: [bitmap.width, bitmap.height], corner: `rgb(${red}, ${green}, ${blue})`, alpha };
+  }, image);
+  expect(seen).toEqual({ size: [2000, 1000], corner: board, alpha: 255 });
+
+  await page.reload();
+  await page.getByTestId('agent-toggle').click();
+  await expect(messages).toContainText('Half red.');
+  // Safari gives a PNG when it is asked for WebP.
+  await page.evaluate(() => {
+    const { toBlob } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.toBlob = function (done, type, quality) {
+      toBlob.call(this, done, type === 'image/webp' ? 'image/png' : type, quality);
+    };
+  });
+  await send(page, 'And now?');
+  await expect(messages).toContainText('Still red.');
+  const [first, second] = findImages(bodies[4]);
+  expect(first).toBe(image);
+  expect(second).toMatch(/^\/9j\//);
+  expect(JSON.stringify(bodies[4].messages.slice(0, 2))).toContain(JSON.stringify(bodies[2].messages[0]));
+});
+
 test('puts templates beside the work, one with new words, takes each step back with one undo, and fills a new board', async ({ page }) => {
   await openPane(page, async (route, turn) => {
     await fulfillUIMessageStream(route, [
@@ -609,52 +665,54 @@ test('starts the controls and the canvas where they were when it opens', async (
   expect(after).toEqual(before);
 });
 
-test.describe('daily requests', () => {
+test.describe('monthly allowance', () => {
   test.use({ timezoneId: 'Australia/Sydney' });
 
-  test('counts down as the server says, warns twice, stops at none and starts again after the reset', async ({ page }) => {
-    await page.clock.install({ time: new Date('2026-01-01T22:00:00Z') });
-    let usage = { remaining: 7, limit: 40, resetsAt: Date.parse('2026-01-02T00:00:00Z') };
+  test('shows what the server says, warns twice, stops when used up and starts again after the reset', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-03-13T18:00:00Z') });
+    const usages = [{ plan: 'guest', usedShare: 0.8, messagesLeft: 7, resetsAt: Date.parse('2026-03-13T20:00:00Z') }];
+    const readLast = () => usages.at(-1)!;
     await page.route('**/api/agent', (route) => {
-      if (route.request().method() === 'GET') return route.fulfill({ json: { isConfigured: true, usage } });
-      return fulfillUIMessageStream(route, say('Done.'), { [USAGE_HEADER]: JSON.stringify(usage) });
+      if (route.request().method() === 'GET') return route.fulfill({ json: { isConfigured: true, usage: readLast() } });
+      return fulfillUIMessageStream(route, say('Done.'), { [USAGE_HEADER]: JSON.stringify(readLast()) });
     });
     await openBoard(page);
     await page.keyboard.press(SHORTCUT);
 
-    const pane = page.getByTestId('agent-pane');
+    const usageButton = page.getByTestId('usage-button');
     const notice = page.getByTestId('usage-notice');
-    const announced = pane.getByRole('status');
-    const sendWith = async (remaining: number) => {
-      usage = { ...usage, remaining };
-      await send(page, `Leaves ${remaining}`);
-      await expect(pane.getByText(`${remaining} left today`)).toBeVisible();
+    const announced = page.getByTestId('agent-pane').getByRole('status');
+    const sendWith = async (usedShare: number, messagesLeft: number) => {
+      usages.push({ ...readLast(), usedShare, messagesLeft });
+      await send(page, `Uses ${usedShare}`);
+      if (usedShare < 1) await expect(usageButton).toHaveAccessibleName(`Usage, ${Math.round(usedShare * 100)}% used`);
       await expect(page.getByTestId('agent-send-button')).toBeVisible();
     };
 
-    await expect(pane.getByText('7 left today')).toBeVisible();
+    await usageButton.click();
+    await expect(page.getByTestId('usage-meter')).toHaveText('80% used · about 7 messages left');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('usage-meter')).toBeHidden();
+    await expect(page.getByTestId('agent-pane')).toBeVisible();
     await expect(notice).toBeHidden();
 
-    await sendWith(6);
-    await expect(notice).toHaveText('6 requests left today. Resets at 11:00 AM.');
-    await expect(announced.filter({ hasText: '85%' })).toHaveCount(1);
-    await sendWith(5);
+    await sendWith(0.86, 5);
+    await expect(notice).toHaveText('You have used 86% of your usage limit. It resets on 14 March.');
     await expect(announced.filter({ hasText: '85%' })).toHaveCount(1);
 
-    await sendWith(2);
+    await sendWith(0.96, 1);
     await expect(announced.filter({ hasText: '95%' })).toHaveCount(1);
-    await sendWith(1);
-    await expect(notice).toHaveText('1 request left today. Resets at 11:00 AM.');
 
-    await sendWith(0);
+    await sendWith(1, 0);
+    await expect(notice).toContainText('You’ve reached your usage limit');
     const prompt = page.getByTestId('agent-prompt-textarea');
-    await expect(prompt).toHaveAttribute('placeholder', 'Ask again at 11:00 AM');
+    await expect(prompt).toHaveAttribute('placeholder', 'Ask again on 14 March');
     await prompt.fill('One more');
     await prompt.press('Enter');
     await expect(page.getByTestId('agent-send-button')).toBeDisabled();
     await expect(prompt).toHaveValue('One more');
 
-    usage = { ...usage, remaining: 40, resetsAt: Date.parse('2026-01-03T00:00:00Z') };
+    usages.push({ ...readLast(), usedShare: 0, messagesLeft: 25, resetsAt: Date.parse('2026-04-13T20:00:00Z') });
     await page.clock.fastForward('02:00:00');
     await expect(page.getByTestId('agent-send-button')).toBeEnabled();
     await expect(notice).toBeHidden();

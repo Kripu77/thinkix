@@ -57,4 +57,17 @@ describe('PromptInput', () => {
       expect(textarea).toHaveValue('needs api key');
     });
   });
+
+  it('keeps an unsent message when the page is left and opened again', async () => {
+    const prompt = (
+      <PromptInput draftKey="draft" onSubmit={() => false}>
+        <PromptInputTextarea aria-label="Prompt" />
+      </PromptInput>
+    );
+    const { unmount } = render(prompt);
+    await userEvent.type(screen.getByLabelText('Prompt'), 'one more');
+    unmount();
+    render(prompt);
+    expect(screen.getByLabelText('Prompt')).toHaveValue('one more');
+  });
 });

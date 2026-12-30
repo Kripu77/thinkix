@@ -139,7 +139,7 @@ test('hiding the others’ cursors is remembered, and never hides mine from them
   await ada.getByRole('menuitemradio', { name: 'Hidden' }).click();
   await expect(cursors(ada)).toHaveCount(0);
   await ada.reload();
-  await expect(ada.getByText('2 online')).toBeVisible();
+  await expect(ada.getByRole('button', { name: '2 online' })).toBeVisible();
   await grace.mouse.move(500, 350);
   await ada.mouse.move(600, 300);
   await expect(cursors(grace)).toHaveText('Ada');
@@ -155,14 +155,14 @@ test('a crowd shows pointers without names until mine comes close, and one broke
   const add = (actor: number) => room.addPeer(actor, { name: `Guest ${actor}`, cursor: { x: actor * 100 - 500, y: 0 } });
   for (const actor of [2, 3, 4, 5, 6, 7]) add(actor);
   room.addPeer(8, { name: 'Broken', cursor: 'here', presenting: { frameId: 1 }, following: {}, laser: [['x']] });
-  await expect(page.getByText('8 online')).toBeVisible();
+  await expect(page.getByRole('button', { name: '8 online' })).toBeVisible();
   await expect(cursors(page)).toHaveCount(6);
   const names = page.getByTestId('remote-cursor').locator('[data-shown]');
   await expect(names).toHaveCount(6);
   await expect(card(page)).toHaveCount(0);
 
   add(9);
-  await expect(page.getByText('9 online')).toBeVisible();
+  await expect(page.getByRole('button', { name: '9 online' })).toBeVisible();
   await expect(names).toHaveCount(0);
   const { x, y } = (await cursors(page).first().boundingBox())!;
   await page.mouse.move(x + 10, y + 10);

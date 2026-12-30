@@ -3,11 +3,14 @@ import { createAnthropic } from '@ai-sdk/anthropic';
 import { isStepCount, streamText, tool, wrapLanguageModel, type ModelMessage } from 'ai';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { createMeter, MODEL, type OnStep } from '@/app/api/agent/models';
+import { createMeter, MODEL, sizeRequest, type OnStep } from '@/app/api/agent/models';
 import { priceTokens } from '@/app/api/agent/models/prices';
 
 const fetchMock = vi.fn<typeof fetch>();
 const PROMPT = 'Draw a flow for a new customer';
+
+const IMAGE = 'A'.repeat(900_000);
+const MOST_IMAGE_TOKENS = 4784;
 
 const toSse = (events: object[]) => events.map((event) => `data: ${JSON.stringify(event)}\n\n`).join('');
 const start = (usage: object) => ({
@@ -120,6 +123,17 @@ describe('what a call costs', () => {
       },
       { step: 1, attempt: 1, kind: 'model', tokens: { ...PROMPT_TOKENS, output: 7 }, cost: PROMPT_COST + 3500n },
     ]);
+  });
+});
+
+describe('what is held for a chat with images', () => {
+  it('covers writing each one to the cache, without the long price for its letters', () => {
+    const { isLongChat, mostItCanCost } = sizeRequest(MODEL, IMAGE.length * 3, [IMAGE, IMAGE, IMAGE]);
+    const { cacheWrite5m, output } = MODEL.prices[0].nanoDollarsPerThousand;
+    const most = (3n * BigInt(MOST_IMAGE_TOKENS) * cacheWrite5m + BigInt(MODEL.maxOutputTokens) * output) / 1000n;
+    expect(isLongChat).toBe(false);
+    expect(mostItCanCost).toBeGreaterThanOrEqual(most);
+    expect(mostItCanCost).toBeLessThan(most * 2n);
   });
 });
 
@@ -251,6 +265,26 @@ describe('a call that did not end by itself', () => {
     expect(outcome).toBe('stopped');
     expect(tokens.input).toBeGreaterThan(PROMPT.length / 3);
     expect(cost).toBe(BigInt(tokens.input) * 100n);
+  });
+
+  it('is charged for an image by what Claude counts, not by its letters, when it was stopped before any answer', async () => {
+    const params = {
+      abortSignal: AbortSignal.timeout(5),
+      prompt: [{
+        role: 'tool' as const,
+        content: [{
+          type: 'tool-result' as const, toolCallId: 'look', toolName: 'run',
+          output: { type: 'content' as const, value: [{ type: 'file' as const, mediaType: 'image', data: { type: 'data' as const, data: IMAGE } }] },
+        }],
+      }],
+    };
+    const onStep = vi.fn<OnStep>(async () => {});
+    const doStream = () => new Promise<never>((_resolve, reject) => params.abortSignal.addEventListener('abort', reject));
+    const call = createMeter(MODEL, onStep).middleware.wrapStream?.({ doStream, doGenerate: vi.fn(), params, model: {} as never });
+    await expect(call).rejects.toBeDefined();
+    const [{ tokens }] = onStep.mock.calls.flat(2);
+    expect(tokens.input).toBeGreaterThan(MOST_IMAGE_TOKENS);
+    expect(tokens.input).toBeLessThan(MOST_IMAGE_TOKENS * 1.5);
   });
 
   it('is free when it was stopped before it was sent', async () => {

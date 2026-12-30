@@ -1,8 +1,7 @@
 'use client';
 
 import { UsersIcon } from '@phosphor-icons/react';
-import { Button, cn } from '@thinkix/ui';
-import { THEME } from '@/shared/constants';
+import { Button } from '@thinkix/ui';
 
 interface CollaborateButtonProps {
   onClick: () => void;
@@ -12,13 +11,12 @@ export function CollaborateButton({ onClick }: CollaborateButtonProps) {
   return (
     <Button
       variant="ghost"
-      size="sm"
       onClick={onClick}
-      className={cn(THEME.toolbar.floatingButton, 'px-3.5 @max-[1200px]:hidden')}
+      className="h-9 px-2.5 @max-[1200px]:hidden"
       data-testid="collaborate-button"
     >
       <UsersIcon />
-      <span>Collaborate</span>
+      Share
     </Button>
   );
 }
