@@ -10,11 +10,26 @@ export const GITHUB: Connection = {
   access: 'read',
   accountName: 'Kripu77',
   state: 'working',
+  alwaysAllowed: [],
   endsAt: inDays(14),
 };
 
 export async function signIn(page: Page, connections: Connection[] = [], repositories = 2) {
-  const server = { connections, repositories, hasFailed: false, answer: { outcome: 'worked', text: 'Issue 84' } as object, sent: [] as string[] };
+  const server = {
+    connections,
+    repositories,
+    hasFailed: false,
+    answer: { outcome: 'worked', text: '{"url":"https://github.com/Kripu77/thinkix/issues/84"}' } as object,
+    sent: [] as string[],
+    written: [] as unknown[],
+  };
+  const answerCall = ({ tool, input, isAgreed, isCheck }: { tool: string; input: object; isAgreed: boolean; isCheck?: boolean }) => {
+    const isWrite = tool === 'issue_write';
+    const isAlways = server.connections[0]?.alwaysAllowed.includes(tool);
+    if (isCheck || (isWrite && !isAgreed && !isAlways)) return { outcome: 'ask', text: '' };
+    if (isWrite) server.written.push(input);
+    return server.answer;
+  };
   await page.route('**/api/auth/get-session', (route) =>
     route.fulfill({ json: { user: { id: 'sam', name: 'Sam', email: 'sam@example.com' } } }),
   );
@@ -26,7 +41,14 @@ export async function signIn(page: Page, connections: Connection[] = [], reposit
     if (server.hasFailed) return route.fulfill({ status: 503, json: { reason: 'busy' } });
     if (pathname.endsWith('/call')) {
       const status = 'reason' in server.answer ? 409 : 200;
-      return route.fulfill({ status, json: server.answer });
+      return route.fulfill({ status, json: status === 409 ? server.answer : answerCall(route.request().postDataJSON()) });
+    }
+    if (method === 'PATCH') {
+      const { access, tool, isAlwaysAllowed } = route.request().postDataJSON();
+      const [old] = server.connections;
+      const changed = access ? { ...old, access, alwaysAllowed: [] } : { ...old, alwaysAllowed: isAlwaysAllowed ? [tool] : [] };
+      server.connections = [changed];
+      return route.fulfill({ json: changed });
     }
     if (method === 'DELETE') {
       server.connections = [];

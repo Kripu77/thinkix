@@ -99,7 +99,7 @@ const ask = (method = 'GET', body?: object) =>
 
 const ISSUES = { owner: 'Kripu77', repo: 'thinkix' };
 
-async function use(tool: string, input: object = ISSUES, say: object = { isAgreed: false }) {
+async function call(tool: string, input: object = ISSUES, say: object = { isAgreed: false }) {
   const response = await CALL(ask('POST', { tool, input, ...say }), github);
   return { status: response.status, ...(await response.json()) };
 }
@@ -125,7 +125,7 @@ const AGREED = { isAgreed: true };
 const patch = async (body: object) => (await PATCH(ask('PATCH', body), github)).status;
 const always = (isAlwaysAllowed = true, tool = 'issue_write') => patch({ tool, isAlwaysAllowed });
 const write = async (say?: object, tool = 'issue_write', input: object = NEW_ISSUE) => {
-  const { outcome, reason } = await use(tool, input, say);
+  const { outcome, reason } = await call(tool, input, say);
   return outcome ?? reason;
 };
 const list = async () => (await (await LIST(ask())).json()).connections;
@@ -316,10 +316,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     await change({ lastUsedAt: before });
     const tool = await TOOL(ask(), { params: Promise.resolve({ id: 'github', tool: 'list_issues' }) });
     expect((await tool.json()).input).toContain('"OPEN"');
-    expect((await use('list_issues', { owner: 'Kripu77' })).outcome).toBe('wrong-inputs');
+    expect((await call('list_issues', { owner: 'Kripu77' })).outcome).toBe('wrong-inputs');
     expect((await readRow()).lastUsedAt).toEqual(before);
 
-    expect(await use('list_issues')).toEqual({ status: 200, outcome: 'worked', text: 'Issue 84' });
+    expect(await call('list_issues')).toEqual({ status: 200, outcome: 'worked', text: 'Issue 84' });
     expect(answerTool).toHaveBeenCalledExactlyOnceWith('list_issues', ISSUES);
     expect((await readRow()).lastUsedAt.getTime()).toBeGreaterThan(before.getTime());
   });
@@ -330,7 +330,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     ['a choice that is not there', { ...ISSUES, state: 'open' }, 'OPEN'],
   ])('sends nothing for %s, and gives the full input back', async (_name, input, problem) => {
     await connect();
-    const { outcome, text } = await use('list_issues', input);
+    const { outcome, text } = await call('list_issues', input);
     expect(outcome).toBe('wrong-inputs');
     expect(text.split('Nothing was sent')[0]).toContain(problem);
     expect(text).toContain('"perPage"');
@@ -340,7 +340,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
   it('refuses a tool that is not on our list, whatever the app offers', async () => {
     await connect();
     for (const tool of ['create_branch', 'delete_file', 'constructor']) {
-      expect(await use(tool), tool).toEqual({ status: 404, reason: 'not-found' });
+      expect(await call(tool), tool).toEqual({ status: 404, reason: 'not-found' });
     }
     expect(answerTool).not.toHaveBeenCalled();
   });
@@ -348,24 +348,24 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
   it('refuses a call without a login, with someone else’s, or with an old one', async () => {
     await connect();
     await change({ lastUsedAt: daysAgo(15) });
-    expect(await use('list_issues')).toEqual({ status: 409, reason: 'needs-login' });
+    expect(await call('list_issues')).toEqual({ status: 409, reason: 'needs-login' });
     await change({ lastUsedAt: daysAgo(13) });
     await join();
-    expect(await use('list_issues')).toEqual({ status: 404, reason: 'not-found' });
+    expect(await call('list_issues')).toEqual({ status: 404, reason: 'not-found' });
     session.person = { plan: 'guest', id: randomUUID(), since: new Date() } as Person;
-    expect((await use('list_issues')).status).toBe(401);
+    expect((await call('list_issues')).status).toBe(401);
     expect(answerTool).not.toHaveBeenCalled();
   });
 
   it('passes on what the app says went wrong, and cuts a long answer', async () => {
     await connect();
     answerTool.mockReturnValue({ result: { isError: true, content: [{ type: 'text', text: 'No such repository' }] } });
-    expect(await use('list_issues')).toMatchObject({ outcome: 'failed', text: 'No such repository' });
+    expect(await call('list_issues')).toMatchObject({ outcome: 'failed', text: 'No such repository' });
     answerTool.mockReturnValue({ error: { code: -32602, message: 'Bad cursor' } });
-    expect(await use('list_issues')).toMatchObject({ outcome: 'failed', text: expect.stringContaining('Bad cursor') });
+    expect(await call('list_issues')).toMatchObject({ outcome: 'failed', text: expect.stringContaining('Bad cursor') });
 
     answerTool.mockReturnValue(giveText('🙂'.repeat(20_000)));
-    const { text } = await use('list_issues');
+    const { text } = await call('list_issues');
     expect(text.length).toBeLessThanOrEqual(24_000);
     expect(text).toMatch(/Ask for less/);
     expect(text.isWellFormed()).toBe(true);
@@ -375,11 +375,11 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     await connect();
     givenKey.mockReturnValue(randomUUID());
     answerToken.mockImplementation(() => new Response('unicorn', { status: 503 }));
-    expect(await use('list_issues')).toEqual({ status: 502, reason: 'app-down' });
+    expect(await call('list_issues')).toEqual({ status: 502, reason: 'app-down' });
     expect(await readRow()).toMatchObject({ state: 'working' });
 
     answerToken.mockImplementation(() => Response.json({ error: 'bad_refresh_token' }));
-    expect(await use('list_issues')).toEqual({ status: 409, reason: 'needs-login' });
+    expect(await call('list_issues')).toEqual({ status: 409, reason: 'needs-login' });
     expect(await readRow()).toMatchObject({ state: 'ended', sealed: null });
   });
 
@@ -401,8 +401,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     await always();
     const check = { isAgreed: true, isCheck: true };
     expect(await write(check)).toBe('ask');
-    expect((await use('list_issues', ISSUES, check)).outcome).toBe('ask');
-    expect((await use('list_issues', {}, check)).outcome).toBe('wrong-inputs');
+    expect((await call('list_issues', ISSUES, check)).outcome).toBe('ask');
+    expect((await call('list_issues', {}, check)).outcome).toBe('wrong-inputs');
     expect(answerTool).not.toHaveBeenCalled();
   });
 
@@ -458,8 +458,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
 
   it('logs only the app, the tool, how it ended and how long it took', async () => {
     await connect();
-    await use('list_issues');
-    await use('Kripu77 secret plan');
+    await call('list_issues');
+    await call('Kripu77 secret plan');
     await patch({ access: 'write' });
     await write(AGREED);
     const calls = vi.mocked(console.info).mock.calls.filter(([label]) => label === '[connectors] call');
