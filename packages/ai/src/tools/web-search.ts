@@ -54,7 +54,7 @@ export async function webSearch(
     });
 
     if (!response.ok) {
-      return failed(`Exa API error: ${response.status} ${response.statusText}`);
+      return failed(`Exa API error: ${response.status}`);
     }
 
     const data = (await response.json()) as ExaSearchResponse;
