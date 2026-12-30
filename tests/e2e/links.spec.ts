@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createSharedRoom } from './helpers/shared-room';
-import { MOD, drag, drawFrames, openAppMenu, openBoard, pickTool } from './utils';
+import { MOD, drag, drawFrames, openAppMenu, openBoard, paste, pickTool } from './utils';
 
 const RED_DOT = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
 const URL = 'https://example.com/plan';
@@ -12,13 +12,6 @@ const words = (page: Page, text: string) => page.locator('[data-board="true"]').
 const answerPreviews = (page: Page) =>
   page.route('**/api/link-preview', (route) => route.fulfill({ json: { title: 'The plan', icon: RED_DOT } }));
 
-const paste = (page: Page, text: string) =>
-  page.evaluate((pasted) => {
-    const clipboardData = new DataTransfer();
-    clipboardData.setData('text/plain', pasted);
-    document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
-  }, text);
-
 async function drawBox(page: Page) {
   await pickTool(page, 'rectangle');
   await drag(page, [500, 250], [740, 400]);
@@ -28,7 +21,7 @@ test.beforeEach(async ({ page }) => {
   await answerPreviews(page);
 });
 
-test('an address pasted on a node, a shape and the bare board shows its title, and no other site is asked', async ({ page, baseURL }) => {
+test('an address pasted on a node, a shape and the bare board shows its title, and no other site is asked', async ({ page, context, baseURL }) => {
   const outside: string[] = [];
   page.on('request', (request) => {
     const url = request.url();
@@ -49,6 +42,16 @@ test('an address pasted on a node, a shape and the bare board shows its title, a
   await page.mouse.click(1000, 200);
   await paste(page, URL);
   await expect(words(page, 'The plan')).toHaveCount(3);
+  await expect(icons(page)).toHaveCount(3);
+
+  await pickTool(page, 'Arrow');
+  await drag(page, [900, 450], [1150, 450]);
+  await page.mouse.dblclick(1025, 450);
+  await expect(page.locator('[contenteditable="true"]:focus')).toBeVisible();
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.evaluate((text) => navigator.clipboard.writeText(text), URL);
+  await page.keyboard.press(`${MOD}+v`);
+  await expect(page.locator('[contenteditable="true"]:focus')).toHaveText(URL);
   await expect(icons(page)).toHaveCount(3);
   await icons(page).first().hover();
   await expect(card(page)).toContainText(URL);

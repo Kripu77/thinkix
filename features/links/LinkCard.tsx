@@ -142,8 +142,13 @@ function BoardLinkCard() {
   const peek = useLinkIcons(board);
   const { openId, view, isPeek } = useLinkStore();
   const openRef = useRef<HTMLAnchorElement>(null);
-  const element = openId && view === 'card' ? getElementById(board, openId) : undefined;
-  const link = element && getLink(element, board);
+  const element = openId ? getElementById(board, openId) : undefined;
+  const link = element && view === 'card' ? getLink(element, board) : undefined;
+  const isGone = openId !== null && (!element || (view === 'card' && !link));
+
+  useEffect(() => {
+    if (isGone) closeLink();
+  }, [isGone]);
 
   const anchor = useMemo(
     () => ({
