@@ -1,5 +1,5 @@
 diff --git a/fesm2022/plait-common.mjs b/fesm2022/plait-common.mjs
-index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3d0621ed173d7335fb741ae45d5da595e5c5e55d 100644
+index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..df80c8016513c5dc97f8589d2302345fd742a5de 100644
 --- a/fesm2022/plait-common.mjs
 +++ b/fesm2022/plait-common.mjs
 @@ -1,4 +1,4 @@
@@ -51,7 +51,7 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3d0621ed173d7335fb741ae45d5da595
              options.afterResize && options.afterResize(resizeRef);
              removeResizing(board, options.key);
              startPoint = null;
-@@ -2083,16 +2094,17 @@ const getCanvasForBoard = (board) => {
+@@ -2083,24 +2094,27 @@ const getCanvasForBoard = (board) => {
      return document.createElement('canvas');
  };
  const getElementSize = (board, element, options, containerMaxWidth = 10000) => {
@@ -75,7 +75,19 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3d0621ed173d7335fb741ae45d5da595
  };
  const clearElementSizeCache = (board, element) => {
      ELEMENT_TO_SIZE_MAP.delete(element);
-@@ -2124,9 +2136,9 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+ };
+ function measureElement(board, element, options, containerMaxWidth = 10000) {
+     containerMaxWidth = ceilToDecimal(containerMaxWidth, 0);
+-    const canvas = getCanvasForBoard(board);
+-    const ctx = canvas.getContext('2d');
++    // A board without a page brings its own way to measure.
++    const ctx = board.measureText
++        ? { measureText: (text) => ({ width: board.measureText(text, ctx.font) }) }
++        : getCanvasForBoard(board).getContext('2d');
+     const textEntries = Node.texts(element);
+     const lines = [[]];
+     for (const textEntry of textEntries) {
+@@ -2124,9 +2138,9 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
      let finalHeight = 0;
      lines.forEach((lineTexts, index) => {
          let lineWidth = 0;
@@ -86,7 +98,7 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3d0621ed173d7335fb741ae45d5da595
          const lineText = [[]];
          lineTexts.forEach((text, index) => {
              const isLast = index === lineTexts.length - 1;
-@@ -2136,17 +2148,22 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+@@ -2136,17 +2150,22 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
                      maxLineHeight = lineHeight;
                  }
              }
@@ -115,7 +127,7 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3d0621ed173d7335fb741ae45d5da595
                      lineText.push([]);
                      lineText[lineText.length - 1].push(char);
                  }
-@@ -2154,13 +2171,15 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+@@ -2154,13 +2173,15 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
                      lineText[lineText.length - 1].push(char);
                      lineWidth += width;
                  }
