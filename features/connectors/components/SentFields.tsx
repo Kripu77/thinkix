@@ -13,14 +13,15 @@ function toText(value: unknown): string {
 
 function readFields({ owner, repo, ...rest }: Record<string, unknown>): [string, unknown][] {
   const place: [string, unknown][] = owner && repo ? [['Repository', `${owner}/${repo}`]] : [];
-  return [...place, ...Object.entries(rest).map(([name, value]): [string, unknown] => [toLabel(name), value])];
+  const others = Object.entries(rest).filter(([name]) => name !== 'method');
+  return [...place, ...others.map(([name, value]): [string, unknown] => [toLabel(name), value])];
 }
 
 export function SentFields({ input, accountName }: SentFieldsProps) {
   const fields = readFields(input);
   if (accountName) fields.push(['Posted as', accountName]);
   return (
-    <dl className="grid max-h-60 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 overflow-y-auto">
+    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
       {fields.map(([label, value]) => (
         <div className="contents" key={label}>
           <dt className="text-muted-foreground">{label}</dt>

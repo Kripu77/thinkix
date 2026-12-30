@@ -206,9 +206,9 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
   const lastMessage = messages.at(-1);
   const reply = lastMessage?.role === 'assistant' ? lastMessage : undefined;
   const openQuestions = findOpenQuestions(reply);
-  const waitingCardId = waitingCards[0]?.toolCallId ?? openQuestions[0]?.toolCallId;
+  const waiting = waitingCards[0] ?? openQuestions[0]?.toolCallId;
   const neededHeight = hasNoneLeft ? USED_UP_SHEET : undefined;
-  const sheetHeight = pulledHeight ?? (waitingCardId ? FULL_SHEET : neededHeight);
+  const sheetHeight = pulledHeight ?? (waiting ? FULL_SHEET : neededHeight);
   const isWaiting = isGenerating && isBetweenSteps(reply?.parts.at(-1));
 
   useEffect(() => {
@@ -243,11 +243,11 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
 
   useEffect(() => {
     const prompt = promptRef.current;
-    if (!waitingCardId || !prompt || prompt.value || document.activeElement !== prompt) return;
+    if (!waiting || !prompt || prompt.value || document.activeElement !== prompt) return;
     paneRef.current
       ?.querySelector<HTMLElement>('[data-safe-answer], [data-testid="agent-questions"] input')
       ?.focus();
-  }, [waitingCardId, paneRef]);
+  }, [waiting, paneRef]);
 
   const returnToPrompt = () => {
     const isUsingKeyboard = document.activeElement?.matches(':focus-visible');
