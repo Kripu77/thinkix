@@ -2,6 +2,7 @@ export * from './components/ui/button';
 export * from './components/ui/tooltip';
 export * from './components/ui/separator';
 export * from './components/ui/dropdown-menu';
+export * from './components/ui/menu-section';
 export * from './components/ui/select';
 export * from './components/ui/dialog';
 export * from './components/ui/held-content';

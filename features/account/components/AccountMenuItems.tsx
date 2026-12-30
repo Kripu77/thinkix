@@ -6,8 +6,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   toast,
+  MenuSection,
 } from '@thinkix/ui';
-import { MenuSection } from '@/features/toolbar/components/MenuSection';
 import { SPONSORS_URL } from '@/shared/constants';
 import { signOut, useAccountStore, useSession } from '../account-store';
 import { useSyncStore } from '@/features/sync/sync-store';

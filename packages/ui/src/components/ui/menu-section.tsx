@@ -1,3 +1,5 @@
+'use client';
+
 import { useState, type ReactNode } from 'react';
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import {
@@ -6,8 +8,8 @@ import {
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
-  useIsCompact,
-} from '@thinkix/ui';
+} from './dropdown-menu';
+import { useIsCompact } from '../../lib/use-is-compact';
 
 interface MenuSectionProps {
   icon: ReactNode;

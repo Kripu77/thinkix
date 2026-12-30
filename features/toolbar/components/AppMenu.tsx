@@ -33,6 +33,8 @@ import {
   DialogTitle,
   toast,
   useIsCompact,
+  MenuSection,
+  ONE_SECTION_AT_A_TIME,
 } from '@thinkix/ui';
 import { saveOwnTemplate } from '@thinkix/storage';
 import {
@@ -58,7 +60,6 @@ import { ProSetup } from '@/features/pro/ProSetup';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { COMMAND_KEYS, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteView } from './CommandPalette';
-import { MenuSection, ONE_SECTION_AT_A_TIME } from './MenuSection';
 import { useCommandKeys } from './use-command-keys';
 import { useCommands, type ImageFormat, type Page } from './use-commands';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
