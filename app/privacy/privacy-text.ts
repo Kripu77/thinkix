@@ -2,14 +2,22 @@ export const PRIVACY_TEXT = [
   {
     heading: 'The short version',
     paragraphs: [
-      'You can use Thinkix without an account. Your boards and chats stay in your browser unless you share a board or ask the assistant for help.',
+      'You can use Thinkix without an account. Your boards and chats stay in your browser unless you share a board, sync your boards on Pro or ask the assistant for help.',
       'We don’t sell your data or show ads. Last updated 30 December 2026.',
     ],
   },
   {
     heading: 'What stays in your browser',
     paragraphs: [
-      'Boards, private comments and past chats are saved in your browser. Clearing your browser’s data deletes them, and we can’t bring them back. You can download a copy from Plan and usage.',
+      'Boards, private comments and past chats are saved in your browser. Clearing your browser’s data deletes them, and we can only bring back boards you have synced. You can download a copy from Plan and usage.',
+    ],
+  },
+  {
+    heading: 'When you sync your boards',
+    paragraphs: [
+      'On Pro you can turn on sync. Your boards, with their names and pictures, are then also stored in our Neon database, so they open on every device you sign in to. Comments, chats and templates stay in your browser.',
+      'When you delete a synced board while signed in, we delete our copy as soon as you are online. We keep only its number and the date, so your other devices delete it too.',
+      'If Pro ends, sync stops. Our copies stay until you delete the boards or your account.',
     ],
   },
   {
@@ -61,7 +69,7 @@ export const PRIVACY_TEXT = [
   {
     heading: 'Deleting your account',
     paragraphs: [
-      'Choose Delete my account on Plan and usage. Your name, email address, picture and sign-ins are deleted straight away. Usage records from the free plan stay for our costs, with nothing that links them to you. Your boards stay in your browser.',
+      'Choose Delete my account on Plan and usage. Your name, email address, picture and sign-ins are deleted straight away. Usage records from the free plan stay for our costs, with nothing that links them to you. Boards we store are deleted too. The copies in your browsers stay there.',
       'A sponsorship carries on until you end it on GitHub. Its record stays under your GitHub account number, and so does any usage on Pro that came with it.',
       'If you pay for Pro through Stripe, deleting your account cancels it. The payment record and your usage on Pro stay under your Stripe numbers, and Stripe keeps its own records.',
     ],
@@ -78,7 +86,7 @@ export const SUBPROCESSORS = [
   { name: 'Anthropic', gets: 'Messages and board content you send to the assistant, and on Pro your name and rough city', policy: 'https://www.anthropic.com/legal/privacy' },
   { name: 'Exa', gets: 'Web searches the assistant makes', policy: 'https://exa.ai/privacy-policy' },
   { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
-  { name: 'Neon', gets: 'Accounts, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
+  { name: 'Neon', gets: 'Accounts, synced boards, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
   { name: 'PostHog', gets: 'Which tools are used, page speed, errors, and replays with text and pictures hidden', policy: 'https://posthog.com/privacy' },
   { name: 'Stripe', gets: 'Your email address and payments for Pro', policy: 'https://stripe.com/privacy' },
   { name: 'Upstash', gets: 'Short-lived replies and usage counts', policy: 'https://upstash.com/trust/privacy.pdf' },
