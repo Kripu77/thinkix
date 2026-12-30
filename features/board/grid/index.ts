@@ -1,1 +1,1 @@
-export { withGrid, refreshGrid } from './grid-plugin';
+export { withGrid, refreshGrid, getGridConfig } from './grid-plugin';

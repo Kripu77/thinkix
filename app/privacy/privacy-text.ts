@@ -24,6 +24,7 @@ export const PRIVACY_TEXT = [
     heading: 'When you ask the assistant',
     paragraphs: [
       'Your message, the chat so far, the parts of your board it needs, and your local date and time zone go to Anthropic, which writes the reply. Anthropic doesn’t train its models on them. It deletes them within 30 days at the latest, unless the law or a breach of its rules means it must keep them longer.',
+      'The assistant can open pictures on your board. Any it opens go to Anthropic too, on the same terms.',
       'If the assistant searches the web, the search goes to Exa. Exa may use searches to train its own models, so don’t ask it to look up anything private.',
       'We hold a copy of each reply for about five minutes after it ends, so a reload doesn’t lose it. We don’t store what you wrote.',
       'On Pro, your account name and rough city go to Anthropic too, so replies can fit you. The city is worked out from your network address, and we don’t store it.',
