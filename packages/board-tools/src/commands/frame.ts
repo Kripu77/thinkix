@@ -1,6 +1,6 @@
 import { getElementsInGroupByElement, idCreator, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { getFitPoints, getFrames, insertFrame, isFrame, settleFrame } from '@thinkix/plait-utils';
-import { withArrowsBetween } from '@/features/board/utils/bound-arrows';
+import { withArrowsBetween } from '../elements/bound-arrows';
 import { fail, succeed, type CommandSpec } from './command';
 import { findElements } from './elements';
 
@@ -33,6 +33,6 @@ Example:
     const id = idCreator();
     insertFrame(board, { id, name: name.trim(), points: getFitPoints(board, items) });
     settleFrame(board, id);
-    return succeed(`Created frame:${id} "${name.trim()}"`, { summary: `Made the frame “${name.trim()}”`, persistBoard: true });
+    return succeed(`Created frame:${id} ${JSON.stringify(name.trim())}`, { summary: `Made the frame “${name.trim()}”`, persistBoard: true });
   },
 };

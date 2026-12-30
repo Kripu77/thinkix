@@ -1,7 +1,16 @@
 diff --git a/fesm2022/plait-core.mjs b/fesm2022/plait-core.mjs
-index d717fe84484507e6f30e4d618374d035f9a86252..2cfcf24f10e1d97baee456f2091fc45c2f9b2c86 100644
+index d717fe84484507e6f30e4d618374d035f9a86252..e891f3aefb8259bcf25dcb524b8627ba4e5fd3a5 100644
 --- a/fesm2022/plait-core.mjs
 +++ b/fesm2022/plait-core.mjs
+@@ -1822,7 +1822,7 @@ const createDebugGenerator = (debugKey) => {
+ };
+ const isDebug = (key) => {
+     const defaultKey = 'debug:plait';
+-    return localStorage.getItem(key || defaultKey) === 'true';
++    return globalThis.localStorage?.getItem(key || defaultKey) === 'true';
+ };
+ 
+ var PlaitPluginKey;
 @@ -2671,7 +2671,7 @@ const removeMovingElements = (board) => {
  };
  const cacheMovingElements = (board, elements) => {

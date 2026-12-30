@@ -2,8 +2,9 @@ import type { ElkExtendedEdge, ElkNode, LayoutOptions } from 'elkjs/lib/elk-api'
 import type { Point } from '@plait/core';
 import { getNearestPoint, type PlaitGeometry } from '@plait/draw';
 import type { GraphBlock } from 'thinkix-dsl';
-import { runElk } from './elk';
 import type { Size } from './shapes';
+
+export type RunElk = (graph: ElkNode) => Promise<ElkNode>;
 
 export interface GraphBox {
   id: string;
@@ -218,6 +219,7 @@ function toElkColumns(
 const flattenElk = (node: ElkNode): ElkNode[] => [node, ...(node.children ?? []).flatMap(flattenElk)];
 
 export async function layoutGraph(
+  runElk: RunElk,
   boxes: GraphBox[],
   arrows: GraphArrow[],
   direction: Direction,

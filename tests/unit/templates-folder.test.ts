@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createBoard, idCreator, RectangleClient, type PlaitBoard } from '@plait/core';
 import { isFrame } from '@thinkix/plait-utils';
 import { executeRun, type RunOptions } from '@/features/agent/tools/run-tool';
-import { getElementText } from '@/features/agent/tools/serializer';
+import { getElementText } from '@thinkix/board-tools/serializer';
 import { listBoardFiles } from '@/features/templates/list';
 
 function createTestBoard(): PlaitBoard {

@@ -10,7 +10,7 @@ import {
 import { isDrawingMode } from '@plait/common';
 import { toBoardPoint } from '@thinkix/plait-utils';
 import { LaserPointer } from '../utils';
-import { withBoundArrows } from '../utils/bound-arrows';
+import { withBoundArrows } from '@thinkix/board-tools/elements/bound-arrows';
 import { ERASER_POINTER } from '@/shared/constants';
 import posthog from 'posthog-js';
 

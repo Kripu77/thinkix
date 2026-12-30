@@ -2,7 +2,7 @@
 
 import { Slider, ToggleGroup, ToggleGroupItem } from '@thinkix/ui';
 import { TextTIcon } from '@phosphor-icons/react';
-import { BOARD_FONTS } from '@/shared/constants';
+import { BOARD_FONTS } from '@thinkix/shared';
 import { InlinePopover } from './InlinePopover';
 
 const MIN_FONT_SIZE = 12;

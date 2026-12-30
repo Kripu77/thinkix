@@ -1,7 +1,9 @@
 import {
+  getBoundingRectangleByElements,
   getElementsInGroupByElement,
   RectangleClient,
   Transforms,
+  WritableClipboardOperationType,
   type PlaitBoard,
   type PlaitElement,
   type Point,
@@ -9,10 +11,14 @@ import {
 import { PlaitDrawElement } from '@plait/draw';
 import { attach } from '@thinkix/mermaid-to-thinkix/elements';
 import { getMembers } from '@thinkix/plait-utils';
-import { settleMoved } from '@/features/frames/plugin/frame-members';
+import { settleMoved } from './elements/frame-members';
+import { createLogger } from '@thinkix/shared';
 import { findElement } from './element-tree';
 
+const logger = createLogger('board-tools:placement');
+
 const GAP = 30;
+const INSERTION_PADDING = 100;
 const GRID_SIZE = 20;
 const MIND_RADIUS = 150;
 const ANCHOR_RADIUS = 50;
@@ -43,6 +49,33 @@ export function findFreePosition(board: PlaitBoard, width: number, height: numbe
     }
   }
   return [Math.max(...occupied.map((area) => area.x + area.width)) + GAP, 0];
+}
+
+export function getSafeInsertPosition(board: PlaitBoard): [number, number] {
+  if (board.children.length === 0) return [0, 0];
+
+  try {
+    const { x, y, width } = getBoundingRectangleByElements(board, board.children, true);
+    return [x + width + INSERTION_PADDING, y];
+  } catch (err) {
+    logger.error(
+      'Failed to find free space for new elements',
+      err instanceof Error ? err : undefined
+    );
+    return [0, 0];
+  }
+}
+
+export function insertCopies(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
+  if (elements.length === 0) return [];
+  const previousIds = new Set(board.children.map(({ id }) => id));
+  board.insertFragment(
+    { elements: structuredClone(elements) },
+    getSafeInsertPosition(board),
+    // A paste would put a mind map inside whatever is selected.
+    WritableClipboardOperationType.duplicate,
+  );
+  return board.children.filter(({ id }) => !previousIds.has(id));
 }
 
 export function moveTo(board: PlaitBoard, element: PlaitElement, [x, y]: Point) {

@@ -2,12 +2,7 @@ import type { ParagraphElement } from '@plait/common';
 import type { PlaitElement } from '@plait/core';
 import { idCreator } from '@plait/core';
 import { createGeometryElement, BasicShapes, type PlaitGeometry } from '@plait/draw';
-import {
-  DEFAULT_STICKY_COLOR,
-  STICKY_COLORS,
-  STICKY_SUBTYPE,
-  type StickyColorName,
-} from '@/shared/constants';
+import { DEFAULT_STICKY_COLOR, STICKY_COLORS, STICKY_SUBTYPE, type StickyColorName } from '@thinkix/shared';
 
 export const STICKY_SIZE = 200;
 export const STICKY_PADDING = 20;

@@ -63,7 +63,8 @@ import { CommandPalette, type PaletteView } from './CommandPalette';
 import { useCommandKeys } from './use-command-keys';
 import { useCommands, type ImageFormat, type Page } from './use-commands';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
-import { redrawBoard, syncElementsForBoardTheme } from '@/features/board/utils';
+import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-elements';
+import { redrawBoard } from '@/features/board/utils';
 import posthog from 'posthog-js';
 
 interface AppMenuProps {

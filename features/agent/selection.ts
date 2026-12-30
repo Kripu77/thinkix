@@ -1,9 +1,9 @@
 import { getRectangleByElements, type PlaitBoard, type PlaitElement } from '@plait/core';
 import type { BoardContext } from '@thinkix/ai';
 import { MAX_SELECTION_LENGTH } from '@thinkix/ai/models';
-import { findElement } from './tools/element-tree';
-import { contains } from './tools/outline';
-import { serializeWithPlace } from './tools/serializer';
+import { findElement } from '@thinkix/board-tools/element-tree';
+import { contains } from '@thinkix/board-tools/outline';
+import { serializeWithPlace } from '@thinkix/board-tools/serializer';
 
 function withContents(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
   const area = getRectangleByElements(board, elements, true);

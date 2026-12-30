@@ -2,13 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { createBoard, idCreator, withHistory, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
 import { withDraw } from '@plait/draw';
 import { executeRun, type RunOptions } from '@/features/agent/tools/run-tool';
-import { parseChain, parseCommand } from '@/features/agent/tools/chain-parser';
-import { getElementText } from '@/features/agent/tools/serializer';
-import type { RunToolOutput } from '@/features/agent/tools/result-types';
-import {
-  STICKY_COLORS,
-  STICKY_SUBTYPE,
-} from '@/shared/constants';
+import { parseChain, parseCommand } from '@thinkix/board-tools/chain-parser';
+import { getElementText } from '@thinkix/board-tools/serializer';
+import type { RunToolOutput } from '@thinkix/board-tools/result-types';
+import { STICKY_COLORS, STICKY_SUBTYPE } from '@thinkix/shared';
 
 interface MockMindElement extends PlaitElement {
   type: 'mindmap';
@@ -345,6 +342,10 @@ describe('what people read about each step', () => {
     ['ls', 'Found 2 diagrams'],
     ['select n1 n2 l1', 'Selected 2 shapes and 1 line'],
     ['cat n9', undefined],
+    ['ls --page 1', 'Found 2 diagrams'],
+    ['ls --page 2', undefined],
+    ['ls --page=2', undefined],
+    ['ls --page next', undefined],
   ])('%s: %s', async (command, summary) => {
     expect((await run(command, createTestBoard(structuredClone(elements)))).summary).toBe(summary);
   });

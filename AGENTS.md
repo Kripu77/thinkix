@@ -48,6 +48,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `packages/ai` | System prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
 | `packages/file-utils` | Opens and saves `.thinkix` files, and exports SVG, PNG and JPG. |
+| `packages/board-tools` | Draws, reads and changes a board: the layout, the commands and the text that describes a board. |
 | `packages/plait-utils` | Helpers on a Plait board: what a frame is, its members and order; text marks; Markdown to a mind map. |
 | `packages/thinkix-dsl` | The language the assistant draws in: streaming parser and the guide the model reads. No dependencies. Its layout is in `features/agent/drawing`. |
 | `packages/mermaid-to-thinkix` | Renders with Mermaid, reads the laid-out SVG, returns Plait elements. |

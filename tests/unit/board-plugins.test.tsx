@@ -6,7 +6,7 @@ import { BoardProvider, useBoardState } from '@/features/board/hooks/use-board-s
 import { showFullscreenImage } from '@/features/board/plugins/add-image-interactions';
 import { addTextRenderer } from '@/features/board/plugins/add-text-renderer';
 import { addPenMode } from '@/features/board/plugins/add-pen-mode';
-import { detachMissingShapes } from '@/features/board/utils/bound-arrows';
+import { detachMissingShapes } from '@thinkix/board-tools/elements/bound-arrows';
 import { withEraser } from '@/features/board/plugins/with-eraser';
 import { withStickyNote } from '@/features/board/plugins/with-sticky-note';
 import { withScribbleDraw } from '@/features/board/plugins/scribble/with-scribble-draw';

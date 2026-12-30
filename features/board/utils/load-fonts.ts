@@ -1,4 +1,4 @@
-import { BOARD_FONTS, ICON_FONT } from '@/shared/constants';
+import { BOARD_FONTS, ICON_FONT } from '@thinkix/shared';
 
 const FACES = [...BOARD_FONTS.flatMap(({ family }) => [`16px "${family}"`, `bold 16px "${family}"`]), `16px "${ICON_FONT}"`];
 

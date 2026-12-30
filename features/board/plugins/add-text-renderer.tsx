@@ -16,7 +16,7 @@ import {
 } from 'slate-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { isKeyHotkey } from 'is-hotkey';
-import { ICON_FONT } from '@/shared/constants';
+import { ICON_FONT } from '@thinkix/shared';
 import { renderComponent } from './render-component';
 
 const DEFAULT_CHINESE_TEXT = '文本';

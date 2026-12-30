@@ -37,6 +37,15 @@ export default defineConfig({
           server: { deps: { inline: [/plait/, /roughjs/, /is-hotkey/] } },
         },
       },
+      {
+        extends: true,
+        test: {
+          name: 'server',
+          environment: 'node',
+          include: ['packages/board-tools/**/*.test.ts'],
+          server: { deps: { inline: [/plait/, /roughjs/, /is-hotkey/] } },
+        },
+      },
     ],
     exclude: [
       'node_modules/**',
@@ -77,6 +86,7 @@ export default defineConfig({
       '@thinkix/ui': path.resolve(__dirname, './packages/ui/src'),
       '@thinkix/ai': path.resolve(__dirname, './packages/ai/src'),
       'thinkix-dsl': path.resolve(__dirname, './packages/thinkix-dsl/src'),
+      '@thinkix/board-tools': path.resolve(__dirname, './packages/board-tools/src'),
       '@thinkix/plait-utils': path.resolve(__dirname, './packages/plait-utils/lib'),
       '@thinkix/storage': path.resolve(__dirname, './packages/storage/lib'),
       '@thinkix/shared': path.resolve(__dirname, './packages/shared/src'),

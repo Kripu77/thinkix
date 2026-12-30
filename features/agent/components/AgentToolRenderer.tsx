@@ -20,7 +20,7 @@ import {
   WarningIcon,
 } from '@phosphor-icons/react';
 import type { WebSearchToolOutput } from '@thinkix/ai/tools';
-import type { RunToolOutput } from '../tools/result-types';
+import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 import { WebSearchResults } from './WebSearchResults';
 import { Trace } from './ai-elements/trace';
 

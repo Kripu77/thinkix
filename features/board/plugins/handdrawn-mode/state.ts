@@ -1,5 +1,6 @@
 import type { PlaitBoard } from '@plait/core';
-import { HANDDRAWN_FONT, STORAGE_KEYS } from '@/shared/constants';
+import { STORAGE_KEYS } from '@/shared/constants';
+import { HANDDRAWN_FONT } from '@thinkix/shared';
 
 const HANDDRAWN_BOARDS = new WeakSet<PlaitBoard>();
 

@@ -2,8 +2,8 @@ import { RectangleClient, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { Node, type Descendant } from 'slate';
 import { getFrameRect, isFrame } from '@thinkix/plait-utils';
-import { STICKY_FILL_TO_COLOR } from '@/shared/constants';
-import { getShapeName } from '../drawing/shapes';
+import { STICKY_FILL_TO_COLOR } from '@thinkix/shared';
+import { getShapeName } from './drawing/shapes';
 import { resolveLineEnds } from './connection-graph';
 import { readOutline, walkParts, type Part } from './outline';
 
@@ -25,7 +25,7 @@ export interface TextBody {
 }
 
 const ICON = /[\ue000-\uf8ff]\u2002?/g;
-const MAX_LISTED_ELEMENTS = 100;
+const ELEMENTS_PER_PAGE = 100;
 
 const ELEMENT_REFERENCE_PREFIXES = new Set([
   'shape',
@@ -120,11 +120,11 @@ function serializeGeometry(element: PlaitElement, detail: Detail): string {
 
   const formatting = detail === 'full' ? getTextFormatting(element) : '';
   const text = getElementText(element);
-  return `${category}:${element.id}${alias}${text && ` "${text}"`}${getPlace(element, detail)}${stickyColor}${formatting}`;
+  return `${category}:${element.id}${alias}${text && ` ${JSON.stringify(text)}`}${getPlace(element, detail)}${stickyColor}${formatting}`;
 }
 
 const getMindLabel = (element: PlaitElement) =>
-  `"${getElementText(element) || 'Untitled'}"${getImageUrl(element) ? ' with an image' : ''}`;
+  `${JSON.stringify(getElementText(element) || 'Untitled')}${getImageUrl(element) ? ' with an image' : ''}`;
 
 function serializeMindBranches(children: PlaitElement[] = [], depth = 2): string[] {
   return children.flatMap((child) => [
@@ -163,7 +163,7 @@ export function serializeElement(
   if (isFrame(element)) {
     const { x, y, width, height } = getFrameRect(element);
     const size = ` at ${Math.round(x)},${Math.round(y)} size ${Math.round(width)}x${Math.round(height)}`;
-    return `frame:${element.id} "${element.name}"${detail === 'full' ? size : ''}`;
+    return `frame:${element.id} ${JSON.stringify(element.name)}${detail === 'full' ? size : ''}`;
   }
 
   switch (getElementCategory(element)) {
@@ -173,7 +173,7 @@ export function serializeElement(
       const { sourceId, targetId } = resolveLineEnds(element, allElements);
       const ends = sourceId && targetId ? `id:${sourceId} -> id:${targetId}` : '(unconnected)';
       const label = getElementText(element);
-      return `line:${element.id}${label && ` "${label}"`} ${ends}${annotations}`;
+      return `line:${element.id}${label && ` ${JSON.stringify(label)}`} ${ends}${annotations}`;
     }
     default:
       return `${element.type}:${element.id}${getPlace(element, detail)}${annotations}`;
@@ -192,24 +192,22 @@ function getHeading({ element, parts }: Part): string {
 }
 
 function getRow({ row, inside }: Part): string {
-  return row && row !== inside?.row ? ` row:"${getElementName(row.element)}"` : '';
+  return row && row !== inside?.row ? ` row:${JSON.stringify(getElementName(row.element))}` : '';
 }
 
-export function serializeOutline(elements: PlaitElement[]): string {
+export function serializeOutline(elements: PlaitElement[], page = 1): string {
   const summarize = (element: PlaitElement) => serializeElement(element, 'summary', elements);
-  const drawings = readOutline(elements).map(({ parts, arrows }) => [
-    ...[...walkParts(parts)].map(({ part, depth }) => '  '.repeat(depth) + summarize(part.element) + getRow(part)),
-    ...arrows.map(({ element }) => summarize(element)),
-  ]);
+  const lines = readOutline(elements).flatMap(({ parts, arrows }, drawing) =>
+    [
+      ...[...walkParts(parts)].map(({ part, depth }) => '  '.repeat(depth) + summarize(part.element) + getRow(part)),
+      ...arrows.map(({ element }) => summarize(element)),
+    ].map((line) => ({ line, drawing })),
+  );
 
-  let remaining = MAX_LISTED_ELEMENTS;
-  const listed = drawings.flatMap((lines) => {
-    const shown = lines.slice(0, remaining);
-    remaining -= shown.length;
-    return shown.length > 0 ? [shown.join('\n')] : [];
-  });
-  const hiddenCount = elements.length - (MAX_LISTED_ELEMENTS - remaining);
-  if (hiddenCount > 0) listed.push(`... (${hiddenCount} more elements)`);
+  const end = page * ELEMENTS_PER_PAGE;
+  const drawings = Map.groupBy(lines.slice(end - ELEMENTS_PER_PAGE, end), ({ drawing }) => drawing);
+  const listed = [...drawings.values()].map((shown) => shown.map(({ line }) => line).join('\n'));
+  if (lines.length > end) listed.push(`... (${lines.length - end} more elements: ls --page ${page + 1})`);
   return listed.join('\n\n');
 }
 
@@ -225,6 +223,6 @@ export function serializeWithPlace(
     if (!part?.inside) return serialized;
     const { inside } = part;
     const heading = getHeading(inside);
-    return `${serialized}\n  in ${getElementCategory(inside.element)}:${inside.element.id}${heading && ` "${heading}"`}`;
+    return `${serialized}\n  in ${getElementCategory(inside.element)}:${inside.element.id}${heading && ` ${JSON.stringify(heading)}`}`;
   });
 }

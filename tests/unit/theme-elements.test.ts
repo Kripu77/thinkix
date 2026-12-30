@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaitElement } from '@plait/core';
 import type { BoardThemeMode } from '@thinkix/shared';
-import { syncElementsForBoardTheme } from '@/features/board/utils';
+import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-elements';
 
 type Fields = Record<string, unknown>;
 

@@ -3,10 +3,12 @@ import ELK, { type ElkNode } from 'elkjs/lib/elk.bundled.js';
 import { createBoard, withHistory, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { BoardDrawing } from '@/features/agent/drawing/board-drawing';
 import { DrawingParser, MAX_LINES, type GraphBlock } from 'thinkix-dsl';
-import { layoutDrawing } from '@/features/agent/drawing/layout';
+import { layoutDrawing } from '@thinkix/board-tools/drawing/layout';
+import { runElk } from '@/features/agent/drawing/elk';
 import { findFaults } from '../__utils__/diagram-faults';
+import { DECISIONS, RIDE_SHARING } from '../__utils__/drawings';
 import { hasUnsafeUrl } from '@thinkix/shared';
-import { getElementText } from '@/features/agent/tools/serializer';
+import { getElementText } from '@thinkix/board-tools/serializer';
 
 vi.mock('@/features/agent/drawing/elk', () => {
   const elk = new ELK();
@@ -19,52 +21,6 @@ vi.mock('@/features/agent/drawing/elk', () => {
     },
   };
 });
-
-const RIDE_SHARING = `flow right
-  rider: Rider app {pill}
-  driver: Driver app {pill}
-  group core: Core services
-    gateway: API gateway {hexagon}
-    tracking: Live tracking {blue}
-    matching: Matching {blue}
-    payments: Payments {green}
-    notify: Notifications {violet}
-    trips: Trips {database}
-  push: Push provider {cloud}
-  bank: Payment provider {cloud}
-  rider -> gateway: Request ride
-  driver -> gateway: Location updates
-  driver --> tracking: Stream position
-  gateway -> matching: Find driver
-  matching -> trips: Save trip
-  matching -> notify: Trip matched
-  matching -> driver: Offer ride
-  gateway -> payments: Charge fare
-  payments -> bank: Card charge
-  notify -> push: Send alert
-  push --> rider: Driver is coming
-  push --> driver: New ride
-  tracking --> rider: Live map
-`;
-
-const DECISIONS = `flow down
-  start: Rent or buy? {pill}
-  money: Finances: can you afford the down payment and monthly costs? {diamond yellow}
-  start -> money: Begin
-  save: Keep renting and build savings {pink}
-  money -> save: No
-  money -> life: Yes
-  group later: Settling down
-    life: Lifestyle: do you want to stay put and take on upkeep? {diamond yellow}
-    flex: Renting keeps you flexible {pink}
-    stay: Will you stay 5+ years? {diamond yellow}
-  life -> flex: No
-  life -> stay: Yes
-  stay -> buy: Yes
-  stay -> start: Not sure
-  stay -> save: No
-  buy: Buying is likely a good fit {green}
-`;
 
 const EVERYTHING = `# Checkout
 flow right
@@ -265,7 +221,7 @@ describe('drawing on the board', () => {
     ['decisions', 'down', DECISIONS],
   ])('draws %s without a fault, going %s', async (_, direction, text) => {
     const placed = await settle(
-      layoutDrawing(board, parse(text.replace(/^flow \w+/, `flow ${direction}`)), [0, 0], (key) => key),
+      layoutDrawing(board, parse(text.replace(/^flow \w+/, `flow ${direction}`)), [0, 0], (key) => key, runElk),
     );
     board.children = placed.map(({ element }) => element);
     expect(board.children.filter(({ type }) => type === 'arrow-line').length).toBeGreaterThan(7);
@@ -278,7 +234,7 @@ describe('drawing on the board', () => {
   ])('fills rows with %s that no arrow joins, in the order they were written', async (_, write) => {
     const names = [1, 2, 3, 4, 5, 6].map((number) => `${number} is a box with quite a long label`);
     const lines = names.map(write).join('\n');
-    const placed = await settle(layoutDrawing(board, parse(`flow down\n${lines}`), [0, 0], (key) => key));
+    const placed = await settle(layoutDrawing(board, parse(`flow down\n${lines}`), [0, 0], (key) => key, runElk));
     board.children = placed.map(({ element }) => element);
     const boxes = placed.filter(({ isBackground }) => !isBackground).map(({ element }) => element);
     expect(boxes.map(getElementText)).toEqual(names);
