@@ -10,7 +10,9 @@ export type Reason =
   | 'too-big'
   | 'full'
   | 'too-many'
-  | 'busy';
+  | 'busy'
+  | 'needs-login'
+  | 'app-down';
 
 const STATUS: Record<Reason, number> = {
   invalid: 400,
@@ -25,6 +27,8 @@ const STATUS: Record<Reason, number> = {
   full: 413,
   'too-many': 429,
   busy: 503,
+  'needs-login': 409,
+  'app-down': 502,
 };
 
 export class Refusal extends Error {

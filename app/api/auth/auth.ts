@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { clearPerson, type Person } from '../allowance';
+import { disconnectAll } from '../connectors/store';
 import * as schema from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
 import { hideValues } from '../db/hide-values';
@@ -31,6 +32,7 @@ const clearUsage = ({ id }: { id: string }) => clearPerson(id);
 
 async function endAccount(person: { id: string }): Promise<void> {
   await cancelSubscriptions(person.id);
+  await disconnectAll(person.id);
   await clearUsage(person);
 }
 
