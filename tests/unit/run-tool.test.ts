@@ -483,6 +483,35 @@ describe('element commands', () => {
     expect(board.children[0].text.children).toEqual([...icon, { text: 'Bus', bold: true }]);
   });
 
+  it('adds, swaps and removes an icon without touching the words', async () => {
+    const words = [{ text: 'Sign in', bold: true, color: '#333333' }, { text: '\n\u2002GitHub', 'font-size': '12' }];
+    const indented = [{ text: '\u2002' }, { text: 'users', bold: true }, { text: '\n\u2002id' }];
+    const board = createTestBoard([
+      shape('a', '', { text: { children: words } }),
+      shape('table', '', { text: { children: indented } }),
+      shape('blank', ''),
+      shape('edited', '', { text: { children: [{ text: '\ue2fa' }, { text: '\u2002Lock up' }] } }),
+      shape('label', 'Hi', { shape: 'text', autoSize: false, points: [[10, 0], [40, 20]] }),
+      { id: 'mind', type: 'mindmap', data: mindTopic('Idea') } as unknown as PlaitElement,
+    ]);
+    const leaves = (index: number) => board.children[index].text.children;
+
+    const added = await run('patch a icon=key && patch table icon=storage && patch blank icon=bell && patch label icon=user', board);
+    expect(added.text).toContain('"Sign in\\n\u2002GitHub" icon:key');
+    expect(leaves(0)).toEqual([expect.objectContaining({ text: '\ue2d6', color: '#333333' }), expect.objectContaining({ text: '\u2002' }), ...words]);
+    expect(leaves(1).map(({ text }: { text: string }) => text)).toEqual(['\u2002', '\ue1de', '\u2002', 'users', '\n\u2002id']);
+    expect(board.children[4].points![1][0]).toBeGreaterThan(40);
+    expect((await run('cat a', board)).text).toContain('icon:key bold textColor:#333333');
+
+    await run('patch a icon=lock', board);
+    expect(leaves(0)).toHaveLength(4);
+    await run('patch a icon=none && patch table icon=none && patch blank icon=none && patch edited icon=none', board);
+    expect([0, 1, 2, 3].map(leaves)).toEqual([words, indented, [{ text: '' }], [{ text: 'Lock up' }]]);
+
+    expect((await run('patch a icon=github', board)).text).toContain('unknown icon: github. Available: user,');
+    expect((await run('patch mind icon=key', board)).text).toContain('icon does not apply to this element');
+  });
+
   it('widens a label for longer words, and leaves a note the size it is', async () => {
     const note = shape('note', 'Hi', { fill: STICKY_COLORS.yellow.fill, points: [[0, 0], [128, 128]] });
     const board = createTestBoard([shape('label', 'Hi', { shape: 'text', autoSize: false, points: [[10, 0], [40, 20]] }), note]);
