@@ -17,7 +17,7 @@ export function SitePage({ children }: { children: ReactNode }) {
           <BackToBoard />
         </Suspense>
       </header>
-      <main className="px-4 py-8 sm:px-6">{children}</main>
+      <main className="relative isolate px-4 py-8 sm:px-6">{children}</main>
       <SignInDialog />
       <ProSetup />
       <Toaster />

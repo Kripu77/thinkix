@@ -15,7 +15,7 @@ export function PricingPage({ account }: { account?: ReactNode }) {
         <p className="text-muted-foreground">No card, no trial clock. Tell us what is missing.</p>
       </header>
 
-      <section className="grid items-center gap-8 rounded-xl bg-card p-6 text-card-foreground shadow-float sm:p-8 md:grid-cols-[2fr_3fr]">
+      <section className="grid items-center gap-8 rounded-xl bg-card p-6 text-card-foreground shadow-float sm:p-8 md:grid-cols-[2fr_3fr]" data-ink-frame>
         <div className="flex flex-col gap-2">
           <p className="mb-2 flex items-center gap-2.5 text-sm text-muted-foreground">
             <b className="text-4xl font-semibold tracking-tight text-foreground">$0</b>
