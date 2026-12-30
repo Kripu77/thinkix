@@ -2,21 +2,15 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { DownloadSimpleIcon, MonitorIcon } from '@phosphor-icons/react';
-import type { AssistantUsage } from '@thinkix/ai';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { readAgentConfig, useAgentStore } from '@/features/agent/agent-store';
-import { describeMessagesLeft, formatResetDate, getUsedPercent, isUsedUp, WAITS_FOR_PAYMENT } from './describe-usage';
+import { describeMessagesLeft, describeReset, getUsedPercent, isUsedUp } from './describe-usage';
 import { UsageMeter } from './UsageMeter';
 
 function explainNoUsage(isConfigured: boolean, hasRead: boolean): string {
   if (!isConfigured) return 'The assistant is off on this site, so there is no usage to show.';
   if (hasRead) return 'Your usage is not available right now. Reload the page to try again.';
   return 'Checking your usage';
-}
-
-function describeReset({ plan, resetsAt }: AssistantUsage): string {
-  if (resetsAt) return `Resets on ${formatResetDate(resetsAt)}.`;
-  return plan === 'pro' ? WAITS_FOR_PAYMENT : 'Your month starts with your first message.';
 }
 
 function MonthlyUsage() {

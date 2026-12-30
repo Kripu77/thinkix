@@ -99,15 +99,15 @@ export const SHAPE_TOOL_CONFIGS: ToolConfig[] = [
   { id: 'rectangle', icon: <SquareIcon />, label: 'Rectangle', shortcut: 'R' },
   { id: 'ellipse', icon: <CircleIcon />, label: 'Ellipse', shortcut: 'O' },
   { id: 'diamond', icon: <DiamondIcon />, label: 'Diamond', shortcut: 'D' },
-  { id: 'triangle', icon: <TriangleIcon />, label: 'Triangle' },
-  { id: 'roundRectangle', icon: <RoundedRectangleIcon />, label: 'Rounded rectangle' },
-  { id: 'parallelogram', icon: <ParallelogramIcon />, label: 'Parallelogram' },
-  { id: 'trapezoid', icon: <TrapezoidIcon />, label: 'Trapezoid' },
-  { id: 'pentagon', icon: <PentagonIcon />, label: 'Pentagon' },
-  { id: 'hexagon', icon: <HexagonIcon />, label: 'Hexagon' },
-  { id: 'octagon', icon: <OctagonIcon />, label: 'Octagon' },
-  { id: 'star', icon: <StarIcon />, label: 'Star' },
-  { id: 'cloud', icon: <CloudIcon />, label: 'Cloud' },
+  { id: 'triangle', icon: <TriangleIcon />, label: 'Triangle', shortcut: 'shift+T' },
+  { id: 'roundRectangle', icon: <RoundedRectangleIcon />, label: 'Rounded rectangle', shortcut: 'shift+R' },
+  { id: 'parallelogram', icon: <ParallelogramIcon />, label: 'Parallelogram', shortcut: 'shift+P' },
+  { id: 'trapezoid', icon: <TrapezoidIcon />, label: 'Trapezoid', shortcut: 'shift+Z' },
+  { id: 'pentagon', icon: <PentagonIcon />, label: 'Pentagon', shortcut: 'shift+5' },
+  { id: 'hexagon', icon: <HexagonIcon />, label: 'Hexagon', shortcut: 'shift+6' },
+  { id: 'octagon', icon: <OctagonIcon />, label: 'Octagon', shortcut: 'shift+8' },
+  { id: 'star', icon: <StarIcon />, label: 'Star', shortcut: 'shift+S' },
+  { id: 'cloud', icon: <CloudIcon />, label: 'Cloud', shortcut: 'shift+O' },
 ];
 
 export const OTHER_TOOL_CONFIGS: ToolConfig[] = [
@@ -125,7 +125,3 @@ export const ALL_TOOLS = [
   ...SHAPE_TOOL_CONFIGS,
   ...OTHER_TOOL_CONFIGS,
 ];
-
-export const TOOL_SHORTCUTS = new Map(
-  ALL_TOOLS.flatMap(({ id, shortcut }) => (shortcut ? [[shortcut.toLowerCase(), id] as const] : [])),
-);

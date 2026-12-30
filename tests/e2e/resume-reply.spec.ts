@@ -100,7 +100,7 @@ test('finishes a drawing cut by a reload on a shared board, once for everyone', 
   await room.join(guest);
   await openBoard(page);
   await page.getByTestId('collaborate-button').click();
-  await expect(page.getByTestId('collaboration-status-text')).toBeVisible();
+  await expect(page.getByTestId('live-board-button')).toBeVisible();
   await guest.goto(page.url());
   await send(page);
   await expect.poll(() => elementCount(guest)).toBeGreaterThan(2);

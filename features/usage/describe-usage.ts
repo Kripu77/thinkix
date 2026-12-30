@@ -1,6 +1,7 @@
 import type { AssistantUsage } from '@thinkix/ai';
 
 export const isUsedUp = ({ usedShare }: AssistantUsage) => usedShare >= 1;
+export const isLow = ({ usedShare }: AssistantUsage) => usedShare >= 0.85;
 
 export function getUsedPercent(usage: AssistantUsage): number {
   return isUsedUp(usage) ? 100 : Math.min(99, Math.round(usage.usedShare * 100));
@@ -21,3 +22,8 @@ export const WAITS_FOR_PAYMENT = 'Your next month starts once your payment goes 
 
 export const formatResetDate = (resetsAt: number) =>
   new Date(resetsAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'long' });
+
+export function describeReset({ plan, resetsAt }: AssistantUsage): string {
+  if (resetsAt) return `Resets on ${formatResetDate(resetsAt)}.`;
+  return plan === 'pro' ? WAITS_FOR_PAYMENT : 'Your month starts with your first message.';
+}

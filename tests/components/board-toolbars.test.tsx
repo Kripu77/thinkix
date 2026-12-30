@@ -86,16 +86,6 @@ describe('buttons work from the keyboard and only on a primary click', () => {
   });
 });
 
-describe('BoardToolbar', () => {
-  it('picks a tool by its letter, with Caps Lock on but not with Shift', () => {
-    render(<BoardToolbar />, { wrapper: TooltipProvider });
-    fireEvent.keyDown(window, { key: 'R', shiftKey: true });
-    expect(setActiveTool).not.toHaveBeenCalled();
-    fireEvent.keyDown(window, { key: 'R' });
-    expect(setActiveTool).toHaveBeenCalledWith('rectangle');
-  });
-});
-
 describe('UndoRedoButtons', () => {
   it.each([
     [{ key: 'z', metaKey: true }, 'undo'],
