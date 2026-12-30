@@ -34,6 +34,7 @@ Board operations:
 
 Element operations:
   cat <id>        read element details
+  cat --image <id...>  see the picture in an image, or in a mind map box with one. Only when the message is about what it shows
   touch <type> [text] create a simple shape, sticky, or text element
   rm <id...>      delete elements
   cp <id>         duplicate an element

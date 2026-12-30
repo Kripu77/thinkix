@@ -45,7 +45,17 @@ export function readClaudeUsage(raw: unknown): CallUsage[] | undefined {
 
 const BYTES_PER_TOKEN = 3;
 
+// Claude counts 4,784 at most. The rest covers the dearer cache write.
+const TOKENS_PER_IMAGE = 6_000;
+
+export const countBytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
+
 export const estimateTokens = (bytes: number) => Math.ceil(bytes / BYTES_PER_TOKEN);
+
+export function estimatePrompt(bytes: number, images: unknown[]): number {
+  const imageBytes = images.reduce<number>((total, image) => total + countBytes(image), 0);
+  return estimateTokens(bytes - imageBytes) + images.length * TOKENS_PER_IMAGE;
+}
 
 export function estimateUsage(reported: TokenCounts | undefined, prompt: number, output: number): CallUsage[] {
   const known = reported && countPrompt(reported) > 0 ? reported : { ...NO_TOKENS, input: prompt };
