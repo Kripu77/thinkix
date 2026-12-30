@@ -4,6 +4,7 @@ import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react
 import { WarningIcon } from '@phosphor-icons/react';
 import { Button, RadioGroup, RadioGroupItem } from '@thinkix/ui';
 import { useSession } from '@/features/account';
+import { setJoined } from '@/features/login-backdrop';
 import { describeRequest, readAppName, sendAnswer, type AgentRequest, type Answer } from '../consent';
 import { AppIcon, findApp } from './AppIcon';
 
@@ -48,11 +49,13 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
 
   const answer = async (picked: Answer) => {
     setState('sending');
+    setJoined(picked !== 'refuse');
     try {
       const url = await sendAnswer(request, picked);
       setState('done');
       location.assign(url);
     } catch {
+      setJoined(false);
       setState('failed');
     }
   };
