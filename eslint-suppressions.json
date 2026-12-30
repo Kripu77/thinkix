@@ -109,11 +109,6 @@
       "count": 2
     }
   },
-  "features/frames/list/FrameThumbnail.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "features/frames/plugin/with-frame-draw.ts": {
     "no-restricted-syntax": {
       "count": 2

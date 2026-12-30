@@ -1,7 +1,7 @@
 import { PlaitGroupElement, RectangleClient, getRectangleByElements, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { PlaitDrawElement, isGeometryClosed, type PlaitArrowLine, type PlaitGeometry } from '@plait/draw';
 import { getFrameRect, getMembers, isFrame, sortFrames, type Frame } from '@thinkix/plait-utils';
-import { isStickyNote } from '@/features/board/utils/sticky-note';
+import { isStickyNote } from '@thinkix/board-tools/elements/sticky-note';
 
 export const GROUND = 'ground';
 // Strokes and shadows reach past an element's own box.
