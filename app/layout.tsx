@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, JetBrains_Mono, Shantell_Sans } from "next/font/google";
+import { AgentsOpenProvider } from "@/features/connected-agents/agents-open";
 import { ReadyConnectorsProvider } from "@/features/connectors/ready-connectors";
 import { ProOpenProvider } from "@/features/pro/pro-open";
 import { listReadyApps } from "./api/connectors/apps";
+import { isMcpOpen } from "./api/mcp/is-mcp-open";
 import { isProOpen } from "./api/plan/is-pro-open";
 import { PAGE_THEME_SCRIPT } from "./page-theme";
 import "./globals.css";
@@ -34,7 +36,9 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ProOpenProvider isProOpen={isProOpen()}>
-          <ReadyConnectorsProvider ready={listReadyApps()}>{children}</ReadyConnectorsProvider>
+            <AgentsOpenProvider isOpen={isMcpOpen()}>
+              <ReadyConnectorsProvider ready={listReadyApps()}>{children}</ReadyConnectorsProvider>
+            </AgentsOpenProvider>
         </ProOpenProvider>
       </body>
     </html>

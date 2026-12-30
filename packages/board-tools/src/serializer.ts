@@ -1,8 +1,9 @@
 import { RectangleClient, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { Node, type Descendant } from 'slate';
-import { getFrameRect, isFrame } from '@thinkix/plait-utils';
+import { getFrameRect, getVideo, isFrame, isLinkLeaf, readAddress } from '@thinkix/plait-utils';
 import { STICKY_FILL_TO_COLOR } from '@thinkix/shared';
+import { findIcon, ONLY_ICONS } from './drawing/icons';
 import { getShapeName } from './drawing/shapes';
 import { resolveLineEnds } from './connection-graph';
 import { readOutline, walkParts, type Part } from './outline';
@@ -83,6 +84,11 @@ export function getElementText(element: PlaitElement): string {
   return body ? Node.string(body as unknown as Descendant).replace(ICON, '') : '';
 }
 
+function getLinkNote(element: PlaitElement): string {
+  const url = readAddress(getTextBody(element)?.children.find(isLinkLeaf)?.url ?? '');
+  return url ? ` link:${url}` : '';
+}
+
 function getAnnotations(element: PlaitElement, detail: Detail): string {
   const classId = element.metadata?.classId;
   const group = detail === 'full' && element.groupId;
@@ -91,7 +97,7 @@ function getAnnotations(element: PlaitElement, detail: Detail): string {
 }
 
 function getTextFormatting(element: PlaitElement): string {
-  const leaf = getTextBody(element)?.children[0];
+  const leaf = getTextBody(element)?.children.find(({ text }) => !ONLY_ICONS.test(text));
   if (!leaf) return '';
   return [
     leaf.bold && 'bold',
@@ -113,6 +119,11 @@ function getPlace({ points }: PlaitElement, detail: Detail): string {
   return ` at ${Math.round(x)},${Math.round(y)}${size}`;
 }
 
+function getIcon(element: PlaitElement): string {
+  const icon = getTextBody(element)?.children.map(({ text }) => findIcon(text)).find(Boolean);
+  return icon ? ` icon:${icon}` : '';
+}
+
 function serializeGeometry(element: PlaitElement, detail: Detail): string {
   const category = getElementCategory(element);
   const alias = category === 'shape' ? ` ${getShapeName(element.shape) ?? element.shape}` : '';
@@ -120,11 +131,16 @@ function serializeGeometry(element: PlaitElement, detail: Detail): string {
 
   const formatting = detail === 'full' ? getTextFormatting(element) : '';
   const text = getElementText(element);
-  return `${category}:${element.id}${alias}${text && ` ${JSON.stringify(text)}`}${getPlace(element, detail)}${stickyColor}${formatting}`;
+  return `${category}:${element.id}${alias}${text && ` ${JSON.stringify(text)}`}${getLinkNote(element)}${getPlace(element, detail)}${stickyColor}${getIcon(element)}${formatting}`;
+}
+
+function getPictureNote(element: PlaitElement): string {
+  if (getVideo(element)) return ' with a video';
+  return getImageUrl(element) ? ' with an image' : '';
 }
 
 const getMindLabel = (element: PlaitElement) =>
-  `${JSON.stringify(getElementText(element) || 'Untitled')}${getImageUrl(element) ? ' with an image' : ''}`;
+  `${JSON.stringify(getElementText(element) || 'Untitled')}${getPictureNote(element)}${getLinkNote(element)}`;
 
 function serializeMindBranches(children: PlaitElement[] = [], depth = 2): string[] {
   return children.flatMap((child) => [

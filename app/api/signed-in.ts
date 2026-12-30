@@ -1,11 +1,9 @@
 import { Ratelimit } from '@upstash/ratelimit';
-import type { Person } from './allowance';
+import type { SignedIn } from './allowance';
 import { isSignInReady, readPerson } from './auth/auth';
 import { hideValues } from './db/hide-values';
 import { connectRedis, redisPrefix } from './redis';
 import { Refusal } from './refusal';
-
-export type SignedIn = Exclude<Person, { plan: 'guest' }>;
 
 type Handle = (person: SignedIn) => Promise<Response>;
 

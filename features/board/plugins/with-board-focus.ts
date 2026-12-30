@@ -7,11 +7,19 @@ export function dropPendingSelection(board: PlaitBoard): void {
   deleteTemporaryElements(board);
 }
 
+export function focusBoard(board: PlaitBoard): void {
+  board.selection ??= { anchor: [0, 0], focus: [0, 0] };
+}
+
+export function blurBoard(board: PlaitBoard): void {
+  board.selection = null;
+}
+
 export function withBoardFocus(board: PlaitBoard): PlaitBoard {
   const { pointerMove, pointerUp, keyDown, deleteFragment } = board;
   board.pointerUp = (event) => {
     pointerUp(event);
-    board.selection ??= { anchor: [0, 0], focus: [0, 0] };
+    focusBoard(board);
   };
 
   board.pointerMove = (event) => {

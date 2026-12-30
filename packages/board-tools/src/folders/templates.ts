@@ -72,7 +72,7 @@ function fillIn(board: PlaitBoard, elements: PlaitElement[], assignments: string
   const wordsById = new Map(
     assignments.map((assignment) => {
       const [, reference, words] = /^([\w:-]+)=([\s\S]*)$/.exec(assignment) ?? [];
-      if (!reference) throw new Error(`${assignment}: only <id>="new words" goes here. For another board, use cd or mkdir first`);
+      if (!reference) throw new Error(`${assignment}: only <id>="new words" goes here. For another board, go to it first`);
       const match = findElement(elements, reference);
       if (!match) throw new Error(`${reference}: No such part. Read the template with cat for its ids`);
       return [match.element.id, words];

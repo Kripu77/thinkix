@@ -13,6 +13,7 @@
     "@thinkix/shared": "workspace:*",
     "elkjs": "0.12.2",
     "harfbuzzjs": "1.6.4",
+    "lib0": "0.2.117",
     "slate": "^0.116.0",
     "thinkix-dsl": "workspace:*"
   },

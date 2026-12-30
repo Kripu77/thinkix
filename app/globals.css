@@ -75,6 +75,10 @@
   font-display: block;
 }
 
+@utility page-card {
+  @apply rounded-xl bg-card p-6 text-card-foreground shadow-float;
+}
+
 :root {
   color-scheme: light;
   /* Text is measured with DEFAULT_FONT_FAMILY in patches/@plait%2Fcommon. */
@@ -293,8 +297,12 @@
   overflow: visible;
 }
 
-.plait-text-container:not([contenteditable='true']) {
+.plait-board-container {
   user-select: none;
+}
+
+.plait-board-container [contenteditable='true'] {
+  user-select: text;
 }
 
 .dark .plait-board-container :is(.plait-text-container, .slate-editable-container) {
@@ -353,6 +361,45 @@
   height: 100%;
   pointer-events: none;
   transition: opacity 700ms ease-out;
+}
+
+.video-player {
+  --strip: 0px;
+  --free-width: calc(var(--shown-width) - var(--edge-left, 1rem) - var(--edge-right, 1rem));
+  --free-height: calc(var(--shown-height) - var(--edge-top, 4.5rem) - var(--edge-bottom, 4.5rem) - var(--strip));
+  --player-width: min(max(var(--picture-width), 356px), var(--free-width), var(--free-height) * 356 / 200);
+  --player-height: max(var(--player-width) * 200 / 356, 200px);
+  --natural-top: calc(var(--picture-bottom) - var(--strip) - var(--player-height));
+  --natural-left: calc(var(--picture-center) - var(--player-width) / 2);
+  position: sticky;
+  inset: var(--edge-top, 4.5rem) var(--edge-right, 1rem) var(--edge-bottom, 4.5rem) var(--edge-left, 1rem);
+  width: var(--player-width);
+  height: calc(var(--strip) + var(--player-height));
+  margin-top: var(--natural-top);
+  margin-left: var(--natural-left);
+
+  &[data-away] {
+    --strip: 2.25rem;
+    box-shadow: var(--shadow-float);
+  }
+
+  &[data-in] {
+    --strip: 0px;
+    --edge-top: 0px;
+    --edge-left: 0px;
+    --edge-right: 0px;
+  }
+
+  &[data-in='frame'] {
+    --free-width: var(--frame-width);
+    --free-height: var(--frame-height);
+    margin-top: clamp(var(--frame-top), var(--natural-top), var(--frame-top) + var(--frame-height) - var(--player-height));
+    margin-left: clamp(var(--frame-left), var(--natural-left), var(--frame-left) + var(--frame-width) - var(--player-width));
+  }
+
+  iframe {
+    height: var(--player-height);
+  }
 }
 
 @keyframes shimmer {

@@ -1,13 +1,16 @@
 import { Avatar } from '@thinkix/collaboration';
 import { LogoMark } from '@thinkix/ui';
+import { isAgent } from '@thinkix/collaboration/user-identity';
 import type { BoardComment } from '@thinkix/collaboration/comments';
+import { AgentAvatar } from '@/features/connected-agents/components/AppIcon';
 import { formatAge } from '../format-age';
 
-export type CommentAuthor = Pick<BoardComment, 'authorId' | 'authorName' | 'isAssistant'>;
+export type CommentAuthor = Pick<BoardComment, 'authorId' | 'authorName' | 'isAssistant' | 'agentAddress'>;
 
-export function CommentAvatar({ authorId, authorName, isAssistant }: CommentAuthor) {
-  if (!isAssistant) return <Avatar name={authorName} userId={authorId} />;
-  return <LogoMark className="size-6 shrink-0" />;
+export function CommentAvatar({ authorId, authorName, isAssistant, agentAddress }: CommentAuthor) {
+  if (isAssistant) return <LogoMark className="size-6 shrink-0" />;
+  if (!isAgent(authorId)) return <Avatar name={authorName} userId={authorId} />;
+  return <AgentAvatar address={agentAddress} />;
 }
 
 interface CommentBylineProps {

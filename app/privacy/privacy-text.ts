@@ -2,7 +2,7 @@ export const PRIVACY_TEXT = [
   {
     heading: 'The short version',
     paragraphs: [
-      'You can use Thinkix without an account. Your boards and chats stay in your browser unless you share a board, sync your boards on Pro or ask the assistant for help.',
+      'You can use Thinkix without an account. Your boards and chats stay in your browser unless you share a board, sync your boards on Pro, connect an app or an agent, or ask the assistant for help.',
       'We don’t sell your data or show ads. Last updated 30 December 2026.',
     ],
   },
@@ -16,7 +16,7 @@ export const PRIVACY_TEXT = [
     heading: 'When you sync your boards',
     paragraphs: [
       'On Pro you can turn on sync. Your boards, with their names and pictures, are then also stored in our database, so they open on every device you sign in to. Comments, chats and templates stay in your browser.',
-      'When you delete a synced board while signed in, we delete our copy as soon as you are online. We keep only its number and the date, so your other devices delete it too.',
+      'When you delete a synced board while signed in, we delete our copy as soon as you are online. We keep only its number and the date, so your other devices delete it too. An agent’s last change to it goes within 24 hours.',
       'If Pro ends, sync stops. Our copies stay until you delete the boards or your account.',
     ],
   },
@@ -26,6 +26,20 @@ export const PRIVACY_TEXT = [
       'The board, its pictures and its comments are stored by Liveblocks so everyone can work on it. Anyone with the link can open and change it.',
       'People on the board see your name. If you are signed in, that is the name on your account until you choose a nickname.',
       'When you stop sharing, you leave the shared copy but don’t delete it. Thinkix can’t delete it for you yet.',
+    ],
+  },
+  {
+    heading: 'When you add a link',
+    paragraphs: [
+      'Our server opens the page once to read its title and icon. That site sees our server, not you. We don’t keep the address or write it down. The title and icon are saved in your board.',
+      'Your browser contacts the site only when you open the link.',
+    ],
+  },
+  {
+    heading: 'When you play a YouTube video',
+    paragraphs: [
+      'Our server asks YouTube for the video’s title and picture, so YouTube sees our server, not you.',
+      'YouTube sees you only after you press play. Its player then runs on the board, gets your network address and may save things in your browser. YouTube’s terms (youtube.com/t/terms) and Google’s privacy policy apply.',
     ],
   },
   {
@@ -44,6 +58,15 @@ export const PRIVACY_TEXT = [
     paragraphs: [
       'You can connect GitHub and choose which repositories the assistant may look at. You agree on GitHub’s own site, and we never see your password. GitHub gives us a key. We encrypt it and keep it in our database. We delete it when you disconnect, when you delete your account, or when you haven’t used the app for 14 days.',
       'When any of those happens, we also ask GitHub to end the login.',
+    ],
+  },
+  {
+    heading: 'When you connect an agent',
+    paragraphs: [
+      'You can let an agent like Claude Code or Codex use your boards. It can read every board you share, now or later, with its comments and pictures, and the new boards it makes for you. While you have Pro, it can also read and change every private board you sync, but not the comments on them. It can’t read boards that are only in your browser, or boards other people shared with you. What it reads goes to that agent and the AI company behind it, under their terms.',
+      'We store which agents you connected and when they last renewed their access. For each of those boards, we store its link, its name and the name you go by on it.',
+      'We keep a copy of an agent’s last change to each board for 24 hours, so anyone on the board can undo it. On a private board, only you can. Comments it writes stay until someone deletes them. People on the board see your name beside the agent’s.',
+      'You can disconnect an agent at any time. What the agent already read stays with it.',
     ],
   },
   {
@@ -78,6 +101,7 @@ export const PRIVACY_TEXT = [
     heading: 'Deleting your account',
     paragraphs: [
       'Choose Delete my account on Plan and usage. Your name, email address, picture and sign-ins are deleted straight away. Usage records from the free plan stay for our costs, with nothing that links them to you. Boards we store are deleted too. The copies in your browsers stay there.',
+      'Agents you connected lose their access, and the list of boards they could use is deleted. Our copy of an agent’s last change goes within 24 hours.',
       'A sponsorship carries on until you end it on GitHub. Its record stays under your GitHub account number, and so does any usage on Pro that came with it.',
       'If you pay for Pro through Stripe, deleting your account cancels it. The payment record and your usage on Pro stay under your Stripe numbers, and Stripe keeps its own records.',
     ],
@@ -94,9 +118,10 @@ export const SUBPROCESSORS = [
   { name: 'Anthropic', gets: 'Messages and board content you send to the assistant, and on Pro your name and rough city', policy: 'https://www.anthropic.com/legal/privacy' },
   { name: 'Exa', gets: 'Web searches the assistant makes', policy: 'https://exa.ai/privacy-policy' },
   { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
-  { name: 'Neon', gets: 'Accounts, synced boards, encrypted keys of connected apps, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
+  { name: 'Neon', gets: 'Accounts, synced boards, encrypted keys of connected apps, connected agents and the boards they can use, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
   { name: 'PostHog', gets: 'Which tools are used, page speed and errors', policy: 'https://posthog.com/privacy' },
   { name: 'Stripe', gets: 'Your email address and payments for Pro', policy: 'https://stripe.com/privacy' },
-  { name: 'Upstash', gets: 'Short-lived replies and usage counts', policy: 'https://upstash.com/trust/privacy.pdf' },
+  { name: 'Upstash', gets: 'Short-lived replies, usage counts, and an agent’s last change to a board for 24 hours', policy: 'https://upstash.com/trust/privacy.pdf' },
   { name: 'Vercel', gets: 'Every request to the site, with its network address', policy: 'https://vercel.com/legal/privacy-notice' },
+  { name: 'YouTube', gets: 'Your network address, browser and what you watch, only after you press play', policy: 'https://policies.google.com/privacy' },
 ];

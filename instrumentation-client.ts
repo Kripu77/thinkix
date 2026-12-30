@@ -1,6 +1,7 @@
 import posthog from "posthog-js";
 
-const removeRoomId = (text: string) => text.replace(/(room(?:Id)?=|\/rooms\/)[\w-]+/gi, '$1removed');
+const removeSecrets = (text: string) =>
+  text.replace(/(room(?:Id)?=|\/rooms\/)[\w-]+/gi, '$1removed').replace(/(\/(?:sign-in|consent))\?[^"\\\s]*/g, '$1');
 
 const posthogKey = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 
@@ -15,7 +16,7 @@ if (posthogKey) {
     before_send: (event) => {
       if (!event) return event;
       const { properties, $set, $set_once } = event;
-      return { ...event, ...JSON.parse(removeRoomId(JSON.stringify({ properties, $set, $set_once }))) };
+      return { ...event, ...JSON.parse(removeSecrets(JSON.stringify({ properties, $set, $set_once }))) };
     },
     mask_all_text: true,
     mask_all_element_attributes: true,

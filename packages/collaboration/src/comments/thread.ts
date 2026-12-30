@@ -30,6 +30,7 @@ export function toCommentThreads(threads: ThreadData[]): CommentThread[] {
         authorId: comment.userId,
         authorName: String(comment.metadata.authorName || 'Someone'),
         isAssistant: comment.metadata.isAssistant === true,
+        agentAddress: comment.metadata.agentAddress,
         text: toText(comment.body),
         createdAt: getWrittenAt(comment),
         arrivedAt: comment.createdAt,

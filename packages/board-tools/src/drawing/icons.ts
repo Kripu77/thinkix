@@ -1,5 +1,5 @@
 import type { CustomText } from '@plait/common';
-import type { Icon } from 'thinkix-dsl';
+import { ICONS, type Icon } from 'thinkix-dsl';
 import { ICON_FONT } from '@thinkix/shared';
 
 const ICON_SIZE = 16;
@@ -45,6 +45,10 @@ const GLYPHS: Record<Icon, string> = {
   bank: '\ue0b4',
   camera: '\ue10e',
 };
+
+export const ONLY_ICONS = /^[\ue000-\uf8ff\u2002]+$/;
+
+export const findIcon = (text: string) => ICONS.find((icon) => GLYPHS[icon] === text);
 
 export function getIconLeaves(icon?: Icon): CustomText[] {
   if (!icon) return [];

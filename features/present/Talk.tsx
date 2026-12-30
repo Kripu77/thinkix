@@ -7,6 +7,9 @@ import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
 import { isField } from '@/features/board/utils/keyboard';
+import { closeLink, useLinkStore } from '@/features/links/link-store';
+import { openTapped } from '@/features/links/open-tapped';
+import { stopVideo, useVideoStore } from '@/features/videos/video-store';
 import { useFrames } from '@/features/frames/use-frames';
 import { DEFAULT_TOOL } from '@/shared/constants';
 import { TalkBar } from './TalkBar';
@@ -84,6 +87,7 @@ export function Talk({ presenting }: { presenting: Presenting }) {
     if (next < 0 || next > frames.length) return;
     setIsListOpen(false);
     useCommentStore.setState({ openedId: null });
+    closeLink();
     presentFrame(frames[next]?.id ?? null);
   };
   const step = (by: number) => showPosition(position + by);
@@ -127,7 +131,9 @@ export function Talk({ presenting }: { presenting: Presenting }) {
       k: toggleLaser,
       c: toggleComments,
       Escape: () => {
-        if (isCommentOpen(useCommentStore.getState())) useCommentStore.setState({ openedId: null });
+        if (useLinkStore.getState().openId) closeLink();
+        else if (isCommentOpen(useCommentStore.getState())) useCommentStore.setState({ openedId: null });
+        else if (useVideoStore.getState().playing) stopVideo();
         else endPresenting(board);
       },
     };
@@ -147,8 +153,8 @@ export function Talk({ presenting }: { presenting: Presenting }) {
   }, [board]);
 
   const startPress = ({ isPrimary, button, clientX: x, clientY: y }: PointerEvent) => {
-    const isClosingComment = isCommentOpen(useCommentStore.getState());
-    press.current = isPrimary && button === 0 && !isClosingComment ? { x, y } : null;
+    const isClosingCard = isCommentOpen(useCommentStore.getState()) || useLinkStore.getState().openId !== null;
+    press.current = isPrimary && button === 0 && !isClosingCard ? { x, y } : null;
   };
 
   const endPress = ({ currentTarget, pointerType, clientX, clientY }: PointerEvent) => {
@@ -163,6 +169,7 @@ export function Talk({ presenting }: { presenting: Presenting }) {
       return;
     }
     if (Math.hypot(moveX, moveY) > MAX_TAP_MOVE) return;
+    if (document.elementsFromPoint(clientX, clientY).some((target) => openTapped(board, target))) return;
     const { left, width } = currentTarget.getBoundingClientRect();
     step(clientX - left < width / 3 ? -1 : 1);
   };

@@ -1,10 +1,14 @@
 import { z } from 'zod';
 import { LANGUAGE_GUIDE } from 'thinkix-dsl';
 
-const draw = {
-  description: `Draw on the current board in the board language. Each line appears on the board as you write it, and the board does the layout, so never write positions.
+export const describeDraw = (opening: string) => `${opening}
 
-${LANGUAGE_GUIDE}`,
+${LANGUAGE_GUIDE}`;
+
+const draw = {
+  description: describeDraw(
+    'Draw on the current board in the board language. Each line appears on the board as you write it, and the board does the layout, so never write positions.',
+  ),
   parameters: z.object({
     drawing: z.string().describe('The drawing in the board language, with real line breaks'),
   }),
@@ -31,6 +35,7 @@ Navigation:
 
 Board operations:
   mkdir <name>    create a new board and switch into it
+  mv "/Old name/" "/New name/"    rename a board
   rmdir <name>    delete a board by unique name or id, except the last remaining board. The person is asked to agree each time, so run it alone and do not ask first
 
 Element operations:
@@ -39,7 +44,7 @@ Element operations:
   touch <type> [text] create a simple shape, sticky, or text element
   rm <id...>      delete elements
   cp <id>         duplicate an element
-  patch <id> key=value    change it in place: text, at=x,y, size=WxH, shape, from and to of an arrow, fill, stroke, color, textColor, fontSize, bold, italic
+  patch <id> key=value    change it in place: text, at=x,y, size=WxH, shape, icon, from and to of an arrow, fill, stroke, color, textColor, fontSize, bold, italic
   grep <pattern>  search elements by text
   select <id...>  highlight elements
   frame <name> <id...>  put elements in a named frame, after the frames there are

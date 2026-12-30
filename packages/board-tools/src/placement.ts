@@ -17,6 +17,7 @@ import { findElement } from './element-tree';
 
 const logger = createLogger('board-tools:placement');
 
+export const STANDARD_IMAGE_WIDTH = 400;
 const GAP = 30;
 const INSERTION_PADDING = 100;
 const GRID_SIZE = 20;

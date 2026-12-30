@@ -32,9 +32,8 @@ async function call(accountId: string, path: string, method = 'GET', body?: Uint
 
 const readBytes = async (response: Response) => decoding.createDecoder(new Uint8Array(await response.arrayBuffer()));
 
-export async function listCloudBoards(accountId: string): Promise<CloudBoard[]> {
-  const { boards }: { boards: CloudBoard[] } = await (await call(accountId, '')).json();
-  return boards;
+export async function listCloudBoards(accountId: string): Promise<{ boards: CloudBoard[]; hasAgents: boolean }> {
+  return (await call(accountId, '')).json();
 }
 
 export async function readCloudBoard(accountId: string, boardId: string) {
