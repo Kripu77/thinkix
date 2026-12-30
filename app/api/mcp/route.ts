@@ -3,9 +3,9 @@ import { createMcpHandler } from '@modelcontextprotocol/server';
 import { readCaller, type Caller } from '../agents/connected-apps';
 import { logFailure } from '../agents/refusal';
 import { AGENT_SCOPES, readMcpAddress } from '../auth/agent-login';
-import { getAuth, isSignInReady } from '../auth/auth';
+import { getAuth } from '../auth/auth';
 import { once } from '../once';
-import { isMcpOpen } from './is-mcp-open';
+import { isMcpReady } from './is-mcp-ready';
 import { createServer } from './tools';
 
 const mcpHandler = createMcpHandler(({ authInfo }) => createServer(authInfo!.extra!.caller as Caller));
@@ -33,8 +33,7 @@ const getGuard = once((): Guard =>
 );
 
 async function answer(request: Request): Promise<Response> {
-  if (!isMcpOpen()) return new Response(null, { status: 404 });
-  if (!isSignInReady()) return new Response('Sign-in is not set up on this server.', { status: 503 });
+  if (!isMcpReady()) return new Response(null, { status: 404 });
   try {
     return await getGuard()(request);
   } catch (error) {

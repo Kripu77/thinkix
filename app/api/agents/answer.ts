@@ -1,12 +1,12 @@
 import type { z } from 'zod';
 import { isSignInReady, readPerson } from '../auth/auth';
-import { isMcpOpen } from '../mcp/is-mcp-open';
+import { isMcpReady } from '../mcp/is-mcp-ready';
 import { AgentRefusal, logFailure } from './refusal';
 
 export async function answer(handle: () => Promise<object | void>): Promise<Response> {
   const headers = { 'Cache-Control': 'no-store' };
   try {
-    if (!isMcpOpen()) throw new AgentRefusal('Agents are off on this server.', 404);
+    if (!isMcpReady()) throw new AgentRefusal('Agents are not set up on this server.', 404);
     return Response.json((await handle()) ?? {}, { headers });
   } catch (error) {
     if (error instanceof AgentRefusal) return Response.json({ error: error.message }, { status: error.status, headers });
