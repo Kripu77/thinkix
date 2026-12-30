@@ -16,6 +16,7 @@ export interface RunOptions extends Omit<CommandContext, 'boards'> {
   boards?: BoardDirectory[];
   currentBoardCreatedAt?: number;
   currentBoardUpdatedAt?: number;
+  maxDuration?: number;
   onBoardPersist?: (board: BoardHandle) => Promise<boolean | void> | boolean | void;
 }
 
@@ -101,6 +102,7 @@ export async function executeRun(
     return { type: 'run-result', text: output, exitCode, summary };
   }
 
+  const startedAt = Date.now();
   const outputs: string[] = [];
   const images: string[] = [];
 
@@ -130,6 +132,10 @@ export async function executeRun(
       (previousOperator === '||' && result.exitCode === 0);
     previousOperator = step.operator;
     if (isSkipped) continue;
+    if (options.maxDuration && Date.now() - startedAt > options.maxDuration) {
+      const text = `${outputs.join('\n')}\n[error] stopped here, because this took too long. Run fewer commands in one call.`;
+      return { type: 'run-result', text, exitCode: 1, isHalfDone: true };
+    }
 
     const { name, args } = parseCommand(step.command);
     result = await runCommand(name, args, {
