@@ -131,6 +131,6 @@ Commit after each logical unit of work. Do not batch unrelated changes.
 - Feature modules expose a small `index.ts` barrel. Follow existing patterns instead of introducing new ones.
 - Before creating a new hook, util, or component, grep the codebase for an existing one that does the same thing.
 - Types flow from `@thinkix/shared` (no JSX) and `shared/constants` (JSX allowed).
-- `const`-first. Only use `let` when reassignment is genuinely needed.
+- `const` only: lint refuses a new `let` or `var`. Older ones are listed in `eslint-suppressions.json`. After removing one, run `bunx eslint . --prune-suppressions`.
 - Single-responsibility functions. If a function does two things, split it.
 - Keep PRs focused.

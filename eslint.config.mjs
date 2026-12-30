@@ -22,6 +22,18 @@ const eslintConfig = defineConfig([
     rules: { "thinkix/no-slop-comments": "error" },
   },
   {
+    ignores: ["**/*.d.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "VariableDeclaration[kind=/^(let|var)$/]",
+          message: "Use const. Return the value from a function, or build it with map, filter or reduce.",
+        },
+      ],
+    },
+  },
+  {
     ignores: ["app/api/sync/store.ts", "tests/integration/sync.test.ts"],
     rules: {
       "no-restricted-imports": ["error", {
