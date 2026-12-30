@@ -36,7 +36,7 @@ const Choice = ({ Icon, name, children }: { Icon: Icon; name: string; children: 
   </label>
 );
 
-// Someone else's link could open a board that misleads the app.
+// Someone else's link could open a board that misleads the agent.
 function suggestBoards(): Set<AgentBoard> {
   const { boards } = useAgentsStore.getState();
   return new Set(boards.some(({ id }) => id) ? [] : boards.filter(({ isJoined }) => !isJoined).slice(0, 1));
@@ -93,14 +93,14 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
   if (state === 'failed') {
     return (
       <PageCard title="This request did not go through">
-        <Note>It may have run out of time. Go back to your app and connect again.</Note>
+        <Note>It may have run out of time. Go back to your agent and connect again.</Note>
       </PageCard>
     );
   }
   if (state === 'done') {
     return (
-      <PageCard title="Back to your app">
-        <Note>You can close this page once your app says it is connected.</Note>
+      <PageCard title="Back to your agent">
+        <Note>You can close this page once your agent says it is connected.</Note>
       </PageCard>
     );
   }
@@ -113,7 +113,7 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
       </PageCard>
     );
   }
-  if (!appName || boardsState === 'reading') return <PageCard title="Connect an app"><Note>Checking the app…</Note></PageCard>;
+  if (!appName || boardsState === 'reading') return <PageCard title="Connect an agent"><Note>Checking the agent…</Note></PageCard>;
 
   const included = boards.filter(isIncluded);
   const knownApp = findApp(request.clientId);
@@ -135,7 +135,7 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
       {!knownApp && (
         <p className="flex items-start gap-3 text-sm">
           <WarningIcon className="mt-0.5 size-4 shrink-0 text-warning" />
-          We don’t know this app. It chose its own name, so check that you trust it.
+          We don’t know this agent. It chose its own name, so check that you trust it.
         </p>
       )}
       <ul className="grid gap-2.5 text-sm">
@@ -165,7 +165,7 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
               <Checkbox checked={isIncluded(board)} onCheckedChange={() => toggle(board)} />
             </Choice>
           ))}
-          <p className="px-2 py-2 text-muted-foreground">Only shared boards are listed. All your connected apps use the same ones.</p>
+          <p className="px-2 py-2 text-muted-foreground">Only shared boards are listed. All your connected agents use the same ones.</p>
         </CollapsibleContent>
       </Collapsible>
       <div className="grid gap-2">
@@ -177,7 +177,7 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
         </Button>
       </div>
       <p className="text-xs text-muted-foreground wrap-anywhere">
-        Asked by {request.idSite ?? 'an app'} {request.isLocal ? 'on this computer' : `and sends you to ${request.returnsTo}`}. Only
+        Asked by {request.idSite ?? 'an agent'} {request.isLocal ? 'on this computer' : `and sends you to ${request.returnsTo}`}. Only
         connect if you just started this yourself. You’re signed in as {email}.
       </p>
     </PageCard>
@@ -188,17 +188,17 @@ export function ConsentCard() {
   const search = useSearch();
   const session = useSession();
   if (search === undefined || session.status === 'loading') {
-    return <PageCard title="Connect an app"><Note>Checking the app…</Note></PageCard>;
+    return <PageCard title="Connect an agent"><Note>Checking the agent…</Note></PageCard>;
   }
 
   const request = describeRequest(search);
   if (!request) {
-    return <PageCard title="Nothing to connect"><Note>Start from your app. It opens this page when it needs your answer.</Note></PageCard>;
+    return <PageCard title="Nothing to connect"><Note>Start from your agent. It opens this page when it needs your answer.</Note></PageCard>;
   }
   if (session.status !== 'signed-in') {
     return (
       <PageCard title="Sign in first">
-        <Note>Then you can connect your app.</Note>
+        <Note>Then you can connect your agent.</Note>
         <Button asChild size="lg">
           <a href={`/sign-in${search}`}>Sign in</a>
         </Button>

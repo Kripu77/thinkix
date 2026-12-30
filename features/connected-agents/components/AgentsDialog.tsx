@@ -72,12 +72,12 @@ function Boards({ roomId, boardName, onShare }: AgentsDialogProps) {
   const isThisBoard = (board: AgentBoard) => roomId !== null && board.roomId === roomId;
   const ordered = [...boards.filter(isThisBoard), ...boards.filter((board) => !isThisBoard(board))];
   return (
-    <Section title="Your apps can draw on">
+    <Section title="Your agents can draw on">
       {!roomId && <ShareThisBoard boardName={boardName} onShare={onShare} />}
       {ordered.map((board) => (
         <BoardSwitch board={board} isOpen={isThisBoard(board)} key={board.roomId ?? board.id} />
       ))}
-      <p className="text-sm text-muted-foreground">Anyone who can edit a board can write text your apps will read.</p>
+      <p className="text-sm text-muted-foreground">Anyone who can edit a board can write text your agents will read.</p>
     </Section>
   );
 }
@@ -94,7 +94,7 @@ function LastChange({ roomId }: { roomId: string }) {
   };
   const time = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(change.at);
   return (
-    <Section title="Last change by an app">
+    <Section title="Last change by an agent">
       <div className="flex items-center justify-between gap-4 text-sm">
         <span className="min-w-0 wrap-anywhere">
           {describeChange(change)} at {time}
@@ -110,7 +110,7 @@ function LastChange({ roomId }: { roomId: string }) {
 function OwnApps(props: AgentsDialogProps) {
   const hasApps = useAgentsStore((state) => state.apps.length > 0);
   const setup = (
-    <Section title={hasApps ? 'Connect another app' : 'Connect an app'}>
+    <Section title={hasApps ? 'Connect another agent' : 'Connect an agent'}>
       <SetupSteps />
     </Section>
   );
@@ -119,7 +119,7 @@ function OwnApps(props: AgentsDialogProps) {
       {!hasApps && setup}
       <Boards {...props} />
       {hasApps && (
-        <Section title="Connected apps">
+        <Section title="Connected agents">
           <AppList />
         </Section>
       )}
@@ -152,13 +152,13 @@ export function AgentsDialog(props: AgentsDialogProps) {
     <Dialog open onOpenChange={closeAgents}>
       <DialogContent className="max-h-[85dvh] max-w-md overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Connect an AI app</DialogTitle>
-          <DialogDescription>Let apps like Claude Code and Codex read and draw on your boards.</DialogDescription>
+          <DialogTitle>Connect an agent</DialogTitle>
+          <DialogDescription>Let agents like Claude Code and Codex read and draw on your boards.</DialogDescription>
         </DialogHeader>
         {status === 'guest' && (
           <>
             <Button className="justify-self-start" onClick={openSignIn} size="lg">
-              Sign in to connect an app
+              Sign in to connect an agent
             </Button>
             {roomId && <LastChange roomId={roomId} />}
           </>

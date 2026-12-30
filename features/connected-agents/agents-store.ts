@@ -72,7 +72,7 @@ async function attempt(failure: string, work: () => Promise<unknown>): Promise<b
 }
 
 export const readAgents = () =>
-  attempt('Your apps could not be read', async () => {
+  attempt('Your agents could not be read', async () => {
     const shared = await listSharedBoards();
     const roomIds = shared.map(({ roomId }) => roomId);
     const { boards: turnedOn, apps } = await send<Pick<AgentsStore, 'boards' | 'apps'>>('POST', '', { roomIds });

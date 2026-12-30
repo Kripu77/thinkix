@@ -57,7 +57,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
           <LinkSimpleIcon />
         </ToolbarButton>
         {areAgentsOpen && !isCompact && (
-          <ToolbarButton label="Connect an AI app" onClick={openAgents}>
+          <ToolbarButton label="Connect an agent" onClick={openAgents}>
             <PlugIcon />
           </ToolbarButton>
         )}

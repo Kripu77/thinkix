@@ -347,7 +347,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           {areAgentsOpen && (
             <DropdownMenuItem onSelect={openAgents}>
               <PlugIcon />
-              Connect an AI app
+              Connect an agent
             </DropdownMenuItem>
           )}
           <AccountMenuItems />

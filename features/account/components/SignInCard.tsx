@@ -12,7 +12,7 @@ export function SignInCard() {
       <div className="grid gap-1">
         <h1 className="text-xl font-semibold tracking-tight">Sign in to Thinkix</h1>
         <p className="text-sm text-muted-foreground">
-          If an app sent you here, you can connect it next.
+          If an agent sent you here, you can connect it next.
         </p>
       </div>
       <ProviderButtons onSignIn={signInForAgent} />

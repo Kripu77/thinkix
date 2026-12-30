@@ -47,7 +47,7 @@ Send a link, and other people can edit the board with you. You see their cursors
 
 ### Connect your own agent
 
-Claude Code, Codex, Cursor and other apps that support MCP can read, draw on and edit your shared boards. Open **Connect an AI app** in the menu and follow the steps for your app. Then press **Connect**. It can draw on the shared board you had open last and make new ones, and you can change that before or after. Anyone on the board can undo an agent's last change for 24 hours.
+Claude Code, Codex, Cursor and other agents that support MCP can read, draw on and edit your shared boards. Open **Connect an agent** in the menu and follow the steps for yours. Then press **Connect**. It can draw on the shared board you had open last and make new ones, and you can change that before or after. Anyone on the board can undo an agent's last change for 24 hours.
 
 ### Use it on a phone
 
@@ -170,7 +170,7 @@ thinkix/
 ├── app/                     # Pages, styles and API routes
 │   └── api/
 │       ├── agent/           # Streams the assistant's replies
-│       ├── agents/          # Boards and apps for people's own agents
+│       ├── agents/          # Boards for people's own agents
 │       ├── mcp/             # The MCP server
 │       └── collaboration/   # Creates Liveblocks tokens
 ├── features/

@@ -26,7 +26,7 @@ export function OpenBoard({ id }: { id: string }) {
   if (status !== 'guest') return <PageCard title="Opening your board"><Note>This takes a moment…</Note></PageCard>;
   return (
     <PageCard title="Sign in to open this board">
-      <Note>Use the account your app is connected to.</Note>
+      <Note>Use the account your agent is connected to.</Note>
       <Button onClick={openSignIn} size="lg">
         Sign in
       </Button>

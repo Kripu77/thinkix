@@ -52,7 +52,7 @@ export async function findAgentBoard(userId: string, id: string): Promise<Pick<A
     .select({ roomId: agentBoards.roomId, name: agentBoards.name })
     .from(agentBoards)
     .where(and(eq(agentBoards.userId, userId), eq(agentBoards.id, id)));
-  if (!board) throw new AgentRefusal('This board isn’t yours, or it was turned off for your apps.', 404);
+  if (!board) throw new AgentRefusal('This board isn’t yours, or it was turned off for your agents.', 404);
   return board;
 }
 

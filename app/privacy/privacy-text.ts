@@ -42,10 +42,10 @@ export const PRIVACY_TEXT = [
   {
     heading: 'When you connect an agent',
     paragraphs: [
-      'You can let an app like Claude Code or Codex use your boards. It can read only the shared boards named when you connect it, others you turn on, and the new ones it makes for you. What it reads goes to that app and the AI company behind it, under their terms.',
-      'We store which apps you connected and when they last renewed their access. For each of those boards, we store its link, its name and the name you go by on it.',
-      'We keep a copy of an agent’s last change to each board for 24 hours, so anyone on the board can undo it. People on the board see your name beside the app’s.',
-      'You can disconnect an app or turn a board off at any time. What the app already read stays with it.',
+      'You can let an agent like Claude Code or Codex use your boards. It can read only the shared boards named when you connect it, others you turn on, and the new ones it makes for you. What it reads goes to that agent and the AI company behind it, under their terms.',
+      'We store which agents you connected and when they last renewed their access. For each of those boards, we store its link, its name and the name you go by on it.',
+      'We keep a copy of an agent’s last change to each board for 24 hours, so anyone on the board can undo it. People on the board see your name beside the agent’s.',
+      'You can disconnect an agent or turn a board off at any time. What the agent already read stays with it.',
     ],
   },
   {
@@ -80,7 +80,7 @@ export const PRIVACY_TEXT = [
     heading: 'Deleting your account',
     paragraphs: [
       'Choose Delete my account on Plan and usage. Your name, email address, picture and sign-ins are deleted straight away. Usage records from the free plan stay for our costs, with nothing that links them to you. Boards we store are deleted too. The copies in your browsers stay there.',
-      'Apps you connected lose their access, and the list of boards you turned on for them is deleted. Our copy of an agent’s last change goes within 24 hours.',
+      'Agents you connected lose their access, and the list of boards you turned on for them is deleted. Our copy of an agent’s last change goes within 24 hours.',
       'A sponsorship carries on until you end it on GitHub. Its record stays under your GitHub account number, and so does any usage on Pro that came with it.',
       'If you pay for Pro through Stripe, deleting your account cancels it. The payment record and your usage on Pro stay under your Stripe numbers, and Stripe keeps its own records.',
     ],
@@ -97,7 +97,7 @@ export const SUBPROCESSORS = [
   { name: 'Anthropic', gets: 'Messages and board content you send to the assistant, and on Pro your name and rough city', policy: 'https://www.anthropic.com/legal/privacy' },
   { name: 'Exa', gets: 'Web searches the assistant makes', policy: 'https://exa.ai/privacy-policy' },
   { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
-  { name: 'Neon', gets: 'Accounts, synced boards, connected apps and the boards you turn on for them, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
+  { name: 'Neon', gets: 'Accounts, synced boards, connected agents and the boards you turn on for them, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
   { name: 'PostHog', gets: 'Which tools are used, page speed and errors', policy: 'https://posthog.com/privacy' },
   { name: 'Stripe', gets: 'Your email address and payments for Pro', policy: 'https://stripe.com/privacy' },
   { name: 'Upstash', gets: 'Short-lived replies, usage counts, and an agent’s last change to a board for 24 hours', policy: 'https://upstash.com/trust/privacy.pdf' },

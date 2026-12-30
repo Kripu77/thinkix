@@ -34,9 +34,9 @@ export function describeRequest(search: string): AgentRequest | undefined {
 
 export async function readAppName(clientId: string): Promise<string> {
   const response = await fetch(`/api/auth/oauth2/public-client?${new URLSearchParams({ client_id: clientId })}`);
-  if (!response.ok) throw new Error('The app could not be read.');
+  if (!response.ok) throw new Error('The agent could not be read.');
   const { client_name: name }: { client_name?: string } = await response.json();
-  return name?.trim() || 'An app';
+  return name?.trim() || 'An agent';
 }
 
 export type Answer = 'read' | 'edit' | 'refuse';

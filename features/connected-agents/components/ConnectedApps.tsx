@@ -43,7 +43,7 @@ export function ConnectedAppsCard() {
     <section className="flex gap-3 rounded-xl border bg-card p-4">
       <PlugIcon className="size-5 shrink-0 text-spark" />
       <div className="grid min-w-0 flex-1 gap-3">
-        <h2 className="font-semibold">Connected apps</h2>
+        <h2 className="font-semibold">Connected agents</h2>
         <AppList />
       </div>
     </section>

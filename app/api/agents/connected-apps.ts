@@ -6,7 +6,7 @@ import { connectDatabase } from '../db/client';
 const MAX_NAME_LENGTH = 40;
 
 // An app picks its own name.
-const cleanName = (name: string | null) => name?.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LENGTH) || 'An app';
+const cleanName = (name: string | null) => name?.replace(/\s+/g, ' ').trim().slice(0, MAX_NAME_LENGTH) || 'An agent';
 
 export interface Caller {
   userId: string;
