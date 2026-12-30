@@ -145,6 +145,7 @@ test('a shape can be moved, and recoloured from its toolbar', async ({ page }) =
   await pickTool(page, 'Select');
   await drag(page, [600, 252], [650, 302]);
   await expect.poll(async () => (await savedBoards(page))[0].elements[0].points).not.toEqual(before.points);
+  expect(await page.evaluate(() => getSelection()!.type)).not.toBe('Range');
 
   await page.getByRole('button', { name: 'Style', exact: true }).click();
   await page.locator('[data-testid^="color-swatch-"]').nth(3).click();
@@ -154,25 +155,8 @@ test('a shape can be moved, and recoloured from its toolbar', async ({ page }) =
 
   await page.keyboard.press('Escape');
   await pickTool(page, 'rectangle');
-  await page.evaluate(() => {
-    const seen: string[] = [];
-    Object.assign(window, { seen });
-    const note = (event: Event) => {
-      const { clientX, clientY } = event as PointerEvent;
-      const host = document.querySelector('.plait-board-container')!;
-      seen.push([event.type, clientX, clientY, (event.target as Element).outerHTML?.slice(0, 90), document.body.style.pointerEvents, /pointer-\S+/.exec(host.className)?.[0]].join(' '));
-    };
-    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'keydown', 'dragstart']) addEventListener(type, note, true);
-  });
   await drag(page, [900, 450], [1000, 550]);
-  await page.waitForTimeout(1500);
-  const report = await page.evaluate(() => ({
-    seen: (window as unknown as { seen: string[] }).seen,
-    drawn: [...document.querySelectorAll('g[plait-data-id]')].map((shape) => JSON.stringify(shape.getBoundingClientRect())),
-    active: document.activeElement?.outerHTML.slice(0, 90),
-    layers: [...document.querySelectorAll('[data-radix-popper-content-wrapper]')].map((layer) => layer.textContent),
-  }));
-  await expect.poll(readFills, JSON.stringify(report)).toEqual([fill, fill]);
+  await expect.poll(readFills).toEqual([fill, fill]);
 });
 
 test('the eraser removes what it touches and the laser leaves nothing behind', async ({ page }) => {
