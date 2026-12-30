@@ -27,7 +27,7 @@
         "@streamdown/cjk": "1.0.2",
         "@streamdown/code": "1.1.0",
         "@streamdown/math": "1.0.2",
-        "@upstash/lock": "0.3.1",
+        "@upstash/lock": "0.3.0",
         "@upstash/ratelimit": "2.2.4",
         "@upstash/redis": "1.41.1",
         "ai": "7.1.22",
@@ -1136,7 +1136,7 @@
 
     "@upstash/core-analytics": ["@upstash/core-analytics@0.0.10", "", { "dependencies": { "@upstash/redis": "^1.28.3" } }, "sha512-7qJHGxpQgQr9/vmeS1PktEwvNAF7TI4iJDi8Pu2CFZ9YUGHZH4fOP5TfYlZ4aVxfopnELiE4BS4FBjyK7V1/xQ=="],
 
-    "@upstash/lock": ["@upstash/lock@0.3.1", "", { "peerDependencies": { "typescript": "^5.0.0" } }, "sha512-+8KebOhmYPYxf68E49PqTUE/sz4i+pJqgecR4vHQu5O4pberiUvx9kNz1f2GmBHdLAuYbLtsrVTZmAvN12r5cw=="],
+    "@upstash/lock": ["@upstash/lock@0.3.0", "", { "peerDependencies": { "typescript": "^5.0.0" } }, "sha512-WkYzKb+bv+vNYwh6yaJdqqNWZWZ1UZvL+QsN/lAvNxJIpqhQD1WLnZp12oYwW/wfnmUIqT0kjPhA8aEpMbWG5A=="],
 
     "@upstash/ratelimit": ["@upstash/ratelimit@2.2.4", "", { "dependencies": { "@upstash/core-analytics": "^0.0.10" }, "peerDependencies": { "@upstash/redis": "^1.41.1" } }, "sha512-k58DPxT6GOTCYhMizgRRtsHX4UmEzlVXC+hfcGG2QUcyqgvYiAu0/B+hl8AfxP61oMme5HYl7B3pRRdfYe8E4w=="],
 
