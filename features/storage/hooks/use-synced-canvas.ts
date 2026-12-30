@@ -7,7 +7,7 @@ import type { BoardDoc } from '@thinkix/collaboration/board-doc';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { openSyncedDoc, rememberCanvas, useBoardStore, useSyncDocId, watchSyncedDoc } from '@thinkix/storage';
 import { getFittedViewport } from '@/features/board/utils/insertion';
-import { syncElementsForBoardTheme } from '@/features/board/utils/theme-elements';
+import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-elements';
 import { showDoc } from '@/features/collaboration/show-doc';
 import { holdOpen } from '@/features/sync/open-boards';
 import { useSyncStore } from '@/features/sync/sync-store';

@@ -1,9 +1,8 @@
 import { Transforms, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { animateEdit, isStickyColorName } from '@/features/board/utils';
-import { STICKY_COLORS } from '@/shared/constants';
-import { isPlainColor } from '@thinkix/shared';
-import { getShapeKind, SHAPE_NAMES } from '../../drawing/shapes';
+import { isPlainColor, STICKY_COLORS } from '@thinkix/shared';
+import { getShapeKind, SHAPE_NAMES } from '../drawing/shapes';
 import { describeElements } from '../describe';
 import { findElement, walkElements } from '../element-tree';
 import { attachEnd, moveTo, resize } from '../placement';

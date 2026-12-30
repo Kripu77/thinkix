@@ -1,6 +1,6 @@
 import type { CustomText } from '@plait/common';
 import type { Icon } from 'thinkix-dsl';
-import { ICON_FONT } from '@/shared/constants';
+import { ICON_FONT } from '@thinkix/shared';
 
 const ICON_SIZE = 16;
 

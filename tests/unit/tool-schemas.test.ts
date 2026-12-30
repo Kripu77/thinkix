@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DrawingParser, ICONS, NODE_SHAPES, type GraphBlock } from 'thinkix-dsl';
-import { STICKY_COLORS } from '@/shared/constants';
+import { STICKY_COLORS } from '@thinkix/shared';
 import { toolSchemas } from '@thinkix/ai/tool-schemas';
 
 describe('tool-schemas', () => {

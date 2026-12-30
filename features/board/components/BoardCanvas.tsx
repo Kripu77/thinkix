@@ -19,7 +19,7 @@ import { addEmojiRenderer } from '../plugins/add-emoji-renderer';
 import { addImageInteractions } from '../plugins/add-image-interactions';
 import { addTextRenderer } from '../plugins/add-text-renderer';
 import { withTextNormalization } from '../plugins/with-text-normalization';
-import { detachMissingShapes } from '../utils/bound-arrows';
+import { detachMissingShapes } from '@thinkix/board-tools/elements/bound-arrows';
 import { withBoardFocus } from '../plugins/with-board-focus';
 import { withTextTyping } from '../plugins/with-text-typing';
 import { withScribble } from '../plugins/scribble';

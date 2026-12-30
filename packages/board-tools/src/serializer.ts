@@ -2,8 +2,8 @@ import { RectangleClient, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { Node, type Descendant } from 'slate';
 import { getFrameRect, isFrame } from '@thinkix/plait-utils';
-import { STICKY_FILL_TO_COLOR } from '@/shared/constants';
-import { getShapeName } from '../drawing/shapes';
+import { STICKY_FILL_TO_COLOR } from '@thinkix/shared';
+import { getShapeName } from './drawing/shapes';
 import { resolveLineEnds } from './connection-graph';
 import { readOutline, walkParts, type Part } from './outline';
 

@@ -1,6 +1,6 @@
 import { PlaitGroupElement, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { findFrameFor, getFrames, getItemRect, isFrame, updateElement, type Frame } from '@thinkix/plait-utils';
-import { withBoundArrows } from '@/features/board/utils/bound-arrows';
+import { withBoundArrows } from './bound-arrows';
 
 export function findLandings(board: PlaitBoard, moved: PlaitElement[]): { item: PlaitElement; frame?: Frame }[] {
   const movedIds = new Set(moved.map(({ id }) => id));

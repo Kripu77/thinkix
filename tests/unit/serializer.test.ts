@@ -1,12 +1,12 @@
 import { describe, it, expect } from 'vitest';
 import type { PlaitElement } from '@plait/core';
-import { describeBoard } from '@/features/agent/tools/describe';
+import { describeBoard } from '@thinkix/board-tools/describe';
 import {
   normalizeElementReference,
   serializeOutline,
   serializeElement,
   serializeWithPlace,
-} from '@/features/agent/tools/serializer';
+} from '@thinkix/board-tools/serializer';
 
 const element = (id: string, type: string, props: Record<string, unknown> = {}) =>
   ({ id, type, ...props }) as PlaitElement;

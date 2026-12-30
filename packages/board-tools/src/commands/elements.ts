@@ -1,4 +1,4 @@
-import { withBoundArrows } from '@/features/board/utils/bound-arrows';
+import { withBoundArrows } from '../elements/bound-arrows';
 import {
   PlaitBoard,
   RectangleClient,
@@ -10,18 +10,17 @@ import {
   type Point,
 } from '@plait/core';
 import { BasicShapes, createGeometryElement } from '@plait/draw';
-import { getBoardInkColors, getBoardThemeMode } from '@thinkix/shared';
+import { getBoardInkColors, getBoardThemeMode, DEFAULT_STICKY_COLOR } from '@thinkix/shared';
 import {
   createStickyNoteElement,
   estimateStickySize,
   focusBounds,
   isStickyColorName,
 } from '@/features/board/utils';
-import { DEFAULT_STICKY_COLOR } from '@/shared/constants';
 import { describeBoard, describeElements } from '../describe';
 import { findElement, walkElements, type ElementMatch } from '../element-tree';
 import { findFreePosition } from '../placement';
-import { readImage } from '../read-image';
+import { readImage } from '@/features/agent/tools/read-image';
 import {
   getElementText,
   getImageUrl,
@@ -29,7 +28,7 @@ import {
   serializeOutline,
   serializeWithPlace,
 } from '../serializer';
-import { listBoards } from './boards';
+import { listBoards } from '@/features/agent/tools/commands/boards';
 import {
   fail,
   pluralize,

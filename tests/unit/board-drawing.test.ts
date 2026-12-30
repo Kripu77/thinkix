@@ -3,10 +3,10 @@ import ELK, { type ElkNode } from 'elkjs/lib/elk.bundled.js';
 import { createBoard, withHistory, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { BoardDrawing } from '@/features/agent/drawing/board-drawing';
 import { DrawingParser, MAX_LINES, type GraphBlock } from 'thinkix-dsl';
-import { layoutDrawing } from '@/features/agent/drawing/layout';
+import { layoutDrawing } from '@thinkix/board-tools/drawing/layout';
 import { findFaults } from '../__utils__/diagram-faults';
 import { hasUnsafeUrl } from '@thinkix/shared';
-import { getElementText } from '@/features/agent/tools/serializer';
+import { getElementText } from '@thinkix/board-tools/serializer';
 
 vi.mock('@/features/agent/drawing/elk', () => {
   const elk = new ELK();

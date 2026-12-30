@@ -1,7 +1,7 @@
 import { Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { insertElementsSafely, syncElementsForBoardTheme } from '@/features/board/utils';
-import { withBoundArrows } from '@/features/board/utils/bound-arrows';
+import { withBoundArrows } from '../elements/bound-arrows';
 import { loadBoard } from '@/features/templates/load-board';
 import { pluralize, succeed } from '../commands/command';
 import { findElement } from '../element-tree';

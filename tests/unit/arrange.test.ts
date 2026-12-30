@@ -11,7 +11,7 @@ import {
 } from '@plait/core';
 import { withDraw } from '@plait/draw';
 import { DrawingParser } from 'thinkix-dsl';
-import { layoutDrawing } from '@/features/agent/drawing/layout';
+import { layoutDrawing } from '@thinkix/board-tools/drawing/layout';
 import { executeRun } from '@/features/agent/tools/run-tool';
 import { findFaults } from '../__utils__/diagram-faults';
 

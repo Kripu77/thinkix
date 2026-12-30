@@ -14,7 +14,7 @@ import {
 } from '@plait/core';
 import { findFrameFor, getFrames, isFrame, type Frame } from '@thinkix/plait-utils';
 import { toast } from '@thinkix/ui';
-import { findLandings, settleMoved } from './frame-members';
+import { findLandings, settleMoved } from '@thinkix/board-tools/elements/frame-members';
 
 function adjustToFrames(board: PlaitBoard, operation: PlaitOperation): PlaitOperation {
   const frames = getFrames(board);

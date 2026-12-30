@@ -2,13 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { createBoard, idCreator, withHistory, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
 import { withDraw } from '@plait/draw';
 import { executeRun, type RunOptions } from '@/features/agent/tools/run-tool';
-import { parseChain, parseCommand } from '@/features/agent/tools/chain-parser';
-import { getElementText } from '@/features/agent/tools/serializer';
-import type { RunToolOutput } from '@/features/agent/tools/result-types';
-import {
-  STICKY_COLORS,
-  STICKY_SUBTYPE,
-} from '@/shared/constants';
+import { parseChain, parseCommand } from '@thinkix/board-tools/chain-parser';
+import { getElementText } from '@thinkix/board-tools/serializer';
+import type { RunToolOutput } from '@thinkix/board-tools/result-types';
+import { STICKY_COLORS, STICKY_SUBTYPE } from '@thinkix/shared';
 
 interface MockMindElement extends PlaitElement {
   type: 'mindmap';

@@ -9,7 +9,7 @@ import {
 import { PlaitDrawElement } from '@plait/draw';
 import { attach } from '@thinkix/mermaid-to-thinkix/elements';
 import { getMembers } from '@thinkix/plait-utils';
-import { settleMoved } from '@/features/frames/plugin/frame-members';
+import { settleMoved } from './elements/frame-members';
 import { findElement } from './element-tree';
 
 const GAP = 30;

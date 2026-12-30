@@ -2,7 +2,7 @@ import type { ElkExtendedEdge, ElkNode, LayoutOptions } from 'elkjs/lib/elk-api'
 import type { Point } from '@plait/core';
 import { getNearestPoint, type PlaitGeometry } from '@plait/draw';
 import type { GraphBlock } from 'thinkix-dsl';
-import { runElk } from './elk';
+import { runElk } from '@/features/agent/drawing/elk';
 import type { Size } from './shapes';
 
 export interface GraphBox {

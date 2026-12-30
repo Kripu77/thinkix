@@ -12,7 +12,7 @@ import {
   WritableClipboardOperationType,
 } from '@plait/core';
 import { createLogger } from '@thinkix/shared';
-import { withBoundArrows } from './bound-arrows';
+import { withBoundArrows } from '@thinkix/board-tools/elements/bound-arrows';
 import { centerCamera, fitCamera, getHeldCamera, glideTo, prefersStill } from './camera';
 
 const logger = createLogger('utils:insertion');

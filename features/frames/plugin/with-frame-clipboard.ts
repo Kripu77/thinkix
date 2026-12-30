@@ -16,7 +16,7 @@ import {
 import { buildClipboardData } from '@plait/common';
 import { findFrameFor, getFrameRect, getFrames, getMembers, insertFrame, isFrame, sortFrames } from '@thinkix/plait-utils';
 import { focusBounds } from '@/features/board/utils';
-import { withArrowsBetween } from '@/features/board/utils/bound-arrows';
+import { withArrowsBetween } from '@thinkix/board-tools/elements/bound-arrows';
 
 const COPY_GAP = 80;
 

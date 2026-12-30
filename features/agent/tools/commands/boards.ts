@@ -1,4 +1,4 @@
-import { findFolder } from '../folders';
+import { findFolder } from '@thinkix/board-tools/folders';
 import {
   fail,
   pluralize,
@@ -7,7 +7,7 @@ import {
   type CommandContext,
   type CommandResult,
   type CommandSpec,
-} from './command';
+} from '@thinkix/board-tools/commands/command';
 
 function formatBoardPath(name: string): string {
   return `/${name}/`;

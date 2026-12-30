@@ -36,9 +36,9 @@ import { dropSummarised } from '../compaction';
 import { describeLocalTime } from '../local-time';
 import { getReplyStart, hasBegun, holdChat, readReplyAgain, RETRY_MS, stopReplyOnServer } from '../open-reply';
 import { describeSelection } from '../selection';
-import type { BoardDirectory } from '../tools/commands';
-import { findElement } from '../tools/element-tree';
-import type { RunToolOutput } from '../tools/result-types';
+import type { BoardDirectory } from '@thinkix/board-tools/commands';
+import { findElement } from '@thinkix/board-tools/element-tree';
+import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 
 async function fetchReply(...request: Parameters<typeof fetch>): Promise<Response> {
   const response = await fetch(...request);

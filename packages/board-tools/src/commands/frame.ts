@@ -1,6 +1,6 @@
 import { getElementsInGroupByElement, idCreator, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { getFitPoints, getFrames, insertFrame, isFrame, settleFrame } from '@thinkix/plait-utils';
-import { withArrowsBetween } from '@/features/board/utils/bound-arrows';
+import { withArrowsBetween } from '../elements/bound-arrows';
 import { fail, succeed, type CommandSpec } from './command';
 import { findElements } from './elements';
 

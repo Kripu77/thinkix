@@ -11,7 +11,7 @@ import { FILLS, HAIRLINE, attach, line, positionOnLine, richText, shape } from '
 import type { Block, FlowEdge, FlowNode, GraphBlock, Topic } from 'thinkix-dsl';
 import { createRootTopic, createTopic } from '@thinkix/plait-utils';
 import { createStickyNoteElement, estimateStickySize, loadBoardFonts } from '@/features/board/utils';
-import type { StickyColorName } from '@/shared/constants';
+import type { StickyColorName } from '@thinkix/shared';
 import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize, type GraphArrow, type GraphBox } from './graph-layout';
 import { getIconLeaves } from './icons';
 import { SHAPES, type Size } from './shapes';

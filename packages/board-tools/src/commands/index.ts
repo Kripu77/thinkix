@@ -1,5 +1,5 @@
 import { arrange } from './arrange';
-import { cd, mkdir, pwd, rmdir } from './boards';
+import { cd, mkdir, pwd, rmdir } from '@/features/agent/tools/commands/boards';
 import { fail, succeed, type Command, type CommandSpec } from './command';
 import { cat, cp, grep, ls, rm, select, touch } from './elements';
 import { frame } from './frame';

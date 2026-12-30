@@ -7,10 +7,9 @@ import {
   SingleTextGenerator,
   type PlaitGeometry,
 } from '@plait/draw';
-import { getBoardThemeMode } from '@thinkix/shared';
-import { STICKY_COLORS } from '@/shared/constants';
-import { STICKY_PADDING, type StickyNote } from '../utils/sticky-note';
-import { resolveTextInkForFill } from '../utils/theme-elements';
+import { getBoardThemeMode, STICKY_COLORS } from '@thinkix/shared';
+import { STICKY_PADDING, type StickyNote } from '@thinkix/board-tools/elements/sticky-note';
+import { resolveTextInkForFill } from '@thinkix/board-tools/elements/theme-elements';
 import { isHanddrawn } from './handdrawn-mode';
 
 const SHADOW_SPREAD = 12;

@@ -94,6 +94,25 @@
         "typescript": "^5",
       },
     },
+    "packages/board-tools": {
+      "name": "@thinkix/board-tools",
+      "version": "0.0.1",
+      "dependencies": {
+        "@thinkix/collaboration": "workspace:*",
+        "@thinkix/mermaid-to-thinkix": "workspace:*",
+        "@thinkix/plait-utils": "workspace:*",
+        "@thinkix/shared": "workspace:*",
+        "elkjs": "0.12.2",
+        "slate": "^0.116.0",
+        "thinkix-dsl": "workspace:*",
+      },
+      "peerDependencies": {
+        "@plait/common": "^0.92.1",
+        "@plait/core": "^0.92.1",
+        "@plait/draw": "^0.92.1",
+        "@plait/mind": "^0.92.1",
+      },
+    },
     "packages/collaboration": {
       "name": "@thinkix/collaboration",
       "version": "0.0.1",
@@ -897,6 +916,8 @@
     "@testing-library/user-event": ["@testing-library/user-event@14.6.1", "", { "peerDependencies": { "@testing-library/dom": ">=7.21.4" } }, "sha512-vq7fv0rnt+QTXgPxr5Hjc210p6YKq2kmdziLgnsZGgLJ9e6VAShx1pACLuRjd/AS/sr7phAR58OIIpf0LlmQNw=="],
 
     "@thinkix/ai": ["@thinkix/ai@workspace:packages/ai"],
+
+    "@thinkix/board-tools": ["@thinkix/board-tools@workspace:packages/board-tools"],
 
     "@thinkix/collaboration": ["@thinkix/collaboration@workspace:packages/collaboration"],
 

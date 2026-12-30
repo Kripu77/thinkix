@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { RectangleClient } from '@plait/core';
 import { parseBoardFile } from '@thinkix/file-utils';
 import { getFrameRect, getMembers, isFrame, sortFrames } from '@thinkix/plait-utils';
-import { getElementText } from '@/features/agent/tools/serializer';
+import { getElementText } from '@thinkix/board-tools/serializer';
 import { TEMPLATE_ICONS } from '@/features/templates/icons';
 import { listBoardFiles, TEMPLATES } from '@/features/templates/list';
 

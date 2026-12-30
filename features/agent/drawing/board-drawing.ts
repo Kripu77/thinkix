@@ -19,11 +19,11 @@ import {
   getSafeInsertPosition,
   syncElementsForBoardTheme,
 } from '@/features/board/utils';
-import { findElement } from '../tools/element-tree';
-import type { RunToolOutput } from '../tools/result-types';
-import { serializeWithPlace } from '../tools/serializer';
+import { findElement } from '@thinkix/board-tools/element-tree';
+import type { RunToolOutput } from '@thinkix/board-tools/result-types';
+import { serializeWithPlace } from '@thinkix/board-tools/serializer';
 import { DrawingField } from './drawing-field';
-import { layoutDrawing, type PlacedElement } from './layout';
+import { layoutDrawing, type PlacedElement } from '@thinkix/board-tools/drawing/layout';
 
 const LAYOUT_EVERY_MS = 640;
 const REVEAL_BUDGET_MS = 6000;

@@ -11,7 +11,7 @@ import { ArrowLineShape, BasicShapes, getArrowLinePoints, getArrowLineTextRectan
 import { attach, positionOnLine } from '@thinkix/mermaid-to-thinkix/elements';
 import { getFrameRect, getMembers, getPointsAround, isFrame, updateElement, type Frame } from '@thinkix/plait-utils';
 import { animateEdit, focusBounds, getSafeInsertPosition } from '@/features/board/utils';
-import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize } from '../drawing/graph-layout';
+import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize } from './drawing/graph-layout';
 import { contains, readOutline, rectOf, walkParts, type Join, type Part } from './outline';
 import { moveTo } from './placement';
 import { getElementCategory, getElementText } from './serializer';

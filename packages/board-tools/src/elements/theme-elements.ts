@@ -9,8 +9,8 @@ import {
   LEGACY_DARK_BOARD_FILLS,
   STARRY_BOARD_FILLS,
   type BoardThemeMode,
+  STICKY_SUBTYPE,
 } from '@thinkix/shared';
-import { STICKY_SUBTYPE } from '@/shared/constants';
 import { getThinkixMindRootFill, isThinkixMindRootFill } from './mind-theme';
 
 type RichTextLeaf = {
