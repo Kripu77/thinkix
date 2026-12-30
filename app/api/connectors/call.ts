@@ -81,9 +81,9 @@ async function findSchema(userId: string, id: ConnectorId, tool: string) {
   const needed: Access | undefined = findTool(id, tool)?.access;
   if (!needed) throw new Refusal('not-found');
   if (needed === 'write' && pass.access === 'read') throw new Refusal('read-only');
-  const schema = (await readDefinitions(id, pass)).find(({ name }) => name === tool)?.inputSchema;
-  if (!schema) throw new Refusal('app-down');
-  return { pass, schema, needsOk: needed === 'write' && !pass.alwaysAllowed.includes(tool) };
+  const definition = (await readDefinitions(id, pass)).find(({ name }) => name === tool);
+  if (!definition) throw new Refusal('app-down');
+  return { pass, definition, schema: definition.inputSchema, needsOk: needed === 'write' && !pass.alwaysAllowed.includes(tool) };
 }
 
 function readText({ content, structuredContent }: CallToolResult): string {
@@ -100,7 +100,7 @@ const cut = (text: string) =>
   text.length > MAX_LENGTH ? text.slice(0, MAX_LENGTH - CUT_NOTE.length).toWellFormed() + CUT_NOTE : text;
 
 async function send({ userId, id, tool, input, isAgreed, isCheck }: Use): Promise<CallResult> {
-  const { pass, schema, needsOk } = await findSchema(userId, id, tool);
+  const { pass, definition, schema, needsOk } = await findSchema(userId, id, tool);
   const checked = z.fromJSONSchema({ ...schema, additionalProperties: false } as never).safeParse(input);
   if (!checked.success) {
     const text = `${z.prettifyError(checked.error)}\nNothing was sent. The full input of ${tool}:\n${JSON.stringify(schema)}`;
@@ -109,6 +109,8 @@ async function send({ userId, id, tool, input, isAgreed, isCheck }: Use): Promis
   if (isCheck || (needsOk && !isAgreed)) return { outcome: 'ask', text: 'The person has to agree first.' };
   const result = await openApp(id, pass, async (client) => {
     await markUsed(userId, id);
+    // The client repeats some inputs as headers only for tools it has been shown.
+    client.toolsFromDefinitions({ tools: [definition] });
     return client.callTool({ name: tool, arguments: input }).catch(readAppError);
   });
   return { outcome: result.isError ? 'failed' : 'worked', text: cut(readText(result)) };

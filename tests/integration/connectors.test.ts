@@ -36,6 +36,7 @@ const giveToken = () => {
 };
 
 const WRITES = ['issue_write', 'add_issue_comment'];
+const COMPLETE = { resultType: 'complete' };
 const answerTool = vi.fn<(tool: string, input: object) => object>();
 
 function answerAsToolServer(body: string, isReadOnly: boolean, headers: Headers): Response {
@@ -44,16 +45,21 @@ function answerAsToolServer(body: string, isReadOnly: boolean, headers: Headers)
   const { id, method, params } = JSON.parse(body);
   if (id === undefined) return new Response(null, { status: 202 });
   const reply = (answer: object) => Response.json({ jsonrpc: '2.0', id, ...answer });
-  if (method === 'initialize') {
-    const serverInfo = { name: 'fake', version: '1' };
-    return reply({ result: { protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo } });
+  if (method === 'server/discover') {
+    return reply({ result: { ...COMPLETE, supportedVersions: ['2026-07-28'], capabilities: { tools: {} } } });
   }
-  if (method === 'tools/list') return reply({ result: { tools: isReadOnly ? definitions.filter(({ name }) => !WRITES.includes(name)) : definitions } });
+  if (method === 'tools/list') {
+    const tools = isReadOnly ? definitions.filter(({ name }) => !WRITES.includes(name)) : definitions;
+    return reply({ result: { ...COMPLETE, tools } });
+  }
+  if (method === 'tools/call' && (params.arguments.owner ?? null) !== headers.get('mcp-param-owner')) {
+    return reply({ error: { code: -32020, message: 'header mismatch' } });
+  }
   if (method === 'tools/call') return reply(answerTool(params.name, params.arguments));
   return reply({ error: { code: -32601, message: 'Unknown method' } });
 }
 
-const giveText = (text: string) => ({ result: { content: [{ type: 'text', text }] } });
+const giveText = (text: string) => ({ result: { ...COMPLETE, content: [{ type: 'text', text }] } });
 
 async function answerAsGitHub(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const { host, pathname } = new URL(String(input));
@@ -359,7 +365,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
 
   it('passes on what the app says went wrong, and cuts a long answer', async () => {
     await connect();
-    answerTool.mockReturnValue({ result: { isError: true, content: [{ type: 'text', text: 'No such repository' }] } });
+    answerTool.mockReturnValue({ result: { ...COMPLETE, isError: true, content: [{ type: 'text', text: 'No such repository' }] } });
     expect(await call('list_issues')).toMatchObject({ outcome: 'failed', text: 'No such repository' });
     answerTool.mockReturnValue({ error: { code: -32602, message: 'Bad cursor' } });
     expect(await call('list_issues')).toMatchObject({ outcome: 'failed', text: expect.stringContaining('Bad cursor') });
