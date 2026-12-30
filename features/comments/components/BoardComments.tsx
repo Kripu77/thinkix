@@ -15,9 +15,8 @@ import {
 import { centerCamera, glideTo } from '@/features/board/utils/camera';
 import { observeBoardGeometry, useOptionalSyncBus } from '@thinkix/collaboration';
 import type { CommentPlace, CommentThread } from '@thinkix/collaboration/comments';
-import { cn } from '@thinkix/ui';
+import { cn, usesTouch } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
-import { usesTouch } from '@/features/agent/components/uses-touch';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import type { BoardComments as Comments } from '../board-comments';
 import { useCommentMemory } from '../comment-memory';

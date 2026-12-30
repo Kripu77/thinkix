@@ -19,5 +19,6 @@ export * from './components/ui/toggle-group';
 export * from './components/ui/loading-logo';
 
 export * from './lib/use-is-compact';
+export * from './lib/uses-touch';
 export * from './lib/utils';
 export * from './lib/color';

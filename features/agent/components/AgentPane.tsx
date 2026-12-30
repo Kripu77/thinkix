@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, LogoMark, cn } from '@thinkix/ui';
+import { Button, LogoMark, cn, usesTouch } from '@thinkix/ui';
 import type { BoardContext } from '@thinkix/ai';
 import {
   isReasoningUIPart,
@@ -36,7 +36,6 @@ import { SheetHandle } from './SheetHandle';
 import { SpeechInput } from './SpeechInput';
 import { UsageNotice } from './UsageNotice';
 import { useKeyboardSpace } from './use-keyboard-space';
-import { usesTouch } from './uses-touch';
 import {
   Conversation,
   ConversationContent,

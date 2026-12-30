@@ -14,8 +14,8 @@ import {
   DropdownMenuTrigger,
   Hint,
   toast,
+  usesTouch,
 } from '@thinkix/ui';
-import { usesTouch } from '@/features/agent/components/uses-touch';
 import { canChange, isUnsent, type BoardComments } from '../board-comments';
 import { useCommentStore } from '../comment-store';
 import { CommentAvatar, CommentByline } from './CommentAuthor';

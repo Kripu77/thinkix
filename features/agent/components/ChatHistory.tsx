@@ -21,8 +21,8 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  usesTouch,
 } from '@thinkix/ui';
-import { usesTouch } from './uses-touch';
 
 const DAY_MS = 86_400_000;
 

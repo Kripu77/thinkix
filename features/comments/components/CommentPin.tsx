@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import dynamic from 'next/dynamic';
 import type { Point } from '@plait/core';
-import { Popover, PopoverContent, PopoverTrigger, cn } from '@thinkix/ui';
-import { usesTouch } from '@/features/agent/components/uses-touch';
+import { Popover, PopoverContent, PopoverTrigger, cn, usesTouch } from '@thinkix/ui';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { CommentAvatar, type CommentAuthor } from './CommentAuthor';
 
