@@ -4,7 +4,7 @@ import { USAGE_HEADER } from '@thinkix/ai/models';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
 import { fakeLiveblocks, openRoom } from './helpers/liveblocks';
-import { drag, elementCount, openBoard, pickTool, savedBoards } from './utils';
+import { coverWithKeyboard, drag, elementCount, openBoard, pickTool, savedBoards } from './utils';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
 
@@ -663,6 +663,37 @@ test('starts the controls and the canvas where they were when it opens', async (
   });
 
   expect(after).toEqual(before);
+});
+
+test.describe('on a phone', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 640 } });
+
+  test('draws above the sheet, which gives way after a message and stays clear of the keyboard', async ({ page }) => {
+    await page.route('**/api/agent', (route) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({ json: { isConfigured: true } })
+        : fulfillUIMessageStream(route, draw(DRAWING)),
+    );
+    await openBoard(page);
+    await page.getByTestId('agent-toggle').tap();
+    await page.getByRole('button', { name: 'Taller chat' }).tap({ position: { x: 150, y: 12 } });
+    await page.getByTestId('agent-prompt-textarea').tap();
+    await coverWithKeyboard(page, 260);
+    const send = page.getByTestId('agent-send-button');
+    await expect.poll(async () => (await send.boundingBox())!.y).toBeLessThan(380 - 28);
+
+    await page.getByTestId('agent-prompt-textarea').fill('Draw a flow');
+    await send.tap();
+    await expect(page.getByTestId('agent-prompt-textarea')).not.toBeFocused();
+    await coverWithKeyboard(page, 0);
+    const shape = page.locator('[data-board] foreignObject').filter({ hasText: 'Done' });
+    await expect
+      .poll(async () => {
+        const [drawn, sheet] = await Promise.all([shape.boundingBox(), page.getByTestId('agent-pane').boundingBox()]);
+        return sheet!.y - drawn!.y - drawn!.height;
+      })
+      .toBeGreaterThan(0);
+  });
 });
 
 test.describe('monthly allowance', () => {

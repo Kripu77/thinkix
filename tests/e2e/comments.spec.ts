@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { fakeLiveblocks, openRoom, texts } from './helpers/liveblocks';
-import { MOD, drag, openBoard, pickTool } from './utils';
+import { MOD, coverWithKeyboard, drag, openBoard, pickTool } from './utils';
 
 const pin = (page: Page) => page.getByTestId('comment-pin');
 const panel = (page: Page) => page.getByRole('complementary', { name: 'Comments' });
@@ -481,5 +481,23 @@ test.describe('on a phone', () => {
     await page.touchscreen.tap(20, 200);
     await expect(panel(page)).toBeVisible();
     await expect(newComment(page)).toHaveCount(0);
+  });
+
+  test('a comment low on the screen is written and answered above the keyboard', async ({ page }) => {
+    await openBoard(page);
+    await barButton(page).tap();
+    await page.touchscreen.tap(200, 600);
+    await expect(newComment(page)).toBeVisible();
+    await coverWithKeyboard(page, 336);
+    const isClear = async (box: Locator) => {
+      const [{ y, height }, place] = await Promise.all([box, pin(page)].map(async (part) => (await part.boundingBox())!));
+      return y + height <= 844 - 336 && place.y + place.height < y;
+    };
+    await expect.poll(() => isClear(newComment(page))).toBe(true);
+    await newComment(page).fill('Low down');
+    await page.getByRole('dialog').getByRole('button', { name: 'Send' }).tap();
+    await reply(page).tap();
+    await coverWithKeyboard(page, 336);
+    await expect.poll(() => isClear(reply(page))).toBe(true);
   });
 });
