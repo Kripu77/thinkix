@@ -315,7 +315,7 @@ test.describe('on a phone', () => {
     const cancel = gallery(page).getByRole('button', { name: 'Cancel' });
     await page.setViewportSize({ width: 844, height: 390 });
     await expect(cancel).toBeVisible();
-    await expect(search).toBeFocused();
+    await expect(search).not.toBeFocused();
     await expect(preview(page)).toContainText('April retro');
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(cancel).toHaveCount(0);

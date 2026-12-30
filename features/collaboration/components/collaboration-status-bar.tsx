@@ -7,6 +7,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabelItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   cn,
@@ -91,6 +92,15 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
+            {others.map((other, index) => (
+              <DropdownMenuLabelItem
+                className="hidden max-w-64 items-center gap-2 text-sm text-foreground pointer-coarse:flex"
+                key={index}
+              >
+                <Avatar name={other.name} userId={other.id} />
+                <span className="truncate">{other.name}</span>
+              </DropdownMenuLabelItem>
+            ))}
             <DropdownMenuItem
               data-testid="collaboration-nickname-button"
               disabled={!session}

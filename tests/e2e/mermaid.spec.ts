@@ -32,3 +32,34 @@ for (const name of DIAGRAMS) {
     expect(await page.locator('.board-host-svg image').count()).toBe(0);
   });
 }
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test('the menu shows one list at a time, and a diagram goes in while the keyboard is open', async ({ page }) => {
+    await openBoard(page);
+    await page.getByTestId('app-menu-button').tap();
+    await expect(page.getByTestId('app-menu-clear-board')).toHaveCount(0);
+    await page.getByTestId('app-menu-file-trigger').tap();
+    await expect(page.getByRole('menuitem', { name: 'Templates' })).toBeHidden();
+    await expect(page.getByTestId('app-menu-clear-board')).toBeVisible();
+    await page.getByTestId('app-menu-import-mermaid').tap();
+
+    const sheet = page.getByRole('dialog');
+    const source = sheet.getByRole('textbox', { name: 'Mermaid' });
+    await source.tap();
+    await source.fill('flowchart LR\n  a[One] --> b[Two]');
+    await page.evaluate(() => {
+      Object.defineProperty(visualViewport, 'height', { get: () => 500 });
+      visualViewport!.dispatchEvent(new Event('resize'));
+    });
+    await expect.poll(async () => {
+      const { y, height } = (await sheet.boundingBox())!;
+      return y + height;
+    }).toBe(500);
+    await expect(source).toBeFocused();
+    await sheet.getByRole('button', { name: 'Insert on board' }).tap();
+    await expect(sheet).toBeHidden();
+    await expect.poll(() => elementCount(page)).toBe(3);
+  });
+});
