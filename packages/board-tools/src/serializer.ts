@@ -1,7 +1,7 @@
 import { RectangleClient, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { Node, type Descendant } from 'slate';
-import { getFrameRect, isFrame } from '@thinkix/plait-utils';
+import { getFrameRect, isFrame, isIconLeaf, isLinkLeaf, readAddress } from '@thinkix/plait-utils';
 import { STICKY_FILL_TO_COLOR } from '@thinkix/shared';
 import { getShapeName } from './drawing/shapes';
 import { resolveLineEnds } from './connection-graph';
@@ -83,6 +83,11 @@ export function getElementText(element: PlaitElement): string {
   return body ? Node.string(body as unknown as Descendant).replace(ICON, '') : '';
 }
 
+function getLinkNote(element: PlaitElement): string {
+  const url = readAddress(getTextBody(element)?.children.find(isLinkLeaf)?.url ?? '');
+  return url ? ` link:${url}` : '';
+}
+
 function getAnnotations(element: PlaitElement, detail: Detail): string {
   const classId = element.metadata?.classId;
   const group = detail === 'full' && element.groupId;
@@ -91,7 +96,7 @@ function getAnnotations(element: PlaitElement, detail: Detail): string {
 }
 
 function getTextFormatting(element: PlaitElement): string {
-  const leaf = getTextBody(element)?.children[0];
+  const leaf = getTextBody(element)?.children.find((child) => !isIconLeaf(child));
   if (!leaf) return '';
   return [
     leaf.bold && 'bold',
@@ -120,11 +125,11 @@ function serializeGeometry(element: PlaitElement, detail: Detail): string {
 
   const formatting = detail === 'full' ? getTextFormatting(element) : '';
   const text = getElementText(element);
-  return `${category}:${element.id}${alias}${text && ` ${JSON.stringify(text)}`}${getPlace(element, detail)}${stickyColor}${formatting}`;
+  return `${category}:${element.id}${alias}${text && ` ${JSON.stringify(text)}`}${getLinkNote(element)}${getPlace(element, detail)}${stickyColor}${formatting}`;
 }
 
 const getMindLabel = (element: PlaitElement) =>
-  `${JSON.stringify(getElementText(element) || 'Untitled')}${getImageUrl(element) ? ' with an image' : ''}`;
+  `${JSON.stringify(getElementText(element) || 'Untitled')}${getImageUrl(element) ? ' with an image' : ''}${getLinkNote(element)}`;
 
 function serializeMindBranches(children: PlaitElement[] = [], depth = 2): string[] {
   return children.flatMap((child) => [
