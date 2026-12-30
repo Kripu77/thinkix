@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { WarningIcon } from '@phosphor-icons/react';
 import { getOrCreateName } from '@thinkix/collaboration/user-identity';
 import { Button, Checkbox, RadioGroup, RadioGroupItem, toast } from '@thinkix/ui';
@@ -27,8 +27,26 @@ const Fact = ({ name, children }: { name: string; children: ReactNode }) => (
   </div>
 );
 
-function BoardPicker({ changed, canMake, onToggle }: { changed: Set<AgentBoard>; canMake: boolean; onToggle: (board: AgentBoard) => void }) {
+interface BoardPickerProps {
+  isRead: boolean;
+  changed: Set<AgentBoard>;
+  canMake: boolean;
+  onToggle: (board: AgentBoard) => void;
+  onRead: () => void;
+}
+
+function BoardPicker({ isRead, changed, canMake, onToggle, onRead }: BoardPickerProps) {
   const boards = useAgentsStore((state) => state.boards);
+  if (!isRead) {
+    return (
+      <div className="flex items-center justify-between gap-4">
+        <Note>Reading your boards…</Note>
+        <Button onClick={onRead} variant="outline">
+          Try again
+        </Button>
+      </div>
+    );
+  }
   return (
     <fieldset className="grid gap-2 text-sm">
       <legend className="mb-2 font-medium">Boards it can use</legend>
@@ -64,7 +82,15 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
   const personName = useAccountName();
   const [state, setState] = useState<'asking' | 'sending' | 'done' | 'failed'>('asking');
 
-  useEffect(() => void readAgents(), []);
+  const [areBoardsRead, setAreBoardsRead] = useState(false);
+
+  const readBoards = useCallback(async () => {
+    setAreBoardsRead(false);
+    setAreBoardsRead(await readAgents());
+    setChanged(new Set());
+  }, []);
+
+  useEffect(() => void readAgents().then(setAreBoardsRead), []);
 
   useEffect(() => {
     readAppName(request.clientId).then(setAppName, () => setState('failed'));
@@ -78,6 +104,7 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
       for (const board of changed) await saveBoard(board, !board.id, getOrCreateName(personName));
     } catch (error) {
       toast.error('Your boards were not saved', { description: error instanceof Error ? error.message : 'Try again.' });
+      await readBoards();
       setState('asking');
       return;
     }
@@ -141,7 +168,13 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
           </label>
         ))}
       </RadioGroup>
-      <BoardPicker canMake={choice === 'edit'} changed={changed} onToggle={toggle} />
+      <BoardPicker
+        canMake={choice === 'edit'}
+        changed={changed}
+        isRead={areBoardsRead}
+        onRead={() => void readBoards()}
+        onToggle={toggle}
+      />
       {request.isLocal && (
         <p className="flex items-start gap-2 text-sm">
           <WarningIcon className="mt-0.5 size-4 shrink-0 text-warning" />
@@ -152,7 +185,7 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
         <Button disabled={state === 'sending'} onClick={() => void answer('refuse')} size="lg" variant="outline">
           Cancel
         </Button>
-        <Button disabled={!choice || state === 'sending'} onClick={() => choice && void allow(choice)} size="lg">
+        <Button disabled={!choice || !areBoardsRead || state === 'sending'} onClick={() => choice && void allow(choice)} size="lg">
           Allow
         </Button>
       </div>

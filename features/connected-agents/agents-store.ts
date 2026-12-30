@@ -60,11 +60,13 @@ async function send<Answer>(method: 'POST' | 'DELETE', path: string, body: objec
   return answer;
 }
 
-async function attempt(failure: string, work: () => Promise<unknown>): Promise<void> {
+async function attempt(failure: string, work: () => Promise<unknown>): Promise<boolean> {
   try {
     await work();
+    return true;
   } catch (error) {
     toast.error(failure, { description: error instanceof Error ? error.message : 'Try again.' });
+    return false;
   }
 }
 
