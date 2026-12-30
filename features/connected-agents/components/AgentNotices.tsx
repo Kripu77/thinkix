@@ -45,5 +45,7 @@ export function AgentNotices({ roomId }: { roomId: string }) {
     if (isSignedIn) shareWithAgents(getOrCreateName(personName)).catch(console.error);
   }, [isSignedIn, personName, roomId]);
 
+  useEffect(() => () => void toast.dismiss(CHANGE_TOAST), [roomId]);
+
   return null;
 }
