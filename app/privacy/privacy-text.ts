@@ -64,7 +64,7 @@ export const PRIVACY_TEXT = [
     heading: 'What we count',
     paragraphs: [
       'For your usage limit we record when each reply ran, its size and what it cost, but not what it said. Guests are counted with a random number in a cookie. Your network address is scrambled before we count with it, and that count is deleted within two days.',
-      'PostHog tells us which tools people use, which pages are slow and what breaks. It also records replays of how people move around Thinkix, with text and pictures hidden. Room links are removed first. It uses a cookie that lasts up to a year.',
+      'PostHog tells us which tools people use, which pages are slow and what breaks. We don’t record your screen. Room links are removed first. It uses a cookie that lasts up to a year.',
     ],
   },
   {
@@ -88,7 +88,7 @@ export const SUBPROCESSORS = [
   { name: 'Exa', gets: 'Web searches the assistant makes', policy: 'https://exa.ai/privacy-policy' },
   { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
   { name: 'Neon', gets: 'Accounts, synced boards, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
-  { name: 'PostHog', gets: 'Which tools are used, page speed, errors, and replays with text and pictures hidden', policy: 'https://posthog.com/privacy' },
+  { name: 'PostHog', gets: 'Which tools are used, page speed and errors', policy: 'https://posthog.com/privacy' },
   { name: 'Stripe', gets: 'Your email address and payments for Pro', policy: 'https://stripe.com/privacy' },
   { name: 'Upstash', gets: 'Short-lived replies and usage counts', policy: 'https://upstash.com/trust/privacy.pdf' },
   { name: 'Vercel', gets: 'Every request to the site, with its network address', policy: 'https://vercel.com/legal/privacy-notice' },
