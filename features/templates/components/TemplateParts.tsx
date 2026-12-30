@@ -93,10 +93,10 @@ export function VersionToggle({ setVersion, template, version }: TemplateChoice)
       onValueChange={setVersion}
       value={version}
     >
-      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs max-sm:h-12 max-sm:text-sm" value="simple">
+      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs pointer-coarse:text-sm" value="simple">
         Simple
       </ToggleGroupItem>
-      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs max-sm:h-12 max-sm:text-sm" value="full">
+      <ToggleGroupItem className="h-7 w-auto px-2.5 text-xs pointer-coarse:text-sm" value="full">
         Full
       </ToggleGroupItem>
     </ToggleGroup>

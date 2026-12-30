@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { Button, cn, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@thinkix/ui';
 
-interface PreviewDialogProps {
+export interface PreviewDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCloseAutoFocus?: (event: Event) => void;
@@ -16,6 +16,12 @@ interface PreviewDialogProps {
   options?: ReactNode;
   action: ReactNode;
   columns?: string;
+}
+
+function keepKeyboardClosed(event: Event): void {
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  event.preventDefault();
+  if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus();
 }
 
 export function PreviewDialog({
@@ -36,12 +42,13 @@ export function PreviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         // Only fades, because Plait measures the preview as drawn.
-        className="flex h-[min(720px,90dvh)] max-w-5xl flex-col gap-0 overflow-hidden p-0 zoom-in-100"
+        className="flex h-[min(720px,90dvh)] compact:h-[calc(100dvh-1rem)] max-w-5xl flex-col gap-0 overflow-hidden p-0 zoom-in-100"
         onCloseAutoFocus={onCloseAutoFocus}
+        onOpenAutoFocus={keepKeyboardClosed}
       >
-        <DialogHeader className="border-b px-5 py-4 pr-12">
+        <DialogHeader className="border-b px-5 py-4 pr-12 compact:py-3">
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>{description}</DialogDescription>
+          <DialogDescription className="compact:sr-only">{description}</DialogDescription>
         </DialogHeader>
 
         <div className={cn('grid min-h-0 flex-1 grid-rows-2 md:grid-rows-1', columns)}>
@@ -51,7 +58,7 @@ export function PreviewDialog({
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t px-5 py-3">
+        <div className="flex items-center justify-between gap-3 border-t px-5 py-3 compact:py-1.5">
           <p className="min-w-0 truncate text-xs text-muted-foreground" role="status">
             {status}
           </p>
