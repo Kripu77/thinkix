@@ -21,7 +21,7 @@ export function ConnectorDialog() {
           getReturnFocus()?.focus();
         }}
       >
-        <ConnectorDetail {...{ connector, connection }} Description={DialogDescription} Title={DialogTitle} />
+        <ConnectorDetail key={openId} {...{ connector, connection }} Description={DialogDescription} Title={DialogTitle} />
       </DialogContent>
     </Dialog>
   );

@@ -58,6 +58,18 @@ for (const { name, viewport } of SIZES) {
   });
 }
 
+test('a choice made for one app is not carried over to the next', async ({ page }) => {
+  await page.setViewportSize(SIZES[1].viewport);
+  await signIn(page);
+  await page.goto('/connectors');
+  await findConnect(page, 'Linear').click();
+  await page.getByRole('radio', { name: 'Read and write' }).click();
+  await page.keyboard.press('Escape');
+  await findConnect(page, 'Notion').click();
+  await expect(page.getByRole('button', { name: 'Continue to Notion' })).toBeVisible();
+  await expect(page.getByRole('radio', { name: 'Read only' })).toBeChecked();
+});
+
 test('goes back to Linear to change what it may do, and asks it for no repositories', async ({ page }) => {
   const server = await signIn(page, [{ ...GITHUB, connector: 'linear', accountName: 'Sam' }]);
   await page.goto('/connectors');
