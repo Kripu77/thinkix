@@ -170,7 +170,12 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Linear and Notion', () => {
     ['linear', 'CreateIssue', { title: 'Hi', delegate: { id: ISSUE_ID } }, 'wrong-inputs'],
     ['linear', 'UpdateIssue', { issue: { id: ISSUE_ID }, sharedWith: [] }, 'wrong-inputs'],
     ['linear', 'DeleteIssue', {}, 'not-found'],
+    ['notion', 'notion-create-pages', { parent: { page_id: '1' }, pages: [{ properties: { title: 'Hi' } }] }, 'worked'],
+    ['notion', 'notion-create-pages', { parent: 'memory', pages: [{ content: 'Hi' }] }, 'wrong-inputs'],
+    ['notion', 'notion-create-pages', { pages: [{ content: 'Hi', is_skill: true }] }, 'wrong-inputs'],
     ['notion', 'notion-update-page', { page_id: '1', command: 'replace_content', new_str: 'Hi' }, 'worked'],
+    ['notion', 'notion-update-page', { page_id: '1', command: 'update_verification' }, 'wrong-inputs'],
+    ['notion', 'notion-update-page', { page_id: '1', command: 'update_properties', is_skill: true }, 'wrong-inputs'],
     [
       'notion',
       'notion-update-page',

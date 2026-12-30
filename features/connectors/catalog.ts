@@ -62,6 +62,28 @@ const ONLY_AN_ISSUE = {
   additionalProperties: false,
 };
 
+const TEXT = { type: 'string' };
+
+const ONLY_NEW_PAGES = {
+  type: 'array',
+  minItems: 1,
+  maxItems: 100,
+  items: {
+    type: 'object',
+    properties: { properties: { type: 'object' }, content: TEXT, template_id: TEXT, icon: TEXT, cover: TEXT },
+    additionalProperties: false,
+  },
+};
+
+const ONLY_A_PLACE = {
+  type: 'object',
+  properties: { page_id: TEXT, database_id: TEXT, data_source_id: TEXT, teamspace_id: TEXT },
+  minProperties: 1,
+  additionalProperties: false,
+};
+
+const ONLY_THE_CONTENT = { type: 'string', enum: ['update_properties', 'update_content', 'replace_content', 'insert_content'] };
+
 const nameIssue = (answer = '') => /\/issue\/([A-Z0-9]+-\d+)/.exec(answer)?.[1] ?? 'an issue';
 
 export const CATALOG: Connector[] = [
@@ -375,6 +397,7 @@ export const CATALOG: Connector[] = [
         input: 'pages, parent?, …',
         title: 'Create a page',
         covers: 'creating pages',
+        limits: { pages: ONLY_NEW_PAGES, parent: ONLY_A_PLACE },
         describe: ({ pages }) => {
           const isOne = !Array.isArray(pages) || pages.length === 1;
           const what = isOne ? 'this page' : `these ${pages.length} pages`;
@@ -389,7 +412,7 @@ export const CATALOG: Connector[] = [
         input: 'page_id, command=update_properties|update_content|replace_content|insert_content|…, properties?, content?, new_str?, …',
         title: 'Edit a page',
         covers: 'editing pages',
-        limits: { allow_deleting_content: false },
+        limits: { command: ONLY_THE_CONTENT, allow_deleting_content: false, is_skill: false },
         describe: () => ({
           ask: 'Change this page on Notion?',
           yes: 'Change page',
