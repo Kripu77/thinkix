@@ -1,5 +1,6 @@
 import { Transforms, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
+import { ICONS } from 'thinkix-dsl';
 import { readAddress } from '@thinkix/plait-utils';
 import { isStickyColorName } from '../elements/sticky-note';
 import { isPlainColor, STICKY_COLORS } from '@thinkix/shared';
@@ -12,7 +13,7 @@ import {
   getElementText,
   serializeWithPlace,
 } from '../serializer';
-import { relink, rewrite, styleText, type Properties } from '../text-edit';
+import { relink, rewrite, setIcon, styleText, type Properties } from '../text-edit';
 import { fail, succeed, type CommandSpec } from './command';
 
 const COLOR_PROPERTIES = ['fill', 'stroke', 'textColor'];
@@ -25,6 +26,7 @@ const PROPERTIES = `Properties:
   at=<x>,<y>            — move the top left corner here, as cat shows it
   size=<width>x<height> — resize, keeping the top left corner
   shape=<name>          — ${SHAPE_NAMES.join(', ')}
+  icon=<name>           — add or swap the icon, with a name from the drawing guide, or none to remove it
   from=<id>, to=<id>    — join an arrow to another box
   fill=<hex>            — update fill color (hex)
   stroke=<hex>          — update stroke/border color (hex)
@@ -85,6 +87,11 @@ function getPropertyUpdate(
       const kind = getShapeKind(value);
       if (!kind) return { warning: `unknown shape: ${value}. Available: ${SHAPE_NAMES.join(', ')}` };
       return orWarn(getElementCategory(element) === 'shape' || getElementCategory(element) === 'sticky' ? { shape: kind } : null);
+    }
+    case 'icon': {
+      const icon = ICONS.find((name) => name === value);
+      if (!icon && value !== 'none') return { warning: `unknown icon: ${value}. Available: ${ICONS.join(', ')}, none` };
+      return orWarn(setIcon(board, element, icon));
     }
     case 'from':
     case 'to': {

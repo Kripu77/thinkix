@@ -1,8 +1,9 @@
 import { RectangleClient, type PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { Node, type Descendant } from 'slate';
-import { getFrameRect, getVideo, isFrame, isIconLeaf, isLinkLeaf, readAddress } from '@thinkix/plait-utils';
+import { getFrameRect, getVideo, isFrame, isLinkLeaf, readAddress } from '@thinkix/plait-utils';
 import { STICKY_FILL_TO_COLOR } from '@thinkix/shared';
+import { findIcon, ONLY_ICONS } from './drawing/icons';
 import { getShapeName } from './drawing/shapes';
 import { resolveLineEnds } from './connection-graph';
 import { readOutline, walkParts, type Part } from './outline';
@@ -96,7 +97,7 @@ function getAnnotations(element: PlaitElement, detail: Detail): string {
 }
 
 function getTextFormatting(element: PlaitElement): string {
-  const leaf = getTextBody(element)?.children.find((child) => !isIconLeaf(child));
+  const leaf = getTextBody(element)?.children.find(({ text }) => !ONLY_ICONS.test(text));
   if (!leaf) return '';
   return [
     leaf.bold && 'bold',
@@ -118,6 +119,11 @@ function getPlace({ points }: PlaitElement, detail: Detail): string {
   return ` at ${Math.round(x)},${Math.round(y)}${size}`;
 }
 
+function getIcon(element: PlaitElement): string {
+  const icon = getTextBody(element)?.children.map(({ text }) => findIcon(text)).find(Boolean);
+  return icon ? ` icon:${icon}` : '';
+}
+
 function serializeGeometry(element: PlaitElement, detail: Detail): string {
   const category = getElementCategory(element);
   const alias = category === 'shape' ? ` ${getShapeName(element.shape) ?? element.shape}` : '';
@@ -125,7 +131,7 @@ function serializeGeometry(element: PlaitElement, detail: Detail): string {
 
   const formatting = detail === 'full' ? getTextFormatting(element) : '';
   const text = getElementText(element);
-  return `${category}:${element.id}${alias}${text && ` ${JSON.stringify(text)}`}${getLinkNote(element)}${getPlace(element, detail)}${stickyColor}${formatting}`;
+  return `${category}:${element.id}${alias}${text && ` ${JSON.stringify(text)}`}${getLinkNote(element)}${getPlace(element, detail)}${stickyColor}${getIcon(element)}${formatting}`;
 }
 
 function getPictureNote(element: PlaitElement): string {

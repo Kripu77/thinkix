@@ -2,9 +2,9 @@ import { forgetDeletedRooms, sortOwnRooms } from '@thinkix/storage';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
 import { useAccountStore } from '@/features/account/account-store';
-import { describeChange, describeUndo } from './words';
+import { describeUndo } from './words';
 
-const CHANGE_TOAST = 'agent-change';
+export const CHANGE_TOAST = 'agent-change';
 
 export interface ConnectedApp {
   id: string;
@@ -104,14 +104,5 @@ export const undoChange = (roomId: string, changeId: string) =>
   attempt('That change was not undone', async () => {
     const { skippedCount } = await send<{ skippedCount: number }>('POST', '/undo', { roomId, changeId });
     useAgentsStore.setState(({ lastChange }) => ({ lastChange: lastChange?.id === changeId ? null : lastChange }));
-    toast('Undone', { id: CHANGE_TOAST, description: describeUndo(skippedCount), action: undefined });
+    toast('Undone', { description: describeUndo(skippedCount) });
   });
-
-export function noticeChange(roomId: string, change: LastChange): void {
-  useAgentsStore.setState({ lastChange: change });
-  toast(describeChange(change), {
-    id: CHANGE_TOAST,
-    description: undefined,
-    action: { label: 'Undo', onClick: () => void undoChange(roomId, change.id) },
-  });
-}

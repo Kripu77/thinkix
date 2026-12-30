@@ -3,13 +3,13 @@ import type { LastChange } from './agents-store';
 
 const listWords = new Intl.ListFormat('en');
 
-export function describeChange({ appName, addedCount, changedCount, removedCount }: LastChange): string {
-  const parts = [
-    addedCount > 0 && `added ${pluralize(addedCount, 'item')}`,
-    changedCount > 0 && `changed ${pluralize(changedCount, 'item')}`,
-    removedCount > 0 && `deleted ${pluralize(removedCount, 'item')}`,
-  ];
-  return `${appName} ${listWords.format(parts.filter((part) => part !== false))}`;
+export function describeChange({ addedCount, changedCount, removedCount }: LastChange): string {
+  const counts = [
+    { count: addedCount, verb: 'added' },
+    { count: changedCount, verb: 'changed' },
+    { count: removedCount, verb: 'deleted' },
+  ].filter(({ count }) => count > 0);
+  return listWords.format(counts.map(({ count, verb }, index) => `${index === 0 ? pluralize(count, 'item') : count} ${verb}`));
 }
 
 export const describeUndo = (skippedCount: number) =>

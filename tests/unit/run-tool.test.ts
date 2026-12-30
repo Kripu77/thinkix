@@ -493,6 +493,35 @@ describe('element commands', () => {
     expect(board.children[0].text.children).toEqual([...icon, { text: 'Bus', bold: true }]);
   });
 
+  it('adds, swaps and removes an icon without touching the words', async () => {
+    const words = [{ text: 'Sign in', bold: true, color: '#333333' }, { text: '\n\u2002GitHub', 'font-size': '12' }];
+    const indented = [{ text: '\u2002' }, { text: 'users', bold: true }, { text: '\n\u2002id' }];
+    const board = createTestBoard([
+      shape('a', '', { text: { children: words } }),
+      shape('table', '', { text: { children: indented } }),
+      shape('blank', ''),
+      shape('edited', '', { text: { children: [{ text: '\ue2fa' }, { text: '\u2002Lock up' }] } }),
+      shape('label', 'Hi', { shape: 'text', autoSize: false, points: [[10, 0], [40, 20]] }),
+      { id: 'mind', type: 'mindmap', data: mindTopic('Idea') } as unknown as PlaitElement,
+    ]);
+    const leaves = (index: number) => board.children[index].text.children;
+
+    const added = await run('patch a icon=key && patch table icon=storage && patch blank icon=bell && patch label icon=user', board);
+    expect(added.text).toContain('"Sign in\\n\u2002GitHub" icon:key');
+    expect(leaves(0)).toEqual([expect.objectContaining({ text: '\ue2d6', color: '#333333' }), expect.objectContaining({ text: '\u2002' }), ...words]);
+    expect(leaves(1).map(({ text }: { text: string }) => text)).toEqual(['\u2002', '\ue1de', '\u2002', 'users', '\n\u2002id']);
+    expect(board.children[4].points![1][0]).toBeGreaterThan(40);
+    expect((await run('cat a', board)).text).toContain('icon:key bold textColor:#333333');
+
+    await run('patch a icon=lock', board);
+    expect(leaves(0)).toHaveLength(4);
+    await run('patch a icon=none && patch table icon=none && patch blank icon=none && patch edited icon=none', board);
+    expect([0, 1, 2, 3].map(leaves)).toEqual([words, indented, [{ text: '' }], [{ text: 'Lock up' }]]);
+
+    expect((await run('patch a icon=github', board)).text).toContain('unknown icon: github. Available: user,');
+    expect((await run('patch mind icon=key', board)).text).toContain('icon does not apply to this element');
+  });
+
   it('adds, keeps and removes a link', async () => {
     const board = createTestBoard([shape('a', 'Plan', { text: { children: [{ text: 'Plan', bold: true }] } })]);
     expect((await run('patch a link=javascript:alert(1)', board)).text).toContain('not a web or email address');
@@ -501,6 +530,19 @@ describe('element commands', () => {
     expect((await run('cat a', board)).text).toContain('bold');
     await run('patch a link=none', board);
     expect(board.children[0].text.children).toEqual([{ text: 'New plan', bold: true }]);
+  });
+
+  it('keeps a link and an icon on one box apart', async () => {
+    const board = createTestBoard([shape('a', '', { text: { children: [{ text: 'Plan', color: '#333333' }] } })]);
+    const output = await run('patch a link=example.com && patch a icon=key && patch a text=Goals', board);
+    expect(output.text).toContain('"Goals" link:https://example.com/');
+    expect(output.text).toContain('icon:key');
+    const [link, icon, , words] = board.children[0].text.children;
+    expect(link).toMatchObject({ url: 'https://example.com/' });
+    expect(icon).toMatchObject({ color: '#333333' });
+    expect(words).toEqual({ text: 'Goals', color: '#333333' });
+    await run('patch a icon=none', board);
+    expect(board.children[0].text.children).toEqual([link, words]);
   });
 
   it('never shows the assistant an address that hides more lines', async () => {

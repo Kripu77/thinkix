@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./agent-change": "./src/agent-change.ts",
     "./board-doc": "./src/board-doc.ts",
+    "./comments/thread": "./src/comments/thread.ts",
     "./comments": "./src/comments/index.ts",
     "./user-identity": "./src/user-identity.ts"
   },

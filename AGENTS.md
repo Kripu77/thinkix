@@ -27,8 +27,8 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/db` | The Drizzle schema, SQL migrations and the only database connection. A production build on Vercel runs the migrations, so each must also work with the version that is live. |
 | `app/api/allowance` | Each person's monthly usage limit. Ledger rows are never edited: a correction is a new row. |
 | `app/api/plan` | Who has paid, through GitHub Sponsors or Stripe, plus Stripe's checkout and billing page. A Stripe event only says which subscription to fetch: what Stripe says now is what gets saved. `findPro` is the only answer to "is this person Pro?", and says no until `PRO_OPEN` is on. |
-| `app/api/mcp` | The MCP server for people's own agents: `read`, `draw` and `run`. Closed until `MCP_OPEN` is on. It never calls Anthropic and never shows a room id, because a room id opens the board. |
-| `app/api/agents` | Which boards a person's agents can use, and every change an agent makes: lock, load, change, keep a copy, save the difference. `place.ts` is the only file that reaches Liveblocks. A board an agent makes opens at `/open/<id>`, for its owner only. |
+| `app/api/mcp` | The MCP server for people's own agents: `read`, `draw` and `run`, with templates, comments and pictures. Closed until `MCP_OPEN` is on. It never calls Anthropic and never shows a room id, because a room id opens the board. |
+| `app/api/agents` | Which boards a person's agents can use, and every change an agent makes: lock, load, change, keep a copy, save the difference. `place.ts` is the only file that connects to Liveblocks. `pictures/[ticket]` takes one picture file at an address that works once. A board an agent makes opens at `/open/<id>`, for its owner only. |
 | `app/api/webhooks` | Signed events from outside. Each is saved once, with the change it caused. |
 | `app/api/auth` | Sign-in with Better Auth. `readPerson` says who a request belongs to: an account, or the visitor cookie. |
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |

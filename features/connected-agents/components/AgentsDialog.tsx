@@ -59,7 +59,7 @@ function LastChange({ roomId }: { roomId: string }) {
     <Section title="Last change by an agent">
       <div className="flex items-center justify-between gap-4 text-sm">
         <span className="min-w-0 wrap-anywhere">
-          {describeChange(change)} at {time}
+          {describeChange(change)} by {change.appName} at {time}
         </span>
         <Button disabled={isUndoing} onClick={() => void undo()} variant="outline">
           Undo

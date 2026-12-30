@@ -2,6 +2,7 @@ export { LaserPointer, LaserTrail } from './laser-pointer';
 export {
   animateEdit,
   animateElements,
+  IN_TURN,
   focusAndRevealElements,
   focusBounds,
   getFittedViewport,
