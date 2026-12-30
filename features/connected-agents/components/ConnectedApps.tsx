@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { RobotIcon } from '@phosphor-icons/react';
+import { PlugIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import { useSession } from '@/features/account/account-store';
 import { disconnectApp, readAgents, useAgentsStore } from '../agents-store';
@@ -41,7 +41,7 @@ export function ConnectedAppsCard() {
   if (!isSignedIn || !hasApps) return null;
   return (
     <section className="flex gap-3 rounded-xl border bg-card p-4">
-      <RobotIcon className="size-5 shrink-0 text-spark" />
+      <PlugIcon className="size-5 shrink-0 text-spark" />
       <div className="grid min-w-0 flex-1 gap-3">
         <h2 className="font-semibold">Connected apps</h2>
         <AppList />

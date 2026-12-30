@@ -9,7 +9,7 @@ import {
   ListIcon,
   MagnifyingGlassIcon,
   PaletteIcon,
-  RobotIcon,
+  PlugIcon,
   TrashIcon,
   UsersIcon,
 } from '@phosphor-icons/react';
@@ -346,8 +346,8 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           )}
           {areAgentsOpen && (
             <DropdownMenuItem onSelect={openAgents}>
-              <RobotIcon />
-              Agents
+              <PlugIcon />
+              Connect an AI app
             </DropdownMenuItem>
           )}
           <AccountMenuItems />
