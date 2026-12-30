@@ -204,15 +204,13 @@ describe('a board read as laid out', () => {
     expect(serializeOutline(elements)).toBe(`frame:f ${quoted}\n  shape:real rectangle ${quoted}`);
   });
 
-  it.each([
-    [100, null],
-    [150, '... (50 more elements)'],
-  ])('lists at most 100 of %d elements', (count, notice) => {
-    const boxes = Array.from({ length: count }, (_, index) => shape(`s${index}`, 'box', at(index * 10, 0, 5, 5)));
-    const output = serializeOutline(boxes);
-    expect(output.match(/shape:/g)).toHaveLength(100);
-    if (notice) expect(output.split('\n').at(-1)).toBe(notice);
-    else expect(output).not.toContain('more elements');
+  it('gives a big board in pages of 100', () => {
+    const boxes = Array.from({ length: 250 }, (_, index) => shape(`s${index}`, 'box', at(index * 10, 0, 5, 5)));
+    const pages = [1, 2, 3, 4].map((page) => serializeOutline(boxes, page));
+    expect(pages.map((page) => page.match(/shape:/g)?.length ?? 0)).toEqual([100, 100, 50, 0]);
+    expect(new Set(pages.join('\n').match(/shape:\S+/g)).size).toBe(250);
+    expect(pages.map((page) => page.split('\n').at(-1)?.startsWith('...'))).toEqual([true, true, false, false]);
+    expect(pages[0].split('\n').at(-1)).toBe('... (150 more elements: ls --page 2)');
   });
 
   it('says where an element sits', () => {

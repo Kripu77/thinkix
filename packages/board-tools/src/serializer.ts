@@ -25,7 +25,7 @@ export interface TextBody {
 }
 
 const ICON = /[\ue000-\uf8ff]\u2002?/g;
-const MAX_LISTED_ELEMENTS = 100;
+const ELEMENTS_PER_PAGE = 100;
 
 const ELEMENT_REFERENCE_PREFIXES = new Set([
   'shape',
@@ -195,21 +195,19 @@ function getRow({ row, inside }: Part): string {
   return row && row !== inside?.row ? ` row:${JSON.stringify(getElementName(row.element))}` : '';
 }
 
-export function serializeOutline(elements: PlaitElement[]): string {
+export function serializeOutline(elements: PlaitElement[], page = 1): string {
   const summarize = (element: PlaitElement) => serializeElement(element, 'summary', elements);
-  const drawings = readOutline(elements).map(({ parts, arrows }) => [
-    ...[...walkParts(parts)].map(({ part, depth }) => '  '.repeat(depth) + summarize(part.element) + getRow(part)),
-    ...arrows.map(({ element }) => summarize(element)),
-  ]);
+  const lines = readOutline(elements).flatMap(({ parts, arrows }, drawing) =>
+    [
+      ...[...walkParts(parts)].map(({ part, depth }) => '  '.repeat(depth) + summarize(part.element) + getRow(part)),
+      ...arrows.map(({ element }) => summarize(element)),
+    ].map((line) => ({ line, drawing })),
+  );
 
-  let remaining = MAX_LISTED_ELEMENTS;
-  const listed = drawings.flatMap((lines) => {
-    const shown = lines.slice(0, remaining);
-    remaining -= shown.length;
-    return shown.length > 0 ? [shown.join('\n')] : [];
-  });
-  const hiddenCount = elements.length - (MAX_LISTED_ELEMENTS - remaining);
-  if (hiddenCount > 0) listed.push(`... (${hiddenCount} more elements)`);
+  const end = page * ELEMENTS_PER_PAGE;
+  const drawings = Map.groupBy(lines.slice(end - ELEMENTS_PER_PAGE, end), ({ drawing }) => drawing);
+  const listed = [...drawings.values()].map((shown) => shown.map(({ line }) => line).join('\n'));
+  if (lines.length > end) listed.push(`... (${lines.length - end} more elements: ls --page ${page + 1})`);
   return listed.join('\n\n');
 }
 

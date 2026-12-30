@@ -342,6 +342,10 @@ describe('what people read about each step', () => {
     ['ls', 'Found 2 diagrams'],
     ['select n1 n2 l1', 'Selected 2 shapes and 1 line'],
     ['cat n9', undefined],
+    ['ls --page 1', 'Found 2 diagrams'],
+    ['ls --page 2', undefined],
+    ['ls --page=2', undefined],
+    ['ls --page next', undefined],
   ])('%s: %s', async (command, summary) => {
     expect((await run(command, createTestBoard(structuredClone(elements)))).summary).toBe(summary);
   });

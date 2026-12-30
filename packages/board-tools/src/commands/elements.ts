@@ -57,6 +57,7 @@ export const ls: CommandSpec = {
   help: `ls — list board contents
 Usage: ls [options]
   ls          list elements in current board
+  ls --page <n>    the next 100 elements
   ls /        list all boards
   ls /templates    list the templates
   ls -a       list all boards`,
@@ -65,7 +66,12 @@ Usage: ls [options]
     if (!ctx.currentBoardId) return fail('ls: not in a board. Use cd <board> first.');
 
     const elements = ctx.board.children;
-    return succeed(serializeOutline(elements) || 'Board is empty.', {
+    const asked = /--page(?:[= ](\S+))?/.exec(args.join(' '));
+    const page = asked ? Number(asked[1]) : 1;
+    if (!Number.isInteger(page) || page < 1) return fail('ls: say which page: ls --page 2');
+    const outline = serializeOutline(elements, page);
+    if (!outline && elements.length > 0) return fail(`ls: there is no page ${page}`);
+    return succeed(outline || 'Board is empty.', {
       summary: elements.length > 0 ? `Found ${describeBoard(elements)}` : 'The board is empty',
     });
   },
