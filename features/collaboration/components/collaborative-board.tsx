@@ -21,6 +21,7 @@ import { getBoardThemeMode } from '@thinkix/shared';
 import type { PlaitBoard, PlaitTheme } from '@plait/core';
 import { WarningIcon } from '@phosphor-icons/react';
 import { refreshGrid } from '@/features/board/grid';
+import { useAccountName } from '@/features/account';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { CommentRoom } from '@/features/comments';
 import { TalkLaser, useIsInTalk } from '@/features/present';
@@ -171,6 +172,7 @@ interface CollaborativeBoardProps {
 }
 
 export function CollaborativeBoard({ roomId, area, children }: CollaborativeBoardProps) {
+  const accountName = useAccountName();
   const room = area && createPortal(
     <CollaborationErrorBoundary>
       <BoardSync />
@@ -185,6 +187,7 @@ export function CollaborativeBoard({ roomId, area, children }: CollaborativeBoar
   return (
     <SyncBusProvider>
       <CollaborationProvider
+        accountName={accountName}
         onError={showShareProblem}
         room={room}
         roomId={roomId}

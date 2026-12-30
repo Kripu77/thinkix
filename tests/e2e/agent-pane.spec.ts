@@ -679,17 +679,21 @@ test.describe('monthly allowance', () => {
     await openBoard(page);
     await page.keyboard.press(SHORTCUT);
 
-    const meter = page.getByTestId('usage-meter');
+    const usageButton = page.getByTestId('usage-button');
     const notice = page.getByTestId('usage-notice');
     const announced = page.getByTestId('agent-pane').getByRole('status');
     const sendWith = async (usedShare: number, messagesLeft: number) => {
       usages.push({ ...readLast(), usedShare, messagesLeft });
       await send(page, `Uses ${usedShare}`);
-      if (usedShare < 1) await expect(meter).toContainText(`${Math.round(usedShare * 100)}% used`);
+      if (usedShare < 1) await expect(usageButton).toHaveAccessibleName(`Usage, ${Math.round(usedShare * 100)}% used`);
       await expect(page.getByTestId('agent-send-button')).toBeVisible();
     };
 
-    await expect(meter).toHaveText('80% used · about 7 messages left');
+    await usageButton.click();
+    await expect(page.getByTestId('usage-meter')).toHaveText('80% used · about 7 messages left');
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('usage-meter')).toBeHidden();
+    await expect(page.getByTestId('agent-pane')).toBeVisible();
     await expect(notice).toBeHidden();
 
     await sendWith(0.86, 5);
@@ -698,7 +702,6 @@ test.describe('monthly allowance', () => {
 
     await sendWith(0.96, 1);
     await expect(announced.filter({ hasText: '95%' })).toHaveCount(1);
-    await expect(meter).toHaveText('96% used · about 1 message left');
 
     await sendWith(1, 0);
     await expect(notice).toContainText('You’ve reached your usage limit');

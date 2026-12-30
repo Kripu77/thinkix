@@ -35,10 +35,17 @@ describe('getOrCreateName', () => {
     expect([...stored.values()]).toEqual(['Kai']);
   });
 
+  it('uses the account name over a guest’s, and never keeps it for guests', () => {
+    stored.set('thinkix:collaboration:name', 'Faithful Cockroach');
+    expect(getOrCreateName('Ada')).toBe('Ada');
+    expect(getOrCreateName()).toBe('Faithful Cockroach');
+  });
+
   it('still gives a name when the browser refuses storage', () => {
     const refuse = () => { throw new Error('denied'); };
     vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse, removeItem: refuse });
     expect(getOrCreateName()).toMatch(/\S/);
+    expect(getOrCreateName('Ada')).toBe('Ada');
   });
 });
 

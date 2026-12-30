@@ -31,7 +31,7 @@ it('offers no sign-in on a server without it', async () => {
   answer.mockResolvedValue(new Response(null, { status: 204 }));
   renderMenu();
   await waitFor(() => expect(useAccountStore.getState().session.status).toBe('off'));
-  expect(screen.getByText('Pricing')).toBeInTheDocument();
+  expect(screen.getByText('Account')).toBeInTheDocument();
   expect(screen.queryByText('Sign in')).toBeNull();
 });
 
@@ -48,7 +48,7 @@ it('notices a sign-out in another tab when this one is looked at again', async (
   renderMenu();
   renderMenu().unmount();
   document.dispatchEvent(new Event('visibilitychange'));
-  await waitFor(() => expect(screen.getByText('Sign out')).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByText('Sam')).toBeInTheDocument());
 
   answer.mockClear();
   answer.mockImplementation(async () => Response.json(null));

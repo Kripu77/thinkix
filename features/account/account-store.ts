@@ -67,6 +67,11 @@ export function useSession(): Session {
   return useAccountStore((state) => state.session);
 }
 
+export function useAccountName(): string | undefined {
+  const session = useSession();
+  return session.status === 'signed-in' ? session.name.trim() || undefined : undefined;
+}
+
 export type Provider = 'github' | 'google';
 
 export async function signIn(provider: Provider): Promise<void> {
