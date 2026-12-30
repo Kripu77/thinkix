@@ -5,6 +5,7 @@ import { useYjsCollaboration, type Presenter } from '@thinkix/collaboration';
 import { Button, cn, toast } from '@thinkix/ui';
 import { prefersStill, releaseCamera, stopGlide } from '@/features/board/utils/camera';
 import { isField } from '@/features/board/utils/keyboard';
+import { useBoard3DStore } from '@/features/board-3d/board-3d-store';
 import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
 import { THEME } from '@/shared/constants';
@@ -170,6 +171,7 @@ export function Audience() {
   });
   useEffect(() => handleTalkChange(), [newestTalk, isPresenting]);
 
+  const isIn3D = useBoard3DStore((store) => store.isOpen);
   const isCardShown = newest !== undefined && !isPresenting;
   return (
     <>
@@ -180,7 +182,7 @@ export function Audience() {
       <Fade
         className={cn(
           'top-auto bottom-[max(1rem,env(safe-area-inset-bottom))] z-50 flex justify-center px-2',
-          isCardShown && !leader && '@max-[1200px]:-translate-y-14',
+          isCardShown && !leader && (isIn3D ? '-translate-y-14' : '@max-[1200px]:-translate-y-14'),
         )}
         isShown={isCardShown}
       >

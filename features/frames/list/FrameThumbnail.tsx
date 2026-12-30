@@ -4,9 +4,7 @@ import { HOST_CLASS_NAME, PlaitElement } from '@plait/core';
 import { getFrameRect, getMembers, type Frame } from '@thinkix/plait-utils';
 import { getBoardFillColors, getBoardThemeMode } from '@thinkix/shared';
 import { useBoardItems } from '@/features/board/hooks/use-board-items';
-
-const REDRAW_PAUSE_MS = 150;
-const DRAWING_CHANGES = { attributes: true, characterData: true, childList: true, subtree: true };
+import { watchDrawings } from '@/features/board/utils/watch-drawings';
 
 // Without new ids, its masks would point into the original.
 function copyDrawing(drawing: SVGGElement, idPrefix: string): Node {
@@ -42,22 +40,10 @@ export function FrameThumbnail({ frame }: { frame: Frame }) {
       svg.replaceChildren(...drawings.map((drawing) => copyDrawing(drawing, `${frame.id}-`)));
     };
 
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const redrawAfterPause = () => {
-      clearTimeout(timer);
-      timer = setTimeout(draw, REDRAW_PAUSE_MS);
-    };
-    // Text and themes are drawn a moment after their data changes.
-    const observer = new MutationObserver(redrawAfterPause);
-    drawings.forEach((drawing) => observer.observe(drawing, DRAWING_CHANGES));
-
+    const { redrawAfterPause, stop } = watchDrawings(drawings, draw);
     if (svg.hasAttribute('viewBox')) redrawAfterPause();
     else draw();
-
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-    };
+    return stop;
   }, [board, frame, memberIds]);
 
   return (

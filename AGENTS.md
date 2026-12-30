@@ -35,6 +35,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/collaboration` | Room, invite and status UI. `useRoomSession`: the `?room=` parameter alone decides whether a tab collaborates. |
 | `features/frames` | The frame plugin, its actions, and the frame list. |
 | `features/present` | Present mode: the talk's state, bar and camera moves. |
+| `features/board-3d` | The 3D view, which only looks. Frames are floors, and each floor is a picture of the real board. Loads on its own, and nothing in it changes the board. |
 | `features/comments` | Pins, threads and the comment list, on shared and unshared boards. |
 | `features/templates` | The gallery. `templates.json` lists the templates and `boards/` holds one file per version. |
 | `features/toolbar` | Board, zoom and selection toolbars, and the main menu. |
@@ -71,7 +72,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 - **Screen and board positions** convert through `toBoardPoint` and `toClientPoint` in `packages/plait-utils`. They read the DOM; the stored viewport lags behind panning.
 - **Controls come from shadcn.** Reuse `packages/ui` first, install a missing one from shadcn, and build by hand only when shadcn has nothing that fits.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.
-- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting and the ink on the plan and pricing pages.
+- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting, the camera in 3D, and the ink on the plan and pricing pages.
 - **Plugin order** in `BoardCanvas.tsx` matters.
 - Do not add webpack or Turbopack aliases for `@plait/*`.
 

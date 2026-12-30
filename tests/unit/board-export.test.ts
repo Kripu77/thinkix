@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlaitBoard, PlaitElement, getSelectedElements, toSvgData } from '@plait/core';
 import type { BoardBackground } from '@thinkix/shared';
-import { exportAsJpg, exportAsPng, exportAsSvg } from '@thinkix/file-utils';
+import { drawPictures, exportAsJpg, exportAsPng, exportAsSvg } from '@thinkix/file-utils';
 
 const boardSvg = (width: number, height: number) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" style="width: ${width}px; height: ${height}px" viewBox="-20,-20,${width + 40},${height + 40}"><g id="content"/></svg>`;
@@ -117,6 +117,25 @@ describe('board export', () => {
     vi.spyOn(PlaitElement, 'getElementG').mockReturnValue(document.createElement('g') as never);
     await exportAsSvg(createBoard());
     expect(downloads).toHaveLength(1);
+  });
+
+  it('draws nothing for a floor with nothing on it, not the whole board', async () => {
+    vi.mocked(toSvgData).mockClear();
+    const area = { x: 0, y: 0, width: 40, height: 30 };
+    await expect(drawPictures(createBoard(), [{ elements: [], area, scale: 2 }])).resolves.toHaveLength(1);
+    expect(toSvgData).not.toHaveBeenCalled();
+  });
+
+  it('never fetches a picture that the page itself could not show', async () => {
+    const drawing = document.createElement('g');
+    drawing.innerHTML = '<img src="https://elsewhere.test/spy.png">';
+    Object.assign(drawing.firstElementChild!, { decode: () => Promise.reject(new Error('blocked')) });
+    vi.spyOn(PlaitElement, 'getElementG').mockReturnValue(drawing as never);
+    const fetching = vi.fn(() => Promise.resolve({ ok: true } as Response));
+    vi.stubGlobal('fetch', fetching);
+    const element = { id: 'spy' } as PlaitElement;
+    await drawPictures(createBoard(), [{ elements: [element], area: { x: 0, y: 0, width: 40, height: 30 }, scale: 1 }]);
+    expect(fetching).not.toHaveBeenCalled();
   });
 
   it('exports everything in a selected frame, and nothing else', async () => {

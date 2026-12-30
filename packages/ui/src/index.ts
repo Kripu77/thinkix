@@ -8,6 +8,7 @@ export * from './components/ui/dialog';
 export * from './components/ui/held-content';
 export * from './components/ui/input';
 export * from './components/ui/kbd';
+export * from './components/ui/badge';
 export * from './components/ui/slider';
 export * from './components/ui/collapsible';
 export * from './components/ui/command';

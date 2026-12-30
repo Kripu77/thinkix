@@ -21,7 +21,8 @@ import { WarningIcon } from '@phosphor-icons/react';
 import { useAccountName } from '@/features/account';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { CommentRoom } from '@/features/comments';
-import { TalkLaser, useIsInTalk } from '@/features/present';
+import { useBoard3DStore, useIsBoardAway } from '@/features/board-3d';
+import { TalkLaser } from '@/features/present';
 import { useCursorVisibility } from '../cursor-store';
 import { showShareProblem } from '../share-link';
 import { showDoc } from '../show-doc';
@@ -65,7 +66,9 @@ function BoardSync() {
 }
 
 function OwnCursor() {
-  useSharedCursor(useBoardState().board);
+  const { board } = useBoardState();
+  const isIn3D = useBoard3DStore((store) => store.isOpen);
+  useSharedCursor(isIn3D ? null : board);
   return null;
 }
 
@@ -76,8 +79,8 @@ function RemoteCursors({ showsNames }: { showsNames: boolean }) {
 
 function ChosenCursors() {
   const visibility = useCursorVisibility();
-  const isInTalk = useIsInTalk();
-  return visibility === 'hidden' || isInTalk ? null : <RemoteCursors showsNames={visibility === 'names'} />;
+  const isAway = useIsBoardAway();
+  return visibility === 'hidden' || isAway ? null : <RemoteCursors showsNames={visibility === 'names'} />;
 }
 
 function useHasWaited() {

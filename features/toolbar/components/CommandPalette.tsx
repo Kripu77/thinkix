@@ -2,7 +2,9 @@
 
 import { useRef, type KeyboardEvent, type MouseEvent } from 'react';
 import { CaretLeftIcon, CheckIcon } from '@phosphor-icons/react';
+import { ATTACHED_ELEMENT_CLASS_NAME } from '@plait/core';
 import {
+  Badge,
   Button,
   Command as CommandMenu,
   CommandEmpty,
@@ -16,6 +18,7 @@ import {
   DialogDescription,
   DialogTitle,
   Kbd,
+  cn,
 } from '@thinkix/ui';
 import { MAIN_GROUPS, PAGES, type Command, type Page } from './use-commands';
 
@@ -58,7 +61,10 @@ export function CommandPalette({ commands, view, onViewChange }: CommandPaletteP
   return (
     <Dialog open={isOpen} onOpenChange={close}>
       <DialogContent
-        className="top-[16%] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 compact:top-3 [&>button]:hidden pointer-coarse:[&>button]:top-0.5 pointer-coarse:[&>button]:grid"
+        className={cn(
+          ATTACHED_ELEMENT_CLASS_NAME,
+          'top-[16%] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 compact:top-3 [&>button]:hidden pointer-coarse:[&>button]:top-0.5 pointer-coarse:[&>button]:grid',
+        )}
         data-testid="command-palette"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
@@ -118,7 +124,9 @@ export function CommandPalette({ commands, view, onViewChange }: CommandPaletteP
                       value={command.id}
                     >
                       {command.icon}
-                      <span className="flex-1 truncate">{command.label}</span>
+                      <span className="truncate">{command.label}</span>
+                      {command.tag && <Badge>{command.tag}</Badge>}
+                      <span className="flex-1" />
                       {command.isCurrent && <CheckIcon aria-label="Current" />}
                     </CommandItem>
                   ))}

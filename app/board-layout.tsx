@@ -7,6 +7,7 @@ import { useAccountStore, useSession } from '@/features/account/account-store';
 import { openUpgrade } from '@/features/pro/pro-store';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
+import { Board3D, useIsBoardAway } from '@/features/board-3d';
 import {
   CollaborateButton,
   CollaborationStatusBar,
@@ -56,6 +57,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
   const { boards, currentBoard, createBoard, switchBoard, deleteBoard, renameBoard } = useBoardStore();
   const isInTalk = useIsInTalk();
   const isCompact = useIsCompact();
+  const isAway = useIsBoardAway();
   const showsComments = useShowsComments();
   const isGuest = useSession().status === 'guest';
   const openSignIn = useAccountStore((state) => state.openSignIn);
@@ -66,11 +68,11 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
     <div
       className={cn(
         'pointer-events-none @container absolute top-[env(safe-area-inset-top)] right-[env(safe-area-inset-right)] bottom-[env(safe-area-inset-bottom)] left-[env(safe-area-inset-left)] z-50',
-        fade,
+        getFadeClass(!isAway),
         isInTalk && isAgentOpen && 'sm:right-(--agent-width)',
         isAgentOpen && !isInTalk && 'max-sm:bottom-0',
       )}
-      inert={isInTalk}
+      inert={isAway}
     >
       <SelectionToolbar />
       <GridToolbar />
@@ -140,8 +142,9 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
       <main className="@container relative isolate h-full" ref={areaRef}>
         <RoomContent onLeave={onLeave} roomId={openRoomId}>
           <BoardCanvas boardData={currentBoard} plugins={FEATURE_PLUGINS}>
-            <BoardComments isShown={showsComments} />
+            <BoardComments isShown={showsComments && (isInTalk || !isAway)} />
             {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
+            <Board3D />
             <PresentMode />
             {bars}
           </BoardCanvas>

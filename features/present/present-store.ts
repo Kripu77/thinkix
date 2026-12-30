@@ -61,6 +61,13 @@ export function enterTalk(board: PlaitBoard): Camera {
   return home;
 }
 
+export function rememberFocus(board: PlaitBoard): void {
+  focusBefore = {
+    element: document.activeElement,
+    selectedIds: PlaitBoard.isFocus(board) ? getSelectedElements(board).map(({ id }) => id) : null,
+  };
+}
+
 export function startPresenting(board: PlaitBoard, frameId?: string): void {
   const frames = sortFrames(board.children);
   const first = frames.find(({ id }) => id === frameId) ?? frames[0];
@@ -68,10 +75,7 @@ export function startPresenting(board: PlaitBoard, frameId?: string): void {
     toast('Draw a frame to present', { description: 'Put it around anything you want to show.' });
     return;
   }
-  focusBefore = {
-    element: document.activeElement,
-    selectedIds: PlaitBoard.isFocus(board) ? getSelectedElements(board).map(({ id }) => id) : null,
-  };
+  rememberFocus(board);
   enterTalk(board);
   usePresentStore.setState({ presenting: { frameId: first.id, startedAt: Date.now() } });
 }

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import {
   CheckIcon,
+  CubeIcon,
   ExportIcon,
   FolderOpenIcon,
   LayoutIcon,
@@ -14,10 +15,12 @@ import {
 } from '@phosphor-icons/react';
 import { useBoard, useListRender } from '@plait-board/react-board';
 import {
+  ATTACHED_ELEMENT_CLASS_NAME,
   ThemeColorMode,
   clearSelectedElement,
 } from '@plait/core';
 import {
+  Badge,
   Button,
   cn,
   DropdownMenu,
@@ -45,6 +48,7 @@ import {
   exportAsJpg,
 } from '@thinkix/file-utils';
 import { saveCanvas, useBoardStore } from '@/features/storage';
+import { BOARD_3D_PRELOAD, openBoard3D } from '@/features/board-3d';
 import { MarkdownToMindmapDialog, MermaidToBoardDialog } from '@/features/dialogs';
 import {
   NicknameDialog,
@@ -328,6 +332,16 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               </DropdownMenuItem>
             ))}
           </MenuSection>
+          <DropdownMenuItem
+            className={ATTACHED_ELEMENT_CLASS_NAME}
+            onSelect={() => void openBoard3D()}
+            shortcut={COMMAND_KEYS.view3d}
+            {...BOARD_3D_PRELOAD}
+          >
+            <CubeIcon />
+            3D view
+            <Badge>Experimental</Badge>
+          </DropdownMenuItem>
 
           <DropdownMenuSeparator />
 
