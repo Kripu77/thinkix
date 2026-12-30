@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ConnectGitHub, DeleteAccount, SignInButton } from '@/features/account';
 import { CurrentPlan } from '@/features/pro/CurrentPlan';
+import { CloudSync, SyncCard } from '@/features/sync';
 import { PlanPage } from '@/features/usage/PlanPage';
 import { SitePage } from '../site-page';
 
@@ -10,7 +11,12 @@ export default function Plan() {
   return (
     <SitePage>
       <PlanPage
-        plan={<CurrentPlan />}
+        plan={
+          <>
+            <CurrentPlan />
+            <SyncCard />
+          </>
+        }
         account={
           <>
             <SignInButton />
@@ -19,6 +25,7 @@ export default function Plan() {
           </>
         }
       />
+      <CloudSync />
     </SitePage>
   );
 }

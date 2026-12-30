@@ -3,6 +3,8 @@
 import { Button } from '@thinkix/ui';
 import { useId } from 'react';
 import type { PendingDeletion } from '../hooks/use-agent-chat';
+import { useSyncing } from '@/features/sync/use-syncing';
+import { describeDeletion } from '@/features/sync/words';
 import { pluralize } from '../tools/commands/command';
 
 type DeleteBoardCardProps = Pick<PendingDeletion, 'board' | 'answer'>;
@@ -10,6 +12,8 @@ type DeleteBoardCardProps = Pick<PendingDeletion, 'board' | 'answer'>;
 export function DeleteBoardCard({ board, answer }: DeleteBoardCardProps) {
   const titleId = useId();
   const detailId = useId();
+  const { marks, local } = useSyncing();
+  const mark = marks.find(({ boardId }) => boardId === board.id);
 
   return (
     <div
@@ -23,7 +27,7 @@ export function DeleteBoardCard({ board, answer }: DeleteBoardCardProps) {
         Delete the board “{board.name}”?
       </p>
       <p className="px-4 pt-1 pb-3 text-sm text-muted-foreground" id={detailId}>
-        It has {pluralize(board.elementCount, 'item')}. This cannot be undone.
+        It has {pluralize(board.elementCount, 'item')}. {mark ? describeDeletion(mark, local?.accountId) : 'This cannot be undone.'}
       </p>
       <div className="flex justify-end gap-2 border-t p-2">
         <Button className="max-sm:h-9" onClick={() => answer(false)} size="sm" variant="outline">
