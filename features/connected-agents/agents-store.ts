@@ -1,3 +1,4 @@
+import { listSharedBoards } from '@thinkix/storage';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
 import { describeChange, describeUndo } from './words';
@@ -5,9 +6,9 @@ import { describeChange, describeUndo } from './words';
 const CHANGE_TOAST = 'agent-change';
 
 export interface AgentBoard {
-  id: string;
+  id?: string;
+  roomId?: string;
   name: string;
-  isOpen: boolean;
 }
 
 export interface ConnectedApp {
@@ -28,16 +29,23 @@ export interface LastChange {
 
 interface AgentsStore {
   isDialogOpen: boolean;
+  turnsOnWhenShared: boolean;
   boards: AgentBoard[];
   apps: ConnectedApp[];
   lastChange: LastChange | null;
 }
 
-export const useAgentsStore = create<AgentsStore>(() => ({ isDialogOpen: false, boards: [], apps: [], lastChange: null }));
+export const useAgentsStore = create<AgentsStore>(() => ({
+  isDialogOpen: false,
+  turnsOnWhenShared: false,
+  boards: [],
+  apps: [],
+  lastChange: null,
+}));
 
 export function openAgents(): void {
   toast.dismiss(CHANGE_TOAST);
-  useAgentsStore.setState({ isDialogOpen: true, boards: [], lastChange: null });
+  useAgentsStore.setState({ isDialogOpen: true, turnsOnWhenShared: false, boards: [], lastChange: null });
 }
 export const closeAgents = () => useAgentsStore.setState({ isDialogOpen: false });
 
@@ -60,10 +68,15 @@ async function attempt(failure: string, work: () => Promise<unknown>): Promise<v
   }
 }
 
-export const readAgents = (roomId?: string) =>
-  attempt('Your agents could not be read', async () =>
-    useAgentsStore.setState(await send<Pick<AgentsStore, 'boards' | 'apps'>>('POST', '', { roomId })),
-  );
+export const readAgents = () =>
+  attempt('Your apps could not be read', async () => {
+    const shared = await listSharedBoards();
+    const roomIds = shared.map(({ roomId }) => roomId);
+    const { boards: turnedOn, apps } = await send<Pick<AgentsStore, 'boards' | 'apps'>>('POST', '', { roomIds });
+    const here = shared.map((board) => ({ ...board, id: turnedOn.find(({ roomId }) => roomId === board.roomId)?.id }));
+    const elsewhere = turnedOn.filter(({ roomId }) => !roomId);
+    useAgentsStore.setState({ boards: [...here, ...elsewhere], apps });
+  });
 
 export const readLastChange = (roomId: string) =>
   attempt('The last change could not be read', async () => {
@@ -71,17 +84,16 @@ export const readLastChange = (roomId: string) =>
     useAgentsStore.setState({ lastChange: change });
   });
 
-export const turnOnBoard = (board: { roomId: string; name: string; personName: string }) =>
-  attempt('This board was not turned on', async () => {
-    await send('POST', '/boards', board);
-    await readAgents(board.roomId);
+export const saveBoard = ({ id, roomId, name }: AgentBoard, isOn: boolean, personName: string) =>
+  isOn ? send('POST', '/boards', { roomId, name, personName }) : send('DELETE', '/boards', { id });
+
+export const switchBoard = (board: AgentBoard, isOn: boolean, personName: string) =>
+  attempt(`“${board.name}” was not turned ${isOn ? 'on' : 'off'}`, async () => {
+    await saveBoard(board, isOn, personName);
+    await readAgents();
   });
 
-export const turnOffBoard = (id: string) =>
-  attempt('That board was not turned off', async () => {
-    await send('DELETE', '/boards', { id });
-    useAgentsStore.setState(({ boards }) => ({ boards: boards.filter((board) => board.id !== id) }));
-  });
+export const findMadeBoard = (id: string) => send<{ roomId: string; name: string }>('POST', '/open', { id });
 
 export const disconnectApp = ({ id, name }: ConnectedApp) =>
   attempt(`${name} was not disconnected`, async () => {

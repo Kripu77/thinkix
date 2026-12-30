@@ -46,7 +46,8 @@
       "@thinkix/collaboration": ["./packages/collaboration/src"],
       "@thinkix/collaboration/agent-change": ["./packages/collaboration/src/agent-change"],
       "@thinkix/collaboration/board-doc": ["./packages/collaboration/src/board-doc"],
-      "@thinkix/collaboration/comments": ["./packages/collaboration/src/comments"]
+      "@thinkix/collaboration/comments": ["./packages/collaboration/src/comments"],
+      "@thinkix/collaboration/user-identity": ["./packages/collaboration/src/user-identity"]
     }
   },
   "include": [

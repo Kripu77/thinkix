@@ -1,5 +1,6 @@
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { Liveblocks, LiveblocksError } from '@liveblocks/node';
+import { ThemeColorMode } from '@plait/core';
 import type { AgentChange } from '@thinkix/collaboration/agent-change';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
 import type { AgentBoard } from './agent-boards';
@@ -31,6 +32,15 @@ function connectLiveblocks(): Liveblocks {
   const secret = process.env.LIVEBLOCKS_SECRET_KEY;
   if (!secret) throw new AgentRefusal('Shared boards are not set up on this server.', 503);
   return new Liveblocks({ secret });
+}
+
+export async function createRoom(): Promise<string> {
+  const roomId = randomUUID();
+  const doc = new BoardDoc();
+  doc.seedIfNew([], { themeColorMode: ThemeColorMode.default });
+  await connectLiveblocks().createRoom(roomId, { defaultAccesses: [] });
+  await openRoom(roomId).save(doc.encode());
+  return roomId;
 }
 
 export function openRoom(roomId: string): Place {

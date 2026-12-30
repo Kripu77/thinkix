@@ -8,6 +8,7 @@ import { readAgentRequest } from '@/features/account/agent-request';
 import { GET as authGet, POST as authPost } from '@/app/api/auth/[...all]/route';
 import { GET as wellKnown } from '@/app/.well-known/[...path]/route';
 import { POST as status } from '@/app/api/agents/route';
+import { POST as openMade } from '@/app/api/agents/open/route';
 import { DELETE as disconnect } from '@/app/api/agents/apps/route';
 import { DELETE as turnOff, POST as turnOn } from '@/app/api/agents/boards/route';
 import { POST as readLastChange } from '@/app/api/agents/last-change/route';
@@ -157,8 +158,8 @@ function openRoom(elements: BoardElement[]): { roomId: string; doc: BoardDoc } {
 async function share(cookie: string, elements: BoardElement[], name = 'Plan') {
   const room = openRoom(elements);
   await turnOn(createRequest('/api/agents/boards', { roomId: room.roomId, name, personName: 'Quiet Otter' }, cookie));
-  const { boards } = await (await status(createRequest('/api/agents', { roomId: room.roomId }, cookie))).json();
-  return { ...room, id: boards.find(({ isOpen }: { isOpen: boolean }) => isOpen).id as string };
+  const { boards } = await (await status(createRequest('/api/agents', { roomIds: [room.roomId] }, cookie))).json();
+  return { ...room, id: boards.find(({ roomId }: { roomId?: string }) => roomId === room.roomId).id as string };
 }
 
 const idsOf = (doc: BoardDoc) => doc.read().map(({ id }) => id);
@@ -236,7 +237,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
       ['draw', false, false],
       ['run', false, true],
     ]);
-    expect(JSON.stringify(tools)).not.toMatch(/\bcd\b|mkdir|--image|\/templates|ls -a/);
+    expect(JSON.stringify(tools)).not.toMatch(/\bcd\b|--image|\/templates|ls -a/);
 
     const results = [
       await call('read', { command: 'ls /' }),
@@ -282,9 +283,37 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     expect((await call('run', { board: own.id, command: 'rm a' })).isError).toBe(true);
   });
 
+  it('makes a board, lets the agent draw on it at once, and opens it only for its owner', async () => {
+    const { cookie, token } = await logIn();
+    const { call } = await connect(token);
+    expect((await call('run', { command: 'touch sticky "x"' })).text).toContain('Say which board');
+
+    const before = new Set(liveblocks.rooms.keys());
+    const made = await call('run', { command: 'mkdir "Launch plan"' });
+    const id = /\/open\/(\w+)/.exec(made.text)![1];
+    const [roomId] = [...liveblocks.rooms.keys()].filter((room) => !before.has(room));
+    expect(made).toMatchObject({ isError: false, text: expect.stringContaining('"Launch plan"') });
+    expect(made.text).not.toContain(roomId);
+    expect((await call('draw', { board: id, drawing: 'flow\n  one: One' })).isError).toBe(false);
+    expect(await (await openMade(createRequest('/api/agents/open', { id }, cookie))).json()).toEqual({ roomId, name: 'Launch plan' });
+
+    const inChain = await call('run', { board: id, command: 'mkdir Two && touch sticky "x"' });
+    expect(inChain).toMatchObject({ isError: true, text: expect.stringContaining('a call of its own') });
+    expect((await call('run', { command: 'mkdir --help' })).text).toContain('Usage: mkdir');
+    for (const name of Array(9).fill('More')) await call('run', { command: `mkdir ${name}` });
+    expect(await call('run', { command: 'mkdir Eleven' })).toMatchObject({ isError: true, text: expect.stringContaining('10 boards in a day') });
+
+    Object.assign(profile, { id: String(Math.floor(Math.random() * 1e12)), email: `${randomUUID()}@example.com` });
+    const stranger = await logIn();
+    expect((await openMade(createRequest('/api/agents/open', { id }, stranger.cookie))).status).toBe(404);
+    expect((await openMade(createRequest('/api/agents/open', { id }))).status).toBe(401);
+    const { boards } = await (await status(createRequest('/api/agents', { roomIds: [roomId] }, stranger.cookie))).json();
+    expect(boards).toEqual([]);
+  });
+
   it('stops a disconnected app at once, though its token still works', async () => {
     const { cookie, token, tokens } = await logIn();
-    const { apps } = await (await status(createRequest('/api/agents', {}, cookie))).json();
+    const { apps } = await (await status(createRequest('/api/agents', { roomIds: [] }, cookie))).json();
     expect(apps).toEqual([expect.objectContaining({ id: APP_ID, name: 'Made-up App', canEdit: true })]);
     const { client } = await connect(token);
 
@@ -398,7 +427,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
   it('forgets everything when the account goes, and asks guests to sign in', async () => {
     const { cookie } = await logIn();
     await share(cookie, [shape('a')]);
-    expect((await status(createRequest('/api/agents', {}))).status).toBe(401);
+    expect((await status(createRequest('/api/agents', { roomIds: [] }))).status).toBe(401);
     const database = connectDatabase();
     const [{ id }] = await database.select().from(user).where(eq(user.email, profile.email));
     await database.delete(user).where(eq(user.id, id));
@@ -412,7 +441,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     const responses = [
       await mcp(createRequest('/api/mcp', {})),
       await wellKnown(createRequest('/.well-known/oauth-protected-resource/api/mcp')),
-      await status(createRequest('/api/agents', {})),
+      await status(createRequest('/api/agents', { roomIds: [] })),
     ];
     vi.stubEnv('MCP_OPEN', 'true');
     expect(responses.map((response) => response.status)).toEqual([404, 404, 404]);

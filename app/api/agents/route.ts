@@ -7,7 +7,11 @@ import { listConnectedApps } from './connected-apps';
 export const POST = (request: Request) =>
   answer(async () => {
     const userId = await requireUserId(request);
-    const { roomId } = await readBody(request, z.object({ roomId: roomIdSchema.optional() }));
+    const { roomIds } = await readBody(request, z.object({ roomIds: z.array(roomIdSchema) }));
     const [boards, apps] = await Promise.all([listAgentBoards(userId), listConnectedApps(userId)]);
-    return { boards: boards.map((board) => ({ id: board.id, name: board.name, isOpen: board.roomId === roomId })), apps };
+    const known = new Set(roomIds);
+    return {
+      boards: boards.map(({ id, name, roomId }) => ({ id, name, ...(known.has(roomId) && { roomId }) })),
+      apps,
+    };
   });

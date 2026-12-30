@@ -44,6 +44,21 @@ export async function findRooms(boardId: string): Promise<MetadataDto[]> {
   return metadata.filter(({ key, value }) => value === boardId && key.startsWith(ROOM_KEY_PREFIX));
 }
 
+export interface SharedBoard {
+  roomId: string;
+  name: string;
+}
+
+export async function listSharedBoards(): Promise<SharedBoard[]> {
+  const [boards, metadata] = await Promise.all([db.boards.toArray(), db.metadata.toArray()]);
+  const rooms = metadata.filter(({ key, isDetached }) => key.startsWith(ROOM_KEY_PREFIX) && !isDetached);
+  return boards
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .flatMap(({ id, name }) =>
+      rooms.filter(({ value }) => value === id).map(({ key }) => ({ roomId: key.slice(ROOM_KEY_PREFIX.length), name })),
+    );
+}
+
 export async function detachRooms(boardId: string, exceptKey?: string): Promise<void> {
   const closed = (await findRooms(boardId)).filter(
     ({ key, isUnfilled, isDetached }) => !isUnfilled && !isDetached && key !== exceptKey,

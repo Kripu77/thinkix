@@ -9,7 +9,8 @@
     ".": "./src/index.ts",
     "./agent-change": "./src/agent-change.ts",
     "./board-doc": "./src/board-doc.ts",
-    "./comments": "./src/comments/index.ts"
+    "./comments": "./src/comments/index.ts",
+    "./user-identity": "./src/user-identity.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

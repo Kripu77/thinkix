@@ -39,6 +39,11 @@ export class FakeLiveblocks {
 
   answer = async (input: string | URL | Request, init?: RequestInit): Promise<Response> => {
     const request = new Request(input, init);
+    if (new URL(request.url).pathname === '/v2/rooms') {
+      const { id } = await request.json();
+      this.rooms.set(id, new Y.Doc());
+      return Response.json({ type: 'room', id, metadata: {}, defaultAccesses: [], groupsAccesses: {}, usersAccesses: {} });
+    }
     const [, roomId, path] = /\/v2\/rooms\/([^/]+)\/(.+)$/.exec(new URL(request.url).pathname) ?? [];
     const room = this.rooms.get(roomId);
     if (!room) return Response.json({ message: `Room ${roomId} not found` }, { status: 404 });

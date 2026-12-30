@@ -1,17 +1,17 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
+import { getOrCreateName } from '@thinkix/collaboration/user-identity';
 import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Switch } from '@thinkix/ui';
-import { useAccountStore, useSession } from '@/features/account/account-store';
+import { useAccountName, useAccountStore, useSession } from '@/features/account/account-store';
 import {
   closeAgents,
   readAgents,
   readLastChange,
-  turnOffBoard,
-  turnOnBoard,
+  switchBoard,
   undoChange,
   useAgentsStore,
+  type AgentBoard,
 } from '../agents-store';
 import { describeChange } from '../words';
 import { AppList } from './ConnectedApps';
@@ -30,49 +30,55 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
   </section>
 );
 
-function BoardSwitch({ label, isOn, onChange }: { label: string; isOn: boolean; onChange: (isOn: boolean) => Promise<void> }) {
+function BoardSwitch({ board, isOpen }: { board: AgentBoard; isOpen: boolean }) {
+  const personName = useAccountName();
   const [isSaving, setIsSaving] = useState(false);
-  const change = async (next: boolean) => {
+  const change = async (isOn: boolean) => {
     setIsSaving(true);
-    await onChange(next);
+    await switchBoard(board, isOn, getOrCreateName(personName));
     setIsSaving(false);
   };
   return (
-    <label className="flex items-center justify-between gap-4 text-sm font-medium">
-      <span className="min-w-0 truncate">{label}</span>
-      <Switch checked={isOn} disabled={isSaving} onCheckedChange={(next) => void change(next)} />
+    <label className="flex items-center justify-between gap-4 text-sm">
+      <span className="min-w-0 truncate font-medium">{board.name}</span>
+      {isOpen && <span className="mr-auto shrink-0 text-muted-foreground">This board</span>}
+      <Switch checked={Boolean(board.id)} disabled={isSaving} onCheckedChange={(isOn) => void change(isOn)} />
     </label>
   );
 }
 
-function ThisBoard({ roomId, boardName, onShare }: AgentsDialogProps) {
-  const row = useAgentsStore((state) => state.boards.find(({ isOpen }) => isOpen));
-  const personName = useOptionalYjsCollaboration()?.user.name;
-
-  if (!roomId) {
-    const share = () => {
-      closeAgents();
-      onShare();
-    };
-    return (
-      <div className="grid gap-3 text-sm">
-        <p>
-          This board is only in your browser, where agents can’t reach it. Sharing puts it online, and anyone with the link
-          can open and change it.
-        </p>
-        <Button className="justify-self-start" onClick={share} variant="outline">
-          Share this board
+function ShareThisBoard({ boardName, onShare }: Pick<AgentsDialogProps, 'boardName' | 'onShare'>) {
+  const share = () => {
+    useAgentsStore.setState({ turnsOnWhenShared: true });
+    onShare();
+  };
+  return (
+    <div className="grid gap-2 text-sm">
+      <div className="flex items-center justify-between gap-4">
+        <span className="min-w-0 truncate font-medium">{boardName}</span>
+        <Button onClick={share} variant="outline">
+          Share and turn on
         </Button>
       </div>
-    );
-  }
-  const change = (isOn: boolean) =>
-    isOn ? turnOnBoard({ roomId, name: boardName, personName: personName ?? '' }) : turnOffBoard(row!.id);
-  return (
-    <div className="grid gap-1.5">
-      <BoardSwitch isOn={row !== undefined} label="Let my agents use this board" onChange={change} />
-      <p className="text-sm text-muted-foreground">Anyone who can edit this board can write text your agent will read.</p>
+      <p className="text-muted-foreground">
+        This board is only in your browser. Sharing puts it online, and anyone with the link can open and change it.
+      </p>
     </div>
+  );
+}
+
+function Boards({ roomId, boardName, onShare }: AgentsDialogProps) {
+  const boards = useAgentsStore((state) => state.boards);
+  const isThisBoard = (board: AgentBoard) => roomId !== null && board.roomId === roomId;
+  const ordered = [...boards.filter(isThisBoard), ...boards.filter((board) => !isThisBoard(board))];
+  return (
+    <Section title="Boards your apps can use">
+      {!roomId && <ShareThisBoard boardName={boardName} onShare={onShare} />}
+      {ordered.map((board) => (
+        <BoardSwitch board={board} isOpen={isThisBoard(board)} key={board.roomId ?? board.id} />
+      ))}
+      <p className="text-sm text-muted-foreground">Anyone who can edit a board can write text your apps will read.</p>
+    </Section>
   );
 }
 
@@ -88,7 +94,7 @@ function LastChange({ roomId }: { roomId: string }) {
   };
   const time = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(change.at);
   return (
-    <Section title="Last change by an agent">
+    <Section title="Last change by an app">
       <div className="flex items-center justify-between gap-4 text-sm">
         <span className="min-w-0 wrap-anywhere">
           {describeChange(change)} at {time}
@@ -101,49 +107,52 @@ function LastChange({ roomId }: { roomId: string }) {
   );
 }
 
-function OwnAgents(props: AgentsDialogProps) {
+function OwnApps(props: AgentsDialogProps) {
   const hasApps = useAgentsStore((state) => state.apps.length > 0);
-  const boards = useAgentsStore((state) => state.boards);
-  const others = boards.filter(({ isOpen }) => !isOpen);
+  const setup = (
+    <Section title={hasApps ? 'Connect another app' : 'Connect an app'}>
+      <SetupSteps />
+    </Section>
+  );
   return (
     <>
-      <ThisBoard {...props} />
-      <Section title="Connect an app">
-        <SetupSteps />
-      </Section>
+      {!hasApps && setup}
+      <Boards {...props} />
       {hasApps && (
         <Section title="Connected apps">
           <AppList />
         </Section>
       )}
       {props.roomId && <LastChange roomId={props.roomId} />}
-      {others.length > 0 && (
-        <Section title="Other boards that are on">
-          {others.map(({ id, name }) => (
-            <BoardSwitch isOn key={id} label={name} onChange={() => turnOffBoard(id)} />
-          ))}
-        </Section>
-      )}
+      {hasApps && setup}
     </>
   );
 }
 
 export function AgentsDialog(props: AgentsDialogProps) {
-  const { roomId } = props;
+  const { roomId, boardName } = props;
+  const personName = useAccountName();
+  const turnsOnWhenShared = useAgentsStore((state) => state.turnsOnWhenShared);
   const status = useSession().status;
   const openSignIn = useAccountStore((state) => state.openSignIn);
   const [isRead, setIsRead] = useState(false);
 
   useEffect(() => {
     if (roomId) void readLastChange(roomId);
-    if (status === 'signed-in') void readAgents(roomId ?? undefined).then(() => setIsRead(true));
+    if (status === 'signed-in') void readAgents().then(() => setIsRead(true));
   }, [roomId, status]);
+
+  useEffect(() => {
+    if (!roomId || !turnsOnWhenShared) return;
+    useAgentsStore.setState({ turnsOnWhenShared: false });
+    void switchBoard({ roomId, name: boardName }, true, getOrCreateName(personName));
+  }, [boardName, personName, roomId, turnsOnWhenShared]);
 
   return (
     <Dialog open onOpenChange={closeAgents}>
       <DialogContent className="max-h-[85dvh] max-w-md overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Agents</DialogTitle>
+          <DialogTitle>Connect an AI app</DialogTitle>
           <DialogDescription>Let apps like Claude Code and Codex read and draw on your boards.</DialogDescription>
         </DialogHeader>
         {status === 'guest' && (
@@ -154,7 +163,7 @@ export function AgentsDialog(props: AgentsDialogProps) {
             {roomId && <LastChange roomId={roomId} />}
           </>
         )}
-        {isRead && <OwnAgents {...props} />}
+        {isRead && <OwnApps {...props} />}
       </DialogContent>
     </Dialog>
   );
