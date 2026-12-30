@@ -57,6 +57,11 @@ describe('serializeElement', () => {
       'mind:m1\n  root: "Root"\n  children: 1\n    - mind:m2 "Branch"\n      - mind:m3 "Leaf"',
     ],
     [branch, 'mind:m2 "Branch" children:1', 'mind:m2\n  root: "Branch"\n  children: 1\n    - mind:m3 "Leaf"'],
+    [
+      element('m4', 'mind_child', { data: { topic: { children: [{ text: 'Logo' }] }, image: { url: 'data:' } }, children: [] }),
+      'mind:m4 "Logo" with an image children:0',
+      'mind:m4\n  root: "Logo" with an image',
+    ],
     [element('i', 'image', { points: POINTS }), 'image:i', 'image:i at 100,200 size 200x200'],
     [
       element('f', 'frame', { name: 'Kick off', order: 'a0', points: POINTS }),
