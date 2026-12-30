@@ -3,7 +3,7 @@ import { drawShape, getStrokeColorByElement, type PlaitGeometry } from '@plait/d
 import { getBackground } from '@thinkix/file-utils';
 import { getFrameRect } from '@thinkix/plait-utils';
 import { getBoardFillColors, getBoardThemeMode, getGridColors, type BoardThemeMode } from '@thinkix/shared';
-import { BufferAttribute, BufferGeometry, Color, ExtrudeGeometry, Shape } from 'three';
+import { BufferGeometry, Color, ExtrudeGeometry, Float32BufferAttribute, Shape } from 'three';
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Floor } from './floors';
@@ -45,13 +45,12 @@ function getOutlines(board: PlaitBoard, block: PlaitGeometry): Shape[] {
 function extrude(outlines: Shape[], height: number, color: Color): BufferGeometry {
   const geometry = new ExtrudeGeometry(outlines, { depth: height, bevelEnabled: false, curveSegments: 6 });
   const normals = geometry.getAttribute('normal');
-  const sides = new Float32Array(normals.count * 4);
-  for (let index = 0; index < normals.count; index++) {
+  const sides = Array.from({ length: normals.count }).flatMap((_, index) => {
     const isTop = Math.abs(normals.getZ(index)) > 0.5;
     const light = 0.86 + 0.1 * normals.getY(index) - 0.06 * normals.getX(index);
-    sides.set([color.r * light, color.g * light, color.b * light, isTop ? 1 : 0], index * 4);
-  }
-  geometry.setAttribute('side', new BufferAttribute(sides, 4));
+    return [color.r * light, color.g * light, color.b * light, isTop ? 1 : 0];
+  });
+  geometry.setAttribute('side', new Float32BufferAttribute(sides, 4));
   return geometry;
 }
 
