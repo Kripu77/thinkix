@@ -6,11 +6,11 @@ import { MagnifyingGlassIcon, PlugsConnectedIcon } from '@phosphor-icons/react';
 import type { UseConnectorInput, UseConnectorOutput } from '@thinkix/ai';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 import { Button } from '@thinkix/ui';
-import { useAccountStore, useSession } from '@/features/account/account-store';
+import { useSession } from '@/features/account/account-store';
 import { Trace } from '@/features/agent/components/ai-elements/trace';
 import type { Lookup } from '@/features/agent/connector-parts';
 import { findConnector, type Connector, type ConnectorTool } from '../catalog';
-import { useConnection, useConnectionStore } from '../connection-store';
+import { signInToConnect, useConnection, useConnectionStore } from '../connection-store';
 import { startLogin } from '../connector-store';
 import { ACTION_ICONS } from './action-icons';
 import { AppLogo } from './AppLogo';
@@ -44,7 +44,7 @@ function ConnectCard({ app, needs, onConnect }: { app: Connector; needs: string;
 
   const connect = async () => {
     onConnect();
-    if (session.status !== 'signed-in') return useAccountStore.getState().openSignIn();
+    if (session.status !== 'signed-in') return signInToConnect(app);
     setIsLeaving(true);
     await startLogin(session.id, app.id, connection?.access ?? 'read', '/');
     setIsLeaving(false);

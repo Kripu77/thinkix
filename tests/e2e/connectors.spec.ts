@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Route } from '@playwright/test';
 import { GITHUB, inDays, signIn } from './helpers/connector-server';
 
 const SIZES = [
@@ -24,7 +24,8 @@ for (const { name, viewport } of SIZES) {
       await expect(page.getByText('GitHub is connected')).toBeVisible();
       await expect(page).toHaveURL('/connectors');
       const detail = page.getByRole('dialog');
-      await expect(detail.getByText('2 chosen')).toBeVisible();
+      await expect(detail.getByText('thinkix and 1 more')).toBeVisible();
+      await expect(detail.getByRole('link', { name: 'Ask the assistant' })).toBeFocused();
       await page.keyboard.press('Escape');
       await expect(detail).toBeHidden();
 
@@ -70,9 +71,34 @@ test('says when the connections did not load, and tries again', async ({ page })
   await expect(page.getByText('Kripu77 · Read only')).toBeVisible();
 });
 
-test('asks a guest to sign in', async ({ page }) => {
-  await page.route('**/api/auth/get-session', (route) => route.fulfill({ json: null }));
+test('carries on to GitHub once a guest has signed in, but not after they changed their mind', async ({ page }) => {
+  await signIn(page);
+  const answerAsGuest = (route: Route) => route.fulfill({ json: null });
+  await page.route('**/api/auth/get-session', answerAsGuest);
   await page.goto('/connectors');
-  await page.getByRole('button', { name: 'Connect', exact: true }).click();
-  await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
+  const press = () => page.getByRole('button', { name: 'Connect', exact: true }).click();
+  const signingIn = page.getByRole('dialog', { name: 'Sign in to connect GitHub' });
+  await press();
+  await page.keyboard.press('Escape');
+  await expect(signingIn).toBeHidden();
+  await page.unroute('**/api/auth/get-session', answerAsGuest);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Connect', exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+
+  await page.route('**/api/auth/get-session', answerAsGuest);
+  await page.reload();
+  await press();
+  await expect(signingIn).toBeVisible();
+  await page.unroute('**/api/auth/get-session', answerAsGuest);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Continue to GitHub' })).toBeFocused();
+});
+
+test('opens the assistant from a new connection', async ({ page }) => {
+  await signIn(page, [GITHUB]);
+  await page.goto('/connectors?connected=github');
+  await page.getByRole('link', { name: 'Ask the assistant' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByTestId('agent-prompt-textarea')).toBeVisible();
 });

@@ -4,9 +4,16 @@ import { useEffect } from 'react';
 import Link from 'next/link';
 import { CaretRightIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
-import { useAccountStore, useSession } from '@/features/account/account-store';
+import { useSession } from '@/features/account/account-store';
 import { CATALOG, findConnector, type Connector, type ConnectorId } from '../catalog';
-import { forgetConnections, loadConnections, useConnection, useConnectionStore } from '../connection-store';
+import {
+  forgetConnections,
+  loadConnections,
+  signInToConnect,
+  takeAfterSignIn,
+  useConnection,
+  useConnectionStore,
+} from '../connection-store';
 import {
   closeDetail,
   describeAccess,
@@ -22,7 +29,9 @@ import { useReadyConnectors } from '../ready-connectors';
 import { AppLogo } from './AppLogo';
 
 const NEW_ISSUE_URL = 'https://github.com/Kripu77/thinkix/issues/new';
-function Row({ connector: { id, name, about }, accountId }: { connector: Connector; accountId?: string }) {
+
+function Row({ connector, accountId }: { connector: Connector; accountId?: string }) {
+  const { id, name, about } = connector;
   const { status } = useSession();
   const connection = useConnection(id);
   const isListed = useConnectionStore((state) => Boolean(state.connections));
@@ -33,7 +42,7 @@ function Row({ connector: { id, name, about }, accountId }: { connector: Connect
 
   const open = () => {
     if (accountId) void openDetail(id);
-    else if (isKnown) useAccountStore.getState().openSignIn();
+    else if (isKnown) signInToConnect(connector);
   };
   const connectAgain = () => accountId && connection && void startLogin(accountId, id, connection.access);
 
@@ -77,12 +86,13 @@ export function ConnectorsPage() {
   useEffect(() => {
     forgetConnections();
     closeDetail();
+    if (session.status === 'guest') takeAfterSignIn();
     if (!accountId) return;
     void loadConnections(accountId).then(() => {
-      const connection = tellResult();
-      if (connection) void openDetail(connection.connector);
+      const id = tellResult()?.connector ?? takeAfterSignIn();
+      if (id) void openDetail(id);
     });
-  }, [accountId]);
+  }, [accountId, session.status]);
 
   return (
     <div className="mx-auto max-w-156">

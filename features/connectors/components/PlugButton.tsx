@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useState, type ComponentType } from 'react';
 import { PlugsConnectedIcon } from '@phosphor-icons/react';
 import { Button, Popover, PopoverContent, PopoverTrigger, toast } from '@thinkix/ui';
 import { useSession } from '@/features/account/account-store';
-import { forgetConnections, loadConnections } from '../connection-store';
+import { forgetConnections, loadConnections, takeAfterSignIn, useConnectionStore } from '../connection-store';
 import { useReadyConnectors } from '../ready-connectors';
 
 const HAS_RESULT = /[?&](connected|cancelled|failed)=/;
@@ -28,16 +28,25 @@ export function PlugButton({ isShown, onReturn }: PlugButtonProps) {
 
   const load = useEffectEvent(async (id: string) => {
     const hasReturned = HAS_RESULT.test(location.search);
-    if (!hasReturned && !isShown) return;
-    if (hasReturned) onReturn();
+    const wanted = takeAfterSignIn();
+    if (!hasReturned && !wanted && !isShown) return;
+    if (hasReturned || wanted) onReturn();
     await loadConnections(id);
+    if (wanted) {
+      const { connections, hasFailed } = useConnectionStore.getState();
+      const known = connections?.find(({ connector }) => connector === wanted);
+      if (hasFailed || known?.state === 'working') return;
+      const { startLogin } = await import('../connector-store');
+      return startLogin(id, wanted, known?.access ?? 'read', '/');
+    }
     if (!hasReturned) return;
     const { tellResult } = await import('../login-result');
     tellResult('Your question is ready to send.');
   });
   useEffect(() => {
+    if (session.status === 'guest') takeAfterSignIn();
     if (accountId) load(accountId).catch(console.error);
-  }, [accountId, isShown]);
+  }, [accountId, isShown, session.status]);
 
   const open = async (isWanted: boolean) => {
     if (!isWanted) return setIsOpen(false);

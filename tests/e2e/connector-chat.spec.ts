@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
 import { GITHUB, signIn } from './helpers/connector-server';
@@ -131,9 +131,16 @@ test('asks to connect again after 14 days, and a guest to sign in first', async 
   await expect(page.getByTestId('connect-card').getByRole('button', { name: 'Connect again' })).toBeVisible();
   expect(bodies[0]).toContain('github (needs connecting again)');
 
-  await page.route('**/api/auth/get-session', (route) => route.fulfill({ json: null }));
+  const answerAsGuest = (route: Route) => route.fulfill({ json: null });
+  await page.route('**/api/auth/get-session', answerAsGuest);
   await page.reload();
   await askAssistant(page);
   await page.getByRole('button', { name: 'Connect GitHub' }).click();
-  await expect(page.getByRole('dialog', { name: 'Sign in' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Sign in to connect GitHub' })).toBeVisible();
+
+  await page.unroute('**/api/auth/get-session', answerAsGuest);
+  await page.reload();
+  await expect(page.getByText('GitHub wasn’t connected').last()).toBeVisible();
+  expect(server.sent).toContain('POST /api/connectors/github/login');
+  await expect(prompt(page)).toHaveValue(QUESTION);
 });

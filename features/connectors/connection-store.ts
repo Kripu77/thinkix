@@ -1,6 +1,9 @@
 import { create } from 'zustand';
-import type { ConnectorId } from './catalog';
+import { useAccountStore } from '@/features/account/account-store';
+import type { Connector, ConnectorId } from './catalog';
 import { listConnections, type Connection } from './connector-api';
+
+const AFTER_SIGN_IN_KEY = 'thinkix-connect-after-sign-in';
 
 interface ConnectionStore {
   connections?: Connection[];
@@ -32,3 +35,18 @@ export const listForAssistant = () =>
   useConnectionStore
     .getState()
     .connections?.map((connection) => `${connection.connector} (${describeForAssistant(connection)})`);
+
+export function signInToConnect({ id, name }: Connector): void {
+  sessionStorage.setItem(AFTER_SIGN_IN_KEY, id);
+  useAccountStore.setState({ isSignInOpen: true, signInTo: `connect ${name}` });
+}
+
+export function takeAfterSignIn(): ConnectorId | null {
+  const id = sessionStorage.getItem(AFTER_SIGN_IN_KEY);
+  sessionStorage.removeItem(AFTER_SIGN_IN_KEY);
+  return id as ConnectorId | null;
+}
+
+useAccountStore.subscribe(({ isSignInOpen }, before) => {
+  if (before.isSignInOpen && !isSignInOpen) takeAfterSignIn();
+});
