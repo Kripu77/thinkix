@@ -86,9 +86,15 @@ interface Pass {
   isRetry?: boolean;
 }
 
+async function readCloud(accountId: string): Promise<CloudBoard[]> {
+  const { boards, hasAgents } = await listCloudBoards(accountId);
+  useSyncStore.setState({ hasAgents });
+  return boards;
+}
+
 async function runPass(accountId: string, { isFull, isRetry }: Pass): Promise<void> {
   const isPro = useAccountStore.getState().support?.pro !== undefined;
-  const cloudBoards = isFull ? await listCloudBoards(accountId) : [];
+  const cloudBoards = isFull ? await readCloud(accountId) : [];
   const cloud = new Map(cloudBoards.map((board) => [board.id, board]));
   if (isPro) for (const { id } of await listUnsyncedBoards(accountId)) await carryOnAfter(createSyncedDoc(accountId, id));
 
@@ -137,15 +143,19 @@ export async function syncBoards(pass: Pass): Promise<{ hasSentTooMany: boolean 
   }
 }
 
+export async function bringCloudBoard(accountId: string, id: string): Promise<void> {
+  await saveCloudBoard(accountId, id, await readCloudBoard(accountId, id));
+  const { refreshBoards, switchBoard } = useBoardStore.getState();
+  useSyncStore.setState(({ cloudBoards }) => ({ arrivedId: id, cloudBoards: cloudBoards.filter((board) => board.id !== id) }));
+  await refreshBoards();
+  await switchBoard(id);
+}
+
 export async function openCloudBoard({ id, name }: CloudBoard): Promise<void> {
   const { session } = useAccountStore.getState();
   if (session.status !== 'signed-in') return;
   try {
-    await saveCloudBoard(session.id, id, await readCloudBoard(session.id, id));
-    const { refreshBoards, switchBoard } = useBoardStore.getState();
-    useSyncStore.setState(({ cloudBoards }) => ({ arrivedId: id, cloudBoards: cloudBoards.filter((board) => board.id !== id) }));
-    await refreshBoards();
-    await switchBoard(id);
+    await bringCloudBoard(session.id, id);
   } catch (error) {
     explainStop(error);
     toast.error(`“${name}” did not open`, { description: 'Check your connection, then try again.' });
