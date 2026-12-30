@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import {
   ChatCircleIcon,
+  CubeIcon,
   ExportIcon,
   EyeIcon,
   EyeSlashIcon,
@@ -24,6 +25,7 @@ import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
 import { LogoMark } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
+import { openBoard3D } from '@/features/board-3d';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { toggleCursors, useCursorVisibility } from '@/features/collaboration/cursor-store';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
@@ -110,6 +112,7 @@ export function useCommands(menu: MenuActions): Command[] {
     { id: 'shapes', group: 'Tools', label: 'Draw a shape…', icon: SHAPE_DROPDOWN_ICON, keys: COMMAND_KEYS.shapes, run: () => menu.openPage('Shapes') },
 
     { id: 'theme', group: 'View', label: 'Change theme…', icon: <PaletteIcon />, keys: COMMAND_KEYS.theme, keywords: 'appearance colour', run: () => menu.openPage('Themes') },
+    { id: 'view-3d', group: 'View', label: '3D view', icon: <CubeIcon />, keys: COMMAND_KEYS.view3d, keywords: 'tilt stack', run: () => void openBoard3D() },
     { id: 'handdrawn', group: 'View', label: state.handdrawn ? 'Turn off hand-drawn style' : 'Turn on hand-drawn style', icon: <ScribbleIcon />, keys: COMMAND_KEYS.handdrawn, keywords: 'sketch rough', run: toggleHanddrawn },
     { id: 'frames', group: 'View', label: isFrameListOpen ? 'Hide frame list' : 'Show frame list', icon: <SlideshowIcon />, keys: COMMAND_KEYS.frames, run: () => setFrameListOpen(!isFrameListOpen) },
     { id: 'comments', group: 'View', label: areCommentsHidden ? 'Show comments' : 'Hide comments', icon: areCommentsHidden ? <EyeIcon /> : <EyeSlashIcon />, keys: COMMAND_KEYS.comments, run: toggleHidden },

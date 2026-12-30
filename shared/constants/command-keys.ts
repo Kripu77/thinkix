@@ -13,6 +13,7 @@ export const COMMAND_KEYS = {
   frames: 'shift+F',
   handdrawn: 'shift+H',
   theme: 'shift+A',
+  view3d: '3',
   export: 'shift+E',
   markdown: 'shift+M',
   mermaid: 'shift+D',

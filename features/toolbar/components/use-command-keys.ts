@@ -4,7 +4,7 @@ import { MindElement } from '@plait/mind';
 import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { isShortcut, keepsItsKeys } from '@/features/board/utils/keyboard';
 import { useCommentStore } from '@/features/comments';
-import { useIsInTalk } from '@/features/present';
+import { useIsBoardAway } from '@/features/board-3d';
 import type { Command } from './use-commands';
 
 function isTyping(board: PlaitBoard, event: KeyboardEvent): boolean {
@@ -16,7 +16,7 @@ function isTyping(board: PlaitBoard, event: KeyboardEvent): boolean {
 
 export function useCommandKeys(commands: Command[]): void {
   const board = useBoard();
-  const isInTalk = useIsInTalk();
+  const isAway = useIsBoardAway();
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.isComposing) return;
@@ -26,5 +26,5 @@ export function useCommandKeys(commands: Command[]): void {
     event.stopPropagation();
     if (!event.repeat) command.run();
   };
-  useWindowKeys(handleKeyDown, { isOff: isInTalk, capture: true });
+  useWindowKeys(handleKeyDown, { isOff: isAway, capture: true });
 }
