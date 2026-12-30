@@ -42,7 +42,7 @@ export function FontOptions({
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <div className="flex w-36 items-center gap-2 px-2 pb-1">
+      <div className="flex w-36 items-center gap-2 px-2 pb-1 compact:w-full">
         <Slider
           value={[size]}
           onValueChange={([value]) => onSizeChange(String(value))}
@@ -52,6 +52,7 @@ export function FontOptions({
           aria-label="Font size"
           className="flex-1"
         />
+        <span className="hidden w-6 text-right text-xs tabular-nums compact:block">{size}</span>
       </div>
     </>
   );
