@@ -13,7 +13,7 @@ import {
   createActiveGenerator,
   hasResizeHandle,
 } from '@plait/common';
-import { ScribbleElement } from './types';
+import { ScribbleElement } from '@thinkix/board-tools/elements/scribble';
 import { ScribbleRenderer } from './scribble-renderer';
 
 export class ScribbleComponent

@@ -8,13 +8,15 @@ import {
   WritableClipboardOperationType,
   WritableClipboardType,
   addOrCreateClipboardContext,
+  getSelectedElements,
 } from '@plait/core';
-import { getSelectedScribbles } from './helpers';
-import { ScribbleElement } from './types';
 import {
   buildClipboardData,
   insertClipboardData,
 } from '@plait/common';
+import { ScribbleElement } from './scribble';
+
+const getSelectedScribbles = (board: PlaitBoard) => getSelectedElements(board).filter(ScribbleElement.isScribble);
 
 export const withScribbleClipboard = (board: PlaitBoard) => {
   const { getDeletedFragment, buildFragment, insertFragment } = board;
