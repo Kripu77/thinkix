@@ -2,6 +2,7 @@
 
 import { CloudIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
+import { RowCard } from '@thinkix/ui/components/ui/page-card';
 import { canSync } from '../open-boards';
 import { prepareOffer } from '../prepare-offer';
 import { useSyncStore } from '../sync-store';
@@ -38,28 +39,27 @@ export function SyncCard() {
   const syncedCount = boards.filter(({ unsentId, problem }) => !unsentId && !problem).length;
 
   return (
-    <section className="flex flex-wrap items-center gap-x-3 gap-y-4 rounded-xl border p-4">
-      <CloudIcon className="size-5 shrink-0 self-start text-spark" />
-      <div className="flex-1 basis-56">
-        <h2 className="font-semibold">Synced boards</h2>
-        <p className="text-sm text-muted-foreground" role="status">
-          {describeSync({ isPro, isOn, progress, waitingCount, syncedCount })}
-        </p>
-        {boards.map(
-          ({ boardId, problem }) =>
-            problem && (
-              <p className="mt-1 text-sm" key={boardId}>
-                {describeProblem(problem, names.get(boardId) ?? 'A board')}
-              </p>
-            ),
-        )}
-        <p className="mt-1 text-sm text-muted-foreground">Comments, chats and templates stay in this browser for now.</p>
-      </div>
-      {isPro && !isOn && canSync() && (
-        <Button onClick={() => void openOffer(account.id)} size="lg" variant="outline">
-          Sync boards
-        </Button>
+    <RowCard
+      action={
+        isPro && !isOn && canSync() && (
+          <Button onClick={() => void openOffer(account.id)} size="lg" variant="outline">
+            Sync boards
+          </Button>
+        )
+      }
+      icon={<CloudIcon />}
+      title="Synced boards"
+    >
+      <p role="status">{describeSync({ isPro, isOn, progress, waitingCount, syncedCount })}</p>
+      {boards.map(
+        ({ boardId, problem }) =>
+          problem && (
+            <p className="mt-1 text-foreground" key={boardId}>
+              {describeProblem(problem, names.get(boardId) ?? 'A board')}
+            </p>
+          ),
       )}
-    </section>
+      <p className="mt-1">Comments, chats and templates stay in this browser for now.</p>
+    </RowCard>
   );
 }

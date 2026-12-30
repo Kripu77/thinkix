@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { DownloadSimpleIcon, MonitorIcon } from '@phosphor-icons/react';
+import { DownloadSimpleIcon, MonitorIcon, UserIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui/components/ui/button';
+import { RowCard } from '@thinkix/ui/components/ui/page-card';
 import { readAgentConfig, useAgentStore } from '@/features/agent/agent-store';
 import { useSyncStore } from '@/features/sync/sync-store';
 import { describeMessagesLeft, describeReset, getUsedPercent, isUsedUp } from './describe-usage';
@@ -68,37 +69,40 @@ function BoardCopy() {
   };
 
   return (
-    <section className="flex flex-wrap items-center gap-x-3 gap-y-4 rounded-xl bg-muted p-4">
-      <MonitorIcon className="size-5 shrink-0 self-start text-spark" />
-      <div className="flex-1 basis-56">
-        <h2 className="font-semibold">{isOn ? 'Keep your own copy' : 'Your boards are only in this browser'}</h2>
-        <p className="text-sm text-muted-foreground">
-          {isOn
-            ? 'It holds every board as this browser last showed it.'
-            : 'Clearing its data deletes them. Download a copy of anything that matters.'}
-        </p>
-      </div>
-      <Button disabled={isSaving} onClick={downloadCopy} size="lg" variant="outline">
-        <DownloadSimpleIcon />
-        Download a copy
-      </Button>
-      <p className="basis-full text-sm empty:hidden" role="status">
+    <RowCard
+      action={
+        <Button disabled={isSaving} onClick={downloadCopy} size="lg" variant="outline">
+          <DownloadSimpleIcon />
+          Download a copy
+        </Button>
+      }
+      icon={<MonitorIcon />}
+      title={isOn ? 'Keep your own copy' : 'Your boards are only in this browser'}
+    >
+      <p>
+        {isOn
+          ? 'It holds every board as this browser last showed it.'
+          : 'Clearing its data deletes them. Download a copy of anything that matters.'}
+      </p>
+      <p className="mt-1 text-foreground empty:hidden" role="status">
         {result}
       </p>
-    </section>
+    </RowCard>
   );
 }
 
 export function PlanPage({ account, plan }: { account: ReactNode; plan: ReactNode }) {
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Plan and usage</h1>
+    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <h1 className="mb-2 text-2xl font-semibold tracking-tight">Plan and usage</h1>
       {plan}
-      <section aria-label="Usage this month" className="flex min-h-30 flex-col sm:min-h-24 gap-2.5">
+      <section aria-label="Usage this month" className="flex min-h-42 flex-col gap-2.5 night-card sm:min-h-36">
         <MonthlyUsage />
       </section>
       <BoardCopy />
-      <div className="flex flex-wrap gap-2">{account}</div>
+      <RowCard icon={<UserIcon />} title="Your account">
+        <div className="mt-3 flex flex-wrap gap-2 text-foreground">{account}</div>
+      </RowCard>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { LightningIcon, PencilSimpleIcon, UsersThreeIcon, type Icon } from '@phosphor-icons/react';
 import { cn } from '@thinkix/ui';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { useAccountStore, useSession } from '@/features/account';
@@ -11,6 +12,7 @@ import { FREE_FEATURES, PRO_FEATURES, TEAM_FEATURES } from './included';
 import { ProPrice } from './ProPrice';
 
 interface PlanCardProps {
+  Icon: Icon;
   name: string;
   price: ReactNode;
   purpose: string;
@@ -19,10 +21,13 @@ interface PlanCardProps {
   isMain?: boolean;
 }
 
-function PlanCard({ name, price, purpose, action, features, isMain }: PlanCardProps) {
+function PlanCard({ Icon, name, price, purpose, action, features, isMain }: PlanCardProps) {
   return (
-    <section className={cn('flex flex-col gap-4 rounded-xl bg-card p-6 shadow-float', isMain && 'ring-2 ring-spark')}>
-      <h2 className="font-semibold">{name}</h2>
+    <section className={cn('flex flex-col gap-4 night-card', isMain && 'outline-2 outline-spark')}>
+      <h2 className="flex items-center gap-2 font-semibold">
+        <Icon className="size-5 text-spark" />
+        {name}
+      </h2>
       <div className="md:min-h-24">{price}</div>
       <p className="text-sm text-muted-foreground md:min-h-10">{purpose}</p>
       {action}
@@ -37,9 +42,12 @@ export function PlanCards({ openBoard }: { openBoard: ReactNode }) {
 
   return (
     <div className="flex flex-col items-center gap-6">
-      <BillingSwitch />
-      <div className="grid w-full gap-4 md:grid-cols-3" data-ink-frame>
+      <div className="night-card rounded-lg p-0 [--card:var(--lit)] [--muted:transparent]">
+        <BillingSwitch />
+      </div>
+      <div className="grid w-full gap-4 md:grid-cols-3">
         <PlanCard
+          Icon={PencilSimpleIcon}
           name="Free"
           price={<b className="text-4xl font-semibold tracking-tight">$0</b>}
           purpose="For sketching, sharing and trying the assistant."
@@ -48,6 +56,7 @@ export function PlanCards({ openBoard }: { openBoard: ReactNode }) {
         />
         <PlanCard
           isMain
+          Icon={LightningIcon}
           name="Pro"
           price={<ProPrice />}
           purpose="For people who use Thinkix most days."
@@ -63,6 +72,7 @@ export function PlanCards({ openBoard }: { openBoard: ReactNode }) {
           features={PRO_FEATURES}
         />
         <PlanCard
+          Icon={UsersThreeIcon}
           name="Team"
           price={<b className="text-2xl font-semibold tracking-tight">Coming soon</b>}
           purpose="For a group that shares boards every day."

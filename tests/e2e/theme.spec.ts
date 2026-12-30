@@ -13,6 +13,19 @@ test('paints the saved theme before any app code runs', async ({ page }) => {
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(9, 10, 15)');
 });
 
+test('dialogs on a dark page are dark too, and the board gets its own theme back', async ({ page }) => {
+  const nightBlack = 'rgb(9, 10, 15)';
+  await page.route('**/api/auth/get-session', (route) => route.fulfill({ json: null }));
+  await page.goto('/plan');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByRole('dialog')).toHaveCSS('background-color', 'rgb(24, 27, 38)');
+  await page.keyboard.press('Escape');
+
+  await expect(page.locator('body')).toHaveCSS('background-color', nightBlack);
+  await page.getByRole('link', { name: 'Back to the board' }).click();
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+});
+
 test('a side menu stays open and in reach of a mouse in a narrow window', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.route('**/api/auth/get-session', (route) =>

@@ -1,5 +1,7 @@
 'use client';
 
+import { IdentificationCardIcon } from '@phosphor-icons/react';
+import { RowCard } from '@thinkix/ui/components/ui/page-card';
 import { SupporterBadge, useAccountStore, type ProPlan } from '@/features/account';
 import { formatResetDate } from '@/features/usage/describe-usage';
 import { SupportButton } from '@/features/usage/SupportButton';
@@ -26,15 +28,17 @@ export function CurrentPlan() {
   const pro = useAccountStore((state) => state.support?.pro);
 
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4" data-ink-frame>
-      <div className="flex-1 basis-60">
-        <h2 className="flex items-center gap-2 font-semibold">
+    <RowCard
+      action={<PlanAction isProOpen={isProOpen} source={pro?.source} />}
+      icon={<IdentificationCardIcon />}
+      title={
+        <>
           {pro ? 'Pro' : 'Free'}
           <SupporterBadge />
-        </h2>
-        <p className="text-sm text-muted-foreground">{describePlan(pro, isProOpen)}</p>
-      </div>
-      <PlanAction isProOpen={isProOpen} source={pro?.source} />
-    </section>
+        </>
+      }
+    >
+      <p>{describePlan(pro, isProOpen)}</p>
+    </RowCard>
   );
 }

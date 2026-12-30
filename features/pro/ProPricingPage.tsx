@@ -35,17 +35,16 @@ export function ProPricingPage({ modelName }: { modelName: string }) {
         }
       />
 
-      <p className="text-center text-sm text-muted-foreground">
-        Message counts are for {modelName}, the model Thinkix uses now. Long chats and web searches use more.
-      </p>
-
-      <section aria-label="Questions" className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+      <section aria-label="Questions" className="grid gap-x-10 gap-y-6 night-card sm:p-8 md:grid-cols-2">
         {QUESTIONS.map(([question, answer]) => (
           <div key={question}>
             <h2 className="font-semibold">{question}</h2>
             <p className="text-muted-foreground">{answer}</p>
           </div>
         ))}
+        <p className="text-sm text-muted-foreground md:col-span-2">
+          Message counts are for {modelName}, the model Thinkix uses now. Long chats and web searches use more.
+        </p>
       </section>
 
       <SponsorStrip>From US$2 a month, or once. At US$5 a month you also get Pro.</SponsorStrip>
