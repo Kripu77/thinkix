@@ -75,7 +75,7 @@ async function answerAsGitHub(input: RequestInfo | URL, init: RequestInit = {}):
   if (pathname === '/mcp/readonly') return answerAsToolServer(body, new Headers(init.headers));
   if (pathname === '/user') return Response.json({ login: 'Kripu77' });
   if (pathname === '/user/installations') return Response.json({ installations: [{ id: 1 }, { id: 2 }] });
-  if (pathname.endsWith('/repositories')) return Response.json({ total_count: 3 });
+  if (pathname.endsWith('/repositories')) return Response.json({ total_count: 3, repositories: [{ name: 'thinkix' }] });
   return new Response(null, { status: 404 });
 }
 
@@ -167,6 +167,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     expect(JSON.stringify(await readRow())).not.toContain(givenKey());
     expect(await (await READ(ask(), github)).json()).toEqual({
       count: 6,
+      first: 'thinkix',
       changeUrl: 'https://github.com/apps/thinkix/installations/new',
     });
   });

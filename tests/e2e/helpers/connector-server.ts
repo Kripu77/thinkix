@@ -37,7 +37,7 @@ export async function signIn(page: Page, connections: Connection[] = [], reposit
       return route.fulfill({ json: { url: `${path}?cancelled=github` } });
     }
     if (pathname === '/api/connectors') return route.fulfill({ json: { connections: server.connections } });
-    return route.fulfill({ json: { count: server.repositories, changeUrl: 'https://github.com/apps/thinkix' } });
+    return route.fulfill({ json: { count: server.repositories, first: 'thinkix', changeUrl: 'https://github.com/apps/thinkix' } });
   });
   return server;
 }

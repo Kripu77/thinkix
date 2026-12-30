@@ -12,6 +12,7 @@ export interface Connection {
 
 export interface Repositories {
   count: number;
+  first?: string;
   changeUrl: string;
 }
 

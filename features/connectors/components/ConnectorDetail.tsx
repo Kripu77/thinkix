@@ -1,15 +1,18 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import {
   ArrowSquareOutIcon,
   CaretRightIcon,
+  CheckCircleIcon,
   ClockCountdownIcon,
   EyeIcon,
   FolderSimpleIcon,
 } from '@phosphor-icons/react';
 import { Button, cn, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@thinkix/ui';
 import { useSession } from '@/features/account/account-store';
+import { useAgentStore } from '@/features/agent/agent-store';
 import { UNUSED_DAYS, type Connector } from '../catalog';
 import { readRepositories, type Connection, type Repositories } from '../connector-api';
 import { closeDetail, describeState, endConnection, readDaysLeft, startLogin } from '../connector-store';
@@ -25,18 +28,31 @@ interface DetailProps {
   Description: Part;
 }
 
-const LINE = 'flex min-h-11 w-full items-center gap-2.5 px-3 py-2 text-left';
+const ROW = 'flex min-h-15 w-full items-center gap-3 px-5 py-2.5 text-left';
 
 const formatDay = (date: string) => new Date(date).toLocaleDateString('en-AU', { day: 'numeric', month: 'long' });
 
-function Group({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+function describeChosen(repositories: Repositories | undefined): string {
+  if (!repositories) return 'Checking which you chose';
+  const { count, first } = repositories;
+  if (count === 0) return 'None chosen yet';
+  return count > 1 ? `${first} and ${count - 1} more` : (first ?? '1 chosen');
+}
+
+function RowText({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-1.5">
-      <h3 className="text-xs font-medium text-muted-foreground">{title}</h3>
-      <div className="divide-y rounded-lg border bg-muted/50">{children}</div>
-      {note && <p className="text-xs text-muted-foreground">{note}</p>}
-    </section>
+    <span className="min-w-0 flex-1">
+      <span className="block font-medium">{title}</span>
+      <span className="block text-muted-foreground wrap-anywhere">{children}</span>
+    </span>
   );
+}
+
+const focus = (link: HTMLElement | null) => link?.focus();
+
+function openAssistant(): void {
+  closeDetail();
+  useAgentStore.setState({ isOpen: true });
 }
 
 function useRepositories(accountId: string | undefined, connection: Connection | undefined) {
@@ -114,71 +130,64 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
 
   return (
     <>
-      <div className="flex items-center gap-3 p-5 pr-12 pb-4">
+      <div className="flex items-center gap-3 p-5 pr-12">
         <AppLogo id={id} />
         <div className="min-w-0">
           <Title>{name}</Title>
-          <Description className="truncate">{connection ? describeState(connection, name) : about}</Description>
+          <Description className="flex items-center gap-1.5">
+            {isWorking && <CheckCircleIcon className="size-4 shrink-0 text-success" weight="fill" />}
+            <span className="min-w-0 truncate">{connection ? describeState(connection, name) : about}</span>
+          </Description>
         </div>
       </div>
-      <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto overscroll-contain px-5 pb-5 text-sm">
-        <Group note={heldBy} title="Access">
-          <div className={cn(LINE, 'items-start')}>
-            <EyeIcon className="mt-0.5 size-4 shrink-0" />
-            <p>
-              <span className="font-medium">Read only</span>
-              <span className="block text-muted-foreground">{read}</span>
-            </p>
+      <div className="min-h-0 flex-1 divide-y overflow-y-auto overscroll-contain border-t text-sm">
+        {isWorking && (
+          <div className={ROW}>
+            <FolderSimpleIcon className="size-5 shrink-0 text-muted-foreground" />
+            <RowText title="Repositories">
+              <span role="status">{describeChosen(repositories)}</span>
+            </RowText>
+            {repositories && !needsRepositories && (
+              <Button asChild size="sm" variant="outline">
+                <a href={repositories.changeUrl} rel="noreferrer" target="_blank">
+                  Change
+                  <ArrowSquareOutIcon />
+                </a>
+              </Button>
+            )}
           </div>
-        </Group>
-        <Group title="Connection">
-          {isWorking && (
-            <div className={LINE}>
-              <FolderSimpleIcon className="size-4 shrink-0 text-muted-foreground" />
-              <span className="flex-1">Repositories</span>
-              <span className="text-muted-foreground" role="status">
-                {needsRepositories ? 'None chosen' : repositories && `${repositories.count} chosen`}
-              </span>
-              {repositories && !needsRepositories && (
-                <Button asChild className="-my-1 -mr-1.5" size="icon-sm" variant="ghost">
-                  <a aria-label={`Change on ${name}`} href={repositories.changeUrl} rel="noreferrer" target="_blank">
-                    <ArrowSquareOutIcon />
-                  </a>
-                </Button>
-              )}
-            </div>
-          )}
-          <Collapsible>
-            <CollapsibleTrigger
-              className={cn(LINE, 'group rounded-lg outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring')}
-            >
-              <EyeIcon className="size-4 shrink-0 text-muted-foreground" />
-              <span className="flex-1">Can read</span>
-              <span className="text-muted-foreground">{tools.length} actions</span>
-              <CaretRightIcon className="size-3.5 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-90" />
-            </CollapsibleTrigger>
-            <CollapsibleContent>
-              <ul className="gap-4 pr-3 pb-3 pl-9.5 text-muted-foreground sm:columns-2">
-                {tools.map(({ name: tool, title, action }) => {
-                  const Icon = ACTION_ICONS[action];
-                  return (
-                    <li className="flex items-center gap-2 py-0.5" key={tool}>
-                      <Icon className="size-3.5 shrink-0" />
-                      {title}
-                    </li>
-                  );
-                })}
-              </ul>
-            </CollapsibleContent>
-          </Collapsible>
-          <div className={LINE}>
-            <ClockCountdownIcon className="size-4 shrink-0 text-muted-foreground" />
-            <span className="flex-1">Ends</span>
-            <span className={isWorking && readDaysLeft(connection) ? 'text-warning' : 'text-muted-foreground'}>
-              {isWorking ? `${formatDay(connection.endsAt)} if not used` : `After ${UNUSED_DAYS} days without use`}
+        )}
+        <Collapsible>
+          <CollapsibleTrigger
+            className={cn(ROW, 'group outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset')}
+          >
+            <EyeIcon className="size-5 shrink-0 text-muted-foreground" />
+            <RowText title="Read only">{read}</RowText>
+            <CaretRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-90" />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <ul className="gap-4 pr-5 pb-4 pl-13 text-muted-foreground sm:columns-2">
+              {tools.map(({ name: tool, title, action }) => {
+                const Icon = ACTION_ICONS[action];
+                return (
+                  <li className="flex items-center gap-2 py-0.5" key={tool}>
+                    <Icon className="size-3.5 shrink-0" />
+                    {title}
+                  </li>
+                );
+              })}
+            </ul>
+          </CollapsibleContent>
+        </Collapsible>
+        <div className={ROW}>
+          <ClockCountdownIcon className="size-5 shrink-0 text-muted-foreground" />
+          <RowText title="Ends by itself">
+            <span className={cn(isWorking && readDaysLeft(connection) && 'text-warning')}>
+              {isWorking ? `On ${formatDay(connection.endsAt)}, unless you use it` : `After ${UNUSED_DAYS} days without use`}
             </span>
-          </div>
-        </Group>
+          </RowText>
+        </div>
+        {!isWorking && <p className="px-5 py-3 text-xs text-muted-foreground">{heldBy}</p>}
       </div>
       <div className="flex items-center gap-2 border-t px-5 py-3">
         {isWorking && (
@@ -188,7 +197,7 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
         )}
         <span className="flex-1" />
         {!isWorking && (
-          <Button disabled={isLeaving} onClick={() => void leave()}>
+          <Button autoFocus disabled={isLeaving} onClick={() => void leave()}>
             {connection ? 'Connect again' : `Continue to ${name}`}
           </Button>
         )}
@@ -200,8 +209,10 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
           </Button>
         )}
         {isWorking && !needsRepositories && (
-          <Button onClick={closeDetail} variant="outline">
-            Done
+          <Button asChild>
+            <Link href={`/${location.search}`} onClick={openAssistant} ref={focus}>
+              Ask the assistant
+            </Link>
           </Button>
         )}
       </div>
