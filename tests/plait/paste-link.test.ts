@@ -59,6 +59,18 @@ it.each([
   expect(read(board, board.children[0])).toEqual({ words, url: undefined });
 });
 
+it('undoes later work without the title of an earlier link', async () => {
+  const board = await renderBoard([box('')], [withTextShown, addLinkPaste]);
+  pick(board, board.children[0]);
+  await paste(board);
+  await act(async () => Transforms.insertNode(board, { ...box('B'), id: 'later' }, [1]));
+  await arrive();
+  await act(async () => board.undo());
+  expect(board.children).toHaveLength(2);
+  await act(async () => board.undo());
+  expect(board.children.map((element) => read(board, element))).toEqual([{ words: 'example.com', url: URL }]);
+});
+
 it('leaves words that changed before the title came', async () => {
   const board = await renderBoard([box('')], [withTextShown, addLinkPaste]);
   pick(board, board.children[0]);
