@@ -15,12 +15,14 @@ export function listBoards({ boards, currentBoardId }: CommandContext): CommandR
   });
 }
 
+export const trimSlashes = (path: string) => path.replace(/^\/+|\/+$/g, '').trim();
+
 export function resolveBoard<Board extends BoardDirectory>(
   commandName: string,
   args: string[],
   boards: Board[],
 ): { board: Board } | { error: CommandResult } {
-  const reference = args.join(' ').trim().replace(/^\/+|\/+$/g, '');
+  const reference = trimSlashes(args.join(' '));
   if (!reference) return { error: fail(`${commandName}: board name is required`) };
 
   const idMatch = boards.find(({ id }) => id === reference);

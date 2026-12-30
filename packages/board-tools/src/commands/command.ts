@@ -43,6 +43,7 @@ export interface CommandContext {
   readImage?: (board: PlaitBoard, url: string) => Promise<string>;
   onBoardSwitch?: (boardId: string) => Promise<BoardHandle | null> | BoardHandle | null;
   onBoardCreate?: (name: string) => Promise<BoardHandle> | BoardHandle;
+  onBoardRename?: (boardId: string, name: string) => Promise<void>;
   confirmBoardDelete?: (board: BoardDirectory) => Promise<boolean>;
   onBoardDelete?: (boardId: string) => Promise<BoardDeleteResult | null> | BoardDeleteResult | null;
 }
@@ -54,6 +55,7 @@ export interface CommandResult {
   summary?: string;
   nextBoard?: BoardHandle;
   deletedBoardId?: string;
+  renamedBoard?: { id: string; name: string };
   persistBoard?: boolean;
   images?: string[];
 }

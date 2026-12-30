@@ -35,6 +35,7 @@ Navigation:
 
 Board operations:
   mkdir <name>    create a new board and switch into it
+  mv "/Old name/" "/New name/"    rename a board
   rmdir <name>    delete a board by unique name or id, except the last remaining board. The person is asked to agree each time, so run it alone and do not ask first
 
 Element operations:

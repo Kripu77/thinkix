@@ -412,6 +412,16 @@ describe('command chains', () => {
     expect(output.text).toContain('could not be saved');
   });
 
+  it('renames a board, and never guesses between two with one name', async () => {
+    const onBoardRename = vi.fn(async () => {});
+    const boards = ['one', 'two', 'plan'].map((id) => ({ id, name: id === 'plan' ? 'Plan' : 'Twin', elementCount: 0 }));
+    const output = await run('mv /Plan/ "/Q1 plan/" && ls / ; mv Twin Other ; mv plan /', createTestBoard(), { boards, onBoardRename });
+    expect(output.text).toContain('Renamed /Plan/ to /Q1 plan/');
+    expect(output.text).toMatch(/\/Q1 plan\/ .*\n[\s\S]*multiple boards match this name/);
+    expect(output.text).toContain('needs a name');
+    expect(onBoardRename.mock.calls).toEqual([['plan', 'Q1 plan']]);
+  });
+
   it('switches to a board whose unquoted name contains a space', async () => {
     const onBoardSwitch = vi.fn(async () => null);
     await run('cd My Plan', createTestBoard(), {

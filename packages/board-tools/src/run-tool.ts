@@ -155,6 +155,11 @@ export async function executeRun(
       const { deletedBoardId } = result;
       boards = boards.filter(({ id }) => id !== deletedBoardId);
     }
+    if (result.renamedBoard) {
+      const { renamedBoard } = result;
+      boards = boards.map((entry) => (entry.id === renamedBoard.id ? { ...entry, ...renamedBoard } : entry));
+      if (boardId === renamedBoard.id) boardName = renamedBoard.name;
+    }
     syncCurrentBoard();
 
     if (result.persistBoard) changeCount++;
