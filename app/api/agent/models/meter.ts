@@ -1,7 +1,7 @@
 import type { LanguageModelMiddleware } from 'ai';
 import { addTokens, findPrice, NO_TOKENS, priceTokens, SEARCH, type TokenCounts } from './prices';
 import type { AgentModel } from './registry';
-import { estimateTokens, estimateUsage, readClaudeUsage, type CallUsage } from './usage';
+import { countBytes, estimatePrompt, estimateTokens, estimateUsage, readClaudeUsage, type CallUsage } from './usage';
 
 export interface StepRecord {
   step: number;
@@ -23,7 +23,11 @@ type StreamPart = Awaited<ReturnType<WrapStream>>['stream'] extends ReadableStre
 
 const REFUSED: CallUsage[] = [{ kind: 'model', tokens: NO_TOKENS }];
 
-const countBytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
+const findImages = (prompt: Parameters<WrapStream>[0]['params']['prompt']) =>
+  prompt
+    .flatMap((message) => (message.role === 'tool' ? message.content : []))
+    .flatMap((part) => (part.type === 'tool-result' && part.output.type === 'content' ? part.output.value : []))
+    .flatMap((item) => (item.type === 'file' && item.data.type === 'data' ? item.data.data : []));
 
 export function createMeter(model: AgentModel, onStep: OnStep) {
   const steps: ('model' | 'search')[] = [];
@@ -48,7 +52,7 @@ export function createMeter(model: AgentModel, onStep: OnStep) {
     const outcomes: StepRecord['outcome'][] = [];
 
     const estimate = () => {
-      const prompt = estimateTokens(countBytes([params.prompt, params.tools]));
+      const prompt = estimatePrompt(countBytes([params.prompt, params.tools]), findImages(params.prompt));
       const outputBytes = outputSizes.reduce((total, size) => total + size, 0);
       return estimateUsage(starts.at(-1), Math.min(prompt, model.summariseAtTokens), estimateTokens(outputBytes));
     };
