@@ -7,6 +7,7 @@ import { Button } from '@thinkix/ui';
 import { LogoMark } from '@thinkix/ui/components/ui/loading-logo';
 import { Note, PageCard } from '@thinkix/ui/components/ui/page-card';
 import { useAccountName, useSession } from '@/features/account';
+import { useIsProOpen } from '@/features/pro/pro-open';
 import { shareWithAgents } from '../agents-store';
 import { describeRequest, readAppName, sendAnswer, type AgentRequest } from '../consent';
 import { AppIcon, findApp } from './AppIcon';
@@ -29,6 +30,7 @@ const Ability = ({ Icon, children }: { Icon: Icon; children: ReactNode }) => (
 
 function RequestCard({ request, email }: { request: AgentRequest; email: string }) {
   const { canEdit } = request;
+  const isProOpen = useIsProOpen();
   const personName = useAccountName();
   const [appName, setAppName] = useState<string>();
   const [state, setState] = useState<'asking' | 'sending' | 'done' | 'failed'>('asking');
@@ -90,7 +92,8 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
       )}
       <ul className="grid gap-2.5 text-sm">
         <Ability Icon={canEdit ? PencilSimpleIcon : EyeIcon}>
-          {canEdit ? 'Read and change' : 'Read'} every board you share, now or later, with its comments and pictures
+          {canEdit ? 'Read and change' : 'Read'} every board you share{isProOpen && ', and every private board you sync on Pro'}, now or
+          later, with its pictures and the comments on shared boards
         </Ability>
         {canEdit && <Ability Icon={PlusIcon}>Make new boards for you</Ability>}
         <Ability Icon={LockSimpleIcon}>It can’t see boards that are only in your browser, or boards other people shared with you</Ability>

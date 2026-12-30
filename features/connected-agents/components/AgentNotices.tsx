@@ -30,7 +30,7 @@ export function AgentNotices({ roomId }: { roomId: string }) {
       icon: <AgentAvatar address={appAddress} />,
       description: describeChange(lastChange),
       duration: 10_000,
-      cancel: { label: <><ArrowUUpLeftIcon /> Undo</>, onClick: () => void undoChange(roomId, id) },
+      cancel: { label: <><ArrowUUpLeftIcon /> Undo</>, onClick: () => void undoChange({ roomId }, id) },
       action: touched.length > 0 && {
         label: <><EyeIcon /> Show me</>,
         onClick: (click) => {
