@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlaitElement } from '@plait/core';
-import type { BoardDto, MetadataDto } from './db';
+import type { BoardDto, MetadataDto, SyncDocDto, SyncMarkDto } from './db';
 
 const { mockDb } = vi.hoisted(() => {
   const createTable = <T extends object>(key: keyof T) => {
@@ -8,6 +8,7 @@ const { mockDb } = vi.hoisted(() => {
     return {
       rows,
       toArray: async () => [...rows.values()],
+      count: async () => rows.size,
       get: async (id: unknown) => rows.get(id),
       add: async (row: T) => void rows.set(row[key], row),
       put: async (row: T) => void rows.set(row[key], row),
@@ -28,6 +29,8 @@ const { mockDb } = vi.hoisted(() => {
       open: async () => {},
       boards: createTable<BoardDto>('id'),
       metadata: createTable<MetadataDto>('key'),
+      syncMarks: createTable<SyncMarkDto>('boardId'),
+      syncDocs: createTable<SyncDocDto>('boardId'),
       comments: { where: () => ({ delete: async () => 0 }) },
       transaction: (_mode: string, ...tablesAndRun: unknown[]) => {
         const result = queue.then(tablesAndRun.at(-1) as () => Promise<unknown>);

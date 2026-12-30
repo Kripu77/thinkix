@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import {
   CaretDownIcon,
   CheckIcon,
+  CloudArrowDownIcon,
   LayoutIcon,
   PencilSimpleIcon,
   PlusIcon,
@@ -25,8 +26,11 @@ import {
   PopoverTrigger,
   Separator,
 } from '@thinkix/ui';
-import { useBoardStore, type BoardMetadata } from '@thinkix/storage';
+import { useBoardStore, type BoardMetadata, type SyncProblem } from '@thinkix/storage';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
+import { useSyncStore } from '@/features/sync/sync-store';
+import { useSyncing } from '@/features/sync/use-syncing';
+import { describeDeletion, describeProblem } from '@/features/sync/words';
 import { THEME } from '@/shared/constants';
 import posthog from 'posthog-js';
 
@@ -38,6 +42,15 @@ interface BoardSwitcherProps {
   onDeleteBoard: (id: string) => void;
   onRenameBoard: (id: string, name: string) => void;
   loading?: boolean;
+}
+
+function SyncProblemNote({ name, problem }: { name: string; problem?: SyncProblem }) {
+  if (!problem) return null;
+  return (
+    <span className="shrink-0 text-xs text-muted-foreground" title={describeProblem(problem, name)}>
+      Not synced
+    </span>
+  );
 }
 
 export function BoardSwitcher({
@@ -57,6 +70,10 @@ export function BoardSwitcher({
   const [boardName, setBoardName] = useState('');
   const [boardToDelete, setBoardToDelete] = useState<BoardMetadata | null>(null);
   const hasSaveError = useBoardStore((state) => state.saveStatus === 'error');
+
+  const { isOn, local, marks } = useSyncing();
+  const cloudBoards = useSyncStore((state) => state.cloudBoards);
+  const findMark = (id?: string) => marks.find(({ boardId }) => boardId === id);
 
   const currentBoard = boards.find((b) => b.id === currentBoardId);
 
@@ -164,6 +181,7 @@ export function BoardSwitcher({
                         }}
                       >
                         <span className="truncate">{board.name}</span>
+                        <SyncProblemNote name={board.name} problem={isOn ? findMark(board.id)?.problem : undefined} />
                         {board.id === currentBoardId && (
                           <CheckIcon className="ml-auto" />
                         )}
@@ -195,6 +213,22 @@ export function BoardSwitcher({
                   )}
                 </div>
               ))}
+              {isOn &&
+                cloudBoards.map((board) => (
+                  <Button
+                    key={board.id}
+                    variant="ghost"
+                    className="w-full justify-start px-2 font-normal max-sm:h-9"
+                    title="On another device. Open it here."
+                    onClick={() => {
+                      setIsOpen(false);
+                      void import('@/features/sync/sync-boards').then(({ openCloudBoard }) => openCloudBoard(board));
+                    }}
+                  >
+                    <span className="truncate">{board.name || 'Untitled'}</span>
+                    <CloudArrowDownIcon aria-label="On another device" className="ml-auto text-muted-foreground" />
+                  </Button>
+                ))}
               <Separator className="my-1" />
               <Button
                 variant="ghost"
@@ -257,7 +291,7 @@ export function BoardSwitcher({
           <DialogHeader>
             <DialogTitle>Delete “{boardToDelete?.name}”?</DialogTitle>
             <DialogDescription>
-              The board and everything on it will be permanently deleted.
+              {describeDeletion(findMark(boardToDelete?.id), local?.accountId)}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

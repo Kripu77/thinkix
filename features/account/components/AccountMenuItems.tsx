@@ -12,6 +12,8 @@ import {
 } from '@thinkix/ui';
 import { SPONSORS_URL } from '@/shared/constants';
 import { signOut, useAccountStore, useSession } from '../account-store';
+import { useSyncStore } from '@/features/sync/sync-store';
+import { useSyncing } from '@/features/sync/use-syncing';
 import { SupporterBadge } from './SupporterBadge';
 
 const handleSignOut = () =>
@@ -21,7 +23,12 @@ const handleSignOut = () =>
 
 export function AccountMenuItems() {
   const session = useSession();
+  const hasSyncedBoards = useSyncing().ownMarks.some(({ isDeleted }) => !isDeleted);
   const openSignIn = useAccountStore((state) => state.openSignIn);
+  const startSignOut = () => {
+    if (hasSyncedBoards) useSyncStore.setState({ isSigningOut: true });
+    else void handleSignOut();
+  };
   const accountName = session.status === 'signed-in' ? session.name || session.email : 'Account';
 
   return (
@@ -61,7 +68,7 @@ export function AccountMenuItems() {
           {session.status === 'signed-in' && (
             <>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => void handleSignOut()}>Sign out</DropdownMenuItem>
+              <DropdownMenuItem onSelect={startSignOut}>Sign out</DropdownMenuItem>
             </>
           )}
         </DropdownMenuSubContent>

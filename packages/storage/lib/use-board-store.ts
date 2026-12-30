@@ -1,24 +1,28 @@
 'use client';
 
-import Dexie from 'dexie';
 import { create } from 'zustand';
+import { ThemeColorMode, type PlaitElement, type PlaitTheme } from '@plait/core';
+import {
+  createEmptyBoard,
+  createFreeName,
+  deleteRoomDatabases,
+  detachRooms,
+  findRooms,
+  getRoomDatabaseName,
+  removeBoardRows,
+  roomKey,
+  type Board,
+} from './board-rows';
 import { db, type BoardDto } from './db';
-import { ThemeColorMode, type PlaitElement, type PlaitTheme, type Viewport } from '@plait/core';
+import { markSaved, readSyncAccount, recordSave } from './synced-boards';
+
+export { getRoomDatabaseName };
+export type { Board };
 
 export interface BoardMetadata {
   id: string;
   name: string;
   elementCount: number;
-  createdAt: number;
-  updatedAt: number;
-}
-
-export interface Board {
-  id: string;
-  name: string;
-  elements: PlaitElement[];
-  viewport: Viewport;
-  theme: PlaitTheme;
   createdAt: number;
   updatedAt: number;
 }
@@ -52,60 +56,40 @@ interface BoardActions {
   renameBoard: (id: string, name: string) => Promise<void>;
   saveBoard: (board: BoardContent, editedInRoomId?: string) => Promise<boolean>;
   updateBoardTheme: (id: string, theme: PlaitTheme) => Promise<void>;
+  refreshBoards: () => Promise<void>;
 }
 
 type BoardStore = BoardState & BoardActions;
 
-const ROOM_KEY_PREFIX = 'room:';
-const roomKey = (roomId: string) => ROOM_KEY_PREFIX + roomId;
-
-export const getRoomDatabaseName = (roomId: string) => `thinkix-room-${roomId}`;
-
-function createSharedBoardName(boards: BoardDto[]): string {
-  const names = new Set(boards.map(({ name }) => name));
-  let name = 'Shared board';
-  for (let number = 2; names.has(name); number++) name = `Shared board ${number}`;
-  return name;
-}
+const BOARD_TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.syncDocs];
 
 async function saveContent(
   { id, ...content }: BoardContent & { updatedAt: number },
   roomId: string | undefined,
 ): Promise<void> {
-  await db.transaction('rw', db.boards, db.metadata, async () => {
-    const [stored, metadata] = await Promise.all([db.boards.get(id), db.metadata.toArray()]);
+  const isSaved = await db.transaction('rw', BOARD_TABLES, async () => {
+    const [stored, rooms] = await Promise.all([db.boards.get(id), findRooms(id)]);
     if (!stored) throw new Error('The board no longer exists');
 
-    const rooms = metadata.filter(
-      ({ key, value, isDetached }) => value === id && key.startsWith(ROOM_KEY_PREFIX) && !isDetached,
-    );
     const openKey = roomId && roomKey(roomId);
-    if (openKey && !rooms.some(({ key }) => key === openKey)) return;
+    if (openKey && !rooms.some(({ key, isDetached }) => key === openKey && !isDetached)) return false;
 
-    const closedRooms = rooms.filter(({ key, isUnfilled }) => !isUnfilled && key !== openKey);
-    const isDetached =
-      closedRooms.length > 0 &&
-      content.elements !== undefined &&
-      JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
-    await Promise.all([
-      db.boards.put({ ...stored, ...content }),
-      isDetached && db.metadata.bulkPut(closedRooms.map((room) => ({ ...room, isDetached }))),
-    ]);
+    await db.boards.put({ ...stored, ...content });
+    await recordSave(stored, content);
+    const isEdited = rooms.length > 0 && content.elements && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
+    if (isEdited) await detachRooms(id, openKey);
+    return true;
   });
+  if (isSaved && content.elements) markSaved(id, content.elements, content.theme);
 }
 
-function createEmptyBoard(name: string): Board {
-  const now = Date.now();
-  return {
-    id: crypto.randomUUID(),
-    name,
-    elements: [],
-    viewport: { zoom: 1 },
-    theme: { themeColorMode: ThemeColorMode.default },
-    createdAt: now,
-    updatedAt: now,
-  };
-}
+const updateRow = (id: string, changes: Partial<BoardDto> & { updatedAt: number }) =>
+  db.transaction('rw', BOARD_TABLES, async () => {
+    const stored = await db.boards.get(id);
+    if (!stored) return;
+    await db.boards.put({ ...stored, ...changes });
+    await recordSave(stored, changes);
+  });
 
 function mapBoardDtoToBoard(boardDto: BoardDto): Board {
   return {
@@ -122,6 +106,11 @@ export async function loadBoards(): Promise<Board[]> {
 function toBoardMetadata({ id, name, elements, createdAt, updatedAt }: BoardDto): BoardMetadata {
   return { id, name, elementCount: elements.length, createdAt, updatedAt };
 }
+
+const addToList = (boards: BoardMetadata[], added: BoardDto) => [
+  ...boards.filter(({ id }) => id !== added.id),
+  toBoardMetadata(added),
+];
 
 function applyBoardChanges(
   { boards, currentBoard }: BoardState,
@@ -186,7 +175,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     await db.metadata.put({ key: 'activeBoardId', value: newBoard.id });
 
     set((state) => ({
-      boards: [...state.boards, toBoardMetadata(newBoard)],
+      boards: addToList(state.boards, newBoard),
       currentBoard: newBoard,
     }));
     return newBoard;
@@ -218,14 +207,14 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
       const linked = link && !link.isDetached && (await db.boards.get(link.value));
       if (linked) return { roomBoard: linked, isUnfilled: link.isUnfilled === true };
 
-      const newBoard = createEmptyBoard(createSharedBoardName(await db.boards.toArray()));
+      const newBoard = createEmptyBoard(await createFreeName('Shared board'));
       await db.boards.add(newBoard);
-      await db.metadata.put({ key: roomKey(roomId), value: newBoard.id });
+      await db.metadata.put({ key: roomKey(roomId), value: newBoard.id, isJoined: true });
       return { roomBoard: newBoard, isUnfilled: false };
     });
 
     if (!get().boards.some(({ id }) => id === roomBoard.id)) {
-      set((state) => ({ boards: [...state.boards, toBoardMetadata(roomBoard)] }));
+      set((state) => ({ boards: addToList(state.boards, roomBoard) }));
     }
     if (get().currentBoard?.id !== roomBoard.id) await get().switchBoard(roomBoard.id);
     return { boardId: roomBoard.id, isUnfilled };
@@ -243,26 +232,20 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
       }
     }
 
-    const links = await db.transaction('rw', db.boards, db.metadata, db.comments, async () => {
-      const metadata = await db.metadata.toArray();
-      const roomLinks = metadata.filter(({ key, value }) => value === id && key.startsWith(ROOM_KEY_PREFIX));
-      await Promise.all([
-        db.boards.delete(id),
-        db.metadata.bulkDelete(roomLinks.map(({ key }) => key)),
-        db.comments.where({ boardId: id }).delete(),
-      ]);
+    const links = await db.transaction('rw', BOARD_TABLES, async () => {
+      const mark = await db.syncMarks.get(id);
+      const roomLinks = await removeBoardRows(id);
+      if (mark && mark.accountId === (await readSyncAccount())) await db.syncMarks.put({ ...mark, isDeleted: true });
       return roomLinks;
     });
-    for (const { key } of links) {
-      void Dexie.delete(getRoomDatabaseName(key.slice(ROOM_KEY_PREFIX.length))).catch(() => {});
-    }
+    deleteRoomDatabases(links);
     set((state) => ({ boards: state.boards.filter((board) => board.id !== id) }));
     return get().currentBoard;
   },
 
   renameBoard: async (id, name) => {
     const changes = { name, updatedAt: Date.now() };
-    await db.boards.update(id, changes);
+    await updateRow(id, changes);
     set((state) => applyBoardChanges(state, id, changes));
   },
 
@@ -285,7 +268,18 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
   updateBoardTheme: async (id, theme) => {
     const changes = { theme, updatedAt: Date.now() };
-    await db.boards.update(id, changes);
+    await updateRow(id, changes);
     set((state) => applyBoardChanges(state, id, changes));
+  },
+
+  refreshBoards: async () => {
+    const boards = (await db.boards.toArray()).map(toBoardMetadata);
+    set(({ boards: before, currentBoard }) => {
+      const open = before.find(({ id }) => id === currentBoard?.id);
+      const found = boards.find(({ id }) => id === open?.id);
+      if (open && !found) boards.push(open);
+      const isRenamed = currentBoard && found && found.name !== currentBoard.name;
+      return { boards, currentBoard: isRenamed ? { ...currentBoard, name: found.name } : currentBoard };
+    });
   },
 }));

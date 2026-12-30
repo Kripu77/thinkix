@@ -19,7 +19,7 @@ interface Support {
 
 export type Session =
   | { status: 'loading' | 'off' | 'guest' }
-  | { status: 'signed-in'; name: string; email: string };
+  | { status: 'signed-in'; id: string; name: string; email: string };
 
 interface AccountStore {
   session: Session;
@@ -66,9 +66,9 @@ async function readSession(): Promise<Session> {
   const response = await fetch('/api/auth/get-session', { cache: 'no-store' });
   if (response.status === 204) return { status: 'off' };
   if (!response.ok) throw new Error('The session could not be read.');
-  const found: { user: { name: string; email: string } } | null = await response.json();
+  const found: { user: { id: string; name: string; email: string } } | null = await response.json();
   if (!found) return { status: 'guest' };
-  return { status: 'signed-in', name: found.user.name, email: found.user.email };
+  return { status: 'signed-in', id: found.user.id, name: found.user.name, email: found.user.email };
 }
 
 function askForSession(): void {
@@ -80,8 +80,14 @@ export function loadSession(): void {
   if (!useAccountStore.getState().hasAskedForSession) askForSession();
 }
 
-function refreshSession(): void {
+export function refreshSession(): void {
   if (document.visibilityState !== 'hidden') askForSession();
+}
+
+export async function confirmSession(): Promise<Session | undefined> {
+  const session = await readSession().catch(() => undefined);
+  if (session) setSession(session);
+  return session;
 }
 
 export function useSession(): Session {

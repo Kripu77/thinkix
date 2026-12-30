@@ -12,14 +12,14 @@ import {
 } from '@thinkix/ui/components/ui/drawer';
 import { getReturnFocus, useTemplateStore } from '../template-store';
 import { useTemplateChoice } from '../use-template-choice';
-import { TemplateList, TemplatePreview, VersionToggle } from './TemplateParts';
+import { TemplateList, TemplateOptions, TemplatePreview } from './TemplateParts';
 
 function DrawerGallery() {
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [isTyping, setIsTyping] = useState(false);
   const choice = useTemplateChoice({ isPaused: isTyping });
-  const { about, actionLabel, applyTemplate, choose, elements, id, isPending, template, title, version } = choice;
+  const { about, actionLabel, applyTemplate, canApply, choose, id, isPending, own, template, title, version } = choice;
 
   useEffect(() => {
     if (!isTyping) listRef.current?.querySelector('[aria-selected=true]')?.scrollIntoView({ block: 'nearest' });
@@ -66,11 +66,11 @@ function DrawerGallery() {
             </DrawerDescription>
           </>
         )}
-        <TemplateList onSelect={() => searchRef.current?.blur()} ref={listRef} version={version} />
+        <TemplateList onSelect={() => searchRef.current?.blur()} own={own} ref={listRef} version={version} />
         {!isTyping && (
           <div className="flex gap-3 border-t p-3">
-            <VersionToggle {...choice} />
-            <Button className="h-12 flex-1" disabled={!elements} onClick={applyTemplate}>
+            <TemplateOptions {...choice} />
+            <Button className="h-12 flex-1" disabled={!canApply} onClick={applyTemplate}>
               {actionLabel}
             </Button>
           </div>

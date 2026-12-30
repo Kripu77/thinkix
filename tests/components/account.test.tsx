@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
-import { AccountMenuItems, SignInDialog, useAccountStore } from '@/features/account';
+import { SignInDialog, useAccountStore } from '@/features/account';
+import { AccountMenuItems } from '@/features/account/components/AccountMenuItems';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { DropdownMenu, DropdownMenuContent, Toaster } from '@thinkix/ui';
 
