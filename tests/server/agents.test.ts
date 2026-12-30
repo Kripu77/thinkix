@@ -377,6 +377,24 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     expect((await undo(createRequest('/api/agents/undo', { roomId, changeId: change.id }))).status).toBe(404);
   });
 
+  it('can still undo the change before a save that was refused', async () => {
+    const { cookie, token } = await logIn();
+    const { roomId, doc } = await share(cookie, [shape('a'), shape('b')]);
+    const { call } = await connect(token);
+    const readLast = async () => (await (await readLastChange(createRequest('/api/agents/last-change', { roomId }))).json()).change;
+
+    await call('run', { board: 'Plan', command: 'rm a' });
+    const kept = await readLast();
+    liveblocks.isRefusingSaves = true;
+    const refused = await call('run', { board: 'Plan', command: 'rm b' });
+    liveblocks.isRefusingSaves = false;
+
+    expect(refused).toMatchObject({ isError: true, text: expect.stringContaining('Nothing was saved') });
+    expect(await readLast()).toEqual(kept);
+    await undo(createRequest('/api/agents/undo', { roomId, changeId: kept.id }));
+    expect(idsOf(doc)).toEqual(['a', 'b']);
+  });
+
   it('forgets everything when the account goes, and asks guests to sign in', async () => {
     const { cookie } = await logIn();
     await share(cookie, [shape('a')]);

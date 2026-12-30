@@ -43,6 +43,9 @@ export function compare(before: BoardElement[], after: BoardElement[]): ItemChan
   return [...touched, ...added.map((element) => ({ id: element.id, wrote: fingerprint(element) }))];
 }
 
+const store = (redis: Redis, place: Place, change: LastChange) =>
+  redis.set(toKey(place), change, { ex: KEPT_SECONDS - Math.floor((Date.now() - change.at) / 1000) });
+
 export async function keepChange(redis: Redis, place: Place, author: Author, items: ItemChange[]): Promise<LastChange> {
   const count = (matches: (item: ItemChange) => boolean) => items.filter(matches).length;
   const change: LastChange = {
@@ -57,12 +60,14 @@ export async function keepChange(redis: Redis, place: Place, author: Author, ite
   if (Buffer.byteLength(JSON.stringify(change)) > MAX_CHANGE_BYTES) {
     throw new AgentRefusal('This change is too big to undo later, so nothing was saved. Do it in smaller parts.', 413);
   }
-  await redis.set(toKey(place), change, { ex: KEPT_SECONDS });
+  await store(redis, place, change);
   return change;
 }
 
 export const readChange = (redis: Redis, place: Place) => redis.get<LastChange>(toKey(place));
 export const dropChange = (redis: Redis, place: Place) => redis.del(toKey(place));
+export const putBackChange = (redis: Redis, place: Place, change: LastChange | null) =>
+  change ? store(redis, place, change) : dropChange(redis, place);
 
 export function revert(current: BoardElement[], { items }: LastChange) {
   const changes = new Map(items.map((item) => [item.id, item]));

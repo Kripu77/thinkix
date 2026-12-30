@@ -32,6 +32,7 @@ export class FakeRedis {
 }
 
 export class FakeLiveblocks {
+  isRefusingSaves = false;
   rooms = new Map<string, Y.Doc>();
   events: Record<string, unknown>[] = [];
   presence: Record<string, unknown>[] = [];
@@ -42,6 +43,7 @@ export class FakeLiveblocks {
     const room = this.rooms.get(roomId);
     if (!room) return Response.json({ message: `Room ${roomId} not found` }, { status: 404 });
     if (path === 'ydoc-binary') return new Response(Y.encodeStateAsUpdate(room) as BodyInit);
+    if (path === 'ydoc' && this.isRefusingSaves) return Response.json({ message: 'Too many requests' }, { status: 429 });
     if (path === 'ydoc') Y.applyUpdate(room, new Uint8Array(await request.arrayBuffer()));
     if (path === 'presence') this.presence.push(await request.json());
     if (path === 'broadcast_event') this.events.push(await request.json());

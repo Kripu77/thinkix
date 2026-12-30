@@ -3,7 +3,7 @@ import { Liveblocks, LiveblocksError } from '@liveblocks/node';
 import type { AgentChange } from '@thinkix/collaboration/agent-change';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
 import type { AgentBoard } from './agent-boards';
-import { AgentRefusal, logFailure } from './refusal';
+import { AgentRefusal, logFailure, SaveRefused } from './refusal';
 
 const PRESENCE_SECONDS = 30;
 const NEVER_OPENED = 'This board has nothing in it online yet. Ask the person to open it once in Thinkix, then try again.';
@@ -46,7 +46,13 @@ export function openRoom(roomId: string): Place {
       if (doc.isEmpty) throw new AgentRefusal(NEVER_OPENED, 404);
       return doc;
     },
-    save: (update) => liveblocks.sendYjsBinaryUpdate(roomId, update),
+    async save(update) {
+      await liveblocks.sendYjsBinaryUpdate(roomId, update).catch((error: unknown) => {
+        // After a 5xx or a timeout the change may still have been saved.
+        if (error instanceof LiveblocksError && error.status < 500) throw new SaveRefused();
+        throw error;
+      });
+    },
     async announce({ id, name, appName }, { cursor, ...change }) {
       const event = { type: 'agent-changed', appName, ...change } satisfies AgentChange;
       const sent = await Promise.allSettled([

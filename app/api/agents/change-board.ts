@@ -8,9 +8,9 @@ import type { BoardElement } from '@thinkix/collaboration';
 import type { BoardDoc } from '@thinkix/collaboration/board-doc';
 import * as Y from 'yjs';
 import { connectRedis, redisPrefix } from '../redis';
-import { compare, dropChange, keepChange, readChange, revert } from './last-change';
+import { compare, dropChange, keepChange, putBackChange, readChange, revert } from './last-change';
 import type { Author, Place } from './place';
-import { AgentRefusal, logFailure } from './refusal';
+import { AgentRefusal, logFailure, SaveRefused } from './refusal';
 
 const MAX_ELEMENTS = 5000;
 const MAX_DELETIONS = 50;
@@ -77,8 +77,14 @@ export async function changeBoard(place: Place, author: Author, change: Change):
     if (items.length === 0) return output;
 
     checkSize(before, after);
+    const previous = await readChange(redis, place);
     const { id: changeId, changedCount, removedCount } = await keepChange(redis, place, author, items);
-    await saveTo(place, doc, after);
+    try {
+      await saveTo(place, doc, after);
+    } catch (error) {
+      if (error instanceof SaveRefused) await putBackChange(redis, place, previous);
+      throw error;
+    }
 
     const touched = new Set(items.map(({ id }) => id));
     const added = items.filter((item) => !item.before).map(({ id }) => id);
