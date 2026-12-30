@@ -23,8 +23,8 @@ export const PRIVACY_TEXT = [
   {
     heading: 'When you ask the assistant',
     paragraphs: [
-      'Your message, the chat so far, the parts of your board it needs, and your local date and time zone go to Anthropic, which writes the reply. Anthropic doesn’t train its models on them, and normally deletes them within 30 days.',
-      'If the assistant searches the web, the search goes to Exa. Exa may use searches to improve its own products.',
+      'Your message, the chat so far, the parts of your board it needs, and your local date and time zone go to Anthropic, which writes the reply. Anthropic doesn’t train its models on them. It deletes them within 30 days at the latest, unless the law or a breach of its rules means it must keep them longer.',
+      'If the assistant searches the web, the search goes to Exa. Exa may use searches to train its own models, so don’t ask it to look up anything private.',
       'We hold a copy of each reply for about five minutes after it ends, so a reload doesn’t lose it. We don’t store what you wrote.',
       'If you dictate, your browser turns speech into text, and some browsers send the sound to their maker to do it. We never receive the sound.',
     ],
@@ -40,13 +40,7 @@ export const PRIVACY_TEXT = [
     heading: 'What we count',
     paragraphs: [
       'For your usage limit we record when each reply ran, its size and what it cost, but not what it said. Guests are counted with a random number in a cookie. Your network address is scrambled before we count with it, and that count is deleted within two days.',
-      'PostHog tells us which tools people use, which pages are slow and what breaks. It gets no board text, and room links are removed first. It uses a cookie that lasts up to a year.',
-    ],
-  },
-  {
-    heading: 'Who else handles data',
-    paragraphs: [
-      'Vercel runs the site and keeps request logs, which include network addresses. Neon stores accounts and usage in the United States. Upstash holds short-lived counts and replies. Each of these companies may handle data outside your country.',
+      'PostHog tells us which tools people use, which pages are slow and what breaks. It also records replays of how people move around Thinkix, with text and pictures hidden. Room links are removed first. It uses a cookie that lasts up to a year.',
     ],
   },
   {
@@ -58,7 +52,17 @@ export const PRIVACY_TEXT = [
   {
     heading: 'Questions',
     paragraphs: [
-      'Open an issue at github.com/Kripu77/thinkix/issues. Issues are public, so leave out anything private.',
+      'Thinkix is run by [YOUR NAME]. For anything private, including your account or your data, email [YOUR EMAIL]. For bugs and ideas, open an issue at github.com/Kripu77/thinkix/issues. Issues are public.',
     ],
   },
+];
+
+export const SUBPROCESSORS = [
+  { name: 'Anthropic', gets: 'Messages and board content you send to the assistant', policy: 'https://www.anthropic.com/legal/privacy' },
+  { name: 'Exa', gets: 'Web searches the assistant makes', policy: 'https://exa.ai/privacy-policy' },
+  { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
+  { name: 'Neon', gets: 'Accounts and usage records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
+  { name: 'PostHog', gets: 'Which tools are used, page speed, errors, and replays with text and pictures hidden', policy: 'https://posthog.com/privacy' },
+  { name: 'Upstash', gets: 'Short-lived replies and usage counts', policy: 'https://upstash.com/trust/privacy.pdf' },
+  { name: 'Vercel', gets: 'Every request to the site, with its network address', policy: 'https://vercel.com/legal/privacy-notice' },
 ];
