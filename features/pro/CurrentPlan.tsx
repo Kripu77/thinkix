@@ -26,7 +26,7 @@ export function CurrentPlan() {
   const pro = useAccountStore((state) => state.support?.pro);
 
   return (
-    <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4">
+    <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4" data-ink-frame>
       <div className="flex-1 basis-60">
         <h2 className="flex items-center gap-2 font-semibold">
           {pro ? 'Pro' : 'Free'}

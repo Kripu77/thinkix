@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ConnectGitHub, DeleteAccount, SignInButton } from '@/features/account';
+import { Backdrop } from '@/features/backdrop';
 import { CurrentPlan } from '@/features/pro/CurrentPlan';
 import { CloudSync, SyncCard } from '@/features/sync';
 import { PlanPage } from '@/features/usage/PlanPage';
@@ -10,6 +11,7 @@ export const metadata: Metadata = { title: 'Plan and usage · Thinkix' };
 export default function Plan() {
   return (
     <SitePage>
+      <Backdrop />
       <PlanPage
         plan={
           <>
