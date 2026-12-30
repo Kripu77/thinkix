@@ -29,6 +29,7 @@ import { withStickyNote } from '../plugins/with-sticky-note';
 import { isHanddrawn, markHanddrawn, withHanddrawn } from '../plugins/handdrawn-mode';
 import { withSafeInsert } from '../plugins/with-safe-insert';
 import { withToolSync } from '../plugins/with-tool-sync';
+import { withTouch } from '../plugins/with-touch';
 import { withGrid } from '../grid';
 import { useBoardState } from '../hooks/use-board-state';
 import { DRAWING_TOOLS } from '@/shared/constants';
@@ -96,6 +97,7 @@ const createPlugins = (
   withBoardFocus,
   withToolSync,
   withSafeInsert,
+  withTouch,
 ];
 
 function RemoteSyncHandler({

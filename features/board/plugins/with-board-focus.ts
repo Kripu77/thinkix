@@ -2,6 +2,11 @@ import { isKeyHotkey } from 'is-hotkey';
 import { isResizing } from '@plait/common';
 import { PlaitHistoryBoard, deleteTemporaryElements, getTemporaryRef, type PlaitBoard } from '@plait/core';
 
+export function dropPendingSelection(board: PlaitBoard): void {
+  clearTimeout(getTemporaryRef(board)?.timeoutId);
+  deleteTemporaryElements(board);
+}
+
 export function withBoardFocus(board: PlaitBoard): PlaitBoard {
   const { pointerMove, pointerUp, keyDown, deleteFragment } = board;
   board.pointerUp = (event) => {
@@ -22,8 +27,7 @@ export function withBoardFocus(board: PlaitBoard): PlaitBoard {
   };
 
   board.deleteFragment = (elements) => {
-    clearTimeout(getTemporaryRef(board)?.timeoutId);
-    deleteTemporaryElements(board);
+    dropPendingSelection(board);
     deleteFragment(elements);
   };
   return board;
