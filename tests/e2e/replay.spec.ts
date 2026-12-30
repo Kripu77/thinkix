@@ -5,6 +5,7 @@ import { drag, elementCount, openBoard, pickTool } from './utils';
 
 const PICTURE = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 const KEY = 'phc_test';
+const QUESTION = { question: 'Who first?', options: [{ label: 'Globex' }, { label: 'Initech' }] };
 const REMOTE_CONFIG = { sessionRecording: { endpoint: '/s/' }, supportedCompression: ['gzip-js'] };
 
 const isGzip = (text: string) => text.startsWith('\x1f\x8b');
@@ -18,7 +19,7 @@ const readReplay = (body: Buffer) =>
     ),
   );
 
-test('a session replay has no pictures, drawings, names or room ids', async ({ page }) => {
+test('a session replay has no pictures, drawings, names, answers or room ids', async ({ page }) => {
   const replays: string[] = [];
   await page.addInitScript((key) => {
     Object.assign(window, { process: { env: { NEXT_PUBLIC_POSTHOG_KEY: key } } });
@@ -41,7 +42,11 @@ test('a session replay has no pictures, drawings, names or room ids', async ({ p
   await page.route('**/api/agent', (route) =>
     route.request().method() === 'GET'
       ? route.fulfill({ json: { isConfigured: true } })
-      : fulfillUIMessageStream(route, [{ type: 'start' }, { type: 'finish', finishReason: 'stop' }]),
+      : fulfillUIMessageStream(route, [
+          { type: 'start' },
+          { type: 'tool-input-available', input: { questions: [QUESTION] }, toolCallId: 'ask', toolName: 'ask' },
+          { type: 'finish', finishReason: 'tool-calls' },
+        ]),
   );
 
   await openBoard(page);
@@ -63,6 +68,7 @@ test('a session replay has no pictures, drawings, names or room ids', async ({ p
   await page.getByTestId('agent-toggle').click();
   await page.getByRole('textbox', { name: 'Message Thinkix' }).fill('Salary plan');
   await page.keyboard.press('Enter');
+  await page.getByRole('radio', { name: 'Globex' }).check();
   await page.getByRole('button', { name: 'Past chats' }).click();
   await expect(page.getByRole('button', { name: 'Delete Salary plan' })).toBeAttached();
   await expect.poll(() => replays.join()).toContain('Search chats');
@@ -70,6 +76,6 @@ test('a session replay has no pictures, drawings, names or room ids', async ({ p
   await page.getByRole('heading', { name: 'Plan and usage' }).click();
   await expect.poll(() => replays.join()).toContain('Usage this month');
 
-  const secrets = [PICTURE, '"class":"board-host-svg"', 'Acme takeover', 'Salary plan', 'secret-room'];
+  const secrets = [PICTURE, '"class":"board-host-svg"', 'Acme takeover', 'Salary plan', 'Globex', 'secret-room'];
   expect(secrets.filter((secret) => replays.join().includes(secret))).toEqual([]);
 });
