@@ -120,11 +120,11 @@ function serializeGeometry(element: PlaitElement, detail: Detail): string {
 
   const formatting = detail === 'full' ? getTextFormatting(element) : '';
   const text = getElementText(element);
-  return `${category}:${element.id}${alias}${text && ` "${text}"`}${getPlace(element, detail)}${stickyColor}${formatting}`;
+  return `${category}:${element.id}${alias}${text && ` ${JSON.stringify(text)}`}${getPlace(element, detail)}${stickyColor}${formatting}`;
 }
 
 const getMindLabel = (element: PlaitElement) =>
-  `"${getElementText(element) || 'Untitled'}"${getImageUrl(element) ? ' with an image' : ''}`;
+  `${JSON.stringify(getElementText(element) || 'Untitled')}${getImageUrl(element) ? ' with an image' : ''}`;
 
 function serializeMindBranches(children: PlaitElement[] = [], depth = 2): string[] {
   return children.flatMap((child) => [
@@ -163,7 +163,7 @@ export function serializeElement(
   if (isFrame(element)) {
     const { x, y, width, height } = getFrameRect(element);
     const size = ` at ${Math.round(x)},${Math.round(y)} size ${Math.round(width)}x${Math.round(height)}`;
-    return `frame:${element.id} "${element.name}"${detail === 'full' ? size : ''}`;
+    return `frame:${element.id} ${JSON.stringify(element.name)}${detail === 'full' ? size : ''}`;
   }
 
   switch (getElementCategory(element)) {
@@ -173,7 +173,7 @@ export function serializeElement(
       const { sourceId, targetId } = resolveLineEnds(element, allElements);
       const ends = sourceId && targetId ? `id:${sourceId} -> id:${targetId}` : '(unconnected)';
       const label = getElementText(element);
-      return `line:${element.id}${label && ` "${label}"`} ${ends}${annotations}`;
+      return `line:${element.id}${label && ` ${JSON.stringify(label)}`} ${ends}${annotations}`;
     }
     default:
       return `${element.type}:${element.id}${getPlace(element, detail)}${annotations}`;
@@ -192,7 +192,7 @@ function getHeading({ element, parts }: Part): string {
 }
 
 function getRow({ row, inside }: Part): string {
-  return row && row !== inside?.row ? ` row:"${getElementName(row.element)}"` : '';
+  return row && row !== inside?.row ? ` row:${JSON.stringify(getElementName(row.element))}` : '';
 }
 
 export function serializeOutline(elements: PlaitElement[]): string {
@@ -225,6 +225,6 @@ export function serializeWithPlace(
     if (!part?.inside) return serialized;
     const { inside } = part;
     const heading = getHeading(inside);
-    return `${serialized}\n  in ${getElementCategory(inside.element)}:${inside.element.id}${heading && ` "${heading}"`}`;
+    return `${serialized}\n  in ${getElementCategory(inside.element)}:${inside.element.id}${heading && ` ${JSON.stringify(heading)}`}`;
   });
 }

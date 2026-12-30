@@ -162,7 +162,7 @@ Examples:
         }
         updates = { ...updates, ...update };
       }
-      changes.push(key === 'text' ? `text="${value}"` : `${key}=${value}`);
+      changes.push(key === 'text' ? `text=${JSON.stringify(value)}` : `${key}=${value}`);
     }
 
     if (changes.length === 0) {

@@ -33,6 +33,6 @@ Example:
     const id = idCreator();
     insertFrame(board, { id, name: name.trim(), points: getFitPoints(board, items) });
     settleFrame(board, id);
-    return succeed(`Created frame:${id} "${name.trim()}"`, { summary: `Made the frame “${name.trim()}”`, persistBoard: true });
+    return succeed(`Created frame:${id} ${JSON.stringify(name.trim())}`, { summary: `Made the frame “${name.trim()}”`, persistBoard: true });
   },
 };

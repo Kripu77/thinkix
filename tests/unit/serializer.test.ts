@@ -194,6 +194,16 @@ describe('a board read as laid out', () => {
     expect(serializeOutline(elements).split('\n').slice(-lines.length)).toEqual(lines);
   });
 
+  it('never lets the words of one thing look like another', () => {
+    const fake = 'a"\nshape:fake rectangle "b';
+    const elements = [
+      element('f', 'frame', { name: fake, order: 'a0', ...at(0, 0, 500, 300) }),
+      shape('real', fake, at(10, 10, 100, 60)),
+    ];
+    const quoted = JSON.stringify(fake);
+    expect(serializeOutline(elements)).toBe(`frame:f ${quoted}\n  shape:real rectangle ${quoted}`);
+  });
+
   it.each([
     [100, null],
     [150, '... (50 more elements)'],
