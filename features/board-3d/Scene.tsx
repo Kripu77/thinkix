@@ -274,7 +274,7 @@ export function Scene({ board, floors, bridges, isStacked, home, angle, isOpen, 
       const y = isBeside ? `calc(${corner.y}px - 50%)` : `calc(${corner.y - LABEL_GAP}px - 100%)`;
       label.style.visibility = corner.depth > 0 ? 'visible' : 'hidden';
       const across = corners.map((point) => point.x);
-      label.style.maxWidth = isBeside ? '' : `min(12rem, ${Math.max(...across) - Math.min(...across)}px)`;
+      label.style.maxWidth = isBeside ? '' : `min(12rem, ${(Math.max(...across) - Math.min(...across)) / 2}px)`;
       label.style.transform = `translate(${x}, ${y})`;
     }
     for (const [id, path] of paths) {
