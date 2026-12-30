@@ -105,7 +105,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
           </>
         }
         topRight={
-          <div className={cn(THEME.toolbar.container, 'compact:p-0')} data-testid="top-right-bar">
+          <div className={cn(THEME.toolbar.container, 'compact:p-0 max-[359px]:[&_button]:min-w-9')} data-testid="top-right-bar">
             <ToolbarButton
               className="w-auto min-w-9 px-2"
               data-testid="agent-toggle"

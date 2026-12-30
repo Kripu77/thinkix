@@ -13,7 +13,7 @@ export function BoardLayoutSlots({ topLeft, topCenter, topRight, bottomLeft }: B
       <div className="pointer-events-none absolute inset-4 z-[60] flex items-start gap-2 @max-2xl:gap-0 compact:inset-2 compact:gap-2">
         <div className="flex flex-1 compact:min-w-0">
           <div
-            className="pointer-events-auto flex items-center gap-2 @max-[1200px]:absolute @max-[1200px]:bottom-0 @max-[1200px]:left-0 compact:static compact:min-w-0 compact:*:min-w-11 compact:*:shrink"
+            className="pointer-events-auto flex items-center gap-2 @max-[1200px]:absolute @max-[1200px]:bottom-0 @max-[1200px]:left-0 compact:static compact:min-w-0 compact:*:min-w-11 compact:*:shrink compact:*:overflow-hidden"
             data-moves-with-pane
           >
             {topLeft}
