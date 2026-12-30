@@ -7,6 +7,7 @@ for (const name of DIAGRAMS) {
   test(`puts the ${name} example on the board as shapes whose text fits`, async ({ page }) => {
     await openBoard(page);
     await openAppMenu(page);
+    await page.getByTestId('app-menu-file-trigger').click();
     await page.getByTestId('app-menu-import-mermaid').click();
     const dialog = page.getByRole('dialog');
     await dialog.getByRole('combobox').click();

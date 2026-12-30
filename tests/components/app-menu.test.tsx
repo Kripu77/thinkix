@@ -80,7 +80,9 @@ describe('AppMenu', () => {
   });
 
   it('opens the sponsors page in a new tab, leaving the board open', async () => {
-    await userEvent.setup().click(screen.getByTestId('app-menu-button'));
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId('app-menu-button'));
+    await user.click(await screen.findByTestId('app-menu-account-trigger'));
     const link = await screen.findByRole('menuitem', { name: 'Support Thinkix' });
     expect(link).toHaveAttribute('href', 'https://github.com/sponsors/Kripu77');
     expect(link).toHaveAttribute('target', '_blank');
