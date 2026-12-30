@@ -34,7 +34,7 @@ const { redis, calls } = vi.hoisted(() => ({
 }));
 
 vi.mock('@/app/api/allowance', () => ({ clearPerson: vi.fn() }));
-vi.mock('@/app/api/redis', () => ({ connectRedis: () => redis.current, redisPrefix: (kind: string) => kind }));
+vi.mock('@/app/api/redis', () => ({ connectRedis: () => redis.current, isRedisConfigured: () => true, redisPrefix: (kind: string) => kind }));
 vi.mock('@upstash/ratelimit', () => ({
   Ratelimit: class {
     static fixedWindow = (amount: number) => amount;
@@ -190,7 +190,6 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     vi.stubEnv('BETTER_AUTH_URL', ORIGIN);
     vi.stubEnv('LIVEBLOCKS_SECRET_KEY', 'sk_test');
     for (const name of ['GITHUB_CLIENT_ID', 'GITHUB_CLIENT_SECRET', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET']) vi.stubEnv(name, name);
-    vi.stubEnv('MCP_OPEN', 'true');
     vi.stubGlobal('fetch', answerOutside);
   });
 
@@ -675,14 +674,14 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     }
   });
 
-  it('is not there until it is open', async () => {
-    vi.stubEnv('MCP_OPEN', '');
+  it('is not there until the server is set up', async () => {
+    vi.stubEnv('LIVEBLOCKS_SECRET_KEY', '');
     const responses = [
       await mcp(createRequest('/api/mcp', {})),
       await wellKnown(createRequest('/.well-known/oauth-protected-resource/api/mcp')),
       await status(createRequest('/api/agents')),
     ];
-    vi.stubEnv('MCP_OPEN', 'true');
+    vi.stubEnv('LIVEBLOCKS_SECRET_KEY', 'sk_test');
     expect(responses.map((response) => response.status)).toEqual([404, 404, 404]);
   });
 });

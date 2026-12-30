@@ -104,9 +104,8 @@ cp .env.example .env.local
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | Pro payments through Stripe. The second one checks that a payment event really came from Stripe. |
 | `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`, `STRIPE_PORTAL_CONFIGURATION` | Ids of the two Pro prices and the billing page. `bun scripts/set-up-stripe.ts` creates them once and prints them. |
 | `PRO_OPEN` | `true` sells Pro and gives it to people who pay. Leave it empty to keep Pro hidden. It is read when the app is built. |
-| `MCP_OPEN` | `true` lets people connect their own agents at `/api/mcp`. It also needs sign-in, Redis and `LIVEBLOCKS_SECRET_KEY`. Leave it empty to keep it hidden. It is read when the app is built. |
 | `VISITOR_SECRET` | Signs the cookie that identifies a visitor. In production, the assistant and shared boards both need one of at least 32 characters (`openssl rand -base64 32`). If you change it, every visitor counts as a new one. |
-| `LIVEBLOCKS_SECRET_KEY` | Turns on shared boards. |
+| `LIVEBLOCKS_SECRET_KEY` | Turns on shared boards. With sign-in and Redis, it also lets people connect their own agents at `/api/mcp`. The menu item is decided when the app is built. |
 | `EXA_API_KEY` | Lets the assistant search the web. |
 | `NEXT_PUBLIC_POSTHOG_KEY` | Turns on PostHog analytics. |
 
