@@ -6,6 +6,7 @@ import { TooltipProvider } from '@thinkix/ui';
 import { BoardProvider, useBoardState } from '@/features/board/hooks/use-board-state';
 import { CollaborativeBoard, ShareDialog, showShareProblem, useRoomSession } from '@/features/collaboration';
 import { useBoardStore } from '@/features/storage';
+import { CloudSync } from '@/features/sync';
 import { countCommentsToShare } from '@thinkix/storage';
 import { BoardLayout } from './board-layout';
 import { LoadingScreen } from './loading-screen';
@@ -51,6 +52,7 @@ function BoardApp() {
         onOpenChange={setIsShareOpen}
         onShare={startRoom}
       />
+      <CloudSync />
     </CollaborativeBoard>
   );
 }

@@ -42,6 +42,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/account` | Sign-in dialog, the account's menu items and account deletion. |
 | `features/usage` | The usage meter, and the plan and pricing pages. |
 | `features/pro` | Prices, the Pro dialog, and what happens after someone pays. |
+| `features/sync` | Sends synced boards to the account and brings them back: the offer, sign-out and the state on the plan page. `packages/storage/lib/synced-boards.ts` keeps each board's Yjs document and mark beside its row. |
 | `features/backdrop` | The moving ink behind the cards on the plan and pricing pages. It frames whatever carries `data-ink-frame`. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | System prompt, tool schemas, web search. |
@@ -65,6 +66,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
   3. The newest message: local time, city, board and selection.
 - **A chat keeps its model.** Once there is a second model, a chat stays on the one it started with, because caches and thinking belong to one model.
 - **A tool call acts once.** A reply is read again from its start after a reload, so `onToolCall` claims each call in the saved chat before it acts. A drawing is the exception: its ids come from the call, so it finds the shapes it already put down.
+- **A synced board is three rows**: the board, its document and its mark, written in one Dexie transaction. Anything that saves a board goes through `recordSave`, or its work never syncs. Work goes only to the account named on the mark, and only while `syncAccount` is the person signed in.
 - **Screen and board positions** convert through `toBoardPoint` and `toClientPoint` in `packages/plait-utils`. They read the DOM; the stored viewport lags behind panning.
 - **Controls come from shadcn.** Reuse `packages/ui` first, install a missing one from shadcn, and build by hand only when shadcn has nothing that fits.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.

@@ -13,6 +13,8 @@ export {
   useChats,
 } from './chats';
 export type { Chat, ChatSummary } from './chats';
+export { deleteOwnTemplate, restoreOwnTemplate, saveOwnTemplate, useOwnTemplates } from './templates';
+export type { OwnTemplate } from './templates';
 export {
   addWaitingComment,
   assignCommentsToRoom,
@@ -25,4 +27,29 @@ export {
   useWaitingComments,
 } from './waiting-comments';
 export type { WaitingComment } from './waiting-comments';
-export type { ToolRun } from './db';
+export {
+  createSyncedDoc,
+  declineSyncing,
+  forgetAccount,
+  forgetDeletion,
+  keepDeletedBoard,
+  listUnsentNames,
+  listUnsyncedBoards,
+  openSyncedDoc,
+  readDocToSend,
+  readMarks,
+  readSyncAccount,
+  rememberCanvas,
+  removeSentBoard,
+  saveAnswer,
+  saveCloudBoard,
+  saveProblem,
+  startSyncing,
+  stopSyncing,
+  useLocalSync,
+  useSyncDocId,
+  watchBoardNames,
+  watchSyncedDoc,
+} from './synced-boards';
+export type { Answer, LocalSync, SyncMark } from './synced-boards';
+export type { SyncProblem, ToolRun } from './db';

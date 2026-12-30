@@ -34,7 +34,7 @@ import { useBoardState } from '../hooks/use-board-state';
 import { DRAWING_TOOLS } from '@/shared/constants';
 import { ReleaseElements } from './ReleaseElements';
 import { useCommentMode } from '@/features/comments';
-import { useAutoSave } from '@/features/storage';
+import { useAutoSave, useSyncedCanvas } from '@/features/storage';
 import { PencilModeIndicator } from './PencilModeIndicator';
 import type { Board as StorageBoard } from '@thinkix/storage';
 import { useOptionalSyncBus, type BoardElement, validateBoardElements, logger } from '@thinkix/collaboration';
@@ -175,6 +175,7 @@ function BoardCanvasInner({
     board: board,
     enabled: !!boardData,
   });
+  useSyncedCanvas(board);
 
   useEffect(() => {
     if (!board) return;

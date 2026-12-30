@@ -39,6 +39,7 @@ function createSyncBus() {
 }
 
 type SyncBusContextValue = ReturnType<typeof createSyncBus>;
+export type SyncBus = SyncBusContextValue['syncBus'];
 
 const SyncBusContext = createContext<SyncBusContextValue | null>(null);
 
