@@ -1,15 +1,24 @@
 import { randomUUID } from 'node:crypto';
-import { and, eq, inArray, lte, min, sql } from 'drizzle-orm';
+import { and, eq, gt, lte, min, sql } from 'drizzle-orm';
 import { addAmounts, type StepRecord } from '../agent/models';
 import { RUNNING_SECONDS } from '../agent/reply-store';
 import { aiHolds, aiLedger, aiUsage } from '../db/ai-schema';
 import { user } from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
 import { MONTHLY_LIMITS } from './limits';
-import { findMonth } from './month';
+import { findMonth, type Month } from './month';
 
 export type Plan = 'guest' | 'free' | 'pro';
-export type Person = { plan: 'guest'; id: string } | { plan: 'free' | 'pro'; id: string; since: Date };
+interface Member {
+  id: string;
+  userId: string;
+  since: Date;
+}
+
+export type Person =
+  | { plan: 'guest'; id: string }
+  | ({ plan: 'free' } & Member)
+  | ({ plan: 'pro'; name: string; paidUntil?: Date } & Member);
 
 export interface Allowance {
   plan: Plan;
@@ -38,6 +47,26 @@ const toAllowance = ({ plan, used, endsAt }: Usage) => ({
   used,
   resetsAt: endsAt,
 });
+
+async function findRunningMonth(queries: Queries, person: Person, now: Date): Promise<Month | undefined> {
+  const [running] = await queries
+    .select({ startsAt: aiUsage.startsAt, endsAt: aiUsage.endsAt })
+    .from(aiUsage)
+    .where(and(eq(aiUsage.personId, person.id), eq(aiUsage.plan, person.plan), gt(aiUsage.endsAt, now)))
+    .orderBy(aiUsage.startsAt)
+    .limit(1);
+  if (running) return running;
+  const start = await findStart(queries, person);
+  return start && findMonth(start, stayInPaidMonth(person, now));
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Months reset at midnight, so the paid time runs into one more.
+function stayInPaidMonth(person: Person, now: Date): Date {
+  if (person.plan !== 'pro' || !person.paidUntil) return now;
+  return new Date(Math.min(now.getTime(), person.paidUntil.getTime() - DAY_MS));
+}
 
 async function findStart(queries: Queries, person: Person): Promise<Date | undefined> {
   if (person.plan !== 'guest') return person.since;
@@ -68,11 +97,11 @@ async function closeRequest(requestId: string): Promise<void> {
 export async function openRequest(person: Person, need: bigint): Promise<OpenResult> {
   return connectDatabase().transaction(async (tx) => {
     if (person.plan !== 'guest') {
-      const [found] = await tx.select({ id: user.id }).from(user).where(eq(user.id, person.id)).for('key share');
+      const [found] = await tx.select({ id: user.id }).from(user).where(eq(user.id, person.userId)).for('key share');
       if (!found) throw new Error('The account was deleted.');
     }
     const now = new Date();
-    const month = findMonth((await findStart(tx, person)) ?? now, now);
+    const month = (await findRunningMonth(tx, person, now)) ?? findMonth(now, now);
     // Setting used to itself locks the row, new or not.
     const [usage] = await tx
       .insert(aiUsage)
@@ -111,10 +140,10 @@ export async function openRequest(person: Person, need: bigint): Promise<OpenRes
 export async function readAllowance(person: Person): Promise<Allowance> {
   const database = connectDatabase();
   const unused = { plan: person.plan, limit: MONTHLY_LIMITS[person.plan], used: 0n };
-  const start = await findStart(database, person);
-  if (!start) return unused;
+  const month = await findRunningMonth(database, person, new Date());
+  if (!month) return unused;
 
-  const { startsAt, endsAt } = findMonth(start, new Date());
+  const { startsAt, endsAt } = month;
   const [usage] = await database
     .select()
     .from(aiUsage)
@@ -126,5 +155,5 @@ export async function clearPerson(userId: string): Promise<void> {
   await connectDatabase()
     .update(aiUsage)
     .set({ personId: null })
-    .where(and(eq(aiUsage.personId, userId), inArray(aiUsage.plan, ['free', 'pro'])));
+    .where(and(eq(aiUsage.personId, userId), eq(aiUsage.plan, 'free')));
 }

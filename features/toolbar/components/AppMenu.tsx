@@ -34,7 +34,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  toast,
 } from '@thinkix/ui';
+import { saveOwnTemplate } from '@thinkix/storage';
 import {
   saveBoardToFile,
   loadBoardFromFile,
@@ -51,7 +53,10 @@ import {
   type BoardElement,
   logger,
 } from '@thinkix/collaboration';
-import { AccountMenuItems, SignInDialog } from '@/features/account';
+import { SignInDialog } from '@/features/account';
+import { AccountMenuItems } from '@/features/account/components/AccountMenuItems';
+import { useIsProOpen } from '@/features/pro/pro-open';
+import { ProSetup } from '@/features/pro/ProSetup';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { COMMAND_KEYS, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteView } from './CommandPalette';
@@ -88,6 +93,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const collaborationContext = useOptionalYjsCollaboration();
   const currentBoard = useBoardStore((state) => state.currentBoard);
   const createBoard = useBoardStore((state) => state.createBoard);
+  const isProOpen = useIsProOpen();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [palette, setPalette] = useState<PaletteView>({ isOpen: false, page: null, search: '' });
   const [isOpen, setIsOpen] = useState(false);
@@ -136,6 +142,14 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       if (await saveBoardToFile(board, boardName)) {
         posthog.capture('board_file_saved', { element_count: board.children.length });
       }
+    });
+
+  const handleSaveTemplate = () =>
+    runTask('Failed to save the template', async () => {
+      const name = currentBoard?.name ?? 'My template';
+      await saveOwnTemplate(name, board.children);
+      toast.success(`Saved “${name}” as a template`, { description: 'Find it under Yours in Templates, in this browser.' });
+      posthog.capture('template_saved', { element_count: board.children.length });
     });
 
   const handleExport = (format: ImageFormat, transparent = false) =>
@@ -239,6 +253,11 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               <DropdownMenuItem data-testid="app-menu-save-file" onSelect={handleSaveFile} shortcut={COMMAND_KEYS.save}>
                 Save file
               </DropdownMenuItem>
+              {isProOpen && (
+                <DropdownMenuItem disabled={board.children.length === 0} onSelect={handleSaveTemplate}>
+                  Save as a template
+                </DropdownMenuItem>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 data-testid="app-menu-import-markdown"
@@ -337,6 +356,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
       </DropdownMenu>
 
       <SignInDialog />
+      <ProSetup />
 
       <CommandPalette commands={commands} view={palette} onViewChange={setPalette} />
 

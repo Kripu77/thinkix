@@ -1,0 +1,422 @@
+{
+  "app/api/agent/reply-store.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "features/agent/components/AgentPane.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/agent/drawing/board-drawing.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/agent/drawing/drawing-field.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/agent/drawing/elk.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/agent/drawing/graph-layout.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/agent/drawing/layout.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "features/agent/hooks/use-agent-chat.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/agent/tools/arrange.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "features/agent/tools/chain-parser.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/agent/tools/commands/patch.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/agent/tools/connection-graph.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "features/agent/tools/outline.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/agent/tools/placement.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "features/agent/tools/run-tool.ts": {
+    "no-restricted-syntax": {
+      "count": 9
+    }
+  },
+  "features/agent/tools/serializer.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/board/components/BoardCanvas.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/board/grid/grid-plugin.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/board/hooks/use-mermaid-elements.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/board/plugins/add-text-renderer.tsx": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "features/board/plugins/handdrawn-mode/helpers.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/board/plugins/handdrawn-mode/patches.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/board/plugins/render-component.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/board/plugins/scribble/with-scribble-draw.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/board/plugins/sticky-note-component.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/board/plugins/with-eraser.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/board/plugins/with-mind-resize.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/board/plugins/with-sticky-note.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "features/board/plugins/with-tool-sync.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/board/utils/theme-elements.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "features/collaboration/hooks/use-room-session.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/comments/components/BoardComments.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "features/comments/use-sending.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "features/frames/list/FrameThumbnail.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/frames/plugin/with-frame-clipboard.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/frames/plugin/with-frame-draw.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "features/frames/plugin/with-frame-members.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "features/present/Audience.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/present/present-store.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/present/use-is-idle.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "features/present/use-talk-view.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "features/storage/hooks/use-auto-save.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "features/templates/use-template-choice.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/collaboration/src/comments/assistant-comments.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/collaboration/src/hooks/use-remote-cursors.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/collaboration/src/hooks/use-shared-cursor.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/collaboration/src/hooks/use-shared-laser.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/collaboration/tests/board-sync.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/collaboration/tests/cursors.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/collaboration/tests/remote-change.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "packages/file-utils/src/board-file.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/mermaid-to-thinkix/src/elements.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "packages/mermaid-to-thinkix/src/graph.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/mermaid-to-thinkix/src/measure.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/mermaid-to-thinkix/src/render.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/mermaid-to-thinkix/src/sequence.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/plait-utils/tests/frames.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/shared/src/grid.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "packages/storage/lib/use-board-store.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "packages/thinkix-dsl/src/parser.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "scripts/coverage-summary.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "scripts/demo/record.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/components/app-menu.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/components/board-toolbars.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/e2e/agent-pane.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 6
+    }
+  },
+  "tests/e2e/board.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "tests/e2e/comments.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/e2e/helpers/liveblocks.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/e2e/helpers/reply-server.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "tests/e2e/helpers/shared-room.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "tests/e2e/resume-reply.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/e2e/templates.spec.ts": {
+    "no-restricted-syntax": {
+      "count": 5
+    }
+  },
+  "tests/plait/frame-command.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/plait/render-board.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/plait/talk-view.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/unit/agent-route.test.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
+  "tests/unit/board-drawing.test.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "tests/unit/board-export.test.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "tests/unit/board-plugins.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/unit/comments-folder.test.ts": {
+    "no-restricted-syntax": {
+      "count": 2
+    }
+  },
+  "tests/unit/grid.test.ts": {
+    "no-restricted-syntax": {
+      "count": 4
+    }
+  },
+  "tests/unit/prompt-input.test.tsx": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/unit/reply-store.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  },
+  "tests/unit/sticky-note.test.ts": {
+    "no-restricted-syntax": {
+      "count": 1
+    }
+  }
+}

@@ -286,7 +286,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('/api/agent with a monthly allow
 
     const id = randomUUID();
     await connectDatabase().insert(user).values({ id, name: 'Sam', email: `${id}@example.com` });
-    getPerson.mockReturnValue({ plan: 'free', id, since: new Date() });
+    getPerson.mockReturnValue({ plan: 'free', id, userId: id, since: new Date() });
     await (await send()).text();
     await settle();
     expect(store.get(address)).toBe(400_000_000);

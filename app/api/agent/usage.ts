@@ -12,16 +12,23 @@ export function toUsage({ plan, limit, used, resetsAt }: Allowance, isLongChat?:
     usedShare: Number(used) / Number(limit),
     messagesLeft: Number(left / MODEL.typicalMessageCost),
     isLongChat,
-    resetsAt: resetsAt?.getTime(),
+    resetsAt: resetsAt && resetsAt > new Date() ? resetsAt.getTime() : undefined,
   };
 }
 
-export async function readUsage(request: Request, visitorId: string): Promise<AssistantUsage | undefined> {
-  if (!isDatabaseConfigured()) return undefined;
+function readCity({ headers }: Request): string {
+  const city = decodeURIComponent(headers.get('x-vercel-ip-city') ?? '');
+  return [city, headers.get('x-vercel-ip-country')].filter(Boolean).join(', ');
+}
+
+export async function readStatus(request: Request, visitorId: string): Promise<{ usage?: AssistantUsage; city?: string }> {
+  if (!isDatabaseConfigured()) return {};
   try {
-    return toUsage(await readAllowance(await readPerson(request, visitorId)));
+    const person = await readPerson(request, visitorId);
+    const usage = toUsage(await readAllowance(person));
+    return person.plan === 'pro' ? { usage, city: readCity(request) || undefined } : { usage };
   } catch (error) {
     console.error('[agent] usage', hideValues(error));
-    return undefined;
+    return {};
   }
 }

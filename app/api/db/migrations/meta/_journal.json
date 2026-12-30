@@ -22,6 +22,27 @@
       "when": 1798543358113,
       "tag": "0002_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798545957875,
+      "tag": "0003_sponsors",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798547657254,
+      "tag": "0004_stripe",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798549233909,
+      "tag": "0005_sync_boards",
+      "breakpoints": true
     }
   ]
 }

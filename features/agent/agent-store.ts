@@ -9,6 +9,7 @@ interface AgentStore {
   speech: 'off' | 'listening' | 'unheard';
   model?: { name: string };
   usage?: AssistantUsage;
+  city?: string;
   toggle: () => void;
   close: () => void;
   askAbout: (ids: string[]) => void;
@@ -32,12 +33,13 @@ export function forgetLongChat(): void {
 }
 
 export async function readAgentConfig(signal?: AbortSignal): Promise<void> {
+  useAgentStore.setState({ city: undefined });
   try {
     const response = await fetch('/api/agent', { cache: 'no-store', signal });
-    const { isConfigured, model, usage }: Pick<AgentStore, 'isConfigured' | 'model' | 'usage'> = await response.json();
+    const { usage, ...status }: Pick<AgentStore, 'isConfigured' | 'model' | 'usage' | 'city'> =
+      await response.json();
     useAgentStore.setState(({ usage: known }) => ({
-      isConfigured,
-      model,
+      ...status,
       usage: usage && { ...usage, isLongChat: known?.isLongChat },
     }));
   } catch {

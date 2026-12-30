@@ -4,12 +4,26 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { readAgentConfig } from '@/features/agent/agent-store';
 
+export interface ProPlan {
+  source: 'sponsor' | 'stripe';
+  state: 'active' | 'ending' | 'past_due';
+  paidUntil?: string;
+  endsAt?: string;
+}
+
+interface Support {
+  hasGitHub: boolean;
+  isSupporter: boolean;
+  pro?: ProPlan;
+}
+
 export type Session =
   | { status: 'loading' | 'off' | 'guest' }
-  | { status: 'signed-in'; name: string; email: string };
+  | { status: 'signed-in'; id: string; name: string; email: string };
 
 interface AccountStore {
   session: Session;
+  support?: Support;
   hasAskedForSession: boolean;
   isSignInOpen: boolean;
   openSignIn: () => void;
@@ -26,7 +40,11 @@ export const useAccountStore = create<AccountStore>((set) => ({
 
 function setSession(session: Session): void {
   const before = useAccountStore.getState().session.status;
-  useAccountStore.setState({ session });
+  useAccountStore.setState(({ support }) => ({
+    session,
+    support: session.status === 'signed-in' ? support : undefined,
+  }));
+  if (session.status === 'signed-in') void readSupport(session);
   if (before !== 'loading' && before !== session.status) void readAgentConfig();
 }
 
@@ -37,12 +55,20 @@ const post = (path: string, body: object = {}) =>
     body: JSON.stringify(body),
   });
 
+export async function readSupport(session = useAccountStore.getState().session): Promise<void> {
+  const response = await fetch('/api/account', { cache: 'no-store' }).catch(() => undefined);
+  if (!response?.ok) return;
+  const support: Support = await response.json();
+  if (useAccountStore.getState().session === session) useAccountStore.setState({ support });
+}
+
 async function readSession(): Promise<Session> {
   const response = await fetch('/api/auth/get-session', { cache: 'no-store' });
   if (response.status === 204) return { status: 'off' };
   if (!response.ok) throw new Error('The session could not be read.');
-  const found: { user: { name: string; email: string } } | null = await response.json();
-  return found ? { status: 'signed-in', name: found.user.name, email: found.user.email } : { status: 'guest' };
+  const found: { user: { id: string; name: string; email: string } } | null = await response.json();
+  if (!found) return { status: 'guest' };
+  return { status: 'signed-in', id: found.user.id, name: found.user.name, email: found.user.email };
 }
 
 function askForSession(): void {
@@ -54,8 +80,14 @@ export function loadSession(): void {
   if (!useAccountStore.getState().hasAskedForSession) askForSession();
 }
 
-function refreshSession(): void {
+export function refreshSession(): void {
   if (document.visibilityState !== 'hidden') askForSession();
+}
+
+export async function confirmSession(): Promise<Session | undefined> {
+  const session = await readSession().catch(() => undefined);
+  if (session) setSession(session);
+  return session;
 }
 
 export function useSession(): Session {
@@ -74,13 +106,16 @@ export function useAccountName(): string | undefined {
 
 export type Provider = 'github' | 'google';
 
-export async function signIn(provider: Provider): Promise<void> {
+async function goToProvider(path: string, provider: Provider): Promise<void> {
   const callbackURL = location.pathname + location.search;
-  const response = await post('sign-in/social', { provider, callbackURL, errorCallbackURL: callbackURL });
-  if (!response.ok) throw new Error('Sign-in did not start.');
+  const response = await post(path, { provider, callbackURL, errorCallbackURL: callbackURL });
+  if (!response.ok) throw new Error(`${provider} did not open.`);
   const { url }: { url: string } = await response.json();
   location.assign(url);
 }
+
+export const signIn = (provider: Provider) => goToProvider('sign-in/social', provider);
+export const connectGitHub = () => goToProvider('link-social', 'github');
 
 export async function signOut(): Promise<void> {
   const response = await post('sign-out');

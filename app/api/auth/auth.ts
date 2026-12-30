@@ -5,6 +5,7 @@ import * as schema from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
 import { hideValues } from '../db/hide-values';
 import { once } from '../once';
+import { cancelSubscriptions, findPro } from '../plan';
 
 const SETTINGS = [
   'DATABASE_URL',
@@ -28,18 +29,24 @@ const dropTokens = { before: async () => ({ data: { accessToken: null, refreshTo
 // Clearing again afterwards catches a request that began mid-delete.
 const clearUsage = ({ id }: { id: string }) => clearPerson(id);
 
+async function endAccount(person: { id: string }): Promise<void> {
+  await cancelSubscriptions(person.id);
+  await clearUsage(person);
+}
+
 export const getAuth = once(() =>
   betterAuth({
     baseURL: process.env.BETTER_AUTH_URL,
     secret: process.env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(connectDatabase(), { provider: 'pg', schema, transaction: true }),
     socialProviders: { github: readProvider('GITHUB'), google: readProvider('GOOGLE') },
+    account: { accountLinking: { allowDifferentEmails: true } },
     databaseHooks: { account: { create: dropTokens, update: dropTokens } },
     user: {
       // An unverified address could hold the account its real owner needs.
       validateUserInfo: ({ user, source }) =>
         source.action === 'sign-in' || user.emailVerified ? undefined : { error: 'email_not_verified' },
-      deleteUser: { enabled: true, beforeDelete: clearUsage, afterDelete: clearUsage },
+      deleteUser: { enabled: true, beforeDelete: endAccount, afterDelete: clearUsage },
     },
     onAPIError: { errorURL: '/', throw: true },
     logger: { log: (level, ...details) => console[level]('[auth]', ...details.map(hideValues)) },
@@ -50,7 +57,11 @@ export async function readPerson({ headers }: Request, visitorId: string): Promi
   // Refreshing here would extend the session but never its cookie.
   const query = { disableRefresh: true };
   const session = isSignInReady() ? await getAuth().api.getSession({ headers, query }) : null;
-  return session
-    ? { plan: 'free', id: session.user.id, since: session.user.createdAt }
-    : { plan: 'guest', id: visitorId };
+  if (!session) return { plan: 'guest', id: visitorId };
+
+  const { id: userId, name, createdAt } = session.user;
+  const pro = await findPro(userId);
+  return pro
+    ? { plan: 'pro', id: pro.payer, userId, since: pro.since, paidUntil: pro.paidUntil, name }
+    : { plan: 'free', id: userId, userId, since: createdAt };
 }

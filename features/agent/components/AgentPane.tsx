@@ -18,6 +18,10 @@ import {
   XIcon,
 } from '@phosphor-icons/react';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useBoardStore } from '@thinkix/storage';
+import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { useIsProOpen } from '@/features/pro/pro-open';
+import { SEND_LATER_KEY, useProStore } from '@/features/pro/pro-store';
 import { formatResetDate, isUsedUp, UsageButton } from '@/features/usage';
 import { forgetLongChat, readAgentConfig, useAgentStore } from '../agent-store';
 import { isCompaction } from '../compaction';
@@ -159,10 +163,12 @@ interface AgentPaneProps {
   width?: number;
   onWidthChange?: (width: number) => void;
   onSignIn?: () => void;
+  onUpgrade?: () => void;
 }
 
-export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn }: AgentPaneProps) {
+export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn, onUpgrade }: AgentPaneProps) {
   const { isOpen: open, isConfigured, needsSignIn, askedIds, speech, model, usage, close, clearAsked } = useAgentStore();
+  const isProOpen = useIsProOpen();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = usePaneMorph(open);
   const {
@@ -180,6 +186,8 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     showDrawing,
   } = useAgentChat();
 
+  const { board } = useBoardState();
+  const isBoardReady = useBoardStore(({ currentBoard }) => Boolean(board && currentBoard));
   const hasNoneLeft = usage !== undefined && isUsedUp(usage);
   const isGenerating = status === 'submitted' || status === 'streaming';
   const lastMessage = messages.at(-1);
@@ -250,6 +258,23 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     if (!text || !isConfigured || isGenerating || hasNoneLeft) return false;
     return sendPrompt(text);
   };
+
+  const upgrade = () => {
+    // Marked shapes do not survive the trip to Stripe, so that message waits.
+    const isBlocked = hasNoneLeft && askedIds.length === 0;
+    sessionStorage.setItem(SEND_LATER_KEY, isBlocked ? (promptRef.current?.value ?? '') : '');
+    onUpgrade?.();
+  };
+
+  const hasJustPaid = useProStore((state) => state.hasJustPaid);
+  const canSendWaiting = hasJustPaid && usage?.plan === 'pro' && !hasNoneLeft && isBoardReady;
+  useEffect(() => {
+    if (!canSendWaiting) return;
+    const waiting = sessionStorage.getItem(SEND_LATER_KEY);
+    sessionStorage.removeItem(SEND_LATER_KEY);
+    const prompt = promptRef.current;
+    if (waiting && prompt?.value === waiting) prompt.form?.requestSubmit();
+  }, [canSendWaiting]);
 
   let placeholder = askedIds.length > 0 ? 'What should change here?' : 'Ask for a diagram, or a change to this one';
   if (hasNoneLeft && resetsAt) placeholder = `Ask again on ${formatResetDate(resetsAt)}`;
@@ -375,7 +400,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
             ))}
           </ul>
         )}
-        {usage && <UsageNotice onSignIn={onSignIn} usage={usage} />}
+        {usage && <UsageNotice onSignIn={onSignIn} onUpgrade={isProOpen ? upgrade : undefined} usage={usage} />}
         {askedIds.length > 0 && <SelectionNote count={askedIds.length} onClear={clearAsked} />}
         <PromptInput
           className="space-y-0 rounded-lg border border-input transition-colors duration-150 focus-within:border-ring"

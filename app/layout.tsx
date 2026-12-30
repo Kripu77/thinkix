@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, JetBrains_Mono, Shantell_Sans } from "next/font/google";
+import { ProOpenProvider } from "@/features/pro/pro-open";
+import { isProOpen } from "./api/plan/is-pro-open";
 import { PAGE_THEME_SCRIPT } from "./page-theme";
 import "./globals.css";
 
@@ -26,7 +28,9 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: PAGE_THEME_SCRIPT }} />
       </head>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <ProOpenProvider isProOpen={isProOpen()}>{children}</ProOpenProvider>
+      </body>
     </html>
   );
 }
