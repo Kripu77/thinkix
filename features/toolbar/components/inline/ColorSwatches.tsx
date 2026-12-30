@@ -10,11 +10,7 @@ interface ColorSwatchesProps {
   onChange: (color: string) => void;
 }
 
-const getSwatchStyle = (color: string) => (isNoColor(color) ? NO_COLOR_PATTERN : { backgroundColor: color });
-
-export function CurrentColor({ color }: { color: string }) {
-  return <div className="size-4.5 rounded-sm border border-edge" style={getSwatchStyle(color)} />;
-}
+export const getSwatchStyle = (color: string) => (isNoColor(color) ? NO_COLOR_PATTERN : { backgroundColor: color });
 
 export function ColorSwatches({ label, value, onChange }: ColorSwatchesProps) {
   return (

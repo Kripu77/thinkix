@@ -1,28 +1,32 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useState } from 'react';
+import { CustomShader, Shader } from 'shaders/react';
+import { dots } from './dots';
+
+function Dots({ host }: { host: HTMLElement }) {
+  const [isAvailable, setIsAvailable] = useState(true);
+  if (!isAvailable) return null;
+
+  const theme = getComputedStyle(host);
+  return (
+    <Shader className="size-full" disableTelemetry onUnavailable={() => setIsAvailable(false)}>
+      <CustomShader
+        page={theme.getPropertyValue('--background')}
+        pen={theme.getPropertyValue('--foreground')}
+        spark={theme.getPropertyValue('--spark')}
+        speed={matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1}
+        src={dots}
+      />
+    </Shader>
+  );
+}
 
 export function Backdrop() {
-  const place = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const visit = new AbortController();
-    const draw = async () => {
-      const { drawInk } = await import('./draw-ink');
-      if (place.current && !visit.signal.aborted) drawInk(place.current, visit.signal);
-    };
-    const drawWhenIdle = () => (window.requestIdleCallback ?? setTimeout)(draw);
-
-    if (document.readyState === 'complete') drawWhenIdle();
-    else window.addEventListener('load', drawWhenIdle, { once: true, signal: visit.signal });
-    return () => visit.abort();
-  }, []);
-
+  const [host, setHost] = useState<HTMLElement | null>(null);
   return (
-    <div
-      aria-hidden
-      className="pointer-events-none absolute inset-x-0 top-0 -z-10 overflow-hidden opacity-0 transition-opacity duration-200 data-drawn:opacity-100"
-      ref={place}
-    />
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10" ref={setHost}>
+      {host && <Dots host={host} />}
+    </div>
   );
 }

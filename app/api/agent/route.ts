@@ -29,11 +29,12 @@ import { readPerson } from '../auth/auth';
 import { isDatabaseConfigured } from '../db/client';
 import { hideValues } from '../db/hide-values';
 import { once } from '../once';
+import { hashAddress, refuseUntil } from '../rate-limit';
 import { resolveVisitor } from '../visitor';
 import { addAmounts, createMeter, MODEL, sizeRequest, type StepRecord } from './models';
 import { recordReply } from './reply-store';
 import { readStatus, toUsage } from './usage';
-import { addToDailyTotals, hashAddress, isUsageLimitReady, refuseTooMany, refuseUntil } from './usage-limit';
+import { addToDailyTotals, isUsageLimitReady, refuseTooMany } from './usage-limit';
 
 const MAX_BODY_BYTES = 4_450_000;
 const MAX_SERVER_STEPS = 10;

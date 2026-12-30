@@ -3,6 +3,7 @@ import type { CommentPlace } from '@thinkix/shared';
 type CommentAuthorship = {
   authorName: string;
   isAssistant?: boolean;
+  agentAddress?: string;
   writtenAt?: number;
 };
 
@@ -18,6 +19,7 @@ export interface BoardComment {
   authorId: string;
   authorName: string;
   isAssistant: boolean;
+  agentAddress?: string;
   text: string;
   createdAt: Date;
   arrivedAt: Date;

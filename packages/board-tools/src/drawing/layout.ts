@@ -35,6 +35,7 @@ const FONT_SIZE = 14;
 const TITLE_FONT_SIZE = 22;
 const LABEL_FONT_SIZE = 12;
 const MAX_TEXT_WIDTH = 200;
+const MAX_BOX_WIDTH = 800;
 const MAX_TITLE_WIDTH = 720;
 const INDENT = '\u2002';
 const PADDING: Size = { width: 40, height: 24 };
@@ -83,7 +84,7 @@ function measureInBox(board: PlaitBoard, leaves: CustomText[], maxWidth: number,
   const text = measure(board, leaves, FONT_SIZE, maxWidth);
   const room = Math.ceil(text.width) + padding;
   const settled = measure(board, leaves, FONT_SIZE, room);
-  return settled.width > text.width ? measureInBox(board, leaves, room, padding) : text;
+  return settled.width > text.width && room < MAX_BOX_WIDTH ? measureInBox(board, leaves, room, padding) : text;
 }
 
 function getNodeSize(board: PlaitBoard, node: FlowNode): Size {

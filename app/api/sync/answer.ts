@@ -1,8 +1,7 @@
-import type { Person } from '../allowance';
+import type { SignedIn } from '../allowance';
 import { Refusal } from '../refusal';
-import { answerSignedIn, type SignedIn } from '../signed-in';
-
-export type Pro = Extract<Person, { plan: 'pro' }>;
+import { answerSignedIn } from '../signed-in';
+import type { Pro } from './store';
 
 export const answer = answerSignedIn('sync', 60);
 

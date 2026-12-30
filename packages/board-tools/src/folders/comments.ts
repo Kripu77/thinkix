@@ -119,7 +119,7 @@ export const comments: Folder = {
   async append(path, ctx, text) {
     const { room, thread } = await openThread(path, ctx);
     await room.reply(thread.id, text);
-    return succeed(`Replied to ${thread.id} as Thinkix`, {
+    return succeed(`Replied to ${thread.id}`, {
       summary: `Replied to a comment by ${describeAuthor(thread.comments[0])}`,
     });
   },

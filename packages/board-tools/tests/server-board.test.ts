@@ -135,3 +135,11 @@ it('stops at a command that breaks partway, and says the board is not fit to sav
   expect(refused.isHalfDone).toBeUndefined();
   expect(board.children).toHaveLength(3);
 });
+
+it('wraps a very long label, and does not take minutes over it', async () => {
+  const board = createServerBoard([]);
+  await draw(board, `flow\n  a: ${'word '.repeat(2000)}`);
+  const { width, height } = RectangleClient.getRectangleByPoints(board.children[0].points as Point[]);
+  expect(width).toBeLessThan(1000);
+  expect(height).toBeGreaterThan(1000);
+});

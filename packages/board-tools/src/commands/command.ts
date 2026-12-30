@@ -7,7 +7,8 @@ import type { TemplateSource } from '../folders/templates';
 export interface BoardDirectory {
   id: string;
   name: string;
-  elementCount: number;
+  elementCount?: number;
+  kind?: string;
 }
 
 export interface BoardHandle {
@@ -44,6 +45,7 @@ export interface CommandContext {
   readImage?: (board: PlaitBoard, url: string) => Promise<string>;
   onBoardSwitch?: (boardId: string) => Promise<BoardHandle | null> | BoardHandle | null;
   onBoardCreate?: (name: string) => Promise<BoardHandle> | BoardHandle;
+  onBoardRename?: (boardId: string, name: string) => Promise<void>;
   confirmBoardDelete?: (board: BoardDirectory) => Promise<boolean>;
   onBoardDelete?: (boardId: string) => Promise<BoardDeleteResult | null> | BoardDeleteResult | null;
 }
@@ -55,6 +57,7 @@ export interface CommandResult {
   summary?: string;
   nextBoard?: BoardHandle;
   deletedBoardId?: string;
+  renamedBoard?: { id: string; name: string };
   persistBoard?: boolean;
   images?: string[];
 }
@@ -80,6 +83,8 @@ export function succeed(output: string, extra: Partial<CommandResult> = {}): Com
 export function fail(message: string, summary?: string): CommandResult {
   return { output: `[error] ${message}`, exitCode: 1, summary };
 }
+
+export const NOT_IN_BOARD = fail('not in a board. Use cd <board> first.');
 
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
   return `${count} ${count === 1 ? singular : plural}`;

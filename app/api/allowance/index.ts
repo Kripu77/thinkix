@@ -20,6 +20,8 @@ export type Person =
   | ({ plan: 'free' } & Member)
   | ({ plan: 'pro'; name: string; paidUntil?: Date } & Member);
 
+export type SignedIn = Exclude<Person, { plan: 'guest' }>;
+
 export interface Allowance {
   plan: Plan;
   limit: bigint;

@@ -1,6 +1,7 @@
 import { parseChain, parseCommand } from './chain-parser';
 import {
   fail,
+  NOT_IN_BOARD,
   pluralize,
   succeed,
   type BoardDirectory,
@@ -16,6 +17,7 @@ export interface RunOptions extends Omit<CommandContext, 'boards'> {
   boards?: BoardDirectory[];
   currentBoardCreatedAt?: number;
   currentBoardUpdatedAt?: number;
+  maxDuration?: number;
   onBoardPersist?: (board: BoardHandle) => Promise<boolean | void> | boolean | void;
 }
 
@@ -24,7 +26,7 @@ function upsertBoardDirectory(
   nextBoard: BoardDirectory,
 ): BoardDirectory[] {
   return boards.some((board) => board.id === nextBoard.id)
-    ? boards.map((board) => (board.id === nextBoard.id ? nextBoard : board))
+    ? boards.map((board) => (board.id === nextBoard.id ? { ...board, ...nextBoard } : board))
     : [...boards, nextBoard];
 }
 
@@ -36,24 +38,26 @@ async function attempt(run: () => ReturnType<CommandSpec['run']>): Promise<Comma
   }
 }
 
+function refuseUnknown(names: string[], commands: RunOptions['commands']): RunToolOutput | undefined {
+  const unknown = names.find((name) => !Object.hasOwn(commands, name));
+  if (unknown === undefined) return undefined;
+  const text = `[error] ${unknown}: command not found, so nothing was run
+Available commands: ${Object.keys(commands).join(', ')}
+Use <command> --help for usage.`;
+  return { type: 'run-result', text, exitCode: 127 };
+}
+
 async function runCommand(
   name: string,
   args: string[],
   { commands, ...context }: CommandContext & Pick<RunOptions, 'commands'>,
 ): Promise<CommandResult> {
-  if (!Object.hasOwn(commands, name)) {
-    const output = `[error] ${name}: command not found
-Available commands: ${Object.keys(commands).join(', ')}
-Use <command> --help for usage.`;
-    return { output, exitCode: 127 };
-  }
-
   const { help, minArgs = 0, needsBoard, reachesOtherBoards, run } = commands[name];
   if (args.length < minArgs || args.includes('--help') || args.includes('-h')) {
     return succeed(help, { summary: 'Checked how to do that' });
   }
   if (needsBoard && !context.currentBoardId) {
-    return fail(`${name}: not in a board. Use cd <board> first.`);
+    return NOT_IN_BOARD;
   }
   if (reachesOtherBoards && context.isShared) {
     return fail(
@@ -90,12 +94,16 @@ export async function executeRun(
   options: RunOptions,
 ): Promise<RunToolOutput> {
   const chain = parseChain(command);
-  const refusals = chain.flatMap(({ command: step }) => options.commands[parseCommand(step).name]?.refusalInChain ?? []);
+  const names = chain.map(({ command: step }) => parseCommand(step).name);
+  const refusal = refuseUnknown(names, options.commands);
+  if (refusal) return refusal;
+  const refusals = names.flatMap((name) => options.commands[name].refusalInChain ?? []);
   if (chain.length > 1 && refusals.length > 0) {
     const [{ output, exitCode, summary }] = refusals;
     return { type: 'run-result', text: output, exitCode, summary };
   }
 
+  const startedAt = Date.now();
   const outputs: string[] = [];
   const images: string[] = [];
 
@@ -125,6 +133,10 @@ export async function executeRun(
       (previousOperator === '||' && result.exitCode === 0);
     previousOperator = step.operator;
     if (isSkipped) continue;
+    if (options.maxDuration && Date.now() - startedAt > options.maxDuration) {
+      const text = `${outputs.join('\n')}\n[error] stopped here, because this took too long. Run fewer commands in one call.`;
+      return { type: 'run-result', text, exitCode: 1, isHalfDone: true };
+    }
 
     const { name, args } = parseCommand(step.command);
     result = await runCommand(name, args, {
@@ -142,6 +154,11 @@ export async function executeRun(
     if (result.deletedBoardId) {
       const { deletedBoardId } = result;
       boards = boards.filter(({ id }) => id !== deletedBoardId);
+    }
+    if (result.renamedBoard) {
+      const { renamedBoard } = result;
+      boards = boards.map((entry) => (entry.id === renamedBoard.id ? { ...entry, ...renamedBoard } : entry));
+      if (boardId === renamedBoard.id) boardName = renamedBoard.name;
     }
     syncCurrentBoard();
 

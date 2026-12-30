@@ -28,15 +28,22 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/allowance` | Each person's monthly usage limit. Ledger rows are never edited: a correction is a new row. |
 | `app/api/plan` | Who has paid, through GitHub Sponsors or Stripe, plus Stripe's checkout and billing page. A Stripe event only says which subscription to fetch: what Stripe says now is what gets saved. `findPro` is the only answer to "is this person Pro?", and says no until `PRO_OPEN` is on. |
 | `app/api/connectors` | Logins to a person's own apps. The only place that sees their keys, which `seal.ts` encrypts for one row each. One refresh runs at a time, under a row lock. `call.ts` is the only way to an app's tools: it checks the login, our list and the inputs before anything is sent. `clean` runs daily and ends a login after 14 days without use. |
+| `app/api/mcp` | The MCP server for people's own agents: `read`, `draw` and `run`, with templates, comments and pictures. Closed until sign-in, Redis and Liveblocks are set up. It never calls Anthropic and never shows a room id, because a room id opens the board. |
+| `app/api/agents` | Which boards a person's agents can use, and every change an agent makes: lock, load, change, keep a copy, save the difference. `place.ts` is the only file that connects to Liveblocks, and `synced-boards.ts` opens a Pro member’s private boards. `pictures/[ticket]` takes one picture file at an address that works once. A board an agent makes opens at `/open/<id>`, for its owner only. |
 | `app/api/webhooks` | Signed events from outside. Each is saved once, with the change it caused. |
 | `app/api/auth` | Sign-in with Better Auth. `readPerson` says who a request belongs to: an account, or the visitor cookie. |
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
+| `app/api/link-preview` | Opens a linked page once, for its title and icon. Only through `guarded-fetch`, and the address is never logged. |
+| `app/api/video-picture` | Passes on a video's picture from YouTube. The picture is never saved in a board. |
 | `features/board` | `BoardCanvas`, the Plait plugins, grid, insertion helpers. |
 | `features/agent` | Assistant pane and the board commands Claude calls (`tools/commands`). |
 | `features/collaboration` | Room, invite and status UI. `useRoomSession`: the `?room=` parameter alone decides whether a tab collaborates. |
+| `features/connected-agents` | The “Connect an agent” dialog, the consent page, `/open/<id>`, connected agents and the notice with Undo. `features/agent` is our own assistant. |
 | `features/frames` | The frame plugin, its actions, and the frame list. |
 | `features/present` | Present mode: the talk's state, bar and camera moves. |
 | `features/comments` | Pins, threads and the comment list, on shared and unshared boards. |
+| `features/links` | The link card, and what happens after an address is added. A link is one icon leaf in front of the words: `packages/plait-utils/lib/links.ts` decides what counts as an address. |
+| `features/videos` | YouTube pictures and the one player. The player sits in its own layer over the board and is never moved in the page, or the video starts again. `useClearOfPlayer` keeps bars and menus off it. |
 | `features/templates` | The gallery. `templates.json` lists the templates and `boards/` holds one file per version. |
 | `features/toolbar` | Board, zoom and selection toolbars, and the main menu. |
 | `features/dialogs` | Mermaid and Markdown import. |
@@ -45,7 +52,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/connectors` | The connectors page. `catalog.ts` lists the apps and the tools we allow: what is not on it does not exist. An app stays hidden while its settings are missing. The board may import only `ready-connectors.tsx`, `connection-store.ts` and `PlugButton.tsx`; the rest loads on first use. After changing a tool, run `bun scripts/check-connector-tools.ts github <account>`. |
 | `features/pro` | Prices, the Pro dialog, and what happens after someone pays. |
 | `features/sync` | Sends synced boards to the account and brings them back: the offer, sign-out and the state on the plan page. `packages/storage/lib/synced-boards.ts` keeps each board's Yjs document and mark beside its row. |
-| `features/backdrop` | The moving ink behind the cards on the plan and pricing pages. It frames whatever carries `data-ink-frame`. |
+| `features/backdrop` | The dots behind every page except the board, drawn with `shaders` in the theme's own colours. They swell in slow waves and swirl around the pointer. `app/site-page.tsx` puts them there. They never load on the board, send no telemetry, and show nothing without WebGPU. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | System prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
@@ -70,11 +77,12 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
   3. The newest message: local time, city, board and selection.
 - **A chat keeps its model.** Once there is a second model, a chat stays on the one it started with, because caches and thinking belong to one model.
 - **A tool call acts once.** A reply is read again from its start after a reload, so `onToolCall` claims each call in the saved chat before it acts. A drawing is the exception: its ids come from the call, so it finds the shapes it already put down.
+- **An agent's access is checked on every call**, from the consent and board rows and not only the token, so Disconnect works at once. Its id in a room starts with `agent_`, and it never counts as a person.
 - **A synced board is three rows**: the board, its document and its mark, written in one Dexie transaction. Anything that saves a board goes through `recordSave`, or its work never syncs. Work goes only to the account named on the mark, and only while `syncAccount` is the person signed in.
 - **Screen and board positions** convert through `toBoardPoint` and `toClientPoint` in `packages/plait-utils`. They read the DOM; the stored viewport lags behind panning.
 - **Controls come from shadcn.** Reuse `packages/ui` first, install a missing one from shadcn, and build by hand only when shadcn has nothing that fits.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.
-- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting and the ink on the plan and pricing pages.
+- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting and the dots behind every page except the board.
 - **Plugin order** in `BoardCanvas.tsx` matters.
 - Do not add webpack or Turbopack aliases for `@plait/*`.
 

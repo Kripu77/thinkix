@@ -145,10 +145,18 @@ test('a shape can be moved, and recoloured from its toolbar', async ({ page }) =
   await pickTool(page, 'Select');
   await drag(page, [600, 252], [650, 302]);
   await expect.poll(async () => (await savedBoards(page))[0].elements[0].points).not.toEqual(before.points);
+  expect(await page.evaluate(() => getSelection()!.type)).not.toBe('Range');
 
-  await page.getByTestId('fill-button').click();
+  await page.getByRole('button', { name: 'Style', exact: true }).click();
   await page.locator('[data-testid^="color-swatch-"]').nth(3).click();
-  await expect.poll(async () => (await savedBoards(page))[0].elements[0].fill).toMatch(/^#/);
+  const readFills = async () => (await savedBoards(page))[0].elements.map(({ fill }) => fill);
+  await expect.poll(readFills).toEqual([expect.stringMatching(/^#/)]);
+  const [fill] = await readFills();
+
+  await page.keyboard.press('Escape');
+  await pickTool(page, 'rectangle');
+  await drag(page, [900, 450], [1000, 550]);
+  await expect.poll(readFills).toEqual([fill, fill]);
 });
 
 test('the eraser removes what it touches and the laser leaves nothing behind', async ({ page }) => {
@@ -213,7 +221,7 @@ test('mind map text fills its node at any size', async ({ page }) => {
 
   await pickTool(page, 'Select');
   await page.keyboard.press(`${MOD}+a`);
-  await page.getByRole('button', { name: 'Font', exact: true }).click();
+  await page.getByTestId('selection-toolbar').getByRole('button', { name: 'Text' }).click();
   await page.getByRole('slider').press('End');
   await expect(page.locator('[data-slate-leaf]')).not.toHaveCSS('font-size', '18px');
   await expect.poll(misalignment).toBeLessThan(5);
@@ -300,7 +308,7 @@ test('hand-drawn style redraws what is already there, and turns back off', async
   await expect(text).toHaveCSS('font-family', /^"?Shantell Sans/);
 
   await page.mouse.click(600, 350);
-  await page.getByRole('button', { name: 'Font', exact: true }).click();
+  await page.getByTestId('selection-toolbar').getByRole('button', { name: 'Text' }).click();
   await page.getByRole('radio', { name: 'Code', exact: true }).click();
   await expect(text.locator('[data-slate-leaf]')).toHaveCSS('font-family', /^"JetBrains Mono"/);
   await toggle.click();
@@ -320,6 +328,30 @@ test('the command palette finds tools, themes and actions from the keyboard', as
   await page.keyboard.type('dark');
   await page.keyboard.press('Enter');
   await expect(page.locator('html')).toHaveClass(/dark/);
+});
+
+test('bold, italic and underline keys work on a picked shape and on the letters picked while writing', async ({ page }) => {
+  const readLeaves = async () => (await savedBoards(page))[0].elements[0]?.text?.children;
+  await pickTool(page, 'rectangle');
+  await drag(page, [500, 250], [700, 350]);
+  await page.mouse.dblclick(600, 300);
+  await expect(page.locator('[contenteditable="true"]')).toBeFocused();
+  await page.keyboard.type('Big plan');
+  for (const key of Array<string>(4).fill('Shift+ArrowLeft')) await page.keyboard.press(key);
+  for (const key of ['b', 'i', 'u']) await page.keyboard.press(`${MOD}+${key}`);
+  await page.mouse.click(300, 600);
+  await expect.poll(readLeaves).toEqual([
+    { text: 'Big ' },
+    { text: 'plan', bold: true, italic: true, underlined: true },
+  ]);
+
+  await page.mouse.click(600, 300);
+  for (const key of ['b', 'i', 'u']) await page.keyboard.press(`${MOD}+${key}`);
+  await expect.poll(readLeaves).toEqual([{ text: 'Big plan' }]);
+
+  await page.getByTestId('selection-toolbar').getByRole('button', { name: 'Text' }).click();
+  await page.keyboard.press(`${MOD}+b`);
+  await expect(page.getByRole('button', { name: 'Bold' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('typed text is kept', async ({ page }) => {

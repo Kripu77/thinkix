@@ -65,7 +65,7 @@ const ACTIVITIES: Record<string, Activity> = {
   patch: { Icon: PencilSimpleIcon, running: 'Editing', done: 'Edited an element' },
   rm: { Icon: TrashIcon, running: 'Deleting elements', done: 'Deleted elements' },
   echo: { Icon: ChatCircleIcon, running: 'Replying', done: 'Replied to a comment' },
-  mv: { Icon: ChatCircleIcon, running: 'Updating a comment', done: 'Updated a comment' },
+  mv: { Icon: PencilSimpleIcon, running: 'Updating', done: 'Updated' },
   frame: { Icon: FrameCornersIcon, running: 'Making a frame', done: 'Made a frame' },
   select: { Icon: CursorIcon, running: 'Selecting', done: 'Selected elements' },
 };

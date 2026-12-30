@@ -54,6 +54,8 @@ const EASE_OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const REVEAL_MS = 520;
 const STROKE_MS = 600;
 const GLIDE_MS = 520;
+const AT_ONCE = { step: 28, longest: 220 };
+export const IN_TURN = { step: 120, longest: 3000 };
 
 function drawStrokes(group: SVGGElement, delay: number): void {
   for (const path of group.querySelectorAll('path')) {
@@ -69,14 +71,16 @@ function drawStrokes(group: SVGGElement, delay: number): void {
   }
 }
 
-function revealElements(elements: PlaitElement[]): void {
+function revealElements(elements: PlaitElement[], pace = AT_ONCE): void {
   const isStill = prefersStill();
+  const { step, longest } = isStill ? AT_ONCE : pace;
+  const gap = Math.min(step, longest / elements.length);
   elements.forEach((element, index) => {
     const group = PlaitElementStatic.getContainerG(element, { suppressThrow: true });
     if (!group?.animate) return;
 
     const isLine = element.type?.includes('line') ?? false;
-    const delay = Math.min(index * 28, 220);
+    const delay = index * gap;
     const start = isStill || isLine ? {} : { transform: 'scale(0.9)', transformOrigin: 'center', transformBox: 'fill-box' };
     const end = isStill || isLine ? {} : { transform: 'none', transformOrigin: 'center', transformBox: 'fill-box' };
     group.animate([{ opacity: 0, ...start }, { opacity: 1, ...end }], {
@@ -92,8 +96,9 @@ function revealElements(elements: PlaitElement[]): void {
 export function animateElements(
   added: PlaitElement[],
   moved: { element: PlaitElement; from?: Point[] }[],
+  pace = AT_ONCE,
 ): void {
-  revealElements(added);
+  revealElements(added, pace);
   if (prefersStill()) return;
   for (const { element, from } of moved) {
     const group = PlaitElementStatic.getContainerG(element, { suppressThrow: true });
@@ -121,7 +126,7 @@ function getScale(from: Point[], to: Point[]): string {
 
 export function animateEdit(board: PlaitBoard, before: PlaitElement[], edited?: PlaitElement): void {
   const previous = new Map(before.map(({ id, points }) => [id, points]));
-  const moved = board.children.filter(({ id, points }) => previous.has(id) && previous.get(id) !== points);
+  const moved = board.children.filter(({ id, points }) => previous.has(id) && String(previous.get(id)) !== String(points));
   // The glide has to start before Plait shows the change.
   requestAnimationFrame(() => {
     animateElements([], withBoundArrows(board, moved).map((element) => ({ element, from: previous.get(element.id) })));

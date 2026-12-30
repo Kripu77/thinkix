@@ -1,38 +1,12 @@
 import { findFolder } from '@thinkix/board-tools/folders';
-import { formatBoardPath } from '@thinkix/board-tools/commands/boards';
+import { formatBoardPath, resolveBoard } from '@thinkix/board-tools/commands/boards';
 import {
   fail,
   succeed,
-  type BoardDirectory,
   type CommandContext,
   type CommandResult,
   type CommandSpec,
 } from '@thinkix/board-tools/commands/command';
-
-function resolveBoard(
-  commandName: string,
-  args: string[],
-  boards: BoardDirectory[],
-): { board: BoardDirectory } | { error: CommandResult } {
-  const reference = args.join(' ').trim().replace(/^\/+|\/+$/g, '');
-  if (!reference) return { error: fail(`${commandName}: board name is required`) };
-
-  const idMatch = boards.find(({ id }) => id === reference);
-  const matches = idMatch ? [idMatch] : boards.filter(({ name }) => name === reference);
-
-  if (matches.length === 0) {
-    return { error: fail(`${commandName}: ${reference}: No such board`) };
-  }
-  if (matches.length > 1) {
-    const candidates = matches.map(({ id, name }) => `  ${id} -> ${formatBoardPath(name)}`);
-    return {
-      error: fail(
-        `${commandName}: ${reference}: multiple boards match this name\nUse a board ID instead:\n${candidates.join('\n')}`,
-      ),
-    };
-  }
-  return { board: matches[0] };
-}
 
 function describeLocation({ currentBoardId, currentBoardName }: CommandContext): CommandResult {
   if (!currentBoardId) return succeed('/ (no active board)', { summary: 'No board is open' });

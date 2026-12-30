@@ -9,6 +9,8 @@ const ENGLISH_TEXT: Record<string, string> = {
   [DrawI18nKey.geometryText]: 'Text',
 };
 
+export const isPlaceholder = (words: string) => Object.values(ENGLISH_TEXT).includes(words);
+
 export function withTextNormalization(board: PlaitBoard): PlaitBoard {
   const i18nBoard = board as PlaitBoard & PlaitI18nBoard;
   const getI18nValue = i18nBoard.getI18nValue?.bind(i18nBoard);

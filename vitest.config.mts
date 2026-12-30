@@ -26,7 +26,7 @@ export default defineConfig({
             'packages/mermaid-to-thinkix/**/*.test.{ts,tsx}',
             'packages/collaboration/**/*.test.{ts,tsx}',
           ],
-          exclude: ['tests/plait/**'],
+          exclude: ['tests/plait/**', 'tests/server/**'],
         },
       },
       {
@@ -42,7 +42,8 @@ export default defineConfig({
         test: {
           name: 'server',
           environment: 'node',
-          include: ['packages/board-tools/**/*.test.ts'],
+          globalSetup: ['./tests/__mocks__/database.mts'],
+          include: ['packages/board-tools/**/*.test.ts', 'tests/server/**/*.test.ts'],
           server: { deps: { inline: [/plait/, /roughjs/, /is-hotkey/] } },
         },
       },

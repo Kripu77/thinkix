@@ -44,6 +44,7 @@ const { mockDb } = vi.hoisted(() => {
 vi.mock('./db', () => ({ db: mockDb }));
 
 import Dexie from 'dexie';
+import { forgetDeletedRooms, sortOwnRooms } from './board-rows';
 import { getRoomDatabaseName, useBoardStore } from './use-board-store';
 
 const store = () => useBoardStore.getState();
@@ -249,6 +250,48 @@ describe('rooms', () => {
     expect(deleteDatabase).not.toHaveBeenCalled();
     await store().deleteBoard(second);
     expect(deleteDatabase).toHaveBeenCalledExactlyOnceWith(getRoomDatabaseName('room-c'));
+  });
+
+  it('keeps the room a board was last opened in, and calls its others old', async () => {
+    vi.useFakeTimers();
+    await store().initialize();
+    const boardId = store().currentBoard!.id;
+    for (const roomId of ['room-x', 'room-y', 'room-z']) {
+      vi.advanceTimersByTime(1000);
+      await store().linkRoom(roomId, boardId);
+    }
+    vi.advanceTimersByTime(1000);
+    await store().openRoomBoard('room-x');
+    expect(await sortOwnRooms('me')).toEqual({
+      boards: [{ roomId: 'room-x', name: store().currentBoard!.name }],
+      oldRoomIds: ['room-z', 'room-y'],
+    });
+
+    for (const roomId of ['room-x', 'room-y', 'room-z']) await store().markRoomFilled(roomId);
+    await store().saveBoard({ ...store().currentBoard!, elements: [shape] });
+    expect(await sortOwnRooms('me')).toEqual({ boards: [], oldRoomIds: ['room-x', 'room-z', 'room-y'] });
+    vi.useRealTimers();
+  });
+
+  it('gives up the rooms of a deleted board, and of boards that belong to another account', async () => {
+    await store().initialize();
+    const boardId = store().currentBoard!.id;
+    await store().linkRoom('room-gone', boardId);
+    await store().createBoard('Theirs');
+    const theirs = store().currentBoard!.id;
+    await store().linkRoom('room-other', theirs);
+    await mockDb.boards.update(theirs, { ownerId: 'someone-else' });
+    await store().deleteBoard(boardId);
+    expect(await sortOwnRooms('me')).toEqual({ boards: [], oldRoomIds: ['room-other', 'room-gone'] });
+    await forgetDeletedRooms(['room-gone']);
+    expect((await sortOwnRooms('me')).oldRoomIds).toEqual(['room-other']);
+  });
+
+  it('leaves out a board from someone else’s link', async () => {
+    await store().initialize();
+    await store().linkRoom('room-mine', store().currentBoard!.id);
+    await store().openRoomBoard('room-theirs');
+    expect((await sortOwnRooms('me')).boards.map(({ roomId }) => roomId)).toEqual(['room-mine']);
   });
 
   it('numbers the copies of shared boards', async () => {

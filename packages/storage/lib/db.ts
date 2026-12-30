@@ -21,6 +21,7 @@ export interface MetadataDto {
   isUnfilled?: true;
   isDetached?: true;
   isJoined?: true;
+  openedAt?: number;
 }
 
 export type ToolRun = { output: unknown } | { errorText: string };

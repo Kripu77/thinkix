@@ -4,7 +4,7 @@ import { ThemeColorMode, type PlaitElement, type PlaitTheme } from '@plait/core'
 import { BoardDoc, isSameElement } from '@thinkix/collaboration/board-doc';
 import { liveQuery } from 'dexie';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { addSecondCopy, deleteRoomDatabases, detachRooms, removeBoardRows, roomKey, ROOM_KEY_PREFIX } from './board-rows';
+import { addSecondCopy, deleteRoomDatabases, detachRooms, rememberDeletedRooms, removeBoardRows, roomKey, ROOM_KEY_PREFIX } from './board-rows';
 import { db, type BoardDto, type SyncMarkDto, type SyncProblem } from './db';
 
 export type SyncMark = SyncMarkDto;
@@ -281,11 +281,14 @@ export const saveCloudBoard = (accountId: string, boardId: string, { docId, doc 
     await db.syncMarks.put({ boardId, accountId, docId, rowUpdatedAt: now });
   });
 
-export async function removeSentBoard(boardId: string): Promise<boolean> {
+export async function removeSentBoard(boardId: string, isDeleted = false): Promise<boolean> {
   const rooms = await db.transaction('rw', TABLES, async () => {
     const [row, mark] = await Promise.all([db.boards.get(boardId), db.syncMarks.get(boardId)]);
     const isSent = row && mark && !mark.unsentId && !mark.problem && mark.rowUpdatedAt === row.updatedAt;
-    return isSent ? removeBoardRows(boardId) : undefined;
+    if (!isSent) return undefined;
+    const links = await removeBoardRows(boardId);
+    if (isDeleted) await rememberDeletedRooms(links);
+    return links;
   });
   if (rooms) deleteRoomDatabases(rooms);
   return rooms !== undefined;

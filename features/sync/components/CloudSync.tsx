@@ -11,6 +11,7 @@ import { SyncOffer } from './SyncOffer';
 
 const SEND_DELAY = 3_000;
 const LIMIT_RESET = 61_000;
+const AGENT_CHECK = 10_000;
 
 const isSomeoneElse = (session: Session, accountId: string) =>
   session.status === 'guest' || (session.status === 'signed-in' && session.id !== accountId);
@@ -64,11 +65,22 @@ function startSending(): () => void {
   };
 }
 
+async function watchForAgents(signal: AbortSignal): Promise<void> {
+  while (!signal.aborted) {
+    await new Promise((resolve) => setTimeout(resolve, AGENT_CHECK));
+    const isWatched = !signal.aborted && document.visibilityState === 'visible';
+    // A board with a problem waits for a real change.
+    if (isWatched) await syncBoards({ isFull: true, isRetry: true });
+  }
+}
+
 export function CloudSync() {
   const session = useSession();
-  const { isOn, isPro, local } = useSyncing();
+  const { isOn, isPro, local, ownMarks } = useSyncing();
+  const hasAgents = useSyncStore((state) => state.hasAgents);
   const boardId = useBoardStore((state) => state.currentBoard?.id);
   const isLoading = useBoardStore((state) => state.isLoading);
+  const isWatching = isOn && isPro && hasAgents && ownMarks.some((mark) => mark.boardId === boardId);
   const syncAccount = local?.accountId;
   const hasOwnerLeft = syncAccount !== undefined && isSomeoneElse(session, syncAccount);
 
@@ -81,6 +93,13 @@ export function CloudSync() {
   useEffect(() => useSyncStore.setState({ isOn }), [isOn]);
 
   useEffect(() => (isOn ? startSending() : undefined), [isOn, isPro, boardId]);
+
+  useEffect(() => {
+    if (!isWatching) return;
+    const watch = new AbortController();
+    void watchForAgents(watch.signal);
+    return () => watch.abort();
+  }, [isWatching]);
 
   return (
     <>

@@ -1,12 +1,16 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { clearPerson, type Person } from '../allowance';
+import { eq } from 'drizzle-orm';
+import { clearPerson, type Person, type SignedIn } from '../allowance';
 import { disconnectAll } from '../connectors/store';
 import * as schema from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
 import { hideValues } from '../db/hide-values';
 import { once } from '../once';
 import { cancelSubscriptions, findPro } from '../plan';
+import { createAgentLogin } from './agent-login';
+
+type Account = Pick<typeof schema.user.$inferSelect, 'id' | 'name' | 'createdAt'>;
 
 const SETTINGS = [
   'DATABASE_URL',
@@ -50,10 +54,19 @@ export const getAuth = once(() =>
         source.action === 'sign-in' || user.emailVerified ? undefined : { error: 'email_not_verified' },
       deleteUser: { enabled: true, beforeDelete: endAccount, afterDelete: clearUsage },
     },
+    plugins: createAgentLogin(),
+    disabledPaths: ['/token'],
     onAPIError: { errorURL: '/', throw: true },
     logger: { log: (level, ...details) => console[level]('[auth]', ...details.map(hideValues)) },
   }),
 );
+
+async function toPerson({ id: userId, name, createdAt }: Account): Promise<SignedIn> {
+  const pro = await findPro(userId);
+  return pro
+    ? { plan: 'pro', id: pro.payer, userId, since: pro.since, paidUntil: pro.paidUntil, name }
+    : { plan: 'free', id: userId, userId, since: createdAt };
+}
 
 export async function readPerson({ headers }: Request, visitorId: string): Promise<Person> {
   // Refreshing here would extend the session but never its cookie.
@@ -61,9 +74,10 @@ export async function readPerson({ headers }: Request, visitorId: string): Promi
   const session = isSignInReady() ? await getAuth().api.getSession({ headers, query }) : null;
   if (!session) return { plan: 'guest', id: visitorId };
 
-  const { id: userId, name, createdAt } = session.user;
-  const pro = await findPro(userId);
-  return pro
-    ? { plan: 'pro', id: pro.payer, userId, since: pro.since, paidUntil: pro.paidUntil, name }
-    : { plan: 'free', id: userId, userId, since: createdAt };
+  return toPerson(session.user);
+}
+
+export async function findPerson(userId: string): Promise<SignedIn | undefined> {
+  const [account] = await connectDatabase().select().from(schema.user).where(eq(schema.user.id, userId));
+  return account && toPerson(account);
 }

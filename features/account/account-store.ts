@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { readAgentConfig } from '@/features/agent/agent-store';
+import { readAgentRequest } from './agent-request';
 
 export interface ProPlan {
   source: 'sponsor' | 'stripe';
@@ -107,15 +108,17 @@ export function useAccountName(): string | undefined {
 
 export type Provider = 'github' | 'google';
 
-async function goToProvider(path: string, provider: Provider): Promise<void> {
+async function goToProvider(path: string, provider: Provider, options: object = {}): Promise<void> {
   const callbackURL = location.pathname + location.search;
-  const response = await post(path, { provider, callbackURL, errorCallbackURL: callbackURL });
+  const response = await post(path, { provider, callbackURL, errorCallbackURL: callbackURL, ...options });
   if (!response.ok) throw new Error(`${provider} did not open.`);
   const { url }: { url: string } = await response.json();
   location.assign(url);
 }
 
 export const signIn = (provider: Provider) => goToProvider('sign-in/social', provider);
+export const signInForAgent = (provider: Provider) =>
+  goToProvider('sign-in/social', provider, { callbackURL: '/', oauth_query: readAgentRequest(location.search) });
 export const connectGitHub = () => goToProvider('link-social', 'github');
 
 export async function signOut(): Promise<void> {
