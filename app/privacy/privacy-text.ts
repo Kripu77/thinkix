@@ -1,6 +1,87 @@
 export const PRIVACY_TEXT = [
   {
-    heading: 'Owner’s text goes here',
-    paragraphs: ['Replace this section in app/privacy/privacy-text.ts. Add one section for each heading.'],
+    heading: 'The short version',
+    paragraphs: [
+      'You can use Thinkix without an account. Your boards and chats stay in your browser unless you share a board or ask the assistant for help.',
+      'We don’t sell your data or show ads. Last updated 30 December 2026.',
+    ],
   },
+  {
+    heading: 'What stays in your browser',
+    paragraphs: [
+      'Boards, private comments and past chats are saved in your browser. Clearing your browser’s data deletes them, and we can’t bring them back. You can download a copy from Plan and usage.',
+    ],
+  },
+  {
+    heading: 'When you share a board',
+    paragraphs: [
+      'The board, its pictures and its comments are stored by Liveblocks so everyone can work on it. Anyone with the link can open and change it.',
+      'People on the board see your name. If you are signed in, that is the name on your account until you choose a nickname.',
+      'When you stop sharing, you leave the shared copy but don’t delete it. Thinkix can’t delete it for you yet.',
+    ],
+  },
+  {
+    heading: 'When you ask the assistant',
+    paragraphs: [
+      'Your message, the chat so far, the parts of your board it needs, and your local date and time zone go to Anthropic, which writes the reply. Anthropic doesn’t train its models on them. It deletes them within 30 days at the latest, unless the law or a breach of its rules means it must keep them longer.',
+      'The assistant can open pictures on your board. Any it opens go to Anthropic too, on the same terms.',
+      'If the assistant searches the web, the search goes to Exa. Exa may use searches to train its own models, so don’t ask it to look up anything private.',
+      'We hold a copy of each reply for about five minutes after it ends, so a reload doesn’t lose it. We don’t store what you wrote.',
+      'On Pro, your account name and rough city go to Anthropic too, so replies can fit you. The city is worked out from your network address, and we don’t store it.',
+      'If you dictate, your browser turns speech into text, and some browsers send the sound to their maker to do it. We never receive the sound.',
+    ],
+  },
+  {
+    heading: 'When you sign in',
+    paragraphs: [
+      'We get your name, email address, picture and account number from GitHub or Google. We never see your password, and we don’t keep their access keys.',
+      'For each sign-in we store your network address and browser type. Signing out deletes them.',
+    ],
+  },
+  {
+    heading: 'When you sponsor Thinkix',
+    paragraphs: [
+      'GitHub takes the payment. It tells us who you are on GitHub, the amount, and when a sponsorship starts, changes or ends. We never see card numbers.',
+      'We store your GitHub account number, whether the sponsorship is active, and its dates, but not the amount. We do this even if you have no Thinkix account.',
+    ],
+  },
+  {
+    heading: 'When you pay for Pro',
+    paragraphs: [
+      'Stripe takes the payment. We give it your email address and your Thinkix account number. It tells us what you chose, what you paid, and when Pro renews or ends.',
+      'We store your Stripe customer and subscription numbers, the price you chose, whether Pro is active, and its dates. We never see your full card number, and we store no part of it.',
+    ],
+  },
+  {
+    heading: 'What we count',
+    paragraphs: [
+      'For your usage limit we record when each reply ran, its size and what it cost, but not what it said. Guests are counted with a random number in a cookie. Your network address is scrambled before we count with it, and that count is deleted within two days.',
+      'PostHog tells us which tools people use, which pages are slow and what breaks. It also records replays of how people move around Thinkix, with text and pictures hidden. Room links are removed first. It uses a cookie that lasts up to a year.',
+    ],
+  },
+  {
+    heading: 'Deleting your account',
+    paragraphs: [
+      'Choose Delete my account on Plan and usage. Your name, email address, picture and sign-ins are deleted straight away. Usage records from the free plan stay for our costs, with nothing that links them to you. Your boards stay in your browser.',
+      'A sponsorship carries on until you end it on GitHub. Its record stays under your GitHub account number, and so does any usage on Pro that came with it.',
+      'If you pay for Pro through Stripe, deleting your account cancels it. The payment record and your usage on Pro stay under your Stripe numbers, and Stripe keeps its own records.',
+    ],
+  },
+  {
+    heading: 'Questions',
+    paragraphs: [
+      'Thinkix is run by Kripu Khadka. For anything private, including your account or your data, email khadkakripu4@gmail.com. For bugs and ideas, open an issue at github.com/Kripu77/thinkix/issues. Issues are public.',
+    ],
+  },
+];
+
+export const SUBPROCESSORS = [
+  { name: 'Anthropic', gets: 'Messages and board content you send to the assistant, and on Pro your name and rough city', policy: 'https://www.anthropic.com/legal/privacy' },
+  { name: 'Exa', gets: 'Web searches the assistant makes', policy: 'https://exa.ai/privacy-policy' },
+  { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
+  { name: 'Neon', gets: 'Accounts, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
+  { name: 'PostHog', gets: 'Which tools are used, page speed, errors, and replays with text and pictures hidden', policy: 'https://posthog.com/privacy' },
+  { name: 'Stripe', gets: 'Your email address and payments for Pro', policy: 'https://stripe.com/privacy' },
+  { name: 'Upstash', gets: 'Short-lived replies and usage counts', policy: 'https://upstash.com/trust/privacy.pdf' },
+  { name: 'Vercel', gets: 'Every request to the site, with its network address', policy: 'https://vercel.com/legal/privacy-notice' },
 ];

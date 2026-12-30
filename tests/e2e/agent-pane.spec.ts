@@ -83,6 +83,62 @@ test('draws the diagram the assistant asks for, reports back what is on the boar
   expect(JSON.stringify(bodies[1].messages.slice(0, 1))).toBe(JSON.stringify(bodies[0].messages));
 });
 
+const PICTURE = `<svg xmlns="http://www.w3.org/2000/svg" width="3000" height="1500"><rect width="1500" height="1500" fill="red"/></svg>`;
+
+test('opens an image only when asked, once, smaller and on the board colour, and still has it after a reload', async ({ page }) => {
+  interface Body { messages: { parts: { type: string; output?: { images?: string[] } }[] }[] }
+  const bodies: Body[] = [];
+  const answer = async (route: Route, turn: number) => {
+    bodies.push(route.request().postDataJSON());
+    const [{ elements: [{ id }] }] = await savedBoards(page);
+    await fulfillUIMessageStream(route, [run(`cat ${id}`), run(`cat --image ${id}`), say('Half red.'), run(`cat --image ${id}`), say('Still red.')][turn - 1]);
+  };
+  const findImages = ({ messages }: Body) => messages.flatMap(({ parts }) => parts.flatMap(({ output }) => output?.images ?? []));
+  await openPane(page, answer);
+  const choosing = page.waitForEvent('filechooser');
+  await pickTool(page, 'Image');
+  await (await choosing).setFiles({ name: 'half.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(PICTURE) });
+  await expect.poll(async () => (await savedBoards(page))[0].elements.length).toBe(1);
+
+  const host = page.locator('.board-host-svg');
+  const board = await host.evaluate((element) => getComputedStyle(element).backgroundColor);
+  // A tab in the background has not painted the board yet.
+  await host.evaluate((element) => {
+    window.requestAnimationFrame = () => 0;
+    element.style.removeProperty('background-color');
+  });
+  await send(page, 'What is in the picture?');
+  const messages = page.getByTestId('agent-message-list');
+  await expect(messages).toContainText('Half red.');
+  expect(bodies.slice(0, 2).flatMap(findImages)).toEqual([]);
+  const [image] = findImages(bodies[2]);
+  const seen = await page.evaluate(async (data) => {
+    const bitmap = await createImageBitmap(await (await fetch(`data:image/webp;base64,${data}`)).blob());
+    const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const [red, green, blue, alpha] = context.getImageData(1900, 500, 1, 1).data;
+    return { size: [bitmap.width, bitmap.height], corner: `rgb(${red}, ${green}, ${blue})`, alpha };
+  }, image);
+  expect(seen).toEqual({ size: [2000, 1000], corner: board, alpha: 255 });
+
+  await page.reload();
+  await page.getByTestId('agent-toggle').click();
+  await expect(messages).toContainText('Half red.');
+  // Safari gives a PNG when it is asked for WebP.
+  await page.evaluate(() => {
+    const { toBlob } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.toBlob = function (done, type, quality) {
+      toBlob.call(this, done, type === 'image/webp' ? 'image/png' : type, quality);
+    };
+  });
+  await send(page, 'And now?');
+  await expect(messages).toContainText('Still red.');
+  const [first, second] = findImages(bodies[4]);
+  expect(first).toBe(image);
+  expect(second).toMatch(/^\/9j\//);
+  expect(JSON.stringify(bodies[4].messages.slice(0, 2))).toContain(JSON.stringify(bodies[2].messages[0]));
+});
+
 test('puts templates beside the work, one with new words, takes each step back with one undo, and fills a new board', async ({ page }) => {
   await openPane(page, async (route, turn) => {
     await fulfillUIMessageStream(route, [

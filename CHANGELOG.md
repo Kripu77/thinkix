@@ -11,6 +11,7 @@ All notable changes to Thinkix will be documented in this file.
 - Comments, on shared boards and on boards you have not shared
 - Diagrams that draw line by line while the assistant is still writing
 - The assistant can rearrange a layout and ask you a question. It can also work on only the part you select.
+- The assistant can look at an image on the board when you ask about it.
 - Voice input for the assistant, in browsers that support it
 - Assistant replies that continue after a page reload
 - A phone layout
