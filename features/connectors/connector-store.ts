@@ -2,14 +2,13 @@ import type { ComponentType } from 'react';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
 import { findConnector, UNUSED_DAYS, WARN_DAYS, type Access, type ConnectorId } from './catalog';
-import { disconnect, goToLogin, listConnections, type Connection } from './connector-api';
+import { useConnectionStore } from './connection-store';
+import { disconnect, goToLogin, type Connection, type ReturnPath } from './connector-api';
 
 const DAY_MS = 86_400_000;
 const PHONE_WIDTH = '(width < 40rem)';
 
 interface ConnectorStore {
-  connections?: Connection[];
-  hasFailed: boolean;
   Detail: ComponentType | null;
   openId?: ConnectorId;
   isOpen: boolean;
@@ -17,23 +16,10 @@ interface ConnectorStore {
 }
 
 export const useConnectorStore = create<ConnectorStore>(() => ({
-  hasFailed: false,
   Detail: null,
   isOpen: false,
   opener: null,
 }));
-
-export const useConnection = (id?: ConnectorId) =>
-  useConnectorStore((state) => state.connections?.find(({ connector }) => connector === id));
-
-export async function loadConnections(accountId: string): Promise<void> {
-  useConnectorStore.setState({ hasFailed: false });
-  try {
-    useConnectorStore.setState({ connections: await listConnections(accountId) });
-  } catch {
-    useConnectorStore.setState({ hasFailed: true });
-  }
-}
 
 const loadDetail = (): Promise<ComponentType> =>
   matchMedia(PHONE_WIDTH).matches
@@ -57,9 +43,14 @@ export const closeDetail = () => useConnectorStore.setState({ isOpen: false });
 
 export const getReturnFocus = () => useConnectorStore.getState().opener as HTMLElement | null;
 
-export async function startLogin(accountId: string, id: ConnectorId, access: Access): Promise<void> {
+export async function startLogin(
+  accountId: string,
+  id: ConnectorId,
+  access: Access,
+  path: ReturnPath = '/connectors',
+): Promise<void> {
   try {
-    await goToLogin(accountId, id, access);
+    await goToLogin(accountId, id, access, path);
   } catch {
     toast.error(`${findConnector(id)?.name} did not open`, { description: 'Try again in a moment.' });
   }
@@ -69,8 +60,8 @@ export async function endConnection(accountId: string, id: ConnectorId): Promise
   const name = findConnector(id)?.name;
   try {
     await disconnect(accountId, id);
-    useConnectorStore.setState(({ connections }) => ({
-      isOpen: false,
+    closeDetail();
+    useConnectionStore.setState(({ connections }) => ({
       connections: connections?.filter(({ connector }) => connector !== id),
     }));
     toast(`${name} is disconnected`, { description: 'Our copy of the key is deleted.' });

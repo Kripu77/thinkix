@@ -60,6 +60,10 @@ Comments on a shared board:
   mv comments/<board-id>/<comment-id> comments/<board-id>/resolved/    resolve
   mv comments/<board-id>/resolved/<comment-id> comments/<board-id>/    reopen
 
+Apps the person connected, like GitHub. Act on one with use_connector:
+  ls connectors                  list the apps
+  cat connectors/<app>[/<tool>]  its tools with their main inputs, or one tool's full input
+
 Preferred usage:
 - use ls before modifying existing board content
 - use ls / before switching or deleting boards when uncertain
@@ -114,10 +118,27 @@ const ask = {
   }),
 };
 
+const use_connector = {
+  description:
+    'Use one tool of an app the person connected, like GitHub. First run cat connectors/<app> to see its tools, unless you already did. When the app still has to be connected, the chat shows a button for it. Then say so in a few words and stop.',
+  parameters: z.object({
+    tool: z.string().max(200).describe('The app and its tool, like github/list_issues'),
+    input: z.record(z.string(), z.unknown()).describe('The inputs of that tool'),
+  }),
+};
+
+export type UseConnectorInput = z.infer<typeof use_connector.parameters>;
+
+export interface UseConnectorOutput {
+  text: string;
+  isError?: boolean;
+  needs?: 'connect' | 'connect-again';
+}
+
 export type AskInput = z.infer<typeof ask.parameters>;
 
 export interface AskOutput {
   answers: string[][];
 }
 
-export const toolSchemas = { draw, run, web_search, ask } as const;
+export const toolSchemas = { draw, run, web_search, ask, use_connector } as const;

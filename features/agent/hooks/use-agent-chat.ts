@@ -11,7 +11,7 @@ import {
 import type { PlaitBoard } from '@plait/core';
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { BoardDrawing } from '../drawing/board-drawing';
-import { executeRun, type RunOptions } from '../tools/run-tool';
+import { createConnectors, executeRun, type RunOptions } from '../tools/run-tool';
 import {
   claimToolRun,
   dropReply,
@@ -29,8 +29,10 @@ import {
 import { saveCanvas } from '@/features/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { focusAndRevealElements } from '@/features/board/utils';
-import type { AssistantUsage, BoardContext, AskOutput } from '@thinkix/ai';
+import type { AssistantUsage, BoardContext, AskOutput, UseConnectorInput } from '@thinkix/ai';
 import { USAGE_HEADER } from '@thinkix/ai/models';
+import { listForAssistant } from '@/features/connectors/connection-store';
+import { useReadyConnectors } from '@/features/connectors/ready-connectors';
 import { readAgentConfig, useAgentStore } from '../agent-store';
 import { dropSummarised } from '../compaction';
 import { describeLocalTime } from '../local-time';
@@ -62,7 +64,7 @@ const NOT_SAVED = 'This chat could not be saved, so it will be gone after a relo
 const ANSWERED_ELSEWHERE = 'This chat is being answered in another tab.';
 const TAKE_WITHIN_MS = 1000;
 const UNKNOWN_RESULT =
-  'The page was reloaded while this ran, so it may or may not have happened. It was not run again. Look at the board before deciding.';
+  'The page was reloaded while this ran, so it may or may not have happened. It was not run again. Look at the board or the app before deciding.';
 const SAVE_EVERY_MS = 1000;
 const MAX_STEPS = 20;
 const PAUSED = `Thinkix paused after ${MAX_STEPS} steps. Ask it to carry on if there is more to do.`;
@@ -99,6 +101,7 @@ export function useAgentChat() {
   const releaseChatRef = useRef<() => void>(undefined);
   const storedReplyRef = useRef<{ toolRuns: Record<string, ToolRun | null>; response?: Response }>({ toolRuns: {} });
   const { board } = useBoardState();
+  const readyConnectors = useReadyConnectors();
   const { boards, currentBoard } = useBoardStore();
 
   const boardRef = useRef(board);
@@ -279,6 +282,10 @@ export function useAgentChat() {
   const runTool = useCallback(
     async (toolName: string, toolCallId: string, input: Record<string, unknown>, signal: AbortSignal) => {
       if (toolName === 'draw') return finishDrawing(toolCallId, String(input.drawing ?? ''));
+      if (toolName === 'use_connector') {
+        const { callConnector } = await import('@/features/connectors/assistant');
+        return callConnector(input as UseConnectorInput, readyConnectors, signal);
+      }
       if (toolName !== 'run') return `[error] Unknown tool: ${toolName}`;
 
       const activeBoard = currentBoardRef.current;
@@ -296,6 +303,7 @@ export function useAgentChat() {
           name: board.name,
           elementCount: board.elementCount,
         })),
+        connectors: createConnectors(readyConnectors),
         isShared: new URLSearchParams(window.location.search).has('room'),
         onBoardSwitch: handleBoardSwitch,
         onBoardCreate: handleBoardCreate,
@@ -304,7 +312,7 @@ export function useAgentChat() {
         onBoardPersist: handleBoardPersist,
       });
     },
-    [confirmBoardDelete, finishDrawing, handleBoardCreate, handleBoardDelete, handleBoardPersist, handleBoardSwitch],
+    [confirmBoardDelete, finishDrawing, handleBoardCreate, handleBoardDelete, handleBoardPersist, handleBoardSwitch, readyConnectors],
   );
 
   const releaseChat = useCallback(() => {
@@ -567,6 +575,7 @@ export function useAgentChat() {
         boardId: activeBoard?.id ?? '',
         boardName: activeBoard?.name.slice(0, 200) ?? '',
         elementCount: boardRef.current?.children.length ?? 0,
+        connectors: listForAssistant(),
         selection: boardRef.current ? describeSelection(boardRef.current, askedIds) : undefined,
       };
       clearAsked();
