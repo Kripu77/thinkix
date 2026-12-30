@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, JetBrains_Mono, Shantell_Sans } from "next/font/google";
 import { PAGE_THEME_SCRIPT } from "./page-theme";
 import "./globals.css";
@@ -11,6 +11,8 @@ export const metadata: Metadata = {
   title: "Thinkix",
   description: "An infinite canvas for diagrams, mind maps and sketches, with an assistant that draws.",
 };
+
+export const viewport: Viewport = { viewportFit: "cover", interactiveWidget: "resizes-content" };
 
 export default function RootLayout({
   children,
