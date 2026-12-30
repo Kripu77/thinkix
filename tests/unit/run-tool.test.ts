@@ -378,7 +378,7 @@ describe('command chains', () => {
     ['cat nope && rm a ; rm b', ['a']],
     ['pwd || rm a && rm b', ['a']],
     ['cat nope || rm a && rm b', []],
-    ['nope ; rm a', ['b']],
+    ['rm a ; nope', ['a', 'b']],
     ['cat nope &&\nrm a\nrm b', ['a']],
   ])('%s leaves %j', async (command, remaining) => {
     const board = createTestBoard([shape('a'), shape('b')]);

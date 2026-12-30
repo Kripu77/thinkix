@@ -9,16 +9,13 @@ import {
 } from '@plait/core';
 import { PlaitDrawElement, getArrowLineTextRectangle, type PlaitArrowLine } from '@plait/draw';
 import { getBoardThemeMode } from '@thinkix/shared';
-import { toHexString } from 'lib0/buffer';
-import { digest } from 'lib0/hash/sha256';
-import { encodeUtf8 } from 'lib0/string';
-import { DrawingParser, MAX_LINES } from 'thinkix-dsl';
+import { DrawingParser } from 'thinkix-dsl';
 import { layoutDrawing, type PlacedElement } from '@thinkix/board-tools/drawing/layout';
+import { createDrawingId, reportDrawing } from '@thinkix/board-tools/drawing/report';
 import { findElement } from '@thinkix/board-tools/element-tree';
 import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-elements';
 import { getSafeInsertPosition } from '@thinkix/board-tools/placement';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
-import { serializeWithPlace } from '@thinkix/board-tools/serializer';
 import { animateElements, focusBounds, loadBoardFonts } from '@/features/board/utils';
 import { DrawingField } from './drawing-field';
 import { runElk } from './elk';
@@ -30,7 +27,6 @@ const FOLLOW_MS = 800;
 const READABLE_ZOOM = 0.75;
 const VIEW_MARGIN = 96;
 const EDGE = 48;
-const ID_HEX_DIGITS = 12;
 const EMPTY_AREA = { width: 420, height: 240 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -96,29 +92,11 @@ export class BoardDrawing {
     } finally {
       this.stop();
     }
-
-    const elements = this.getElements();
-    if (elements.length === 0) {
-      const text = '[error] Nothing was drawn. Start with flow, sequence, mind or notes.';
-      return { type: 'run-result', exitCode: 1, text, summary: 'Nothing was drawn' };
-    }
-
-    const lines = serializeWithPlace(elements.filter(({ type }) => type !== 'arrow-line'), this.board.children);
-    if (this.parser.isTooLong) lines.push(`[warning] Only the first ${MAX_LINES} lines were drawn.`);
-    const title = this.getTitle();
-    const summary = title ? `Drew “${title}”` : 'Drew on the board';
-    return { type: 'run-result', exitCode: 0, text: lines.join('\n'), summary, elementIds: elements.map(({ id }) => id) };
+    return reportDrawing(this.parser, this.getElements(), this.board.children);
   }
 
   private getElements(): PlaitElement[] {
     return [...this.written.values()].flatMap(({ id }) => findElement(this.board.children, id)?.element ?? []);
-  }
-
-  private getTitle(): string | undefined {
-    for (const block of this.parser.blocks) {
-      if (block.kind === 'title') return block.text;
-      if (block.kind === 'mind') return block.topics[0]?.text;
-    }
   }
 
   stop() {
@@ -135,10 +113,7 @@ export class BoardDrawing {
     this.isFollowing = false;
   };
 
-  private idOf = (key: string) => {
-    const hash = toHexString(digest(encodeUtf8(`${this.toolCallId}/${key}`)));
-    return parseInt(hash.slice(0, ID_HEX_DIGITS), 16).toString(36);
-  };
+  private idOf = (key: string) => createDrawingId(this.toolCallId, key);
 
   private start(): Promise<void> {
     this.isStale = true;

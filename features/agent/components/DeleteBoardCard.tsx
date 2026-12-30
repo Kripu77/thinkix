@@ -27,7 +27,7 @@ export function DeleteBoardCard({ board, answer }: DeleteBoardCardProps) {
         Delete the board “{board.name}”?
       </p>
       <p className="px-4 pt-1 pb-3 text-sm text-muted-foreground" id={detailId}>
-        It has {pluralize(board.elementCount, 'item')}. {mark ? describeDeletion(mark, local?.accountId) : 'This cannot be undone.'}
+        It has {pluralize(board.elementCount ?? 0, 'item')}. {mark ? describeDeletion(mark, local?.accountId) : 'This cannot be undone.'}
       </p>
       <div className="flex justify-end gap-2 border-t p-2">
         <Button className="pointer-coarse:h-11" onClick={() => answer(false)} size="sm" variant="outline">
