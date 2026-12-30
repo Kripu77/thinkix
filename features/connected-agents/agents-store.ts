@@ -37,7 +37,7 @@ export const useAgentsStore = create<AgentsStore>(() => ({ isDialogOpen: false, 
 
 export function openAgents(): void {
   toast.dismiss(CHANGE_TOAST);
-  useAgentsStore.setState({ isDialogOpen: true });
+  useAgentsStore.setState({ isDialogOpen: true, boards: [], lastChange: null });
 }
 export const closeAgents = () => useAgentsStore.setState({ isDialogOpen: false });
 
