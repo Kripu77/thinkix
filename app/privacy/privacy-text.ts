@@ -42,9 +42,9 @@ export const PRIVACY_TEXT = [
   {
     heading: 'When you connect an agent',
     paragraphs: [
-      'You can let an agent like Claude Code or Codex use your boards. It can read every board you share, now or later, and the new ones it makes for you. It can’t read boards that are only in your browser, or boards other people shared with you. What it reads goes to that agent and the AI company behind it, under their terms.',
+      'You can let an agent like Claude Code or Codex use your boards. It can read every board you share, now or later, with its comments, and the new boards it makes for you. It can’t read boards that are only in your browser, or boards other people shared with you. What it reads goes to that agent and the AI company behind it, under their terms.',
       'We store which agents you connected and when they last renewed their access. For each of those boards, we store its link, its name and the name you go by on it.',
-      'We keep a copy of an agent’s last change to each board for 24 hours, so anyone on the board can undo it. People on the board see your name beside the agent’s.',
+      'We keep a copy of an agent’s last change to each board for 24 hours, so anyone on the board can undo it. Comments it writes stay until someone deletes them. People on the board see your name beside the agent’s.',
       'You can disconnect an agent at any time. What the agent already read stays with it.',
     ],
   },

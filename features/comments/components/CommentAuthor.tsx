@@ -1,13 +1,20 @@
+import { PlugIcon } from '@phosphor-icons/react';
 import { Avatar } from '@thinkix/collaboration';
 import { LogoMark } from '@thinkix/ui';
+import { isAgent } from '@thinkix/collaboration/user-identity';
 import type { BoardComment } from '@thinkix/collaboration/comments';
 import { formatAge } from '../format-age';
 
 export type CommentAuthor = Pick<BoardComment, 'authorId' | 'authorName' | 'isAssistant'>;
 
 export function CommentAvatar({ authorId, authorName, isAssistant }: CommentAuthor) {
-  if (!isAssistant) return <Avatar name={authorName} userId={authorId} />;
-  return <LogoMark className="size-6 shrink-0" />;
+  if (isAssistant) return <LogoMark className="size-6 shrink-0" />;
+  if (!isAgent(authorId)) return <Avatar name={authorName} userId={authorId} />;
+  return (
+    <span aria-hidden className="grid size-6 shrink-0 place-items-center rounded-full border bg-accent text-accent-foreground">
+      <PlugIcon className="size-3.5" />
+    </span>
+  );
 }
 
 interface CommentBylineProps {

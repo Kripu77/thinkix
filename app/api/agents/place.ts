@@ -1,9 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Liveblocks, LiveblocksError } from '@liveblocks/node';
 import { ThemeColorMode } from '@plait/core';
+import type { AssistantComments } from '@thinkix/collaboration/comments';
 import type { AgentChange } from '@thinkix/collaboration/agent-change';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
 import type { AgentBoard } from './agent-boards';
+import { openComments } from './comments';
 import { AgentRefusal, logFailure, SaveRefused } from './refusal';
 
 const PRESENCE_SECONDS = 30;
@@ -24,6 +26,7 @@ export interface Place {
   load: () => Promise<BoardDoc>;
   save: (update: Uint8Array) => Promise<void>;
   announce: (author: Author, notice: ChangeNotice) => Promise<void>;
+  readComments: (author: Author) => AssistantComments;
 }
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -71,6 +74,7 @@ export function openRoom(roomId: string): Place {
       ]);
       for (const result of sent) if (result.status === 'rejected') logFailure('announce', result.reason);
     },
+    readComments: (author) => openComments(liveblocks, roomId, author),
   };
 }
 
