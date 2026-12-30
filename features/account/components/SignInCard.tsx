@@ -7,7 +7,7 @@ import { ProviderButtons } from './ProviderButtons';
 
 export function SignInCard() {
   return (
-    <section className="mx-auto mt-6 grid max-w-sm gap-4 night-card rounded-xl p-6 text-card-foreground sm:mt-16">
+    <section className="mx-auto mt-6 grid max-w-sm gap-4 night-card sm:mt-16">
       <LogoMark className="size-10" />
       <div className="grid gap-1">
         <h1 className="text-xl font-semibold tracking-tight">Sign in to Thinkix</h1>

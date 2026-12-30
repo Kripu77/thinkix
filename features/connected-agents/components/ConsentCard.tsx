@@ -5,12 +5,12 @@ import { CaretDownIcon, ChalkboardIcon, EyeIcon, LockSimpleIcon, PencilSimpleIco
 import { getOrCreateName } from '@thinkix/collaboration/user-identity';
 import { Button, Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger, Switch, toast } from '@thinkix/ui';
 import { LogoMark } from '@thinkix/ui/components/ui/loading-logo';
+import { Note, PageCard } from '@thinkix/ui/components/ui/page-card';
 import { useAccountName, useSession } from '@/features/account';
 import { readAgents, saveBoard, useAgentsStore, type AgentBoard } from '../agents-store';
 import { describeRequest, readAppName, sendAnswer, type AgentRequest, type Answer } from '../consent';
 import { nameBoards } from '../words';
 import { AppIcon, findApp } from './AppIcon';
-import { Note, PageCard } from './PageCard';
 
 const neverChanges = () => () => {};
 const readSearch = () => location.search;

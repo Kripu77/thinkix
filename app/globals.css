@@ -75,6 +75,7 @@
 }
 
 @utility night-card {
+  @apply rounded-xl p-6 text-card-foreground;
   --accent: color-mix(in oklab, var(--spark) 14%, transparent);
   --border: color-mix(in oklab, var(--foreground) 13%, transparent);
   --lit: color-mix(in oklab, var(--spark) 26%, var(--background));
