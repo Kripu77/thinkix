@@ -4,8 +4,8 @@ import { useEffect } from 'react';
 import { PlugIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import { useSession } from '@/features/account/account-store';
+import { formatResetDate } from '@/features/usage/describe-usage';
 import { disconnectApp, readAgents, useAgentsStore } from '../agents-store';
-import { describeDay } from '../words';
 import { AppIcon, findApp } from './AppIcon';
 
 export function AppList() {
@@ -18,7 +18,7 @@ export function AppList() {
           <span className="min-w-0 flex-1">
             <span className="block truncate font-medium">{app.name}</span>
             <span className="text-muted-foreground">
-              {app.canEdit ? 'Read and edit' : 'Read only'} · Last used {describeDay(app.usedAt)}
+              {app.canEdit ? 'Read and edit' : 'Read only'} · Last used {formatResetDate(Date.parse(app.usedAt))}
             </span>
           </span>
           <Button aria-label={`Disconnect ${app.name}`} onClick={() => void disconnectApp(app)} variant="outline">
