@@ -145,15 +145,18 @@ test('a shape can be moved, and recoloured from its toolbar', async ({ page }) =
   await pickTool(page, 'Select');
   await drag(page, [600, 252], [650, 302]);
   await expect.poll(async () => (await savedBoards(page))[0].elements[0].points).not.toEqual(before.points);
+  expect(await page.evaluate(() => getSelection()!.type)).not.toBe('Range');
 
   await page.getByRole('button', { name: 'Style', exact: true }).click();
   await page.locator('[data-testid^="color-swatch-"]').nth(3).click();
-  await expect.poll(async () => (await savedBoards(page))[0].elements[0].fill).toMatch(/^#/);
+  const readFills = async () => (await savedBoards(page))[0].elements.map(({ fill }) => fill);
+  await expect.poll(readFills).toEqual([expect.stringMatching(/^#/)]);
+  const [fill] = await readFills();
 
   await page.keyboard.press('Escape');
   await pickTool(page, 'rectangle');
   await drag(page, [900, 450], [1000, 550]);
-  await expect.poll(async () => (await savedBoards(page))[0].elements[1]?.fill).toBe((await savedBoards(page))[0].elements[0].fill);
+  await expect.poll(readFills).toEqual([fill, fill]);
 });
 
 test('the eraser removes what it touches and the laser leaves nothing behind', async ({ page }) => {

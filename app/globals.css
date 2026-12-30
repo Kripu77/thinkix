@@ -292,8 +292,12 @@
   overflow: visible;
 }
 
-.plait-text-container:not([contenteditable='true']) {
+.plait-board-container {
   user-select: none;
+}
+
+.plait-board-container [contenteditable='true'] {
+  user-select: text;
 }
 
 .dark .plait-board-container :is(.plait-text-container, .slate-editable-container) {
