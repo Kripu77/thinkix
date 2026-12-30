@@ -48,6 +48,7 @@ function LinkField({ element }: { element: PlaitElement }) {
         inputMode="url"
         name="address"
         onChange={() => setIsWrong(false)}
+        onFocus={({ target }) => target.select()}
         placeholder="example.com"
         spellCheck={false}
       />
