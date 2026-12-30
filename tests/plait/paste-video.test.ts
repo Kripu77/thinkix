@@ -31,13 +31,13 @@ const pickFirst = (board: PlaitBoard) => {
 };
 const words = (board: PlaitBoard, element: PlaitElement) => getWords(getText(element, board)!);
 
-it.each([['', 'Big Buck Bunny', 240], ['Mine', 'Mine', undefined]])('puts a video on a node that says "%s", and undoes it in one step', async (before, after, width) => {
+it.each([['', 'Big Buck Bunny'], ['Mine', 'Mine']])('puts a video on a node that says "%s", and undoes it in one step', async (before, after) => {
   const board = await renderBoard([mind(before)], PLUGINS);
   pickFirst(board);
   await paste(board);
   expect(getVideo(board.children[0])).toEqual(VIDEO);
   expect(words(board, board.children[0])).toBe(after);
-  expect(board.children[0].manualWidth).toBe(width);
+  expect(board.children[0].data.image).toMatchObject({ width: 356, height: 200 });
 
   await act(async () => board.undo());
   expect(getVideo(board.children[0])).toBeUndefined();
@@ -54,7 +54,7 @@ it('gives a second video to a new child, and the bare board one of its own', asy
 
   clearSelectedElement(board);
   await paste(board);
-  expect(board.children[1]).toMatchObject({ type: 'image', points: [[300, 300], [540, 435]], video: VIDEO });
+  expect(board.children[1]).toMatchObject({ type: 'image', points: [[300, 300], [656, 500]], video: VIDEO });
 });
 
 it('adds a link instead of a video that only plays on YouTube', async () => {
@@ -66,11 +66,11 @@ it('adds a link instead of a video that only plays on YouTube', async () => {
   expect(getLink(board.children[0], board)?.url).toBe(URL);
 });
 
-it('never lets a video get narrower than 128, but other pictures may', async () => {
-  const picture = (id: string, video?: object): PlaitElement => ({ id, type: 'image', url: '/a.png', points: [[0, 0], [240, 135]], ...(video && { video }) });
+it('never lets a video get smaller than YouTube allows, but other pictures may', async () => {
+  const picture = (id: string, video?: object): PlaitElement => ({ id, type: 'image', url: '/a.png', points: [[0, 0], [480, 270]], ...(video && { video }) });
   const board = await renderBoard([picture('v', VIDEO), picture('p')], PLUGINS);
   for (const index of [0, 1]) {
-    for (const width of [160, 100]) await act(async () => Transforms.setNode(board, { points: [[0, 0], [width, width / 2]] }, [index]));
+    for (const width of [400, 100]) await act(async () => Transforms.setNode(board, { points: [[0, 0], [width, width / 2]] }, [index]));
   }
-  expect(board.children.map(({ points }) => points![1][0])).toEqual([160, 100]);
+  expect(board.children.map(({ points }) => points![1][0])).toEqual([400, 100]);
 });

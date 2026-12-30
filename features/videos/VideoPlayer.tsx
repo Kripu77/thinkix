@@ -64,6 +64,24 @@ function useIsBoardMoving(board: PlaitBoard): boolean {
   return isMoving;
 }
 
+const isAway = (player: DOMRect, picture: DOMRect) =>
+  Math.abs(player.bottom - picture.bottom) > 2 || Math.abs(player.x + player.width / 2 - picture.x - picture.width / 2) > 2;
+
+function useStripWhenAway(element: PlaitElement): void {
+  const nextFrame = useRef(0);
+
+  useEffect(() => {
+    const picture = PlaitElement.getElementG(element).querySelector('[data-video]');
+    const compare = () => {
+      const { player } = useVideoStore.getState();
+      if (player && picture) player.toggleAttribute('data-away', isAway(player.getBoundingClientRect(), picture.getBoundingClientRect()));
+      nextFrame.current = requestAnimationFrame(compare);
+    };
+    compare();
+    return () => cancelAnimationFrame(nextFrame.current);
+  }, [element]);
+}
+
 function useKeyboardOnBoard(iframe: RefObject<HTMLIFrameElement | null>): void {
   useEffect(() => {
     const watch = new AbortController();
@@ -104,6 +122,7 @@ function Player({ element, video }: { element: PlaitElement; video: Video }) {
   const { x, y, width, height } = getPictureRectangle(board, element);
   const title = video.title ?? 'YouTube video';
   useKeyboardOnBoard(iframe);
+  useStripWhenAway(element);
 
   const showPicture = () => {
     const size = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
@@ -121,7 +140,7 @@ function Player({ element, video }: { element: PlaitElement; video: Video }) {
     <div
       aria-label="Video player"
       className={cn(
-        'ph-no-capture video-player pointer-events-auto overflow-hidden rounded-lg bg-card text-card-foreground shadow-float',
+        'ph-no-capture video-player pointer-events-auto group/player overflow-hidden rounded-lg bg-card text-card-foreground',
         !isInTalk && isFrameListOpen && '[--edge-left:16rem] @max-2xl:[--edge-left:1rem] @max-2xl:[--edge-bottom:calc(var(--shown-height)*.45)]',
         !isInTalk && isCommenting && '[--edge-right:20rem] @max-2xl:[--edge-right:1rem] @max-2xl:[--edge-bottom:calc(var(--shown-height)*.45)]',
       )}
@@ -132,7 +151,7 @@ function Player({ element, video }: { element: PlaitElement; video: Video }) {
       style={place}
     >
       {!isInTalk && (
-        <div className="flex h-9 items-center gap-1 pr-0.5 pl-1">
+        <div className="hidden h-9 items-center group-data-away/player:flex gap-1 pr-0.5 pl-1">
           <Button className="min-w-0 flex-1 justify-start" onClick={showPicture} size="sm" title="Show it on the board" variant="ghost">
             <span className="truncate">{title}</span>
           </Button>

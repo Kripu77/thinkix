@@ -1,7 +1,7 @@
 import { PlaitNode, RectangleClient, type PlaitBoard, type PlaitElement, type PlaitOperation } from '@plait/core';
-import { getVideo } from '@thinkix/plait-utils';
+import { getVideo, VIDEO_SIZE } from '@thinkix/plait-utils';
 
-const MIN_WIDTH = 128;
+const MIN_WIDTH = VIDEO_SIZE.width;
 
 const getWidth = ({ data, points }: Partial<PlaitElement>): number =>
   data?.image?.width ?? (points?.length === 2 ? RectangleClient.getRectangleByPoints(points).width : MIN_WIDTH);

@@ -40,8 +40,7 @@ async function expectOnPicture(page: Page) {
   const getGap = async (from: Locator, to: Locator) => {
     const [one, other] = [await from.boundingBox(), await to.boundingBox()];
     if (!one || !other) return Infinity;
-    const across = one.x + one.width / 2 - other.x - other.width / 2;
-    return Math.max(Math.abs(across), Math.abs(one.y + one.height - other.y - other.height));
+    return Math.max(...(['x', 'y', 'width', 'height'] as const).map((side) => Math.abs(one[side] - other[side])));
   };
   await expect.poll(() => getGap(player(page), picture(page))).toBeLessThan(2);
 }
@@ -76,6 +75,13 @@ test('nothing leaves the site before play, and one player follows its node throu
   await drag(page, [words.x + 5, words.y + 5], [words.x + 65, words.y + 35]);
   await expectOnPicture(page);
 
+  const small = (await picture(page).boundingBox())!;
+  await page.getByText('Big Buck Bunny').last().click();
+  const [middle, bottomEdge] = [small.x + small.width / 2, small.y + small.height + 34];
+  await drag(page, [middle, bottomEdge], [middle, bottomEdge + 30]);
+  await expect.poll(async () => (await picture(page).boundingBox())!.height - small.height).toBeGreaterThan(40);
+  await expectOnPicture(page);
+
   await page.mouse.move(1000, 600);
   await page.mouse.wheel(0, 2000);
   await expect.poll(async () => (await picture(page).boundingBox())!.y).toBeLessThan(0);
@@ -99,7 +105,7 @@ test('the keyboard plays, stops and moves in, and a deleted video or another boa
   await expect(page.locator('iframe')).not.toBeFocused();
   await page.keyboard.press('Alt+Enter');
   await expect(page.locator('iframe')).toBeFocused();
-  await player(page).getByRole('button', { name: 'Stop' }).click();
+  await bar.getByRole('button', { name: 'Stop the video' }).click();
   await expect(player(page)).toHaveCount(0);
 
   await playButton(page).click();

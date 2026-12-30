@@ -355,11 +355,11 @@
 }
 
 .video-player {
-  --strip: 2.25rem;
+  --strip: 0px;
   --free-width: calc(var(--shown-width) - var(--edge-left, 1rem) - var(--edge-right, 1rem));
   --free-height: calc(var(--shown-height) - var(--edge-top, 4.5rem) - var(--edge-bottom, 4.5rem) - var(--strip));
-  --player-width: min(max(var(--picture-width), 356px), var(--free-width), var(--free-height) * 16 / 9);
-  --player-height: max(var(--player-width) * 9 / 16, 200px);
+  --player-width: min(max(var(--picture-width), 356px), var(--free-width), var(--free-height) * 356 / 200);
+  --player-height: max(var(--player-width) * 200 / 356, 200px);
   --natural-top: calc(var(--picture-bottom) - var(--strip) - var(--player-height));
   --natural-left: calc(var(--picture-center) - var(--player-width) / 2);
   position: sticky;
@@ -368,6 +368,11 @@
   height: calc(var(--strip) + var(--player-height));
   margin-top: var(--natural-top);
   margin-left: var(--natural-left);
+
+  &[data-away] {
+    --strip: 2.25rem;
+    box-shadow: var(--shadow-float);
+  }
 
   &[data-in] {
     --strip: 0px;

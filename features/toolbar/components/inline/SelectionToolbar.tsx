@@ -23,12 +23,12 @@ import { canHoldLink, getVideo, isFrame, toClientPoint } from '@thinkix/plait-ut
 import { cn, Button, HeldContent, HintButton, LogoMark, useIsCompact } from '@thinkix/ui';
 import { useFloating, flip, offset, shift, useMergeRefs, type MiddlewareState } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';
-import { ChatCircleIcon } from '@phosphor-icons/react';
+import { ChatCircleIcon, StopIcon } from '@phosphor-icons/react';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { isCommentOpen, toSelectionPlace, useCommentMode, useCommentStore } from '@/features/comments';
 import { FRAME_NAME_HEIGHT } from '@/features/frames/plugin/frame-name';
 import { useClearOfPlayer } from '@/features/videos/use-clear-of-player';
-import { useVideoStore } from '@/features/videos/video-store';
+import { stopVideo, useVideoStore } from '@/features/videos/video-store';
 import { THEME } from '@/shared/constants';
 import { SelectionActions } from '../SelectionActions';
 import { ArrowDropdown } from './ArrowDropdown';
@@ -91,6 +91,7 @@ export function SelectionToolbar() {
   }, [board]);
 
   const player = useVideoStore((store) => store.player);
+  const playingId = useVideoStore((store) => store.playing?.elementId);
   const floatingRef = useMergeRefs([refs.setFloating, useClearOfPlayer()]);
 
   const selectedElements = getSelectedElements(board);
@@ -173,6 +174,11 @@ export function SelectionToolbar() {
         <ChatCircleIcon className="size-4.5" />
       </HintButton>
       {picked && (canHoldLink(board, picked) || getVideo(picked)) && <LinkPopover element={picked} key={picked.id} />}
+      {picked && picked.id === playingId && (
+        <HintButton label="Stop the video" onClick={stopVideo}>
+          <StopIcon className="size-4.5" weight="fill" />
+        </HintButton>
+      )}
       <FrameActions elements={selectedElements} />
       {(hasStyle || hasText) && <div className={cn(THEME.toolbar.separator, 'compact:hidden')} />}
       {hasStyle && <StylePopover colors={colors} hasFill={hasFill} />}
