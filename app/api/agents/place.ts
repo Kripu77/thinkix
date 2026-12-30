@@ -18,7 +18,7 @@ export interface Author {
   appAddress: string;
 }
 
-export interface ChangeNotice extends Omit<AgentChange, 'type' | 'appName'> {
+export interface ChangeNotice extends Omit<AgentChange, 'type' | 'appName' | 'appAddress'> {
   cursor: { x: number; y: number };
 }
 
@@ -71,10 +71,10 @@ export function openRoom(roomId: string): Place {
       });
     },
     announceDrawing: (added) => broadcast({ type: 'agent-drawing', added }),
-    async announce({ id, name, appName }, { cursor, ...change }) {
+    async announce({ id, name, appName, appAddress }, { cursor, ...change }) {
       await Promise.all([
         attempt(liveblocks.setPresence(roomId, { userId: id, userInfo: { name }, data: { name, cursor }, ttl: PRESENCE_SECONDS })),
-        broadcast({ type: 'agent-changed', appName, ...change }),
+        broadcast({ type: 'agent-changed', appName, appAddress, ...change }),
       ]);
     },
     readComments: (author) => openComments(liveblocks, roomId, author),

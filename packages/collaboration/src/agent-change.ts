@@ -6,6 +6,7 @@ const agentChangeSchema = z.object({
   type: z.literal('agent-changed'),
   changeId: z.string(),
   appName: z.string(),
+  appAddress: z.string(),
   addedCount: z.number(),
   changedCount: z.number(),
   removedCount: z.number(),
