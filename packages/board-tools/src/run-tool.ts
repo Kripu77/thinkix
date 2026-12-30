@@ -1,6 +1,7 @@
 import { parseChain, parseCommand } from './chain-parser';
 import {
   fail,
+  NOT_IN_BOARD,
   pluralize,
   succeed,
   type BoardDirectory,
@@ -55,7 +56,7 @@ async function runCommand(
     return succeed(help, { summary: 'Checked how to do that' });
   }
   if (needsBoard && !context.currentBoardId) {
-    return fail(`${name}: not in a board. Use cd <board> first.`);
+    return NOT_IN_BOARD;
   }
   if (reachesOtherBoards && context.isShared) {
     return fail(

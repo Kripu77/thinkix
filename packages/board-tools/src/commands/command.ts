@@ -80,6 +80,8 @@ export function fail(message: string, summary?: string): CommandResult {
   return { output: `[error] ${message}`, exitCode: 1, summary };
 }
 
+export const NOT_IN_BOARD = fail('not in a board. Use cd <board> first.');
+
 export function pluralize(count: number, singular: string, plural = `${singular}s`): string {
   return `${count} ${count === 1 ? singular : plural}`;
 }

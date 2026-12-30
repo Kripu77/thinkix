@@ -237,7 +237,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
       ['draw', false, false],
       ['run', false, true],
     ]);
-    expect(JSON.stringify(tools)).not.toMatch(/\bcd\b|--image|\/templates|ls -a/);
+    expect(JSON.stringify(tools)).not.toMatch(/\bcd\b/);
 
     const results = [
       await call('read', { command: 'ls /' }),
@@ -310,6 +310,24 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     expect((await openMade(createRequest('/api/agents/open', { id }, stranger.cookie))).status).toBe(404);
     expect((await openMade(createRequest('/api/agents/open', { id }))).status).toBe(401);
     expect((await (await connect(stranger.token)).call('read', { command: 'ls /' })).text).toContain('no shared boards yet');
+  });
+
+  it('finds a template with no board, and adds it filled in', async () => {
+    const { cookie, token } = await logIn();
+    const { call } = await connect(token);
+    expect((await call('read', { command: 'ls / && ls /templates' })).text).toMatch(/no shared boards yet[\s\S]*\/templates\/team\/ \| /);
+    const { text } = await call('read', { command: 'cat /templates/team/team-retro' });
+    const [, heading] = /(\S+) "Went well"/.exec(text)!;
+    for (const command of ['cat a', 'ls /templates && cat a', 'grep Note']) {
+      expect(await call('read', { command })).toMatchObject({ isError: true, text: expect.stringContaining('Say which board') });
+    }
+
+    const { id, doc } = await share(cookie, [shape('a')]);
+    const reference = heading.split(':').at(-1);
+    expect(await call('run', { board: id, command: `cp /templates/team/team-retro ${reference}="Kept us going"` })).toMatchObject({ isError: false });
+    expect(JSON.stringify(doc.read())).toContain('Kept us going');
+    expect(JSON.stringify(doc.read())).not.toContain('Went well');
+    expect((await call('read', { command: 'cat /templates/team/team-retro' })).text).toBe(text);
   });
 
   it('stops a disconnected app at once, though its token still works', async () => {

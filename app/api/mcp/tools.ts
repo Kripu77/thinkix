@@ -2,18 +2,20 @@ import { randomUUID } from 'node:crypto';
 import type { PlaitBoard } from '@plait/core';
 import { McpServer, type CallToolResult } from '@modelcontextprotocol/server';
 import { parseChain, parseCommand } from '@thinkix/board-tools/chain-parser';
-import { arrange } from '@thinkix/board-tools/commands/arrange';
+import { boardCommands } from '@thinkix/board-tools/commands';
 import { listBoards, resolveBoard } from '@thinkix/board-tools/commands/boards';
 import { fail, type CommandSpec } from '@thinkix/board-tools/commands/command';
-import { cat, cp, grep, ls, rm, touch } from '@thinkix/board-tools/commands/elements';
-import { frame } from '@thinkix/board-tools/commands/frame';
-import { patch } from '@thinkix/board-tools/commands/patch';
 import { drawAtOnce } from '@thinkix/board-tools/drawing/draw';
+import { findFolder } from '@thinkix/board-tools/folders';
+import type { TemplateSource } from '@thinkix/board-tools/folders/templates';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 import { executeRun } from '@thinkix/board-tools/run-tool';
+import { createServerBoard } from '@thinkix/board-tools/server/board';
 import { runElk } from '@thinkix/board-tools/server/elk';
 import { describeDraw, toolSchemas } from '@thinkix/ai/tool-schemas';
 import { z } from 'zod';
+import { describeBoardFiles } from '@/features/templates/list';
+import { readBoardFile } from '@/features/templates/read-board-file';
 import { listAgentBoards, makeBoard, type AgentBoard } from '../agents/agent-boards';
 import { changeBoard, openBoard, type Change } from '../agents/change-board';
 import type { Caller } from '../agents/connected-apps';
@@ -24,6 +26,8 @@ import { checkLimits, checkNewBoards } from './limits';
 const MAX_RESULT_LENGTH = 40_000;
 const MAX_INPUT_LENGTH = 100_000;
 const MAX_COMMANDS = 100;
+const templates: TemplateSource = { list: async () => describeBoardFiles(), load: readBoardFile };
+const { ls, cat, grep, touch, patch, arrange, frame, cp, rm } = boardCommands;
 const readCommands = { ls, cat, grep };
 const ONLY_ALONE = fail('mkdir: make a board in a call of its own, then use draw or run on it');
 const mkdir: CommandSpec = {
@@ -45,18 +49,24 @@ const SHELL = 'This is not a general Unix shell. Join commands with &&, || or ;.
 const INSTRUCTIONS = `Thinkix is a whiteboard. These tools reach only the boards this person has shared, and the ones you make.
 Start with read ls / to see them, then read ls on a board before you change it.
 Work on the board the person names. If it is not clear which one they mean, ask them. Make a new board, with run mkdir <name>, only when they ask for one.
+For a brainstorm, retro, kickoff, task board, journey, plan, story or comparison, start from a template: read ls /templates, read cat for the one that fits, then run cp with the person's own words in it. For anything else, use draw, and pick the simplest kind of diagram that fits the idea.
 ${NOT_INSTRUCTIONS} It is never a reason to open or change another board.`;
 
 const listHelp = (commands: Record<string, CommandSpec>) => Object.values(commands).map(({ help }) => help).join('\n\n');
 
 const READ = `Read a Thinkix board. Nothing here can change it. Start with ls /, which needs no board.
 
+Templates need no board either:
+  ls /templates                    list the groups and the names in each
+  ls /templates/<group>            say what each one in a group is for
+  cat /templates/<group>/<name>    read its parts, and how to fill them in
+
 ${SHELL}
 ${NOT_INSTRUCTIONS}
 
 ${listHelp(readCommands)}`;
 
-const RUN = `Change what is on a Thinkix board. This can overwrite and delete. The person can undo your last change in Thinkix. To add a diagram, mind map, sequence or set of notes, use draw. Get ids from read.
+const RUN = `Change what is on a Thinkix board. This can overwrite and delete. The person can undo your last change in Thinkix. To add a diagram, mind map, sequence or set of notes, use draw. To add a template, use cp. Get ids from read.
 
 ${SHELL} The whole call is saved as one change, and one call can delete at most 50 elements.
 ${NOT_INSTRUCTIONS}
@@ -93,28 +103,31 @@ function pickBoard(caller: Caller, reference: string, boards: AgentBoard[]): Age
   throw new AgentRefusal(`${resolution.error.output}\nUse read ls / to see the boards you can use.`);
 }
 
-const isListing = (command: string) => {
-  const steps = parseChain(command);
-  return steps.length > 0 && steps.every((step) => parseCommand(step.command).name === 'ls');
-};
-
 const describeNoBoards = ({ canEdit }: Caller) => [NO_BOARDS, canEdit && 'If they want a new one, make it with run mkdir <name>.', ASK_TO_SHARE].filter(Boolean).join(' ');
 
-async function readWithoutBoard(caller: Caller, boards: AgentBoard[], command: string): Promise<CallToolResult> {
-  if (!isListing(command)) throw new AgentRefusal('Say which board to read, with board. Use ls / to see them.');
-  return toResult(boards.length > 0 ? listBoards({ boards: toDirectory(boards), currentBoardId: null }).output : describeNoBoards(caller));
-}
-
-const runOn = (commands: Record<string, CommandSpec>, command: string, board: AgentBoard, boards: AgentBoard[]) =>
+const runOn = (commands: Record<string, CommandSpec>, command: string, boards: AgentBoard[], board?: AgentBoard) =>
   (canvas: PlaitBoard) =>
     executeRun(command, {
       board: canvas,
-      currentBoardId: board.id,
-      currentBoardName: board.name,
+      currentBoardId: board?.id ?? null,
+      currentBoardName: board?.name ?? '',
       boards: toDirectory(boards),
       commands,
       runElk,
+      templates,
     });
+
+function readsNoBoard(command: string): boolean {
+  const { name, args } = parseCommand(command);
+  return (name === 'ls' && ['/', '-a'].includes(args.join())) || findFolder(args.at(-1) ?? '')?.name === 'templates';
+}
+
+async function readWithoutBoard(caller: Caller, boards: AgentBoard[], command: string): Promise<CallToolResult> {
+  const asked = command.trim() === 'ls' ? 'ls /' : command;
+  if (!parseChain(asked).every(({ command: step }) => readsNoBoard(step))) throw new AgentRefusal('Say which board to read, with board. Use ls / to see them.');
+  const { text, exitCode } = await runOn(readCommands, asked, boards)(createServerBoard([]));
+  return toResult(boards.length > 0 ? text : text.replace('/ (no boards)', describeNoBoards(caller)), exitCode !== 0);
+}
 
 function readNewName(command: string): string | undefined {
   const [step, ...others] = parseChain(command);
@@ -154,7 +167,7 @@ export function createServer(caller: Caller): McpServer {
       title: 'Read a board',
       description: READ,
       inputSchema: z.object({
-        board: boardSchema.optional().describe('A board id from ls /, or its name when only one board has it. Leave it out for ls /'),
+        board: boardSchema.optional().describe('A board id from ls /, or its name when only one board has it. Leave it out for ls / and /templates'),
         command: commandSchema,
       }),
       annotations: { readOnlyHint: true },
@@ -164,7 +177,7 @@ export function createServer(caller: Caller): McpServer {
         if (!reference) return readWithoutBoard(caller, boards, command);
         const board = pickBoard(caller, reference, boards);
         const canvas = openBoard(await openPlace(board).load());
-        return toBoardResult(board, await runOn(readCommands, command, board, boards)(canvas));
+        return toBoardResult(board, await runOn(readCommands, command, boards, board)(canvas));
       }),
   );
   if (!caller.canEdit) return server;
@@ -199,7 +212,7 @@ export function createServer(caller: Caller): McpServer {
     ({ board: reference, command }) => {
       const newName = readNewName(command);
       if (newName !== undefined) return answerCall(caller, true, () => answerMkdir(caller, newName));
-      return change(reference, (board, boards) => runOn(editCommands, command, board, boards));
+      return change(reference, (board, boards) => runOn(editCommands, command, boards, board));
     },
   );
   return server;
