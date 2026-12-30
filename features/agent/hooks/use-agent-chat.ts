@@ -26,7 +26,6 @@ import {
   type Chat,
   type ToolRun,
 } from '@thinkix/storage';
-import { useAreAgentsOpen, withdrawOldRooms } from '@/features/connected-agents';
 import { saveCanvas } from '@/features/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { focusAndRevealElements } from '@/features/board/utils';
@@ -90,7 +89,6 @@ const willContinue = (messages: UIMessage[]) => wantsAnotherStep(messages) && !h
 const createChat = (): OpenChat => ({ id: crypto.randomUUID(), messages: [] });
 
 export function useAgentChat() {
-  const areAgentsOpen = useAreAgentsOpen();
   const [chat, setChat] = useState(createChat);
   const chatRef = useRef(chat);
   const [notice, setNotice] = useState<string | null>(null);
@@ -211,7 +209,6 @@ export function useAgentChat() {
       const previousBoardId = currentBoardRef.current?.id ?? null;
 
       const nextActiveBoard = await store.deleteBoard(targetBoard.id);
-      if (areAgentsOpen) void withdrawOldRooms().catch(console.error);
 
       if (!isDeletingCurrent || !nextActiveBoard) {
         return {
@@ -230,7 +227,7 @@ export function useAgentChat() {
         ),
       };
     },
-    [areAgentsOpen, toBoardHandle],
+    [toBoardHandle],
   );
 
   const handleBoardPersist = useCallback<NonNullable<RunOptions['onBoardPersist']>>(
