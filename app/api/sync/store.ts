@@ -2,10 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { runInNewContext } from 'node:vm';
 import { and, count, eq, sql } from 'drizzle-orm';
 import * as Y from 'yjs';
-import type { Person } from '../allowance';
 import { connectSyncDatabase } from '../db/client';
 import { boards } from '../db/sync-schema';
-import { Refusal } from './refusal';
+import { Refusal } from '../refusal';
+import type { SignedIn } from '../signed-in';
+import type { Pro } from './answer';
 
 export const MAX_BOARD_BYTES = 4_000_000;
 const MAX_BOARDS_AND_MARKERS = 5000;
@@ -13,9 +14,6 @@ const MAX_OWNER_BYTES = 1_000_000_000;
 const MAX_NAME_LENGTH = 200;
 const MERGE_TIMEOUT_MS = 1000;
 const LOCK_TIMEOUT_CODE = '55P03';
-
-export type SignedIn = Exclude<Person, { plan: 'guest' }>;
-export type Pro = Extract<Person, { plan: 'pro' }>;
 
 export interface BoardChange {
   docId: string;

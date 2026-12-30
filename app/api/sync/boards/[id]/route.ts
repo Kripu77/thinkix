@@ -1,8 +1,8 @@
 import * as decoding from 'lib0/decoding';
 import * as encoding from 'lib0/encoding';
 import { z } from 'zod';
+import { Refusal } from '../../../refusal';
 import { answer, requirePro } from '../../answer';
-import { Refusal } from '../../refusal';
 import { deleteBoard, exchangeBoard, MAX_BOARD_BYTES, readBoard, type BoardChange } from '../../store';
 
 type Context = { params: Promise<{ id: string }> };

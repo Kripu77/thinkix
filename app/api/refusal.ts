@@ -1,5 +1,6 @@
 export type Reason =
   | 'invalid'
+  | 'other-site'
   | 'signed-out'
   | 'needs-pro'
   | 'not-found'
@@ -13,6 +14,7 @@ export type Reason =
 
 const STATUS: Record<Reason, number> = {
   invalid: 400,
+  'other-site': 403,
   'signed-out': 401,
   'needs-pro': 403,
   'not-found': 404,
