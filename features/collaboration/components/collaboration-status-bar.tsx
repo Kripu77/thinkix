@@ -11,9 +11,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   cn,
+  useIsCompact,
 } from '@thinkix/ui';
-import { LinkSimpleIcon, UserCircleIcon, XIcon } from '@phosphor-icons/react';
+import { LinkSimpleIcon, RobotIcon, UserCircleIcon, XIcon } from '@phosphor-icons/react';
 import { COMMAND_KEYS } from '@/shared/constants';
+import { openAgents, useAreAgentsOpen } from '@/features/connected-agents';
 import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
 import { shareLink } from '../share-link';
 import { CursorMenuItems } from './cursor-menu-items';
@@ -36,6 +38,8 @@ interface CollaborationStatusBarProps {
 
 export function CollaborationStatusBar({ roomId, onDisableCollaboration }: CollaborationStatusBarProps) {
   const session = useOptionalYjsCollaboration();
+  const areAgentsOpen = useAreAgentsOpen();
+  const isCompact = useIsCompact();
   const [nicknameDialogOpen, setNicknameDialogOpen] = useState(false);
 
   const status = session?.status ?? 'initial';
@@ -52,6 +56,11 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
         <ToolbarButton data-testid="collaboration-share-button" label="Copy link" onClick={() => shareLink(roomId)} shortcut={COMMAND_KEYS.share}>
           <LinkSimpleIcon />
         </ToolbarButton>
+        {areAgentsOpen && !isCompact && (
+          <ToolbarButton label="Agents" onClick={openAgents}>
+            <RobotIcon />
+          </ToolbarButton>
+        )}
         {session && status === 'disconnected' && (
           <Button onClick={session.reconnect} size="sm" variant="ghost">
             Retry

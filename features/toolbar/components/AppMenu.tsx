@@ -9,6 +9,7 @@ import {
   ListIcon,
   MagnifyingGlassIcon,
   PaletteIcon,
+  RobotIcon,
   TrashIcon,
   UsersIcon,
 } from '@phosphor-icons/react';
@@ -55,6 +56,7 @@ import {
 } from '@thinkix/collaboration';
 import { SignInDialog } from '@/features/account';
 import { AccountMenuItems } from '@/features/account/components/AccountMenuItems';
+import { openAgents, useAreAgentsOpen } from '@/features/connected-agents';
 import { useIsProOpen } from '@/features/pro/pro-open';
 import { ProSetup } from '@/features/pro/ProSetup';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
@@ -96,6 +98,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const currentBoard = useBoardStore((state) => state.currentBoard);
   const createBoard = useBoardStore((state) => state.createBoard);
   const isProOpen = useIsProOpen();
+  const areAgentsOpen = useAreAgentsOpen();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [palette, setPalette] = useState<PaletteView>({ isOpen: false, page: null, search: '' });
   const [isOpen, setIsOpen] = useState(false);
@@ -339,6 +342,12 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             >
               <UsersIcon />
               Start collaborating
+            </DropdownMenuItem>
+          )}
+          {areAgentsOpen && (
+            <DropdownMenuItem onSelect={openAgents}>
+              <RobotIcon />
+              Agents
             </DropdownMenuItem>
           )}
           <AccountMenuItems />

@@ -1,0 +1,102 @@
+import { toast } from '@thinkix/ui';
+import { create } from 'zustand';
+import { describeChange, describeUndo } from './words';
+
+export interface AgentBoard {
+  id: string;
+  name: string;
+  isOpen: boolean;
+}
+
+export interface ConnectedApp {
+  id: string;
+  name: string;
+  canEdit: boolean;
+  usedAt: string;
+}
+
+export interface LastChange {
+  id: string;
+  appName: string;
+  at: number;
+  addedCount: number;
+  changedCount: number;
+  removedCount: number;
+}
+
+interface AgentsStore {
+  isDialogOpen: boolean;
+  boards: AgentBoard[];
+  apps: ConnectedApp[];
+  lastChange: LastChange | null;
+}
+
+export const useAgentsStore = create<AgentsStore>(() => ({ isDialogOpen: false, boards: [], apps: [], lastChange: null }));
+
+export const openAgents = () => useAgentsStore.setState({ isDialogOpen: true });
+export const closeAgents = () => useAgentsStore.setState({ isDialogOpen: false });
+
+async function send<Answer>(method: 'POST' | 'DELETE', path: string, body: object): Promise<Answer> {
+  const response = await fetch(`/api/agents${path}`, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const answer = await response.json();
+  if (!response.ok) throw new Error(answer.error);
+  return answer;
+}
+
+async function attempt(failure: string, work: () => Promise<unknown>): Promise<void> {
+  try {
+    await work();
+  } catch (error) {
+    toast.error(failure, { description: error instanceof Error ? error.message : 'Try again.' });
+  }
+}
+
+export const readAgents = (roomId?: string) =>
+  attempt('Your agents could not be read', async () =>
+    useAgentsStore.setState(await send<Pick<AgentsStore, 'boards' | 'apps'>>('POST', '', { roomId })),
+  );
+
+export const readLastChange = (roomId: string) =>
+  attempt('The last change could not be read', async () => {
+    const { change } = await send<{ change: LastChange | null }>('POST', '/last-change', { roomId });
+    useAgentsStore.setState({ lastChange: change });
+  });
+
+export const turnOnBoard = (board: { roomId: string; name: string; personName: string }) =>
+  attempt('This board was not turned on', async () => {
+    await send('POST', '/boards', board);
+    await readAgents(board.roomId);
+  });
+
+export const turnOffBoard = (id: string) =>
+  attempt('That board was not turned off', async () => {
+    await send('DELETE', '/boards', { id });
+    useAgentsStore.setState(({ boards }) => ({ boards: boards.filter((board) => board.id !== id) }));
+  });
+
+export const disconnectApp = ({ id, name }: ConnectedApp) =>
+  attempt(`${name} was not disconnected`, async () => {
+    await send('DELETE', '/apps', { id });
+    useAgentsStore.setState(({ apps }) => ({ apps: apps.filter((app) => app.id !== id) }));
+    toast(`${name} is disconnected`, { description: 'What it already read stays with it.' });
+  });
+
+export const undoChange = (roomId: string, changeId: string) =>
+  attempt('That change was not undone', async () => {
+    const { skippedCount } = await send<{ skippedCount: number }>('POST', '/undo', { roomId, changeId });
+    useAgentsStore.setState(({ lastChange }) => ({ lastChange: lastChange?.id === changeId ? null : lastChange }));
+    toast('Undone', { id: 'agent-change', description: describeUndo(skippedCount), action: undefined });
+  });
+
+export function noticeChange(roomId: string, change: LastChange): void {
+  useAgentsStore.setState({ lastChange: change });
+  toast(describeChange(change), {
+    id: 'agent-change',
+    description: undefined,
+    action: { label: 'Undo', onClick: () => void undoChange(roomId, change.id) },
+  });
+}

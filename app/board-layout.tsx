@@ -14,6 +14,7 @@ import {
   RoomContent,
 } from '@/features/collaboration';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
+import { AgentsDialog } from '@/features/connected-agents';
 import { withFrames } from '@/features/frames/plugin/with-frames';
 import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
@@ -155,6 +156,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
           width={agentWidth}
         />
       </div>
+      {currentBoard && <AgentsDialog boardName={currentBoard.name} onShare={onShare} roomId={roomId} />}
       <Toaster />
     </div>
   );
