@@ -5,11 +5,11 @@ import { EyeIcon, LockSimpleIcon, PencilSimpleIcon, PlugIcon, PlusIcon, WarningI
 import { getOrCreateName } from '@thinkix/collaboration/user-identity';
 import { Button } from '@thinkix/ui';
 import { LogoMark } from '@thinkix/ui/components/ui/loading-logo';
+import { Note, PageCard } from '@thinkix/ui/components/ui/page-card';
 import { useAccountName, useSession } from '@/features/account';
 import { shareWithAgents } from '../agents-store';
 import { describeRequest, readAppName, sendAnswer, type AgentRequest } from '../consent';
 import { AppIcon, findApp } from './AppIcon';
-import { Note, PageCard } from './PageCard';
 
 const neverChanges = () => () => {};
 const readSearch = () => location.search;

@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { PlugIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
+import { RowCard } from '@thinkix/ui/components/ui/page-card';
 import { useSession } from '@/features/account/account-store';
 import { formatResetDate } from '@/features/usage/describe-usage';
 import { disconnectApp, readAgents, useAgentsStore } from '../agents-store';
@@ -40,12 +41,10 @@ export function ConnectedAppsCard() {
 
   if (!isSignedIn || !hasApps) return null;
   return (
-    <section className="flex gap-3 rounded-xl border bg-card p-4">
-      <PlugIcon className="size-5 shrink-0 text-spark" />
-      <div className="grid min-w-0 flex-1 gap-3">
-        <h2 className="font-semibold">Connected agents</h2>
+    <RowCard icon={<PlugIcon />} title="Connected agents">
+      <div className="mt-3 text-foreground">
         <AppList />
       </div>
-    </section>
+    </RowCard>
   );
 }

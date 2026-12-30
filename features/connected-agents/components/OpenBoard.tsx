@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useBoardStore } from '@thinkix/storage';
 import { Button } from '@thinkix/ui';
+import { Note, PageCard } from '@thinkix/ui/components/ui/page-card';
 import { useAccountStore, useSession } from '@/features/account';
 import { findMadeBoard } from '../agents-store';
-import { Note, PageCard } from './PageCard';
 
 async function openMadeBoard(id: string): Promise<void> {
   const { roomId, name } = await findMadeBoard(id);

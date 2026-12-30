@@ -74,28 +74,8 @@
   font-display: block;
 }
 
-@utility night-card {
-  --accent: color-mix(in oklab, var(--spark) 14%, transparent);
-  --border: color-mix(in oklab, var(--foreground) 13%, transparent);
-  --lit: color-mix(in oklab, var(--spark) 26%, var(--background));
-  border: 1px solid color-mix(in oklab, var(--spark-glow) 22%, transparent);
-  background: linear-gradient(
-    to top right in oklab,
-    color-mix(in oklab, var(--lit) 86%, transparent),
-    color-mix(in oklab, var(--background) 84%, transparent) 75%
-  );
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, var(--spark-glow) 16%, transparent),
-    0 32px 64px -12px var(--shade);
-  backdrop-filter: blur(24px);
-}
-
-:root,
-.dark {
-  --card-foreground: var(--foreground);
-  --popover-foreground: var(--foreground);
-  --secondary-foreground: var(--foreground);
-  --accent-foreground: var(--foreground);
+@utility page-card {
+  @apply rounded-xl bg-card p-6 text-card-foreground shadow-float;
 }
 
 :root {
@@ -106,13 +86,17 @@
   --background: #ffffff;
   --foreground: #11131b;
   --card: #ffffff;
+  --card-foreground: var(--foreground);
   --popover: #ffffff;
+  --popover-foreground: var(--foreground);
   --primary: #11131b;
   --primary-foreground: #ffffff;
   --secondary: #f1f2f7;
+  --secondary-foreground: var(--foreground);
   --muted: #f5f6fa;
   --muted-foreground: #555a6b;
   --accent: #eceef6;
+  --accent-foreground: var(--foreground);
   --destructive: oklch(0.55 0.21 25);
   --destructive-foreground: #ffffff;
   --success: oklch(0.52 0.13 155);
