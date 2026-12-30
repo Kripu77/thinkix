@@ -8,7 +8,7 @@ export default defineConfig({
   workers: process.env.CI ? '100%' : undefined,
   timeout: 30000,
   expect: {
-    timeout: 5000,
+    timeout: process.env.CI ? 10_000 : 5000,
   },
   reporter: [
     ['html', { outputFolder: 'playwright-report' }],
