@@ -25,7 +25,7 @@ export const PRIVACY_TEXT = [
     paragraphs: [
       'Your message, the chat so far, the parts of your board it needs, and your local date and time zone go to Anthropic, which writes the reply. Anthropic doesn’t train its models on them, and normally deletes them within 30 days.',
       'If the assistant searches the web, the search goes to Exa. Exa may use searches to improve its own products.',
-      'We hold a copy of each reply for about five minutes after it ends, so a reload doesn’t lose it. We don’t keep your messages after that.',
+      'We hold a copy of each reply for about five minutes after it ends, so a reload doesn’t lose it. We don’t store what you wrote.',
       'If you dictate, your browser turns speech into text, and some browsers send the sound to their maker to do it. We never receive the sound.',
     ],
   },
