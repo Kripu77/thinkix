@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { Liveblocks, LiveblocksError } from '@liveblocks/node';
+import type { AgentChange } from '@thinkix/collaboration/agent-change';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
 import type { AgentBoard } from './agent-boards';
 import { AgentRefusal, logFailure } from './refusal';
@@ -13,11 +14,7 @@ export interface Author {
   appName: string;
 }
 
-export interface ChangeNotice {
-  changeId: string;
-  added: string[];
-  changedCount: number;
-  removedCount: number;
+export interface ChangeNotice extends Omit<AgentChange, 'type' | 'appName'> {
   cursor: { x: number; y: number };
 }
 
@@ -51,9 +48,10 @@ export function openRoom(roomId: string): Place {
     },
     save: (update) => liveblocks.sendYjsBinaryUpdate(roomId, update),
     async announce({ id, name, appName }, { cursor, ...change }) {
+      const event = { type: 'agent-changed', appName, ...change } satisfies AgentChange;
       const sent = await Promise.allSettled([
         liveblocks.setPresence(roomId, { userId: id, userInfo: { name }, data: { name, cursor }, ttl: PRESENCE_SECONDS }),
-        liveblocks.broadcastEvent(roomId, { type: 'agent-changed', appName, ...change }),
+        liveblocks.broadcastEvent(roomId, event),
       ]);
       for (const result of sent) if (result.status === 'rejected') logFailure('announce', result.reason);
     },
