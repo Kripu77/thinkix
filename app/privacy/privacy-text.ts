@@ -16,7 +16,7 @@ export const PRIVACY_TEXT = [
     heading: 'When you sync your boards',
     paragraphs: [
       'On Pro you can turn on sync. Your boards, with their names and pictures, are then also stored in our Neon database, so they open on every device you sign in to. Comments, chats and templates stay in your browser.',
-      'When you delete a synced board while signed in, we delete our copy as soon as you are online. We keep only its number and the date, so your other devices delete it too.',
+      'When you delete a synced board while signed in, we delete our copy as soon as you are online. We keep only its number and the date, so your other devices delete it too. An agent’s last change to it goes within 24 hours.',
       'If Pro ends, sync stops. Our copies stay until you delete the boards or your account.',
     ],
   },
@@ -56,9 +56,9 @@ export const PRIVACY_TEXT = [
   {
     heading: 'When you connect an agent',
     paragraphs: [
-      'You can let an agent like Claude Code or Codex use your boards. It can read every board you share, now or later, with its comments and pictures, and the new boards it makes for you. It can’t read boards that are only in your browser, or boards other people shared with you. What it reads goes to that agent and the AI company behind it, under their terms.',
+      'You can let an agent like Claude Code or Codex use your boards. It can read every board you share, now or later, with its comments and pictures, and the new boards it makes for you. While you have Pro, it can also read and change every private board you sync, but not the comments on them. It can’t read boards that are only in your browser, or boards other people shared with you. What it reads goes to that agent and the AI company behind it, under their terms.',
       'We store which agents you connected and when they last renewed their access. For each of those boards, we store its link, its name and the name you go by on it.',
-      'We keep a copy of an agent’s last change to each board for 24 hours, so anyone on the board can undo it. Comments it writes stay until someone deletes them. People on the board see your name beside the agent’s.',
+      'We keep a copy of an agent’s last change to each board for 24 hours, so anyone on the board can undo it. On a private board, only you can. Comments it writes stay until someone deletes them. People on the board see your name beside the agent’s.',
       'You can disconnect an agent at any time. What the agent already read stays with it.',
     ],
   },
