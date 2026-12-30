@@ -24,6 +24,7 @@ import { checkLimits, checkNewBoards } from './limits';
 const MAX_RESULT_LENGTH = 40_000;
 const MAX_INPUT_LENGTH = 100_000;
 const MAX_COMMANDS = 100;
+const MAX_DURATION = 5000;
 const readCommands = { ls, cat, grep };
 const ONLY_ALONE = fail('mkdir: make a board in a call of its own, then use draw or run on it');
 const mkdir: CommandSpec = {
@@ -113,6 +114,7 @@ const runOn = (commands: Record<string, CommandSpec>, command: string, board: Ag
       currentBoardName: board.name,
       boards: toDirectory(boards),
       commands,
+      maxDuration: MAX_DURATION,
       runElk,
     });
 
@@ -120,7 +122,7 @@ function readNewName(command: string): string | undefined {
   const [step, ...others] = parseChain(command);
   const { name, args } = parseCommand(step?.command ?? '');
   if (name !== 'mkdir' || others.length > 0) return undefined;
-  const isAsking = args.some((arg) => arg.startsWith('-'));
+  const isAsking = args.includes('--help') || args.includes('-h');
   return isAsking ? '' : args.join(' ').replace(/^\/+|\/+$/g, '').trim();
 }
 
