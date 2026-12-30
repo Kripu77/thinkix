@@ -39,6 +39,7 @@ const GridToolbar = dynamic(() => import('@/features/board/grid/components').the
 const FrameList = dynamic(() => import('@/features/frames').then((mod) => mod.FrameList), { ssr: false });
 const FrameListButton = dynamic(() => import('@/features/frames').then((mod) => mod.FrameListButton), { ssr: false });
 const PresentButton = dynamic(() => import('@/features/present').then((mod) => mod.PresentButton), { ssr: false });
+const LinkCard = dynamic(() => import('@/features/links/LinkCard').then((mod) => mod.LinkCard), { ssr: false });
 const PresentMode = dynamic(() => import('@/features/present').then((mod) => mod.PresentMode), { ssr: false });
 const AgentPane = dynamic(() => import('@/features/agent').then((mod) => mod.AgentPane), { ssr: false });
 
@@ -142,6 +143,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
           <BoardCanvas boardData={currentBoard} plugins={FEATURE_PLUGINS}>
             <BoardComments isShown={showsComments} />
             {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
+            <LinkCard />
             <PresentMode />
             {bars}
           </BoardCanvas>

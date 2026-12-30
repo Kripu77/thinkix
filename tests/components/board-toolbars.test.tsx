@@ -128,10 +128,10 @@ describe('SelectionToolbar', () => {
   const picture = drawn('image', { url: 'data:,' });
 
   it.each([
-    ['mind node', [{ id: 'a', type: 'mind_child', fill: '#fff', strokeColor: '#000', data: { topic: { children: [{ text: 'Hi' }] } }, children: [] }], ['Style', 'Text']],
-    ['shape', [rectangle()], ['Style', 'Text']],
-    ['sticky note', [rectangle({ isStickyNote: true, fill: '#FFD700' })], ['Style', 'Text']],
-    ['text label', [text], ['Text']],
+    ['mind node', [{ id: 'a', type: 'mind_child', fill: '#fff', strokeColor: '#000', data: { topic: { children: [{ text: 'Hi' }] } }, children: [] }], ['Link', 'Style', 'Text']],
+    ['shape', [rectangle()], ['Link', 'Style', 'Text']],
+    ['sticky note', [rectangle({ isStickyNote: true, fill: '#FFD700' })], ['Link', 'Style', 'Text']],
+    ['text label', [text], ['Link', 'Text']],
     ['arrow', [arrow], ['Style', 'Line']],
     ['scribble', [drawn('scribble')], ['Style']],
     ['frame', [drawn('frame', { name: 'Frame 1', order: 'a0' })], ['Present from here', 'Frame options']],

@@ -19,6 +19,7 @@ All notable changes to Thinkix will be documented in this file.
 - A Supporter badge for people who sponsor Thinkix on GitHub
 - A monthly usage limit, with a meter in the assistant and a Plan and usage page
 - A copy of every board in one download
+- Links on shapes, notes, text and mind map nodes, with the site's icon in front of your words. Paste an address, or press Alt+K.
 
 ### Changed
 
