@@ -23,6 +23,7 @@ import { checkLimits } from './limits';
 
 const MAX_RESULT_LENGTH = 40_000;
 const MAX_INPUT_LENGTH = 100_000;
+const MAX_COMMANDS = 100;
 const readCommands = { ls, cat, grep };
 const editCommands = { touch, patch, arrange, frame, cp, rm };
 
@@ -58,7 +59,11 @@ const DRAW = describeDraw(
 );
 
 const boardSchema = z.string().max(300);
-const commandSchema = z.string().max(MAX_INPUT_LENGTH).describe('One command, or several joined with &&');
+const commandSchema = z
+  .string()
+  .max(MAX_INPUT_LENGTH)
+  .refine((command) => parseChain(command).length <= MAX_COMMANDS, `One call can run at most ${MAX_COMMANDS} commands.`)
+  .describe('One command, or several joined with &&');
 const drawingSchema = toolSchemas.draw.parameters.shape.drawing.max(MAX_INPUT_LENGTH).describe(toolSchemas.draw.parameters.shape.drawing.description!);
 const BOARD_HELP = 'A board id from read ls /, or its name when only one board has it';
 

@@ -309,6 +309,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     expect(tooMany).toMatchObject({ isError: true, text: expect.stringContaining('at most 50') });
     const tooBig = await call('run', { board: 'Plan', command: 'touch sticky "x" && rm s0 && nope' });
     expect(tooBig).toMatchObject({ isError: true, text: expect.stringContaining('nothing was run') });
+    const tooLong = await call('run', { board: 'Plan', command: 'cp s0;'.repeat(101) });
+    expect(tooLong).toMatchObject({ isError: true, text: expect.stringContaining('at most 100 commands') });
     expect(idsOf(doc)).toHaveLength(51);
 
     (redis.current as FakeRedis).isDown = true;
