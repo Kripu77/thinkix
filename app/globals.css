@@ -354,6 +354,40 @@
   transition: opacity 700ms ease-out;
 }
 
+.video-player {
+  --strip: 2.25rem;
+  --free-width: calc(var(--shown-width) - var(--edge-left, 1rem) - var(--edge-right, 1rem));
+  --free-height: calc(var(--shown-height) - var(--edge-top, 4.5rem) - var(--edge-bottom, 4.5rem) - var(--strip));
+  --player-width: min(max(var(--picture-width), 356px), var(--free-width), var(--free-height) * 16 / 9);
+  --player-height: max(var(--player-width) * 9 / 16, 200px);
+  --natural-top: calc(var(--picture-bottom) - var(--strip) - var(--player-height));
+  --natural-left: calc(var(--picture-center) - var(--player-width) / 2);
+  position: sticky;
+  inset: var(--edge-top, 4.5rem) var(--edge-right, 1rem) var(--edge-bottom, 4.5rem) var(--edge-left, 1rem);
+  width: var(--player-width);
+  height: calc(var(--strip) + var(--player-height));
+  margin-top: var(--natural-top);
+  margin-left: var(--natural-left);
+
+  &[data-in] {
+    --strip: 0px;
+    --edge-top: 0px;
+    --edge-left: 0px;
+    --edge-right: 0px;
+  }
+
+  &[data-in='frame'] {
+    --free-width: var(--frame-width);
+    --free-height: var(--frame-height);
+    margin-top: clamp(var(--frame-top), var(--natural-top), var(--frame-top) + var(--frame-height) - var(--player-height));
+    margin-left: clamp(var(--frame-left), var(--natural-left), var(--frame-left) + var(--frame-width) - var(--player-width));
+  }
+
+  iframe {
+    height: var(--player-height);
+  }
+}
+
 @keyframes shimmer {
   from {
     background-position: 100% 0;

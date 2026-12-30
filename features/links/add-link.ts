@@ -2,6 +2,7 @@ import { PlaitBoard, PlaitHistoryBoard, Transforms, getElementById, getSelectedE
 import { DrawTransforms } from '@plait/draw';
 import { MindElement, createMindElement, findNewChildNodePath } from '@plait/mind';
 import posthog from 'posthog-js';
+import type { Element as SlateElement } from 'slate';
 import { canHoldLink, getLink, getSiteName, getText, getWords, setLink, withLink, type Link } from '@thinkix/plait-utils';
 import { isPlaceholder } from '@/features/board/plugins/with-text-normalization';
 import { readPreview, shortenTitle } from './read-preview';
@@ -10,11 +11,12 @@ const LABEL_GAP = 16;
 
 const getNames = ({ url, title }: Link) => [getSiteName(url), title && shortenTitle(title)];
 
+export const isShown = (board: PlaitBoard) => PlaitBoard.getBoardContainer(board).isConnected;
+
 async function fillIn(board: PlaitBoard, id: string, url: string): Promise<void> {
   const { title, src } = await readPreview(url);
   const element = getElementById(board, id);
-  const isShown = PlaitBoard.getBoardContainer(board).isConnected;
-  if (!isShown || !element || getLink(element, board)?.url !== url || !(title || src)) return;
+  if (!isShown(board) || !element || getLink(element, board)?.url !== url || !(title || src)) return;
 
   const isNamed = getWords(getText(element, board)!) !== getSiteName(url);
   PlaitHistoryBoard.withMerging(board, () =>
@@ -35,35 +37,34 @@ export function addLink(board: PlaitBoard, element: PlaitElement, url: string): 
   startFillingIn(board, element, url);
 }
 
-function insertChild(board: PlaitBoard, parent: MindElement, url: string): PlaitElement {
-  const child = createMindElement(createLabel(url), {});
+export function insertChild(board: PlaitBoard, parent: MindElement, child: MindElement): PlaitElement {
   Transforms.insertNode(board, child, findNewChildNodePath(board, parent));
   if (parent.isCollapsed) Transforms.setNode(board, { isCollapsed: false }, PlaitBoard.findPath(board, parent));
   Transforms.addSelectionWithTemporaryElements(board, [child]);
   return child;
 }
 
-const createLabel = (url: string) => withLink({ children: [{ text: getSiteName(url) }] } as never, { url });
+const createLabel = (url: string) => withLink({ children: [{ text: getSiteName(url) }] } as SlateElement, { url });
 
 function insertLabel(board: PlaitBoard, point: Point, url: string): PlaitElement {
   DrawTransforms.insertText(board, point, createLabel(url));
   return board.children[board.children.length - 1];
 }
 
-function getPointBelow(board: PlaitBoard, element: PlaitElement): Point {
-  const { x, y, height } = board.getRectangle(element)!;
+export function findFreePoint(board: PlaitBoard, picked: PlaitElement | undefined, point: Point): Point {
+  if (!picked || !canHoldLink(board, picked)) return point;
+  const { x, y, height } = board.getRectangle(picked)!;
   return [x, y + height + LABEL_GAP];
 }
 
-export function pasteLink(board: PlaitBoard, url: string, point: Point): void {
-  const [picked] = getSelectedElements(board);
+export function pasteLink(board: PlaitBoard, url: string, point: Point, picked = getSelectedElements(board)[0]): void {
   if (picked && canHoldLink(board, picked) && !getLink(picked, board)) {
     addLink(board, picked, url);
     return;
   }
   const isNode = picked && MindElement.isMindElement(board, picked);
   const added = isNode
-    ? insertChild(board, picked, url)
-    : insertLabel(board, picked && canHoldLink(board, picked) ? getPointBelow(board, picked) : point, url);
+    ? insertChild(board, picked, createMindElement(createLabel(url), {}))
+    : insertLabel(board, findFreePoint(board, picked, point), url);
   startFillingIn(board, added, url);
 }

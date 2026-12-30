@@ -7,7 +7,9 @@ import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
 import { isField } from '@/features/board/utils/keyboard';
-import { closeLink, findLinkedId, showLinkCard, useLinkStore } from '@/features/links/link-store';
+import { closeLink, useLinkStore } from '@/features/links/link-store';
+import { openTapped } from '@/features/links/open-tapped';
+import { stopVideo, useVideoStore } from '@/features/videos/video-store';
 import { useFrames } from '@/features/frames/use-frames';
 import { DEFAULT_TOOL } from '@/shared/constants';
 import { TalkBar } from './TalkBar';
@@ -131,6 +133,7 @@ export function Talk({ presenting }: { presenting: Presenting }) {
       Escape: () => {
         if (useLinkStore.getState().openId) closeLink();
         else if (isCommentOpen(useCommentStore.getState())) useCommentStore.setState({ openedId: null });
+        else if (useVideoStore.getState().playing) stopVideo();
         else endPresenting(board);
       },
     };
@@ -166,11 +169,7 @@ export function Talk({ presenting }: { presenting: Presenting }) {
       return;
     }
     if (Math.hypot(moveX, moveY) > MAX_TAP_MOVE) return;
-    const linkedId = document.elementsFromPoint(clientX, clientY).map(findLinkedId).find(Boolean);
-    if (linkedId) {
-      showLinkCard(linkedId);
-      return;
-    }
+    if (document.elementsFromPoint(clientX, clientY).some((target) => openTapped(board, target))) return;
     const { left, width } = currentTarget.getBoundingClientRect();
     step(clientX - left < width / 3 ? -1 : 1);
   };

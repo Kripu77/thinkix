@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { ATTACHED_ELEMENT_CLASS_NAME } from '@plait/core';
 import { cn, Popover, PopoverContent, PopoverTrigger } from '@thinkix/ui';
+import { useClearOfPlayer } from '@/features/videos/use-clear-of-player';
 
 interface InlinePopoverProps {
   label: string;
@@ -16,6 +17,7 @@ interface InlinePopoverProps {
 }
 
 export function InlinePopover({ label, trigger, testId, className, onCloseAutoFocus, children, ...state }: InlinePopoverProps) {
+  const clearOfPlayer = useClearOfPlayer();
   return (
     <Popover {...state}>
       <PopoverTrigger
@@ -29,6 +31,7 @@ export function InlinePopover({ label, trigger, testId, className, onCloseAutoFo
       <PopoverContent
         className={cn(ATTACHED_ELEMENT_CLASS_NAME, 'z-[80] w-72 pointer-coarse:w-79', className)}
         onCloseAutoFocus={onCloseAutoFocus}
+        ref={clearOfPlayer}
         side="top"
       >
         {children}
