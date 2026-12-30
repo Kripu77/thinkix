@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { getOrCreateName } from '@thinkix/collaboration';
 import { useWaitingComments } from '@thinkix/storage';
+import { useAccountName } from '@/features/account';
 import { addWaiting, createWaitingChanges, type BoardComments } from '../board-comments';
 import { useCommentStore } from '../comment-store';
 
 const NOTHING: never[] = [];
 
 export function PrivateComments({ boardId }: { boardId: string }) {
-  const [user] = useState(() => ({ id: '', name: getOrCreateName() }));
+  const accountName = useAccountName();
+  const user = useMemo(() => ({ id: '', name: getOrCreateName(accountName) }), [accountName]);
   const loaded = useWaitingComments('boardId', boardId);
   const isLoading = loaded === undefined;
   const waiting = loaded ?? NOTHING;

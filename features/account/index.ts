@@ -1,4 +1,4 @@
-export { signOut, useAccountStore, useSession, type Session } from './account-store';
+export { signOut, useAccountName, useAccountStore, useSession, type Session } from './account-store';
 export { AccountMenuItems } from './components/AccountMenuItems';
 export { DeleteAccount } from './components/DeleteAccount';
 export { ConnectGitHub } from './components/ConnectGitHub';

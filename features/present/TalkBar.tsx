@@ -109,7 +109,7 @@ export function TalkBar({
         ref={ref}
         role="toolbar"
       >
-        <BarButton disabled={position <= 0} label="Back" onClick={() => onShow(position - 1)} shortcut="←">
+        <BarButton disabled={position <= 0} label="Back" onClick={() => onShow(position - 1)} shortcut="ArrowLeft">
           <CaretLeftIcon />
         </BarButton>
         <DropdownMenu onOpenChange={onListOpenChange} open={isListOpen}>
@@ -157,7 +157,7 @@ export function TalkBar({
           disabled={position >= frames.length}
           label="Next"
           onClick={() => onShow(position + 1)}
-          shortcut="→"
+          shortcut="ArrowRight"
         >
           <CaretRightIcon />
         </BarButton>
@@ -171,7 +171,7 @@ export function TalkBar({
         <FullscreenButton />
         <div className={cn(THEME.toolbar.separator, 'max-sm:hidden')} />
         {session && <FollowerCount count={session.followerCount} />}
-        <Hint label="End the talk" shortcut="Esc">
+        <Hint label="End the talk" shortcut="escape">
           <Button className="h-9 px-3 max-sm:h-10 max-sm:px-2" onClick={onEnd} variant="ghost">
             End
           </Button>
