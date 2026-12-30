@@ -43,6 +43,13 @@
       "when": 1798549233909,
       "tag": "0005_sync_boards",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798617192866,
+      "tag": "0006_connections",
+      "breakpoints": true
     }
   ]
 }
