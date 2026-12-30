@@ -88,13 +88,16 @@ function BoardCopy() {
   );
 }
 
-export function PlanPage({ account }: { account?: ReactNode }) {
+export function PlanPage({ account, badge }: { account?: ReactNode; badge?: ReactNode }) {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-8">
       <h1 className="text-2xl font-semibold tracking-tight">Plan and usage</h1>
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4">
         <div>
-          <h2 className="font-semibold">Free</h2>
+          <h2 className="flex items-center gap-2 font-semibold">
+            Free
+            {badge}
+          </h2>
           <p className="text-sm text-muted-foreground">Everything is free while we build.</p>
         </div>
         <SupportButton />

@@ -12,6 +12,7 @@ import {
 } from '@thinkix/ui';
 import { SPONSORS_URL } from '@/shared/constants';
 import { signOut, useAccountStore, useSession } from '../account-store';
+import { SupporterBadge } from './SupporterBadge';
 
 const handleSignOut = () =>
   signOut().catch(() =>
@@ -35,6 +36,11 @@ export function AccountMenuItems() {
         <DropdownMenuSubTrigger data-testid="app-menu-account-trigger">
           <UserCircleIcon />
           <span className="max-w-40 truncate max-sm:max-w-28">{accountName}</span>
+          {session.status === 'signed-in' && (
+            <span className="flex max-sm:hidden">
+              <SupporterBadge />
+            </span>
+          )}
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
           <DropdownMenuItem asChild>

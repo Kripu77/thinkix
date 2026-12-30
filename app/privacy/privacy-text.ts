@@ -38,6 +38,13 @@ export const PRIVACY_TEXT = [
     ],
   },
   {
+    heading: 'When you sponsor Thinkix',
+    paragraphs: [
+      'GitHub takes the payment. It tells us who you are on GitHub, the amount, and when a sponsorship starts, changes or ends. We never see card numbers.',
+      'We store your GitHub account number, whether the sponsorship is active, and its dates, but not the amount. We do this even if you have no Thinkix account.',
+    ],
+  },
+  {
     heading: 'What we count',
     paragraphs: [
       'For your usage limit we record when each reply ran, its size and what it cost, but not what it said. Guests are counted with a random number in a cookie. Your network address is scrambled before we count with it, and that count is deleted within two days.',
@@ -47,7 +54,8 @@ export const PRIVACY_TEXT = [
   {
     heading: 'Deleting your account',
     paragraphs: [
-      'Choose Delete my account on Plan and usage. Your name, email address, picture and sign-ins are deleted straight away. Usage records stay for our costs, with nothing that links them to you. Your boards stay in your browser.',
+      'Choose Delete my account on Plan and usage. Your name, email address, picture and sign-ins are deleted straight away. Usage records from the free plan stay for our costs, with nothing that links them to you. Your boards stay in your browser.',
+      'A sponsorship carries on until you end it on GitHub. Its record stays under your GitHub account number, and so does any usage on Pro that came with it.',
     ],
   },
   {
@@ -62,7 +70,7 @@ export const SUBPROCESSORS = [
   { name: 'Anthropic', gets: 'Messages and board content you send to the assistant', policy: 'https://www.anthropic.com/legal/privacy' },
   { name: 'Exa', gets: 'Web searches the assistant makes', policy: 'https://exa.ai/privacy-policy' },
   { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
-  { name: 'Neon', gets: 'Accounts and usage records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
+  { name: 'Neon', gets: 'Accounts, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
   { name: 'PostHog', gets: 'Which tools are used, page speed, errors, and replays with text and pictures hidden', policy: 'https://posthog.com/privacy' },
   { name: 'Upstash', gets: 'Short-lived replies and usage counts', policy: 'https://upstash.com/trust/privacy.pdf' },
   { name: 'Vercel', gets: 'Every request to the site, with its network address', policy: 'https://vercel.com/legal/privacy-notice' },
