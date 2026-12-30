@@ -322,6 +322,26 @@ test('the command palette finds tools, themes and actions from the keyboard', as
   await expect(page.locator('html')).toHaveClass(/dark/);
 });
 
+test('bold, italic and underline keys work on a picked shape and on the letters picked while writing', async ({ page }) => {
+  const readLeaves = async () => (await savedBoards(page))[0].elements[0]?.text?.children;
+  await pickTool(page, 'rectangle');
+  await drag(page, [500, 250], [700, 350]);
+  await page.mouse.dblclick(600, 300);
+  await expect(page.locator('[contenteditable="true"]')).toBeFocused();
+  await page.keyboard.type('Big plan');
+  for (const key of Array<string>(4).fill('Shift+ArrowLeft')) await page.keyboard.press(key);
+  for (const key of ['b', 'i', 'u']) await page.keyboard.press(`${MOD}+${key}`);
+  await page.mouse.click(300, 600);
+  await expect.poll(readLeaves).toEqual([
+    { text: 'Big ' },
+    { text: 'plan', bold: true, italic: true, underlined: true },
+  ]);
+
+  await page.mouse.click(600, 300);
+  for (const key of ['b', 'i', 'u']) await page.keyboard.press(`${MOD}+${key}`);
+  await expect.poll(readLeaves).toEqual([{ text: 'Big plan' }]);
+});
+
 test('typed text is kept', async ({ page }) => {
   await pickTool(page, 'Text');
   await page.mouse.click(600, 350);

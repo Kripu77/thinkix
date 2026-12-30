@@ -16,6 +16,7 @@ export interface SavedBoard {
     points?: [number, number][];
     url?: string;
     fill?: string;
+    text?: { children: object[] };
     children?: unknown[];
     source?: { boundId?: string };
     target?: { boundId?: string };
