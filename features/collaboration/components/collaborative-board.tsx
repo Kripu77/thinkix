@@ -123,7 +123,7 @@ function DelayedOfflineWarning() {
   return (
     <div
       role="status"
-      className="absolute inset-x-0 bottom-18 z-50 mx-auto flex w-fit items-center gap-2 rounded-lg bg-card px-3 py-2 text-sm whitespace-nowrap shadow-float"
+      className="absolute inset-x-0 bottom-18 z-50 mx-auto flex w-fit items-center gap-2 rounded-lg bg-card px-3 py-2 text-sm shadow-float max-sm:max-w-[calc(100%-2rem)] sm:whitespace-nowrap"
     >
       <WarningIcon className="size-4 text-warning" />
       <span>

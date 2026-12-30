@@ -48,7 +48,7 @@ function NicknameForm({ onOpenChange, currentName, onSave }: NicknameFormProps) 
 export function NicknameDialog({ open, ...form }: NicknameFormProps & { open: boolean }) {
   return (
     <Dialog open={open} onOpenChange={form.onOpenChange}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-sm pointer-coarse:top-4 pointer-coarse:translate-y-0">
         <DialogHeader>
           <DialogTitle>Set your nickname</DialogTitle>
         </DialogHeader>
