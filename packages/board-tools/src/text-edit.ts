@@ -1,7 +1,7 @@
 import { DEFAULT_FONT_FAMILY, measureElement } from '@plait/common';
 import type { PlaitBoard, PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
-import { isFrame } from '@thinkix/plait-utils';
+import { canHoldLink, isFrame, isLinkLeaf, withLink } from '@thinkix/plait-utils';
 import type { Icon } from 'thinkix-dsl';
 import { findIcon, getIconLeaves, ONLY_ICONS } from './drawing/icons';
 import { getElementCategory, getTextBody, type TextBody, type TextLeaf } from './serializer';
@@ -44,14 +44,15 @@ function dropGap([gap = { text: '' }, ...words]: TextLeaf[]): TextLeaf[] {
   return text || words.length === 0 ? [{ ...gap, text }, ...words] : words;
 }
 
-function replaceIcon(leaves: TextLeaf[], icon?: Icon): TextLeaf[] {
+function replaceIcon(all: TextLeaf[], icon?: Icon): TextLeaf[] {
+  const leaves = all.filter((leaf) => !isLinkLeaf(leaf));
   const oldIcon = leaves.findIndex(({ text }) => findIcon(text));
-  const indent = leaves[0].text === '\u2002' ? 1 : 0;
+  const indent = leaves[0]?.text === '\u2002' ? 1 : 0;
   const start = oldIcon < 0 ? indent : oldIcon;
   const words = oldIcon < 0 ? leaves.slice(start) : dropGap(leaves.slice(oldIcon + 1));
   const { color, 'font-size': size } = words[0] ?? {};
   const look = { ...(color && { color }), ...(size && { 'font-size': size }) };
-  return [...leaves.slice(0, start), ...getIconLeaves(icon).map((leaf) => ({ ...leaf, ...look })), ...words];
+  return [...all.filter(isLinkLeaf), ...leaves.slice(0, start), ...getIconLeaves(icon).map((leaf) => ({ ...leaf, ...look })), ...words];
 }
 
 function editText(element: PlaitElement, edit: (leaves: TextLeaf[]) => TextLeaf[]): Properties | null {
@@ -68,6 +69,9 @@ function editText(element: PlaitElement, edit: (leaves: TextLeaf[]) => TextLeaf[
 
 export const styleText = (element: PlaitElement, style: Properties) =>
   editText(element, (leaves) => leaves.map((leaf) => ({ ...leaf, ...style })));
+
+export const relink = (board: PlaitBoard, element: PlaitElement, url: string | null) =>
+  canHoldLink(board, element) ? editText(element, (children) => withLink({ children }, url ? { url } : null).children as TextLeaf[]) : null;
 
 function widenLabel({ shape, autoSize, points, text }: PlaitElement, board: PlaitBoard): Properties {
   if (shape !== BasicShapes.text || autoSize || !points) return {};

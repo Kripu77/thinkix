@@ -7,6 +7,7 @@ import { prefersStill, releaseCamera, stopGlide } from '@/features/board/utils/c
 import { isField } from '@/features/board/utils/keyboard';
 import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { isCommentOpen, useCommentStore } from '@/features/comments';
+import { stopVideo, useVideoStore } from '@/features/videos/video-store';
 import { THEME } from '@/shared/constants';
 import { Fade } from './Fade';
 import { enterTalk, toggleComments, useIsPresenting } from './present-store';
@@ -35,7 +36,10 @@ function FollowedView({ frameId, onLetGo }: { frameId: string | null; onLetGo: (
   useTalkTool('hand');
   useWindowKeys(
     ({ key, metaKey, ctrlKey, altKey, shiftKey, repeat, target }) => {
-      if (key === 'Escape' && !isCommentOpen(useCommentStore.getState())) onLetGo();
+      if (key === 'Escape' && !isCommentOpen(useCommentStore.getState())) {
+        if (useVideoStore.getState().playing) stopVideo();
+        else onLetGo();
+      }
       const hasModifier = metaKey || ctrlKey || altKey || shiftKey;
       if (key.toLowerCase() === 'c' && !hasModifier && !repeat && !isField(target)) toggleComments();
     },

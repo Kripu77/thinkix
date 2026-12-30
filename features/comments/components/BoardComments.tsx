@@ -9,14 +9,14 @@ import {
   MIN_ZOOM,
   PlaitBoard,
   PlaitPointerType,
-  getViewBox,
   type Point,
 } from '@plait/core';
 import { centerCamera, glideTo } from '@/features/board/utils/camera';
-import { observeBoardGeometry, useOptionalSyncBus } from '@thinkix/collaboration';
+import { useOptionalSyncBus } from '@thinkix/collaboration';
 import type { CommentPlace, CommentThread } from '@thinkix/collaboration/comments';
 import { cn, usesTouch } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
+import { useBoardLayer } from '@/features/board/hooks/use-board-layer';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import type { BoardComments as Comments } from '../board-comments';
 import { useCommentMemory } from '../comment-memory';
@@ -34,37 +34,6 @@ const MAX_CLICK_MOVE = 5;
 const SAVE_PINS_MS = 300;
 const GROUP_REACH = 34;
 const READABLE_ZOOM = { min: 0.75, max: 1.5 };
-
-function createPinLayer() {
-  const layer = document.createElement('div');
-  layer.className = 'pointer-events-none relative z-30 h-0';
-  return layer;
-}
-
-function usePinLayer(board: PlaitBoard) {
-  const [layer] = useState(createPinLayer);
-
-  useEffect(() => {
-    const followViewBox = () => {
-      const { x, y, width, height } = getViewBox(board);
-      const { zoom } = board.viewport;
-      layer.style.setProperty('--left', `${x}px`);
-      layer.style.setProperty('--top', `${y}px`);
-      layer.style.setProperty('--zoom', `${zoom}`);
-      layer.style.setProperty('--width', `${width * zoom}px`);
-      layer.style.setProperty('--height', `${height * zoom}px`);
-    };
-    PlaitBoard.getViewportContainer(board).prepend(layer);
-    followViewBox();
-    const stopObserving = observeBoardGeometry(board, followViewBox);
-    return () => {
-      stopObserving();
-      layer.remove();
-    };
-  }, [board, layer]);
-
-  return layer;
-}
 
 function useCommentPlacing(board: PlaitBoard, canPlace: boolean, isPlacing: boolean) {
   useEffect(() => {
@@ -158,7 +127,7 @@ function CommentLayer({ isShown }: { isShown: boolean }) {
   const { source, newPlace, openedId, drafts, open, close, setDraft, stopCommenting } = useCommentStore();
   const hasOpenComment = useCommentStore(isCommentOpen);
   const comments = source?.comments ?? null;
-  const layer = usePinLayer(board);
+  const layer = useBoardLayer(board, 'z-30');
   const [area, setArea] = useState<HTMLElement | null>(null);
 
   useCommentPlacing(board, comments !== null, isPlacing);

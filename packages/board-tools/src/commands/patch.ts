@@ -1,6 +1,7 @@
 import { Transforms, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
 import { ICONS } from 'thinkix-dsl';
+import { readAddress } from '@thinkix/plait-utils';
 import { isStickyColorName } from '../elements/sticky-note';
 import { isPlainColor, STICKY_COLORS } from '@thinkix/shared';
 import { getShapeKind, SHAPE_NAMES } from '../drawing/shapes';
@@ -12,7 +13,7 @@ import {
   getElementText,
   serializeWithPlace,
 } from '../serializer';
-import { rewrite, setIcon, styleText, type Properties } from '../text-edit';
+import { relink, rewrite, setIcon, styleText, type Properties } from '../text-edit';
 import { fail, succeed, type CommandSpec } from './command';
 
 const COLOR_PROPERTIES = ['fill', 'stroke', 'textColor'];
@@ -21,6 +22,7 @@ const SIZE = /^([1-9]\d*)x([1-9]\d*)$/;
 
 const PROPERTIES = `Properties:
   text=<string>         — update text content
+  link=<address>|none   — web or email address behind an icon in front of the words
   at=<x>,<y>            — move the top left corner here, as cat shows it
   size=<width>x<height> — resize, keeping the top left corner
   shape=<name>          — ${SHAPE_NAMES.join(', ')}
@@ -54,6 +56,11 @@ function getPropertyUpdate(
   switch (key) {
     case 'text':
       return orWarn(rewrite(board, element, value));
+    case 'link': {
+      const url = value === 'none' ? null : readAddress(value, true);
+      if (url === null && value !== 'none') return { warning: `link: ${value} is not a web or email address` };
+      return orWarn(relink(board, element, url));
+    }
     case 'fill':
       return { fill: value };
     case 'stroke':

@@ -1,18 +1,13 @@
-import { createHash } from 'node:crypto';
-import { Ratelimit } from '@upstash/ratelimit';
 import type { Redis } from '@upstash/redis';
 import { GUEST_ADDRESS_DAILY_LIMIT, toNanoDollars } from '../allowance/limits';
 import { isDatabaseConfigured } from '../db/client';
+import { createLimit, refuseUntil } from '../rate-limit';
 import { connectRedis, isRedisConfigured, redisPrefix } from '../redis';
 import { addAmounts, toUtcDay, type StepRecord } from './models';
 
 const STEPS_PER_VISITOR = 60;
 const STEPS_PER_ADDRESS = 180;
 const DAY_SECONDS = 86_400;
-
-type LimitWindow = Parameters<typeof Ratelimit.fixedWindow>[1];
-
-const blockedUntil = new Map<string, number>();
 
 const isLimitRequired = () => process.env.NODE_ENV === 'production';
 
@@ -45,32 +40,10 @@ export async function addToDailyTotals(records: StepRecord[], guestAddress?: str
   }
 }
 
-function createLimits(redis: Redis) {
-  const create = (kind: string, amount: number, window: LimitWindow) =>
-    new Ratelimit({
-      redis,
-      limiter: Ratelimit.fixedWindow(amount, window),
-      prefix: redisPrefix(`limit:${kind}`),
-      ephemeralCache: blockedUntil,
-      // The library lets requests through on its own timeout.
-      timeout: 0,
-    });
-  return {
-    visitorSteps: create('visitor-steps', STEPS_PER_VISITOR, '10 m'),
-    addressSteps: create('address-steps', STEPS_PER_ADDRESS, '10 m'),
-  };
-}
-
-export function hashAddress(request: Request) {
-  const address = request.headers.get('x-forwarded-for') ?? 'unknown';
-  return createHash('sha256').update(address).digest('hex');
-}
-
-export const refuseUntil = (reset: number | Date, error: string, status = 429) =>
-  new Response(error, {
-    status,
-    headers: { 'Retry-After': String(Math.max(1, Math.ceil((Number(reset) - Date.now()) / 1000))) },
-  });
+const createLimits = (redis: Redis) => ({
+  visitorSteps: createLimit(redis, 'visitor-steps', STEPS_PER_VISITOR, '10 m'),
+  addressSteps: createLimit(redis, 'address-steps', STEPS_PER_ADDRESS, '10 m'),
+});
 
 export async function refuseTooMany(address: string, visitorId: string, isGuest: boolean): Promise<Response | undefined> {
   const redis = connectRedis();
