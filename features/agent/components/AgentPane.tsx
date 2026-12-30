@@ -27,16 +27,16 @@ import { formatResetDate, isUsedUp, UsageButton } from '@/features/usage';
 import { forgetLongChat, readAgentConfig, useAgentStore } from '../agent-store';
 import { isCompaction } from '../compaction';
 import { isRepeated } from '../connector-parts';
-import { useAgentChat, type PendingDeletion } from '../hooks/use-agent-chat';
+import { useAgentChat } from '../hooks/use-agent-chat';
 import { usePaneMorph } from '../hooks/use-pane-morph';
 import { AgentQuestions } from './AgentQuestions';
 import { AgentToolRenderer } from './AgentToolRenderer';
 import { ChatHistory } from './ChatHistory';
 import { CompactionPart } from './CompactionPart';
-import { DeleteBoardCard } from './DeleteBoardCard';
 import { SheetHandle } from './SheetHandle';
 import { SpeechInput } from './SpeechInput';
 import { UsageNotice } from './UsageNotice';
+import type { WaitingCard } from '../waiting-cards';
 import { useKeyboardSpace } from './use-keyboard-space';
 import {
   Conversation,
@@ -121,7 +121,8 @@ interface MessagePartProps {
   isActive: boolean;
   isLatest: boolean;
   onConnect: () => void;
-  pendingDeletion: PendingDeletion | null;
+  waitingCards: WaitingCard[];
+  onCardAnswer: () => void;
   onShowDrawing: (toolCallId: string) => void;
   onAnswer?: (toolCallId: string, answers: string[][]) => void;
 }
@@ -145,7 +146,7 @@ function SelectionNote({ count, onClear }: { count: number; onClear?: () => void
   );
 }
 
-function MessagePart({ part, pendingDeletion, onAnswer, ...line }: MessagePartProps) {
+function MessagePart({ part, waitingCards, onCardAnswer, onAnswer, ...line }: MessagePartProps) {
   const { isActive } = line;
   if (isCompaction(part)) return <CompactionPart isActive={isActive} part={part} />;
   if (isTextUIPart(part)) {
@@ -164,9 +165,8 @@ function MessagePart({ part, pendingDeletion, onAnswer, ...line }: MessagePartPr
   }
   if (!isToolUIPart(part)) return null;
   if (part.type === 'tool-ask') return <AgentQuestions isActive={isActive} onAnswer={onAnswer} part={part} />;
-  if (part.toolCallId === pendingDeletion?.toolCallId) {
-    return <DeleteBoardCard answer={pendingDeletion.answer} board={pendingDeletion.board} />;
-  }
+  const waitingCard = waitingCards.find(({ toolCallId }) => toolCallId === part.toolCallId);
+  if (waitingCard) return waitingCard.show(onCardAnswer);
   return <AgentToolRenderer {...line} part={part} />;
 }
 
@@ -189,7 +189,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     messages,
     sendPrompt,
     answerQuestions,
-    pendingDeletion,
+    waitingCards,
     status,
     problem,
     showNotice,
@@ -206,7 +206,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
   const lastMessage = messages.at(-1);
   const reply = lastMessage?.role === 'assistant' ? lastMessage : undefined;
   const openQuestions = findOpenQuestions(reply);
-  const waitingCardId = pendingDeletion?.toolCallId ?? openQuestions[0]?.toolCallId;
+  const waitingCardId = waitingCards[0]?.toolCallId ?? openQuestions[0]?.toolCallId;
   const neededHeight = hasNoneLeft ? USED_UP_SHEET : undefined;
   const sheetHeight = pulledHeight ?? (waitingCardId ? FULL_SHEET : neededHeight);
   const isWaiting = isGenerating && isBetweenSteps(reply?.parts.at(-1));
@@ -245,7 +245,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     const prompt = promptRef.current;
     if (!waitingCardId || !prompt || prompt.value || document.activeElement !== prompt) return;
     paneRef.current
-      ?.querySelector<HTMLElement>('[data-testid="delete-board-card"] button, [data-testid="agent-questions"] input')
+      ?.querySelector<HTMLElement>('[data-safe-answer], [data-testid="agent-questions"] input')
       ?.focus();
   }, [waitingCardId, paneRef]);
 
@@ -265,13 +265,9 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     answerQuestions(toolCallId, answers);
   };
 
-  const deletionToConfirm = pendingDeletion && {
-    ...pendingDeletion,
-    answer: (isAgreed: boolean) => {
-      returnToPrompt();
-      showBoard();
-      pendingDeletion.answer(isAgreed);
-    },
+  const leaveCard = () => {
+    returnToPrompt();
+    showBoard();
   };
 
   const submitPrompt = async (rawText: string) => {
@@ -398,7 +394,8 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
                     onAnswer={openQuestions.some((question) => question === part) ? submitAnswer : undefined}
                     onConnect={keepQuestion}
                     onShowDrawing={showDrawingOnBoard}
-                    pendingDeletion={deletionToConfirm}
+                    onCardAnswer={leaveCard}
+                    waitingCards={waitingCards}
                     part={part}
                   />
                 ),

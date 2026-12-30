@@ -7,7 +7,7 @@ import { startLogin } from '../../login';
 import { keepLogin } from '../../login-cookie';
 
 const bodySchema = z.object({
-  access: z.literal('read'),
+  access: z.enum(['read', 'write']),
   path: z.enum(['/', '/connectors']),
   room: z.string().max(200).optional(),
 });

@@ -125,7 +125,7 @@ const ask = {
 
 const use_connector = {
   description:
-    'Use one tool of an app the person connected, like GitHub. First run cat connectors/<app> to see its tools, unless you already did. When the app still has to be connected, the chat shows a button for it. Then say so in a few words and stop.',
+    'Use one tool of an app the person connected, like GitHub. First run cat connectors/<app> to see its tools, unless you already did. When the app still has to be connected, the chat shows a button for it. Then say so in a few words and stop. The chat asks the person before anything is written, so don’t ask first.',
   parameters: z.object({
     tool: z.string().max(200).describe('The app and its tool, like github/list_issues'),
     input: z.record(z.string(), z.unknown()).describe('The inputs of that tool'),
@@ -137,7 +137,8 @@ export type UseConnectorInput = z.infer<typeof use_connector.parameters>;
 export interface UseConnectorOutput {
   text: string;
   isError?: boolean;
-  needs?: 'connect' | 'connect-again';
+  needs?: 'connect' | 'connect-again' | 'write';
+  answer?: 'no' | 'not-here' | 'always';
 }
 
 export type AskInput = z.infer<typeof ask.parameters>;

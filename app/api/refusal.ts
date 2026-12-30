@@ -12,6 +12,7 @@ export type Reason =
   | 'too-many'
   | 'busy'
   | 'needs-login'
+  | 'read-only'
   | 'app-down';
 
 const STATUS: Record<Reason, number> = {
@@ -28,6 +29,7 @@ const STATUS: Record<Reason, number> = {
   'too-many': 429,
   busy: 503,
   'needs-login': 409,
+  'read-only': 403,
   'app-down': 502,
 };
 

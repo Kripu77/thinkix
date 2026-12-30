@@ -9,13 +9,16 @@ import {
   ClockCountdownIcon,
   EyeIcon,
   FolderSimpleIcon,
+  type Icon,
+  PencilSimpleIcon,
 } from '@phosphor-icons/react';
-import { Button, cn, Collapsible, CollapsibleContent, CollapsibleTrigger } from '@thinkix/ui';
+import { Button, cn, Collapsible, CollapsibleContent, CollapsibleTrigger, Switch, toast } from '@thinkix/ui';
+import { RadioGroup, RadioGroupItem } from '@thinkix/ui/components/ui/radio-group';
 import { useSession } from '@/features/account/account-store';
 import { useAgentStore } from '@/features/agent/agent-store';
-import { UNUSED_DAYS, type Connector } from '../catalog';
+import { UNUSED_DAYS, type Access, type Connector, type ConnectorTool, type WriteTool } from '../catalog';
 import { readRepositories, type Connection, type Repositories } from '../connector-api';
-import { closeDetail, describeState, endConnection, readDaysLeft, startLogin } from '../connector-store';
+import { closeDetail, describeState, endConnection, readDaysLeft, startLogin, tryChange } from '../connector-store';
 import { ACTION_ICONS } from './action-icons';
 import { AppLogo } from './AppLogo';
 
@@ -45,6 +48,78 @@ function RowText({ title, children }: { title: string; children: ReactNode }) {
       <span className="block font-medium">{title}</span>
       <span className="block text-muted-foreground wrap-anywhere">{children}</span>
     </span>
+  );
+}
+
+function Group({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  return (
+    <section className="py-2">
+      <h3 className="px-5 pt-2 pb-1 text-xs font-medium text-muted-foreground">{title}</h3>
+      {children}
+      {note && <p className="px-5 pt-1 pb-2 text-xs text-muted-foreground">{note}</p>}
+    </section>
+  );
+}
+
+const ACCESS_ROWS: { access: Access; title: string; Icon: Icon }[] = [
+  { access: 'read', title: 'Read only', Icon: EyeIcon },
+  { access: 'write', title: 'Read and write', Icon: PencilSimpleIcon },
+];
+
+function AccessGroup({ connector, chosen, onChoose }: {
+  connector: Connector;
+  chosen: Access;
+  onChoose: (access: Access) => void;
+}) {
+  return (
+    <Group note={connector.heldBy} title="Access">
+      <RadioGroup aria-label="Access" onValueChange={(value) => onChoose(value as Access)} value={chosen}>
+        {ACCESS_ROWS.map(({ access, title, Icon }) => (
+          <label className={cn(ROW, 'cursor-pointer transition-colors duration-150 hover:bg-accent')} key={access}>
+            <Icon className="size-5 shrink-0 text-muted-foreground" />
+            <RowText title={title}>{connector[access]}</RowText>
+            <RadioGroupItem aria-label={title} value={access} />
+          </label>
+        ))}
+      </RadioGroup>
+    </Group>
+  );
+}
+
+const ALWAYS_NOTE =
+  'When off, it shows you first and waits for your OK. When on, it won’t ask, on shared boards too.';
+
+const isWriteTool = (tool: ConnectorTool): tool is WriteTool => tool.access === 'write';
+
+function AlwaysGroup({ connector, connection, accountId }: {
+  connector: Connector;
+  connection: Connection;
+  accountId: string;
+}) {
+  const [saving, setSaving] = useState<string>();
+  const change = async (tool: string, isAlwaysAllowed: boolean) => {
+    setSaving(tool);
+    await tryChange(accountId, connector.id, { tool, isAlwaysAllowed });
+    setSaving(undefined);
+  };
+  return (
+    <Group note={ALWAYS_NOTE} title="Always allow">
+      {connector.tools.filter(isWriteTool).map(({ name, title, action }) => {
+        const Icon = ACTION_ICONS[action];
+        return (
+          <label className={cn(ROW, 'min-h-11 cursor-pointer py-1.5')} key={name}>
+            <Icon className="size-5 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1 font-medium">{title}</span>
+            <Switch
+              aria-label={`Always allow: ${title}`}
+              checked={connection.alwaysAllowed.includes(name)}
+              disabled={saving !== undefined}
+              onCheckedChange={(isOn) => void change(name, isOn)}
+            />
+          </label>
+        );
+      })}
+    </Group>
   );
 }
 
@@ -91,7 +166,8 @@ function Disconnect({ connector, accountId, onKeep, Title, Description }: Omit<D
       <div className="grid gap-1.5 p-5 pr-12">
         <Title>Disconnect {connector.name}?</Title>
         <Description>
-          The assistant can’t reach it any more. Our copy of the key is deleted straight away.{' '}
+          The assistant can’t reach it any more. Our copy of the key and your always allow choices are deleted straight
+          away.{' '}
           {connector.afterDisconnect} Boards keep what was drawn.
         </Description>
       </div>
@@ -113,8 +189,13 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
   const [isAsking, setIsAsking] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
   const repositories = useRepositories(accountId, connection);
-  const { id, name, about, read, heldBy, tools } = connector;
+  const [picked, setPicked] = useState<Access>();
+  const { id, name, about, tools } = connector;
+  const readTools = tools.filter(({ access }) => access === 'read');
+  const saved = connection?.access ?? 'read';
+  const chosen = picked ?? saved;
   const isWorking = connection?.state === 'working';
+  const isChanged = isWorking && chosen !== saved;
   const needsRepositories = repositories?.count === 0;
 
   if (!accountId) return null;
@@ -124,8 +205,17 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
 
   const leave = async () => {
     setIsLeaving(true);
-    await startLogin(accountId, id, connection?.access ?? 'read');
+    await startLogin(accountId, id, chosen);
     setIsLeaving(false);
+  };
+
+  const save = async () => {
+    setIsLeaving(true);
+    const isSaved = await tryChange(accountId, id, { access: chosen });
+    setIsLeaving(false);
+    if (!isSaved) return;
+    closeDetail();
+    toast.success(chosen === 'write' ? `The assistant can now write to ${name}` : `${name} is read only now`);
   };
 
   return (
@@ -141,53 +231,56 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
         </div>
       </div>
       <div className="min-h-0 flex-1 divide-y overflow-y-auto overscroll-contain border-t text-sm">
-        {isWorking && (
+        <AccessGroup chosen={chosen} connector={connector} onChoose={setPicked} />
+        {isWorking && !isChanged && saved === 'write' && <AlwaysGroup {...{ accountId, connection, connector }} />}
+        <Group title="Connection">
+          {isWorking && (
+            <div className={ROW}>
+              <FolderSimpleIcon className="size-5 shrink-0 text-muted-foreground" />
+              <RowText title="Repositories">
+                <span role="status">{describeChosen(repositories)}</span>
+              </RowText>
+              {repositories && !needsRepositories && (
+                <Button asChild size="sm" variant="outline">
+                  <a href={repositories.changeUrl} rel="noreferrer" target="_blank">
+                    Change
+                    <ArrowSquareOutIcon />
+                  </a>
+                </Button>
+              )}
+            </div>
+          )}
+          <Collapsible>
+            <CollapsibleTrigger
+              className={cn(ROW, 'group outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset')}
+            >
+              <EyeIcon className="size-5 shrink-0 text-muted-foreground" />
+              <RowText title="Can read">{readTools.length} actions, and none change anything</RowText>
+              <CaretRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-90" />
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <ul className="gap-4 pr-5 pb-4 pl-13 text-muted-foreground sm:columns-2">
+                {readTools.map(({ name: tool, title, action }) => {
+                  const Icon = ACTION_ICONS[action];
+                  return (
+                    <li className="flex items-center gap-2 py-0.5" key={tool}>
+                      <Icon className="size-3.5 shrink-0" />
+                      {title}
+                    </li>
+                  );
+                })}
+              </ul>
+            </CollapsibleContent>
+          </Collapsible>
           <div className={ROW}>
-            <FolderSimpleIcon className="size-5 shrink-0 text-muted-foreground" />
-            <RowText title="Repositories">
-              <span role="status">{describeChosen(repositories)}</span>
+            <ClockCountdownIcon className="size-5 shrink-0 text-muted-foreground" />
+            <RowText title="Ends by itself">
+              <span className={cn(isWorking && readDaysLeft(connection) && 'text-warning')}>
+                {isWorking ? `On ${formatDay(connection.endsAt)}, unless you use it` : `After ${UNUSED_DAYS} days without use`}
+              </span>
             </RowText>
-            {repositories && !needsRepositories && (
-              <Button asChild size="sm" variant="outline">
-                <a href={repositories.changeUrl} rel="noreferrer" target="_blank">
-                  Change
-                  <ArrowSquareOutIcon />
-                </a>
-              </Button>
-            )}
           </div>
-        )}
-        <Collapsible>
-          <CollapsibleTrigger
-            className={cn(ROW, 'group outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset')}
-          >
-            <EyeIcon className="size-5 shrink-0 text-muted-foreground" />
-            <RowText title="Read only">{read}</RowText>
-            <CaretRightIcon className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-data-[state=open]:rotate-90" />
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <ul className="gap-4 pr-5 pb-4 pl-13 text-muted-foreground sm:columns-2">
-              {tools.map(({ name: tool, title, action }) => {
-                const Icon = ACTION_ICONS[action];
-                return (
-                  <li className="flex items-center gap-2 py-0.5" key={tool}>
-                    <Icon className="size-3.5 shrink-0" />
-                    {title}
-                  </li>
-                );
-              })}
-            </ul>
-          </CollapsibleContent>
-        </Collapsible>
-        <div className={ROW}>
-          <ClockCountdownIcon className="size-5 shrink-0 text-muted-foreground" />
-          <RowText title="Ends by itself">
-            <span className={cn(isWorking && readDaysLeft(connection) && 'text-warning')}>
-              {isWorking ? `On ${formatDay(connection.endsAt)}, unless you use it` : `After ${UNUSED_DAYS} days without use`}
-            </span>
-          </RowText>
-        </div>
-        {!isWorking && <p className="px-5 py-3 text-xs text-muted-foreground">{heldBy}</p>}
+        </Group>
       </div>
       <div className="flex items-center gap-2 border-t px-5 py-3">
         {isWorking && (
@@ -201,16 +294,21 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
             {connection ? 'Connect again' : `Continue to ${name}`}
           </Button>
         )}
-        {isWorking && needsRepositories && (
+        {isChanged && (
+          <Button disabled={isLeaving} onClick={() => void save()}>
+            Save
+          </Button>
+        )}
+        {isWorking && !isChanged && needsRepositories && (
           <Button asChild>
             <a href={repositories.changeUrl} rel="noreferrer" target="_blank">
               Choose repositories
             </a>
           </Button>
         )}
-        {isWorking && !needsRepositories && (
+        {isWorking && !isChanged && !needsRepositories && (
           <Button asChild>
-            <Link href={`/${location.search}`} onClick={openAssistant} ref={focus}>
+            <Link href={`/${location.search}`} onClick={openAssistant} ref={picked ? undefined : focus}>
               Ask the assistant
             </Link>
           </Button>

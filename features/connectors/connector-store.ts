@@ -2,8 +2,8 @@ import type { ComponentType } from 'react';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
 import { findConnector, UNUSED_DAYS, WARN_DAYS, type Access, type ConnectorId } from './catalog';
-import { useConnectionStore } from './connection-store';
-import { disconnect, goToLogin, type Connection, type ReturnPath } from './connector-api';
+import { loadConnections, useConnectionStore } from './connection-store';
+import { changeConnection, disconnect, goToLogin, type Connection, type ConnectionChange, type ReturnPath } from './connector-api';
 
 const DAY_MS = 86_400_000;
 const PHONE_WIDTH = '(width < 40rem)';
@@ -56,6 +56,24 @@ export async function startLogin(
   }
 }
 
+export async function saveChange(accountId: string, id: ConnectorId, change: ConnectionChange): Promise<void> {
+  const changed = await changeConnection(accountId, id, change);
+  useConnectionStore.setState(({ connections }) => ({
+    connections: connections?.map((connection) => (connection.connector === id ? changed : connection)),
+  }));
+}
+
+export async function tryChange(accountId: string, id: ConnectorId, change: ConnectionChange): Promise<boolean> {
+  try {
+    await saveChange(accountId, id, change);
+    return true;
+  } catch {
+    toast.error('That was not saved', { description: 'Check your connection, then try again.' });
+    await loadConnections(accountId);
+    return false;
+  }
+}
+
 export async function endConnection(accountId: string, id: ConnectorId): Promise<void> {
   const name = findConnector(id)?.name;
   try {
@@ -64,7 +82,7 @@ export async function endConnection(accountId: string, id: ConnectorId): Promise
     useConnectionStore.setState(({ connections }) => ({
       connections: connections?.filter(({ connector }) => connector !== id),
     }));
-    toast(`${name} is disconnected`, { description: 'Our copy of the key is deleted.' });
+    toast(`${name} is disconnected`, { description: 'Our copy of the key and your always allow choices are deleted.' });
   } catch {
     toast.error(`${name} is still connected`, { description: 'Check your connection, then try again.' });
   }

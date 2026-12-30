@@ -7,6 +7,7 @@ export interface Connection {
   access: Access;
   accountName?: string;
   state: 'working' | 'ended' | 'unused';
+  alwaysAllowed: string[];
   endsAt: string;
 }
 
@@ -23,7 +24,7 @@ export class ConnectorRefusal extends Error {
 }
 
 export interface CallResult {
-  outcome: 'worked' | 'failed' | 'wrong-inputs';
+  outcome: 'worked' | 'failed' | 'wrong-inputs' | 'ask';
   text: string;
 }
 
@@ -63,7 +64,24 @@ export async function readToolInput(accountId: string, id: ConnectorId, tool: st
   return input;
 }
 
-export async function callTool(accountId: string, id: ConnectorId, use: object, stop: AbortSignal): Promise<CallResult> {
+export type ConnectionChange = { access: Access } | { tool: string; isAlwaysAllowed: boolean };
+
+export async function changeConnection(
+  accountId: string,
+  id: ConnectorId,
+  change: ConnectionChange,
+): Promise<Connection> {
+  return (await call(accountId, `/${id}`, 'PATCH', change)).json();
+}
+
+interface ToolUse {
+  tool: string;
+  input: Record<string, unknown>;
+  isAgreed: boolean;
+  isCheck?: boolean;
+}
+
+export async function callTool(accountId: string, id: ConnectorId, use: ToolUse, stop: AbortSignal): Promise<CallResult> {
   return (await call(accountId, `/${id}/call`, 'POST', use, stop)).json();
 }
 

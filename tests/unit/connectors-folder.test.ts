@@ -1,13 +1,22 @@
+// @vitest-environment jsdom
 import { createBoard } from '@plait/core';
+import { isValidElement, type ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAccountStore } from '@/features/account/account-store';
 import { createConnectors, executeRun } from '@/features/agent/tools/run-tool';
+import type { Ask } from '@/features/agent/waiting-cards';
 import { callConnector } from '@/features/connectors/assistant';
 import type { ConnectorId } from '@/features/connectors/catalog';
 import { useConnectionStore } from '@/features/connectors/connection-store';
 import type { Connection } from '@/features/connectors/connector-api';
 
-const GITHUB: Connection = { connector: 'github', access: 'read', state: 'working', endsAt: '2027-01-13T00:00:00Z' };
+const GITHUB: Connection = {
+  connector: 'github',
+  access: 'read',
+  state: 'working',
+  alwaysAllowed: [],
+  endsAt: '2027-01-13T00:00:00Z',
+};
 const answer = vi.fn<(path: string, init?: RequestInit) => Response>();
 
 const run = (command: string, ready: ConnectorId[] = ['github']) =>
@@ -18,9 +27,34 @@ const run = (command: string, ready: ConnectorId[] = ['github']) =>
     connectors: createConnectors(ready),
   });
 
-const use = (tool: string, input = {}) => callConnector({ tool, input }, ['github'], new AbortController().signal);
+type Card = ReactElement<{ onAnswer: (answer: unknown) => void }>;
+
+const press = vi.fn<(card: Card) => unknown>();
+const ask: Ask = (createCard) =>
+  new Promise((resolve) => {
+    const card = createCard(resolve);
+    if (isValidElement(card)) resolve(press(card as Card) as never);
+  });
+
+const use = (tool: string, input = {}, chatId = 'chat') =>
+  callConnector({ tool, input }, { chatId, ready: ['github'], signal: new AbortController().signal, ask });
+
+const sent = () =>
+  answer.mock.calls.map(([path, init]) => {
+    const { isAgreed, isCheck } = JSON.parse(String(init?.body ?? '{}'));
+    return [init?.method, path.split('/').at(-1), isAgreed && 'agreed', isCheck && 'check'].filter(Boolean).join(' ');
+  });
+
+const answerAsServer = (path: string, init?: RequestInit) => {
+  if (init?.method === 'PATCH') return Response.json(GITHUB);
+  const { isAgreed, isCheck, tool } = JSON.parse(String(init?.body));
+  const isWaiting = isCheck || (tool === 'issue_write' && !isAgreed);
+  return Response.json({ outcome: isWaiting ? 'ask' : 'worked', text: 'Issue 84' });
+};
 
 beforeEach(() => {
+  history.replaceState(null, '', '/');
+  press.mockReset();
   vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => answer(path, init));
   answer.mockReset().mockImplementation(() => Response.json({ outcome: 'worked', text: 'Issue 84' }));
   useAccountStore.setState({ session: { status: 'signed-in', id: 'sam', name: 'Sam', email: 'sam@example.com' } });
@@ -48,7 +82,7 @@ describe('connectors folder', () => {
 
   it.each([
     'cat connectors/slack',
-    'cat connectors/github/issue_write',
+    'cat connectors/github/delete_file',
     'cat connectors/github/list_issues/more',
     'echo "hi" >> connectors/github',
     'mv connectors/github connectors/slack',
@@ -73,7 +107,7 @@ describe('use_connector', () => {
   });
 
   it('never asks the server about a tool that is not on the list', async () => {
-    for (const tool of ['github/issue_write', 'slack/list_issues', 'github', '../../account', 'github/list_issues/..']) {
+    for (const tool of ['github/delete_file', 'slack/list_issues', 'github', '../../account', 'github/list_issues/..']) {
       expect((await use(tool)).isError, tool).toBe(true);
     }
     expect(answer).not.toHaveBeenCalled();
@@ -82,6 +116,7 @@ describe('use_connector', () => {
   it.each([
     ['not-found', { needs: 'connect' }],
     ['needs-login', { needs: 'connect-again' }],
+    ['read-only', { needs: 'write' }],
     ['too-many', { text: expect.stringContaining('10 minutes') }],
     ['app-down', { text: expect.stringContaining('could not be reached') }],
   ])('explains %s', async (reason, expected) => {
@@ -89,6 +124,43 @@ describe('use_connector', () => {
       path.endsWith('/call') ? Response.json({ reason }, { status: 409 }) : Response.json({ connections: [] }),
     );
     expect(await use('github/list_issues')).toMatchObject({ isError: true, ...expected });
+  });
+
+  it.each([
+    ['yes', ['POST call', 'POST call agreed'], { text: 'Issue 84' }],
+    ['no', ['POST call'], { answer: 'no' }],
+    ['always', ['POST call', 'PATCH github', 'POST call agreed'], { text: 'Issue 84', answer: 'always' }],
+  ])('asks before a write, and does as told on “%s”', async (said, requests, expected) => {
+    answer.mockImplementation(answerAsServer);
+    press.mockReturnValue(said);
+    expect(await use('github/issue_write', { title: 'Hi' })).toMatchObject(expected);
+    expect(sent()).toEqual(requests);
+  });
+
+  it('asks once for each chat and room on a shared board, and again after a no', async () => {
+    answer.mockImplementation(answerAsServer);
+    history.replaceState(null, '', '/?room=one');
+    press.mockReturnValueOnce(false).mockReturnValue(true);
+    expect(await use('github/list_issues')).toMatchObject({ answer: 'not-here' });
+    expect(sent()).toEqual(['POST call check']);
+
+    expect(await use('github/list_issues')).toEqual({ text: 'Issue 84' });
+    expect(await use('github/get_me')).toEqual({ text: 'Issue 84' });
+    expect(press).toHaveBeenCalledTimes(2);
+    await use('github/get_me', {}, 'another chat');
+    history.replaceState(null, '', '/?room=two');
+    await use('github/get_me');
+    expect(press).toHaveBeenCalledTimes(4);
+  });
+
+  it('sends nothing when the card did not load, and says the person was not asked', async () => {
+    answer.mockImplementation(answerAsServer);
+    vi.doMock('@/features/connectors/components/ConnectorLine', () => {
+      throw new Error('offline');
+    });
+    expect((await use('github/issue_write')).text).toContain('They were not asked');
+    vi.doUnmock('@/features/connectors/components/ConnectorLine');
+    expect(sent()).toEqual(['POST call']);
   });
 
   it('asks a guest to connect without a request', async () => {
