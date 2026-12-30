@@ -18,7 +18,7 @@ import { LaserBeamIcon } from '@/shared/constants/icons';
 import { toggleComments, usePresentStore } from './present-store';
 
 const BarButton = (props: ComponentProps<typeof ToolbarButton>) => (
-  <ToolbarButton className="max-sm:size-10" {...props} />
+  <ToolbarButton className="max-sm:size-10 pointer-coarse:size-11 pointer-coarse:min-w-9 pointer-coarse:shrink" {...props} />
 );
 
 function watchFullscreen(onChange: () => void) {
@@ -117,7 +117,7 @@ export function TalkBar({
             <DropdownMenuTrigger asChild>
               <Button
                 aria-label={`${spokenPlace}. Go to a frame`}
-                className="h-9 min-w-0 gap-2 px-2.5 max-sm:h-10"
+                className="h-9 min-w-0 gap-2 px-2.5 max-sm:h-10 pointer-coarse:h-11"
                 variant="ghost"
               >
                 <span className="tabular-nums">{place}</span>
@@ -172,7 +172,7 @@ export function TalkBar({
         <div className={cn(THEME.toolbar.separator, 'max-sm:hidden')} />
         {session && <FollowerCount count={session.followerCount} />}
         <Hint label="End the talk" shortcut="escape">
-          <Button className="h-9 px-3 max-sm:h-10 max-sm:px-2" onClick={onEnd} variant="ghost">
+          <Button className="h-9 px-3 max-sm:h-10 max-sm:px-2 pointer-coarse:h-11 pointer-coarse:min-w-11" onClick={onEnd} variant="ghost">
             End
           </Button>
         </Hint>

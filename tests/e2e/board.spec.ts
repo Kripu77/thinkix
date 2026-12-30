@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { MOD, drag, elementCount, openAppMenu, openBoard, pickTool, savedBoards } from './utils';
 
 const PIXEL = Buffer.from(
@@ -472,6 +472,7 @@ test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
   test('a board can be renamed and deleted, by tap or from the keyboard', async ({ page }) => {
+    const longName = 'x'.repeat(60);
     const names = async () => (await savedBoards(page)).map(({ name }) => name).sort();
     const openSwitcher = () => page.getByRole('button', { name: /My Board|Trip/ }).tap();
 
@@ -490,12 +491,41 @@ test.describe('on a touch screen', () => {
     }).toPass({ timeout: 5000 });
     await page.keyboard.press('Enter');
     await page.keyboard.press(`${MOD}+a`);
-    await page.keyboard.type('Rome');
+    await page.keyboard.type(longName);
     await page.keyboard.press('Enter');
-    await expect.poll(names).toEqual(['My Board', 'Rome']);
+    await expect.poll(names).toEqual(['My Board', longName]);
 
-    await page.getByRole('button', { name: 'Delete Rome' }).tap();
+    await page.getByRole('button', { name: `Delete ${longName}` }).tap();
     await page.getByRole('button', { name: 'Delete board' }).tap();
     await expect.poll(names).toEqual(['My Board']);
   });
+
+  for (const size of [{ width: 360, height: 640 }, { width: 844, height: 390 }]) {
+    test(`every tool, delete and undo stay in reach at ${size.width}px`, async ({ page }) => {
+      await page.setViewportSize(size);
+      const bar = page.getByTestId('board-toolbar');
+      const selectionBar = page.getByTestId('selection-toolbar');
+      const isReachable = (button: Locator) => expect(button).toBeInViewport({ ratio: 1 });
+
+      await isReachable(bar.getByRole('button', { name: 'Undo' }));
+      await bar.getByRole('button', { name: 'More tools' }).tap();
+      await isReachable(page.getByRole('button', { name: 'Image' }));
+      await page.getByRole('button', { name: 'Rectangle', exact: true }).tap();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      await drag(page, [40, 90], [320, size.height - 80]);
+
+      const remove = selectionBar.getByRole('button', { name: 'Delete' });
+      await isReachable(remove);
+      await expect(async () => {
+        const [button, selection, tools] = await Promise.all([remove, selectionBar, bar].map((part) => part.boundingBox()));
+        expect(Math.min(button!.width, button!.height)).toBeGreaterThanOrEqual(44);
+        expect(selection!.y + selection!.height).toBeLessThanOrEqual(tools!.y);
+      }).toPass({ timeout: 2000 });
+
+      await remove.tap();
+      await expect.poll(() => elementCount(page)).toBe(0);
+      await bar.getByRole('button', { name: 'Undo' }).tap();
+      await expect.poll(() => elementCount(page)).toBe(1);
+    });
+  }
 });

@@ -20,7 +20,9 @@ export function usePaneMorph(isOpen: boolean) {
 
   useLayoutEffect(() => {
     const transitions = (paneRef.current?.getAnimations() ?? []) as CSSTransition[];
-    const timing = transitions.find(({ transitionProperty }) => transitionProperty === 'scale')?.effect?.getTiming();
+    const timing = transitions
+      .find(({ transitionProperty }) => ['scale', 'translate'].includes(transitionProperty))
+      ?.effect?.getTiming();
     if (!timing) return;
 
     for (const [control, start] of startRects.current) {

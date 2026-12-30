@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, LogoMark, cn } from '@thinkix/ui';
+import { Button, LogoMark, cn, usesTouch } from '@thinkix/ui';
 import type { BoardContext } from '@thinkix/ai';
 import {
   isReasoningUIPart,
@@ -17,7 +17,7 @@ import {
   TrendUpIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { useBoardStore } from '@thinkix/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { useIsProOpen } from '@/features/pro/pro-open';
@@ -32,12 +32,15 @@ import { AgentToolRenderer } from './AgentToolRenderer';
 import { ChatHistory } from './ChatHistory';
 import { CompactionPart } from './CompactionPart';
 import { DeleteBoardCard } from './DeleteBoardCard';
+import { SheetHandle } from './SheetHandle';
 import { SpeechInput } from './SpeechInput';
 import { UsageNotice } from './UsageNotice';
+import { useKeyboardSpace } from './use-keyboard-space';
 import {
   Conversation,
   ConversationContent,
   ConversationScrollButton,
+  KeepAtBottom,
 } from './ai-elements/conversation';
 import { Message, MessageContent, MessageResponse } from './ai-elements/message';
 import {
@@ -51,6 +54,9 @@ const MIN_WIDTH = 320;
 const MAX_WIDTH = 600;
 const RESIZE_STEP = 24;
 export const DEFAULT_AGENT_WIDTH = 384;
+
+const FULL_SHEET = '100dvh';
+const USED_UP_SHEET = '23rem';
 
 const LEGACY_API_KEY_STORAGE = 'thinkix-agent-settings';
 const DRAFT_KEY = 'thinkix-prompt-draft';
@@ -124,7 +130,7 @@ function SelectionNote({ count, onClear }: { count: number; onClear?: () => void
       {onClear && (
         <button
           aria-label="Remove the selection"
-          className="-mr-1 grid size-5 place-items-center rounded-sm outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          className="relative -mr-1 grid size-5 place-items-center rounded-sm outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
           onClick={onClear}
           type="button"
         >
@@ -171,6 +177,8 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
   const isProOpen = useIsProOpen();
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const paneRef = usePaneMorph(open);
+  const [pulledHeight, setPulledHeight] = useState<string>();
+  useKeyboardSpace(paneRef);
   const {
     chatId,
     messages,
@@ -194,6 +202,8 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
   const reply = lastMessage?.role === 'assistant' ? lastMessage : undefined;
   const openQuestions = findOpenQuestions(reply);
   const waitingCardId = pendingDeletion?.toolCallId ?? openQuestions[0]?.toolCallId;
+  const neededHeight = hasNoneLeft ? USED_UP_SHEET : undefined;
+  const sheetHeight = pulledHeight ?? (waitingCardId ? FULL_SHEET : neededHeight);
   const isWaiting = isGenerating && isBetweenSteps(reply?.parts.at(-1));
 
   useEffect(() => {
@@ -202,7 +212,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
 
   useEffect(() => {
     if (!open) return;
-    promptRef.current?.focus({ preventScroll: true });
+    if (!usesTouch()) promptRef.current?.focus({ preventScroll: true });
     const controller = new AbortController();
     void readAgentConfig(controller.signal);
     return () => controller.abort();
@@ -239,8 +249,14 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     if (isUsingKeyboard) promptRef.current?.focus();
   };
 
+  const showBoard = () => {
+    setPulledHeight(undefined);
+    if (usesTouch()) promptRef.current?.blur();
+  };
+
   const submitAnswer = (toolCallId: string, answers: string[][]) => {
     returnToPrompt();
+    showBoard();
     answerQuestions(toolCallId, answers);
   };
 
@@ -248,6 +264,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     ...pendingDeletion,
     answer: (isAgreed: boolean) => {
       returnToPrompt();
+      showBoard();
       pendingDeletion.answer(isAgreed);
     },
   };
@@ -256,6 +273,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     useAgentStore.setState({ speech: 'off' });
     const text = rawText.trim();
     if (!text || !isConfigured || isGenerating || hasNoneLeft) return false;
+    showBoard();
     return sendPrompt(text);
   };
 
@@ -276,6 +294,11 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     if (waiting && prompt?.value === waiting) prompt.form?.requestSubmit();
   }, [canSendWaiting]);
 
+  const showDrawingOnBoard = (toolCallId: string) => {
+    showBoard();
+    showDrawing(toolCallId);
+  };
+
   let placeholder = askedIds.length > 0 ? 'What should change here?' : 'Ask for a diagram, or a change to this one';
   if (hasNoneLeft && resetsAt) placeholder = `Ask again on ${formatResetDate(resetsAt)}`;
 
@@ -295,14 +318,15 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
       ref={paneRef}
       aria-label="Thinkix"
       className={cn(
-        'fixed inset-y-0 right-0 z-40 flex max-w-full flex-col border-l bg-card text-card-foreground ease-settle max-sm:!w-full',
-        'transition-[scale,box-shadow,opacity] [transition-duration:200ms,200ms,80ms]',
-        'origin-[calc(100%-2.4rem)_2.4rem] min-[1200px]:origin-[calc(100%-9rem)_2.4rem] max-sm:origin-[calc(100%-2.4rem)_5.9rem]',
-        !open && 'scale-10 opacity-0 shadow-dialog [transition-delay:0ms,0ms,120ms]',
+        'fixed top-0 right-0 bottom-(--keyboard,0px) z-40 flex max-w-full flex-col border-l bg-card pr-[env(safe-area-inset-right)] text-card-foreground ease-settle',
+        'max-sm:top-auto max-sm:h-[min(max(var(--agent-sheet),var(--sheet-height,0px)),calc(var(--visible-height,100dvh)-3rem))] max-sm:!w-full max-sm:rounded-t-xl max-sm:border-t max-sm:border-l-0 max-sm:shadow-float',
+        'transition-[scale,translate,box-shadow,opacity] [transition-duration:200ms,200ms,200ms,80ms]',
+        'origin-[calc(100%-2.4rem)_2.4rem] min-[1200px]:origin-[calc(100%-9rem)_2.4rem]',
+        !open && 'opacity-0 shadow-dialog [transition-delay:0ms,0ms,0ms,120ms] max-sm:translate-y-full sm:scale-10',
       )}
       data-testid="agent-pane"
       inert={!open}
-      style={{ width }}
+      style={{ width, '--sheet-height': sheetHeight } as CSSProperties}
     >
       <div
         aria-label="Resize the chat"
@@ -318,8 +342,14 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
         tabIndex={0}
       />
 
-      <header className="flex h-12 shrink-0 items-center gap-1 border-b pr-2 pl-4">
-        <h2 className="mr-auto text-sm font-semibold">Thinkix</h2>
+      <header className="relative isolate flex h-12 shrink-0 items-center gap-1 border-b pr-2 pl-4">
+        <SheetHandle
+          isTall={sheetHeight === FULL_SHEET}
+          onClose={close}
+          onDrag={(height) => setPulledHeight(`${height}px`)}
+          onToggle={() => setPulledHeight(sheetHeight === FULL_SHEET ? '0px' : FULL_SHEET)}
+        />
+        <h2 className="mr-auto text-sm font-semibold max-sm:pointer-events-none">Thinkix</h2>
         <ChatHistory onOpen={openChat} onStart={startChat} openChatId={chatId} />
         <Button
           aria-label="New chat"
@@ -337,7 +367,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
       </header>
 
       {messages.length === 0 && (
-        <div className="absolute inset-x-0 top-1/3 flex flex-col items-center gap-3 px-8 text-center">
+        <div className="absolute inset-x-0 top-1/3 flex flex-col items-center gap-3 px-8 text-center max-sm:hidden [@media(max-height:30rem)]:hidden">
           <LogoMark className="size-9" />
           <p className="max-w-60 text-sm text-balance text-muted-foreground">
             Describe what you want to see and watch it appear on the board.
@@ -346,7 +376,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
       )}
 
       <Conversation className="min-h-0 flex-1">
-        <ConversationContent data-testid="agent-message-list">
+        <ConversationContent className={cn(messages.length === 0 && 'p-0')} data-testid="agent-message-list">
           {messages.map((message) => (
             <Message from={message.role} key={message.id}>
               {message.parts.map((part, index) => (
@@ -354,7 +384,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
                   isActive={isGenerating && message === reply}
                   key={index}
                   onAnswer={openQuestions.some((question) => question === part) ? submitAnswer : undefined}
-                  onShowDrawing={showDrawing}
+                  onShowDrawing={showDrawingOnBoard}
                   pendingDeletion={deletionToConfirm}
                   part={part}
                 />
@@ -368,42 +398,45 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
             </Message>
           )}
         </ConversationContent>
+        <KeepAtBottom paneHeight={sheetHeight} />
         <ConversationScrollButton />
       </Conversation>
 
-      <div className="flex shrink-0 flex-col gap-2 p-3 pt-0">
-        {!isConfigured && (
-          <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground" data-testid="agent-setup-notice">
-            Add <code className="font-mono text-foreground">ANTHROPIC_API_KEY</code> to the server’s{' '}
-            <code className="font-mono text-foreground">.env.local</code>, then restart it.
-          </p>
-        )}
-        {problem && (
-          <p className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">
-            {problem}
-          </p>
-        )}
-        {problem && needsSignIn && onSignIn && <Button className="self-start" onClick={onSignIn}>Sign in</Button>}
-        {messages.length === 0 && isConfigured && !hasNoneLeft && (
-          <ul aria-label="Suggestions" className="grid grid-cols-2 gap-2 pb-1">
-            {SUGGESTIONS.map(({ Icon, label, prompt }) => (
-              <li key={label}>
-                <Button
-                  className="h-20 w-full flex-col items-start justify-between rounded-lg bg-card p-3 text-left text-xs whitespace-normal"
-                  onClick={() => submitPrompt(prompt)}
-                  variant="outline"
-                >
-                  <Icon className="size-4.5 text-spark" />
-                  {label}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {usage && <UsageNotice onSignIn={onSignIn} onUpgrade={isProOpen ? upgrade : undefined} usage={usage} />}
-        {askedIds.length > 0 && <SelectionNote count={askedIds.length} onClear={clearAsked} />}
+      <div className="flex shrink-0 flex-col gap-2 p-3 pt-0 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-coarse:min-h-0 pointer-coarse:shrink">
+        <div className="contents pointer-coarse:flex pointer-coarse:min-h-0 pointer-coarse:flex-col pointer-coarse:gap-2 pointer-coarse:overflow-y-auto">
+          {!isConfigured && (
+            <p className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground" data-testid="agent-setup-notice">
+              Add <code className="font-mono text-foreground">ANTHROPIC_API_KEY</code> to the server’s{' '}
+              <code className="font-mono text-foreground">.env.local</code>, then restart it.
+            </p>
+          )}
+          {problem && (
+            <p className="rounded-md bg-destructive/10 px-3 py-2 text-xs text-destructive" role="alert">
+              {problem}
+            </p>
+          )}
+          {problem && needsSignIn && onSignIn && <Button className="self-start" onClick={onSignIn}>Sign in</Button>}
+          {messages.length === 0 && isConfigured && !hasNoneLeft && (
+            <ul aria-label="Suggestions" className="grid grid-cols-2 gap-2 pb-1 max-sm:order-last max-sm:pb-0">
+              {SUGGESTIONS.map(({ Icon, label, prompt }) => (
+                <li key={label}>
+                  <Button
+                    className="h-20 w-full flex-col items-start justify-between rounded-lg bg-card p-3 text-left text-xs whitespace-normal max-sm:h-12 max-sm:flex-row max-sm:items-center max-sm:justify-start max-sm:py-1"
+                    onClick={() => submitPrompt(prompt)}
+                    variant="outline"
+                  >
+                    <Icon className="size-4.5 text-spark" />
+                    {label}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {usage && <UsageNotice onSignIn={onSignIn} onUpgrade={isProOpen ? upgrade : undefined} usage={usage} />}
+          {askedIds.length > 0 && <SelectionNote count={askedIds.length} onClear={clearAsked} />}
+        </div>
         <PromptInput
-          className="space-y-0 rounded-lg border border-input transition-colors duration-150 focus-within:border-ring"
+          className="shrink-0 space-y-0 rounded-lg border border-input transition-colors duration-150 focus-within:border-ring"
           data-testid="agent-prompt-form"
           draftKey={DRAFT_KEY}
           onSubmit={({ text }) => submitPrompt(text)}
@@ -411,7 +444,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
           <PromptInputTextarea
             ref={promptRef}
             aria-label="Message Thinkix"
-            className="max-h-48 min-h-16 [field-sizing:content]"
+            className="max-h-48 min-h-16 [field-sizing:content] max-sm:max-h-28 max-sm:min-h-11"
             data-testid="agent-prompt-textarea"
             placeholder={placeholder}
             rows={2}

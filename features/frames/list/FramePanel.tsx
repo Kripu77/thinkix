@@ -87,7 +87,8 @@ export default function FramePanel() {
       </div>
       {frames.length === 0 ? (
         <p className="px-3.5 pb-3.5 text-sm text-muted-foreground">
-          Press F and draw a frame around anything you want to show.
+          <span className="pointer-coarse:hidden">Press F</span>
+          <span className="hidden pointer-coarse:inline">Tap +</span> and draw a frame around anything you want to show.
         </p>
       ) : (
         list

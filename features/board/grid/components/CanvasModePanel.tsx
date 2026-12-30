@@ -36,7 +36,7 @@ export function CanvasModePanel({
   onShowMajorChange,
 }: CanvasModePanelProps) {
   return (
-    <div className="w-64 p-2" data-testid="canvas-mode-panel">
+    <div className="p-2" data-testid="canvas-mode-panel">
       <h2 className="mb-2 px-1 text-xs text-muted-foreground">Canvas</h2>
 
       <ToggleGroup

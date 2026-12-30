@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { XIcon } from '@phosphor-icons/react';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import type { CommentThread } from '@thinkix/collaboration/comments';
-import { Button, HintButton, ToggleGroup, ToggleGroupItem, cn } from '@thinkix/ui';
+import { Button, HintButton, ToggleGroup, ToggleGroupItem, cn, usesTouch } from '@thinkix/ui';
 import { THEME } from '@/shared/constants';
 import { isUnsent, type BoardComments } from '../board-comments';
 import { CommentAvatar, CommentByline } from './CommentAuthor';
@@ -48,7 +48,8 @@ function ThreadList({ comments, filter, onSelect }: ThreadListProps) {
   if (threads.length === 0) {
     if (comments.isLoading) return <Message>Loading comments…</Message>;
     if (comments.hasLoadError) return <Message>Comments couldn’t load. Check your connection.</Message>;
-    return <Message>{filter === 'open' ? 'Click the board to add a comment.' : 'No resolved comments.'}</Message>;
+    if (filter === 'resolved') return <Message>No resolved comments.</Message>;
+    return <Message>{usesTouch() ? 'Tap' : 'Click'} the board to add a comment.</Message>;
   }
 
   return (
@@ -111,7 +112,7 @@ export function CommentPanel({ comments, isCommentOpen, onSelect, onClose }: Com
               {(Object.keys(FILTERS) as CommentFilter[]).map((name) => {
                 const count = name === filter ? 0 : getThreads(comments, name).length;
                 return (
-                  <ToggleGroupItem className="h-7 w-auto gap-1 px-2 text-xs" key={name} value={name}>
+                  <ToggleGroupItem className="h-7 w-auto gap-1 px-2 text-xs pointer-coarse:h-11 pointer-coarse:px-3" key={name} value={name}>
                     {FILTERS[name]}
                     {count > 0 && <span className="text-muted-foreground tabular-nums">{count}</span>}
                   </ToggleGroupItem>

@@ -28,7 +28,7 @@ export function usePresentAction(): PresentAction {
   }
   return {
     label: 'Present',
-    hint: hasFrames ? 'Present' : 'Draw a frame first, with F',
+    hint: hasFrames ? 'Present' : 'Draw a frame first',
     isReady: hasFrames,
     run: () => startPresenting(board, getSelectedElements(board).find(isFrame)?.id),
   };

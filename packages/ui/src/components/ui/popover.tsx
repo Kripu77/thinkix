@@ -13,7 +13,7 @@ export function PopoverContent({ className, ...props }: ComponentProps<typeof Po
       <PopoverPrimitive.Content
         align="start"
         className={cn(
-          'motion-popup z-50 rounded-lg bg-popover p-2 text-popover-foreground shadow-menu outline-none',
+          'motion-popup z-50 max-h-(--radix-popover-content-available-height) max-w-(--radix-popover-content-available-width) overflow-y-auto rounded-lg bg-popover p-2 text-popover-foreground shadow-menu outline-none',
           className,
         )}
         collisionPadding={8}

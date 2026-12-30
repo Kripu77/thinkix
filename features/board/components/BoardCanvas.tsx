@@ -29,8 +29,10 @@ import { withStickyNote } from '../plugins/with-sticky-note';
 import { isHanddrawn, markHanddrawn, withHanddrawn } from '../plugins/handdrawn-mode';
 import { withSafeInsert } from '../plugins/with-safe-insert';
 import { withToolSync } from '../plugins/with-tool-sync';
+import { withTouch } from '../plugins/with-touch';
 import { withGrid } from '../grid';
 import { useBoardState } from '../hooks/use-board-state';
+import { useTypingInView } from '../hooks/use-typing-in-view';
 import { DRAWING_TOOLS } from '@/shared/constants';
 import { ReleaseElements } from './ReleaseElements';
 import { useCommentMode } from '@/features/comments';
@@ -96,6 +98,7 @@ const createPlugins = (
   withBoardFocus,
   withToolSync,
   withSafeInsert,
+  withTouch,
 ];
 
 function RemoteSyncHandler({
@@ -187,6 +190,8 @@ function BoardCanvasInner({
     return () => document.removeEventListener('focusin', releaseBoard);
   }, [board]);
 
+  useTypingInView(board);
+
   const handleChange = (data: BoardChangeData) => {
     setElements(data.children);
     if (!syncBusContext || data.children === elements) return;
@@ -213,7 +218,7 @@ function BoardCanvasInner({
 
   return (
     <div
-      className={`relative w-full h-full board-wrapper ${className || ''} ${boardCursorClass}`}
+      className={`relative w-full h-full board-wrapper [-webkit-touch-callout:none] ${className || ''} ${boardCursorClass}`}
       data-handdrawn={state.handdrawn}
     >
       <Wrapper

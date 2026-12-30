@@ -1,11 +1,14 @@
 'use client';
 
 import { useId, type KeyboardEvent, type ReactNode } from 'react';
+import dynamic from 'next/dynamic';
 import type { PlaitElement, PlaitTheme } from '@plait/core';
-import { Button, Textarea } from '@thinkix/ui';
+import { Button, Textarea, useIsCompact } from '@thinkix/ui';
 import { BoardPreview } from '@/features/board/components/BoardPreview';
 import { isShortcut } from '@/features/board/utils/keyboard';
 import { PreviewDialog } from './PreviewDialog';
+
+const PreviewDrawer = dynamic(() => import('./PreviewDrawer').then((module) => module.PreviewDrawer), { ssr: false });
 
 interface ImportDialogProps {
   open: boolean;
@@ -40,6 +43,8 @@ export function ImportDialog({
   isPending = false,
   onInsert,
 }: ImportDialogProps) {
+  const isCompact = useIsCompact();
+  const Preview = isCompact ? PreviewDrawer : PreviewDialog;
   const sourceId = useId();
   const canInsert = elements.length > 0 && !error && !isPending;
 
@@ -50,7 +55,7 @@ export function ImportDialog({
   };
 
   return (
-    <PreviewDialog
+    <Preview
       open={open}
       onOpenChange={onOpenChange}
       title={title}
@@ -77,12 +82,18 @@ export function ImportDialog({
         </>
       }
       action={
-        <Button size="sm" onClick={onInsert} disabled={!canInsert} aria-keyshortcuts="Meta+Enter Control+Enter">
-          Insert on board
+        <Button
+          size="sm"
+          onClick={onInsert}
+          disabled={!canInsert}
+          aria-keyshortcuts="Meta+Enter Control+Enter"
+          aria-label="Insert on board"
+        >
+          {isCompact ? 'Insert' : 'Insert on board'}
         </Button>
       }
     >
-      <div className="flex h-11 shrink-0 items-center justify-between gap-2 pr-2 pl-5">
+      <div className="flex min-h-11 shrink-0 items-center justify-between gap-2 pr-2 pl-5">
         <label htmlFor={sourceId} className="text-xs font-medium text-muted-foreground">
           {sourceLabel}
         </label>
@@ -90,12 +101,12 @@ export function ImportDialog({
       </div>
       <Textarea
         id={sourceId}
-        className="min-h-0 flex-1 px-5 pb-4 font-mono text-[13px] leading-relaxed"
+        className="min-h-0 flex-1 px-5 pb-4 font-mono text-[13px] leading-relaxed pointer-coarse:text-[16px]"
         value={source}
         onChange={(event) => onSourceChange(event.target.value)}
         onKeyDown={handleKeyDown}
         spellCheck={false}
       />
-    </PreviewDialog>
+    </Preview>
   );
 }

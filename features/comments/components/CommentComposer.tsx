@@ -32,7 +32,7 @@ export function CommentComposer({ label, text, autoFocus, isDisabled, onTextChan
       <Textarea
         aria-label={label}
         autoFocus={autoFocus}
-        className="field-sizing-content max-h-40 min-h-7 py-1"
+        className="field-sizing-content max-h-40 min-h-7 py-1 pointer-coarse:min-h-11 pointer-coarse:py-2.5"
         maxLength={MAX_COMMENT_LENGTH}
         onChange={(event) => onTextChange(event.target.value)}
         onKeyDown={handleKeyDown}

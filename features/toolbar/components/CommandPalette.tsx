@@ -58,7 +58,7 @@ export function CommandPalette({ commands, view, onViewChange }: CommandPaletteP
   return (
     <Dialog open={isOpen} onOpenChange={close}>
       <DialogContent
-        className="top-[16%] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 max-sm:top-3 [&>button]:hidden"
+        className="top-[16%] max-w-xl translate-y-0 gap-0 overflow-hidden p-0 compact:top-3 [&>button]:hidden pointer-coarse:[&>button]:top-0.5 pointer-coarse:[&>button]:grid"
         data-testid="command-palette"
         onCloseAutoFocus={(event) => {
           event.preventDefault();
@@ -82,11 +82,12 @@ export function CommandPalette({ commands, view, onViewChange }: CommandPaletteP
         </DialogDescription>
         <CommandMenu label={page ?? 'Commands'} onKeyDown={handleKeyDown}>
           <CommandInput
+            className="pointer-coarse:pr-8"
             icon={
               page && (
                 <Button
                   aria-label="Back"
-                  className="-mx-1.5"
+                  className="-mx-1.5 pointer-coarse:-mx-3"
                   onClick={goBack}
                   onMouseDown={keepSearchFocused}
                   size="icon-sm"
@@ -102,7 +103,7 @@ export function CommandPalette({ commands, view, onViewChange }: CommandPaletteP
             ref={inputRef}
             value={search}
           />
-          <CommandList onMouseDown={keepSearchFocused}>
+          <CommandList key={page} onMouseDown={keepSearchFocused}>
             <CommandEmpty>Nothing found.</CommandEmpty>
             {getGroups(view).map((group) => (
               <CommandGroup heading={group} key={group}>

@@ -11,9 +11,15 @@ const TOAST_CLASSES = {
   title: 'font-medium',
   description: 'text-xs wrap-anywhere text-muted-foreground',
   actionButton:
-    'h-7 shrink-0 rounded-md border px-2.5 text-xs font-medium outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring',
+    'h-7 shrink-0 rounded-md border px-2.5 text-xs font-medium outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11',
 };
 
 export function Toaster() {
-  return <Sonner position="bottom-center" toastOptions={{ unstyled: true, classNames: TOAST_CLASSES }} />;
+  return (
+    <Sonner
+      mobileOffset={{ bottom: 'calc(env(safe-area-inset-bottom) + 5rem)' }}
+      position="bottom-center"
+      toastOptions={{ unstyled: true, classNames: TOAST_CLASSES }}
+    />
+  );
 }

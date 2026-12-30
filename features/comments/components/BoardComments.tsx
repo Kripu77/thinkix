@@ -15,7 +15,7 @@ import {
 import { centerCamera, glideTo } from '@/features/board/utils/camera';
 import { observeBoardGeometry, useOptionalSyncBus } from '@thinkix/collaboration';
 import type { CommentPlace, CommentThread } from '@thinkix/collaboration/comments';
-import { cn } from '@thinkix/ui';
+import { cn, usesTouch } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import type { BoardComments as Comments } from '../board-comments';
@@ -153,6 +153,7 @@ function useSeenComments() {
 function CommentLayer({ isShown }: { isShown: boolean }) {
   const board = useBoard();
   const isAgentOpen = useAgentStore((state) => state.isOpen);
+  const isTouch = usesTouch();
   const { isCommenting, isPlacing, start } = useCommentMode();
   const { source, newPlace, openedId, drafts, open, close, setDraft, stopCommenting } = useCommentStore();
   const hasOpenComment = useCommentStore(isCommentOpen);
@@ -183,6 +184,15 @@ function CommentLayer({ isShown }: { isShown: boolean }) {
   const centerOn = (point: Point, zoom: number) =>
     centerCamera(point, (area ?? PlaitBoard.getBoardContainer(board)).getBoundingClientRect(), zoom);
 
+  const showNewPlace = useEffectEvent((place: CommentPlace) => {
+    const camera = centerOn(toPoint(board, place), board.viewport.zoom);
+    if (canScrollTo(board, camera)) glideTo(board, camera);
+  });
+
+  useEffect(() => {
+    if (isTouch && newPlace) showNewPlace(newPlace);
+  }, [isTouch, newPlace]);
+
   const showThread = (thread: CommentThread) => {
     open(thread.id);
     const point = toPoint(board, thread.place);
@@ -212,7 +222,7 @@ function CommentLayer({ isShown }: { isShown: boolean }) {
   return (
     <>
       <div
-        className={cn('pointer-events-none absolute inset-0', isCommenting && 'right-76 @max-5xl:right-0')}
+        className={cn('pointer-events-none absolute inset-0', isCommenting && 'right-76 @max-5xl:right-0', isTouch && 'bottom-1/2')}
         ref={setArea}
       />
       {comments &&
@@ -234,7 +244,11 @@ function CommentLayer({ isShown }: { isShown: boolean }) {
                   key={thread.id}
                   label={`Comment from ${thread.comments[0].authorName}`}
                   onEscape={stopCommenting}
-                  onOpenChange={(isOpen) => (isOpen ? open(thread.id) : close())}
+                  onOpenChange={(isOpen) => {
+                    if (!isOpen) close();
+                    else if (isTouch) showThread(thread);
+                    else open(thread.id);
+                  }}
                   point={point}
                 >
                   <CommentThreadCard comments={comments} thread={thread} />

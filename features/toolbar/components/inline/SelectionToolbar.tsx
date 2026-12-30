@@ -24,8 +24,8 @@ import {
 } from '@plait/draw';
 import { MindElement } from '@plait/mind';
 import { applyFontFamily, applyFontSize, applyTextColor, applyTextMark, isFrame, toClientPoint } from '@thinkix/plait-utils';
-import { isNoColor, cn, Button, HeldContent, HintButton, LogoMark } from '@thinkix/ui';
-import { useFloating, flip, offset, shift } from '@floating-ui/react';
+import { isNoColor, cn, Button, HeldContent, HintButton, LogoMark, useIsCompact } from '@thinkix/ui';
+import { useFloating, flip, offset, shift, type MiddlewareState } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';
 import { getMemorizeKey } from '@plait/draw';
 import {
@@ -33,16 +33,20 @@ import {
   TextBIcon,
   TextItalicIcon,
   TextStrikethroughIcon,
+  TextTIcon,
   TextUnderlineIcon,
 } from '@phosphor-icons/react';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { isCommentOpen, toSelectionPlace, useCommentMode, useCommentStore } from '@/features/comments';
 import { FRAME_NAME_HEIGHT } from '@/features/frames/plugin/frame-name';
 import { THEME } from '@/shared/constants';
+import { SelectionActions } from '../SelectionActions';
 import { ColorDropdown } from './ColorDropdown';
+import { ColorSwatches, CurrentColor } from './ColorSwatches';
+import { InlinePopover } from './InlinePopover';
 import { ArrowDropdown } from './ArrowDropdown';
 import { TextColorDropdown } from './TextColorDropdown';
-import { FontControl } from './FontControl';
+import { FontControl, FontOptions } from './FontControl';
 import { FrameActions } from './FrameActions';
 import {
   getElementColors,
@@ -64,7 +68,12 @@ const TEXT_MARKS = [
 
 const CLEAR_SPACE = { top: 72, right: 8, bottom: 8, left: 8 };
 
-const SEPARATOR = cn(THEME.toolbar.separator, 'max-sm:hidden');
+const getCompactSpace = ({ elements }: MiddlewareState) => ({
+  boundary: elements.floating.offsetParent ?? undefined,
+  padding: { top: 60, right: 8, bottom: 68, left: 8 },
+});
+
+const SEPARATOR = cn(THEME.toolbar.separator, 'compact:hidden');
 
 export function SelectionToolbar() {
   const board = useBoard();
@@ -73,10 +82,14 @@ export function SelectionToolbar() {
   const hasOpenComment = useCommentStore(isCommentOpen);
   const [movingOrDragging, setMovingOrDragging] = useState(false);
 
+  const isCompact = useIsCompact();
   const { refs, floatingStyles } = useFloating({
     placement: 'top',
     transform: false,
-    middleware: useMemo(() => [offset(8), flip({ padding: CLEAR_SPACE }), shift({ padding: CLEAR_SPACE, crossAxis: true })], []),
+    middleware: useMemo(() => {
+      const getSpace = isCompact ? getCompactSpace : () => ({ padding: CLEAR_SPACE });
+      return [offset(8), flip(getSpace), shift((state) => ({ ...getSpace(state), crossAxis: true }))];
+    }, [isCompact]),
   });
 
   useEffect(() => {
@@ -217,6 +230,28 @@ export function SelectionToolbar() {
   const hasStroke = hasStrokeProperty(board, selectedElements);
   const hasText = hasTextProperty(board, selectedElements);
 
+  const marks = colors && TEXT_MARKS.map(({ mark, label, Icon }) => (
+    <Button
+      key={mark}
+      variant="ghost"
+      size="icon-sm"
+      className={cn('rounded-sm', colors.textMarks[mark] && 'bg-accent')}
+      aria-label={label}
+      aria-pressed={Boolean(colors.textMarks[mark])}
+      title={label}
+      onClick={() => applyTextMark(board, mark)}
+    >
+      <Icon className="size-4.5" />
+    </Button>
+  ));
+
+  const fontProps = {
+    currentFontFamily: colors?.textMarks.fontFamily,
+    currentFontSize: colors?.textMarks.fontSize || '16',
+    onFamilyChange: (family: string) => applyFontFamily(board, family),
+    onSizeChange: (size: string) => applyFontSize(board, size),
+  };
+
   const controls = colors && (
     <>
       <Button
@@ -286,38 +321,33 @@ export function SelectionToolbar() {
           {(hasFill || hasStroke || isArrowLineOnly(selectedElements)) && (
             <div className={SEPARATOR} />
           )}
-          <div className="flex items-center gap-0.5">
-            {TEXT_MARKS.map(({ mark, label, Icon }) => (
-              <Button
-                key={mark}
-                variant="ghost"
-                size="icon-sm"
-                className={cn('rounded-sm', colors.textMarks[mark] && 'bg-accent')}
-                aria-label={label}
-                aria-pressed={Boolean(colors.textMarks[mark])}
-                title={label}
-                onClick={() => applyTextMark(board, mark)}
-              >
-                <Icon className="size-4.5" />
-              </Button>
-            ))}
-
-            <div className={SEPARATOR} />
-
-            <FontControl
-              currentFontFamily={colors.textMarks.fontFamily}
-              currentFontSize={colors.textMarks.fontSize || '16'}
-              onFamilyChange={(family) => applyFontFamily(board, family)}
-              onSizeChange={(size) => applyFontSize(board, size)}
-            />
-
-            <TextColorDropdown
-              currentColor={colors.text}
-              onColorChange={handleTextChange}
-            />
-          </div>
+          {isCompact ? (
+            <InlinePopover
+              className="w-79"
+              label="Text"
+              trigger={
+                <>
+                  <TextTIcon className="size-4.5" />
+                  <CurrentColor color={colors.text} />
+                </>
+              }
+            >
+              <div className="mb-2 flex justify-between">{marks}</div>
+              <FontOptions {...fontProps} />
+              <ColorSwatches label="Text color" onChange={handleTextChange} value={colors.text} />
+            </InlinePopover>
+          ) : (
+            <div className="flex items-center gap-0.5">
+              {marks}
+              <div className={SEPARATOR} />
+              <FontControl {...fontProps} />
+              <TextColorDropdown currentColor={colors.text} onColorChange={handleTextChange} />
+            </div>
+          )}
         </>
       )}
+
+      {isCompact && <SelectionActions />}
     </>
   );
 
@@ -328,7 +358,7 @@ export function SelectionToolbar() {
         style={floatingStyles}
         data-testid="selection-toolbar"
         data-state={showToolbar ? 'open' : 'closed'}
-        className={cn(THEME.toolbar.container, 'motion-popup pointer-events-auto z-[70] w-max origin-bottom max-sm:gap-0')}
+        className={cn(THEME.toolbar.container, 'motion-popup pointer-events-auto z-[70] w-max origin-bottom compact:max-w-[calc(100%-1rem)] compact:flex-wrap compact:justify-center compact:gap-0')}
         inert={!showToolbar}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}

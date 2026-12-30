@@ -21,6 +21,7 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  usesTouch,
 } from '@thinkix/ui';
 
 const DAY_MS = 86_400_000;
@@ -68,7 +69,7 @@ function ChatList({ openChatId, onSelect, onDelete }: ChatListProps) {
 
   return (
     <Command label="Past chats">
-      <CommandInput autoFocus placeholder="Search chats" />
+      <CommandInput autoFocus={!usesTouch()} placeholder="Search chats" />
       <CommandList>
         <CommandEmpty>Nothing found.</CommandEmpty>
         {groups.map((group) => (
@@ -90,7 +91,7 @@ function ChatList({ openChatId, onSelect, onDelete }: ChatListProps) {
                 </span>
                 <Button
                   aria-label={`Delete ${chat.title}`}
-                  className="size-6 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive focus-visible:opacity-100 max-sm:size-9 pointer-coarse:opacity-100"
+                  className="size-6 text-muted-foreground opacity-0 group-hover:opacity-100 hover:text-destructive focus-visible:opacity-100 pointer-coarse:size-11 pointer-coarse:opacity-100"
                   onClick={(event) => {
                     event.stopPropagation();
                     onDelete(chat.id);
@@ -144,7 +145,7 @@ export function ChatHistory({ openChatId, onOpen, onStart }: ChatHistoryProps) {
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-72 overflow-hidden p-0"
+        className="flex max-h-(--radix-popover-content-available-height) w-72 flex-col overflow-hidden p-0"
         data-testid="chat-history"
       >
         <ChatList onDelete={handleDelete} onSelect={handleSelect} openChatId={openChatId} />

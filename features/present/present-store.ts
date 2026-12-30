@@ -65,7 +65,7 @@ export function startPresenting(board: PlaitBoard, frameId?: string): void {
   const frames = sortFrames(board.children);
   const first = frames.find(({ id }) => id === frameId) ?? frames[0];
   if (!first) {
-    toast('Draw a frame to present', { description: 'Press F and draw one around anything you want to show.' });
+    toast('Draw a frame to present', { description: 'Put it around anything you want to show.' });
     return;
   }
   focusBefore = {

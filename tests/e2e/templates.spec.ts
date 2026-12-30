@@ -22,9 +22,9 @@ async function expectWholeBoardInView(page: Page) {
   const { zoom } = (await savedBoards(page)).find(({ name }) => name !== 'My Board')!.viewport;
   expect(zoom).toBeLessThanOrEqual(1);
   const drawing = (await page.locator('[data-board="true"] .element-host').boundingBox())!;
-  const toolbar = (await page.getByRole('button', { name: 'Select', exact: true }).boundingBox())!;
+  const topBar = (await page.getByTestId('top-right-bar').boundingBox())!;
   const { width, height } = page.viewportSize()!;
-  const barHeight = toolbar.y + toolbar.height;
+  const barHeight = topBar.y + topBar.height;
   expect(drawing.x).toBeGreaterThan(0);
   expect(drawing.x + drawing.width).toBeLessThan(width);
   expect(drawing.y).toBeGreaterThan(barHeight);
@@ -315,7 +315,7 @@ test.describe('on a phone', () => {
     const cancel = gallery(page).getByRole('button', { name: 'Cancel' });
     await page.setViewportSize({ width: 844, height: 390 });
     await expect(cancel).toBeVisible();
-    await expect(search).toBeFocused();
+    await expect(search).not.toBeFocused();
     await expect(preview(page)).toContainText('April retro');
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(cancel).toHaveCount(0);

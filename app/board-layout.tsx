@@ -2,7 +2,7 @@
 
 import { useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
-import { LogoMark, Toaster, cn } from '@thinkix/ui';
+import { LogoMark, Toaster, cn, useIsCompact } from '@thinkix/ui';
 import { useAccountStore, useSession } from '@/features/account/account-store';
 import { openUpgrade } from '@/features/pro/pro-store';
 import { useAgentStore } from '@/features/agent/agent-store';
@@ -55,6 +55,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
   const [agentWidth, setAgentWidth] = useState(DEFAULT_AGENT_WIDTH);
   const { boards, currentBoard, createBoard, switchBoard, deleteBoard, renameBoard } = useBoardStore();
   const isInTalk = useIsInTalk();
+  const isCompact = useIsCompact();
   const showsComments = useShowsComments();
   const isGuest = useSession().status === 'guest';
   const openSignIn = useAccountStore((state) => state.openSignIn);
@@ -64,9 +65,10 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
   const bars = (
     <div
       className={cn(
-        'pointer-events-none @container absolute inset-0 z-50',
+        'pointer-events-none @container absolute top-[env(safe-area-inset-top)] right-[env(safe-area-inset-right)] bottom-[env(safe-area-inset-bottom)] left-[env(safe-area-inset-left)] z-50',
         fade,
         isInTalk && isAgentOpen && 'sm:right-(--agent-width)',
+        isAgentOpen && !isInTalk && 'max-sm:bottom-0',
       )}
       inert={isInTalk}
     >
@@ -90,18 +92,22 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
             ) : (
               <AppMenu boardName={currentBoard?.name} onEnableCollaboration={onShare} />
             )}
-            <FrameListButton />
+            {!isCompact && <FrameListButton />}
           </>
         }
         topCenter={<BoardToolbar />}
         bottomLeft={
           <>
             <ZoomToolbar />
-            <UndoRedoButtons />
+            {!isCompact && (
+              <div className={THEME.control.container}>
+                <UndoRedoButtons />
+              </div>
+            )}
           </>
         }
         topRight={
-          <div className={cn(THEME.toolbar.container, 'h-11')} data-testid="top-right-bar">
+          <div className={cn(THEME.toolbar.container, 'compact:p-0 max-[359px]:[&_button]:min-w-9')} data-testid="top-right-bar">
             <ToolbarButton
               className="w-auto min-w-9 px-2"
               data-testid="agent-toggle"
@@ -128,8 +134,8 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
 
   return (
     <div
-      className={cn('h-dvh overflow-hidden bg-background', isAgentOpen && !isInTalk && 'agent-docked sm:pr-(--agent-width)')}
-      style={{ '--agent-width': `${agentWidth}px` } as CSSProperties}
+      className={cn('h-dvh overflow-hidden bg-background', isAgentOpen && !isInTalk && 'agent-docked max-sm:pb-(--agent-sheet) sm:pr-(--agent-width)')}
+      style={{ '--agent-width': `${agentWidth}px`, '--agent-sheet': 'max(40dvh, 18rem)' } as CSSProperties}
     >
       <main className="@container relative isolate h-full" ref={areaRef}>
         <RoomContent onLeave={onLeave} roomId={openRoomId}>

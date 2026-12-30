@@ -144,7 +144,7 @@ export function BoardSwitcher({
         </PopoverTrigger>
         <PopoverContent
           aria-label="Boards"
-          className="max-h-(--radix-popover-content-available-height) w-64 overflow-y-auto p-1"
+          className="max-h-(--radix-popover-content-available-height) w-64 overflow-y-auto p-1 compact:w-[min(24rem,calc(100vw-1rem))]"
           onEscapeKeyDown={(e) => renamingId && e.preventDefault()}
         >
           {loading ? (
@@ -172,7 +172,7 @@ export function BoardSwitcher({
                     <>
                       <Button
                         variant="ghost"
-                        className="min-w-0 flex-1 justify-start px-2 font-normal max-sm:h-9"
+                        className="min-w-0 flex-1 justify-start px-2 font-normal"
                         aria-current={board.id === currentBoardId}
                         onClick={() => {
                           onSelectBoard(board.id);
@@ -189,7 +189,7 @@ export function BoardSwitcher({
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="size-7 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-sm:size-9 pointer-coarse:opacity-100"
+                        className="size-7 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                         onClick={() => handleRenameStart(board)}
                         aria-label={`Rename ${board.name}`}
                       >
@@ -199,7 +199,7 @@ export function BoardSwitcher({
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="size-7 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 max-sm:size-9 pointer-coarse:opacity-100 hover:text-destructive"
+                          className="size-7 text-muted-foreground opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 hover:text-destructive"
                           onClick={() => {
                             setIsOpen(false);
                             setBoardToDelete(board);
@@ -218,7 +218,7 @@ export function BoardSwitcher({
                   <Button
                     key={board.id}
                     variant="ghost"
-                    className="w-full justify-start px-2 font-normal max-sm:h-9"
+                    className="w-full justify-start px-2 font-normal"
                     title="On another device. Open it here."
                     onClick={() => {
                       setIsOpen(false);
@@ -229,38 +229,40 @@ export function BoardSwitcher({
                     <CloudArrowDownIcon aria-label="On another device" className="ml-auto text-muted-foreground" />
                   </Button>
                 ))}
-              <Separator className="my-1" />
-              <Button
-                variant="ghost"
-                className="w-full justify-start px-2 font-normal max-sm:h-9"
-                onClick={() => {
-                  setIsOpen(false);
-                  setBoardName(`Board ${boards.length + 1}`);
-                  setIsCreateDialogOpen(true);
-                }}
-              >
-                <PlusIcon />
-                New board
-              </Button>
-              <Button
-                variant="ghost"
-                className="w-full justify-start px-2 font-normal max-sm:h-9"
-                onClick={() => {
-                  setIsOpen(false);
-                  void openTemplates('create', switcherRef.current);
-                }}
-                {...TEMPLATE_PRELOAD}
-              >
-                <LayoutIcon />
-                New from template
-              </Button>
+              <div className="pointer-coarse:sticky pointer-coarse:-bottom-1 pointer-coarse:bg-popover pointer-coarse:pb-1">
+                <Separator className="my-1" />
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start px-2 font-normal"
+                  onClick={() => {
+                    setIsOpen(false);
+                    setBoardName(`Board ${boards.length + 1}`);
+                    setIsCreateDialogOpen(true);
+                  }}
+                >
+                  <PlusIcon />
+                  New board
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start px-2 font-normal"
+                  onClick={() => {
+                    setIsOpen(false);
+                    void openTemplates('create', switcherRef.current);
+                  }}
+                  {...TEMPLATE_PRELOAD}
+                >
+                  <LayoutIcon />
+                  New from template
+                </Button>
+              </div>
             </>
           )}
         </PopoverContent>
       </Popover>
 
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-sm pointer-coarse:top-4 pointer-coarse:translate-y-0">
           <DialogHeader>
             <DialogTitle>New board</DialogTitle>
             <DialogDescription>
@@ -289,7 +291,7 @@ export function BoardSwitcher({
       <Dialog open={!!boardToDelete} onOpenChange={(open) => !open && setBoardToDelete(null)}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Delete “{boardToDelete?.name}”?</DialogTitle>
+            <DialogTitle className="wrap-anywhere max-sm:pr-8">Delete “{boardToDelete?.name}”?</DialogTitle>
             <DialogDescription>
               {describeDeletion(findMark(boardToDelete?.id), local?.accountId)}
             </DialogDescription>

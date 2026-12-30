@@ -14,6 +14,7 @@ import {
   DropdownMenuTrigger,
   Hint,
   toast,
+  usesTouch,
 } from '@thinkix/ui';
 import { canChange, isUnsent, type BoardComments } from '../board-comments';
 import { useCommentStore } from '../comment-store';
@@ -113,7 +114,7 @@ export function CommentThreadCard({ thread, comments }: CommentThreadCardProps) 
           {thread.isResolved ? 'Reopen' : 'Resolve'}
         </Button>
       </div>
-      <ul className="flex max-h-72 flex-col gap-4 overflow-y-auto overscroll-contain p-3">
+      <ul className="flex max-h-72 min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain p-3">
         {thread.comments.map((comment) => (
           <CommentItem
             comment={comment}
@@ -128,7 +129,7 @@ export function CommentThreadCard({ thread, comments }: CommentThreadCardProps) 
       </ul>
       <div className="border-t p-2 pl-3">
         <CommentComposer
-          autoFocus
+          autoFocus={!usesTouch()}
           label="Reply"
           onSend={(text) => {
             setDraft(thread.id);

@@ -66,6 +66,13 @@ export const expectView = (page: Page, view: Awaited<ReturnType<typeof getView>>
     })
     .toBeLessThanOrEqual(1);
 
+// Playwright has no on-screen keyboard. Safari's covers the page like this one.
+export const coverWithKeyboard = (page: Page, height: number) =>
+  page.evaluate((covered) => {
+    Object.defineProperty(visualViewport, 'height', { configurable: true, get: () => innerHeight - covered });
+    visualViewport!.dispatchEvent(new Event('resize'));
+  }, height);
+
 export function elementCount(page: Page) {
   return page.locator('[data-board="true"]').getAttribute('data-element-count').then(Number);
 }

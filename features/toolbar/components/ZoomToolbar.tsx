@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useBoard } from '@plait-board/react-board';
-import { BoardTransforms, MAX_ZOOM, MIN_ZOOM } from '@plait/core';
+import { BoardTransforms, MAX_ZOOM, MIN_ZOOM, type PlaitBoard } from '@plait/core';
 import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import {
@@ -16,6 +16,12 @@ import { THEME } from '@/shared/constants';
 import posthog from 'posthog-js';
 
 const ZOOM_STEP = 0.1;
+
+export function fitToScreen(board: PlaitBoard): void {
+  BoardTransforms.fitViewport(board);
+  const newZoom = board.viewport?.zoom || 1;
+  posthog.capture('zoom_fit_to_screen', { zoom: Math.round(newZoom * 100) });
+}
 
 export function ZoomToolbar() {
   const board = useBoard();
@@ -40,10 +46,8 @@ export function ZoomToolbar() {
   };
 
   const handleFitToScreen = () => {
-    BoardTransforms.fitViewport(board);
+    fitToScreen(board);
     setIsOpen(false);
-    const newZoom = board.viewport?.zoom || 1;
-    posthog.capture('zoom_fit_to_screen', { zoom: Math.round(newZoom * 100) });
   };
 
   const handleResetZoom = () => {
