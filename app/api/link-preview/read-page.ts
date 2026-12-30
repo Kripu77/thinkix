@@ -1,0 +1,83 @@
+import { fetchUntrustedUrl, readResponseWithSizeLimit } from '@ai-sdk/provider-utils';
+import { createGuardedFetch } from 'guarded-fetch';
+import { parse, type DefaultTreeAdapterTypes } from 'parse5';
+
+const MAX_BYTES = 512 * 1024;
+const MAX_REDIRECTS = 3;
+const MAX_TITLE_LENGTH = 300;
+const TIMEOUT_MS = 5000;
+const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; link preview)', Accept: 'text/html,image/*;q=0.9' };
+const HTML = /^(text\/html|application\/xhtml\+xml)\b/i;
+const CHARSET = /charset=["']?([\w-]+)/i;
+
+export interface PagePreview {
+  title?: string;
+  icon?: string;
+}
+
+// The other end can send brotli that harms an older Node.
+const guardedFetch = createGuardedFetch({ blockedEncodings: ['br'] });
+
+const open = (url: string, abortSignal: AbortSignal) =>
+  fetchUntrustedUrl({ url, abortSignal, fetch: guardedFetch, headers: HEADERS, maxRedirects: MAX_REDIRECTS });
+
+const getType = (response: Response) => response.headers.get('content-type') ?? '';
+
+async function readStart({ body }: Response): Promise<Buffer> {
+  const chunks: Uint8Array[] = [];
+  for await (const chunk of body as unknown as AsyncIterable<Uint8Array>) {
+    chunks.push(chunk);
+    if (chunks.reduce((total, { length }) => total + length, 0) >= MAX_BYTES) break;
+  }
+  return Buffer.concat(chunks).subarray(0, MAX_BYTES);
+}
+
+function decode(bytes: Buffer, type: string): string {
+  const [, charset = 'utf-8'] = CHARSET.exec(type) ?? CHARSET.exec(bytes.toString('latin1', 0, 1024)) ?? [];
+  try {
+    return new TextDecoder(charset).decode(bytes);
+  } catch {
+    return bytes.toString('utf-8');
+  }
+}
+
+function findTags(node: DefaultTreeAdapterTypes.Node, names: string[]): DefaultTreeAdapterTypes.Element[] {
+  if (!('childNodes' in node)) return [];
+  const inside = node.childNodes.flatMap((child) => findTags(child, names));
+  return 'tagName' in node && names.includes(node.tagName) && node.namespaceURI.endsWith('xhtml') ? [node, ...inside] : inside;
+}
+
+function readHtml(html: string) {
+  const tags = findTags(parse(html), ['title', 'meta', 'link']).map(({ tagName, attrs, childNodes }) => ({
+    tagName,
+    text: childNodes.map((child) => ('value' in child ? child.value : '')).join(''),
+    ...Object.fromEntries(attrs.map(({ name, value }) => [name, value])),
+  })) as Partial<Record<string, string>>[];
+
+  const title = tags.find(({ tagName, text }) => tagName === 'title' && text?.trim())?.text
+    ?? tags.find(({ property }) => property === 'og:title')?.content;
+  const icons = tags.filter(({ rel, href }) => href && /(^|\s)(icon|apple-touch-icon)(\s|$)/i.test(rel ?? ''));
+  const icon = icons.find(({ sizes }) => sizes?.includes('32x32')) ?? icons[0];
+  return { title: title?.replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE_LENGTH), iconAddress: icon?.href };
+}
+
+async function readIcon(url: string, signal: AbortSignal): Promise<string | undefined> {
+  const response = await open(url, signal);
+  const [type] = getType(response).split(';');
+  if (!response.ok || !type.startsWith('image/')) return void response.body?.cancel();
+  const bytes = await readResponseWithSizeLimit({ response, url, maxBytes: MAX_BYTES });
+  return `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
+}
+
+export async function readPage(url: string): Promise<PagePreview> {
+  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  const response = await open(url, signal);
+  const type = getType(response);
+  const isPage = response.ok && HTML.test(type);
+  if (!isPage) await response.body?.cancel();
+
+  const { title, iconAddress = '/favicon.ico' } = isPage ? readHtml(decode(await readStart(response), type)) : {};
+  const pageUrl = response.url || url;
+  if (!URL.canParse(iconAddress, pageUrl)) return { title };
+  return { title, icon: await readIcon(new URL(iconAddress, pageUrl).href, signal).catch(() => undefined) };
+}
