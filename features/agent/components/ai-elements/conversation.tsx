@@ -2,8 +2,10 @@
 
 import { Button, cn } from '@thinkix/ui';
 import { ArrowDownIcon } from '@phosphor-icons/react';
-import type { ComponentProps } from 'react';
+import { useLayoutEffect, type ComponentProps } from 'react';
 import { StickToBottom, useStickToBottomContext } from 'use-stick-to-bottom';
+
+const SETTLE_MS = 100;
 
 export const Conversation = ({ className, ...props }: ComponentProps<typeof StickToBottom>) => (
   <StickToBottom
@@ -24,6 +26,17 @@ export const ConversationContent = ({
     {...props}
   />
 );
+
+// StickToBottom takes the scroll of a resized pane for the reader's own.
+export function KeepAtBottom({ paneHeight }: { paneHeight?: string }) {
+  const { scrollToBottom, state } = useStickToBottomContext();
+
+  useLayoutEffect(() => {
+    if (state.isAtBottom) void scrollToBottom({ animation: 'instant', ignoreEscapes: true, duration: SETTLE_MS });
+  }, [paneHeight, scrollToBottom, state]);
+
+  return null;
+}
 
 export const ConversationScrollButton = ({
   className,
