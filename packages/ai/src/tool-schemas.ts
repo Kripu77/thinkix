@@ -65,7 +65,7 @@ Comments on a shared board:
   mv comments/<board-id>/<comment-id> comments/<board-id>/resolved/    resolve
   mv comments/<board-id>/resolved/<comment-id> comments/<board-id>/    reopen
 
-Apps the person connected, like GitHub. Act on one with use_connector:
+Apps the person connected, like GitHub, Linear and Notion. Act on one with use_connector:
   ls connectors                  list the apps
   cat connectors/<app>[/<tool>]  its tools with their main inputs, or one tool's full input
 
@@ -125,7 +125,7 @@ const ask = {
 
 const use_connector = {
   description:
-    'Use one tool of an app the person connected, like GitHub. First run cat connectors/<app> to see its tools, unless you already did. When the app still has to be connected, the chat shows a button for it. Then say so in a few words and stop. The chat asks the person before anything is written, so don’t ask first.',
+    'Use one tool of an app the person connected, like GitHub. First run cat connectors/<app> to see its tools, unless you already did. When the app still has to be connected, the chat shows a button for it. Then say so in a few words and stop. The chat asks the person before anything is written, so don’t ask first. Do say in a few words what you are about to change, by its name and not its id.',
   parameters: z.object({
     tool: z.string().max(200).describe('The app and its tool, like github/list_issues'),
     input: z.record(z.string(), z.unknown()).describe('The inputs of that tool'),

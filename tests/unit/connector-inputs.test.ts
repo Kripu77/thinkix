@@ -2,8 +2,10 @@ import { expect, it } from 'vitest';
 import { CATALOG } from '@/features/connectors/catalog';
 import { checkInputs } from '@/scripts/connector-inputs';
 import github from '../connector-tools/github.json';
+import linear from '../connector-tools/linear.json';
+import notion from '../connector-tools/notion.json';
 
-const LISTS = { github };
+const LISTS = { github, linear, notion };
 
 it.each(CATALOG)('shows the inputs of $name as the app has them', ({ id, tools }) => {
   expect(checkInputs(tools, LISTS[id])).toEqual([]);

@@ -18,7 +18,7 @@ export const POST = (request: Request, { params }: ConnectorContext) =>
     const body = bodySchema.safeParse(await request.json().catch(() => undefined));
     if (!body.success) throw new Refusal('invalid');
     const { access, path, room } = body.data;
-    const { url, notes } = await startLogin(APPS[connector]);
+    const { url, notes } = await startLogin(APPS[connector], access);
     const response = NextResponse.json({ url });
     const returnTo = room ? `${path}?${new URLSearchParams({ room })}` : path;
     keepLogin(response, { connector, access, userId, returnTo, notes });

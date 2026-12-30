@@ -13,8 +13,10 @@ const changeSchema = z.union([
 export const GET = (request: Request, { params }: ConnectorContext) =>
   answer(request, async ({ userId }) => {
     const id = readConnectorId((await params).id);
+    const { readRepositories } = APPS[id];
+    if (!readRepositories) throw new Refusal('not-found');
     const { key } = await readLogin(userId, id);
-    return Response.json(await APPS[id].readRepositories(key));
+    return Response.json(await readRepositories(key));
   });
 
 export const PATCH = (request: Request, { params }: ConnectorContext) =>

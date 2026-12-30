@@ -1,7 +1,8 @@
-import { createMCPClient, MCPClientError, type CallToolResult, type ListToolsResult, type MCPClient } from '@ai-sdk/mcp';
+import { MCPClientError, type CallToolResult, type ListToolsResult, type MCPClient } from '@ai-sdk/mcp';
 import { z } from 'zod';
-import { findTool, type Access, type ConnectorId } from '../../../features/connectors/catalog';
+import { findTool, type ConnectorId } from '../../../features/connectors/catalog';
 import { Refusal } from '../refusal';
+import { openServer, readText } from './app-server';
 import { APPS } from './apps';
 import { markUsed, readLogin, replaceKey, type Login } from './store';
 
@@ -37,28 +38,8 @@ interface Pass extends Login {
   limit: AbortSignal;
 }
 
-async function openApp<Result>(
-  id: ConnectorId,
-  { key, access, limit }: Pass,
-  act: (client: MCPClient) => Promise<Result>,
-): Promise<Result> {
-  const { url, headers } = APPS[id].toolServer(access);
-  const client = await createMCPClient({
-    clientName: 'thinkix',
-    transport: {
-      type: 'http',
-      url,
-      headers: { ...headers, Authorization: `Bearer ${key}` },
-      redirect: 'error',
-      fetch: (input, init) => fetch(input, { ...init, signal: AbortSignal.any([limit, ...(init?.signal ? [init.signal] : [])]) }),
-    },
-  });
-  try {
-    return await act(client);
-  } finally {
-    await client.close().catch(() => {});
-  }
-}
+const openApp = <Result>(id: ConnectorId, { key, access, limit }: Pass, act: (client: MCPClient) => Promise<Result>) =>
+  openServer(APPS[id].toolServer(access), key, limit, act);
 
 async function readDefinitions(id: ConnectorId, pass: Pass): Promise<Definitions> {
   const place = `${id} ${pass.access}`;
@@ -78,22 +59,15 @@ export const readTools = async (userId: string, id: ConnectorId) => readDefiniti
 
 async function findSchema(userId: string, id: ConnectorId, tool: string) {
   const pass = await startPass(userId, id);
-  const needed: Access | undefined = findTool(id, tool)?.access;
-  if (!needed) throw new Refusal('not-found');
-  if (needed === 'write' && pass.access === 'read') throw new Refusal('read-only');
+  const listed = findTool(id, tool);
+  if (!listed) throw new Refusal('not-found');
+  const isWrite = listed.access === 'write';
+  if (isWrite && pass.access === 'read') throw new Refusal('read-only');
   const definition = (await readDefinitions(id, pass)).find(({ name }) => name === tool);
   if (!definition) throw new Refusal('app-down');
-  return { pass, definition, schema: definition.inputSchema, needsOk: needed === 'write' && !pass.alwaysAllowed.includes(tool) };
-}
-
-function readText({ content, structuredContent }: CallToolResult): string {
-  const parts = Array.isArray(content) ? content : [];
-  const texts = parts.flatMap((part) => {
-    if (part.type === 'text') return part.text;
-    return part.type === 'resource' && 'text' in part.resource ? String(part.resource.text) : [];
-  });
-  const other = structuredContent ? JSON.stringify(structuredContent) : 'The app sent no text.';
-  return texts.join('\n') || other;
+  const { inputSchema } = definition;
+  const schema = isWrite ? { ...inputSchema, properties: { ...inputSchema.properties, ...listed.limits } } : inputSchema;
+  return { pass, definition, schema, needsOk: isWrite && !pass.alwaysAllowed.includes(tool) };
 }
 
 const cut = (text: string) =>

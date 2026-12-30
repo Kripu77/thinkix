@@ -38,6 +38,8 @@ export default defineConfig({
       CONNECTOR_GITHUB_ID: 'only-for-tests',
       CONNECTOR_GITHUB_SECRET: 'only-for-tests',
       CONNECTOR_GITHUB_SLUG: 'only-for-tests',
+      CONNECTOR_LINEAR_LOCAL_ID: 'only-for-tests',
+      CONNECTOR_NOTION_LOCAL_ID: 'only-for-tests',
     },
   },
 });

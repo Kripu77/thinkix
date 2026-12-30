@@ -130,9 +130,9 @@ function openAssistant(): void {
   useAgentStore.setState({ isOpen: true });
 }
 
-function useRepositories(accountId: string | undefined, connection: Connection | undefined) {
+function useRepositories(accountId: string | undefined, { place }: Connector, connection?: Connection) {
   const [repositories, setRepositories] = useState<Repositories>();
-  const id = connection?.state === 'working' ? connection.connector : undefined;
+  const id = connection?.state === 'working' && !place.text ? connection.connector : undefined;
 
   useEffect(() => {
     if (!accountId || !id) return;
@@ -188,9 +188,9 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
   const accountId = session.status === 'signed-in' ? session.id : undefined;
   const [isAsking, setIsAsking] = useState(false);
   const [isLeaving, setIsLeaving] = useState(false);
-  const repositories = useRepositories(accountId, connection);
+  const repositories = useRepositories(accountId, connector, connection);
   const [picked, setPicked] = useState<Access>();
-  const { id, name, about, tools } = connector;
+  const { id, name, about, tools, place, isHeldByUs } = connector;
   const readTools = tools.filter(({ access }) => access === 'read');
   const saved = connection?.access ?? 'read';
   const chosen = picked ?? saved;
@@ -237,8 +237,8 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
           {isWorking && (
             <div className={ROW}>
               <FolderSimpleIcon className="size-5 shrink-0 text-muted-foreground" />
-              <RowText title="Repositories">
-                <span role="status">{describeChosen(repositories)}</span>
+              <RowText title={place.title}>
+                <span role="status">{place.text ?? describeChosen(repositories)}</span>
               </RowText>
               {repositories && !needsRepositories && (
                 <Button asChild size="sm" variant="outline">
@@ -295,8 +295,8 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
           </Button>
         )}
         {isChanged && (
-          <Button disabled={isLeaving} onClick={() => void save()}>
-            Save
+          <Button disabled={isLeaving} onClick={() => void (isHeldByUs ? save() : leave())}>
+            {isHeldByUs ? 'Save' : `Continue to ${name}`}
           </Button>
         )}
         {isWorking && !isChanged && needsRepositories && (
