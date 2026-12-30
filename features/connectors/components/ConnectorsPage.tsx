@@ -113,7 +113,7 @@ export function ConnectorsPage() {
       <p className="mt-1.5 text-muted-foreground">
         Let the assistant use your own apps. Only your assistant can use them, on shared boards too.
       </p>
-      <ul className="mt-7 divide-y rounded-xl bg-card shadow-float" data-ink-frame>
+      <ul className="mt-7 divide-y rounded-xl bg-card shadow-float">
         {CATALOG.filter(({ id }) => ready.includes(id)).map((connector) => (
           <Row accountId={accountId} connector={connector} key={connector.id} />
         ))}
