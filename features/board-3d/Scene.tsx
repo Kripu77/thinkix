@@ -20,7 +20,7 @@ import { useProgress } from './use-progress';
 import { getDistance, getFittedView, getFlatView, getZoomAt, landOn, mixViews, toDirection, type Angle, type View } from './views';
 import { slideWithTrackpad } from './wheel';
 
-const TILT_MS = 700;
+const TILT_MS = 600;
 const VISIT_MS = 450;
 const REST_MS = 150;
 const MAX_POLAR = 1.35;
