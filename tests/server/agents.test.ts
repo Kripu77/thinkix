@@ -252,9 +252,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     expect(JSON.stringify(results)).not.toContain(roomId);
     expect(doc.read()).toHaveLength(5);
 
-    const [drawn, changed] = liveblocks.events;
-    expect(drawn).toMatchObject({ type: 'agent-changed', appName: 'Made-up App', changedCount: 0, removedCount: 0 });
-    expect(drawn.added).toHaveLength(3);
+    const [drawing, drawn, , changed] = liveblocks.events;
+    expect(drawing).toMatchObject({ type: 'agent-drawing' });
+    expect(drawing.added).toHaveLength(3);
+    expect(drawn).toMatchObject({ type: 'agent-changed', appName: 'Made-up App', addedCount: 3, changedCount: 0, removedCount: 0 });
     expect(changed).toMatchObject({ changedCount: 1, removedCount: 0 });
     expect(liveblocks.presence[0]).toMatchObject({
       userId: expect.stringMatching(/^agent_/),

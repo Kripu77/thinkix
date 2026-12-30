@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { Liveblocks, LiveblocksError } from '@liveblocks/node';
 import { ThemeColorMode } from '@plait/core';
 import type { AssistantComments } from '@thinkix/collaboration/comments';
-import type { AgentChange } from '@thinkix/collaboration/agent-change';
+import type { AgentChange, AgentEvent } from '@thinkix/collaboration/agent-change';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
 import type { AgentBoard } from './agent-boards';
 import { openComments } from './comments';
@@ -25,6 +25,7 @@ export interface Place {
   key: string;
   load: () => Promise<BoardDoc>;
   save: (update: Uint8Array) => Promise<void>;
+  announceDrawing: (added: string[]) => Promise<void>;
   announce: (author: Author, notice: ChangeNotice) => Promise<void>;
   readComments: (author: Author) => AssistantComments;
 }
@@ -48,6 +49,8 @@ export async function createRoom(): Promise<string> {
 
 export function openRoom(roomId: string): Place {
   const liveblocks = connectLiveblocks();
+  const attempt = (sent: Promise<void>) => sent.catch((error: unknown) => logFailure('announce', error));
+  const broadcast = (event: AgentEvent) => attempt(liveblocks.broadcastEvent(roomId, event));
   return {
     key: hash(`room:${roomId}`),
     async load() {
@@ -66,13 +69,12 @@ export function openRoom(roomId: string): Place {
         throw error;
       });
     },
+    announceDrawing: (added) => broadcast({ type: 'agent-drawing', added }),
     async announce({ id, name, appName }, { cursor, ...change }) {
-      const event = { type: 'agent-changed', appName, ...change } satisfies AgentChange;
-      const sent = await Promise.allSettled([
-        liveblocks.setPresence(roomId, { userId: id, userInfo: { name }, data: { name, cursor }, ttl: PRESENCE_SECONDS }),
-        liveblocks.broadcastEvent(roomId, event),
+      await Promise.all([
+        attempt(liveblocks.setPresence(roomId, { userId: id, userInfo: { name }, data: { name, cursor }, ttl: PRESENCE_SECONDS })),
+        broadcast({ type: 'agent-changed', appName, ...change }),
       ]);
-      for (const result of sent) if (result.status === 'rejected') logFailure('announce', result.reason);
     },
     readComments: (author) => openComments(liveblocks, roomId, author),
   };

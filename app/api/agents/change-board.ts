@@ -78,7 +78,9 @@ export async function changeBoard(place: Place, author: Author, change: Change):
 
     checkSize(before, after);
     const previous = await readChange(redis, place);
-    const { id: changeId, changedCount, removedCount } = await keepChange(redis, place, author, items);
+    const { id: changeId, addedCount, changedCount, removedCount } = await keepChange(redis, place, author, items);
+    // Browsers need the ids first, or a drawing shows before it plays in.
+    await place.announceDrawing(items.filter((item) => !item.before).map(({ id }) => id));
     try {
       await saveTo(place, doc, after);
     } catch (error) {
@@ -87,10 +89,9 @@ export async function changeBoard(place: Place, author: Author, change: Change):
     }
 
     const touched = new Set(items.map(({ id }) => id));
-    const added = items.filter((item) => !item.before).map(({ id }) => id);
     const shown = after.filter(({ id }) => touched.has(id));
     const cursor = findMiddle(shown.length > 0 ? shown : before.filter(({ id }) => touched.has(id)));
-    await place.announce(author, { changeId, added, changedCount, removedCount, cursor });
+    await place.announce(author, { changeId, addedCount, changedCount, removedCount, cursor });
     return output;
   });
 }
