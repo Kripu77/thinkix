@@ -73,13 +73,13 @@ async function shareLive(page: Page) {
   await expect.poll(() => elementCount(page)).toBe(1);
   await page.getByTestId('collaborate-button').click();
   await expect(page).toHaveURL(/\?room=/);
-  await expect(page.getByTestId('collaboration-status-text')).toBeVisible();
+  await expect(page.getByTestId('live-board-button')).toBeVisible();
   return room;
 }
 
 async function leaveRoom(page: Page) {
-  await openAppMenu(page);
-  await page.getByTestId('app-menu-leave-collaboration').click();
+  await page.getByTestId('live-board-button').click();
+  await page.getByTestId('collaboration-leave-button').click();
   await expect(page).not.toHaveURL(/room=/);
 }
 
@@ -553,7 +553,7 @@ test('drawing after leaving someone else’s room survives the first sync', asyn
   const { first } = await startWithBoard(browser);
   await createSharedRoom().join(first.page);
   await first.page.goto('/?room=their-room');
-  await expect(first.page.getByTestId('collaboration-status-text')).toBeVisible();
+  await expect(first.page.getByTestId('live-board-button')).toBeVisible();
   await expect.poll(() => namesOn(first.page)).toContain('Shared board');
   await leaveRoom(first.page);
   await draw(first.page, 'cloud', [300, 200]);
