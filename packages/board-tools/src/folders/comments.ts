@@ -1,5 +1,4 @@
 import type { AssistantComments, CommentPlace, CommentThread } from '@thinkix/collaboration/comments';
-import { useCommentStore } from '@/features/comments/comment-store';
 import { pluralize, succeed, type CommandContext } from '../commands/command';
 import { findElement } from '../element-tree';
 import { serializeElement } from '../serializer';
@@ -15,7 +14,7 @@ interface Location {
   threadId?: string;
 }
 
-function locate(path: string[], { boards, currentBoardId, currentBoardName }: CommandContext): Location {
+function locate(path: string[], { boards, currentBoardId, currentBoardName, getComments }: CommandContext): Location {
   const [first] = path;
   const board = boards.find(({ id }) => id === first) ?? boards.find(({ name }) => name === first);
   const isBoardLeftOut = first === undefined || first === RESOLVED || first.startsWith('th_');
@@ -24,17 +23,17 @@ function locate(path: string[], { boards, currentBoardId, currentBoardName }: Co
     throw new Error(`Only the open board’s comments can be reached, and that is “${currentBoardName}”`);
   }
 
-  const { source } = useCommentStore.getState();
-  if (!source?.assistant || source.boardId !== currentBoardId) {
+  const room = getComments?.(currentBoardId);
+  if (!room) {
     throw new Error('This board is not shared, and only a shared board’s comments can be reached. The person can share it with Collaborate');
   }
-  if (!source.assistant.isConnected()) throw new Error('The shared board is not connected right now. Try again later');
+  if (!room.isConnected()) throw new Error('The shared board is not connected right now. Try again later');
 
   const rest = board ? path.slice(1) : path;
   const isInResolved = rest[0] === RESOLVED;
   const [threadId, ...extra] = isInResolved ? rest.slice(1) : rest;
   if (extra.length > 0) throw new Error('No such comment');
-  return { room: source.assistant, isInResolved, threadId };
+  return { room, isInResolved, threadId };
 }
 
 async function openThread(path: string[], ctx: CommandContext): Promise<{ room: AssistantComments; thread: CommentThread }> {

@@ -1,6 +1,6 @@
 import { Transforms, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
-import { animateEdit, isStickyColorName } from '@/features/board/utils';
+import { isStickyColorName } from '../elements/sticky-note';
 import { isPlainColor, STICKY_COLORS } from '@thinkix/shared';
 import { getShapeKind, SHAPE_NAMES } from '../drawing/shapes';
 import { describeElements } from '../describe';
@@ -118,7 +118,7 @@ Examples:
   patch abc123 textColor=#333333 bold=true fontSize=24`,
   minArgs: 2,
   needsBoard: true,
-  run([reference, ...assignments], { board }) {
+  run([reference, ...assignments], { board, view }) {
     const match = findElement(board.children, reference);
     if (!match) return fail(`patch: ${reference}: No such element`);
 
@@ -185,7 +185,7 @@ Examples:
     }
 
     const patched = findElement(board.children, match.element.id) ?? match;
-    animateEdit(board, before, patched.element);
+    view?.animate(board, before, patched.element);
     const [detail] = serializeWithPlace([patched.element], board.children);
     const target = linkedCount > 0 ? `class:${classId} via ${detail}` : detail;
     const linked = linkedCount > 0 ? `\n  linked elements: ${linkedCount}` : '';

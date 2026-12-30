@@ -36,7 +36,7 @@ import { dropSummarised } from '../compaction';
 import { describeLocalTime } from '../local-time';
 import { getReplyStart, hasBegun, holdChat, readReplyAgain, RETRY_MS, stopReplyOnServer } from '../open-reply';
 import { describeSelection } from '../selection';
-import type { BoardDirectory } from '@thinkix/board-tools/commands';
+import type { BoardDirectory } from '@thinkix/board-tools/commands/command';
 import { findElement } from '@thinkix/board-tools/element-tree';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 

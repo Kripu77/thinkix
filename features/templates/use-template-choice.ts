@@ -3,12 +3,12 @@ import { useBoard } from '@plait-board/react-board';
 import { PlaitBoard, type PlaitElement } from '@plait/core';
 import posthog from 'posthog-js';
 import { deleteOwnTemplate, restoreOwnTemplate, useOwnTemplates, type OwnTemplate } from '@thinkix/storage';
+import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-elements';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { toast } from '@thinkix/ui';
 import {
   getFittedViewport,
   insertElementsSafely,
-  syncElementsForBoardTheme,
 } from '@/features/board/utils';
 import { useIsProOpen } from '@/features/pro/pro-open';
 import { useBoardStore } from '@/features/storage';

@@ -1,19 +1,19 @@
 import {
   getBoundingRectangleByElements,
-  PlaitBoard,
   PlaitGroupElement,
   RectangleClient,
   Transforms,
+  type PlaitBoard,
   type PlaitElement,
   type Point,
 } from '@plait/core';
 import { ArrowLineShape, BasicShapes, getArrowLinePoints, getArrowLineTextRectangle, type PlaitGeometry } from '@plait/draw';
 import { attach, positionOnLine } from '@thinkix/mermaid-to-thinkix/elements';
 import { getFrameRect, getMembers, getPointsAround, isFrame, updateElement, type Frame } from '@thinkix/plait-utils';
-import { animateEdit, focusBounds, getSafeInsertPosition } from '@/features/board/utils';
+import type { CommandContext } from './commands/command';
 import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize } from './drawing/graph-layout';
 import { contains, readOutline, rectOf, walkParts, type Join, type Part } from './outline';
-import { moveTo } from './placement';
+import { getSafeInsertPosition, moveTo } from './placement';
 import { getElementCategory, getElementText } from './serializer';
 
 interface Box {
@@ -160,7 +160,11 @@ function growFrame(board: PlaitBoard, frame: Frame, moved: Map<string, unknown>)
   if (isTaken) moveTo(board, { ...frame, points }, getSafeInsertPosition(board));
 }
 
-export async function arrange(board: PlaitBoard, direction: 'right' | 'down', columns: string[][]): Promise<string[]> {
+export async function arrange(
+  { board, runElk, view }: Pick<CommandContext, 'board' | 'runElk' | 'view'>,
+  direction: 'right' | 'down',
+  columns: string[][],
+): Promise<string[]> {
   const { boxes, joins, headings, bounds, home } = readDiagram(board, columns);
   const order = boxes.map(({ part }) => part);
   const arrows = joins.map(({ element, from, to }) => ({
@@ -173,6 +177,7 @@ export async function arrange(board: PlaitBoard, direction: 'right' | 'down', co
   const neighbours = home ? getMembers(board.children, [home]) : board.children;
   let shift: Point = [0, 0];
   const { rects, routes } = await layoutGraph(
+    runElk,
     boxes.map(({ part, title, holdsBoxes, column }) => ({
       id: part.element.id,
       parentId: part.inside?.element.id,
@@ -237,11 +242,9 @@ export async function arrange(board: PlaitBoard, direction: 'right' | 'down', co
     if (changes.has(id)) Transforms.setNode(board, changes.get(id)!, [index]);
   });
   if (home) growFrame(board, home, changes);
-  animateEdit(board, before);
-  if (PlaitBoard.getHost(board)) {
-    const shown = board.children.filter(({ id }) => (home ? id === home.id : changes.has(id)));
-    focusBounds(board, RectangleClient.getRectangleByPoints(shown.flatMap(({ points = [] }) => points)));
-  }
+  view?.animate(board, before);
+  const shown = board.children.filter(({ id }) => (home ? id === home.id : changes.has(id)));
+  view?.focus(board, RectangleClient.getRectangleByPoints(shown.flatMap(({ points = [] }) => points)));
   const along = direction === 'right' ? 'x' : 'y';
   const placeOf = ({ element }: Part) => rects.get(element.id)![along];
   const placed = boxes.flatMap(({ part, holdsBoxes }) => (holdsBoxes ? [] : [part]));

@@ -4,6 +4,7 @@ import { createBoard, withHistory, type PlaitBoard, type PlaitElement } from '@p
 import { BoardDrawing } from '@/features/agent/drawing/board-drawing';
 import { DrawingParser, MAX_LINES, type GraphBlock } from 'thinkix-dsl';
 import { layoutDrawing } from '@thinkix/board-tools/drawing/layout';
+import { runElk } from '@/features/agent/drawing/elk';
 import { findFaults } from '../__utils__/diagram-faults';
 import { hasUnsafeUrl } from '@thinkix/shared';
 import { getElementText } from '@thinkix/board-tools/serializer';
@@ -265,7 +266,7 @@ describe('drawing on the board', () => {
     ['decisions', 'down', DECISIONS],
   ])('draws %s without a fault, going %s', async (_, direction, text) => {
     const placed = await settle(
-      layoutDrawing(board, parse(text.replace(/^flow \w+/, `flow ${direction}`)), [0, 0], (key) => key),
+      layoutDrawing(board, parse(text.replace(/^flow \w+/, `flow ${direction}`)), [0, 0], (key) => key, runElk),
     );
     board.children = placed.map(({ element }) => element);
     expect(board.children.filter(({ type }) => type === 'arrow-line').length).toBeGreaterThan(7);
@@ -278,7 +279,7 @@ describe('drawing on the board', () => {
   ])('fills rows with %s that no arrow joins, in the order they were written', async (_, write) => {
     const names = [1, 2, 3, 4, 5, 6].map((number) => `${number} is a box with quite a long label`);
     const lines = names.map(write).join('\n');
-    const placed = await settle(layoutDrawing(board, parse(`flow down\n${lines}`), [0, 0], (key) => key));
+    const placed = await settle(layoutDrawing(board, parse(`flow down\n${lines}`), [0, 0], (key) => key, runElk));
     board.children = placed.map(({ element }) => element);
     const boxes = placed.filter(({ isBackground }) => !isBackground).map(({ element }) => element);
     expect(boxes.map(getElementText)).toEqual(names);

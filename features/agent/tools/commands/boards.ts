@@ -1,17 +1,13 @@
 import { findFolder } from '@thinkix/board-tools/folders';
+import { formatBoardPath } from '@thinkix/board-tools/commands/boards';
 import {
   fail,
-  pluralize,
   succeed,
   type BoardDirectory,
   type CommandContext,
   type CommandResult,
   type CommandSpec,
 } from '@thinkix/board-tools/commands/command';
-
-function formatBoardPath(name: string): string {
-  return `/${name}/`;
-}
 
 function resolveBoard(
   commandName: string,
@@ -36,17 +32,6 @@ function resolveBoard(
     };
   }
   return { board: matches[0] };
-}
-
-export function listBoards({ boards, currentBoardId }: CommandContext): CommandResult {
-  const lines = boards.map(
-    ({ id, name, elementCount }) =>
-      `${formatBoardPath(name)} (${elementCount} elements, id: ${id})${id === currentBoardId ? ' [current]' : ''}`,
-  );
-
-  return succeed(lines.join('\n') || '/ (no boards)', {
-    summary: boards.length > 0 ? `Found ${pluralize(boards.length, 'board')}` : 'No boards yet',
-  });
 }
 
 function describeLocation({ currentBoardId, currentBoardName }: CommandContext): CommandResult {
@@ -107,6 +92,10 @@ export const rmdir: CommandSpec = {
 Usage: rmdir <board-name>`,
   minArgs: 1,
   reachesOtherBoards: true,
+  refusalInChain: fail(
+    'rmdir: run it on its own, one board at a time. Nothing in this command was run.',
+    'A board can only be deleted on its own',
+  ),
   async run(args, ctx) {
     const resolution = resolveBoard('rmdir', args, ctx.boards);
     if ('error' in resolution) return resolution.error;

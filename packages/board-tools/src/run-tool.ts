@@ -1,28 +1,21 @@
-import type { PlaitBoard } from '@plait/core';
 import { parseChain, parseCommand } from './chain-parser';
 import {
-  commands,
-  COMMAND_LIST,
+  fail,
+  pluralize,
+  succeed,
   type BoardDirectory,
   type BoardHandle,
-  type CommandResult,
   type CommandContext,
-} from './commands';
-import { fail, pluralize } from './commands/command';
+  type CommandResult,
+  type CommandSpec,
+} from './commands/command';
 import type { RunToolOutput } from './result-types';
 
-export interface RunOptions {
-  board: PlaitBoard;
-  currentBoardId: string | null;
-  currentBoardName: string;
+export interface RunOptions extends Omit<CommandContext, 'boards'> {
+  commands: Record<string, CommandSpec>;
+  boards?: BoardDirectory[];
   currentBoardCreatedAt?: number;
   currentBoardUpdatedAt?: number;
-  boards?: BoardDirectory[];
-  isShared?: boolean;
-  onBoardSwitch?: CommandContext['onBoardSwitch'];
-  onBoardCreate?: CommandContext['onBoardCreate'];
-  confirmBoardDelete?: CommandContext['confirmBoardDelete'];
-  onBoardDelete?: CommandContext['onBoardDelete'];
   onBoardPersist?: (board: BoardHandle) => Promise<boolean | void> | boolean | void;
 }
 
@@ -38,14 +31,31 @@ function upsertBoardDirectory(
 async function runCommand(
   name: string,
   args: string[],
-  context: CommandContext,
+  { commands, ...context }: CommandContext & Pick<RunOptions, 'commands'>,
 ): Promise<CommandResult> {
   if (!Object.hasOwn(commands, name)) {
-    return { output: `[error] ${name}: command not found\n${COMMAND_LIST}`, exitCode: 127 };
+    const output = `[error] ${name}: command not found
+Available commands: ${Object.keys(commands).join(', ')}
+Use <command> --help for usage.`;
+    return { output, exitCode: 127 };
+  }
+
+  const { help, minArgs = 0, needsBoard, reachesOtherBoards, run } = commands[name];
+  if (args.length < minArgs || args.includes('--help') || args.includes('-h')) {
+    return succeed(help, { summary: 'Checked how to do that' });
+  }
+  if (needsBoard && !context.currentBoardId) {
+    return fail(`${name}: not in a board. Use cd <board> first.`);
+  }
+  if (reachesOtherBoards && context.isShared) {
+    return fail(
+      `${name}: This board is shared, so only this board can be reached until the person leaves the room.`,
+      'Other boards are out of reach while this one is shared',
+    );
   }
 
   try {
-    return await commands[name](args, context);
+    return await run(args, context);
   } catch (err) {
     return fail(`execution failed: ${err instanceof Error ? err.message : String(err)}`);
   }
@@ -73,12 +83,10 @@ export async function executeRun(
   options: RunOptions,
 ): Promise<RunToolOutput> {
   const chain = parseChain(command);
-  if (chain.length > 1 && chain.some((step) => parseCommand(step.command).name === 'rmdir')) {
-    const { output, ...refusal } = fail(
-      'rmdir: run it on its own, one board at a time. Nothing in this command was run.',
-      'A board can only be deleted on its own',
-    );
-    return { type: 'run-result', text: output, ...refusal };
+  const refusals = chain.flatMap(({ command: step }) => options.commands[parseCommand(step).name]?.refusalInChain ?? []);
+  if (chain.length > 1 && refusals.length > 0) {
+    const [{ output, exitCode, summary }] = refusals;
+    return { type: 'run-result', text: output, exitCode, summary };
   }
 
   const outputs: string[] = [];
@@ -113,15 +121,11 @@ export async function executeRun(
 
     const { name, args } = parseCommand(step.command);
     result = await runCommand(name, args, {
+      ...options,
       board,
       currentBoardId: boardId,
       currentBoardName: boardName,
       boards,
-      isShared: options.isShared,
-      onBoardSwitch: options.onBoardSwitch,
-      onBoardCreate: options.onBoardCreate,
-      confirmBoardDelete: options.confirmBoardDelete,
-      onBoardDelete: options.onBoardDelete,
     });
 
     images.push(...(result.images ?? []));

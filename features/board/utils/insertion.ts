@@ -9,15 +9,14 @@ import {
   PlaitElement as PlaitElementStatic,
   getBoundingRectangleByElements,
   getRectangleByElements,
-  WritableClipboardOperationType,
 } from '@plait/core';
 import { createLogger } from '@thinkix/shared';
 import { withBoundArrows } from '@thinkix/board-tools/elements/bound-arrows';
+import { getSafeInsertPosition, insertCopies } from '@thinkix/board-tools/placement';
 import { centerCamera, fitCamera, getHeldCamera, glideTo, prefersStill } from './camera';
 
 const logger = createLogger('utils:insertion');
 
-const INSERTION_PADDING = 100;
 const FOCUS_PADDING = 96;
 const MIN_FOCUS_ZOOM = 0.18;
 const SCREEN_EDGE = 16;
@@ -247,32 +246,8 @@ export function focusAndRevealElements(
   );
 }
 
-export function getSafeInsertPosition(board: PlaitBoard): [number, number] {
-  if (board.children.length === 0) return [0, 0];
-
-  try {
-    const { x, y, width } = getBoundingRectangleByElements(board, board.children, true);
-    return [x + width + INSERTION_PADDING, y];
-  } catch (err) {
-    logger.error(
-      'Failed to find free space for new elements',
-      err instanceof Error ? err : undefined
-    );
-    return [0, 0];
-  }
-}
-
 export function insertElementsSafely(board: PlaitBoard, elements: PlaitElement[]): void {
-  if (!elements.length) return;
-
-  const previousIds = new Set(board.children.map(({ id }) => id));
-  board.insertFragment(
-    { elements: structuredClone(elements) },
-    getSafeInsertPosition(board),
-    // A paste would put a mind map inside whatever is selected.
-    WritableClipboardOperationType.duplicate
-  );
-  focusAndRevealElements(board, board.children.filter(({ id }) => !previousIds.has(id)));
+  focusAndRevealElements(board, insertCopies(board, elements));
 }
 
 export function insertElementDirect(board: PlaitBoard, element: PlaitElement): void {

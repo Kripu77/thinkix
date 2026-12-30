@@ -13,17 +13,15 @@ import { toHexString } from 'lib0/buffer';
 import { digest } from 'lib0/hash/sha256';
 import { encodeUtf8 } from 'lib0/string';
 import { DrawingParser, MAX_LINES } from 'thinkix-dsl';
-import {
-  animateElements,
-  focusBounds,
-  getSafeInsertPosition,
-  syncElementsForBoardTheme,
-} from '@/features/board/utils';
+import { layoutDrawing, type PlacedElement } from '@thinkix/board-tools/drawing/layout';
 import { findElement } from '@thinkix/board-tools/element-tree';
+import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-elements';
+import { getSafeInsertPosition } from '@thinkix/board-tools/placement';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 import { serializeWithPlace } from '@thinkix/board-tools/serializer';
+import { animateElements, focusBounds, loadBoardFonts } from '@/features/board/utils';
 import { DrawingField } from './drawing-field';
-import { layoutDrawing, type PlacedElement } from '@thinkix/board-tools/drawing/layout';
+import { runElk } from './elk';
 
 const LAYOUT_EVERY_MS = 640;
 const REVEAL_BUDGET_MS = 6000;
@@ -226,7 +224,8 @@ export class BoardDrawing {
 
   private async layOut() {
     this.isStale = false;
-    const placed = await layoutDrawing(this.board, this.parser.blocks, this.origin, this.idOf);
+    await loadBoardFonts();
+    const placed = await layoutDrawing(this.board, this.parser.blocks, this.origin, this.idOf, runElk);
     if (this.isStopped) return;
     this.laidOutAt = performance.now();
     const themed = syncElementsForBoardTheme(
