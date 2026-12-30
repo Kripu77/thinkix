@@ -4,9 +4,12 @@ import { create } from 'zustand';
 interface AgentStore {
   isOpen: boolean;
   isConfigured: boolean;
+  needsSignIn: boolean;
   askedIds: string[];
   speech: 'off' | 'listening' | 'unheard';
+  model?: { name: string };
   usage?: AssistantUsage;
+  city?: string;
   toggle: () => void;
   close: () => void;
   askAbout: (ids: string[]) => void;
@@ -16,6 +19,7 @@ interface AgentStore {
 export const useAgentStore = create<AgentStore>((set) => ({
   isOpen: false,
   isConfigured: true,
+  needsSignIn: false,
   askedIds: [],
   speech: 'off',
   toggle: () => set(({ isOpen }) => ({ isOpen: !isOpen, speech: 'off' })),
@@ -24,11 +28,20 @@ export const useAgentStore = create<AgentStore>((set) => ({
   clearAsked: () => set({ askedIds: [] }),
 }));
 
-export async function readAgentConfig(signal: AbortSignal): Promise<void> {
+export function forgetLongChat(): void {
+  useAgentStore.setState(({ usage }) => ({ usage: usage && { ...usage, isLongChat: false } }));
+}
+
+export async function readAgentConfig(signal?: AbortSignal): Promise<void> {
+  useAgentStore.setState({ city: undefined });
   try {
     const response = await fetch('/api/agent', { cache: 'no-store', signal });
-    const { isConfigured, usage }: Pick<AgentStore, 'isConfigured' | 'usage'> = await response.json();
-    useAgentStore.setState({ isConfigured, usage });
+    const { usage, ...status }: Pick<AgentStore, 'isConfigured' | 'model' | 'usage' | 'city'> =
+      await response.json();
+    useAgentStore.setState(({ usage: known }) => ({
+      ...status,
+      usage: usage && { ...usage, isLongChat: known?.isLongChat },
+    }));
   } catch {
   }
 }

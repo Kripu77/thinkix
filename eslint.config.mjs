@@ -34,6 +34,14 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    ignores: ["app/api/sync/store.ts", "tests/integration/sync.test.ts"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        patterns: [{ group: ["**/sync-schema"], message: "Go through app/api/sync/store.ts, which checks the owner." }],
+      }],
+    },
+  },
+  {
     files: ["features/board/plugins/add-image-renderer.tsx"],
     rules: {
       "jsx-a11y/alt-text": "off",

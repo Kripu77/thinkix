@@ -11,13 +11,20 @@ All notable changes to Thinkix will be documented in this file.
 - Comments, on shared boards and on boards you have not shared
 - Diagrams that draw line by line while the assistant is still writing
 - The assistant can rearrange a layout and ask you a question. It can also work on only the part you select.
+- The assistant can look at an image on the board when you ask about it.
 - Voice input for the assistant, in browsers that support it
 - Assistant replies that continue after a page reload
 - A phone layout
+- Sign-in with GitHub or Google, for more messages to the assistant. Everything else works without an account.
+- A Supporter badge for people who sponsor Thinkix on GitHub
+- A monthly usage limit, with a meter in the assistant and a Plan and usage page
+- A copy of every board in one download
 
 ### Changed
 
-- The assistant runs on Claude Haiku 5.5 with the server's key. Each visitor gets 40 requests a day.
+- The assistant runs on Claude Haiku 5.5 with the server's key.
+- The assistant rests until midnight UTC once the whole site has cost `DAILY_AI_LIMIT_USD` that day.
+- The assistant knows your local date, time and time zone.
 
 ## 0.1.0-alpha
 

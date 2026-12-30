@@ -2,7 +2,9 @@
 
 import { useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
-import { HintButton, LogoMark, Toaster, cn } from '@thinkix/ui';
+import { LogoMark, Toaster, cn } from '@thinkix/ui';
+import { useAccountStore, useSession } from '@/features/account/account-store';
+import { openUpgrade } from '@/features/pro/pro-store';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
 import {
@@ -13,13 +15,12 @@ import {
 } from '@/features/collaboration';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { withFrames } from '@/features/frames/plugin/with-frames';
-import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
-import { isShortcut } from '@/features/board/utils/keyboard';
 import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
-import { THEME } from '@/shared/constants';
+import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
+import { COMMAND_KEYS, THEME } from '@/shared/constants';
 import { LoadingScreen } from './loading-screen';
 
 const DEFAULT_AGENT_WIDTH = 384;
@@ -55,15 +56,8 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
   const { boards, currentBoard, createBoard, switchBoard, deleteBoard, renameBoard } = useBoardStore();
   const isInTalk = useIsInTalk();
   const showsComments = useShowsComments();
-
-  useWindowKeys(
-    (event) => {
-      if (!isShortcut('j', event)) return;
-      event.preventDefault();
-      if (!event.repeat) toggleAgent();
-    },
-    { isOff: isInTalk },
-  );
+  const isGuest = useSession().status === 'guest';
+  const openSignIn = useAccountStore((state) => state.openSignIn);
 
   const fade = getFadeClass(!isInTalk);
 
@@ -107,36 +101,26 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
           </>
         }
         topRight={
-          <>
-            <HintButton
-              aria-pressed={isAgentOpen}
-              className={cn(THEME.toolbar.floatingButton, 'px-3')}
+          <div className={cn(THEME.toolbar.container, 'h-11')} data-testid="top-right-bar">
+            <ToolbarButton
+              className="w-auto min-w-9 px-2"
               data-testid="agent-toggle"
+              isActive={isAgentOpen}
               label="Ask Thinkix"
               onClick={toggleAgent}
-              shortcut="⌘J"
-              size="icon"
+              shortcut={COMMAND_KEYS.ask}
             >
               <LogoMark />
-              {!roomId && (
-                <span className="flex items-center gap-2 @max-[1200px]:hidden">
-                  Ask
-                  <kbd className="font-sans text-xs text-muted-foreground">⌘J</kbd>
-                </span>
-              )}
-            </HintButton>
+              {!roomId && <span className="@max-[1200px]:hidden">Ask</span>}
+            </ToolbarButton>
+            <CommentButton />
             {roomId ? (
               <CollaborationStatusBar roomId={roomId} onDisableCollaboration={onLeave} />
             ) : (
-              <>
-                <div className={cn(THEME.toolbar.container, 'h-11')}>
-                  <CommentButton />
-                </div>
-                <CollaborateButton onClick={onShare} />
-              </>
+              <CollaborateButton onClick={onShare} />
             )}
             <PresentButton />
-          </>
+          </div>
         }
       />
     </div>
@@ -158,7 +142,12 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
         </RoomContent>
       </main>
       <div className={fade} inert={isInTalk}>
-        <AgentPane width={agentWidth} onWidthChange={setAgentWidth} />
+        <AgentPane
+          onSignIn={isGuest ? openSignIn : undefined}
+          onUpgrade={openUpgrade}
+          onWidthChange={setAgentWidth}
+          width={agentWidth}
+        />
       </div>
       <Toaster />
     </div>

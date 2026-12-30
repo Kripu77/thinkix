@@ -2,8 +2,9 @@ import {
   DropdownMenuLabelItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuShortcut,
+  Kbd,
 } from '@thinkix/ui';
+import { COMMAND_KEYS } from '@/shared/constants';
 import { chooseCursors, useCursorVisibility, type CursorVisibility } from '../cursor-store';
 
 export const CURSOR_LABELS: Record<CursorVisibility, string> = {
@@ -25,9 +26,9 @@ export function CursorMenuItems() {
           </DropdownMenuRadioItem>
         ))}
       </DropdownMenuRadioGroup>
-      <DropdownMenuLabelItem className="flex pt-1 pb-1.5">
+      <DropdownMenuLabelItem className="flex items-center pt-1 pb-1.5">
         Only on your screen
-        <DropdownMenuShortcut>⇧V</DropdownMenuShortcut>
+        <Kbd className="ml-auto pl-6" keys={COMMAND_KEYS.cursors} />
       </DropdownMenuLabelItem>
     </>
   );

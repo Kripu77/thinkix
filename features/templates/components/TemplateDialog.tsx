@@ -1,16 +1,16 @@
 'use client';
 
 import type { KeyboardEvent } from 'react';
-import { Button, Command, CommandInput } from '@thinkix/ui';
+import { Button, Command, CommandInput, Kbd } from '@thinkix/ui';
 import { PreviewDialog } from '@/features/dialogs/components/PreviewDialog';
 import { getReturnFocus, useTemplateStore } from '../template-store';
 import { useTemplateChoice } from '../use-template-choice';
-import { TemplateList, TemplatePreview, VersionToggle } from './TemplateParts';
+import { TemplateList, TemplateOptions, TemplatePreview } from './TemplateParts';
 
 export function TemplateDialog() {
   const { isOpen, close } = useTemplateStore();
   const choice = useTemplateChoice();
-  const { about, actionLabel, applyTemplate, choose, elements, id, isPending, title, version } = choice;
+  const { about, actionLabel, applyTemplate, canApply, choose, id, isPending, own, title, version } = choice;
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Safari marks the Enter that accepted a word only by its 229.
@@ -35,13 +35,11 @@ export function TemplateDialog() {
       preview={<TemplatePreview {...choice} />}
       isPending={isPending}
       status={about}
-      options={<VersionToggle {...choice} />}
+      options={<TemplateOptions {...choice} />}
       action={
-        <Button size="sm" onClick={applyTemplate} disabled={!elements}>
+        <Button size="sm" onClick={applyTemplate} disabled={!canApply}>
           {actionLabel}
-          <kbd aria-hidden className="font-sans opacity-60">
-            ↵
-          </kbd>
+          <Kbd isOnFill keys="enter" />
         </Button>
       }
     >
@@ -54,7 +52,7 @@ export function TemplateDialog() {
         value={id}
       >
         <CommandInput placeholder="Search templates" />
-        <TemplateList version={version} />
+        <TemplateList own={own} version={version} />
       </Command>
     </PreviewDialog>
   );

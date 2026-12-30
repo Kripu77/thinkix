@@ -12,7 +12,7 @@ import type {
   HTMLAttributes,
   ComponentProps,
 } from 'react';
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 interface PromptInputMessage {
   text: string;
@@ -36,6 +36,7 @@ export function usePromptInputContext() {
 }
 
 type PromptInputProps = Omit<HTMLAttributes<HTMLFormElement>, 'onSubmit'> & {
+  draftKey?: string;
   onSubmit: (
     message: PromptInputMessage,
     event: FormEvent<HTMLFormElement>,
@@ -44,11 +45,16 @@ type PromptInputProps = Omit<HTMLAttributes<HTMLFormElement>, 'onSubmit'> & {
 
 export const PromptInput = ({
   className,
+  draftKey,
   onSubmit,
   children,
   ...props
 }: PromptInputProps) => {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(() => (draftKey && sessionStorage.getItem(draftKey)) || '');
+
+  useEffect(() => {
+    if (draftKey) sessionStorage.setItem(draftKey, text);
+  }, [draftKey, text]);
 
   const contextValue = useMemo(
     () => ({

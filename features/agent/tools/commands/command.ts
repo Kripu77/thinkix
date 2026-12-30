@@ -39,6 +39,7 @@ export interface CommandResult {
   nextBoard?: BoardHandle;
   deletedBoardId?: string;
   persistBoard?: boolean;
+  images?: string[];
 }
 
 export type Command = (

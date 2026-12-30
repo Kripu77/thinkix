@@ -294,11 +294,6 @@
       "count": 1
     }
   },
-  "packages/storage/lib/use-board-store.ts": {
-    "no-restricted-syntax": {
-      "count": 2
-    }
-  },
   "packages/thinkix-dsl/src/parser.ts": {
     "no-restricted-syntax": {
       "count": 1
@@ -326,7 +321,7 @@
   },
   "tests/e2e/agent-pane.spec.ts": {
     "no-restricted-syntax": {
-      "count": 7
+      "count": 6
     }
   },
   "tests/e2e/board.spec.ts": {
@@ -381,7 +376,7 @@
   },
   "tests/unit/agent-route.test.ts": {
     "no-restricted-syntax": {
-      "count": 6
+      "count": 3
     }
   },
   "tests/unit/board-drawing.test.ts": {

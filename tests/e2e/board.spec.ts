@@ -168,6 +168,7 @@ test('the eraser removes what it touches and the laser leaves nothing behind', a
 test('erasing a connected shape takes its arrows, and a quick select-all and delete is safe', async ({ page }) => {
   const insertDiagram = async () => {
     await openAppMenu(page);
+    await page.getByTestId('app-menu-file-trigger').click();
     await page.getByTestId('app-menu-import-mermaid').click();
     await page.getByRole('button', { name: 'Insert on board' }).click();
     await expect(page.getByRole('dialog')).toBeHidden();
@@ -344,11 +345,13 @@ test('opening a file makes a new board and keeps the current one', async ({ page
 
   await openAppMenu(page);
   const downloading = page.waitForEvent('download');
+  await page.getByTestId('app-menu-file-trigger').click();
   await page.getByTestId('app-menu-save-file').click();
   const path = await (await downloading).path();
 
   const choosing = page.waitForEvent('filechooser');
   await openAppMenu(page);
+  await page.getByTestId('app-menu-file-trigger').click();
   await page.getByTestId('app-menu-open-file').click();
   const { readFile } = await import('node:fs/promises');
   await (await choosing).setFiles({ name: 'Trip.thinkix', mimeType: 'application/json', buffer: await readFile(path) });
@@ -414,6 +417,7 @@ test('every canvas mode draws, and the choice survives a reload', async ({ page 
 
 test('markdown becomes a mind map that follows the board theme', async ({ page }) => {
   await openAppMenu(page);
+  await page.getByTestId('app-menu-file-trigger').click();
   await page.getByRole('menuitem', { name: /markdown/i }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').fill('# Trends\n- Agents\n- Security');

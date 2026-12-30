@@ -9,6 +9,8 @@ export interface BoardDto {
   elements: unknown[];
   viewport: Viewport;
   theme?: PlaitTheme;
+  isLocalOnly?: true;
+  ownerId?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -18,6 +20,7 @@ export interface MetadataDto {
   value: string;
   isUnfilled?: true;
   isDetached?: true;
+  isJoined?: true;
 }
 
 export type ToolRun = { output: unknown } | { errorText: string };
@@ -50,6 +53,32 @@ export interface WaitingCommentDto {
   isResolved?: boolean;
 }
 
+export interface TemplateDto {
+  id: string;
+  name: string;
+  elements: unknown[];
+  updatedAt: number;
+}
+
+export type SyncProblem = 'too-big' | 'full' | 'invalid' | 'resend';
+
+export interface SyncMarkDto {
+  boardId: string;
+  accountId: string;
+  docId: string;
+  rowUpdatedAt: number;
+  unsentId?: string;
+  version?: string;
+  serverVector?: Uint8Array;
+  problem?: SyncProblem;
+  isDeleted?: true;
+}
+
+export interface SyncDocDto {
+  boardId: string;
+  doc: Uint8Array;
+}
+
 export const CHAT_SUMMARY_INDEX = '[updatedAt+title+id+boardId]';
 
 export class ThinkixDB extends Dexie {
@@ -57,6 +86,9 @@ export class ThinkixDB extends Dexie {
   metadata!: Table<MetadataDto, string>;
   chats!: Table<ChatDto, string>;
   comments!: Table<WaitingCommentDto, string>;
+  templates!: Table<TemplateDto, string>;
+  syncMarks!: Table<SyncMarkDto, string>;
+  syncDocs!: Table<SyncDocDto, string>;
 
   constructor() {
     super('thinkix-storage-v2');
@@ -66,6 +98,8 @@ export class ThinkixDB extends Dexie {
     });
     this.version(2).stores({ chats: `id, ${CHAT_SUMMARY_INDEX}` });
     this.version(3).stores({ comments: 'id, boardId, roomId, threadId' });
+    this.version(4).stores({ templates: 'id, updatedAt' });
+    this.version(5).stores({ syncMarks: 'boardId, accountId', syncDocs: 'boardId' });
   }
 }
 

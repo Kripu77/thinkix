@@ -27,6 +27,7 @@ test('starting to share keeps the canvas, copies the link and says so', async ({
   await expect(page.getByTestId('collaboration-status-text')).toHaveText('Connecting…');
   expect(new URL(await page.evaluate(() => navigator.clipboard.readText())).search).toBe(new URL(page.url()).search);
 
+  await page.getByTestId('live-board-button').click();
   await page.getByTestId('collaboration-leave-button').click();
   await expect(page.getByTestId('collaborate-button')).toBeVisible();
   expect(await canvas!.evaluate((node) => node.isConnected)).toBe(true);

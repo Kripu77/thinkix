@@ -1,4 +1,4 @@
-import { isKeyHotkey } from 'is-hotkey';
+import { isCodeHotkey, isKeyHotkey } from 'is-hotkey';
 
 const FIELDS = 'input, textarea, select, [contenteditable="true"]';
 const KEEPS_ITS_KEYS = `form, ${FIELDS}, [role="dialog"], [role="menu"], [role="slider"]`;
@@ -9,4 +9,8 @@ const isWithin = (target: EventTarget | null, selector: string) =>
 export const isField = (target: EventTarget | null) => isWithin(target, FIELDS);
 export const keepsItsKeys = (target: EventTarget | null) => isWithin(target, KEEPS_ITS_KEYS);
 
-export const isShortcut = (key: string, event: KeyboardEvent) => isKeyHotkey([`meta+${key}`, `ctrl+${key}`], event);
+export function isShortcut(keys: string, event: KeyboardEvent): boolean {
+  const combos = [keys.replace('mod', 'meta'), keys.replace('mod', 'ctrl')];
+  // Option and Shift change the character, so the physical key counts too.
+  return isKeyHotkey(combos, event) || isCodeHotkey(combos, event);
+}
