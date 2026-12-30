@@ -58,7 +58,7 @@ it('gives a second video to a new child, and the bare board one of its own', asy
 });
 
 it('adds a link instead of a video that only plays on YouTube', async () => {
-  vi.mocked(readPreview).mockResolvedValue({ title: 'Big Buck Bunny', problem: 'embedding' });
+  vi.mocked(readPreview).mockResolvedValueOnce({ title: 'Big Buck Bunny', problem: 'embedding' });
   const board = await renderBoard([mind('')], PLUGINS);
   pickFirst(board);
   await paste(board);
