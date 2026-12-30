@@ -7,7 +7,7 @@ import { Shimmer } from './shimmer';
 
 const ROW = 'flex max-w-full items-start gap-2 py-1 text-left text-xs text-muted-foreground';
 const INTERACTIVE =
-  'group rounded-sm outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring';
+  'group relative rounded-sm outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:py-2.5 pointer-coarse:after:absolute pointer-coarse:after:-inset-1';
 
 interface TraceProps {
   Icon: PhosphorIcon;

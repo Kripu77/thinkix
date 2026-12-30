@@ -30,10 +30,10 @@ export function DeleteBoardCard({ board, answer }: DeleteBoardCardProps) {
         It has {pluralize(board.elementCount, 'item')}. {mark ? describeDeletion(mark, local?.accountId) : 'This cannot be undone.'}
       </p>
       <div className="flex justify-end gap-2 border-t p-2">
-        <Button className="max-sm:h-9" onClick={() => answer(false)} size="sm" variant="outline">
+        <Button className="pointer-coarse:h-11" onClick={() => answer(false)} size="sm" variant="outline">
           Keep
         </Button>
-        <Button className="max-sm:h-9" onClick={() => answer(true)} size="sm" variant="destructive">
+        <Button className="pointer-coarse:h-11" onClick={() => answer(true)} size="sm" variant="destructive">
           Delete
         </Button>
       </div>
