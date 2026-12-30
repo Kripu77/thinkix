@@ -2,6 +2,9 @@
   "name": "thinkix",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "26.x"
+  },
   "workspaces": [
     "packages/*"
   ],
@@ -87,7 +90,7 @@
     "@testing-library/user-event": "^14.6.1",
     "@types/dom-speech-recognition": "0.0.12",
     "@types/is-hotkey": "^0.1.10",
-    "@types/node": "^20",
+    "@types/node": "^26",
     "@types/pg": "8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
