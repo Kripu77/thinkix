@@ -78,8 +78,11 @@ export async function withdrawOldRooms() {
   const { session } = useAccountStore.getState();
   if (session.status !== 'signed-in') return [];
   const { boards, oldRoomIds } = await sortOwnRooms(session.id);
-  if (oldRoomIds.length > 0) await send('DELETE', '/boards', { roomIds: oldRoomIds });
-  await forgetDeletedRooms(oldRoomIds);
+  if (oldRoomIds.length > 0) {
+    // Another person here may still have theirs to withdraw.
+    const { removedIds } = await send<{ removedIds: string[] }>('DELETE', '/boards', { roomIds: oldRoomIds });
+    await forgetDeletedRooms(removedIds);
+  }
   return boards;
 }
 

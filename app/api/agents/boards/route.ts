@@ -22,5 +22,5 @@ export const DELETE = (request: Request) =>
   answer(async () => {
     const userId = await requireUserId(request);
     const { roomIds } = await readBody(request, z.object({ roomIds: z.array(roomIdSchema) }));
-    await withdrawRooms(userId, roomIds);
+    return { removedIds: await withdrawRooms(userId, roomIds) };
   });

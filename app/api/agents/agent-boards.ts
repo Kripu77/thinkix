@@ -48,10 +48,12 @@ export async function shareBoards(userId: string, personName: string, boards: Ne
   await saveBoards(userId, personName, [...boards.filter(({ roomId }) => known.has(roomId)), ...added]);
 }
 
-export async function withdrawRooms(userId: string, roomIds: string[]): Promise<void> {
-  await connectDatabase()
+export async function withdrawRooms(userId: string, roomIds: string[]): Promise<string[]> {
+  const removed = await connectDatabase()
     .delete(agentBoards)
-    .where(and(eq(agentBoards.userId, userId), inArray(agentBoards.roomId, roomIds)));
+    .where(and(eq(agentBoards.userId, userId), inArray(agentBoards.roomId, roomIds)))
+    .returning({ roomId: agentBoards.roomId });
+  return removed.map(({ roomId }) => roomId);
 }
 
 export async function findAgentBoard(userId: string, id: string): Promise<Pick<AgentBoard, 'roomId' | 'name'>> {

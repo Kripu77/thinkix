@@ -279,7 +279,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     expect(offline.text).toContain('open it once');
     expect(offline.text).not.toContain(own.roomId);
 
-    await withdraw(createRequest('/api/agents/boards', { roomIds: [own.roomId, theirs.roomId] }, cookie));
+    const withdrawn = await withdraw(createRequest('/api/agents/boards', { roomIds: [own.roomId, theirs.roomId] }, cookie));
+    expect(await withdrawn.json()).toEqual({ removedIds: [own.roomId] });
     expect((await (await connect(owner.token)).call('read', { command: 'ls /' })).text).toContain('Theirs');
     expect((await call('run', { board: own.id, command: 'rm a' })).isError).toBe(true);
   });
