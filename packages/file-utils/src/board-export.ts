@@ -122,11 +122,18 @@ function getBranches(element: PlaitElement): PlaitElement[] {
   return [element, ...(element.children ?? []).flatMap(getBranches)];
 }
 
-// Plait waits forever for an image that is gone.
+// The page may not show images from other sites, so never fetch one.
+async function canDraw(element: PlaitElement): Promise<boolean> {
+  const drawing = PlaitElement.getElementG(element);
+  const images = [...drawing.querySelectorAll<HTMLImageElement>('img[src]')];
+  const isShown = await Promise.all(images.map((image) => image.decode())).then(() => true, () => false);
+  return isShown && haveImages([drawing]);
+}
+
 async function drawLoaded(board: PlaitBoard, elements: PlaitElement[]): Promise<Element> {
   const branches = elements.flatMap(getBranches);
-  const hasImages = await Promise.all(branches.map((element) => haveImages([PlaitElement.getElementG(element)])));
-  return drawElements(board, branches.filter((_, index) => hasImages[index]), TEXT_BOX_STYLES);
+  const isDrawn = await Promise.all(branches.map(canDraw));
+  return drawElements(board, branches.filter((_, index) => isDrawn[index]), TEXT_BOX_STYLES);
 }
 
 const loadSvg = (svg: string) => loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
