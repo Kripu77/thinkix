@@ -1,11 +1,10 @@
+import type { VideoProblem } from '@thinkix/shared';
 import { loadBitmap } from '@/features/board/plugins/add-image-interactions';
 
 const ICON_SIZE = 32;
 const DARK = 70;
 const LIGHT = 225;
 const MAX_NAME_LENGTH = 60;
-
-export type VideoProblem = 'embedding' | 'private' | 'gone';
 
 export interface Preview {
   title?: string;

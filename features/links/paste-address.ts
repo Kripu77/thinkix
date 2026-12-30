@@ -1,11 +1,11 @@
 import { clearSelectedElement, getElementById, getSelectedElements, type PlaitBoard, type PlaitElement, type Point } from '@plait/core';
 import { MindElement } from '@plait/mind';
 import posthog from 'posthog-js';
-import { readVideo, type Video } from '@thinkix/shared';
+import { readVideo, type Video, type VideoProblem } from '@thinkix/shared';
 import { toast } from '@thinkix/ui';
 import { addVideo, changeVideoAddress, createVideoChild, insertVideo, removeVideo } from '@/features/videos/set-video';
 import { findFreePoint, insertChild, isShown, pasteLink } from './add-link';
-import { readPreview, shortenTitle, type VideoProblem } from './read-preview';
+import { readPreview, shortenTitle } from './read-preview';
 
 const REASONS: Record<VideoProblem, string> = {
   embedding: 'This video only plays on YouTube.',

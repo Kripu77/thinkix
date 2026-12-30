@@ -1,5 +1,5 @@
 import { fetchUntrustedUrl, readResponseWithSizeLimit } from '@ai-sdk/provider-utils';
-import { readVideo } from '@thinkix/shared';
+import { readVideo, type VideoProblem } from '@thinkix/shared';
 import { createGuardedFetch } from 'guarded-fetch';
 import { Tokenizer, TokenizerMode, type Token } from 'parse5';
 
@@ -13,8 +13,6 @@ const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; link preview)', Accept
 const HTML = /^(text\/html|application\/xhtml\+xml)\b/i;
 const ICON_LINK = /(^|\s)(icon|apple-touch-icon)(\s|$)/i;
 const CHARSET = /charset=["']?([\w-]+)/i;
-
-type VideoProblem = 'embedding' | 'private' | 'gone';
 
 const TEXT_STATES: Partial<Record<string, Tokenizer['state']>> = {
   title: TokenizerMode.RCDATA,

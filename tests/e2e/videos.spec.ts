@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { createSharedRoom } from './helpers/shared-room';
-import { MOD, drag, drawFrames, openAppMenu, openBoard, pickTool } from './utils';
+import { MOD, drag, drawFrames, openAppMenu, openBoard, paste, pickTool } from './utils';
 
 const URL = 'https://youtu.be/YE7VzlLtp-4';
 const PLAYER_PAGE = '<body>Playing<script>onclick = () => { document.title = "clicked" }</script></body>';
@@ -19,13 +19,6 @@ async function stubYouTube(page: Page): Promise<string[]> {
   await page.route('**/api/video-picture/**', (route) => route.fulfill({ status: 404 }));
   return loads;
 }
-
-const paste = (page: Page, text: string) =>
-  page.evaluate((pasted) => {
-    const clipboardData = new DataTransfer();
-    clipboardData.setData('text/plain', pasted);
-    document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
-  }, text);
 
 async function addVideoNode(page: Page) {
   await pickTool(page, 'Mind map');

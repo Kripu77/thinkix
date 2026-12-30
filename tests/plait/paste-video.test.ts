@@ -66,6 +66,15 @@ it('adds a link instead of a video that only plays on YouTube', async () => {
   expect(getLink(board.children[0], board)?.url).toBe(URL);
 });
 
+it('lets a smaller picture take the place of a video', async () => {
+  const board = await renderBoard([mind('Mine')], PLUGINS);
+  pickFirst(board);
+  await paste(board);
+  const image = { url: '/a.png', width: 240, height: 120 };
+  await act(async () => Transforms.setNode(board, { data: { ...board.children[0].data, image } }, [0]));
+  expect(board.children[0].data.image).toEqual(image);
+});
+
 it('never lets a video get smaller than YouTube allows, but other pictures may', async () => {
   const picture = (id: string, video?: object): PlaitElement => ({ id, type: 'image', url: '/a.png', points: [[0, 0], [480, 270]], ...(video && { video }) });
   const board = await renderBoard([picture('v', VIDEO), picture('p')], PLUGINS);

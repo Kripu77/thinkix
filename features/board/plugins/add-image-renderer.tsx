@@ -29,7 +29,7 @@ function VideoPicture({ url, width, height }: { url: string; width: number; heig
 
 function Image({ imageItem, element, getRectangle }: ImageProps) {
   const { width, height } = getRectangle();
-  if (element && getVideo(element)) return <VideoPicture height={height} url={imageItem.url} width={width} />;
+  if (element && getVideo(element)) return <VideoPicture key={imageItem.url} height={height} url={imageItem.url} width={width} />;
   return (
     <img
       src={imageItem.url}

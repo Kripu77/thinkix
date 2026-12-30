@@ -4,6 +4,8 @@ export interface Video {
   title?: string;
 }
 
+export type VideoProblem = 'embedding' | 'private' | 'gone';
+
 const VIDEO_ID = /^[\w-]{11}$/;
 const SHORT_SITE = 'youtu.be';
 const SITES = ['youtube.com', 'youtube-nocookie.com', 'music.youtube.com', 'm.youtube.com'];
