@@ -9,6 +9,7 @@ const agentChangeSchema = z.object({
   addedCount: z.number(),
   changedCount: z.number(),
   removedCount: z.number(),
+  touched: z.array(z.string()),
 });
 
 export type AgentChange = z.infer<typeof agentChangeSchema>;

@@ -91,7 +91,7 @@ export async function changeBoard(place: Place, author: Author, change: Change):
     const touched = new Set(items.map(({ id }) => id));
     const shown = after.filter(({ id }) => touched.has(id));
     const cursor = findMiddle(shown.length > 0 ? shown : before.filter(({ id }) => touched.has(id)));
-    await place.announce(author, { changeId, addedCount, changedCount, removedCount, cursor });
+    await place.announce(author, { changeId, addedCount, changedCount, removedCount, touched: shown.map(({ id }) => id), cursor });
     return output;
   });
 }

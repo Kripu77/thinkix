@@ -104,14 +104,22 @@ export const undoChange = (roomId: string, changeId: string) =>
   attempt('That change was not undone', async () => {
     const { skippedCount } = await send<{ skippedCount: number }>('POST', '/undo', { roomId, changeId });
     useAgentsStore.setState(({ lastChange }) => ({ lastChange: lastChange?.id === changeId ? null : lastChange }));
-    toast('Undone', { id: CHANGE_TOAST, description: describeUndo(skippedCount), action: undefined });
+    toast('Undone', { id: CHANGE_TOAST, description: describeUndo(skippedCount), action: undefined, cancel: undefined });
   });
 
-export function noticeChange(roomId: string, change: LastChange): void {
+export function noticeChange(roomId: string, change: LastChange, show?: () => void): void {
   useAgentsStore.setState({ lastChange: change });
   toast(describeChange(change), {
     id: CHANGE_TOAST,
     description: undefined,
-    action: { label: 'Undo', onClick: () => void undoChange(roomId, change.id) },
+    duration: 10_000,
+    cancel: { label: 'Undo', onClick: () => void undoChange(roomId, change.id) },
+    action: show && {
+      label: 'Show me',
+      onClick: (event) => {
+        event.preventDefault();
+        show();
+      },
+    },
   });
 }
