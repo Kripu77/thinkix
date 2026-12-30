@@ -4,6 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { DownloadSimpleIcon, MonitorIcon, UserIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { RowCard } from '@thinkix/ui/components/ui/page-card';
+import { useSession } from '@/features/account/account-store';
 import { readAgentConfig, useAgentStore } from '@/features/agent/agent-store';
 import { useSyncStore } from '@/features/sync/sync-store';
 import { describeMessagesLeft, describeReset, getUsedPercent, isUsedUp } from './describe-usage';
@@ -92,6 +93,8 @@ function BoardCopy() {
 }
 
 export function PlanPage({ account, plan }: { account: ReactNode; plan: ReactNode }) {
+  const { status } = useSession();
+  const hasAccountActions = status === 'guest' || status === 'signed-in';
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <h1 className="mb-2 text-2xl font-semibold tracking-tight">Plan and usage</h1>
@@ -100,9 +103,11 @@ export function PlanPage({ account, plan }: { account: ReactNode; plan: ReactNod
         <MonthlyUsage />
       </section>
       <BoardCopy />
-      <RowCard icon={<UserIcon />} title="Your account">
-        <div className="mt-3 flex flex-wrap gap-2 text-foreground">{account}</div>
-      </RowCard>
+      {hasAccountActions && (
+        <RowCard icon={<UserIcon />} title="Your account">
+          <div className="mt-3 flex flex-wrap gap-2 text-foreground">{account}</div>
+        </RowCard>
+      )}
     </div>
   );
 }
