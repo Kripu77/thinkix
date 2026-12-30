@@ -1,7 +1,9 @@
 import { DEFAULT_FONT_FAMILY, measureElement } from '@plait/common';
 import type { PlaitBoard, PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
-import { canHoldLink, isFrame, withLink } from '@thinkix/plait-utils';
+import { canHoldLink, isFrame, isLinkLeaf, withLink } from '@thinkix/plait-utils';
+import type { Icon } from 'thinkix-dsl';
+import { findIcon, getIconLeaves, ONLY_ICONS } from './drawing/icons';
 import { getElementCategory, getTextBody, type TextBody, type TextLeaf } from './serializer';
 
 export type Properties = Record<string, unknown>;
@@ -23,8 +25,6 @@ function withTextBody(element: PlaitElement, body: TextBody): Properties {
   }
 }
 
-const ONLY_ICONS = /^[\ue000-\uf8ff\u2002]+$/;
-
 function replaceWords(leaves: TextLeaf[], text: string): TextLeaf[] {
   const iconCount = leaves.findIndex((leaf) => !ONLY_ICONS.test(leaf.text));
   const icons = iconCount < 0 ? leaves : leaves.slice(0, iconCount);
@@ -37,6 +37,22 @@ function replaceWords(leaves: TextLeaf[], text: string): TextLeaf[] {
     { ...title, text: text.slice(0, titleEnd) },
     { ...details, text: text.slice(titleEnd).replace(/\n\u2002*/g, lineStart!) },
   ];
+}
+
+function dropGap([gap = { text: '' }, ...words]: TextLeaf[]): TextLeaf[] {
+  const text = gap.text.replace(/^\u2002/, '');
+  return text || words.length === 0 ? [{ ...gap, text }, ...words] : words;
+}
+
+function replaceIcon(all: TextLeaf[], icon?: Icon): TextLeaf[] {
+  const leaves = all.filter((leaf) => !isLinkLeaf(leaf));
+  const oldIcon = leaves.findIndex(({ text }) => findIcon(text));
+  const indent = leaves[0]?.text === '\u2002' ? 1 : 0;
+  const start = oldIcon < 0 ? indent : oldIcon;
+  const words = oldIcon < 0 ? leaves.slice(start) : dropGap(leaves.slice(oldIcon + 1));
+  const { color, 'font-size': size } = words[0] ?? {};
+  const look = { ...(color && { color }), ...(size && { 'font-size': size }) };
+  return [...all.filter(isLinkLeaf), ...leaves.slice(0, start), ...getIconLeaves(icon).map((leaf) => ({ ...leaf, ...look })), ...words];
 }
 
 function editText(element: PlaitElement, edit: (leaves: TextLeaf[]) => TextLeaf[]): Properties | null {
@@ -64,8 +80,15 @@ function widenLabel({ shape, autoSize, points, text }: PlaitElement, board: Plai
   return { points: [start, [Math.max(endX, start[0] + Math.ceil(width) + LABEL_INSET), endY]] };
 }
 
-export function rewrite(board: PlaitBoard, element: PlaitElement, words: string): Properties | null {
-  if (isFrame(element)) return words.trim() ? { name: words.trim() } : null;
-  const update = editText(element, (leaves) => replaceWords(leaves, words));
+function editLabel(board: PlaitBoard, element: PlaitElement, edit: (leaves: TextLeaf[]) => TextLeaf[]): Properties | null {
+  const update = editText(element, edit);
   return update && { ...update, ...widenLabel({ ...element, ...update }, board) };
 }
+
+export function rewrite(board: PlaitBoard, element: PlaitElement, words: string): Properties | null {
+  if (isFrame(element)) return words.trim() ? { name: words.trim() } : null;
+  return editLabel(board, element, (leaves) => replaceWords(leaves, words));
+}
+
+export const setIcon = (board: PlaitBoard, element: PlaitElement, icon?: Icon) =>
+  element.type === 'geometry' ? editLabel(board, element, (leaves) => replaceIcon(leaves, icon)) : null;

@@ -1,5 +1,5 @@
 import { findFolder } from '../folders';
-import { fail, type CommandResult, type CommandSpec } from './command';
+import { fail, NOT_IN_BOARD, type CommandResult, type CommandSpec } from './command';
 
 export async function refuseWithReason(label: string, run: () => Promise<CommandResult>): Promise<CommandResult> {
   try {
@@ -12,12 +12,13 @@ export async function refuseWithReason(label: string, run: () => Promise<Command
 export function withFolders(command: CommandSpec, action: 'list' | 'read' | 'search' | 'copy'): CommandSpec {
   return {
     ...command,
+    needsBoard: false,
     run(args, ctx) {
       const words = args.filter((arg) => !/^(-\w+|\.)$/.test(arg));
       const reference = (action === 'copy' ? words.shift() : words.pop()) ?? '';
       const target = findFolder(reference);
       const isWord = action === 'search' && (words.length === 0 || !reference.includes('/'));
-      if (!target || isWord) return command.run(args, ctx);
+      if (!target || isWord) return command.needsBoard && !ctx.currentBoardId ? NOT_IN_BOARD : command.run(args, ctx);
       if ((action === 'list' || action === 'read') && words.length > 0) return fail(`${reference}: one path at a time, with nothing before it`);
 
       const { folder, path } = target;

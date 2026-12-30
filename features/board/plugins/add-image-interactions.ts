@@ -15,10 +15,10 @@ import {
 } from '@plait/core';
 import { isHitImage, MindElement, MindTransforms, type ImageData } from '@plait/mind';
 import { DrawTransforms } from '@plait/draw';
+import { STANDARD_IMAGE_WIDTH } from '@thinkix/board-tools/placement';
 import { getVideo, toBoardPoint } from '@thinkix/plait-utils';
 import posthog from 'posthog-js';
 
-const STANDARD_IMAGE_WIDTH = 400;
 const MIND_IMAGE_WIDTH = 240;
 
 function isValidImageType(mime: string): boolean {

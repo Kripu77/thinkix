@@ -23,6 +23,7 @@ import {
 import { listBoards } from './boards';
 import {
   fail,
+  NOT_IN_BOARD,
   pluralize,
   succeed,
   type CommandContext,
@@ -61,7 +62,7 @@ Usage: ls [options]
   ls /        list all boards`,
   run(args, ctx) {
     if (args.includes('/') || args.includes('-a')) return listBoards(ctx);
-    if (!ctx.currentBoardId) return fail('ls: not in a board. Use cd <board> first.');
+    if (!ctx.currentBoardId) return NOT_IN_BOARD;
 
     const elements = ctx.board.children;
     const asked = /--page(?:[= ](\S+))?/.exec(args.join(' '));

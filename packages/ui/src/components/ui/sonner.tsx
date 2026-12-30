@@ -1,8 +1,12 @@
 'use client';
 
 import { Toaster as Sonner } from 'sonner';
+import { cn } from '../../lib/utils';
+import { buttonVariants } from './button';
 
 export { toast } from 'sonner';
+
+const BUTTON = 'shrink-0 text-xs pointer-coarse:h-11 [&_svg]:size-3.5';
 
 const TOAST_CLASSES = {
   toast:
@@ -10,8 +14,8 @@ const TOAST_CLASSES = {
   content: 'min-w-0 flex-1',
   title: 'font-medium',
   description: 'text-xs wrap-anywhere text-muted-foreground',
-  actionButton:
-    'h-7 shrink-0 rounded-md border px-2.5 text-xs font-medium outline-none transition-colors duration-150 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:h-11',
+  actionButton: cn(buttonVariants({ variant: 'outline', size: 'sm' }), BUTTON),
+  cancelButton: cn(buttonVariants({ variant: 'ghost', size: 'sm' }), BUTTON),
 };
 
 export function Toaster() {

@@ -1,9 +1,11 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { Liveblocks, LiveblocksError } from '@liveblocks/node';
 import { ThemeColorMode } from '@plait/core';
-import type { AgentChange } from '@thinkix/collaboration/agent-change';
+import type { AssistantComments } from '@thinkix/collaboration/comments';
+import type { AgentChange, AgentEvent } from '@thinkix/collaboration/agent-change';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
 import type { AgentBoard } from './agent-boards';
+import { openComments } from './comments';
 import { AgentRefusal, logFailure, SaveRefused } from './refusal';
 
 const PRESENCE_SECONDS = 30;
@@ -15,9 +17,10 @@ export interface Author {
   id: string;
   name: string;
   appName: string;
+  appAddress: string;
 }
 
-export interface ChangeNotice extends Omit<AgentChange, 'type' | 'appName'> {
+export interface ChangeNotice extends Omit<AgentChange, 'type' | 'appName' | 'appAddress'> {
   cursor: { x: number; y: number };
 }
 
@@ -25,7 +28,9 @@ export interface Place {
   key: string;
   load: () => Promise<BoardDoc>;
   save: (update: Uint8Array) => Promise<void>;
+  announceDrawing: (added: string[]) => Promise<void>;
   announce: (author: Author, notice: ChangeNotice) => Promise<void>;
+  readComments: (author: Author) => AssistantComments;
 }
 
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -48,6 +53,8 @@ export async function createRoom(): Promise<string> {
 export function openRoom(roomId: string): Place {
   const liveblocks = connectLiveblocks();
   const deadline = { signal: AbortSignal.timeout(DEADLINE) };
+  const attempt = (sent: Promise<void>) => sent.catch((error: unknown) => logFailure('announce', error));
+  const broadcast = (event: AgentEvent) => attempt(liveblocks.broadcastEvent(roomId, event, deadline));
   return {
     key: hash(`room:${roomId}`),
     async load() {
@@ -66,14 +73,14 @@ export function openRoom(roomId: string): Place {
         throw error;
       });
     },
-    async announce({ id, name, appName }, { cursor, ...change }) {
-      const event = { type: 'agent-changed', appName, ...change } satisfies AgentChange;
-      const sent = await Promise.allSettled([
-        liveblocks.setPresence(roomId, { userId: id, userInfo: { name }, data: { name, cursor }, ttl: PRESENCE_SECONDS }, deadline),
-        liveblocks.broadcastEvent(roomId, event, deadline),
+    announceDrawing: (added) => broadcast({ type: 'agent-drawing', added }),
+    async announce({ id, name, appName, appAddress }, { cursor, ...change }) {
+      await Promise.all([
+        attempt(liveblocks.setPresence(roomId, { userId: id, userInfo: { name }, data: { name, cursor }, ttl: PRESENCE_SECONDS }, deadline)),
+        broadcast({ type: 'agent-changed', appName, appAddress, ...change }),
       ]);
-      for (const result of sent) if (result.status === 'rejected') logFailure('announce', result.reason);
     },
+    readComments: (author) => openComments(liveblocks, roomId, author),
   };
 }
 
@@ -83,4 +90,5 @@ export const createAuthor = (board: AgentBoard, client: { id: string; name: stri
   id: `agent_${hash(`${board.id}/${client.id}`).slice(0, 16)}`,
   name: `${board.personName}’s ${client.name}`,
   appName: client.name,
+  appAddress: client.id,
 });

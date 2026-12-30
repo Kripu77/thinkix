@@ -96,7 +96,7 @@ describe('templates folder', () => {
     ['ls /templates/nope', '/templates/home/trip-plan |'],
     ['cat /templates/team/nope', '/templates/team/team-retro |'],
     ['cp /templates/team', '/templates/team/team-retro |'],
-    ['cp /templates/team/team-retro /Plan/', 'use cd or mkdir first'],
+    ['cp /templates/team/team-retro /Plan/', 'go to it first'],
     ['cp /templates/team/team-retro nope="Hi"', 'No such part'],
     ['cp a /templates/team/', 'takes one thing'],
     ['echo "Hi" >> /templates/team/team-retro', 'read only'],
