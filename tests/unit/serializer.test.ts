@@ -62,6 +62,11 @@ describe('serializeElement', () => {
       'mind:m4 "Logo" with an image children:0',
       'mind:m4\n  root: "Logo" with an image',
     ],
+    [
+      element('m5', 'mind_child', { data: { topic: { children: [{ text: 'Trip' }] }, image: { url: '/a', video: { id: 'YE7VzlLtp-4' } } }, children: [] }),
+      'mind:m5 "Trip" with a video children:0',
+      'mind:m5\n  root: "Trip" with a video',
+    ],
     [element('i', 'image', { points: POINTS }), 'image:i', 'image:i at 100,200 size 200x200'],
     [
       element('f', 'frame', { name: 'Kick off', order: 'a0', points: POINTS }),

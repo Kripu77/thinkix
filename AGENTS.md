@@ -32,6 +32,8 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/webhooks` | Signed events from outside. Each is saved once, with the change it caused. |
 | `app/api/auth` | Sign-in with Better Auth. `readPerson` says who a request belongs to: an account, or the visitor cookie. |
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
+| `app/api/link-preview` | Opens a linked page once, for its title and icon. Only through `guarded-fetch`, and the address is never logged. |
+| `app/api/video-picture` | Passes on a video's picture from YouTube. The picture is never saved in a board. |
 | `features/board` | `BoardCanvas`, the Plait plugins, grid, insertion helpers. |
 | `features/agent` | Assistant pane and the board commands Claude calls (`tools/commands`). |
 | `features/collaboration` | Room, invite and status UI. `useRoomSession`: the `?room=` parameter alone decides whether a tab collaborates. |
@@ -39,6 +41,8 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/frames` | The frame plugin, its actions, and the frame list. |
 | `features/present` | Present mode: the talk's state, bar and camera moves. |
 | `features/comments` | Pins, threads and the comment list, on shared and unshared boards. |
+| `features/links` | The link card, and what happens after an address is added. A link is one icon leaf in front of the words: `packages/plait-utils/lib/links.ts` decides what counts as an address. |
+| `features/videos` | YouTube pictures and the one player. The player sits in its own layer over the board and is never moved in the page, or the video starts again. `useClearOfPlayer` keeps bars and menus off it. |
 | `features/templates` | The gallery. `templates.json` lists the templates and `boards/` holds one file per version. |
 | `features/toolbar` | Board, zoom and selection toolbars, and the main menu. |
 | `features/dialogs` | Mermaid and Markdown import. |

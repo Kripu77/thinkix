@@ -2,7 +2,7 @@ import { Transforms, PlaitBoard, getSelectedElements } from '@plait/core';
 import type { PlaitElement } from '@plait/core';
 import { MindElement } from '@plait/mind';
 import type { Element as SlateElement, BaseText } from 'slate';
-import type { TextMarks } from '@thinkix/shared';
+import { ICON_FONT, type TextMarks } from '@thinkix/shared';
 
 interface RichText extends BaseText {
   bold?: boolean;
@@ -14,7 +14,7 @@ interface RichText extends BaseText {
   'font-size'?: string | number;
 }
 
-type MarkKey = 'bold' | 'italic' | 'underlined' | 'strike';
+export type TextMark = 'bold' | 'italic' | 'underlined' | 'strike';
 
 function isRichText(node: unknown): node is RichText {
   return (
@@ -25,15 +25,18 @@ function isRichText(node: unknown): node is RichText {
   );
 }
 
+export const isIconLeaf = (node: unknown): node is RichText => isRichText(node) && node['font-family'] === ICON_FONT;
+
 function withLeafProperty(
   text: SlateElement,
-  key: MarkKey | 'color' | 'font-family' | 'font-size',
+  key: TextMark | 'color' | 'font-family' | 'font-size',
   value: string | true | null,
 ): SlateElement {
+  const fitsIcons = key === 'color' || key === 'font-size';
   return {
     ...text,
     children: text.children.map((child) => {
-      if (!isRichText(child)) return child;
+      if (!isRichText(child) || (isIconLeaf(child) && !fitsIcons)) return child;
       const leaf = { ...child, [key]: value };
       if (value === null) delete leaf[key];
       return leaf;
@@ -41,7 +44,7 @@ function withLeafProperty(
   };
 }
 
-function getMarkValue(text: SlateElement, mark: MarkKey): boolean | undefined {
+function getMarkValue(text: SlateElement, mark: TextMark): boolean | undefined {
   for (const child of text.children) {
     if (isRichText(child) && child[mark] === true) return true;
     if (isRichText(child) && child[mark] === false) return false;
@@ -49,11 +52,11 @@ function getMarkValue(text: SlateElement, mark: MarkKey): boolean | undefined {
   return undefined;
 }
 
-function getText(element: PlaitElement, board?: PlaitBoard): SlateElement | undefined {
+export function getText(element: PlaitElement, board?: PlaitBoard): SlateElement | undefined {
   return board && MindElement.isMindElement(board, element) ? element.data?.topic : element.text;
 }
 
-function applyTextChange(
+export function applyTextChange(
   board: PlaitBoard,
   elements: PlaitElement[],
   transform: (text: SlateElement) => SlateElement
@@ -75,7 +78,7 @@ function applyTextChange(
 
 export function applyTextMark(
   board: PlaitBoard,
-  mark: MarkKey,
+  mark: TextMark,
   elements: PlaitElement[] = getSelectedElements(board)
 ): void {
   applyTextChange(board, elements, (text) =>
@@ -109,9 +112,9 @@ export function applyFontSize(
 
 export function getTextMarks(element: PlaitElement, board?: PlaitBoard): TextMarks {
   const text = getText(element, board);
-  const leaves = Array.isArray(text?.children) ? text.children.filter(isRichText) : [];
+  const leaves = Array.isArray(text?.children) ? text.children.filter((leaf) => isRichText(leaf) && !isIconLeaf(leaf)) as RichText[] : [];
   const lastValue = (key: 'color' | 'font-family' | 'font-size') => leaves.findLast((leaf) => leaf[key])?.[key];
-  const markValue = (mark: MarkKey) => (text ? getMarkValue(text, mark) : undefined);
+  const markValue = (mark: TextMark) => (text ? getMarkValue(text, mark) : undefined);
 
   return {
     bold: markValue('bold'),

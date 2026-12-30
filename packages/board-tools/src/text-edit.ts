@@ -1,7 +1,7 @@
 import { DEFAULT_FONT_FAMILY, measureElement } from '@plait/common';
 import type { PlaitBoard, PlaitElement } from '@plait/core';
 import { BasicShapes } from '@plait/draw';
-import { isFrame } from '@thinkix/plait-utils';
+import { canHoldLink, isFrame, withLink } from '@thinkix/plait-utils';
 import { getElementCategory, getTextBody, type TextBody, type TextLeaf } from './serializer';
 
 export type Properties = Record<string, unknown>;
@@ -53,6 +53,9 @@ function editText(element: PlaitElement, edit: (leaves: TextLeaf[]) => TextLeaf[
 
 export const styleText = (element: PlaitElement, style: Properties) =>
   editText(element, (leaves) => leaves.map((leaf) => ({ ...leaf, ...style })));
+
+export const relink = (board: PlaitBoard, element: PlaitElement, url: string | null) =>
+  canHoldLink(board, element) ? editText(element, (children) => withLink({ children }, url ? { url } : null).children as TextLeaf[]) : null;
 
 function widenLabel({ shape, autoSize, points, text }: PlaitElement, board: PlaitBoard): Properties {
   if (shape !== BasicShapes.text || autoSize || !points) return {};
