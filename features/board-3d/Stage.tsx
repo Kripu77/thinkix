@@ -61,7 +61,7 @@ export function Stage() {
   const canStack = frameCount > 1;
 
   const open = () => {
-    if (isOpen) return;
+    if (isOpen || !stage.current) return;
     setHome(readFlatCamera(board));
     visit.current = {
       selectedIds: getSelectedElements(board).map(({ id }) => id),
@@ -179,7 +179,7 @@ export function Stage() {
             ({ id, frame }, index) =>
               frame && (
                 <p className="absolute top-0 left-0 flex max-w-48 gap-1.5 rounded-md bg-card px-2 py-0.5 text-sm font-medium shadow-float" key={id} ref={keepLabel(id)}>
-                  <span className="text-muted-foreground tabular-nums">{index}</span>
+                  <span className="shrink-0 text-muted-foreground tabular-nums">{index}</span>
                   <span className="truncate">{frame.name}</span>
                 </p>
               ),

@@ -148,6 +148,7 @@ export function Scene({ board, floors, bridges, isStacked, home, angle, isOpen, 
   };
 
   const visit = (to: View) => {
+    if (flight.current?.onEnd) return;
     hasMoved.current = true;
     fly(to, 1, VISIT_MS);
   };
@@ -272,6 +273,8 @@ export function Scene({ board, floors, bridges, isStacked, home, angle, isOpen, 
       const x = isCornerShown ? `clamp(${LABEL_GAP}px, ${edge}, ${size.width - LABEL_GAP}px - 100%)` : `calc(${edge})`;
       const y = isBeside ? `calc(${corner.y}px - 50%)` : `calc(${corner.y - LABEL_GAP}px - 100%)`;
       label.style.visibility = corner.depth > 0 ? 'visible' : 'hidden';
+      const across = corners.map((point) => point.x);
+      label.style.maxWidth = isBeside ? '' : `min(12rem, ${Math.max(...across) - Math.min(...across)}px)`;
       label.style.transform = `translate(${x}, ${y})`;
     }
     for (const [id, path] of paths) {
@@ -312,7 +315,7 @@ export function Scene({ board, floors, bridges, isStacked, home, angle, isOpen, 
     if (lens.equals(lastLens.current)) return;
     lastLens.current.copy(lens);
     clearTimeout(rest.current);
-    if (isOpen) rest.current = setTimeout(repaint, REST_MS);
+    if (isOpen) rest.current = setTimeout(() => setChangeCount((count) => count + 1), REST_MS);
   });
 
   return (

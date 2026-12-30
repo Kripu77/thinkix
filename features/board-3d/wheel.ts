@@ -4,7 +4,7 @@ const NOTCH = 120;
 
 type Wheel = WheelEvent & { wheelDeltaY?: number };
 
-export function isTrackpad({ deltaMode, deltaX, deltaY, wheelDeltaY = 0 }: Wheel): boolean {
+function isTrackpad({ deltaMode, deltaX, deltaY, wheelDeltaY = 0 }: Wheel): boolean {
   if (deltaMode !== 0) return false;
   const isNotch = deltaX === 0 && wheelDeltaY !== 0 && wheelDeltaY % NOTCH === 0;
   return !isNotch || wheelDeltaY === -3 * deltaY;

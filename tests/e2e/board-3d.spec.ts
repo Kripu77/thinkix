@@ -65,16 +65,37 @@ test('3D loads when its menu item is touched, changes nothing, and gives back th
 
 test('coming back after looking around keeps the selected shape where it was on screen', async ({ page }) => {
   await openBoard(page);
+  await drawFrames(page);
   await pickTool(page, 'rectangle');
   await drag(page, [340, 280], [440, 340]);
   await expect(selection(page)).toHaveCount(1);
   const before = await getView(page);
 
   await open3D(page);
+  const frameName = stage(page).getByText('Frame 1');
+  const start = await frameName.boundingBox();
   await page.keyboard.press('f');
+  await expect.poll(() => frameName.boundingBox()).not.toEqual(start);
   await leave3D(page, 'Escape');
   await expect.poll(() => getView(page)).not.toEqual(before);
   await expect(selection(page)).toBeInViewport({ ratio: 1 });
+});
+
+test('changing your mind on the way in or out never leaves the board stuck', async ({ page }) => {
+  await openBoard(page);
+  await pickTool(page, 'rectangle');
+  await drag(page, [300, 200], [900, 560]);
+  await open3D(page);
+  await page.keyboard.press('Escape');
+  await page.mouse.dblclick(600, 380);
+  await expect(stage(page)).toHaveCount(0);
+
+  await page.keyboard.press('3');
+  await page.keyboard.press('3');
+  await expect(stage(page)).toHaveCount(0);
+  // The first picture is still being drawn, and must not open 3D when done.
+  await page.waitForTimeout(500);
+  await open3D(page);
 });
 
 test('a change from someone else shows up in 3D, and they lose my cursor', async ({ page: host, browser }) => {

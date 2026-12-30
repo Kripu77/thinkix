@@ -39,7 +39,7 @@ function holdsCenter(outer: RectangleClient, inner: RectangleClient): boolean {
   return x > outer.x && x < outer.x + outer.width && y > outer.y && y < outer.y + outer.height;
 }
 
-export function getLevels(frames: readonly Frame[]): Map<string, number> {
+function getLevels(frames: readonly Frame[]): Map<string, number> {
   const levels = new Map<string, number>();
   const placed: { rect: RectangleClient; level: number }[] = [];
   const largestFirst = frames
