@@ -75,11 +75,12 @@ test('nothing leaves the site before play, and one player follows its node throu
   await drag(page, [words.x + 5, words.y + 5], [words.x + 65, words.y + 35]);
   await expectOnPicture(page);
 
-  const small = (await picture(page).boundingBox())!;
   await page.getByText('Big Buck Bunny').last().click();
-  const [middle, bottomEdge] = [small.x + small.width / 2, small.y + small.height + 34];
+  await expect(page.getByTestId('selection-toolbar')).toBeVisible();
+  const small = (await picture(page).boundingBox())!;
+  const [middle, bottomEdge] = [small.x + small.width / 2, small.y + small.height + 46];
   await drag(page, [middle, bottomEdge], [middle, bottomEdge + 30]);
-  await expect.poll(async () => (await picture(page).boundingBox())!.height - small.height).toBeGreaterThan(40);
+  await expect.poll(async () => Math.round((await picture(page).boundingBox())!.height - small.height)).toBe(30);
   await expectOnPicture(page);
 
   await page.mouse.move(1000, 600);
