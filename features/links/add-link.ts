@@ -14,12 +14,15 @@ const getNames = ({ url, title }: Link) => [getSiteName(url), title && shortenTi
 export const isShown = (board: PlaitBoard) => PlaitBoard.getBoardContainer(board).isConnected;
 
 async function fillIn(board: PlaitBoard, id: string, url: string): Promise<void> {
+  const step = board.history.undos.at(-1);
   const { title, src } = await readPreview(url);
   const element = getElementById(board, id);
   if (!isShown(board) || !element || getLink(element, board)?.url !== url || !(title || src)) return;
 
   const isNamed = getWords(getText(element, board)!) !== getSiteName(url);
-  PlaitHistoryBoard.withMerging(board, () =>
+  const isLastStep = board.history.undos.at(-1) === step;
+  const save = isLastStep ? PlaitHistoryBoard.withMerging : PlaitHistoryBoard.withoutMerging;
+  save(board, () =>
     setLink(board, element, { url, title, src }, isNamed || !title ? undefined : shortenTitle(title)),
   );
 }

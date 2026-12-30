@@ -1,6 +1,6 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { KeyboardEventHandler, ReactNode } from 'react';
 import { ATTACHED_ELEMENT_CLASS_NAME } from '@plait/core';
 import { cn, Popover, PopoverContent, PopoverTrigger } from '@thinkix/ui';
 import { useClearOfPlayer } from '@/features/videos/use-clear-of-player';
@@ -13,6 +13,7 @@ interface InlinePopoverProps {
   open?: boolean;
   onOpenChange?: (isOpen: boolean) => void;
   onCloseAutoFocus?: (event: Event) => void;
+  onKeyDown?: KeyboardEventHandler;
   children: ReactNode;
 }
 
@@ -21,7 +22,7 @@ const focusMenu = (event: Event) => {
   (event.currentTarget as HTMLElement).focus();
 };
 
-export function InlinePopover({ label, trigger, testId, className, onCloseAutoFocus, children, ...state }: InlinePopoverProps) {
+export function InlinePopover({ label, trigger, testId, className, onKeyDown, onCloseAutoFocus, children, ...state }: InlinePopoverProps) {
   const clearOfPlayer = useClearOfPlayer();
   return (
     <Popover {...state}>
@@ -36,6 +37,7 @@ export function InlinePopover({ label, trigger, testId, className, onCloseAutoFo
       <PopoverContent
         className={cn(ATTACHED_ELEMENT_CLASS_NAME, 'z-[80] w-72 pointer-coarse:w-79', className)}
         onCloseAutoFocus={onCloseAutoFocus}
+        onKeyDown={onKeyDown}
         onOpenAutoFocus={focusMenu}
         ref={clearOfPlayer}
         side="top"

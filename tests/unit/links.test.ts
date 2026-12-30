@@ -19,7 +19,7 @@ it.each([
   ['java\tscript:alert(1)', null],
   ['data:text/html,hi', null],
   ['file:///etc/passwd', null],
-  [`https://example.com/${'a'.repeat(2048)}`, null],
+  [`https://example.com/${'日'.repeat(300)}`, null],
   ['', null],
 ])('reads a pasted %j as %j', (text, address) => {
   expect(readAddress(text)).toBe(address);
@@ -45,6 +45,7 @@ it('gives no link for an address someone else made unsafe', () => {
 it.each([
   ['Short', 'Short'],
   ['A guide to drawing plans that everyone on the team can follow', 'A guide to drawing plans that everyone on the team can…'],
+  [`「${'長い題名'.repeat(16)}」`, `「${'長い題名'.repeat(14)}長い…`],
   ['x'.repeat(61), `${'x'.repeat(59)}…`],
 ])('shortens %j to %j', (title, short) => {
   expect(shortenTitle(title)).toBe(short);

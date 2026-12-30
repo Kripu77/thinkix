@@ -15,7 +15,7 @@ export interface Preview {
 
 export function shortenTitle(title: string): string {
   if (title.length <= MAX_NAME_LENGTH) return title;
-  return `${title.slice(0, MAX_NAME_LENGTH - 1).replace(/[\s|\p{P}]+\S*$/u, '')}…`;
+  return `${title.slice(0, MAX_NAME_LENGTH - 1).replace(/(?<=.{30})[\s|\p{P}]+\S*$/u, '')}…`;
 }
 
 function getBacking(pixels: Uint8ClampedArray): string | null {

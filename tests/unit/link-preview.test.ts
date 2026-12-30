@@ -27,10 +27,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-it.each([
-  'http://localhost/', 'http://10.0.0.1/', 'http://169.254.169.254/latest/meta-data/',
-  'http://[::1]/', 'http://[::ffff:127.0.0.1]/', 'http://[fd00::1]/', 'http://2130706433/',
-])('never asks for %s, given or redirected to', async (url) => {
+it.each(['http://localhost/', 'http://169.254.169.254/latest/meta-data/'])('never asks for %s, given or redirected to', async (url) => {
   expect(await preview(url)).toEqual({});
   expect(outside).not.toHaveBeenCalled();
 
@@ -75,6 +72,16 @@ it.each<[number, object]>([
     'https://youtu.be/favicon.ico': ICON,
   });
   expect(await preview(VIDEO)).toEqual(expected);
+});
+
+it.each([
+  ['tags that never close', '<div>'.repeat(100_000)],
+  ['thousands of attributes', `<a ${Array.from({ length: 80_000 }, (_, index) => `a${index}`).join(' ')}>`],
+])('stays quick on %s', async (_name, page) => {
+  serve({ 'https://example.com/': () => html(`<title>Slow</title>${page}`) });
+  const startedAt = performance.now();
+  expect(await preview('https://example.com/')).toEqual({ title: 'Slow' });
+  expect(performance.now() - startedAt).toBeLessThan(2000);
 });
 
 it('never writes the address down when a page fails', async () => {

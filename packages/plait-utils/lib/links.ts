@@ -23,8 +23,9 @@ export function readAddress(text: string, canBeBare = false): string | null {
   const typed = text.trim();
   const isSite = WITHOUT_SCHEME.test(typed) || (canBeBare && BARE_SITE.test(typed));
   const address = isSite ? `https://${typed}` : typed;
-  if (address.length > MAX_ADDRESS_LENGTH || !FULL_ADDRESS.test(address) || !URL.canParse(address)) return null;
-  return new URL(address).href;
+  if (!FULL_ADDRESS.test(address) || !URL.canParse(address)) return null;
+  const { href } = new URL(address);
+  return href.length > MAX_ADDRESS_LENGTH ? null : href;
 }
 
 export function getSiteName(url: string): string {

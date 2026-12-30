@@ -168,10 +168,17 @@ function BoardLinkCard() {
   const { openId, view, isPeek, isVideo } = useLinkStore();
   const openRef = useRef<HTMLElement>(null);
   const clearOfPlayer = useClearOfPlayer();
-  const element = openId && view === 'card' ? getElementById(board, openId) : undefined;
-  const video = element && isVideo ? getVideo(element) : undefined;
-  const link = video ? { url: getVideoAddress(video), title: video.title } : element && getLink(element, board);
+  const element = openId ? getElementById(board, openId) : undefined;
+  const isCard = view === 'card';
+  const video = element && isCard && isVideo ? getVideo(element) : undefined;
+  const saved = element && isCard && !isVideo ? getLink(element, board) : undefined;
+  const link = video ? { url: getVideoAddress(video), title: video.title } : saved;
+  const isGone = openId !== null && (!element || (isCard && !link));
   const part = isVideo ? '[data-video]' : '[data-link]';
+
+  useEffect(() => {
+    if (isGone) closeLink();
+  }, [isGone]);
 
   const anchor = useMemo(
     () => ({

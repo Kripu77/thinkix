@@ -2,7 +2,7 @@
 
 import { getLineHeightByFontSize } from '@plait/common';
 import type { PlaitTextBoard, TextProps, CustomText, ParagraphElement } from '@plait/common';
-import { PlaitHistoryBoard, type PlaitBoard } from '@plait/core';
+import { PlaitHistoryBoard, getSelectedElements, type PlaitBoard } from '@plait/core';
 import type { Element as SlateElement, Descendant } from 'slate';
 import { createEditor, Editor, Transforms, Range } from 'slate';
 import { withHistory } from 'slate-history';
@@ -16,10 +16,9 @@ import {
 } from 'slate-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { isKeyHotkey } from 'is-hotkey';
-import { getWords, isIconUrl, isLinkLeaf, readAddress, type TextMark } from '@thinkix/plait-utils';
+import { canHoldLink, getWords, isIconUrl, isLinkLeaf, readAddress, type TextMark } from '@thinkix/plait-utils';
 import { ICON_FONT } from '@thinkix/shared';
-import { TEXT_MARKS } from '@/shared/constants';
-import { isShortcut } from '../utils/keyboard';
+import { findTextMark } from '../utils/keyboard';
 import { keepLink, rememberLink } from './keep-link';
 import { renderComponent } from './render-component';
 
@@ -167,16 +166,17 @@ const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
   const handlePaste: React.ClipboardEventHandler = (event) => {
     const pasted = event.clipboardData.getData('text/plain');
     const picked = editor.selection ? Editor.string(editor, editor.selection) : '';
-    if (!readAddress(pasted) || picked !== getWords(editor.children[0] as SlateElement)) return;
+    const canLink = getSelectedElements(board).some((element) => canHoldLink(board, element));
+    if (!canLink || !readAddress(pasted) || picked !== getWords(editor.children[0] as SlateElement)) return;
     event.preventDefault();
     board.insertFragment({ text: pasted }, [0, 0]);
   };
 
   const onKeyDown: React.KeyboardEventHandler = (event) => {
-    const textMark = TEXT_MARKS.find(({ keys }) => keys && isShortcut(keys, event.nativeEvent));
+    const textMark = findTextMark(event.nativeEvent);
     if (textMark) {
       event.preventDefault();
-      toggleMark(editor, textMark.mark);
+      toggleMark(editor, textMark);
       return;
     }
     const { selection } = editor;

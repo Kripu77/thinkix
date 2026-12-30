@@ -129,3 +129,10 @@ export const expectFitted = (bar: Locator, frame: Corners) =>
       }, frame),
     )
     .toBe(true);
+
+export const paste = (page: Page, text: string) =>
+  page.evaluate((pasted) => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', pasted);
+    document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+  }, text);

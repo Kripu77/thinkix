@@ -1,17 +1,28 @@
 import { fetchUntrustedUrl, readResponseWithSizeLimit } from '@ai-sdk/provider-utils';
 import { readVideo } from '@thinkix/shared';
 import { createGuardedFetch } from 'guarded-fetch';
-import { parse, type DefaultTreeAdapterTypes } from 'parse5';
+import { Tokenizer, TokenizerMode, type Token } from 'parse5';
 
 const MAX_BYTES = 512 * 1024;
 const MAX_REDIRECTS = 3;
 const MAX_TITLE_LENGTH = 300;
 const TIMEOUT_MS = 5000;
+const MAX_PARSE_MS = 200;
+const PARTS = /[\s\S]{1,16384}/g;
 const HEADERS = { 'User-Agent': 'Mozilla/5.0 (compatible; link preview)', Accept: 'text/html,image/*;q=0.9' };
 const HTML = /^(text\/html|application\/xhtml\+xml)\b/i;
+const ICON_LINK = /(^|\s)(icon|apple-touch-icon)(\s|$)/i;
 const CHARSET = /charset=["']?([\w-]+)/i;
 
 type VideoProblem = 'embedding' | 'private' | 'gone';
+
+const TEXT_STATES: Partial<Record<string, Tokenizer['state']>> = {
+  title: TokenizerMode.RCDATA,
+  textarea: TokenizerMode.RCDATA,
+  script: TokenizerMode.SCRIPT_DATA,
+  style: TokenizerMode.RAWTEXT,
+  svg: TokenizerMode.RAWTEXT,
+};
 
 export interface PagePreview {
   title?: string;
@@ -30,12 +41,13 @@ const open = (url: string, abortSignal: AbortSignal) =>
 const getType = (response: Response) => response.headers.get('content-type') ?? '';
 
 async function readStart({ body }: Response): Promise<Buffer> {
-  const chunks: Uint8Array[] = [];
-  for await (const chunk of body as unknown as AsyncIterable<Uint8Array>) {
-    chunks.push(chunk);
-    if (chunks.reduce((total, { length }) => total + length, 0) >= MAX_BYTES) break;
+  const chunks: { bytes: Uint8Array; end: number }[] = [];
+  for await (const bytes of body as unknown as AsyncIterable<Uint8Array>) {
+    const end = (chunks.at(-1)?.end ?? 0) + bytes.length;
+    chunks.push({ bytes, end });
+    if (end >= MAX_BYTES) break;
   }
-  return Buffer.concat(chunks).subarray(0, MAX_BYTES);
+  return Buffer.concat(chunks.map(({ bytes }) => bytes)).subarray(0, MAX_BYTES);
 }
 
 function decode(bytes: Buffer, type: string): string {
@@ -47,22 +59,40 @@ function decode(bytes: Buffer, type: string): string {
   }
 }
 
-function findTags(node: DefaultTreeAdapterTypes.Node, names: string[]): DefaultTreeAdapterTypes.Element[] {
-  if (!('childNodes' in node)) return [];
-  const inside = node.childNodes.flatMap((child) => findTags(child, names));
-  return 'tagName' in node && names.includes(node.tagName) && node.namespaceURI.endsWith('xhtml') ? [node, ...inside] : inside;
+function readTags(html: string) {
+  const tags: { name: string; attributes: Partial<Record<string, string>>; text: string[] }[] = [];
+  const ignore = () => {};
+  const addText = ({ chars }: Token.CharacterToken) => void tags.at(-1)?.text.push(chars);
+  const tokenizer = new Tokenizer({}, {
+    onStartTag: ({ tagName, attrs, selfClosing }) => {
+      tags.push({ name: tagName, attributes: Object.fromEntries(attrs.map(({ name, value }) => [name, value])), text: [] });
+      if (!selfClosing) tokenizer.state = TEXT_STATES[tagName] ?? tokenizer.state;
+    },
+    onEndTag: ({ tagName }) => void tags.push({ name: `/${tagName}`, attributes: {}, text: [] }),
+    onCharacter: addText,
+    onWhitespaceCharacter: addText,
+    onNullCharacter: ignore,
+    onComment: ignore,
+    onDoctype: ignore,
+    onEof: ignore,
+  });
+
+  const stopAt = performance.now() + MAX_PARSE_MS;
+  for (const [part] of html.matchAll(PARTS)) {
+    // Thousands of attributes on one tag would hold the server for seconds.
+    if (performance.now() > stopAt) break;
+    tokenizer.write(part, false);
+  }
+  tokenizer.write('', true);
+  return tags;
 }
 
 function readHtml(html: string) {
-  const tags = findTags(parse(html), ['title', 'meta', 'link']).map(({ tagName, attrs, childNodes }) => ({
-    tagName,
-    text: childNodes.map((child) => ('value' in child ? child.value : '')).join(''),
-    ...Object.fromEntries(attrs.map(({ name, value }) => [name, value])),
-  })) as Partial<Record<string, string>>[];
-
-  const title = tags.find(({ tagName, text }) => tagName === 'title' && text?.trim())?.text
-    ?? tags.find(({ property }) => property === 'og:title')?.content;
-  const icons = tags.filter(({ rel, href }) => href && /(^|\s)(icon|apple-touch-icon)(\s|$)/i.test(rel ?? ''));
+  const tags = readTags(html);
+  const title = tags.find(({ name, text }) => name === 'title' && text.join('').trim())?.text.join('')
+    ?? tags.find(({ attributes }) => attributes.property === 'og:title')?.attributes.content;
+  const links = tags.filter(({ name }) => name === 'link').map(({ attributes }) => attributes);
+  const icons = links.filter(({ rel, href }) => href && ICON_LINK.test(rel ?? ''));
   const icon = icons.find(({ sizes }) => sizes?.includes('32x32')) ?? icons[0];
   return { title: title?.replace(/\s+/g, ' ').trim().slice(0, MAX_TITLE_LENGTH), iconAddress: icon?.href };
 }
