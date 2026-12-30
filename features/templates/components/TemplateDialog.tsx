@@ -1,7 +1,7 @@
 'use client';
 
 import type { KeyboardEvent } from 'react';
-import { Button, Command, CommandInput } from '@thinkix/ui';
+import { Button, Command, CommandInput, Kbd } from '@thinkix/ui';
 import { PreviewDialog } from '@/features/dialogs/components/PreviewDialog';
 import { getReturnFocus, useTemplateStore } from '../template-store';
 import { useTemplateChoice } from '../use-template-choice';
@@ -39,9 +39,7 @@ export function TemplateDialog() {
       action={
         <Button size="sm" onClick={applyTemplate} disabled={!canApply}>
           {actionLabel}
-          <kbd aria-hidden className="font-sans opacity-60">
-            ↵
-          </kbd>
+          <Kbd isOnFill keys="enter" />
         </Button>
       }
     >

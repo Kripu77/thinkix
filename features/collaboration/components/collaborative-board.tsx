@@ -18,6 +18,7 @@ import { createCommentId, createThreadId } from '@thinkix/collaboration/comments
 import { assignCommentsToRoom, getRoomDatabaseName, useBoardStore } from '@thinkix/storage';
 import { Button, LoadingLogo } from '@thinkix/ui';
 import { WarningIcon } from '@phosphor-icons/react';
+import { useAccountName } from '@/features/account';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { CommentRoom } from '@/features/comments';
 import { TalkLaser, useIsInTalk } from '@/features/present';
@@ -152,6 +153,7 @@ interface CollaborativeBoardProps {
 }
 
 export function CollaborativeBoard({ roomId, area, children }: CollaborativeBoardProps) {
+  const accountName = useAccountName();
   const room = area && createPortal(
     <CollaborationErrorBoundary>
       <BoardSync />
@@ -166,6 +168,7 @@ export function CollaborativeBoard({ roomId, area, children }: CollaborativeBoar
   return (
     <SyncBusProvider>
       <CollaborationProvider
+        accountName={accountName}
         onError={showShareProblem}
         room={room}
         roomId={roomId}

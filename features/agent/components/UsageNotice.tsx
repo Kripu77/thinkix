@@ -1,9 +1,15 @@
 import type { AssistantUsage } from '@thinkix/ai';
 import { WarningIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
-import { formatResetDate, getUsedPercent, isUsedUp, SupportButton, WAITS_FOR_PAYMENT } from '@/features/usage';
+import {
+  formatResetDate,
+  getUsedPercent,
+  isLow,
+  isUsedUp,
+  SupportButton,
+  WAITS_FOR_PAYMENT,
+} from '@/features/usage';
 
-const LOW_AT = 0.85;
 const VERY_LOW_AT = 0.95;
 const USED_UP = 'You’ve reached your usage limit';
 
@@ -15,7 +21,7 @@ function describeReset({ plan, resetsAt }: AssistantUsage): string {
 function announce(usage: AssistantUsage) {
   if (isUsedUp(usage)) return `${USED_UP}. ${describeReset(usage)}`;
   if (usage.usedShare >= VERY_LOW_AT) return 'You have used 95% of your usage limit.';
-  if (usage.usedShare >= LOW_AT) return 'You have used 85% of your usage limit.';
+  if (isLow(usage)) return 'You have used 85% of your usage limit.';
   return '';
 }
 
@@ -79,7 +85,7 @@ export function UsageNotice({ usage, onSignIn, onUpgrade }: UsageNoticeProps) {
         {announce(usage)}
       </p>
       {isUsedUp(usage) && <UsedUpCard onSignIn={onSignIn} onUpgrade={onUpgrade} usage={usage} />}
-      {!isUsedUp(usage) && usage.usedShare >= LOW_AT && <LowNotice onUpgrade={onUpgrade} usage={usage} />}
+      {!isUsedUp(usage) && isLow(usage) && <LowNotice onUpgrade={onUpgrade} usage={usage} />}
     </>
   );
 }

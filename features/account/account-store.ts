@@ -99,6 +99,11 @@ export function useSession(): Session {
   return useAccountStore((state) => state.session);
 }
 
+export function useAccountName(): string | undefined {
+  const session = useSession();
+  return session.status === 'signed-in' ? session.name.trim() || undefined : undefined;
+}
+
 export type Provider = 'github' | 'google';
 
 async function goToProvider(path: string, provider: Provider): Promise<void> {

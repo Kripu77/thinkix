@@ -8,7 +8,7 @@ import {
   deleteFragment,
   duplicateElements,
 } from '@plait/core';
-import { Button, cn } from '@thinkix/ui';
+import { Button, cn, Hint } from '@thinkix/ui';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -26,11 +26,11 @@ import {
   SHAPE_DROPDOWN_ICON,
   ARROW_TOOL,
   DRAWING_SECTION_TOOLS,
+  COMMAND_KEYS,
   THEME,
 } from '@/shared/constants';
 import { keepBoardFocus } from './keep-board-focus';
 import { ToolbarButton } from './ToolbarButton';
-import { useToolShortcuts } from './use-tool-shortcuts';
 
 export function BoardToolbar() {
   const board = useBoard();
@@ -38,7 +38,6 @@ export function BoardToolbar() {
   const { activeTool, handdrawn, isMobile } = state;
   const { isPlacing } = useCommentMode();
   const buttonProps = { isHintOff: isMobile, onPointerDown: keepBoardFocus };
-  useToolShortcuts();
 
   const selectedElements = getSelectedElements(board);
   const activeShapeTool = SHAPE_TOOL_CONFIGS.find((tool) => tool.id === activeTool);
@@ -67,17 +66,19 @@ export function BoardToolbar() {
           {DRAWING_SECTION_TOOLS.map(renderTool)}
 
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={cn(THEME.toolbar.button, isShapeActive && THEME.toolbar.buttonSelected)}
-                aria-label="Shapes"
-                data-testid="shapes-dropdown-trigger"
-              >
-                {activeShapeTool ? activeShapeTool.icon : SHAPE_DROPDOWN_ICON}
-              </Button>
-            </DropdownMenuTrigger>
+            <Hint isHintOff={isMobile} label="Shapes" shortcut={COMMAND_KEYS.shapes}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className={cn(THEME.toolbar.button, isShapeActive && THEME.toolbar.buttonSelected)}
+                  aria-label="Shapes"
+                  data-testid="shapes-dropdown-trigger"
+                >
+                  {activeShapeTool ? activeShapeTool.icon : SHAPE_DROPDOWN_ICON}
+                </Button>
+              </DropdownMenuTrigger>
+            </Hint>
             <DropdownMenuContent
               align="center"
               side="bottom"
@@ -89,12 +90,10 @@ export function BoardToolbar() {
                   data-testid={`shape-tool-${tool.id}`}
                   onClick={() => setActiveTool(tool.id)}
                   className={activeTool === tool.id ? 'bg-accent' : undefined}
+                  shortcut={tool.shortcut}
                 >
                   {tool.icon}
                   <span>{tool.label}</span>
-                  {tool.shortcut && (
-                    <kbd className="ml-auto pl-4 font-sans text-xs text-muted-foreground">{tool.shortcut}</kbd>
-                  )}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
@@ -110,6 +109,7 @@ export function BoardToolbar() {
 
           <ToolbarButton
             label="Hand-drawn style"
+            shortcut={COMMAND_KEYS.handdrawn}
             {...buttonProps}
             isActive={handdrawn}
             onClick={toggleHanddrawn}
@@ -129,6 +129,7 @@ export function BoardToolbar() {
               <div className={THEME.toolbar.separator} />
               <ToolbarButton
                 label="Duplicate"
+                shortcut="mod+D"
                 {...buttonProps}
                 onClick={() => duplicateElements(board)}
               >
@@ -136,6 +137,7 @@ export function BoardToolbar() {
               </ToolbarButton>
               <ToolbarButton
                 label="Delete"
+                shortcut="backspace"
                 {...buttonProps}
                 className="hover:bg-destructive/10 hover:text-destructive"
                 onClick={() => deleteFragment(board)}
