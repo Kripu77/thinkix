@@ -1,4 +1,5 @@
 import { isCodeHotkey, isKeyHotkey } from 'is-hotkey';
+import { TEXT_MARKS } from '@/shared/constants';
 
 const FIELDS = 'input, textarea, select, [contenteditable="true"]';
 const KEEPS_ITS_KEYS = `form, ${FIELDS}, [role="dialog"], [role="menu"], [role="slider"]`;
@@ -14,3 +15,5 @@ export function isShortcut(keys: string, event: KeyboardEvent): boolean {
   // Option and Shift change the character, so the physical key counts too.
   return isKeyHotkey(combos, event) || isCodeHotkey(combos, event);
 }
+
+export const findTextMark = (event: KeyboardEvent) => TEXT_MARKS.find(({ keys }) => keys && isShortcut(keys, event))?.mark;

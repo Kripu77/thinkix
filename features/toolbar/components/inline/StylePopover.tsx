@@ -18,8 +18,8 @@ interface StylePopoverProps {
 export function StylePopover({ colors, hasFill }: StylePopoverProps) {
   const board = useBoard();
   const { fill, fillStyle, stroke, strokeStyle, strokeWidth } = colors;
-  const filled = { match: (element: PlaitElement) => hasClosedShape(board, [element]) };
-  const outlined = { match: (element: PlaitElement) => hasStrokeProperty(board, [element]) };
+  const filled = { getMemorizeKey, match: (element: PlaitElement) => hasClosedShape(board, [element]) };
+  const outlined = { getMemorizeKey, match: (element: PlaitElement) => hasStrokeProperty(board, [element]) };
 
   const changeFill = (color: string) => {
     const newFill = isNoColor(color) ? null : color;
@@ -36,11 +36,11 @@ export function StylePopover({ colors, hasFill }: StylePopoverProps) {
     posthog.capture('stroke_color_changed', { color: strokeColor });
   };
   const changeStrokeWidth = (width: number) => {
-    PropertyTransforms.setStrokeWidth(board, width, { ...outlined, getMemorizeKey });
+    PropertyTransforms.setStrokeWidth(board, width, outlined);
     posthog.capture('stroke_width_changed', { width });
   };
   const changeStrokeStyle = (style: string) => {
-    PropertyTransforms.setStrokeStyle(board, style as StrokeStyle, { ...outlined, getMemorizeKey });
+    PropertyTransforms.setStrokeStyle(board, style as StrokeStyle, outlined);
     posthog.capture('stroke_style_changed', { style });
   };
 

@@ -1,7 +1,9 @@
+import type { KeyboardEvent } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { applyFontFamily, applyFontSize, applyTextColor, applyTextMark } from '@thinkix/plait-utils';
 import { BOARD_FONTS, type ElementColors } from '@thinkix/shared';
 import { cn, HintButton, isNoColor, Slider, ToggleGroup, ToggleGroupItem } from '@thinkix/ui';
+import { findTextMark } from '@/features/board/utils/keyboard';
 import { TEXT_MARKS } from '@/shared/constants';
 import { ColorSwatches, getSwatchStyle } from './ColorSwatches';
 import { InlinePopover } from './InlinePopover';
@@ -13,9 +15,17 @@ export function TextPopover({ colors: { text, textMarks } }: { colors: ElementCo
   const board = useBoard();
   const size = parseInt(textMarks.fontSize ?? '', 10) || 16;
 
+  const changeMark = (event: KeyboardEvent) => {
+    const mark = findTextMark(event.nativeEvent);
+    if (!mark) return;
+    event.preventDefault();
+    applyTextMark(board, mark);
+  };
+
   return (
     <InlinePopover
       label="Text"
+      onKeyDown={changeMark}
       trigger={
         <span className="flex flex-col items-center gap-0.5 font-medium leading-none">
           Aa
