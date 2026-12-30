@@ -27,18 +27,8 @@ if (posthogKey) {
       network_timing: true,
     },
     
-    session_recording: {
-      maskAllInputs: true,
-      maskTextSelector: '*',
-      // Masked text still leaves names, links and pictures in attributes.
-      blockSelector: '.plait-board-container, img, a, [type="radio"], [type="checkbox"], [title], [aria-label]:not(aside, section)',
-      recordHeaders: false,
-      recordBody: false,
-      maskCapturedNetworkRequestFn: (request) => ({ ...request, name: request.name && removeRoomId(request.name) }),
-    },
-    
-    enable_recording_console_log: process.env.NODE_ENV === "development",
-    
+    disable_session_recording: true,
+
     debug: process.env.NODE_ENV === "development",
   });
 }
