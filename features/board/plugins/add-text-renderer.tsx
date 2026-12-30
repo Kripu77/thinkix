@@ -64,10 +64,6 @@ const Leaf: React.FC<RenderLeafProps> = ({ children, leaf, attributes }) => {
   if (fontFamily) {
     style.fontFamily = `${fontFamily}, var(--board-font)`;
   }
-  if (fontFamily === ICON_FONT) {
-    style.position = 'relative';
-    style.top = '0.1em';
-  }
   const fontSize = customLeaf['font-size'];
   if (fontSize) {
     const sizeValue = typeof fontSize === 'number' ? fontSize : parseInt(fontSize, 10);
@@ -75,6 +71,11 @@ const Leaf: React.FC<RenderLeafProps> = ({ children, leaf, attributes }) => {
       style.fontSize = `${sizeValue}px`;
       style.lineHeight = `${getLineHeightByFontSize(sizeValue)}px`;
     }
+  }
+  if (fontFamily === ICON_FONT) {
+    // Safari misplaces anything inside an SVG that has a position.
+    style.verticalAlign = '-0.1em';
+    style.lineHeight = 0;
   }
 
   return (
