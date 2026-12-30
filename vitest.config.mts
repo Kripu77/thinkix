@@ -19,7 +19,6 @@ export default defineConfig({
             'tests/**/*.test.{ts,tsx}',
             'packages/ui/**/*.test.{ts,tsx}',
             'packages/ai/**/*.test.{ts,tsx}',
-            'packages/board-tools/**/*.test.{ts,tsx}',
             'packages/plait-utils/**/*.test.{ts,tsx}',
             'packages/storage/**/*.test.{ts,tsx}',
             'packages/shared/**/*.test.{ts,tsx}',
@@ -35,6 +34,15 @@ export default defineConfig({
         test: {
           name: 'plait',
           include: ['tests/plait/**/*.test.{ts,tsx}'],
+          server: { deps: { inline: [/plait/, /roughjs/, /is-hotkey/] } },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'server',
+          environment: 'node',
+          include: ['packages/board-tools/**/*.test.ts'],
           server: { deps: { inline: [/plait/, /roughjs/, /is-hotkey/] } },
         },
       },
