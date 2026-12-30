@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { eq } from 'drizzle-orm';
+import sharp from 'sharp';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BoardElement } from '@thinkix/collaboration';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
@@ -360,6 +361,36 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     liveblocks.isOutOfComments = false;
     expect(full).toMatchObject({ isError: true, text: expect.stringContaining('out of comments for this month') });
     expect(full.text).not.toContain(roomId);
+  });
+
+  it('opens a picture that is really one, small enough for any agent', async () => {
+    const { cookie, token } = await logIn();
+    const picture = (id: string, url: string): BoardElement => ({ id, type: 'image', points: [[0, 0], [100, 60]], url });
+    const toUrl = (bytes: Buffer) => `data:image/png;base64,${bytes.toString('base64')}`;
+    const noise = sharp(randomBytes(1200 * 900 * 3), { raw: { width: 1200, height: 900, channels: 3 } });
+    const huge = sharp({ create: { width: 9000, height: 9000, channels: 3, background: 'white' } });
+    const { id } = await share(cookie, [
+      picture('noise', toUrl(await noise.png().toBuffer())),
+      picture('huge', toUrl(await huge.png().toBuffer())),
+      picture('drawing', toUrl(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>'))),
+      picture('away', '/api/secret'),
+    ]);
+    const { client, call } = await connect(token);
+
+    const { content } = await client.callTool({ name: 'read', arguments: { board: id, command: 'cat --image noise' } });
+    const [, image] = content as { type: string; mimeType: string; data: string }[];
+    expect(image).toMatchObject({ type: 'image', mimeType: 'image/jpeg' });
+    expect(image.data.length).toBeLessThan(100_000);
+    expect((await sharp(Buffer.from(image.data, 'base64')).metadata()).format).toBe('jpeg');
+
+    for (const name of ['huge', 'drawing', 'away']) {
+      expect(await call('read', { board: id, command: `cat --image ${name}` })).toMatchObject({
+        isError: true,
+        text: expect.stringContaining('could not be opened'),
+      });
+    }
+    const two = 'cat --image noise && cat --image huge';
+    expect(await call('read', { board: id, command: two })).toMatchObject({ isError: true, text: expect.stringContaining('one picture') });
   });
 
   it('stops a disconnected app at once, though its token still works', async () => {

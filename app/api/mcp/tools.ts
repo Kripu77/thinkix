@@ -20,6 +20,7 @@ import { listAgentBoards, makeBoard, type AgentBoard } from '../agents/agent-boa
 import { changeBoard, openBoard, type Change } from '../agents/change-board';
 import type { Caller } from '../agents/connected-apps';
 import { createAuthor, openPlace, type Author, type Place } from '../agents/place';
+import { readPicture } from '../agents/pictures';
 import { AgentRefusal, logFailure } from '../agents/refusal';
 import { checkLimits, checkNewBoards } from './limits';
 
@@ -28,7 +29,13 @@ const MAX_INPUT_LENGTH = 100_000;
 const MAX_COMMANDS = 100;
 const templates: TemplateSource = { list: async () => describeBoardFiles(), load: readBoardFile };
 const { ls, cat, grep, touch, patch, arrange, frame, cp, rm, echo, mv } = boardCommands;
-const readCommands = { ls, cat, grep };
+const openCat: CommandSpec = {
+  ...cat,
+  help: `cat — read element details
+Usage: cat <element-id> [element-id ...]
+  cat --image <element-id>    see the picture too, one in each call`,
+};
+const readCommands = { ls, cat: openCat, grep };
 const ONLY_ALONE = fail('mkdir: make a board in a call of its own, then use draw or run on it');
 const mkdir: CommandSpec = {
   help: `mkdir — make a new, empty board, only when the person asked for one
@@ -98,13 +105,14 @@ const commandSchema = z
 const drawingSchema = toolSchemas.draw.parameters.shape.drawing.max(MAX_INPUT_LENGTH).describe(toolSchemas.draw.parameters.shape.drawing.description!);
 const BOARD_HELP = 'A board id from read ls /, or its name when only one board has it';
 
-function toResult(text: string, isError = false): CallToolResult {
+function toResult(text: string, isError = false, images: string[] = []): CallToolResult {
   const shown = text.length > MAX_RESULT_LENGTH ? `${text.slice(0, MAX_RESULT_LENGTH)}\n${TOO_LONG}` : text;
-  return { content: [{ type: 'text', text: `${shown}\n${RESULT_NOTE}` }], isError };
+  const pictures = images.map((data) => ({ type: 'image' as const, data, mimeType: 'image/jpeg' }));
+  return { content: [{ type: 'text', text: `${shown}\n${RESULT_NOTE}` }, ...pictures], isError };
 }
 
-const toBoardResult = ({ name }: AgentBoard, { text, exitCode }: RunToolOutput) =>
-  toResult(`On ${JSON.stringify(name)}:\n${text}`, exitCode !== 0);
+const toBoardResult = ({ name }: AgentBoard, { text, exitCode, images }: RunToolOutput) =>
+  toResult(`On ${JSON.stringify(name)}:\n${text}`, exitCode !== 0, images);
 
 const toDirectory = (boards: AgentBoard[]) => boards.map((board) => ({ ...board, kind: 'shared' }));
 
@@ -139,8 +147,14 @@ const runOn = (commands: Record<string, CommandSpec>, command: string, boards: A
       commands,
       runElk,
       templates,
+      readImage: readPicture,
       getComments: () => open?.place.readComments(open.author),
     });
+
+function opensManyPictures(command: string): boolean {
+  const opened = parseChain(command).map((step) => parseCommand(step.command).args).filter((args) => args.includes('--image'));
+  return opened.flat().filter((arg) => arg !== '--image').length > 1;
+}
 
 function readsNoBoard(command: string): boolean {
   const { name, args } = parseCommand(command);
@@ -204,6 +218,7 @@ export function createServer(caller: Caller): McpServer {
     },
     ({ board: reference, command }) =>
       answerCall(caller, false, async (boards) => {
+        if (opensManyPictures(command)) throw new AgentRefusal('Open one picture in each call: cat --image <element-id>');
         if (!reference) return readWithoutBoard(caller, boards, command);
         return runWithoutSaving(readCommands, command, boards, openFor(caller, reference, boards));
       }),
