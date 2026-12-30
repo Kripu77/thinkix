@@ -24,20 +24,24 @@ interface BoardWithGrid extends PlaitBoard {
   getGridConfig?: () => BoardBackground;
 }
 
-function getBackground(board: BoardWithGrid) {
+export function getBackground(board: BoardWithGrid) {
   const config = board.getGridConfig?.() ?? DEFAULT_BOARD_BACKGROUND;
   const theme = getBoardThemeMode(board.theme);
   return { config, theme, color: getGridColors(config.type, theme).background };
 }
 
-async function assertImagesLoad(roots: Element[]): Promise<void> {
+async function haveImages(roots: Element[]): Promise<boolean> {
   const images = roots.flatMap((root) => [
     ...root.querySelectorAll<HTMLImageElement>('img[src]'),
   ]);
   const loaded = await Promise.all(
     images.map((image) => fetch(image.src).then((response) => response.ok, () => false)),
   );
-  if (loaded.includes(false)) {
+  return !loaded.includes(false);
+}
+
+async function assertImagesLoad(roots: Element[]): Promise<void> {
+  if (!(await haveImages(roots))) {
     throw new Error('An image on this board can no longer be loaded. Remove it and export again.');
   }
 }
@@ -118,12 +122,20 @@ function getBranches(element: PlaitElement): PlaitElement[] {
   return [element, ...(element.children ?? []).flatMap(getBranches)];
 }
 
+// Plait waits forever for an image that is gone.
+async function drawLoaded(board: PlaitBoard, elements: PlaitElement[]): Promise<Element> {
+  const branches = elements.flatMap(getBranches);
+  const hasImages = await Promise.all(branches.map((element) => haveImages([PlaitElement.getElementG(element)])));
+  return drawElements(board, branches.filter((_, index) => hasImages[index]), TEXT_BOX_STYLES);
+}
+
 const loadSvg = (svg: string) => loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
 
 export interface BoardPicture {
   elements: PlaitElement[];
   area: GridFrame;
   scale: number;
+  hasGrid?: boolean;
 }
 
 export async function drawPictures(board: PlaitBoard, pictures: BoardPicture[]): Promise<HTMLCanvasElement[]> {
@@ -142,9 +154,12 @@ export async function drawPictures(board: PlaitBoard, pictures: BoardPicture[]):
   sheet.setAttribute('width', `${Math.max(...cells.map(({ width }) => width))}`);
   sheet.setAttribute('height', `${last.top + last.height}`);
 
-  const drawings = await Promise.all(pictures.map(({ elements }) => drawElements(board, elements.flatMap(getBranches), TEXT_BOX_STYLES)));
+  const drawings = await Promise.all(pictures.map(({ elements }) => drawLoaded(board, elements)));
+  const { config, theme } = getBackground(board);
   drawings.forEach((drawing, index) => {
-    const { x, y, width, height } = pictures[index].area;
+    const { area, hasGrid } = pictures[index];
+    const { x, y, width, height } = area;
+    if (hasGrid) drawing.insertAdjacentHTML('afterbegin', renderGridMarkup(config, theme, area));
     const cell = cells[index];
     drawing.removeAttribute('style');
     drawing.setAttribute('viewBox', `${x} ${y} ${width} ${height}`);
