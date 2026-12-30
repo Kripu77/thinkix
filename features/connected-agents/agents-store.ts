@@ -1,16 +1,10 @@
-import { listSharedBoards } from '@thinkix/storage';
+import { forgetDeletedRooms, sortOwnRooms } from '@thinkix/storage';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
+import { useAccountStore } from '@/features/account/account-store';
 import { describeChange, describeUndo } from './words';
 
 const CHANGE_TOAST = 'agent-change';
-
-export interface AgentBoard {
-  id?: string;
-  roomId?: string;
-  name: string;
-  isJoined?: true;
-}
 
 export interface ConnectedApp {
   id: string;
@@ -30,27 +24,23 @@ export interface LastChange {
 
 interface AgentsStore {
   isDialogOpen: boolean;
-  turnsOnWhenShared: boolean;
-  boards: AgentBoard[];
   apps: ConnectedApp[];
   lastChange: LastChange | null;
 }
 
 export const useAgentsStore = create<AgentsStore>(() => ({
   isDialogOpen: false,
-  turnsOnWhenShared: false,
-  boards: [],
   apps: [],
   lastChange: null,
 }));
 
 export function openAgents(): void {
   toast.dismiss(CHANGE_TOAST);
-  useAgentsStore.setState({ isDialogOpen: true, turnsOnWhenShared: false, boards: [], lastChange: null });
+  useAgentsStore.setState({ isDialogOpen: true, lastChange: null });
 }
 export const closeAgents = () => useAgentsStore.setState({ isDialogOpen: false });
 
-async function send<Answer>(method: 'POST' | 'DELETE', path: string, body: object): Promise<Answer> {
+async function send<Answer>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: object): Promise<Answer> {
   const response = await fetch(`/api/agents${path}`, {
     method,
     headers: { 'Content-Type': 'application/json' },
@@ -73,14 +63,8 @@ async function attempt(failure: string, work: () => Promise<unknown>): Promise<b
 
 export const readAgents = () =>
   attempt('Your agents could not be read', async () => {
-    const shared = await listSharedBoards();
-    const roomIds = shared.map(({ roomId }) => roomId);
-    const { boards: turnedOn, apps } = await send<Pick<AgentsStore, 'boards' | 'apps'>>('POST', '', { roomIds });
-    const here = shared.map((board) => ({ ...board, id: turnedOn.find(({ roomId }) => roomId === board.roomId)?.id }));
-    // Sharing a board again gives it another room.
-    const listed = here.filter((board) => board.id || here.find(({ boardId }) => boardId === board.boardId) === board);
-    const elsewhere = turnedOn.filter(({ roomId }) => !roomId);
-    useAgentsStore.setState({ boards: [...listed, ...elsewhere], apps });
+    const { apps } = await send<Pick<AgentsStore, 'apps'>>('GET', '');
+    useAgentsStore.setState({ apps });
   });
 
 export const readLastChange = (roomId: string) =>
@@ -89,14 +73,23 @@ export const readLastChange = (roomId: string) =>
     useAgentsStore.setState({ lastChange: change });
   });
 
-export const saveBoard = ({ id, roomId, name }: AgentBoard, isOn: boolean, personName: string) =>
-  isOn ? send('POST', '/boards', { roomId, name, personName }) : send('DELETE', '/boards', { id });
+// Each share makes a new room, and an agent could pick the old one.
+export async function withdrawOldRooms() {
+  const { session } = useAccountStore.getState();
+  if (session.status !== 'signed-in') return [];
+  const { boards, oldRoomIds } = await sortOwnRooms(session.id);
+  if (oldRoomIds.length > 0) {
+    // Another person here may still have theirs to withdraw.
+    const { removedIds } = await send<{ removedIds: string[] }>('DELETE', '/boards', { roomIds: oldRoomIds });
+    await forgetDeletedRooms(removedIds);
+  }
+  return boards;
+}
 
-export const switchBoard = (board: AgentBoard, isOn: boolean, personName: string) =>
-  attempt(`“${board.name}” was not turned ${isOn ? 'on' : 'off'}`, async () => {
-    await saveBoard(board, isOn, personName);
-    await readAgents();
-  });
+export async function shareWithAgents(personName: string): Promise<void> {
+  const boards = await withdrawOldRooms();
+  if (boards.length > 0) await send('POST', '/boards', { boards, personName });
+}
 
 export const findMadeBoard = (id: string) => send<{ roomId: string; name: string }>('POST', '/open', { id });
 

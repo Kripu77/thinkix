@@ -7,10 +7,10 @@ import { BoardDoc } from '@thinkix/collaboration/board-doc';
 import { readAgentRequest } from '@/features/account/agent-request';
 import { GET as authGet, POST as authPost } from '@/app/api/auth/[...all]/route';
 import { GET as wellKnown } from '@/app/.well-known/[...path]/route';
-import { POST as status } from '@/app/api/agents/route';
+import { GET as status } from '@/app/api/agents/route';
 import { POST as openMade } from '@/app/api/agents/open/route';
 import { DELETE as disconnect } from '@/app/api/agents/apps/route';
-import { DELETE as turnOff, POST as turnOn } from '@/app/api/agents/boards/route';
+import { DELETE as withdraw, POST as shareAll } from '@/app/api/agents/boards/route';
 import { POST as readLastChange } from '@/app/api/agents/last-change/route';
 import { POST as undo } from '@/app/api/agents/undo/route';
 import { POST as mcp } from '@/app/api/mcp/route';
@@ -157,9 +157,9 @@ function openRoom(elements: BoardElement[]): { roomId: string; doc: BoardDoc } {
 
 async function share(cookie: string, elements: BoardElement[], name = 'Plan') {
   const room = openRoom(elements);
-  await turnOn(createRequest('/api/agents/boards', { roomId: room.roomId, name, personName: 'Quiet Otter' }, cookie));
-  const { boards } = await (await status(createRequest('/api/agents', { roomIds: [room.roomId] }, cookie))).json();
-  return { ...room, id: boards.find(({ roomId }: { roomId?: string }) => roomId === room.roomId).id as string };
+  await shareAll(createRequest('/api/agents/boards', { boards: [{ roomId: room.roomId, name }], personName: 'Quiet Otter' }, cookie));
+  const [{ id }] = await connectDatabase().select().from(agentBoards).where(eq(agentBoards.roomId, room.roomId));
+  return { ...room, id };
 }
 
 const idsOf = (doc: BoardDoc) => doc.read().map(({ id }) => id);
@@ -261,13 +261,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     });
   });
 
-  it('keeps an agent out of boards that are off, someone else’s, or not yet online', async () => {
+  it('keeps an agent out of boards that are withdrawn, someone else’s, or not yet online', async () => {
     const owner = await logIn();
     const theirs = await share(owner.cookie, [shape('secret')], 'Theirs');
     Object.assign(profile, { id: String(Math.floor(Math.random() * 1e12)), email: `${randomUUID()}@example.com` });
     const { cookie, token } = await logIn();
     const { call } = await connect(token);
-    expect((await call('read', { command: 'ls /' })).text).toContain('No boards are turned on');
+    expect((await call('read', { command: 'ls /' })).text).toContain('no shared boards yet');
 
     const own = await share(cookie, [shape('a')], 'Mine');
     for (const board of [theirs.id, theirs.roomId, 'Theirs']) {
@@ -279,7 +279,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     expect(offline.text).toContain('open it once');
     expect(offline.text).not.toContain(own.roomId);
 
-    await turnOff(Object.assign(createRequest('/api/agents/boards', { id: own.id }, cookie)));
+    const withdrawn = await withdraw(createRequest('/api/agents/boards', { roomIds: [own.roomId, theirs.roomId] }, cookie));
+    expect(await withdrawn.json()).toEqual({ removedIds: [own.roomId] });
+    expect((await (await connect(owner.token)).call('read', { command: 'ls /' })).text).toContain('Theirs');
     expect((await call('run', { board: own.id, command: 'rm a' })).isError).toBe(true);
   });
 
@@ -307,18 +309,20 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     const stranger = await logIn();
     expect((await openMade(createRequest('/api/agents/open', { id }, stranger.cookie))).status).toBe(404);
     expect((await openMade(createRequest('/api/agents/open', { id }))).status).toBe(401);
-    const { boards } = await (await status(createRequest('/api/agents', { roomIds: [roomId] }, stranger.cookie))).json();
-    expect(boards).toEqual([]);
+    expect((await (await connect(stranger.token)).call('read', { command: 'ls /' })).text).toContain('no shared boards yet');
   });
 
   it('stops a disconnected app at once, though its token still works', async () => {
     const { cookie, token, tokens } = await logIn();
-    const { apps } = await (await status(createRequest('/api/agents', { roomIds: [] }, cookie))).json();
+    const { apps } = await (await status(createRequest('/api/agents', undefined, cookie))).json();
     expect(apps).toEqual([expect.objectContaining({ id: APP_ID, name: 'Made-up App', canEdit: true })]);
     const { client } = await connect(token);
 
     await disconnect(createRequest('/api/agents/apps', { id: APP_ID }, cookie));
     await expect(client.listTools()).rejects.toThrow();
+    const { roomId } = openRoom([]);
+    await shareAll(createRequest('/api/agents/boards', { boards: [{ roomId, name: 'Later' }], personName: 'Sam' }, cookie));
+    expect(await connectDatabase().select().from(agentBoards).where(eq(agentBoards.roomId, roomId))).toEqual([]);
     const refreshed = await authPost(
       new Request(`${ORIGIN}/api/auth/oauth2/token`, {
         method: 'POST',
@@ -427,7 +431,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
   it('forgets everything when the account goes, and asks guests to sign in', async () => {
     const { cookie } = await logIn();
     await share(cookie, [shape('a')]);
-    expect((await status(createRequest('/api/agents', { roomIds: [] }))).status).toBe(401);
+    expect((await status(createRequest('/api/agents'))).status).toBe(401);
     const database = connectDatabase();
     const [{ id }] = await database.select().from(user).where(eq(user.email, profile.email));
     await database.delete(user).where(eq(user.id, id));
@@ -441,7 +445,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     const responses = [
       await mcp(createRequest('/api/mcp', {})),
       await wellKnown(createRequest('/.well-known/oauth-protected-resource/api/mcp')),
-      await status(createRequest('/api/agents', { roomIds: [] })),
+      await status(createRequest('/api/agents')),
     ];
     vi.stubEnv('MCP_OPEN', 'true');
     expect(responses.map((response) => response.status)).toEqual([404, 404, 404]);
