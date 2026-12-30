@@ -29,6 +29,20 @@ export const PRIVACY_TEXT = [
     ],
   },
   {
+    heading: 'When you add a link',
+    paragraphs: [
+      'Our server opens the page once to read its title and icon. That site sees our server, not you. We don’t keep the address or write it down. The title and icon are saved in your board.',
+      'Your browser contacts the site only when you open the link.',
+    ],
+  },
+  {
+    heading: 'When you play a YouTube video',
+    paragraphs: [
+      'Our server asks YouTube for the video’s title and picture, so YouTube sees our server, not you.',
+      'YouTube sees you only after you press play. Its player then runs on the board, gets your network address and may save things in your browser. YouTube’s terms (youtube.com/t/terms) and Google’s privacy policy apply.',
+    ],
+  },
+  {
     heading: 'When you ask the assistant',
     paragraphs: [
       'Your message, the chat so far, the parts of your board it needs, and your local date and time zone go to Anthropic, which writes the reply. Anthropic doesn’t train its models on them. It deletes them within 30 days at the latest, unless the law or a breach of its rules means it must keep them longer.',
@@ -102,4 +116,5 @@ export const SUBPROCESSORS = [
   { name: 'Stripe', gets: 'Your email address and payments for Pro', policy: 'https://stripe.com/privacy' },
   { name: 'Upstash', gets: 'Short-lived replies, usage counts, and an agent’s last change to a board for 24 hours', policy: 'https://upstash.com/trust/privacy.pdf' },
   { name: 'Vercel', gets: 'Every request to the site, with its network address', policy: 'https://vercel.com/legal/privacy-notice' },
+  { name: 'YouTube', gets: 'Your network address, browser and what you watch, only after you press play', policy: 'https://policies.google.com/privacy' },
 ];

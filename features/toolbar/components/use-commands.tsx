@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  ArrowSquareOutIcon,
   ChatCircleIcon,
   ExportIcon,
   EyeIcon,
@@ -10,6 +11,7 @@ import {
   LayoutIcon,
   LinkSimpleIcon,
   PaletteIcon,
+  PlayIcon,
   PresentationIcon,
   ScribbleIcon,
   SlideshowIcon,
@@ -20,7 +22,10 @@ import {
   UsersIcon,
 } from '@phosphor-icons/react';
 import { useBoard } from '@plait-board/react-board';
+import { getElementOfFocusedImage } from '@plait/common';
+import { Transforms, getSelectedElements } from '@plait/core';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
+import { applyTextMark, canHoldLink, getLink, getVideo } from '@thinkix/plait-utils';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
 import { LogoMark } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
@@ -29,9 +34,12 @@ import { toggleCursors, useCursorVisibility } from '@/features/collaboration/cur
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
 import { MermaidIcon } from '@/features/dialogs';
 import { setFrameListOpen, useIsFrameListOpen } from '@/features/frames/list/frame-list-store';
+import { openAddress, showLinkCard, showLinkField, showVideoCard, useLinkStore } from '@/features/links/link-store';
+import { enterPlayer, playVideo, stopVideo, useVideoStore } from '@/features/videos/video-store';
 import { usePresentAction } from '@/features/present';
 import { useBoardStore } from '@/features/storage';
-import { ALL_TOOLS, COMMAND_KEYS, DEFAULT_TOOL, SHAPE_DROPDOWN_ICON, SHAPE_TOOL_CONFIGS } from '@/shared/constants';
+import { ALL_TOOLS, COMMAND_KEYS, DEFAULT_TOOL, SHAPE_DROPDOWN_ICON, SHAPE_TOOL_CONFIGS, TEXT_MARKS } from '@/shared/constants';
+import { hasTextProperty } from './inline/utils';
 
 export const MAIN_GROUPS = ['Actions', 'Tools', 'View', 'File'] as const;
 export const PAGES = ['Shapes', 'Boards', 'Image formats', 'Themes'] as const;
@@ -84,14 +92,49 @@ export function useCommands(menu: MenuActions): Command[] {
   const present = usePresentAction();
   const currentTheme = getBoardThemeMode(board.theme);
 
+  const selected = getSelectedElements(board);
+  const picked = selected.length === 1 ? selected[0] : undefined;
+  const linkable = picked && canHoldLink(board, picked) ? picked : undefined;
+  const isLinkOpen = useLinkStore((store) => store.openId !== null);
+  const playingId = useVideoStore((store) => store.playing?.elementId);
+  const pictured = picked ?? getElementOfFocusedImage(board);
+  const video = pictured && getVideo(pictured) ? pictured : undefined;
+  const link = linkable && getLink(linkable, board);
+  const isPlayerNext = playingId !== undefined && (video ? video.id === playingId : !link);
+
   const commands: (Command | false | undefined)[] = [
     { id: 'palette', label: 'Search commands', keys: COMMAND_KEYS.palette, worksWhileTyping: true, run: menu.togglePalette },
     isCommenting && { id: 'escape', label: 'Stop commenting', keys: 'escape', run: stopCommenting },
     state.activeTool !== DEFAULT_TOOL && { id: 'escape', label: 'Put the tool down', keys: 'escape', run: () => setActiveTool(DEFAULT_TOOL) },
 
+    playingId !== undefined && !isLinkOpen && { id: 'escape', label: 'Stop the video', keys: 'escape', run: stopVideo },
+    selected.length > 0 && !isLinkOpen && { id: 'escape', label: 'Let go of the selection', keys: 'escape', run: () => Transforms.addSelectionWithTemporaryElements(board, []) },
+
     { id: 'ask', group: 'Actions', label: 'Ask Thinkix', icon: <LogoMark />, keys: COMMAND_KEYS.ask, keywords: 'ai chat', worksWhileTyping: true, run: toggleAgent },
     { id: 'comment', group: 'Actions', label: 'Comment', icon: <ChatCircleIcon />, keys: COMMAND_KEYS.comment, run: toggleCommenting },
     { id: 'present', group: 'Actions', label: present.isReady ? present.hint : present.label, icon: <PresentationIcon />, keys: COMMAND_KEYS.present, keywords: 'slides talk frames', run: present.run },
+    ...(hasTextProperty(board, selected) ? TEXT_MARKS : []).map(({ mark, label, icon: Icon, keys }): Command => ({
+      id: mark,
+      group: 'Actions',
+      label,
+      icon: <Icon />,
+      keys,
+      keywords: 'text format',
+      run: () => applyTextMark(board, mark),
+    })),
+    linkable && {
+      id: 'link',
+      group: 'Actions',
+      label: link ? 'Show the link' : 'Add a link',
+      icon: <LinkSimpleIcon />,
+      keys: COMMAND_KEYS.link,
+      keywords: 'url address website',
+      run: () => (link ? showLinkCard : showLinkField)(linkable.id),
+    },
+    !linkable && video && { id: 'link', group: 'Actions', label: 'Show the video’s link', icon: <LinkSimpleIcon />, keys: COMMAND_KEYS.link, keywords: 'url address youtube', run: () => showVideoCard(video.id) },
+    isPlayerNext && { id: 'enter-video', group: 'Actions', label: 'Move into the video', icon: <PlayIcon />, keys: COMMAND_KEYS.openLink, keywords: 'youtube controls', run: enterPlayer },
+    video && !isPlayerNext && { id: 'play-video', group: 'Actions', label: 'Play the video', icon: <PlayIcon />, keys: COMMAND_KEYS.openLink, keywords: 'youtube watch', run: () => playVideo(video) },
+    link && { id: 'open-link', group: 'Actions', label: 'Open the link', icon: <ArrowSquareOutIcon />, keys: COMMAND_KEYS.openLink, keywords: 'url website', run: () => openAddress(link.url) },
     { id: 'boards', group: 'Actions', label: 'Switch board…', icon: <SquaresFourIcon />, keys: COMMAND_KEYS.boards, run: () => menu.openPage('Boards') },
     { id: 'templates', group: 'Actions', label: 'Templates', icon: <LayoutIcon />, keys: COMMAND_KEYS.templates, keywords: 'gallery example', run: menu.openTemplates },
     menu.startSharing && { id: 'share', group: 'Actions', label: 'Start collaborating', icon: <UsersIcon />, keys: COMMAND_KEYS.share, keywords: 'share invite', run: menu.startSharing },

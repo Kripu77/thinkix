@@ -15,7 +15,7 @@ import {
 } from '@plait/core';
 import { isHitImage, MindElement, MindTransforms, type ImageData } from '@plait/mind';
 import { DrawTransforms } from '@plait/draw';
-import { toBoardPoint } from '@thinkix/plait-utils';
+import { getVideo, toBoardPoint } from '@thinkix/plait-utils';
 import posthog from 'posthog-js';
 
 const STANDARD_IMAGE_WIDTH = 400;
@@ -142,7 +142,7 @@ export function addImageInteractions(board: PlaitBoard): PlaitBoard {
         MindElement.hasImage(hitTarget) &&
         isHitImage(board, hitTarget as MindElement<ImageData>, point);
 
-      if (isImageHit && focusedNode === hitTarget) {
+      if (isImageHit && focusedNode === hitTarget && !getVideo(hitTarget)) {
         showFullscreenImage(hitTarget.data.image.url);
       }
     }
