@@ -16,13 +16,15 @@ import {
 } from 'slate-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { isKeyHotkey } from 'is-hotkey';
-import type { TextMark } from '@thinkix/plait-utils';
+import { getWords, isIconUrl, isLinkLeaf, readAddress, type TextMark } from '@thinkix/plait-utils';
 import { ICON_FONT } from '@thinkix/shared';
 import { TEXT_MARKS } from '@/shared/constants';
 import { isShortcut } from '../utils/keyboard';
+import { keepLink, rememberLink } from './keep-link';
 import { renderComponent } from './render-component';
 
 const DEFAULT_CHINESE_TEXT = '文本';
+const LINK_AREA = 'pointer-coarse:-m-2.5 pointer-coarse:p-2.5';
 
 export function getTextString(text: SlateElement): string {
   return text.children.map((child) => ('text' in child && child.text) || '').join('');
@@ -80,8 +82,16 @@ const Leaf: React.FC<RenderLeafProps> = ({ children, leaf, attributes }) => {
     }
   }
 
+  if (isLinkLeaf(leaf)) {
+    style.cursor = 'pointer';
+    if (isIconUrl(leaf.src)) {
+      style.color = 'transparent';
+      style.background = `url("${leaf.src}") content-box 0 50% / 1em 1em no-repeat`;
+    }
+  }
+
   return (
-    <span style={style} {...attributes}>
+    <span className={isLinkLeaf(leaf) ? LINK_AREA : undefined} data-link={isLinkLeaf(leaf) || undefined} style={style} {...attributes}>
       {children}
     </span>
   );
@@ -110,7 +120,11 @@ const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
   const { board, text, readonly, onChange, onComposition, afterInit } = props;
 
   const [initialValue] = useState<Descendant[]>(() => [normalizeTextValue(text)]);
-  const [editor] = useState(() => withHistory(withSlateReact(createEditor())));
+  const [editor] = useState(() => {
+    const created = withHistory(keepLink(withSlateReact(createEditor())));
+    rememberLink(created, text);
+    return created;
+  });
   const boardText = useRef<SlateElement | null>(null);
 
   useEffect(() => {
@@ -123,8 +137,11 @@ const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
       return;
     }
     boardText.current = normalizedText;
+    rememberLink(editor, normalizedText);
+    const isWriting = editor.selection !== null;
     Transforms.removeNodes(editor, { at: [0] });
     Transforms.insertNodes(editor, normalizedText, { at: [0] });
+    if (isWriting) Transforms.select(editor, Editor.end(editor, [0]));
   }, [text, editor]);
 
   useEffect(() => {
@@ -145,6 +162,14 @@ const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
 
   const handleComposition: React.CompositionEventHandler = (event) => {
     onComposition?.(event as unknown as CompositionEvent);
+  };
+
+  const handlePaste: React.ClipboardEventHandler = (event) => {
+    const pasted = event.clipboardData.getData('text/plain');
+    const picked = editor.selection ? Editor.string(editor, editor.selection) : '';
+    if (!readAddress(pasted) || picked !== getWords(editor.children[0] as SlateElement)) return;
+    event.preventDefault();
+    board.insertFragment({ text: pasted }, [0, 0]);
   };
 
   const onKeyDown: React.KeyboardEventHandler = (event) => {
@@ -184,6 +209,7 @@ const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
         onCompositionUpdate={handleComposition}
         onCompositionEnd={handleComposition}
         onKeyDown={onKeyDown}
+        onPaste={handlePaste}
       />
     </Slate>
   );

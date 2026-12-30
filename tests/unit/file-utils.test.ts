@@ -8,7 +8,8 @@ import {
   serializeBoard,
 } from '@thinkix/file-utils';
 
-const element = { id: 'a', type: 'geometry', points: [[0, 0], [10, 10]] };
+const linked = { children: [{ url: 'https://example.com/', src: 'data:image/png;base64,AAAA', text: '\ue288\u2002' }, { text: 'Hi' }] };
+const element = { id: 'a', type: 'geometry', points: [[0, 0], [10, 10]], text: linked };
 const board = {
   children: [element],
   viewport: { zoom: 1 },
