@@ -156,7 +156,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
           width={agentWidth}
         />
       </div>
-      {currentBoard && <AgentsDialog boardName={currentBoard.name} onShare={onShare} roomId={roomId} />}
+      {currentBoard && <AgentsDialog onShare={onShare} roomId={roomId} />}
       <Toaster />
     </div>
   );

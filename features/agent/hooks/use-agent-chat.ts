@@ -26,6 +26,7 @@ import {
   type Chat,
   type ToolRun,
 } from '@thinkix/storage';
+import { withdrawFromAgents } from '@/features/connected-agents';
 import { saveCanvas } from '@/features/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { focusAndRevealElements } from '@/features/board/utils';
@@ -208,6 +209,7 @@ export function useAgentChat() {
       const previousBoard = boardRef.current;
       const previousBoardId = currentBoardRef.current?.id ?? null;
 
+      await withdrawFromAgents(targetBoard.id).catch(console.error);
       const nextActiveBoard = await store.deleteBoard(targetBoard.id);
 
       if (!isDeletingCurrent || !nextActiveBoard) {

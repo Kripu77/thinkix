@@ -7,7 +7,7 @@ export interface AgentRequest {
   signed: string;
   clientId: string;
   scopes: string[];
-  canAskToEdit: boolean;
+  canEdit: boolean;
   idSite?: string;
   returnsTo: string;
   isLocal: boolean;
@@ -25,7 +25,7 @@ export function describeRequest(search: string): AgentRequest | undefined {
     signed,
     clientId,
     scopes,
-    canAskToEdit: scopes.includes(EDIT_SCOPE),
+    canEdit: scopes.includes(EDIT_SCOPE),
     idSite: URL.canParse(clientId) ? new URL(clientId).host : undefined,
     returnsTo: host || protocol.replace(':', ''),
     isLocal: LOCAL_HOSTS.includes(hostname),
@@ -39,14 +39,11 @@ export async function readAppName(clientId: string): Promise<string> {
   return name?.trim() || 'An agent';
 }
 
-export type Answer = 'read' | 'edit' | 'refuse';
-
-export async function sendAnswer({ signed, scopes }: AgentRequest, answer: Answer): Promise<string> {
-  const granted = answer === 'read' ? scopes.filter((scope) => scope !== EDIT_SCOPE) : scopes;
+export async function sendAnswer({ signed, scopes }: AgentRequest, accept: boolean): Promise<string> {
   const response = await fetch('/api/auth/oauth2/consent', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ accept: answer !== 'refuse', scope: granted.join(' '), oauth_query: signed }),
+    body: JSON.stringify({ accept, scope: scopes.join(' '), oauth_query: signed }),
   });
   if (!response.ok) throw new Error('The answer was not taken.');
   const { url }: { url: string } = await response.json();

@@ -1,24 +1,26 @@
 import { z } from 'zod';
 import { roomIdSchema } from '../../collaboration/room-id';
-import { turnOffBoard, turnOnBoard } from '../agent-boards';
+import { MAX_BOARDS, shareBoards, withdrawRooms } from '../agent-boards';
 import { answer, readBody, requireUserId } from '../answer';
+import { listConnectedApps } from '../connected-apps';
 import { boardNameSchema, personNameSchema } from '../names';
 
-const boardSchema = z.object({
-  roomId: roomIdSchema,
-  name: boardNameSchema,
+const boardsSchema = z.object({
+  boards: z.array(z.object({ roomId: roomIdSchema, name: boardNameSchema })).transform((boards) => boards.slice(0, MAX_BOARDS)),
   personName: personNameSchema,
 });
 
 export const POST = (request: Request) =>
   answer(async () => {
     const userId = await requireUserId(request);
-    await turnOnBoard({ userId, ...(await readBody(request, boardSchema)) });
+    const { boards, personName } = await readBody(request, boardsSchema);
+    const agents = await listConnectedApps(userId);
+    if (agents.length > 0) await shareBoards(userId, personName, boards);
   });
 
 export const DELETE = (request: Request) =>
   answer(async () => {
     const userId = await requireUserId(request);
-    const { id } = await readBody(request, z.object({ id: z.string() }));
-    await turnOffBoard(userId, id);
+    const { roomIds } = await readBody(request, z.object({ roomIds: z.array(roomIdSchema) }));
+    await withdrawRooms(userId, roomIds);
   });

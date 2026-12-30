@@ -17,4 +17,4 @@ export const AgentNotices = (props: ComponentProps<typeof LazyNotices>) => useAr
 export const ConnectedApps = () => useAreAgentsOpen() && <LazyApps />;
 
 export { useAreAgentsOpen } from './agents-open';
-export { openAgents } from './agents-store';
+export { openAgents, withdrawFromAgents } from './agents-store';

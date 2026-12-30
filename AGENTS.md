@@ -28,14 +28,14 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/allowance` | Each person's monthly usage limit. Ledger rows are never edited: a correction is a new row. |
 | `app/api/plan` | Who has paid, through GitHub Sponsors or Stripe, plus Stripe's checkout and billing page. A Stripe event only says which subscription to fetch: what Stripe says now is what gets saved. `findPro` is the only answer to "is this person Pro?", and says no until `PRO_OPEN` is on. |
 | `app/api/mcp` | The MCP server for people's own agents: `read`, `draw` and `run`. Closed until `MCP_OPEN` is on. It never calls Anthropic and never shows a room id, because a room id opens the board. |
-| `app/api/agents` | Which boards and agents a person has turned on, and every change an agent makes: lock, load, change, keep a copy, save the difference. `place.ts` is the only file that reaches Liveblocks. A board an agent makes opens at `/open/<id>`, for its owner only. |
+| `app/api/agents` | Which boards a person's agents can use, and every change an agent makes: lock, load, change, keep a copy, save the difference. `place.ts` is the only file that reaches Liveblocks. A board an agent makes opens at `/open/<id>`, for its owner only. |
 | `app/api/webhooks` | Signed events from outside. Each is saved once, with the change it caused. |
 | `app/api/auth` | Sign-in with Better Auth. `readPerson` says who a request belongs to: an account, or the visitor cookie. |
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
 | `features/board` | `BoardCanvas`, the Plait plugins, grid, insertion helpers. |
 | `features/agent` | Assistant pane and the board commands Claude calls (`tools/commands`). |
 | `features/collaboration` | Room, invite and status UI. `useRoomSession`: the `?room=` parameter alone decides whether a tab collaborates. |
-| `features/connected-agents` | The “Connect an agent” dialog, the consent page where boards are picked, `/open/<id>`, connected agents and the notice with Undo. `features/agent` is our own assistant. |
+| `features/connected-agents` | The “Connect an agent” dialog, the consent page, `/open/<id>`, connected agents and the notice with Undo. `features/agent` is our own assistant. |
 | `features/frames` | The frame plugin, its actions, and the frame list. |
 | `features/present` | Present mode: the talk's state, bar and camera moves. |
 | `features/comments` | Pins, threads and the comment list, on shared and unshared boards. |

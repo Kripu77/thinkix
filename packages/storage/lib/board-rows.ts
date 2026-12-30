@@ -44,24 +44,28 @@ export async function findRooms(boardId: string): Promise<MetadataDto[]> {
   return metadata.filter(({ key, value }) => value === boardId && key.startsWith(ROOM_KEY_PREFIX));
 }
 
-export interface SharedBoard {
-  boardId: string;
-  roomId: string;
-  name: string;
-  isJoined?: true;
+interface OwnRooms {
+  boards: { roomId: string; name: string }[];
+  oldRoomIds: string[];
 }
 
-export async function listSharedBoards(): Promise<SharedBoard[]> {
+const toRoomId = ({ key }: MetadataDto) => key.slice(ROOM_KEY_PREFIX.length);
+
+export async function sortOwnRooms(): Promise<OwnRooms> {
   const [boards, metadata] = await Promise.all([db.boards.toArray(), db.metadata.toArray()]);
-  return metadata
-    .filter(({ key, isDetached }) => key.startsWith(ROOM_KEY_PREFIX) && !isDetached)
-    .sort((a, b) => (b.openedAt ?? 0) - (a.openedAt ?? 0))
-    .flatMap(({ key, value, isJoined }) =>
-      boards
-        .filter(({ id }) => id === value)
-        .map(({ id, name }) => ({ boardId: id, roomId: key.slice(ROOM_KEY_PREFIX.length), name, isJoined })),
-    );
+  const names = new Map(boards.map(({ id, name }) => [id, name]));
+  const own = metadata
+    .filter(({ key, isJoined }) => key.startsWith(ROOM_KEY_PREFIX) && !isJoined)
+    .sort((a, b) => (b.openedAt ?? 0) - (a.openedAt ?? 0));
+  const attached = own.filter(({ value, isDetached }) => names.has(value) && !isDetached);
+  const newest = attached.filter((room) => attached.find(({ value }) => value === room.value) === room);
+  return {
+    boards: newest.map((room) => ({ roomId: toRoomId(room), name: names.get(room.value)! })),
+    oldRoomIds: own.filter((room) => !newest.includes(room)).map(toRoomId),
+  };
 }
+
+export const listRoomIds = async (boardId: string) => (await findRooms(boardId)).map(toRoomId);
 
 export async function detachRooms(boardId: string, exceptKey?: string): Promise<void> {
   const closed = (await findRooms(boardId)).filter(

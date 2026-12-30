@@ -1,4 +1,4 @@
-export { listSharedBoards } from './board-rows';
+export { listRoomIds, sortOwnRooms } from './board-rows';
 export { getRoomDatabaseName, loadBoards, useBoardStore } from './use-board-store';
 export type { Board, BoardMetadata, SaveStatus } from './use-board-store';
 export {

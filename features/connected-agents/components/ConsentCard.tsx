@@ -1,14 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { CaretDownIcon, ChalkboardIcon, EyeIcon, LockSimpleIcon, PencilSimpleIcon, PlugIcon, PlusIcon, WarningIcon, type Icon } from '@phosphor-icons/react';
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { EyeIcon, LockSimpleIcon, PencilSimpleIcon, PlugIcon, PlusIcon, WarningIcon, type Icon } from '@phosphor-icons/react';
 import { getOrCreateName } from '@thinkix/collaboration/user-identity';
-import { Button, Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger, Switch, toast } from '@thinkix/ui';
+import { Button } from '@thinkix/ui';
 import { LogoMark } from '@thinkix/ui/components/ui/loading-logo';
 import { useAccountName, useSession } from '@/features/account';
-import { readAgents, saveBoard, useAgentsStore, type AgentBoard } from '../agents-store';
-import { describeRequest, readAppName, sendAnswer, type AgentRequest, type Answer } from '../consent';
-import { nameBoards } from '../words';
+import { shareWithAgents } from '../agents-store';
+import { describeRequest, readAppName, sendAnswer, type AgentRequest } from '../consent';
 import { AppIcon, findApp } from './AppIcon';
 import { Note, PageCard } from './PageCard';
 
@@ -28,66 +27,27 @@ const Ability = ({ Icon, children }: { Icon: Icon; children: ReactNode }) => (
   </li>
 );
 
-const Choice = ({ Icon, name, children }: { Icon: Icon; name: string; children: ReactNode }) => (
-  <label className="flex cursor-pointer items-center gap-3 rounded-md px-2 py-2 transition-colors duration-150 hover:bg-accent">
-    <Icon className="size-4 shrink-0 text-muted-foreground" />
-    <span className="min-w-0 flex-1 truncate">{name}</span>
-    {children}
-  </label>
-);
-
-// Someone else's link could open a board that misleads the agent.
-function suggestBoards(): Set<AgentBoard> {
-  const { boards } = useAgentsStore.getState();
-  return new Set(boards.some(({ id }) => id) ? [] : boards.filter(({ isJoined }) => !isJoined).slice(0, 1));
-}
-
 function RequestCard({ request, email }: { request: AgentRequest; email: string }) {
-  const boards = useAgentsStore((state) => state.boards);
+  const { canEdit } = request;
   const personName = useAccountName();
   const [appName, setAppName] = useState<string>();
-  const [canEdit, setCanEdit] = useState(request.canAskToEdit);
-  const [changed, setChanged] = useState(new Set<AgentBoard>());
-  const [boardsState, setBoardsState] = useState<'reading' | 'read' | 'failed'>('reading');
   const [state, setState] = useState<'asking' | 'sending' | 'done' | 'failed'>('asking');
-
-  const showBoards = useCallback((isRead: boolean) => {
-    setChanged(suggestBoards());
-    setBoardsState(isRead ? 'read' : 'failed');
-  }, []);
-  const readBoards = () => readAgents().then(showBoards);
-
-  useEffect(() => void readAgents().then(showBoards), [showBoards]);
 
   useEffect(() => {
     readAppName(request.clientId).then(setAppName, () => setState('failed'));
   }, [request.clientId]);
 
-  const isIncluded = (board: AgentBoard) => Boolean(board.id) !== changed.has(board);
-  const toggle = (board: AgentBoard) => setChanged(changed.symmetricDifference(new Set([board])));
-
-  const answer = async (picked: Answer) => {
+  const answer = async (isAllowed: boolean) => {
     setState('sending');
     try {
-      const url = await sendAnswer(request, picked);
+      const url = await sendAnswer(request, isAllowed);
+      // Opening a shared board tries again.
+      if (isAllowed) await shareWithAgents(getOrCreateName(personName)).catch(console.error);
       setState('done');
       location.assign(url);
     } catch {
       setState('failed');
     }
-  };
-
-  const connect = async () => {
-    setState('sending');
-    try {
-      for (const board of changed) await saveBoard(board, !board.id, getOrCreateName(personName));
-    } catch (error) {
-      toast.error('Your boards were not saved', { description: error instanceof Error ? error.message : 'Try again.' });
-      await readBoards();
-      setState('asking');
-      return;
-    }
-    await answer(canEdit ? 'edit' : 'read');
   };
 
   if (state === 'failed') {
@@ -104,18 +64,8 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
       </PageCard>
     );
   }
-  if (boardsState === 'failed') {
-    return (
-      <PageCard title="Your boards could not be read">
-        <Button onClick={() => void readBoards()} size="lg">
-          Try again
-        </Button>
-      </PageCard>
-    );
-  }
-  if (!appName || boardsState === 'reading') return <PageCard title="Connect an agent"><Note>Checking the agent…</Note></PageCard>;
+  if (!appName) return <PageCard title="Connect an agent"><Note>Checking the agent…</Note></PageCard>;
 
-  const included = boards.filter(isIncluded);
   const knownApp = findApp(request.clientId);
   return (
     <PageCard
@@ -139,40 +89,17 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
         </p>
       )}
       <ul className="grid gap-2.5 text-sm">
-        {included.length > 0 && (
-          <Ability Icon={canEdit ? PencilSimpleIcon : EyeIcon}>
-            {canEdit ? 'Draw on and change' : 'Look at'} <strong className="font-semibold">{nameBoards(included)}</strong>
-          </Ability>
-        )}
-        {canEdit && <Ability Icon={PlusIcon}>Make new boards for you</Ability>}
-        <Ability Icon={LockSimpleIcon}>
-          {included.length > 0 || canEdit ? 'It can’t see your other boards' : 'It can’t see any of your boards yet'}
+        <Ability Icon={canEdit ? PencilSimpleIcon : EyeIcon}>
+          {canEdit ? 'Read and change' : 'Read'} every board you share, now or later
         </Ability>
+        {canEdit && <Ability Icon={PlusIcon}>Make new boards for you</Ability>}
+        <Ability Icon={LockSimpleIcon}>It can’t see boards that are only in your browser, or boards other people shared with you</Ability>
       </ul>
-      <Collapsible className="text-sm">
-        <CollapsibleTrigger className="group flex items-center gap-1.5 rounded-md text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-          Change this
-          <CaretDownIcon className="size-3.5 transition-transform duration-150 group-data-[state=open]:rotate-180" />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="mt-3 grid max-h-56 overflow-y-auto rounded-lg border p-1">
-          {request.canAskToEdit && (
-            <Choice Icon={PencilSimpleIcon} name="Let it draw and make changes">
-              <Switch checked={canEdit} onCheckedChange={setCanEdit} />
-            </Choice>
-          )}
-          {boards.map((board) => (
-            <Choice Icon={ChalkboardIcon} key={board.roomId ?? board.id} name={board.name}>
-              <Checkbox checked={isIncluded(board)} onCheckedChange={() => toggle(board)} />
-            </Choice>
-          ))}
-          <p className="px-2 py-2 text-muted-foreground">Only shared boards are listed. All your connected agents use the same ones.</p>
-        </CollapsibleContent>
-      </Collapsible>
       <div className="grid gap-2">
-        <Button disabled={state === 'sending'} onClick={() => void connect()} size="lg">
+        <Button disabled={state === 'sending'} onClick={() => void answer(true)} size="lg">
           Connect
         </Button>
-        <Button disabled={state === 'sending'} onClick={() => void answer('refuse')} size="lg" variant="ghost">
+        <Button disabled={state === 'sending'} onClick={() => void answer(false)} size="lg" variant="ghost">
           Cancel
         </Button>
       </div>

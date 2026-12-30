@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { and, asc, count, eq } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { agentBoards } from '../db/agent-schema';
 import { user } from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
@@ -7,7 +7,7 @@ import { boardNameSchema, personNameSchema } from './names';
 import { createRoom } from './place';
 import { AgentRefusal } from './refusal';
 
-const MAX_BOARDS = 100;
+export const MAX_BOARDS = 100;
 
 export type AgentBoard = typeof agentBoards.$inferSelect;
 
@@ -19,32 +19,39 @@ export const listAgentBoards = (userId: string): Promise<AgentBoard[]> =>
     .orderBy(asc(agentBoards.createdAt))
     .limit(MAX_BOARDS);
 
-async function refuseWhenFull(userId: string): Promise<void> {
-  const [{ total }] = await connectDatabase()
-    .select({ total: count() })
-    .from(agentBoards)
-    .where(eq(agentBoards.userId, userId));
-  if (total >= MAX_BOARDS) throw new AgentRefusal(`Agents can use up to ${MAX_BOARDS} boards. Turn one off first.`, 409);
+type NewBoard = Pick<AgentBoard, 'roomId' | 'name'>;
+
+async function saveBoards(userId: string, personName: string, boards: NewBoard[]) {
+  if (boards.length === 0) return [];
+  return connectDatabase()
+    .insert(agentBoards)
+    .values(boards.map(({ roomId, name }) => ({ id: randomBytes(6).toString('hex'), userId, roomId, name, personName })))
+    .onConflictDoUpdate({
+      target: [agentBoards.userId, agentBoards.roomId],
+      set: { name: sql`excluded.name`, personName },
+    })
+    .returning({ id: agentBoards.id });
 }
 
 export async function makeBoard(userId: string, name: string): Promise<string> {
-  await refuseWhenFull(userId);
+  const boards = await listAgentBoards(userId);
+  if (boards.length >= MAX_BOARDS) throw new AgentRefusal(`Agents can use up to ${MAX_BOARDS} boards.`, 409);
   const [person] = await connectDatabase().select({ name: user.name }).from(user).where(eq(user.id, userId));
   const roomId = await createRoom();
-  return turnOnBoard({ userId, roomId, name: boardNameSchema.parse(name), personName: personNameSchema.parse(person.name) });
+  const [{ id }] = await saveBoards(userId, personNameSchema.parse(person.name), [{ roomId, name: boardNameSchema.parse(name) }]);
+  return id;
 }
 
-export async function turnOnBoard(board: Pick<AgentBoard, 'userId' | 'roomId' | 'name' | 'personName'>): Promise<string> {
-  await refuseWhenFull(board.userId);
-  const [{ id }] = await connectDatabase()
-    .insert(agentBoards)
-    .values({ id: randomBytes(6).toString('hex'), ...board })
-    .onConflictDoUpdate({
-      target: [agentBoards.userId, agentBoards.roomId],
-      set: { name: board.name, personName: board.personName },
-    })
-    .returning({ id: agentBoards.id });
-  return id;
+export async function shareBoards(userId: string, personName: string, boards: NewBoard[]): Promise<void> {
+  const known = new Set((await listAgentBoards(userId)).map(({ roomId }) => roomId));
+  const added = boards.filter(({ roomId }) => !known.has(roomId)).slice(0, MAX_BOARDS - known.size);
+  await saveBoards(userId, personName, [...boards.filter(({ roomId }) => known.has(roomId)), ...added]);
+}
+
+export async function withdrawRooms(userId: string, roomIds: string[]): Promise<void> {
+  await connectDatabase()
+    .delete(agentBoards)
+    .where(and(eq(agentBoards.userId, userId), inArray(agentBoards.roomId, roomIds)));
 }
 
 export async function findAgentBoard(userId: string, id: string): Promise<Pick<AgentBoard, 'roomId' | 'name'>> {
@@ -52,12 +59,6 @@ export async function findAgentBoard(userId: string, id: string): Promise<Pick<A
     .select({ roomId: agentBoards.roomId, name: agentBoards.name })
     .from(agentBoards)
     .where(and(eq(agentBoards.userId, userId), eq(agentBoards.id, id)));
-  if (!board) throw new AgentRefusal('This board isn’t yours, or it was turned off for your agents.', 404);
+  if (!board) throw new AgentRefusal('This board isn’t yours, or your agents can’t use it any more.', 404);
   return board;
-}
-
-export async function turnOffBoard(userId: string, id: string): Promise<void> {
-  await connectDatabase()
-    .delete(agentBoards)
-    .where(and(eq(agentBoards.userId, userId), eq(agentBoards.id, id)));
 }
