@@ -3,7 +3,7 @@ import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { agentBoards } from '../db/agent-schema';
 import { user } from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
-import { boardNameSchema, personNameSchema } from './names';
+import { personNameSchema } from './names';
 import { createRoom } from './place';
 import { AgentRefusal } from './refusal';
 
@@ -33,12 +33,12 @@ async function saveBoards(userId: string, personName: string, boards: NewBoard[]
     .returning({ id: agentBoards.id });
 }
 
-export async function makeBoard(userId: string, name: string): Promise<string> {
+export async function makeSharedBoard(userId: string, name: string): Promise<string> {
   const boards = await listAgentBoards(userId);
   if (boards.length >= MAX_BOARDS) throw new AgentRefusal(`Agents can use up to ${MAX_BOARDS} boards.`, 409);
   const [person] = await connectDatabase().select({ name: user.name }).from(user).where(eq(user.id, userId));
   const roomId = await createRoom();
-  const [{ id }] = await saveBoards(userId, personNameSchema.parse(person.name), [{ roomId, name: boardNameSchema.parse(name) }]);
+  const [{ id }] = await saveBoards(userId, personNameSchema.parse(person.name), [{ roomId, name }]);
   return id;
 }
 
@@ -54,13 +54,4 @@ export async function withdrawRooms(userId: string, roomIds: string[]): Promise<
     .where(and(eq(agentBoards.userId, userId), inArray(agentBoards.roomId, roomIds)))
     .returning({ roomId: agentBoards.roomId });
   return removed.map(({ roomId }) => roomId);
-}
-
-export async function findAgentBoard(userId: string, id: string): Promise<Pick<AgentBoard, 'roomId' | 'name'>> {
-  const [board] = await connectDatabase()
-    .select({ roomId: agentBoards.roomId, name: agentBoards.name })
-    .from(agentBoards)
-    .where(and(eq(agentBoards.userId, userId), eq(agentBoards.id, id)));
-  if (!board) throw new AgentRefusal('This board isn’t yours, or your agents can’t use it any more.', 404);
-  return board;
 }

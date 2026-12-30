@@ -38,9 +38,9 @@ export function openBoard(doc: BoardDoc): PlaitBoard {
   return Object.assign(createServerBoard(doc.read()), { theme: doc.theme ?? undefined });
 }
 
-async function saveTo(place: Place, doc: BoardDoc, elements: BoardElement[]): Promise<void> {
+async function saveTo(place: Place, doc: BoardDoc, write: () => void): Promise<void> {
   const known = Y.encodeStateVector(doc.ydoc);
-  doc.write(elements);
+  write();
   await place.save(Y.encodeStateAsUpdate(doc.ydoc, known));
 }
 
@@ -85,7 +85,7 @@ export async function changeBoard(place: Place, author: Author, change: Change):
     // Browsers need the ids first, or a drawing shows before it plays in.
     await place.announceDrawing(items.filter((item) => !item.before).map(({ id }) => id));
     try {
-      await saveTo(place, doc, after);
+      await saveTo(place, doc, () => doc.write(after));
     } catch (error) {
       if (error instanceof SaveRefused) await putBackChange(redis, place, previous);
       throw error;
@@ -99,6 +99,14 @@ export async function changeBoard(place: Place, author: Author, change: Change):
   });
 }
 
+export const renameBoard = (place: Place, name: string): Promise<void> =>
+  withLock(requireRedis(), place, async () => {
+    const doc = await place.load();
+    await saveTo(place, doc, () => {
+      doc.name = name;
+    });
+  });
+
 export async function undoLastChange(place: Place, changeId: string): Promise<{ skippedCount: number }> {
   const redis = requireRedis();
   return withLock(redis, place, async () => {
@@ -107,7 +115,7 @@ export async function undoLastChange(place: Place, changeId: string): Promise<{ 
     const doc = await place.load();
     doc.markShown(doc.read(), doc.theme ?? undefined);
     const { elements, skippedCount } = revert(doc.shown.elements, change);
-    await saveTo(place, doc, elements);
+    await saveTo(place, doc, () => doc.write(elements));
     await dropChange(redis, place).catch((error: unknown) => logFailure('forget', error));
     return { skippedCount };
   });
