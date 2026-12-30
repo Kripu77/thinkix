@@ -1,6 +1,7 @@
-import { listRoomIds, sortOwnRooms } from '@thinkix/storage';
+import { forgetDeletedRooms, sortOwnRooms } from '@thinkix/storage';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
+import { useAccountStore } from '@/features/account/account-store';
 import { describeChange, describeUndo } from './words';
 
 const CHANGE_TOAST = 'agent-change';
@@ -73,15 +74,18 @@ export const readLastChange = (roomId: string) =>
   });
 
 // Each share makes a new room, and an agent could pick the old one.
-export async function shareWithAgents(personName: string): Promise<void> {
-  const { boards, oldRoomIds } = await sortOwnRooms();
+export async function withdrawOldRooms() {
+  const { session } = useAccountStore.getState();
+  if (session.status !== 'signed-in') return [];
+  const { boards, oldRoomIds } = await sortOwnRooms(session.id);
   if (oldRoomIds.length > 0) await send('DELETE', '/boards', { roomIds: oldRoomIds });
-  if (boards.length > 0) await send('POST', '/boards', { boards, personName });
+  await forgetDeletedRooms(oldRoomIds);
+  return boards;
 }
 
-export async function withdrawFromAgents(boardId: string): Promise<void> {
-  const roomIds = await listRoomIds(boardId);
-  if (roomIds.length > 0) await send('DELETE', '/boards', { roomIds });
+export async function shareWithAgents(personName: string): Promise<void> {
+  const boards = await withdrawOldRooms();
+  if (boards.length > 0) await send('POST', '/boards', { boards, personName });
 }
 
 export const findMadeBoard = (id: string) => send<{ roomId: string; name: string }>('POST', '/open', { id });

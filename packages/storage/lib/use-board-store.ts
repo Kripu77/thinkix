@@ -9,6 +9,7 @@ import {
   detachRooms,
   findRooms,
   getRoomDatabaseName,
+  rememberDeletedRooms,
   removeBoardRows,
   roomKey,
   type Board,
@@ -238,6 +239,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     const links = await db.transaction('rw', BOARD_TABLES, async () => {
       const mark = await db.syncMarks.get(id);
       const roomLinks = await removeBoardRows(id);
+      await rememberDeletedRooms(roomLinks);
       if (mark && mark.accountId === (await readSyncAccount())) await db.syncMarks.put({ ...mark, isDeleted: true });
       return roomLinks;
     });

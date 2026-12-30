@@ -14,6 +14,7 @@ export interface Board {
 }
 
 export const ROOM_KEY_PREFIX = 'room:';
+const DELETED_ROOM_PREFIX = 'deleted-room:';
 export const getRoomDatabaseName = (roomId: string) => `thinkix-room-${roomId}`;
 export const roomKey = (roomId: string) => ROOM_KEY_PREFIX + roomId;
 
@@ -51,9 +52,12 @@ interface OwnRooms {
 
 const toRoomId = ({ key }: MetadataDto) => key.slice(ROOM_KEY_PREFIX.length);
 
-export async function sortOwnRooms(): Promise<OwnRooms> {
-  const [boards, metadata] = await Promise.all([db.boards.toArray(), db.metadata.toArray()]);
+export async function sortOwnRooms(accountId: string): Promise<OwnRooms> {
+  const [rows, metadata, marks] = await Promise.all([db.boards.toArray(), db.metadata.toArray(), db.syncMarks.toArray()]);
+  const owners = new Map(marks.map((mark) => [mark.boardId, mark.accountId]));
+  const boards = rows.filter(({ id, ownerId = owners.get(id) ?? accountId }) => ownerId === accountId);
   const names = new Map(boards.map(({ id, name }) => [id, name]));
+  const deleted = metadata.filter(({ key }) => key.startsWith(DELETED_ROOM_PREFIX)).map(({ key }) => key.slice(DELETED_ROOM_PREFIX.length));
   const own = metadata
     .filter(({ key, isJoined }) => key.startsWith(ROOM_KEY_PREFIX) && !isJoined)
     .sort((a, b) => (b.openedAt ?? 0) - (a.openedAt ?? 0));
@@ -61,11 +65,15 @@ export async function sortOwnRooms(): Promise<OwnRooms> {
   const newest = attached.filter((room) => attached.find(({ value }) => value === room.value) === room);
   return {
     boards: newest.map((room) => ({ roomId: toRoomId(room), name: names.get(room.value)! })),
-    oldRoomIds: own.filter((room) => !newest.includes(room)).map(toRoomId),
+    oldRoomIds: [...own.filter((room) => !newest.includes(room)).map(toRoomId), ...deleted],
   };
 }
 
-export const listRoomIds = async (boardId: string) => (await findRooms(boardId)).map(toRoomId);
+// Kept until the server hears of it, so deleting offline still counts.
+export const rememberDeletedRooms = (rooms: MetadataDto[]) =>
+  db.metadata.bulkPut(rooms.map((room) => ({ key: DELETED_ROOM_PREFIX + toRoomId(room), value: '' })));
+
+export const forgetDeletedRooms = (roomIds: string[]) => db.metadata.bulkDelete(roomIds.map((id) => DELETED_ROOM_PREFIX + id));
 
 export async function detachRooms(boardId: string, exceptKey?: string): Promise<void> {
   const closed = (await findRooms(boardId)).filter(
