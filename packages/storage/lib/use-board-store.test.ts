@@ -44,6 +44,7 @@ const { mockDb } = vi.hoisted(() => {
 vi.mock('./db', () => ({ db: mockDb }));
 
 import Dexie from 'dexie';
+import { listSharedBoards } from './board-rows';
 import { getRoomDatabaseName, useBoardStore } from './use-board-store';
 
 const store = () => useBoardStore.getState();
@@ -249,6 +250,24 @@ describe('rooms', () => {
     expect(deleteDatabase).not.toHaveBeenCalled();
     await store().deleteBoard(second);
     expect(deleteDatabase).toHaveBeenCalledExactlyOnceWith(getRoomDatabaseName('room-c'));
+  });
+
+  it('lists the room a board was last opened in first, and none it has left', async () => {
+    vi.useFakeTimers();
+    await store().initialize();
+    const boardId = store().currentBoard!.id;
+    for (const roomId of ['room-x', 'room-y', 'room-z']) {
+      vi.advanceTimersByTime(1000);
+      await store().linkRoom(roomId, boardId);
+    }
+    vi.advanceTimersByTime(1000);
+    await store().openRoomBoard('room-x');
+    expect((await listSharedBoards()).map(({ roomId }) => roomId)).toEqual(['room-x', 'room-z', 'room-y']);
+
+    for (const roomId of ['room-x', 'room-y', 'room-z']) await store().markRoomFilled(roomId);
+    await store().saveBoard({ ...store().currentBoard!, elements: [shape] }, 'room-x');
+    expect((await listSharedBoards()).map(({ roomId }) => roomId)).toEqual(['room-x']);
+    vi.useRealTimers();
   });
 
   it('numbers the copies of shared boards', async () => {

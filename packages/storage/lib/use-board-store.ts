@@ -192,7 +192,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   },
 
   linkRoom: async (roomId, boardId) => {
-    await db.metadata.put({ key: roomKey(roomId), value: boardId, isUnfilled: true });
+    await db.metadata.put({ key: roomKey(roomId), value: boardId, isUnfilled: true, openedAt: Date.now() });
   },
 
   markRoomFilled: async (roomId) => {
@@ -205,11 +205,14 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     const { roomBoard, isUnfilled } = await db.transaction('rw', db.boards, db.metadata, async () => {
       const link = await db.metadata.get(roomKey(roomId));
       const linked = link && !link.isDetached && (await db.boards.get(link.value));
-      if (linked) return { roomBoard: linked, isUnfilled: link.isUnfilled === true };
+      if (linked) {
+        await db.metadata.update(link.key, { openedAt: Date.now() });
+        return { roomBoard: linked, isUnfilled: link.isUnfilled === true };
+      }
 
       const newBoard = createEmptyBoard(await createFreeName(name));
       await db.boards.add(newBoard);
-      await db.metadata.put({ key: roomKey(roomId), value: newBoard.id, isJoined: true });
+      await db.metadata.put({ key: roomKey(roomId), value: newBoard.id, isJoined: true, openedAt: Date.now() });
       return { roomBoard: newBoard, isUnfilled: false };
     });
 
