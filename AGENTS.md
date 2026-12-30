@@ -46,7 +46,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/usage` | The usage meter, and the plan and pricing pages. |
 | `features/pro` | Prices, the Pro dialog, and what happens after someone pays. |
 | `features/sync` | Sends synced boards to the account and brings them back: the offer, sign-out and the state on the plan page. `packages/storage/lib/synced-boards.ts` keeps each board's Yjs document and mark beside its row. |
-| `features/login-backdrop` | The dots and line behind the sign-in and consent pages, drawn with `shaders`. It loads only there, sends no telemetry, and shows nothing without WebGPU. |
+| `features/login-backdrop` | The silk lit by `--spark` behind the sign-in and consent pages, drawn with `shaders`. It loads only there, sends no telemetry, and shows nothing without WebGPU. |
 | `features/backdrop` | The moving ink behind the cards on the plan and pricing pages. It frames whatever carries `data-ink-frame`. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | System prompt, tool schemas, web search. |
@@ -76,7 +76,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 - **Screen and board positions** convert through `toBoardPoint` and `toClientPoint` in `packages/plait-utils`. They read the DOM; the stored viewport lags behind panning.
 - **Controls come from shadcn.** Reuse `packages/ui` first, install a missing one from shadcn, and build by hand only when shadcn has nothing that fits.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.
-- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting, the ink on the plan and pricing pages, and the line that joins on the consent page.
+- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting, the ink on the plan and pricing pages, and the slow silk behind the sign-in and consent pages.
 - **Plugin order** in `BoardCanvas.tsx` matters.
 - Do not add webpack or Turbopack aliases for `@plait/*`.
 
