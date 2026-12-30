@@ -260,7 +260,7 @@ test('adds a template to a shared board, where an empty board shows no button', 
   await room.join(guest);
   await openBoard(host);
   await host.getByTestId('collaborate-button').click();
-  await expect(host.getByTestId('collaboration-status-text')).toBeVisible();
+  await expect(host.getByTestId('live-board-button')).toBeVisible();
   await expect(startButton(host)).toHaveCount(0);
   await guest.goto(host.url());
   await expect(guest.getByRole('button', { name: 'Select', exact: true })).toBeVisible();

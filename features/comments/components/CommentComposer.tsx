@@ -45,7 +45,7 @@ export function CommentComposer({ label, text, autoFocus, isDisabled, onTextChan
           <XIcon />
         </HintButton>
       )}
-      <HintButton disabled={!canSend} label="Send" onClick={send} shortcut="↵" variant="default">
+      <HintButton disabled={!canSend} label="Send" onClick={send} shortcut="enter" variant="default">
         <ArrowUpIcon />
       </HintButton>
     </div>

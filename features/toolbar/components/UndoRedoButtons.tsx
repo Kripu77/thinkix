@@ -29,10 +29,10 @@ export function UndoRedoButtons() {
   useWindowKeys(
     (event) => {
       if (event.defaultPrevented || isField(event.target)) return;
-      if (isShortcut('z', event) && canUndo) {
+      if (isShortcut('mod+z', event) && canUndo) {
         event.preventDefault();
         undo();
-      } else if ((isShortcut('y', event) || isShortcut('shift+z', event)) && canRedo) {
+      } else if ((isShortcut('mod+y', event) || isShortcut('mod+shift+z', event)) && canRedo) {
         event.preventDefault();
         redo();
       }
@@ -41,13 +41,13 @@ export function UndoRedoButtons() {
   );
 
   const buttons = [
-    { action: 'undo', label: 'Undo', Icon: ArrowUUpLeftIcon, disabled: !canUndo },
-    { action: 'redo', label: 'Redo', Icon: ArrowUUpRightIcon, disabled: !canRedo },
+    { action: 'undo', label: 'Undo', shortcut: 'mod+z', Icon: ArrowUUpLeftIcon, disabled: !canUndo },
+    { action: 'redo', label: 'Redo', shortcut: 'mod+shift+z', Icon: ArrowUUpRightIcon, disabled: !canRedo },
   ] as const;
 
   return (
     <div className={THEME.control.container}>
-        {buttons.map(({ action, label, Icon, disabled }) => (
+        {buttons.map(({ action, label, shortcut, Icon, disabled }) => (
           <HintButton
             key={action}
             className={THEME.control.button}
@@ -56,6 +56,7 @@ export function UndoRedoButtons() {
             label={label}
             onClick={() => handleClick(action)}
             onPointerDown={keepBoardFocus}
+            shortcut={shortcut}
             side="top"
             size="icon"
           >

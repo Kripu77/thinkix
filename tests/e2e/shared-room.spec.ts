@@ -22,7 +22,7 @@ test('two people draw on one board, and neither’s other boards join in', async
   await openBoard(host);
   await draw(host, 'rectangle', [300, 200]);
   await host.getByTestId('collaborate-button').click();
-  await expect(host.getByTestId('collaboration-status-text')).toBeVisible();
+  await expect(host.getByTestId('live-board-button')).toBeVisible();
   await expect(host).toHaveURL(/\?room=/);
 
   await guest.goto(host.url());
@@ -72,6 +72,7 @@ test('someone signed in goes by their account name, or by the nickname they choo
   await guest.goto(host.url());
   await expect(seenByGuest('Ada Lovelace')).toBeVisible();
 
+  await host.getByTestId('live-board-button').click();
   await host.getByTestId('collaboration-nickname-button').click();
   await host.getByRole('textbox', { name: 'Nickname' }).fill('Countess');
   await host.getByRole('button', { name: 'Save' }).click();
