@@ -29,8 +29,11 @@
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.129",
     "@ai-sdk/react": "4.0.218",
+    "@better-auth/cimd": "1.7.32",
+    "@better-auth/mcp": "1.7.32",
     "@floating-ui/react": "^0.27.17",
     "@liveblocks/node": "3.14.1",
+    "@modelcontextprotocol/server": "2.6.0",
     "@octokit/webhooks-methods": "6.0.0",
     "@paper-design/shaders": "0.0.84",
     "@phosphor-icons/react": "2.1.10",

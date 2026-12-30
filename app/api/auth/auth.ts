@@ -4,8 +4,10 @@ import { clearPerson, type Person } from '../allowance';
 import * as schema from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
 import { hideValues } from '../db/hide-values';
+import { isMcpOpen } from '../mcp/is-mcp-open';
 import { once } from '../once';
 import { cancelSubscriptions, findPro } from '../plan';
+import { createAgentLogin } from './agent-login';
 
 const SETTINGS = [
   'DATABASE_URL',
@@ -48,6 +50,8 @@ export const getAuth = once(() =>
         source.action === 'sign-in' || user.emailVerified ? undefined : { error: 'email_not_verified' },
       deleteUser: { enabled: true, beforeDelete: endAccount, afterDelete: clearUsage },
     },
+    plugins: isMcpOpen() ? createAgentLogin() : [],
+    disabledPaths: ['/token'],
     onAPIError: { errorURL: '/', throw: true },
     logger: { log: (level, ...details) => console[level]('[auth]', ...details.map(hideValues)) },
   }),
