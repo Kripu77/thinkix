@@ -5,11 +5,9 @@ import { SignInIcon, UserCircleIcon } from '@phosphor-icons/react';
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   toast,
 } from '@thinkix/ui';
+import { MenuSection } from '@/features/toolbar/components/MenuSection';
 import { SPONSORS_URL } from '@/shared/constants';
 import { signOut, useAccountStore, useSession } from '../account-store';
 
@@ -31,35 +29,33 @@ export function AccountMenuItems() {
           Sign in
         </DropdownMenuItem>
       )}
-      <DropdownMenuSub>
-        <DropdownMenuSubTrigger data-testid="app-menu-account-trigger">
-          <UserCircleIcon />
-          <span className="max-w-40 truncate max-sm:max-w-28">{accountName}</span>
-        </DropdownMenuSubTrigger>
-        <DropdownMenuSubContent>
-          <DropdownMenuItem asChild>
-            <Link href={`/plan${location.search}`} prefetch={false}>
-              Plan and usage
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link href={`/pricing${location.search}`} prefetch={false}>
-              Pricing
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <a href={SPONSORS_URL} rel="noreferrer" target="_blank">
-              Support Thinkix
-            </a>
-          </DropdownMenuItem>
-          {session.status === 'signed-in' && (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => void handleSignOut()}>Sign out</DropdownMenuItem>
-            </>
-          )}
-        </DropdownMenuSubContent>
-      </DropdownMenuSub>
+      <MenuSection
+        icon={<UserCircleIcon />}
+        label={<span className="max-w-40 truncate">{accountName}</span>}
+        testId="app-menu-account-trigger"
+      >
+        <DropdownMenuItem asChild>
+          <Link href={`/plan${location.search}`} prefetch={false}>
+            Plan and usage
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href={`/pricing${location.search}`} prefetch={false}>
+            Pricing
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <a href={SPONSORS_URL} rel="noreferrer" target="_blank">
+            Support Thinkix
+          </a>
+        </DropdownMenuItem>
+        {session.status === 'signed-in' && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => void handleSignOut()}>Sign out</DropdownMenuItem>
+          </>
+        )}
+      </MenuSection>
     </>
   );
 }

@@ -24,9 +24,6 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
   Dialog,
   DialogContent,
@@ -34,6 +31,7 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  useIsCompact,
 } from '@thinkix/ui';
 import {
   saveBoardToFile,
@@ -55,6 +53,7 @@ import { AccountMenuItems, SignInDialog } from '@/features/account';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { COMMAND_KEYS, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteView } from './CommandPalette';
+import { MenuSection, ONE_SECTION_AT_A_TIME } from './MenuSection';
 import { useCommandKeys } from './use-command-keys';
 import { useCommands, type ImageFormat, type Page } from './use-commands';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
@@ -83,6 +82,7 @@ const THEME_SWATCHES: Record<BoardThemeMode, string> = {
 
 export function AppMenu({ boardName, onEnableCollaboration, collaboration }: AppMenuProps) {
   const board = useBoard();
+  const isCompact = useIsCompact();
   const listRender = useListRender();
   const syncBusContext = useOptionalSyncBus();
   const collaborationContext = useOptionalYjsCollaboration();
@@ -191,6 +191,17 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   useCommandKeys(commands);
 
   const currentThemeMode = getBoardThemeMode(board.theme);
+  const clearBoardItem = (
+    <DropdownMenuItem
+      data-testid="app-menu-clear-board"
+      onSelect={() => setIsClearDialogOpen(true)}
+      shortcut={COMMAND_KEYS.clear}
+      variant="destructive"
+    >
+      <TrashIcon />
+      Clear board
+    </DropdownMenuItem>
+  );
 
   return (
     <>
@@ -213,6 +224,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
+          className={cn(ONE_SECTION_AT_A_TIME, 'compact:min-w-64')}
           data-testid="app-menu-content"
           side="bottom"
         >
@@ -227,86 +239,74 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             <LayoutIcon />
             Templates
           </DropdownMenuItem>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger data-testid="app-menu-file-trigger">
-              <FolderOpenIcon />
-              File
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem data-testid="app-menu-open-file" onSelect={handleOpenFile} shortcut={COMMAND_KEYS.open}>
-                Open file
-              </DropdownMenuItem>
-              <DropdownMenuItem data-testid="app-menu-save-file" onSelect={handleSaveFile} shortcut={COMMAND_KEYS.save}>
-                Save file
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
+          <MenuSection icon={<FolderOpenIcon />} label="File" testId="app-menu-file-trigger">
+            <DropdownMenuItem data-testid="app-menu-open-file" onSelect={handleOpenFile} shortcut={COMMAND_KEYS.open}>
+              Open file
+            </DropdownMenuItem>
+            <DropdownMenuItem data-testid="app-menu-save-file" onSelect={handleSaveFile} shortcut={COMMAND_KEYS.save}>
+              Save file
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              data-testid="app-menu-import-markdown"
+              onSelect={() => setIsMarkdownDialogOpen(true)}
+              shortcut={COMMAND_KEYS.markdown}
+            >
+              Markdown to mind map
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              data-testid="app-menu-import-mermaid"
+              onSelect={() => setIsMermaidDialogOpen(true)}
+              shortcut={COMMAND_KEYS.mermaid}
+            >
+              Mermaid to board
+            </DropdownMenuItem>
+            {isCompact && (
+              <>
+                <DropdownMenuSeparator />
+                {clearBoardItem}
+              </>
+            )}
+          </MenuSection>
+          <MenuSection icon={<ExportIcon />} label="Export image" shortcut={COMMAND_KEYS.export} testId="app-menu-export-trigger">
+            <DropdownMenuItem
+              data-testid="app-menu-export-svg"
+              onSelect={() => handleExport('svg')}
+            >
+              SVG
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              data-testid="app-menu-export-png-transparent"
+              onSelect={() => handleExport('png', true)}
+            >
+              PNG, transparent
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              data-testid="app-menu-export-png-white"
+              onSelect={() => handleExport('png')}
+            >
+              PNG, white background
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              data-testid="app-menu-export-jpg"
+              onSelect={() => handleExport('jpg')}
+            >
+              JPG
+            </DropdownMenuItem>
+          </MenuSection>
+          <MenuSection icon={<PaletteIcon />} label="Theme" shortcut={COMMAND_KEYS.theme} testId="app-menu-theme-trigger">
+            {BOARD_THEME_OPTIONS.map((theme) => (
               <DropdownMenuItem
-                data-testid="app-menu-import-markdown"
-                onSelect={() => setIsMarkdownDialogOpen(true)}
-                shortcut={COMMAND_KEYS.markdown}
+                key={theme.value}
+                data-testid={`app-menu-theme-${theme.value}`}
+                onSelect={() => void handleThemeChange(theme.value)}
               >
-                Markdown to mind map
+                <span className={cn('size-4 rounded-full border border-edge', THEME_SWATCHES[theme.value])} />
+                {theme.label}
+                {theme.value === currentThemeMode && <CheckIcon className="ml-auto" />}
               </DropdownMenuItem>
-              <DropdownMenuItem
-                data-testid="app-menu-import-mermaid"
-                onSelect={() => setIsMermaidDialogOpen(true)}
-                shortcut={COMMAND_KEYS.mermaid}
-              >
-                Mermaid to board
-              </DropdownMenuItem>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger data-testid="app-menu-export-trigger" shortcut={COMMAND_KEYS.export}>
-              <ExportIcon />
-              Export image
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              <DropdownMenuItem
-                data-testid="app-menu-export-svg"
-                onSelect={() => handleExport('svg')}
-              >
-                SVG
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                data-testid="app-menu-export-png-transparent"
-                onSelect={() => handleExport('png', true)}
-              >
-                PNG, transparent
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                data-testid="app-menu-export-png-white"
-                onSelect={() => handleExport('png')}
-              >
-                PNG, white background
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                data-testid="app-menu-export-jpg"
-                onSelect={() => handleExport('jpg')}
-              >
-                JPG
-              </DropdownMenuItem>
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger data-testid="app-menu-theme-trigger" shortcut={COMMAND_KEYS.theme}>
-              <PaletteIcon />
-              Theme
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent>
-              {BOARD_THEME_OPTIONS.map((theme) => (
-                <DropdownMenuItem
-                  key={theme.value}
-                  data-testid={`app-menu-theme-${theme.value}`}
-                  onSelect={() => void handleThemeChange(theme.value)}
-                >
-                  <span className={cn('size-4 rounded-full border border-edge', THEME_SWATCHES[theme.value])} />
-                  {theme.label}
-                  {theme.value === currentThemeMode && <CheckIcon className="ml-auto" />}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
+            ))}
+          </MenuSection>
 
           <DropdownMenuSeparator />
 
@@ -322,17 +322,12 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           )}
           <AccountMenuItems />
 
-          <DropdownMenuSeparator />
-
-          <DropdownMenuItem
-            data-testid="app-menu-clear-board"
-            onSelect={() => setIsClearDialogOpen(true)}
-            shortcut={COMMAND_KEYS.clear}
-            variant="destructive"
-          >
-            <TrashIcon />
-            Clear board
-          </DropdownMenuItem>
+          {!isCompact && (
+            <>
+              <DropdownMenuSeparator />
+              {clearBoardItem}
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 
