@@ -85,7 +85,7 @@ test('nothing leaves the site before play, and one player follows its node throu
   expect(loads).toEqual([expect.stringContaining('/embed/YE7VzlLtp-4?autoplay=1&playsinline=1')]);
 });
 
-test('the keyboard plays, stops and moves in, and a deleted video stops for good', async ({ page }) => {
+test('the keyboard plays, stops and moves in, and a deleted video or another board stops it for good', async ({ page }) => {
   await stubYouTube(page);
   await openBoard(page);
   await page.mouse.click(700, 400);
@@ -116,6 +116,14 @@ test('the keyboard plays, stops and moves in, and a deleted video stops for good
   await expect(player(page)).toHaveCount(0);
   await page.keyboard.press(`${MOD}+z`);
   await expect(picture(page)).toBeVisible();
+  await expect(player(page)).toHaveCount(0);
+
+  await playButton(page).click();
+  await expect(player(page)).toBeVisible();
+  await page.getByRole('button', { name: 'My Board' }).click();
+  await page.getByRole('button', { name: 'New board' }).click();
+  await page.getByRole('button', { name: 'Create board' }).click();
+  await expect(page.getByRole('button', { name: 'Board 2' })).toBeVisible();
   await expect(player(page)).toHaveCount(0);
 });
 

@@ -155,7 +155,7 @@ function Player({ element, video }: { element: PlaitElement; video: Video }) {
   );
 }
 
-export function VideoPlayer() {
+function BoardVideoPlayer() {
   const board = useBoard();
   const layer = useBoardLayer(board, 'z-[35]');
   const playing = useVideoStore((store) => store.playing);
@@ -175,4 +175,10 @@ export function VideoPlayer() {
     </div>,
     layer,
   );
+}
+
+export function VideoPlayer() {
+  const board = useBoard();
+  const { board: mountedBoard } = useBoardState();
+  return mountedBoard === board ? <BoardVideoPlayer /> : null;
 }
