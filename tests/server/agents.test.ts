@@ -2,7 +2,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BoardElement } from '@thinkix/collaboration';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
 import { readAgentRequest } from '@/features/account/agent-request';
@@ -18,7 +18,9 @@ import { POST as undo } from '@/app/api/agents/undo/route';
 import { POST as mcp } from '@/app/api/mcp/route';
 import { oauthConsent, oauthRefreshToken, user } from '@/app/api/db/auth-schema';
 import { agentBoards } from '@/app/api/db/agent-schema';
+import { plans } from '@/app/api/db/plan-schema';
 import { connectDatabase } from '@/app/api/db/client';
+import { deleteBoard, exchangeBoard, readBoard, type Pro } from '@/app/api/sync/store';
 import { FakeLiveblocks, FakeRedis } from '../__utils__/fake-services';
 
 const ORIGIN = 'http://localhost:3000';
@@ -164,6 +166,21 @@ async function share(cookie: string, elements: BoardElement[], name = 'Plan') {
   return { ...room, id };
 }
 
+async function goPro() {
+  const [{ id: userId, createdAt }] = await connectDatabase().select().from(user).where(eq(user.email, profile.email));
+  await connectDatabase().insert(plans).values({ source: 'stripe', ownerId: randomUUID(), userId, state: 'active', proSince: createdAt });
+  return { plan: 'pro', id: userId, userId, since: createdAt, name: 'Sam' } satisfies Pro;
+}
+
+async function sync(person: Pro, elements: BoardElement[], name: string) {
+  const doc = new BoardDoc();
+  doc.seedIfNew(elements, { themeColorMode: 'default' } as never);
+  doc.name = name;
+  const board = { id: randomUUID(), docId: randomUUID() };
+  await exchangeBoard(person, board.id, { docId: board.docId, update: doc.encode(), vector: new Uint8Array([0]) });
+  return { ...board, read: async () => BoardDoc.from((await readBoard(person, board.id)).doc) };
+}
+
 const idsOf = (doc: BoardDoc) => doc.read().map(({ id }) => id);
 
 describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
@@ -270,7 +287,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     Object.assign(profile, { id: String(Math.floor(Math.random() * 1e12)), email: `${randomUUID()}@example.com` });
     const { cookie, token } = await logIn();
     const { call } = await connect(token);
-    expect((await call('read', { command: 'ls /' })).text).toContain('no shared boards yet');
+    expect((await call('read', { command: 'ls /' })).text).toContain('no boards you can use yet');
 
     const own = await share(cookie, [shape('a')], 'Mine');
     for (const board of [theirs.id, theirs.roomId, 'Theirs']) {
@@ -300,7 +317,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     expect(made).toMatchObject({ isError: false, text: expect.stringContaining('"Launch plan"') });
     expect(made.text).not.toContain(roomId);
     expect((await call('draw', { board: id, drawing: 'flow\n  one: One' })).isError).toBe(false);
-    expect(await (await openMade(createRequest('/api/agents/open', { id }, cookie))).json()).toEqual({ roomId, name: 'Launch plan' });
+    expect(await (await openMade(createRequest('/api/agents/open', { id }, cookie))).json()).toEqual({ id, roomId, name: 'Launch plan' });
 
     expect((await call('run', { command: 'mkdir Q1 - Q2' })).text).toContain('Made the board "Q1 - Q2"');
     const inChain = await call('run', { board: id, command: 'mkdir Two && touch sticky "x"' });
@@ -313,13 +330,89 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     const stranger = await logIn();
     expect((await openMade(createRequest('/api/agents/open', { id }, stranger.cookie))).status).toBe(404);
     expect((await openMade(createRequest('/api/agents/open', { id }))).status).toBe(401);
-    expect((await (await connect(stranger.token)).call('read', { command: 'ls /' })).text).toContain('no shared boards yet');
+    expect((await (await connect(stranger.token)).call('read', { command: 'ls /' })).text).toContain('no boards you can use yet');
+  });
+
+  describe('private boards', () => {
+    beforeEach(() => vi.stubEnv('PRO_OPEN', 'true'));
+    afterEach(() => vi.stubEnv('PRO_OPEN', ''));
+
+    it('reads, changes and renames a synced board, and its owner can undo', async () => {
+      const { cookie, token } = await logIn();
+      const board = await sync(await goPro(), [shape('a'), shape('b')], 'Salaries');
+      const { call } = await connect(token);
+      expect((await call('read', { command: 'ls /' })).text).toMatch(/Salaries.*private, last changed \d{4}-/);
+      expect((await call('read', { board: 'Salaries', command: 'ls comments/' })).text).toContain('not shared');
+
+      expect(await call('run', { board: 'Salaries', command: 'rm a' })).toMatchObject({ isError: false });
+      expect(idsOf(await board.read())).toEqual(['b']);
+      expect(await call('run', { command: 'mv "/Salaries/" "/Pay 2027/"' })).toMatchObject({ isError: false });
+      expect((await call('run', { command: 'mv "Pay 2027" /' })).text).toContain('needs a name');
+      expect((await board.read()).name).toBe('Pay 2027');
+
+      const asked = { boardId: board.id };
+      const { change } = await (await readLastChange(createRequest('/api/agents/last-change', asked, cookie))).json();
+      const undoIt = (as?: string) => undo(createRequest('/api/agents/undo', { ...asked, changeId: change.id }, as));
+      expect((await undoIt()).status).toBe(401);
+      expect((await undoIt(cookie)).status).toBe(200);
+      expect(idsOf(await board.read())).toEqual(['a', 'b']);
+    });
+
+    it('shows both copies of a board with its name, and picks neither', async () => {
+      const { cookie, token } = await logIn();
+      await sync(await goPro(), [shape('a')], 'Plan');
+      const shared = await share(cookie, [shape('a')]);
+      const { call } = await connect(token);
+      expect((await call('read', { command: 'ls /' })).text).toMatch(/shared, last opened 20\d\d-[\s\S]*private, last changed/);
+      expect((await call('run', { board: 'Plan', command: 'rm a' })).isError).toBe(true);
+      expect((await call('run', { command: `mv ${shared.id} New` })).text).toContain('rename it in Thinkix');
+    });
+
+    it('closes with Pro, with a deleted board, and to everyone else', async () => {
+      const { cookie, token } = await logIn();
+      const person = await goPro();
+      const [kept, gone] = [await sync(person, [shape('a')], 'Kept'), await sync(person, [shape('a')], 'Gone')];
+      const { call } = await connect(token);
+      await deleteBoard(person, gone.id);
+      expect((await call('read', { command: 'ls /' })).text).not.toContain('Gone');
+      expect((await call('read', { board: gone.id, command: 'ls' })).isError).toBe(true);
+
+      Object.assign(profile, { id: String(Math.floor(Math.random() * 1e12)), email: `${randomUUID()}@example.com` });
+      const stranger = await logIn();
+      await goPro();
+      const theirs = await connect(stranger.token);
+      expect((await theirs.call('read', { command: 'ls /' })).text).not.toContain('Kept');
+      expect((await theirs.call('read', { board: kept.id, command: 'ls' })).isError).toBe(true);
+      expect((await readLastChange(createRequest('/api/agents/last-change', { boardId: kept.id }, stranger.cookie))).status).toBe(404);
+      expect((await openMade(createRequest('/api/agents/open', { id: kept.id }, stranger.cookie))).status).toBe(404);
+
+      await connectDatabase().update(plans).set({ state: 'ended' }).where(eq(plans.userId, person.userId));
+      expect((await call('read', { command: 'ls /' })).text).toMatch(/^(?!.*Kept).*only while the person has Pro/);
+      for (const [tool, command] of [['read', 'ls'], ['run', 'rm a']]) {
+        expect(await call(tool, { board: 'Kept', command })).toMatchObject({ isError: true, text: expect.stringContaining('only while the person has Pro') });
+      }
+      expect((await readLastChange(createRequest('/api/agents/last-change', { boardId: kept.id }, cookie))).status).toBe(404);
+      expect(idsOf(await kept.read())).toEqual(['a']);
+    });
+
+    it('makes a private board for someone who already syncs', async () => {
+      const { cookie, token } = await logIn();
+      const person = await goPro();
+      const { call } = await connect(token);
+      const rooms = liveblocks.rooms.size;
+      await sync(person, [], 'First');
+      const made = await call('run', { command: 'mkdir "Launch plan"' });
+      const id = /\/open\/([\w-]+)/.exec(made.text)![1];
+      expect(liveblocks.rooms.size).toBe(rooms);
+      expect((await call('draw', { board: id, drawing: 'flow\n  one: One' })).isError).toBe(false);
+      expect(await (await openMade(createRequest('/api/agents/open', { id }, cookie))).json()).toEqual({ id, name: 'Launch plan' });
+    });
   });
 
   it('finds a template with no board, and adds it filled in', async () => {
     const { cookie, token } = await logIn();
     const { call } = await connect(token);
-    expect((await call('read', { command: 'ls / && ls /templates' })).text).toMatch(/no shared boards yet[\s\S]*\/templates\/team\/ \| /);
+    expect((await call('read', { command: 'ls / && ls /templates' })).text).toMatch(/no boards you can use yet[\s\S]*\/templates\/team\/ \| /);
     const { text } = await call('read', { command: 'cat /templates/team/team-retro' });
     const [, heading] = /(\S+) "Went well"/.exec(text)!;
     for (const command of ['cat a', 'ls /templates && cat a', 'grep Note']) {

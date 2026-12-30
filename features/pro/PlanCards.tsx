@@ -5,10 +5,11 @@ import { LightningIcon, PencilSimpleIcon, UsersThreeIcon, type Icon } from '@pho
 import { cn } from '@thinkix/ui';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { useAccountStore, useSession } from '@/features/account';
+import { useAreAgentsOpen } from '@/features/connected-agents/agents-open';
 import { BillingSwitch } from './BillingSwitch';
 import { FeatureList } from './FeatureList';
 import { GetProButton } from './GetProButton';
-import { FREE_FEATURES, PRO_FEATURES, TEAM_FEATURES } from './included';
+import { AGENTS_ON_FREE, AGENTS_ON_PRO, FREE_FEATURES, PRO_FEATURES, TEAM_FEATURES } from './included';
 import { ProPrice } from './ProPrice';
 
 interface PlanCardProps {
@@ -37,6 +38,7 @@ function PlanCard({ Icon, name, price, purpose, action, features, isMain }: Plan
 }
 
 export function PlanCards({ openBoard }: { openBoard: ReactNode }) {
+  const areAgentsOpen = useAreAgentsOpen();
   const isSignedIn = useSession().status === 'signed-in';
   const isPro = useAccountStore((state) => isSignedIn && state.support?.pro !== undefined);
 
@@ -50,7 +52,7 @@ export function PlanCards({ openBoard }: { openBoard: ReactNode }) {
           price={<b className="text-4xl font-semibold tracking-tight">$0</b>}
           purpose="For sketching, sharing and trying the assistant."
           action={openBoard}
-          features={FREE_FEATURES}
+          features={areAgentsOpen ? [...FREE_FEATURES, AGENTS_ON_FREE] : FREE_FEATURES}
         />
         <PlanCard
           isMain
@@ -67,7 +69,7 @@ export function PlanCards({ openBoard }: { openBoard: ReactNode }) {
               <GetProButton size="lg" />
             )
           }
-          features={PRO_FEATURES}
+          features={areAgentsOpen ? [...PRO_FEATURES, AGENTS_ON_PRO] : PRO_FEATURES}
         />
         <PlanCard
           Icon={UsersThreeIcon}

@@ -4,7 +4,6 @@ import { ThemeColorMode } from '@plait/core';
 import type { AssistantComments } from '@thinkix/collaboration/comments';
 import type { AgentChange, AgentEvent } from '@thinkix/collaboration/agent-change';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
-import type { AgentBoard } from './agent-boards';
 import { openComments } from './comments';
 import { AgentRefusal, logFailure, SaveRefused } from './refusal';
 
@@ -30,10 +29,10 @@ export interface Place {
   save: (update: Uint8Array) => Promise<void>;
   announceDrawing: (added: string[]) => Promise<void>;
   announce: (author: Author, notice: ChangeNotice) => Promise<void>;
-  readComments: (author: Author) => AssistantComments;
+  readComments: (author: Author) => AssistantComments | null;
 }
 
-const hash = (value: string) => createHash('sha256').update(value).digest('hex');
+export const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 
 function connectLiveblocks(): Liveblocks {
   const secret = process.env.LIVEBLOCKS_SECRET_KEY;
@@ -84,9 +83,17 @@ export function openRoom(roomId: string): Place {
   };
 }
 
-export const openPlace = ({ roomId }: AgentBoard): Place => openRoom(roomId);
+export async function readLastOpened(roomId: string): Promise<Date | undefined> {
+  try {
+    const { lastConnectionAt } = await connectLiveblocks().getRoom(roomId, { signal: AbortSignal.timeout(2000) });
+    return lastConnectionAt;
+  } catch (error) {
+    logFailure('last opened', error);
+    return undefined;
+  }
+}
 
-export const createAuthor = (board: AgentBoard, client: { id: string; name: string }): Author => ({
+export const createAuthor = (board: { id: string; personName: string }, client: { id: string; name: string }): Author => ({
   id: `agent_${hash(`${board.id}/${client.id}`).slice(0, 16)}`,
   name: `${board.personName}’s ${client.name}`,
   appName: client.name,

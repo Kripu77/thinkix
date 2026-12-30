@@ -2,12 +2,12 @@ import { findFreePosition, STANDARD_IMAGE_WIDTH } from '@thinkix/board-tools/pla
 import { idCreator, Transforms, type Point } from '@plait/core';
 import { EDIT_SCOPE, READ_SCOPE } from '../../../auth/agent-login';
 import { checkLimits } from '../../../mcp/limits';
-import { listAgentBoards } from '../../agent-boards';
 import { answer } from '../../answer';
 import { changeBoard } from '../../change-board';
 import { readCaller } from '../../connected-apps';
 import { toBoardPicture } from '../../picture-files';
-import { createAuthor, openPlace } from '../../place';
+import { createAuthor } from '../../place';
+import { listReachableBoards } from '../../reachable-boards';
 import { AgentRefusal } from '../../refusal';
 import { takeUpload } from '../../uploads';
 
@@ -18,10 +18,10 @@ async function openUpload(ticket: string) {
   if (!upload) throw new AgentRefusal('This address was used already, or its 5 minutes are over. Ask for a new one with touch image.', 410);
   const { userId, clientId, boardId } = upload;
   const caller = await readCaller({ sub: userId, azp: clientId, scope: `${READ_SCOPE} ${EDIT_SCOPE}` });
-  const board = (await listAgentBoards(userId)).find(({ id }) => id === boardId);
+  const board = (await listReachableBoards(userId)).find(({ id }) => id === boardId);
   if (!caller?.canEdit || !board) throw new AgentRefusal('This agent can’t change that board any more.', 403);
   await checkLimits(userId, true);
-  return { place: openPlace(board), author: createAuthor(board, caller.client) };
+  return { place: board.open(), author: createAuthor(board, caller.client) };
 }
 
 async function readFile(request: Request): Promise<Buffer> {

@@ -67,9 +67,11 @@ export const readAgents = () =>
     useAgentsStore.setState({ apps });
   });
 
-export const readLastChange = (roomId: string) =>
+export type AskedPlace = { roomId: string } | { boardId: string };
+
+export const readLastChange = (place: AskedPlace) =>
   attempt('The last change could not be read', async () => {
-    const { change } = await send<{ change: LastChange | null }>('POST', '/last-change', { roomId });
+    const { change } = await send<{ change: LastChange | null }>('POST', '/last-change', place);
     useAgentsStore.setState({ lastChange: change });
   });
 
@@ -91,7 +93,7 @@ export async function shareWithAgents(personName: string): Promise<void> {
   if (boards.length > 0) await send('POST', '/boards', { boards, personName });
 }
 
-export const findMadeBoard = (id: string) => send<{ roomId: string; name: string }>('POST', '/open', { id });
+export const findMadeBoard = (id: string) => send<{ roomId?: string; name: string }>('POST', '/open', { id });
 
 export const disconnectApp = ({ id, name }: ConnectedApp) =>
   attempt(`${name} was not disconnected`, async () => {
@@ -100,9 +102,9 @@ export const disconnectApp = ({ id, name }: ConnectedApp) =>
     toast(`${name} is disconnected`, { description: 'What it already read stays with it.' });
   });
 
-export const undoChange = (roomId: string, changeId: string) =>
+export const undoChange = (place: AskedPlace, changeId: string) =>
   attempt('That change was not undone', async () => {
-    const { skippedCount } = await send<{ skippedCount: number }>('POST', '/undo', { roomId, changeId });
+    const { skippedCount } = await send<{ skippedCount: number }>('POST', '/undo', { ...place, changeId });
     useAgentsStore.setState(({ lastChange }) => ({ lastChange: lastChange?.id === changeId ? null : lastChange }));
     toast('Undone', { description: describeUndo(skippedCount) });
   });

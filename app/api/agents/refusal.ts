@@ -8,8 +8,8 @@ export class AgentRefusal extends Error {
 }
 
 export class SaveRefused extends AgentRefusal {
-  constructor() {
-    super('The board did not take this change. Nothing was saved. Try again in a minute.', 503);
+  constructor(message = 'The board did not take this change. Nothing was saved. Try again in a minute.') {
+    super(message, 503);
   }
 }
 

@@ -47,7 +47,7 @@ Send a link, and other people can edit the board with you. You see their cursors
 
 ### Connect your own agent
 
-Claude Code, Codex, Cursor and other agents that support MCP can read, draw on and edit your shared boards, start from a template, answer comments and add pictures. Open **Connect an agent** in the menu and follow the steps for yours. Then press **Connect**. It can use every board you share, now or later, and make new ones. Boards that are only in your browser stay private. Anyone on the board can undo an agent's last change for 24 hours.
+Claude Code, Codex, Cursor and other agents that support MCP can read, draw on and edit your shared boards, start from a template, answer comments and add pictures. Open **Connect an agent** in the menu and follow the steps for yours. Then press **Connect**. It can use every board you share, now or later, and make new ones. On Pro, it can use your synced private boards too. Boards that are only in your browser stay out of reach. Anyone on the board can undo an agent's last change for 24 hours.
 
 ### Use it on a phone
 

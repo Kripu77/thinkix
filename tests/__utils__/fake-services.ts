@@ -52,9 +52,10 @@ export class FakeLiveblocks {
       this.rooms.set(id, new Y.Doc());
       return Response.json({ type: 'room', id, metadata: {}, defaultAccesses: [], groupsAccesses: {}, usersAccesses: {} });
     }
-    const [, roomId, path] = /\/v2\/rooms\/([^/]+)\/(.+)$/.exec(new URL(request.url).pathname) ?? [];
+    const [, roomId, path] = /\/v2\/rooms\/([^/]+)\/?(.*)$/.exec(new URL(request.url).pathname) ?? [];
     const room = this.rooms.get(roomId);
     if (!room) return Response.json({ message: `Room ${roomId} not found` }, { status: 404 });
+    if (!path) return Response.json({ type: 'room', id: roomId, createdAt: '2026-12-01T10:00:00Z', lastConnectionAt: '2026-12-02T10:00:00Z' });
     if (path === 'threads') return Response.json({ data: [...this.threads.values()].filter((thread) => thread.roomId === roomId) });
     const [, threadId, action] = /^threads\/([^/]+)\/?(.*)$/.exec(path) ?? [];
     if (threadId) return this.answerThread(threadId, action, request);

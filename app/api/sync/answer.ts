@@ -1,9 +1,10 @@
 import { Ratelimit } from '@upstash/ratelimit';
+import type { SignedIn } from '../allowance';
 import { isSignInReady, readPerson } from '../auth/auth';
 import { hideValues } from '../db/hide-values';
 import { connectRedis, redisPrefix } from '../redis';
 import { Refusal } from './refusal';
-import type { Pro, SignedIn } from './store';
+import type { Pro } from './store';
 
 const REQUESTS_PER_MINUTE = 60;
 

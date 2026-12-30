@@ -17,4 +17,7 @@ export const PRO_FEATURES = [
   'An assistant that knows your name and city',
 ];
 
+export const AGENTS_ON_FREE = 'Your own agents, on boards you share';
+export const AGENTS_ON_PRO = 'Your own agents, on your private synced boards too';
+
 export const TEAM_FEATURES = ['Everything in Pro', 'One usage limit shared by the team'];
