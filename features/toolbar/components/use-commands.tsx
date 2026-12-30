@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  ArrowSquareOutIcon,
   ChatCircleIcon,
   ExportIcon,
   EyeIcon,
@@ -22,7 +23,7 @@ import {
 import { useBoard } from '@plait-board/react-board';
 import { getSelectedElements } from '@plait/core';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
-import { applyTextMark } from '@thinkix/plait-utils';
+import { applyTextMark, canHoldLink, getLink } from '@thinkix/plait-utils';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
 import { LogoMark } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
@@ -31,6 +32,7 @@ import { toggleCursors, useCursorVisibility } from '@/features/collaboration/cur
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
 import { MermaidIcon } from '@/features/dialogs';
 import { setFrameListOpen, useIsFrameListOpen } from '@/features/frames/list/frame-list-store';
+import { openAddress, showLinkCard, showLinkField } from '@/features/links/link-store';
 import { usePresentAction } from '@/features/present';
 import { useBoardStore } from '@/features/storage';
 import { ALL_TOOLS, COMMAND_KEYS, DEFAULT_TOOL, SHAPE_DROPDOWN_ICON, SHAPE_TOOL_CONFIGS, TEXT_MARKS } from '@/shared/constants';
@@ -87,6 +89,10 @@ export function useCommands(menu: MenuActions): Command[] {
   const present = usePresentAction();
   const currentTheme = getBoardThemeMode(board.theme);
 
+  const selected = getSelectedElements(board);
+  const linkable = selected.length === 1 && canHoldLink(board, selected[0]) ? selected[0] : undefined;
+  const link = linkable && getLink(linkable, board);
+
   const commands: (Command | false | undefined)[] = [
     { id: 'palette', label: 'Search commands', keys: COMMAND_KEYS.palette, worksWhileTyping: true, run: menu.togglePalette },
     isCommenting && { id: 'escape', label: 'Stop commenting', keys: 'escape', run: stopCommenting },
@@ -95,7 +101,7 @@ export function useCommands(menu: MenuActions): Command[] {
     { id: 'ask', group: 'Actions', label: 'Ask Thinkix', icon: <LogoMark />, keys: COMMAND_KEYS.ask, keywords: 'ai chat', worksWhileTyping: true, run: toggleAgent },
     { id: 'comment', group: 'Actions', label: 'Comment', icon: <ChatCircleIcon />, keys: COMMAND_KEYS.comment, run: toggleCommenting },
     { id: 'present', group: 'Actions', label: present.isReady ? present.hint : present.label, icon: <PresentationIcon />, keys: COMMAND_KEYS.present, keywords: 'slides talk frames', run: present.run },
-    ...(hasTextProperty(board, getSelectedElements(board)) ? TEXT_MARKS : []).map(({ mark, label, icon: Icon, keys }): Command => ({
+    ...(hasTextProperty(board, selected) ? TEXT_MARKS : []).map(({ mark, label, icon: Icon, keys }): Command => ({
       id: mark,
       group: 'Actions',
       label,
@@ -104,6 +110,16 @@ export function useCommands(menu: MenuActions): Command[] {
       keywords: 'text format',
       run: () => applyTextMark(board, mark),
     })),
+    linkable && {
+      id: 'link',
+      group: 'Actions',
+      label: link ? 'Show the link' : 'Add a link',
+      icon: <LinkSimpleIcon />,
+      keys: COMMAND_KEYS.link,
+      keywords: 'url address website',
+      run: () => (link ? showLinkCard : showLinkField)(linkable.id),
+    },
+    link && { id: 'open-link', group: 'Actions', label: 'Open the link', icon: <ArrowSquareOutIcon />, keys: COMMAND_KEYS.openLink, keywords: 'url website', run: () => openAddress(link.url) },
     { id: 'boards', group: 'Actions', label: 'Switch board…', icon: <SquaresFourIcon />, keys: COMMAND_KEYS.boards, run: () => menu.openPage('Boards') },
     { id: 'templates', group: 'Actions', label: 'Templates', icon: <LayoutIcon />, keys: COMMAND_KEYS.templates, keywords: 'gallery example', run: menu.openTemplates },
     menu.startSharing && { id: 'share', group: 'Actions', label: 'Start collaborating', icon: <UsersIcon />, keys: COMMAND_KEYS.share, keywords: 'share invite', run: menu.startSharing },

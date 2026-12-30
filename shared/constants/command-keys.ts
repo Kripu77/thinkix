@@ -7,6 +7,8 @@ export const COMMAND_KEYS = {
   bold: 'mod+b',
   italic: 'mod+i',
   underline: 'mod+u',
+  link: 'alt+K',
+  openLink: 'alt+enter',
   comment: 'C',
   comments: 'shift+C',
   cursors: 'shift+V',

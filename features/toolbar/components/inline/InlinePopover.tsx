@@ -9,12 +9,15 @@ interface InlinePopoverProps {
   trigger: ReactNode;
   testId?: string;
   className?: string;
+  open?: boolean;
+  onOpenChange?: (isOpen: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
   children: ReactNode;
 }
 
-export function InlinePopover({ label, trigger, testId, className, children }: InlinePopoverProps) {
+export function InlinePopover({ label, trigger, testId, className, onCloseAutoFocus, children, ...state }: InlinePopoverProps) {
   return (
-    <Popover>
+    <Popover {...state}>
       <PopoverTrigger
         aria-label={label}
         className="inline-flex h-8 items-center gap-1.5 rounded-md px-2 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:bg-accent pointer-coarse:h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center"
@@ -23,7 +26,11 @@ export function InlinePopover({ label, trigger, testId, className, children }: I
       >
         {trigger}
       </PopoverTrigger>
-      <PopoverContent className={cn(ATTACHED_ELEMENT_CLASS_NAME, 'z-[80] w-72 pointer-coarse:w-79', className)} side="top">
+      <PopoverContent
+        className={cn(ATTACHED_ELEMENT_CLASS_NAME, 'z-[80] w-72 pointer-coarse:w-79', className)}
+        onCloseAutoFocus={onCloseAutoFocus}
+        side="top"
+      >
         {children}
       </PopoverContent>
     </Popover>

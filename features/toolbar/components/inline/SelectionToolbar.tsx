@@ -18,7 +18,7 @@ import {
   ArrowLineShape,
   DrawTransforms,
 } from '@plait/draw';
-import { isFrame, toClientPoint } from '@thinkix/plait-utils';
+import { canHoldLink, isFrame, toClientPoint } from '@thinkix/plait-utils';
 import { cn, Button, HeldContent, HintButton, LogoMark, useIsCompact } from '@thinkix/ui';
 import { useFloating, flip, offset, shift, type MiddlewareState } from '@floating-ui/react';
 import { Presence } from 'radix-ui/internal';
@@ -30,6 +30,7 @@ import { THEME } from '@/shared/constants';
 import { SelectionActions } from '../SelectionActions';
 import { ArrowDropdown } from './ArrowDropdown';
 import { FrameActions } from './FrameActions';
+import { LinkPopover } from './LinkPopover';
 import { StylePopover } from './StylePopover';
 import { TextPopover } from './TextPopover';
 import {
@@ -134,6 +135,7 @@ export function SelectionToolbar() {
     DrawTransforms.setArrowLineShape(board, { shape });
   };
 
+  const picked = selectedElements.length === 1 ? selectedElements[0] : undefined;
   const hasFill = hasClosedShape(board, selectedElements);
   const hasStyle = hasFill || hasStrokeProperty(board, selectedElements);
   const hasText = hasTextProperty(board, selectedElements);
@@ -158,6 +160,7 @@ export function SelectionToolbar() {
       >
         <ChatCircleIcon className="size-4.5" />
       </HintButton>
+      {picked && canHoldLink(board, picked) && <LinkPopover element={picked} key={picked.id} />}
       <FrameActions elements={selectedElements} />
       {(hasStyle || hasText) && <div className={cn(THEME.toolbar.separator, 'compact:hidden')} />}
       {hasStyle && <StylePopover colors={colors} hasFill={hasFill} />}
