@@ -28,6 +28,7 @@ import { checkLimits, checkNewBoards } from './limits';
 const MAX_RESULT_LENGTH = 40_000;
 const MAX_INPUT_LENGTH = 100_000;
 const MAX_COMMANDS = 100;
+const MAX_DURATION = 5000;
 const templates: TemplateSource = { list: async () => describeBoardFiles(), load: readBoardFile };
 const { ls, cat, grep, touch, patch, arrange, frame, cp, rm, echo, mv } = boardCommands;
 const openCat: CommandSpec = {
@@ -153,6 +154,7 @@ const runOn = (commands: Record<string, CommandSpec>, command: string, boards: A
       currentBoardName: open?.board.name ?? '',
       boards: toDirectory(boards),
       commands,
+      maxDuration: MAX_DURATION,
       runElk,
       templates,
       readImage: readPicture,
@@ -185,7 +187,7 @@ function readNewName(command: string): string | undefined {
   const [step, ...others] = parseChain(command);
   const { name, args } = parseCommand(step?.command ?? '');
   if (name !== 'mkdir' || others.length > 0) return undefined;
-  const isAsking = args.some((arg) => arg.startsWith('-'));
+  const isAsking = args.includes('--help') || args.includes('-h');
   return isAsking ? '' : args.join(' ').replace(/^\/+|\/+$/g, '').trim();
 }
 

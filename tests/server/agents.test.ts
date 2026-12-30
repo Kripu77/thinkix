@@ -302,10 +302,11 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     expect((await call('draw', { board: id, drawing: 'flow\n  one: One' })).isError).toBe(false);
     expect(await (await openMade(createRequest('/api/agents/open', { id }, cookie))).json()).toEqual({ roomId, name: 'Launch plan' });
 
+    expect((await call('run', { command: 'mkdir Q1 - Q2' })).text).toContain('Made the board "Q1 - Q2"');
     const inChain = await call('run', { board: id, command: 'mkdir Two && touch sticky "x"' });
     expect(inChain).toMatchObject({ isError: true, text: expect.stringContaining('a call of its own') });
     expect((await call('run', { command: 'mkdir --help' })).text).toContain('Usage: mkdir');
-    for (const name of Array(9).fill('More')) await call('run', { command: `mkdir ${name}` });
+    for (const name of Array(8).fill('More')) await call('run', { command: `mkdir ${name}` });
     expect(await call('run', { command: 'mkdir Eleven' })).toMatchObject({ isError: true, text: expect.stringContaining('10 boards in a day') });
 
     Object.assign(profile, { id: String(Math.floor(Math.random() * 1e12)), email: `${randomUUID()}@example.com` });

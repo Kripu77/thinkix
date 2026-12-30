@@ -1,6 +1,7 @@
 import { requireMcpAuth } from '@better-auth/mcp';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import { readCaller, type Caller } from '../agents/connected-apps';
+import { logFailure } from '../agents/refusal';
 import { AGENT_SCOPES, readMcpAddress } from '../auth/agent-login';
 import { getAuth, isSignInReady } from '../auth/auth';
 import { once } from '../once';
@@ -34,7 +35,12 @@ const getGuard = once((): Guard =>
 async function answer(request: Request): Promise<Response> {
   if (!isMcpOpen()) return new Response(null, { status: 404 });
   if (!isSignInReady()) return new Response('Sign-in is not set up on this server.', { status: 503 });
-  return getGuard()(request);
+  try {
+    return await getGuard()(request);
+  } catch (error) {
+    logFailure('mcp', error);
+    return new Response(null, { status: 500 });
+  }
 }
 
 export { answer as DELETE, answer as GET, answer as POST };

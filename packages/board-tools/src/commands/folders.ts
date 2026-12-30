@@ -34,10 +34,14 @@ Example:
   echo "Done, I moved it." >> comments/<board-id>/<comment-id>`,
   minArgs: 1,
   run(args, ctx) {
-    const [, text, operator, reference] = /^([\s\S]*?)\s*(>>?)\s*(\S+)$/.exec(args.join(' ')) ?? [];
-    const target = reference && findFolder(reference);
+    const line = args.join(' ');
+    const end = line.lastIndexOf('>');
+    const isAdding = line[end - 1] === '>';
+    const reference = line.slice(end + 1).trim();
+    const text = line.slice(0, isAdding ? end - 1 : Math.max(end, 0));
+    const target = end >= 0 && findFolder(reference);
     if (!target) return fail('echo: say where the text goes: echo "text" >> comments/<board-id>/<comment-id>');
-    if (operator === '>') return fail(`echo: ${reference}: use >> to add text, nothing here can be overwritten`);
+    if (!isAdding) return fail(`echo: ${reference}: use >> to add text, nothing here can be overwritten`);
     if (!text.trim()) return fail('echo: there is no text to add');
     return refuseWithReason(reference, () => target.folder.append(target.path, ctx, text.trim()));
   },
