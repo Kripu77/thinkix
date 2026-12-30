@@ -7,7 +7,9 @@ export type ConnectorId = 'github';
 
 export interface ConnectorTool {
   name: string;
+  input: string;
   title: string;
+  done: string;
   access: Access;
   action: Action;
 }
@@ -31,17 +33,94 @@ export const CATALOG: Connector[] = [
     heldBy: 'GitHub’s own page also asks to write issues. Thinkix holds the assistant to reading.',
     afterDisconnect: 'GitHub is told to end the login too.',
     tools: [
-      { name: 'search_repositories', title: 'Find repositories', access: 'read', action: 'search' },
-      { name: 'get_repository_tree', title: 'List files', access: 'read', action: 'list' },
-      { name: 'get_file_contents', title: 'Open a file', access: 'read', action: 'open' },
-      { name: 'search_code', title: 'Search code', access: 'read', action: 'search' },
-      { name: 'list_issues', title: 'List issues', access: 'read', action: 'list' },
-      { name: 'search_issues', title: 'Search issues', access: 'read', action: 'search' },
-      { name: 'issue_read', title: 'Open an issue', access: 'read', action: 'open' },
-      { name: 'list_pull_requests', title: 'List pull requests', access: 'read', action: 'list' },
-      { name: 'pull_request_read', title: 'Open a pull request', access: 'read', action: 'open' },
-      { name: 'list_commits', title: 'List commits', access: 'read', action: 'list' },
-      { name: 'get_me', title: 'See who you are', access: 'read', action: 'person' },
+      {
+        name: 'search_repositories',
+        input: 'query, sort?, …',
+        title: 'Find repositories',
+        done: 'Searched repositories',
+        access: 'read',
+        action: 'search',
+      },
+      {
+        name: 'get_repository_tree',
+        input: 'owner, repo, tree_sha?, path_filter?, recursive?',
+        title: 'List files',
+        done: 'Read the list of files',
+        access: 'read',
+        action: 'list',
+      },
+      {
+        name: 'get_file_contents',
+        input: 'owner, repo, path?, ref?, …',
+        title: 'Open a file',
+        done: 'Opened a file',
+        access: 'read',
+        action: 'open',
+      },
+      {
+        name: 'search_code',
+        input: 'query, …',
+        title: 'Search code',
+        done: 'Searched code',
+        access: 'read',
+        action: 'search',
+      },
+      {
+        name: 'list_issues',
+        input: 'owner, repo, state?=OPEN|CLOSED, labels?, …',
+        title: 'List issues',
+        done: 'Read the issues',
+        access: 'read',
+        action: 'list',
+      },
+      {
+        name: 'search_issues',
+        input: 'query, owner?, repo?, …',
+        title: 'Search issues',
+        done: 'Searched issues',
+        access: 'read',
+        action: 'search',
+      },
+      {
+        name: 'issue_read',
+        input: 'method=get|get_comments|…, owner, repo, issue_number, …',
+        title: 'Open an issue',
+        done: 'Read issue {issue_number}',
+        access: 'read',
+        action: 'open',
+      },
+      {
+        name: 'list_pull_requests',
+        input: 'owner, repo, state?=open|closed|all, …',
+        title: 'List pull requests',
+        done: 'Read the pull requests',
+        access: 'read',
+        action: 'list',
+      },
+      {
+        name: 'pull_request_read',
+        input: 'method=get|get_diff|get_files|…, owner, repo, pullNumber, …',
+        title: 'Open a pull request',
+        done: 'Read pull request {pullNumber}',
+        access: 'read',
+        action: 'open',
+      },
+      {
+        name: 'list_commits',
+        input: 'owner, repo, sha?, path?, …',
+        title: 'List commits',
+        done: 'Read the commits',
+        access: 'read',
+        action: 'list',
+      },
+      {
+        name: 'get_me',
+        input: '',
+        title: 'See who you are',
+        done: 'Checked who you are',
+        access: 'read',
+        action: 'person',
+      },
     ],
   },
 ];

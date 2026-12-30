@@ -85,6 +85,20 @@ export async function readKey(userId: string, connector: ConnectorId): Promise<s
   return key;
 }
 
+export async function replaceKey(userId: string, connector: ConnectorId): Promise<string> {
+  await connectDatabase().update(connections).set({ expiresAt: new Date(0) }).where(isConnection(userId, connector));
+  return readKey(userId, connector);
+}
+
+export async function markUsed(userId: string, connector: ConnectorId): Promise<void> {
+  const used = await connectDatabase()
+    .update(connections)
+    .set({ lastUsedAt: new Date() })
+    .where(and(isConnection(userId, connector), eq(connections.state, 'working')))
+    .returning({ id: connections.id });
+  if (used.length === 0) throw new Refusal('needs-login');
+}
+
 async function endLogin(row: Row): Promise<void> {
   if (!row.sealed) return;
   try {

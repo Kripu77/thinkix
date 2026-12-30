@@ -10,6 +10,7 @@ export interface Repositories {
 
 export interface ConnectorApp {
   serverUrl: string;
+  toolServer: { url: string; headers: Record<string, string> };
   loginHost: string;
   isReady: () => boolean;
   readClient: () => OAuthClientInformation;

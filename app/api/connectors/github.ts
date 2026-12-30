@@ -1,3 +1,4 @@
+import { findConnector } from '../../../features/connectors/catalog';
 import { Refusal } from '../refusal';
 import type { ConnectorApp } from './apps';
 
@@ -37,6 +38,13 @@ async function countRepositories(key: string): Promise<number> {
 
 export const GITHUB: ConnectorApp = {
   serverUrl: 'https://api.githubcopilot.com/mcp',
+  toolServer: {
+    url: 'https://api.githubcopilot.com/mcp/readonly',
+    headers: {
+      'X-MCP-Readonly': 'true',
+      'X-MCP-Tools': findConnector('github')!.tools.map(({ name }) => name).join(','),
+    },
+  },
   loginHost: LOGIN_HOST,
   isReady: () => SETTINGS.every((name) => process.env[name]),
   readClient,
