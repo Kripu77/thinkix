@@ -22,7 +22,7 @@ export function ColorSwatches({ label, value, onChange }: ColorSwatchesProps) {
       <div className="mb-2 text-xs text-muted-foreground">{label}</div>
       <ToggleGroup
         aria-label={label}
-        className="grid grid-cols-7 gap-1.5"
+        className="grid grid-cols-7 gap-1.5 pointer-coarse:gap-2"
         onValueChange={onChange}
         value={isNoColor(value) ? 'transparent' : value}
       >
@@ -31,7 +31,7 @@ export function ColorSwatches({ label, value, onChange }: ColorSwatchesProps) {
             key={color}
             aria-label={isNoColor(color) ? 'No color' : color}
             className={cn(
-              'group size-6 rounded-sm border border-edge transition-transform hover:scale-110',
+              'group relative size-6 rounded-sm pointer-coarse:h-9 pointer-coarse:w-full pointer-coarse:min-h-0 pointer-coarse:min-w-0 pointer-coarse:after:absolute pointer-coarse:after:-inset-1 border border-edge transition-transform hover:scale-110',
               'data-[state=on]:ring-2 data-[state=on]:ring-ring',
             )}
             data-color={color}

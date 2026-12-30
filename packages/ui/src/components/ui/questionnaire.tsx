@@ -7,7 +7,7 @@ import { cn } from '../../lib/utils';
 import { buttonVariants } from './button';
 
 const ROW =
-  'relative flex min-h-9 items-start gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-150 max-sm:min-h-11 max-sm:py-3';
+  'relative flex min-h-9 items-start gap-2.5 rounded-md px-2.5 py-2 text-sm transition-colors duration-150 pointer-coarse:min-h-11 pointer-coarse:py-3';
 
 export function Questionnaire({ className, ...props }: ComponentProps<typeof QuestionnairePrimitive.Root>) {
   return (
@@ -91,7 +91,7 @@ export function QuestionnaireInput({ className, ...props }: ComponentProps<typeo
       <PencilSimpleIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground group-has-[[name]]:text-spark" />
       <QuestionnairePrimitive.Input
         className={cn(
-          'min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground max-sm:text-base',
+          'min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground pointer-coarse:text-[16px]',
           className,
         )}
         {...props}
@@ -110,8 +110,8 @@ export function QuestionnaireActions({ className, ...props }: ComponentProps<'di
   return <div className={cn('flex items-center justify-end gap-1 border-t p-2', className)} {...props} />;
 }
 
-const TEXT_BUTTON = buttonVariants({ size: 'sm', variant: 'ghost', className: 'text-muted-foreground max-sm:h-9' });
-const MAIN_BUTTON = buttonVariants({ size: 'sm', className: 'max-sm:h-9' });
+const TEXT_BUTTON = buttonVariants({ size: 'sm', variant: 'ghost', className: 'text-muted-foreground' });
+const MAIN_BUTTON = buttonVariants({ size: 'sm' });
 
 export function QuestionnairePrevious({ className, ...props }: ComponentProps<typeof QuestionnairePrimitive.Previous>) {
   return <QuestionnairePrimitive.Previous className={cn(TEXT_BUTTON, 'mr-auto', className)} {...props} />;
