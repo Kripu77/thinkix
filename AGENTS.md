@@ -42,6 +42,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/account` | Sign-in dialog, the account's menu items and account deletion. |
 | `features/usage` | The usage meter, and the plan and pricing pages. |
 | `features/pro` | Prices, the Pro dialog, and what happens after someone pays. |
+| `features/backdrop` | The moving ink behind the cards on the plan and pricing pages. It frames whatever carries `data-ink-frame`. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | System prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
@@ -67,7 +68,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 - **Screen and board positions** convert through `toBoardPoint` and `toClientPoint` in `packages/plait-utils`. They read the DOM; the stored viewport lags behind panning.
 - **Controls come from shadcn.** Reuse `packages/ui` first, install a missing one from shadcn, and build by hand only when shadcn has nothing that fits.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.
-- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The camera glide while presenting is the single exception.
+- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting and the ink on the plan and pricing pages.
 - **Plugin order** in `BoardCanvas.tsx` matters.
 - Do not add webpack or Turbopack aliases for `@plait/*`.
 

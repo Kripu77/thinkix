@@ -38,7 +38,7 @@ export function PlanCards({ openBoard }: { openBoard: ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-6">
       <BillingSwitch />
-      <div className="grid w-full gap-4 md:grid-cols-3">
+      <div className="grid w-full gap-4 md:grid-cols-3" data-ink-frame>
         <PlanCard
           name="Free"
           price={<b className="text-4xl font-semibold tracking-tight">$0</b>}
