@@ -270,6 +270,15 @@ describe('rooms', () => {
     vi.useRealTimers();
   });
 
+  it('tells a board from someone else’s link from one shared here', async () => {
+    await store().initialize();
+    await store().linkRoom('room-mine', store().currentBoard!.id);
+    await store().openRoomBoard('room-theirs');
+    const shared = await listSharedBoards();
+    expect(shared.find(({ roomId }) => roomId === 'room-theirs')?.isJoined).toBe(true);
+    expect(shared.find(({ roomId }) => roomId === 'room-mine')?.isJoined).toBeUndefined();
+  });
+
   it('numbers the copies of shared boards', async () => {
     await store().openRoomBoard('room-e');
     await store().openRoomBoard('room-f');

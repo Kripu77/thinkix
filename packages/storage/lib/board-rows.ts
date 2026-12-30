@@ -48,6 +48,7 @@ export interface SharedBoard {
   boardId: string;
   roomId: string;
   name: string;
+  isJoined?: true;
 }
 
 export async function listSharedBoards(): Promise<SharedBoard[]> {
@@ -55,10 +56,10 @@ export async function listSharedBoards(): Promise<SharedBoard[]> {
   return metadata
     .filter(({ key, isDetached }) => key.startsWith(ROOM_KEY_PREFIX) && !isDetached)
     .sort((a, b) => (b.openedAt ?? 0) - (a.openedAt ?? 0))
-    .flatMap(({ key, value }) =>
+    .flatMap(({ key, value, isJoined }) =>
       boards
         .filter(({ id }) => id === value)
-        .map(({ id, name }) => ({ boardId: id, roomId: key.slice(ROOM_KEY_PREFIX.length), name })),
+        .map(({ id, name }) => ({ boardId: id, roomId: key.slice(ROOM_KEY_PREFIX.length), name, isJoined })),
     );
 }
 
