@@ -149,6 +149,11 @@ test('a shape can be moved, and recoloured from its toolbar', async ({ page }) =
   await page.getByRole('button', { name: 'Style', exact: true }).click();
   await page.locator('[data-testid^="color-swatch-"]').nth(3).click();
   await expect.poll(async () => (await savedBoards(page))[0].elements[0].fill).toMatch(/^#/);
+
+  await page.keyboard.press('Escape');
+  await pickTool(page, 'rectangle');
+  await drag(page, [900, 450], [1000, 550]);
+  await expect.poll(async () => (await savedBoards(page))[0].elements[1]?.fill).toBe((await savedBoards(page))[0].elements[0].fill);
 });
 
 test('the eraser removes what it touches and the laser leaves nothing behind', async ({ page }) => {
@@ -340,6 +345,10 @@ test('bold, italic and underline keys work on a picked shape and on the letters 
   await page.mouse.click(600, 300);
   for (const key of ['b', 'i', 'u']) await page.keyboard.press(`${MOD}+${key}`);
   await expect.poll(readLeaves).toEqual([{ text: 'Big plan' }]);
+
+  await page.getByTestId('selection-toolbar').getByRole('button', { name: 'Text' }).click();
+  await page.keyboard.press(`${MOD}+b`);
+  await expect(page.getByRole('button', { name: 'Bold' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('typed text is kept', async ({ page }) => {

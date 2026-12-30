@@ -18,8 +18,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { isKeyHotkey } from 'is-hotkey';
 import type { TextMark } from '@thinkix/plait-utils';
 import { ICON_FONT } from '@thinkix/shared';
-import { TEXT_MARKS } from '@/shared/constants';
-import { isShortcut } from '../utils/keyboard';
+import { findTextMark } from '../utils/keyboard';
 import { renderComponent } from './render-component';
 
 const DEFAULT_CHINESE_TEXT = '文本';
@@ -148,10 +147,10 @@ const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
   };
 
   const onKeyDown: React.KeyboardEventHandler = (event) => {
-    const textMark = TEXT_MARKS.find(({ keys }) => keys && isShortcut(keys, event.nativeEvent));
+    const textMark = findTextMark(event.nativeEvent);
     if (textMark) {
       event.preventDefault();
-      toggleMark(editor, textMark.mark);
+      toggleMark(editor, textMark);
       return;
     }
     const { selection } = editor;
