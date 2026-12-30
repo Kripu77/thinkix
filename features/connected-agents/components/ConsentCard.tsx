@@ -90,7 +90,7 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
       )}
       <ul className="grid gap-2.5 text-sm">
         <Ability Icon={canEdit ? PencilSimpleIcon : EyeIcon}>
-          {canEdit ? 'Read and change' : 'Read'} every board you share, now or later
+          {canEdit ? 'Read and change' : 'Read'} every board you share, now or later, with its comments and pictures
         </Ability>
         {canEdit && <Ability Icon={PlusIcon}>Make new boards for you</Ability>}
         <Ability Icon={LockSimpleIcon}>It can’t see boards that are only in your browser, or boards other people shared with you</Ability>

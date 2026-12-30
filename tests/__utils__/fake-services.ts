@@ -26,6 +26,12 @@ export class FakeRedis {
     return this.values.delete(key) ? 1 : 0;
   }
 
+  async getdel(key: string) {
+    const value = await this.get(key);
+    await this.del(key);
+    return value;
+  }
+
   async eval(_script: string, [key]: string[], [holder]: unknown[]) {
     return this.values.get(key) === holder ? this.del(key) : 0;
   }

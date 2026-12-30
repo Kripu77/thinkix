@@ -13,6 +13,7 @@ import { POST as openMade } from '@/app/api/agents/open/route';
 import { DELETE as disconnect } from '@/app/api/agents/apps/route';
 import { DELETE as withdraw, POST as shareAll } from '@/app/api/agents/boards/route';
 import { POST as readLastChange } from '@/app/api/agents/last-change/route';
+import { PUT as addPicture } from '@/app/api/agents/pictures/[ticket]/route';
 import { POST as undo } from '@/app/api/agents/undo/route';
 import { POST as mcp } from '@/app/api/mcp/route';
 import { oauthConsent, oauthRefreshToken, user } from '@/app/api/db/auth-schema';
@@ -392,6 +393,41 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     }
     const two = 'cat --image noise && cat --image huge';
     expect(await call('read', { board: id, command: two })).toMatchObject({ isError: true, text: expect.stringContaining('one picture') });
+  });
+
+  it('takes one picture at an address that works once, while the agent still has access', async () => {
+    const { cookie, token } = await logIn();
+    const { roomId, id, doc } = await share(cookie, [shape('a')]);
+    const { call } = await connect(token);
+    const send = async (file: Buffer) => {
+      const { text } = await call('run', { board: id, command: 'touch image' });
+      const ticket = /pictures\/(\S+)/.exec(text)![1];
+      const headers = { 'content-length': String(file.length) };
+      const upload = () => addPicture(new Request(ORIGIN, { method: 'PUT', body: new Uint8Array(file), headers }), { params: Promise.resolve({ ticket }) });
+      return { text, upload };
+    };
+    const photo = await sharp({ create: { width: 3000, height: 1500, channels: 3, background: 'red' } }).jpeg().toBuffer();
+
+    const first = await send(photo);
+    expect(first.text).not.toContain(roomId);
+    const sent = await first.upload();
+    expect(sent.status).toBe(200);
+    const { added } = await sent.json();
+    const picture = doc.read().find((element) => element.id === added)!;
+    expect(picture.type).toBe('image');
+    expect(picture.points![1][0] - picture.points![0][0]).toBe(400);
+    expect(await sharp(Buffer.from(picture.url.split(',')[1], 'base64')).metadata()).toMatchObject({ format: 'webp', width: 2000, height: 1000 });
+    expect((await first.upload()).status).toBe(410);
+
+    const huge = await sharp({ create: { width: 9000, height: 9000, channels: 3, background: 'red' } }).png().toBuffer();
+    const files = [Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), photo.subarray(0, 300), huge, Buffer.alloc(5e6)];
+    const statuses = await Promise.all(files.map(async (file) => (await (await send(file)).upload()).status));
+    expect(statuses).toEqual([415, 415, 415, 413]);
+
+    const late = await send(photo);
+    await withdraw(new Request(`${ORIGIN}/api/agents/boards`, { method: 'DELETE', body: JSON.stringify({ roomIds: [roomId] }), headers: { origin: ORIGIN, cookie } }));
+    expect((await late.upload()).status).toBe(403);
+    expect(doc.read()).toHaveLength(2);
   });
 
   it('stops a disconnected app at once, though its token still works', async () => {
