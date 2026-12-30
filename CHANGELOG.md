@@ -20,12 +20,14 @@ All notable changes to Thinkix will be documented in this file.
 - A monthly usage limit, with a meter in the assistant and a Plan and usage page
 - A copy of every board in one download
 - Links on shapes, notes, text and mind map nodes, with the site's icon in front of your words. Paste an address, or press Alt+K.
+- YouTube videos that play on the board. Paste an address on a mind map node or the bare board, and keep working while it plays.
 
 ### Changed
 
 - The assistant runs on Claude Haiku 5.5 with the server's key.
 - The assistant rests until midnight UTC once the whole site has cost `DAILY_AI_LIMIT_USD` that day.
 - The assistant knows your local date, time and time zone.
+- Escape lets go of what you have selected.
 
 ## 0.1.0-alpha
 
