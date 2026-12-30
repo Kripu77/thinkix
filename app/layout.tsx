@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, JetBrains_Mono, Shantell_Sans } from "next/font/google";
+import { ReadyConnectorsProvider } from "@/features/connectors/ready-connectors";
 import { ProOpenProvider } from "@/features/pro/pro-open";
+import { listReadyApps } from "./api/connectors/apps";
 import { isProOpen } from "./api/plan/is-pro-open";
 import { PAGE_THEME_SCRIPT } from "./page-theme";
 import "./globals.css";
@@ -31,7 +33,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: PAGE_THEME_SCRIPT }} />
       </head>
       <body className="antialiased">
-        <ProOpenProvider isProOpen={isProOpen()}>{children}</ProOpenProvider>
+        <ProOpenProvider isProOpen={isProOpen()}>
+          <ReadyConnectorsProvider ready={listReadyApps()}>{children}</ReadyConnectorsProvider>
+        </ProOpenProvider>
       </body>
     </html>
   );

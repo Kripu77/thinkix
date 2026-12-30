@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   ChatCircleIcon,
   ExportIcon,
@@ -10,6 +11,7 @@ import {
   LayoutIcon,
   LinkSimpleIcon,
   PaletteIcon,
+  PlugIcon,
   PresentationIcon,
   ScribbleIcon,
   SlideshowIcon,
@@ -27,6 +29,7 @@ import { useAgentStore } from '@/features/agent/agent-store';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { toggleCursors, useCursorVisibility } from '@/features/collaboration/cursor-store';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
+import { useReadyConnectors } from '@/features/connectors/ready-connectors';
 import { MermaidIcon } from '@/features/dialogs';
 import { setFrameListOpen, useIsFrameListOpen } from '@/features/frames/list/frame-list-store';
 import { usePresentAction } from '@/features/present';
@@ -70,6 +73,8 @@ interface MenuActions {
 
 export function useCommands(menu: MenuActions): Command[] {
   const board = useBoard();
+  const router = useRouter();
+  const hasConnectors = useReadyConnectors().length > 0;
   const { state, setActiveTool, toggleHanddrawn } = useBoardState();
   const boards = useBoardStore((store) => store.boards);
   const currentBoardId = useBoardStore((store) => store.currentBoard?.id);
@@ -94,6 +99,7 @@ export function useCommands(menu: MenuActions): Command[] {
     { id: 'present', group: 'Actions', label: present.isReady ? present.hint : present.label, icon: <PresentationIcon />, keys: COMMAND_KEYS.present, keywords: 'slides talk frames', run: present.run },
     { id: 'boards', group: 'Actions', label: 'Switch board…', icon: <SquaresFourIcon />, keys: COMMAND_KEYS.boards, run: () => menu.openPage('Boards') },
     { id: 'templates', group: 'Actions', label: 'Templates', icon: <LayoutIcon />, keys: COMMAND_KEYS.templates, keywords: 'gallery example', run: menu.openTemplates },
+    hasConnectors && { id: 'connectors', group: 'Actions', label: 'Connectors', icon: <PlugIcon />, keys: COMMAND_KEYS.connectors, keywords: 'github apps account', run: () => router.push(`/connectors${location.search}`) },
     menu.startSharing && { id: 'share', group: 'Actions', label: 'Start collaborating', icon: <UsersIcon />, keys: COMMAND_KEYS.share, keywords: 'share invite', run: menu.startSharing },
     menu.copyLink && { id: 'share', group: 'Actions', label: 'Copy share link', icon: <LinkSimpleIcon />, keys: COMMAND_KEYS.share, keywords: 'invite collaborate', run: menu.copyLink },
     menu.changeNickname && { id: 'nickname', group: 'Actions', label: 'Change nickname', icon: <UserCircleIcon />, keys: COMMAND_KEYS.nickname, run: menu.changeNickname },

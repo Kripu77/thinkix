@@ -14,6 +14,7 @@ import { exportAsPng, loadBoardFromFile, saveBoardToFile } from '@thinkix/file-u
 import { AppMenu } from '@/features/toolbar/components/AppMenu';
 
 const createStoredBoard = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: vi.fn() }));
 vi.mock('@/features/storage', () => ({
   saveCanvas: vi.fn(),
   useBoardStore: (selector: (state: object) => unknown) =>

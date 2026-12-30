@@ -20,4 +20,5 @@ export const COMMAND_KEYS = {
   nickname: 'shift+N',
   share: 'alt+S',
   leave: 'alt+L',
+  connectors: 'alt+C',
 } as const;
