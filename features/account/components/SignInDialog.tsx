@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { GithubLogoIcon, GoogleLogoIcon } from '@phosphor-icons/react';
 import {
@@ -81,7 +82,10 @@ export function SignInDialog() {
           ))}
         </div>
         <p className="text-xs text-muted-foreground">
-          No password to remember. Your boards stay in this browser.
+          No password to remember. Your boards stay in this browser.{' '}
+          <Link className="text-foreground underline" href="/privacy" prefetch={false} target="_blank">
+            How we handle your data
+          </Link>
         </p>
       </DialogContent>
     </Dialog>
