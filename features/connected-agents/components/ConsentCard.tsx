@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { CaretDownIcon, ChalkboardIcon, EyeIcon, LockSimpleIcon, PencilSimpleIcon, PlugIcon, PlusIcon, type Icon } from '@phosphor-icons/react';
+import { CaretDownIcon, ChalkboardIcon, EyeIcon, LockSimpleIcon, PencilSimpleIcon, PlugIcon, PlusIcon, WarningIcon, type Icon } from '@phosphor-icons/react';
 import { getOrCreateName } from '@thinkix/collaboration/user-identity';
 import { Button, Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger, Switch, toast } from '@thinkix/ui';
 import { LogoMark } from '@thinkix/ui/components/ui/loading-logo';
@@ -36,9 +36,10 @@ const Choice = ({ Icon, name, children }: { Icon: Icon; name: string; children: 
   </label>
 );
 
+// Someone else's link could open a board that misleads the app.
 function suggestBoards(): Set<AgentBoard> {
   const { boards } = useAgentsStore.getState();
-  return new Set(boards.some(({ id }) => id) ? [] : boards.slice(0, 1));
+  return new Set(boards.some(({ id }) => id) ? [] : boards.filter(({ isJoined }) => !isJoined).slice(0, 1));
 }
 
 function RequestCard({ request, email }: { request: AgentRequest; email: string }) {
@@ -115,12 +116,13 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
   if (!appName || boardsState === 'reading') return <PageCard title="Connect an app"><Note>Checking the app…</Note></PageCard>;
 
   const included = boards.filter(isIncluded);
+  const knownApp = findApp(request.clientId);
   return (
     <PageCard
       top={
         <div aria-hidden className="flex items-center gap-3">
           <Badge>
-            <AppIcon app={findApp(request.clientId)} />
+            <AppIcon app={knownApp} />
           </Badge>
           <PlugIcon className="size-5 text-spark" />
           <Badge>
@@ -128,8 +130,14 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
           </Badge>
         </div>
       }
-      title={`Connect ${appName} to Thinkix?`}
+      title={knownApp ? `Connect ${appName} to Thinkix?` : `Connect “${appName}” to Thinkix?`}
     >
+      {!knownApp && (
+        <p className="flex items-start gap-3 text-sm">
+          <WarningIcon className="mt-0.5 size-4 shrink-0 text-warning" />
+          We don’t know this app. It chose its own name, so check that you trust it.
+        </p>
+      )}
       <ul className="grid gap-2.5 text-sm">
         {included.length > 0 && (
           <Ability Icon={canEdit ? PencilSimpleIcon : EyeIcon}>

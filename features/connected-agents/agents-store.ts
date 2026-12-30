@@ -9,6 +9,7 @@ export interface AgentBoard {
   id?: string;
   roomId?: string;
   name: string;
+  isJoined?: true;
 }
 
 export interface ConnectedApp {
