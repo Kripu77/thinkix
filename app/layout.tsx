@@ -4,7 +4,7 @@ import { AgentsOpenProvider } from "@/features/connected-agents/agents-open";
 import { ReadyConnectorsProvider } from "@/features/connectors/ready-connectors";
 import { ProOpenProvider } from "@/features/pro/pro-open";
 import { listReadyApps } from "./api/connectors/apps";
-import { isMcpOpen } from "./api/mcp/is-mcp-open";
+import { isMcpReady } from "./api/mcp/is-mcp-ready";
 import { isProOpen } from "./api/plan/is-pro-open";
 import { PAGE_THEME_SCRIPT } from "./page-theme";
 import "./globals.css";
@@ -36,9 +36,9 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ProOpenProvider isProOpen={isProOpen()}>
-            <AgentsOpenProvider isOpen={isMcpOpen()}>
-              <ReadyConnectorsProvider ready={listReadyApps()}>{children}</ReadyConnectorsProvider>
-            </AgentsOpenProvider>
+          <AgentsOpenProvider isOpen={isMcpReady()}>
+            <ReadyConnectorsProvider ready={listReadyApps()}>{children}</ReadyConnectorsProvider>
+          </AgentsOpenProvider>
         </ProOpenProvider>
       </body>
     </html>

@@ -2,7 +2,7 @@ import { and, desc, eq, max } from 'drizzle-orm';
 import { EDIT_SCOPE, READ_SCOPE } from '../auth/agent-login';
 import { oauthAccessToken, oauthClient, oauthConsent, oauthRefreshToken } from '../db/auth-schema';
 import { connectDatabase } from '../db/client';
-import { isMcpOpen } from '../mcp/is-mcp-open';
+import { isMcpReady } from '../mcp/is-mcp-ready';
 
 const MAX_NAME_LENGTH = 40;
 
@@ -59,7 +59,7 @@ export async function listConnectedApps(userId: string) {
 }
 
 export async function hasConnectedApps(userId: string): Promise<boolean> {
-  if (!isMcpOpen()) return false;
+  if (!isMcpReady()) return false;
   return (await connectDatabase().$count(oauthConsent, eq(oauthConsent.userId, userId))) > 0;
 }
 
