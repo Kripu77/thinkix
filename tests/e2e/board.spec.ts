@@ -472,6 +472,7 @@ test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
   test('a board can be renamed and deleted, by tap or from the keyboard', async ({ page }) => {
+    const longName = 'x'.repeat(60);
     const names = async () => (await savedBoards(page)).map(({ name }) => name).sort();
     const openSwitcher = () => page.getByRole('button', { name: /My Board|Trip/ }).tap();
 
@@ -490,11 +491,11 @@ test.describe('on a touch screen', () => {
     }).toPass({ timeout: 5000 });
     await page.keyboard.press('Enter');
     await page.keyboard.press(`${MOD}+a`);
-    await page.keyboard.type('Rome');
+    await page.keyboard.type(longName);
     await page.keyboard.press('Enter');
-    await expect.poll(names).toEqual(['My Board', 'Rome']);
+    await expect.poll(names).toEqual(['My Board', longName]);
 
-    await page.getByRole('button', { name: 'Delete Rome' }).tap();
+    await page.getByRole('button', { name: `Delete ${longName}` }).tap();
     await page.getByRole('button', { name: 'Delete board' }).tap();
     await expect.poll(names).toEqual(['My Board']);
   });
