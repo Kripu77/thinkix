@@ -29,6 +29,13 @@ export const PRIVACY_TEXT = [
     ],
   },
   {
+    heading: 'When you add a link',
+    paragraphs: [
+      'Our server opens the page once to read its title and icon. That site sees our server, not you. We don’t keep the address or write it down. The title and icon are saved in your board.',
+      'Your browser contacts the site only when you open the link.',
+    ],
+  },
+  {
     heading: 'When you ask the assistant',
     paragraphs: [
       'Your message, the chat so far, the parts of your board it needs, and your local date and time zone go to Anthropic, which writes the reply. Anthropic doesn’t train its models on them. It deletes them within 30 days at the latest, unless the law or a breach of its rules means it must keep them longer.',
