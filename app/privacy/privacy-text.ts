@@ -15,7 +15,7 @@ export const PRIVACY_TEXT = [
   {
     heading: 'When you sync your boards',
     paragraphs: [
-      'On Pro you can turn on sync. Your boards, with their names and pictures, are then also stored in our Neon database, so they open on every device you sign in to. Comments, chats and templates stay in your browser.',
+      'On Pro you can turn on sync. Your boards, with their names and pictures, are then also stored in our database, so they open on every device you sign in to. Comments, chats and templates stay in your browser.',
       'When you delete a synced board while signed in, we delete our copy as soon as you are online. We keep only its number and the date, so your other devices delete it too.',
       'If Pro ends, sync stops. Our copies stay until you delete the boards or your account.',
     ],
@@ -37,6 +37,13 @@ export const PRIVACY_TEXT = [
       'We hold a copy of each reply for about five minutes after it ends, so a reload doesn’t lose it. We don’t store what you wrote.',
       'On Pro, your account name and rough city go to Anthropic too, so replies can fit you. The city is worked out from your network address, and we don’t store it.',
       'If you dictate, your browser turns speech into text, and some browsers send the sound to their maker to do it. We never receive the sound.',
+    ],
+  },
+  {
+    heading: 'When you connect an app',
+    paragraphs: [
+      'You can connect GitHub and choose which repositories the assistant may look at. You agree on GitHub’s own site, and we never see your password. GitHub gives us a key. We encrypt it and keep it in our database. We delete it when you disconnect, when you delete your account, or when you haven’t used the app for 14 days.',
+      'When any of those happens, we also ask GitHub to end the login.',
     ],
   },
   {
@@ -87,7 +94,7 @@ export const SUBPROCESSORS = [
   { name: 'Anthropic', gets: 'Messages and board content you send to the assistant, and on Pro your name and rough city', policy: 'https://www.anthropic.com/legal/privacy' },
   { name: 'Exa', gets: 'Web searches the assistant makes', policy: 'https://exa.ai/privacy-policy' },
   { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
-  { name: 'Neon', gets: 'Accounts, synced boards, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
+  { name: 'Neon', gets: 'Accounts, synced boards, encrypted keys of connected apps, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
   { name: 'PostHog', gets: 'Which tools are used, page speed and errors', policy: 'https://posthog.com/privacy' },
   { name: 'Stripe', gets: 'Your email address and payments for Pro', policy: 'https://stripe.com/privacy' },
   { name: 'Upstash', gets: 'Short-lived replies and usage counts', policy: 'https://upstash.com/trust/privacy.pdf' },

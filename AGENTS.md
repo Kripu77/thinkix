@@ -27,6 +27,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/db` | The Drizzle schema, SQL migrations and the only database connection. A production build on Vercel runs the migrations, so each must also work with the version that is live. |
 | `app/api/allowance` | Each person's monthly usage limit. Ledger rows are never edited: a correction is a new row. |
 | `app/api/plan` | Who has paid, through GitHub Sponsors or Stripe, plus Stripe's checkout and billing page. A Stripe event only says which subscription to fetch: what Stripe says now is what gets saved. `findPro` is the only answer to "is this person Pro?", and says no until `PRO_OPEN` is on. |
+| `app/api/connectors` | Logins to a person's own apps. The only place that sees their keys, which `seal.ts` encrypts for one row each. One refresh runs at a time, under a row lock. `clean` runs daily and ends a login after 14 days without use. |
 | `app/api/webhooks` | Signed events from outside. Each is saved once, with the change it caused. |
 | `app/api/auth` | Sign-in with Better Auth. `readPerson` says who a request belongs to: an account, or the visitor cookie. |
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
@@ -41,9 +42,10 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/dialogs` | Mermaid and Markdown import. |
 | `features/account` | Sign-in dialog, the account's menu items and account deletion. |
 | `features/usage` | The usage meter, and the plan and pricing pages. |
+| `features/connectors` | The connectors page. `catalog.ts` lists the apps and the tools we allow: what is not on it does not exist. An app stays hidden while its settings are missing. The board may import only `ready-connectors.tsx`. |
 | `features/pro` | Prices, the Pro dialog, and what happens after someone pays. |
 | `features/sync` | Sends synced boards to the account and brings them back: the offer, sign-out and the state on the plan page. `packages/storage/lib/synced-boards.ts` keeps each board's Yjs document and mark beside its row. |
-| `features/backdrop` | The moving ink behind the cards on the plan and pricing pages. It frames whatever carries `data-ink-frame`. |
+| `features/backdrop` | The moving ink behind the cards on the plan, pricing and connectors pages. It frames whatever carries `data-ink-frame`. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | System prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
@@ -59,7 +61,8 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 
 ## Rules that are easy to break
 
-- **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY`, `VISITOR_SECRET`, the database addresses, the Stripe keys and the sign-in secrets are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`.
+- **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY`, `VISITOR_SECRET`, `CONNECTOR_KEYS`, `CONNECTOR_GITHUB_SECRET`, `CRON_SECRET`, the database addresses, the Stripe keys and the sign-in secrets are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`. Keys of connected apps never leave `app/api/connectors`, not even in a log.
+- **`CONNECTOR_KEYS` is `2:<base64>,1:<base64>`**, 32 random bytes each. The first encrypts, any of them opens. To change it: put a new one in front, deploy, run `bun scripts/reseal-connections.ts`, then remove the old one.
 - **Conversation history is append-only.** Claude's thinking blocks stop working when earlier turns change, and the prompt cache misses. Board context travels as a data part on each user message, not in the system prompt. At about 270,000 tokens Claude writes a summary into its own reply. From then on the browser keeps the whole chat but sends only from the summary on. The summary can repeat the system prompt, so never show it.
 - **The prompt has three layers**, and the first two are the same on every request of a chat, or the cache misses. No time or place goes in either.
   1. Everyone: tools and system prompt, one cache for all plans. Every plan sends the same tools. If a plan ever leaves one out, the server refuses it instead of hiding it.
@@ -71,7 +74,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 - **Screen and board positions** convert through `toBoardPoint` and `toClientPoint` in `packages/plait-utils`. They read the DOM; the stored viewport lags behind panning.
 - **Controls come from shadcn.** Reuse `packages/ui` first, install a missing one from shadcn, and build by hand only when shadcn has nothing that fits.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.
-- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting and the ink on the plan and pricing pages.
+- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting and the ink on the plan, pricing and connectors pages.
 - **Plugin order** in `BoardCanvas.tsx` matters.
 - Do not add webpack or Turbopack aliases for `@plait/*`.
 
