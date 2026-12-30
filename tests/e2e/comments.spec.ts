@@ -375,6 +375,7 @@ test('a board shared again after a failed try brings its comments to the new roo
   room.isLosingAnswers = true;
   await shareWithComments(page);
   await expect.poll(() => room.threads.length).toBe(1);
+  await page.getByTestId('live-board-button').click();
   await page.getByTestId('collaboration-leave-button').click();
   await expect(page.getByTestId('collaborate-button')).toBeVisible();
   await expect(pin(page)).toHaveCount(1);
@@ -416,6 +417,7 @@ test('what is written after sharing stops stays out of the old room until the bo
   await shareWithComments(page);
   await expect.poll(() => room.threads.map(texts)).toEqual([['For everyone']]);
   const oldRoom = page.url();
+  await page.getByTestId('live-board-button').click();
   await page.getByTestId('collaboration-leave-button').click();
   await pin(page).click();
   await reply(page).fill('Between us');
@@ -430,6 +432,7 @@ test('what is written after sharing stops stays out of the old room until the bo
   await expect.poll(() => room.threads.map(texts)).toEqual([['For everyone', 'Back again']]);
 
   await page.keyboard.press('Escape');
+  await page.getByTestId('live-board-button').click();
   await page.getByTestId('collaboration-leave-button').click();
   await shareWithComments(page);
   await expect.poll(() => room.threads.map(texts)).toEqual([['For everyone', 'Back again'], ['For everyone', 'Between us']]);

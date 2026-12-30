@@ -22,7 +22,7 @@ test('two people draw on one board, and neither’s other boards join in', async
   await openBoard(host);
   await draw(host, 'rectangle', [300, 200]);
   await host.getByTestId('collaborate-button').click();
-  await expect(host.getByTestId('collaboration-status-text')).toBeVisible();
+  await expect(host.getByTestId('live-board-button')).toBeVisible();
   await expect(host).toHaveURL(/\?room=/);
 
   await guest.goto(host.url());
@@ -54,4 +54,33 @@ test('two people draw on one board, and neither’s other boards join in', async
   await host.getByRole('button', { name: 'Private' }).click();
   await host.getByRole('button', { name: 'My Board', exact: true }).click();
   await expect(host.locator('.element-host > g')).toHaveCount(3);
+});
+
+test('someone signed in goes by their account name, or by the nickname they choose for that account', async ({ page: host, browser }) => {
+  const guest = await (await browser.newContext()).newPage();
+  const room = createSharedRoom();
+  await room.join(host);
+  await room.join(guest);
+  const signIn = (name: string) =>
+    host.route('**/api/auth/get-session', (route) => route.fulfill({ json: { user: { name, email: 'ada@example.com' } } }));
+  const seenByGuest = (name: string) => guest.getByTestId('collaboration-status-bar').getByLabel(name, { exact: true });
+
+  await signIn('Ada Lovelace');
+  await openBoard(host);
+  await host.getByTestId('collaborate-button').click();
+  await expect(host).toHaveURL(/\?room=/);
+  await guest.goto(host.url());
+  await expect(seenByGuest('Ada Lovelace')).toBeVisible();
+
+  await host.getByTestId('live-board-button').click();
+  await host.getByTestId('collaboration-nickname-button').click();
+  await host.getByRole('textbox', { name: 'Nickname' }).fill('Countess');
+  await host.getByRole('button', { name: 'Save' }).click();
+  await expect(seenByGuest('Countess')).toBeVisible();
+  await host.reload();
+  await expect(seenByGuest('Countess')).toBeVisible();
+
+  await signIn('Grace Hopper');
+  await host.reload();
+  await expect(seenByGuest('Grace Hopper')).toBeVisible();
 });
