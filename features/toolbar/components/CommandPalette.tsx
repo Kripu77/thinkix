@@ -4,6 +4,7 @@ import { useRef, type KeyboardEvent, type MouseEvent } from 'react';
 import { CaretLeftIcon, CheckIcon } from '@phosphor-icons/react';
 import { ATTACHED_ELEMENT_CLASS_NAME } from '@plait/core';
 import {
+  Badge,
   Button,
   Command as CommandMenu,
   CommandEmpty,
@@ -123,7 +124,9 @@ export function CommandPalette({ commands, view, onViewChange }: CommandPaletteP
                       value={command.id}
                     >
                       {command.icon}
-                      <span className="flex-1 truncate">{command.label}</span>
+                      <span className="truncate">{command.label}</span>
+                      {command.tag && <Badge>{command.tag}</Badge>}
+                      <span className="flex-1" />
                       {command.isCurrent && <CheckIcon aria-label="Current" />}
                     </CommandItem>
                   ))}

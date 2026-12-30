@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { ArrowsInIcon, StackIcon } from '@phosphor-icons/react';
 import { useBoard } from '@plait-board/react-board';
 import { PlaitBoard, getSelectedElements } from '@plait/core';
-import { Button, Kbd, cn } from '@thinkix/ui';
+import { Badge, Button, Kbd, cn } from '@thinkix/ui';
 import { toBoardPoint } from '@thinkix/plait-utils';
 import { getTextString } from '@/features/board/plugins/add-text-renderer';
 import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
@@ -198,6 +198,7 @@ export function Stage() {
       </section>
       <Fade isShown={isOpen && !isLeaving}>
         <StageBar label="3D view controls" testId="board-3d-bar">
+          <Badge className="mx-1.5">Experimental</Badge>
           {canStack && (
             <BarButton isActive={isStacked} label="Stack" onClick={toggleStack}>
               <StackIcon />

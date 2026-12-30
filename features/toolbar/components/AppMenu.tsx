@@ -20,6 +20,7 @@ import {
   clearSelectedElement,
 } from '@plait/core';
 import {
+  Badge,
   Button,
   cn,
   DropdownMenu,
@@ -339,6 +340,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           >
             <CubeIcon />
             3D view
+            <Badge>Experimental</Badge>
           </DropdownMenuItem>
 
           <DropdownMenuSeparator />
