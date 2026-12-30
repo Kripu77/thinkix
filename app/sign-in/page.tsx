@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Sign in · Thinkix', robots: { index
 
 export default function SignIn() {
   return (
-    <SitePage>
+    <SitePage isNight>
       <LoginBackdrop />
       <SignInCard />
     </SitePage>

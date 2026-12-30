@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Connect an app · Thinkix', robots: 
 
 export default function Consent() {
   return (
-    <SitePage>
+    <SitePage isNight>
       <LoginBackdrop />
       <ConsentCard />
     </SitePage>

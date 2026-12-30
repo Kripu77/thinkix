@@ -74,6 +74,14 @@
   font-display: block;
 }
 
+:root,
+.dark {
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+}
+
 :root {
   color-scheme: light;
   /* Text is measured with DEFAULT_FONT_FAMILY in patches/@plait%2Fcommon. */
@@ -82,17 +90,13 @@
   --background: #ffffff;
   --foreground: #11131b;
   --card: #ffffff;
-  --card-foreground: var(--foreground);
   --popover: #ffffff;
-  --popover-foreground: var(--foreground);
   --primary: #11131b;
   --primary-foreground: #ffffff;
   --secondary: #f1f2f7;
-  --secondary-foreground: var(--foreground);
   --muted: #f5f6fa;
   --muted-foreground: #555a6b;
   --accent: #eceef6;
-  --accent-foreground: var(--foreground);
   --destructive: oklch(0.55 0.21 25);
   --destructive-foreground: #ffffff;
   --success: oklch(0.52 0.13 155);
