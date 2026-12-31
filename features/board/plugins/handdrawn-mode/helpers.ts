@@ -1,7 +1,7 @@
 import type { RoughSVG } from 'roughjs/bin/svg';
 import type { Options } from 'roughjs/bin/core';
 import { PRIMARY_COLOR } from '@plait/common';
-import type { PlaitElement } from '@plait/core';
+import { RectangleClient, distanceBetweenPointAndPoint, type PlaitElement, type Point } from '@plait/core';
 
 const ROUGH_DRAW_METHODS = new Set([
   'line',
@@ -14,6 +14,11 @@ const ROUGH_DRAW_METHODS = new Set([
   'curve',
   'path',
 ]);
+
+const ROUGHNESS = 1;
+const SMALL_SIDE = 20;
+const SMALL_LENGTH = 50;
+const CURVE_STEP = 40;
 
 const UNSKETCHED_PATH_RE = /^[MLQ\s\d.e+-]+Z?$/;
 
@@ -40,11 +45,30 @@ export function seedFromId(id: string): number {
   return Math.abs(hash) || 1;
 }
 
+function getRoughness({ type, points }: PlaitElement): number {
+  if (!points?.length) return ROUGHNESS;
+  const { width, height } = RectangleClient.getRectangleByPoints(points);
+  const isThin = type === 'geometry' && Math.min(width, height) < SMALL_SIDE;
+  return isThin || Math.max(width, height) < SMALL_LENGTH ? ROUGHNESS / 2 : ROUGHNESS;
+}
+
+// Every point of a curve gets its own wobble, and Plait sends dozens.
+function thinCurve(points: Point[]): Point[] {
+  const end = points[points.length - 1];
+  const kept = [points[0]];
+  for (const point of points) {
+    const neighbours = [kept[kept.length - 1], end];
+    if (neighbours.every((near) => distanceBetweenPointAndPoint(...near, ...point) >= CURVE_STEP)) kept.push(point);
+  }
+  return [...kept, end];
+}
+
 function getSketchOptions({ stroke, strokeWidth = 2, strokeLineDash }: Partial<Options>): Partial<Options> {
   const isBroken = Boolean(strokeLineDash?.length);
   return {
-    roughness: 1,
+    roughness: currentDrawingElement ? getRoughness(currentDrawingElement) : ROUGHNESS,
     bowing: 0,
+    curveFitting: 1,
     preserveVertices: true,
     disableMultiStroke: isBroken,
     strokeWidth: isBroken ? strokeWidth + 0.5 : strokeWidth,
@@ -68,6 +92,7 @@ export function createRoughSVGProxy(original: RoughSVG): RoughSVG {
         if (isInterfaceDrawing(last)) return value.apply(target, args);
         const options = (hasOptions ? last : {}) as Partial<Options>;
         const shape = hasOptions ? args.slice(0, -1) : args;
+        if (prop === 'curve') shape[0] = thinCurve(shape[0] as Point[]);
         return value.apply(target, [...shape, { ...options, ...getSketchOptions(options) }]);
       };
     },
@@ -84,6 +109,8 @@ export function sketchPlainPaths(g: SVGGElement, roughSVG: RoughSVG): void {
     const sketch = roughSVG.path(d, {
       stroke: path.getAttribute('stroke') ?? undefined,
       strokeWidth: Number(path.getAttribute('stroke-width') ?? 1),
+      fill: path.getAttribute('fill') ?? undefined,
+      fillStyle: 'solid',
       ...(dash && { strokeLineDash: dash.split(/[\s,]+/).map(Number) }),
     });
 
