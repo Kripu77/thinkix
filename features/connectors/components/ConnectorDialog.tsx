@@ -2,7 +2,8 @@
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@thinkix/ui';
 import { findConnector } from '../catalog';
-import { closeDetail, getReturnFocus, useConnection, useConnectorStore } from '../connector-store';
+import { useConnection } from '../connection-store';
+import { closeDetail, getReturnFocus, useConnectorStore } from '../connector-store';
 import { ConnectorDetail } from './ConnectorDetail';
 
 export function ConnectorDialog() {

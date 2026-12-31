@@ -3,58 +3,38 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { CaretRightIcon } from '@phosphor-icons/react';
-import { Button, toast } from '@thinkix/ui';
-import posthog from 'posthog-js';
-import { useAccountStore, useSession } from '@/features/account/account-store';
+import { Button } from '@thinkix/ui';
+import { useSession } from '@/features/account/account-store';
 import { CATALOG, findConnector, type Connector, type ConnectorId } from '../catalog';
 import {
+  forgetConnections,
+  loadConnections,
+  signInToConnect,
+  takeAfterSignIn,
+  useConnection,
+  useConnectionStore,
+} from '../connection-store';
+import {
+  closeDetail,
   describeAccess,
   describeState,
   DETAIL_PRELOAD,
-  loadConnections,
   openDetail,
   readDaysLeft,
   startLogin,
-  useConnection,
   useConnectorStore,
 } from '../connector-store';
+import { tellResult } from '../login-result';
 import { useReadyConnectors } from '../ready-connectors';
 import { AppLogo } from './AppLogo';
 
 const NEW_ISSUE_URL = 'https://github.com/Kripu77/thinkix/issues/new';
-const RESULTS = ['connected', 'cancelled', 'failed'] as const;
 
-function takeResult() {
-  const url = new URL(location.href);
-  const result = RESULTS.find((name) => url.searchParams.has(name));
-  if (!result) return undefined;
-  const connector = findConnector(url.searchParams.get(result) ?? '');
-  url.searchParams.delete(result);
-  history.replaceState(history.state, '', url);
-  return { result, connector };
-}
-
-function tellResult(): void {
-  const answer = takeResult();
-  if (!answer) return;
-  const { result, connector } = answer;
-  const name = connector?.name ?? 'The app';
-  const connection = useConnectorStore.getState().connections?.find((found) => found.connector === connector?.id);
-  if (result === 'connected' && connection?.state === 'working') {
-    posthog.capture('connector_connected', { app: connection.connector, access: connection.access });
-    toast.success(`${name} is connected`, { description: describeState(connection, name) });
-    void openDetail(connection.connector);
-    return;
-  }
-  toast(`${name} wasn’t connected`, {
-    description: result === 'cancelled' ? 'Nothing was changed.' : 'Nothing was changed. Try again in a moment.',
-  });
-}
-
-function Row({ connector: { id, name, about }, accountId }: { connector: Connector; accountId?: string }) {
+function Row({ connector, accountId }: { connector: Connector; accountId?: string }) {
+  const { id, name, about } = connector;
   const { status } = useSession();
   const connection = useConnection(id);
-  const isListed = useConnectorStore((state) => Boolean(state.connections));
+  const isListed = useConnectionStore((state) => Boolean(state.connections));
   const isWorking = connection?.state === 'working';
   const daysLeft = connection && readDaysLeft(connection);
   const ending = daysLeft && `Ends in ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} if not used`;
@@ -62,7 +42,7 @@ function Row({ connector: { id, name, about }, accountId }: { connector: Connect
 
   const open = () => {
     if (accountId) void openDetail(id);
-    else if (isKnown) useAccountStore.getState().openSignIn();
+    else if (isKnown) signInToConnect(connector);
   };
   const connectAgain = () => accountId && connection && void startLogin(accountId, id, connection.access);
 
@@ -99,13 +79,20 @@ const listNames = (ids: ConnectorId[]) =>
 export function ConnectorsPage() {
   const session = useSession();
   const ready = useReadyConnectors();
-  const { Detail, hasFailed } = useConnectorStore();
+  const { Detail } = useConnectorStore();
+  const hasFailed = useConnectionStore((state) => state.hasFailed);
   const accountId = session.status === 'signed-in' ? session.id : undefined;
 
   useEffect(() => {
-    useConnectorStore.setState({ connections: undefined, isOpen: false });
-    if (accountId) void loadConnections(accountId).then(tellResult);
-  }, [accountId]);
+    forgetConnections();
+    closeDetail();
+    if (session.status === 'guest') takeAfterSignIn();
+    if (!accountId) return;
+    void loadConnections(accountId).then(() => {
+      const id = tellResult()?.connector ?? takeAfterSignIn();
+      if (id) void openDetail(id);
+    });
+  }, [accountId, session.status]);
 
   return (
     <div className="mx-auto max-w-156">

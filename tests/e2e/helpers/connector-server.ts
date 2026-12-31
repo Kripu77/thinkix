@@ -14,7 +14,7 @@ export const GITHUB: Connection = {
 };
 
 export async function signIn(page: Page, connections: Connection[] = [], repositories = 2) {
-  const server = { connections, repositories, hasFailed: false, sent: [] as string[] };
+  const server = { connections, repositories, hasFailed: false, answer: { outcome: 'worked', text: 'Issue 84' } as object, sent: [] as string[] };
   await page.route('**/api/auth/get-session', (route) =>
     route.fulfill({ json: { user: { id: 'sam', name: 'Sam', email: 'sam@example.com' } } }),
   );
@@ -24,13 +24,20 @@ export async function signIn(page: Page, connections: Connection[] = [], reposit
     const method = route.request().method();
     server.sent.push(`${method} ${pathname}`);
     if (server.hasFailed) return route.fulfill({ status: 503, json: { reason: 'busy' } });
+    if (pathname.endsWith('/call')) {
+      const status = 'reason' in server.answer ? 409 : 200;
+      return route.fulfill({ status, json: server.answer });
+    }
     if (method === 'DELETE') {
       server.connections = [];
       return route.fulfill({ status: 204 });
     }
-    if (method === 'POST') return route.fulfill({ json: { url: '/connectors?cancelled=github' } });
+    if (method === 'POST') {
+      const { path } = route.request().postDataJSON();
+      return route.fulfill({ json: { url: `${path}?cancelled=github` } });
+    }
     if (pathname === '/api/connectors') return route.fulfill({ json: { connections: server.connections } });
-    return route.fulfill({ json: { count: server.repositories, changeUrl: 'https://github.com/apps/thinkix' } });
+    return route.fulfill({ json: { count: server.repositories, first: 'thinkix', changeUrl: 'https://github.com/apps/thinkix' } });
   });
   return server;
 }

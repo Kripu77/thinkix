@@ -38,6 +38,7 @@ function reportFailedSignIn(): void {
 
 export function SignInDialog() {
   const isOpen = useAccountStore((state) => state.isSignInOpen);
+  const signInTo = useAccountStore((state) => state.signInTo);
   const close = useAccountStore((state) => state.closeSignIn);
 
   useEffect(() => {
@@ -49,10 +50,11 @@ export function SignInDialog() {
     <Dialog open={isOpen} onOpenChange={close}>
       <DialogContent className="max-w-sm">
         <DialogHeader>
-          <DialogTitle>Sign in to Thinkix</DialogTitle>
+          <DialogTitle>Sign in to {signInTo ?? 'Thinkix'}</DialogTitle>
           <DialogDescription>
-            Send the assistant about {MONTHLY_MESSAGES.free} messages a month instead of {MONTHLY_MESSAGES.guest}.
-            Everything else works without an account.
+            {signInTo
+              ? `First sign in to Thinkix. Next you ${signInTo}.`
+              : `Send the assistant about ${MONTHLY_MESSAGES.free} messages a month instead of ${MONTHLY_MESSAGES.guest}. Everything else works without an account.`}
           </DialogDescription>
         </DialogHeader>
         <ProviderButtons onSignIn={signIn} />

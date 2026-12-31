@@ -1,6 +1,6 @@
 import type { Access, ConnectorId } from './catalog';
 
-const TIMEOUT_MS = 30_000;
+const TIMEOUT_MS = 45_000;
 
 export interface Connection {
   connector: ConnectorId;
@@ -12,18 +12,40 @@ export interface Connection {
 
 export interface Repositories {
   count: number;
+  first?: string;
   changeUrl: string;
 }
 
-async function call(accountId: string, path: string, method = 'GET', body?: object): Promise<Response> {
+export class ConnectorRefusal extends Error {
+  constructor(readonly reason?: string) {
+    super(`Connectors refused: ${reason}.`);
+  }
+}
+
+export interface CallResult {
+  outcome: 'worked' | 'failed' | 'wrong-inputs';
+  text: string;
+}
+
+async function call(
+  accountId: string,
+  path: string,
+  method = 'GET',
+  body?: object,
+  stop?: AbortSignal,
+): Promise<Response> {
+  const limit = AbortSignal.timeout(TIMEOUT_MS);
   const response = await fetch(`/api/connectors${path}`, {
     method,
     headers: { 'x-thinkix-account': accountId },
     body: body && JSON.stringify(body),
     cache: 'no-store',
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    signal: stop ? AbortSignal.any([limit, stop]) : limit,
   });
-  if (!response.ok) throw new Error(`Connectors answered ${response.status}.`);
+  if (!response.ok) {
+    const { reason }: { reason?: string } = await response.json().catch(() => ({}));
+    throw new ConnectorRefusal(reason);
+  }
   return response;
 }
 
@@ -36,9 +58,20 @@ export async function readRepositories(accountId: string, id: ConnectorId): Prom
   return (await call(accountId, `/${id}`)).json();
 }
 
-export async function goToLogin(accountId: string, id: ConnectorId, access: Access): Promise<void> {
+export async function readToolInput(accountId: string, id: ConnectorId, tool: string): Promise<string> {
+  const { input }: { input: string } = await (await call(accountId, `/${id}/tools/${tool}`)).json();
+  return input;
+}
+
+export async function callTool(accountId: string, id: ConnectorId, use: object, stop: AbortSignal): Promise<CallResult> {
+  return (await call(accountId, `/${id}/call`, 'POST', use, stop)).json();
+}
+
+export type ReturnPath = '/' | '/connectors';
+
+export async function goToLogin(accountId: string, id: ConnectorId, access: Access, path: ReturnPath): Promise<void> {
   const room = new URLSearchParams(location.search).get('room') ?? undefined;
-  const response = await call(accountId, `/${id}/login`, 'POST', { access, path: '/connectors', room });
+  const response = await call(accountId, `/${id}/login`, 'POST', { access, path, room });
   const { url }: { url: string } = await response.json();
   location.assign(url);
 }

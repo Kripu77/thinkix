@@ -1,3 +1,4 @@
+import { findConnector } from '../../../features/connectors/catalog';
 import { Refusal } from '../refusal';
 import type { ConnectorApp } from './apps';
 
@@ -25,24 +26,34 @@ async function read<Answer>(path: string, key: string): Promise<Answer> {
   return response.json();
 }
 
-async function countRepositories(key: string): Promise<number> {
+async function listChosen(key: string): Promise<{ count: number; first?: string }> {
   const { installations } = await read<{ installations: { id: number }[] }>('/user/installations?per_page=100', key);
-  const counts = await Promise.all(
+  const answers = await Promise.all(
     installations.map(({ id }) =>
-      read<{ total_count: number }>(`/user/installations/${id}/repositories?per_page=1`, key),
+      read<{ total_count: number; repositories: { name: string }[] }>(`/user/installations/${id}/repositories?per_page=1`, key),
     ),
   );
-  return counts.reduce((total, { total_count }) => total + total_count, 0);
+  return {
+    count: answers.reduce((total, { total_count }) => total + total_count, 0),
+    first: answers.flatMap(({ repositories }) => repositories)[0]?.name,
+  };
 }
 
 export const GITHUB: ConnectorApp = {
   serverUrl: 'https://api.githubcopilot.com/mcp',
+  toolServer: {
+    url: 'https://api.githubcopilot.com/mcp/readonly',
+    headers: {
+      'X-MCP-Readonly': 'true',
+      'X-MCP-Tools': findConnector('github')!.tools.map(({ name }) => name).join(','),
+    },
+  },
   loginHost: LOGIN_HOST,
   isReady: () => SETTINGS.every((name) => process.env[name]),
   readClient,
   readAccountName: async (key) => (await read<{ login: string }>('/user', key)).login,
   readRepositories: async (key) => ({
-    count: await countRepositories(key),
+    ...(await listChosen(key)),
     changeUrl: `https://github.com/apps/${process.env.CONNECTOR_GITHUB_SLUG}/installations/new`,
   }),
   endLogin: async ({ access_token }) => {

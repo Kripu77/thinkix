@@ -5,6 +5,7 @@ import { hideValues } from './db/hide-values';
 import { connectRedis, redisPrefix } from './redis';
 import { Refusal } from './refusal';
 
+type LimitWindow = Parameters<typeof Ratelimit.fixedWindow>[1];
 type Handle = (person: SignedIn) => Promise<Response>;
 
 function refuseOtherSites({ headers }: Request): void {
@@ -21,11 +22,11 @@ async function readSignedIn(request: Request): Promise<SignedIn> {
   return person;
 }
 
-export function answerSignedIn(kind: string, requestsPerMinute: number) {
+export function answerSignedIn(kind: string, amount: number, window: LimitWindow = '1 m') {
   async function checkRate({ userId }: SignedIn): Promise<void> {
     const redis = connectRedis({ retries: 0 });
     if (!redis) return;
-    const limiter = Ratelimit.fixedWindow(requestsPerMinute, '1 m');
+    const limiter = Ratelimit.fixedWindow(amount, window);
     try {
       const { success } = await new Ratelimit({ redis, limiter, prefix: redisPrefix(`limit:${kind}`) }).limit(userId);
       if (success) return;

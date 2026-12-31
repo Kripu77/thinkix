@@ -27,6 +27,7 @@ interface AccountStore {
   support?: Support;
   hasAskedForSession: boolean;
   isSignInOpen: boolean;
+  signInTo?: string;
   openSignIn: () => void;
   closeSignIn: () => void;
 }
@@ -35,7 +36,7 @@ export const useAccountStore = create<AccountStore>((set) => ({
   session: { status: 'loading' },
   hasAskedForSession: false,
   isSignInOpen: false,
-  openSignIn: () => set({ isSignInOpen: true }),
+  openSignIn: () => set({ isSignInOpen: true, signInTo: undefined }),
   closeSignIn: () => set({ isSignInOpen: false }),
 }));
 

@@ -82,6 +82,11 @@ const TOOLS = {
     description: toolSchemas.ask.description,
     inputSchema: toolSchemas.ask.parameters,
   }),
+  use_connector: tool({
+    description: toolSchemas.use_connector.description,
+    inputSchema: toolSchemas.use_connector.parameters,
+    toModelOutput: ({ output }) => ({ type: 'text', value: output.text }),
+  }),
 };
 
 const requestSchema = z.object({

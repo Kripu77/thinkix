@@ -5,11 +5,13 @@ import { GITHUB } from './github';
 
 export interface Repositories {
   count: number;
+  first?: string;
   changeUrl: string;
 }
 
 export interface ConnectorApp {
   serverUrl: string;
+  toolServer: { url: string; headers: Record<string, string> };
   loginHost: string;
   isReady: () => boolean;
   readClient: () => OAuthClientInformation;
