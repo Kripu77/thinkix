@@ -112,9 +112,9 @@ function createFakeStripe() {
 
 const connect = () => fake.current as unknown as ReturnType<typeof createFakeStripe>;
 
-async function pressPay({ id = randomUUID() as string, billing = 'yearly', returnTo = '/' } = {}) {
+async function pressPay({ id = randomUUID() as string, billing = 'yearly', returnTo = '/', origin = ORIGIN } = {}) {
   const body = new URLSearchParams({ id, billing, returnTo });
-  const response = await openCheckout(new Request(`${ORIGIN}/api/plan/checkout`, { method: 'POST', body }));
+  const response = await openCheckout(new Request(`${ORIGIN}/api/plan/checkout`, { method: 'POST', headers: { origin }, body }));
   return { id, status: response.status, landedOn: response.headers.get('location') };
 }
 
@@ -212,6 +212,16 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Pro on Stripe', () => {
     person.current = { id: randomUUID(), email: 'sam@example.com' };
     await pressPay({ returnTo: '//evil.example' });
     expect(sessions[1].success_url).toBe(`${ORIGIN}/?pro=paid`);
+  });
+
+  it('brings people back to the address they came from, but never to another site', async () => {
+    vi.stubEnv('BETTER_AUTH_URL', 'https://www.thinkix.test');
+    await pressPay({ returnTo: '/pricing', origin: 'https://thinkix.test' });
+    await pressPay({ returnTo: '/pricing', origin: 'https://evil.example' });
+    expect(sessions.map(({ success_url }) => success_url)).toEqual([
+      'https://thinkix.test/pricing?pro=paid',
+      'https://www.thinkix.test/pricing?pro=paid',
+    ]);
   });
 
   it('turns Pro on from the first day, and sends a second purchase to the portal', async () => {

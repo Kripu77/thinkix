@@ -2,10 +2,11 @@
 
 import { createContext, useContext, type ReactNode } from 'react';
 
-const AgentsOpen = createContext(false);
+const McpAddress = createContext<string | undefined>(undefined);
 
-export const useAreAgentsOpen = () => useContext(AgentsOpen);
+export const useMcpAddress = () => useContext(McpAddress);
+export const useAreAgentsOpen = () => Boolean(useMcpAddress());
 
-export function AgentsOpenProvider({ isOpen, children }: { isOpen: boolean; children: ReactNode }) {
-  return <AgentsOpen value={isOpen}>{children}</AgentsOpen>;
+export function AgentsOpenProvider({ mcpAddress, children }: { mcpAddress?: string; children: ReactNode }) {
+  return <McpAddress value={mcpAddress}>{children}</McpAddress>;
 }
