@@ -9,9 +9,9 @@ function toLabel(name: string): string {
 }
 
 function toText(value: unknown): string {
+  if (value === null || value === '' || (Array.isArray(value) && value.length === 0)) return 'None';
   if (typeof value === 'string') return value;
   if (Array.isArray(value)) return value.map(toText).join(value.every((item) => typeof item === 'string') ? ', ' : '\n\n');
-  if (value === null) return 'None';
   if (typeof value !== 'object') return String(value);
   return Object.entries(value).map(([name, inner]) => `${toLabel(name)}: ${toText(inner)}`).join('\n');
 }

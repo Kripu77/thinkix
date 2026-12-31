@@ -54,9 +54,9 @@ const NEEDED = {
 function useIsStillNeeded({ app, needs }: Pick<NeedProps, 'app' | 'needs'>): boolean {
   const { status } = useSession();
   const connection = useConnection(app.id);
-  const isListed = useConnectionStore(({ connections }) => Boolean(connections));
+  const isKnown = useConnectionStore(({ connections, hasFailed }) => hasFailed || Boolean(connections));
   if (needs === 'write') return connection?.state === 'working' && connection.access === 'read';
-  if (status === 'signed-in') return isListed && connection?.state !== 'working';
+  if (status === 'signed-in') return isKnown && connection?.state !== 'working';
   return status === 'guest';
 }
 

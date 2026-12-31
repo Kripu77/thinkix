@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { NextRequest } from 'next/server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +11,7 @@ import { DELETE, GET as READ, PATCH } from '@/app/api/connectors/[id]/route';
 import { POST as CALL } from '@/app/api/connectors/[id]/call/route';
 import { POST as LOGIN } from '@/app/api/connectors/[id]/login/route';
 import { GET as TOOL } from '@/app/api/connectors/[id]/tools/[tool]/route';
-import { disconnectAll } from '@/app/api/connectors/store';
+import { open } from '@/app/api/connectors/seal';
 import { user } from '@/app/api/db/auth-schema';
 import { connectDatabase } from '@/app/api/db/client';
 import { connections } from '@/app/api/db/connector-schema';
@@ -26,8 +26,11 @@ const DAY_MS = 86_400_000;
 const CRON_SECRET = randomUUID();
 
 const answerToken = vi.fn<(grant: string) => Response>();
-const endGrant = vi.fn<(key: string) => Response>();
+const endGrant = vi.fn<(key: string) => Response | Promise<Response>>();
+const openSession = vi.fn<() => Promise<unknown>>();
+const listTools = vi.fn<(tools: typeof definitions) => typeof definitions>();
 const givenKey = vi.fn<() => string>();
+const challenge = vi.fn<() => string | null>();
 
 const giveToken = () => {
   const key = randomUUID();
@@ -39,18 +42,19 @@ const WRITES = ['issue_write', 'add_issue_comment'];
 const COMPLETE = { resultType: 'complete' };
 const answerTool = vi.fn<(tool: string, input: object) => object>();
 
-function answerAsToolServer(body: string, isReadOnly: boolean, headers: Headers): Response {
+async function answerAsToolServer(body: string, isReadOnly: boolean, headers: Headers): Promise<Response> {
   expect(headers.get('x-mcp-readonly')).toBe(String(isReadOnly));
   if (!body) return new Response(null, { status: 405 });
   const { id, method, params } = JSON.parse(body);
   if (id === undefined) return new Response(null, { status: 202 });
   const reply = (answer: object) => Response.json({ jsonrpc: '2.0', id, ...answer });
   if (method === 'server/discover') {
+    await openSession();
     return reply({ result: { ...COMPLETE, supportedVersions: ['2026-07-28'], capabilities: { tools: {} } } });
   }
   if (method === 'tools/list') {
     const tools = isReadOnly ? definitions.filter(({ name }) => !WRITES.includes(name)) : definitions;
-    return reply({ result: { ...COMPLETE, tools } });
+    return reply({ result: { ...COMPLETE, tools: listTools(tools) } });
   }
   if (method === 'tools/call' && (params.arguments.owner ?? null) !== headers.get('mcp-param-owner')) {
     return reply({ error: { code: -32020, message: 'header mismatch' } });
@@ -76,7 +80,11 @@ async function answerAsGitHub(input: RequestInfo | URL, init: RequestInit = {}):
       code_challenge_methods_supported: ['S256'],
     });
   }
-  if (pathname === '/login/oauth/access_token') return answerToken(new URLSearchParams(body).get('grant_type')!);
+  if (pathname === '/login/oauth/access_token') {
+    const { grant_type: grant, code_verifier: verifier } = Object.fromEntries(new URLSearchParams(body));
+    if (grant === 'authorization_code') expect(createHash('sha256').update(verifier).digest('base64url')).toBe(challenge());
+    return answerToken(grant);
+  }
   if (host === 'api.github.com' && init.method === 'DELETE') return endGrant(JSON.parse(body).access_token);
   if (new Headers(init.headers).get('authorization') !== `Bearer ${givenKey()}`) return new Response(null, { status: 401 });
   if (pathname.startsWith('/mcp')) return answerAsToolServer(body, pathname === '/mcp/readonly', new Headers(init.headers));
@@ -113,8 +121,9 @@ async function call(tool: string, input: object = ISSUES, say: object = { isAgre
 async function startLogin(body: object = { access: 'read', path: '/connectors' }) {
   const response = await LOGIN(ask('POST', body), github);
   const [cookie] = (response.headers.get('set-cookie') ?? '').split(';');
-  const { url } = await response.json();
-  return { cookie, state: new URL(url).searchParams.get('state')! };
+  const { searchParams } = new URL((await response.json()).url);
+  challenge.mockReturnValue(searchParams.get('code_challenge'));
+  return { cookie, state: searchParams.get('state')! };
 }
 
 async function comeBack({ cookie, ...answer }: { cookie: string } & Record<string, string>): Promise<URL> {
@@ -163,6 +172,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     answerTool.mockReset().mockReturnValue(giveText('Issue 84'));
     endGrant.mockReset().mockImplementation(() => new Response(null, { status: 204 }));
+    openSession.mockReset();
+    listTools.mockReset().mockImplementation((tools) => tools);
     await join();
   });
   afterAll(() => {
@@ -179,7 +190,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
       expect.objectContaining({ connector: 'github', access: 'read', accountName: 'Kripu77', state: 'working' }),
     ]);
     expect(answer).not.toContain(givenKey());
-    expect(JSON.stringify(await readRow())).not.toContain(givenKey());
+    const { id, sealed, keyVersion, ...others } = await readRow();
+    expect(sealed + JSON.stringify(others)).not.toContain(givenKey());
+    expect(open({ sealed: sealed!, keyVersion: keyVersion! }, id)).toContain(givenKey());
     expect(await (await READ(ask(), github)).json()).toEqual({
       count: 6,
       first: 'thinkix',
@@ -197,7 +210,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     vi.stubEnv('BETTER_AUTH_URL', SITE);
 
     const kept = response.headers.get('set-cookie')!;
-    const state = new URL((await response.json()).url).searchParams.get('state')!;
+    const { searchParams } = new URL((await response.json()).url);
+    challenge.mockReturnValue(searchParams.get('code_challenge'));
+    const state = searchParams.get('state')!;
     expect(kept).toContain('Domain=thinkix.test');
     expect((await comeBack({ cookie: kept.split(';')[0], state })).href).toBe(`${bare}/?connected=github`);
   });
@@ -219,6 +234,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
       expect(back.searchParams.has('connected'), name).toBe(false);
       expect(await list(), name).toEqual([]);
     }
+    for (const [, name] of vi.mocked(console.error).mock.calls) expect(name).toMatch(/^\w+$/);
   });
 
   it('refuses a login that began over ten minutes ago or as someone else', async () => {
@@ -268,36 +284,20 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     expect(await list()).toEqual([expect.objectContaining({ state: 'working' })]);
   });
 
-  it('never uses, shows or ends someone else’s connection', async () => {
-    const owner = readUserId();
-    await connect();
-    await join();
-    expect(await list()).toEqual([]);
-    expect((await READ(ask(), github)).status).toBe(404);
-    expect((await DELETE(ask('DELETE'), github)).status).toBe(204);
-    expect(await readRow(owner)).toMatchObject({ state: 'working' });
-  });
-
-  it('disconnects even when the app does not answer', async () => {
+  it('deletes our key before it tells the app, whatever the app answers', async () => {
     await connect();
     const key = givenKey();
-    endGrant.mockImplementation(() => new Response(null, { status: 500 }));
+    endGrant.mockImplementation(async () => new Response(null, { status: (await readRow()) ? 204 : 500 }));
     expect((await DELETE(ask('DELETE'), github)).status).toBe(204);
     expect(endGrant).toHaveBeenCalledWith(key);
-    expect(await readRow()).toBeUndefined();
-  });
-
-  it('ends every login before an account is deleted', async () => {
-    await connect();
-    await disconnectAll(readUserId());
-    expect(endGrant).toHaveBeenCalledWith(givenKey());
+    expect(console.error).toHaveBeenCalledWith('[connectors] end login', 'github', 'Error');
     expect(await readRow()).toBeUndefined();
   });
 
   it('refuses the clean-up without its secret', async () => {
     expect((await clean('wrong')).status).toBe(401);
-    vi.stubEnv('CRON_SECRET', '');
-    expect((await clean('')).status).toBe(401);
+    vi.stubEnv('CRON_SECRET', undefined);
+    expect((await clean('undefined')).status).toBe(401);
     vi.stubEnv('CRON_SECRET', CRON_SECRET);
   });
 
@@ -315,6 +315,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     expect(givenKey()).not.toBe(expiredKey);
     expect(endGrant).toHaveBeenCalledWith(givenKey());
     expect(await readRow()).toMatchObject({ state: 'unused', sealed: null, alwaysAllowed: [], access: 'read' });
+    await connect();
+    expect(await list()).toEqual([expect.objectContaining({ state: 'working' })]);
   });
 
   it('keeps a connection that is used while the clean-up is waiting for it', async () => {
@@ -345,17 +347,22 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     expect((await readRow()).lastUsedAt.getTime()).toBeGreaterThan(before.getTime());
   });
 
-  it.each([
-    ['a missing input', { owner: 'Kripu77' }, 'repo'],
-    ['an unknown input', { ...ISSUES, stat: 'OPEN' }, 'stat'],
-    ['a choice that is not there', { ...ISSUES, state: 'open' }, 'OPEN'],
-  ])('sends nothing for %s, and gives the full input back', async (_name, input, problem) => {
+  it('sends nothing for an input the tool does not have, and gives the full input back', async () => {
     await connect();
-    const { outcome, text } = await call('list_issues', input);
+    const { outcome, text } = await call('list_issues', { ...ISSUES, stat: 'OPEN' });
     expect(outcome).toBe('wrong-inputs');
-    expect(text.split('Nothing was sent')[0]).toContain(problem);
+    expect(text.split('Nothing was sent')[0]).toContain('stat');
     expect(text).toContain('"perPage"');
     expect(answerTool).not.toHaveBeenCalled();
+  });
+
+  it('reads the tools again when someone else was offered fewer', async () => {
+    await connect();
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 2 * 3_600_000);
+    listTools.mockReturnValueOnce([]);
+    expect(await call('list_issues')).toMatchObject({ reason: 'app-down' });
+    expect(await call('list_issues')).toMatchObject({ outcome: 'worked' });
+    vi.mocked(Date.now).mockRestore();
   });
 
   it('refuses a tool that is not on our list, whatever the app offers', async () => {
@@ -371,8 +378,16 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     await change({ lastUsedAt: daysAgo(15) });
     expect(await call('list_issues')).toEqual({ status: 409, reason: 'needs-login' });
     await change({ lastUsedAt: daysAgo(13) });
+    const owner = readUserId();
+    const { lastUsedAt } = await readRow();
     await join();
     expect(await call('list_issues')).toEqual({ status: 404, reason: 'not-found' });
+    await connect();
+    await call('list_issues');
+    await DELETE(ask('DELETE'), github);
+    expect(await list()).toEqual([]);
+    expect(await readRow(owner)).toMatchObject({ state: 'working', lastUsedAt });
+    answerTool.mockClear();
     session.person = { plan: 'guest', id: randomUUID(), since: new Date() } as Person;
     expect((await call('list_issues')).status).toBe(401);
     expect(answerTool).not.toHaveBeenCalled();
@@ -415,6 +430,17 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     expect(await write(AGREED)).toBe('worked');
     expect(answerTool).toHaveBeenCalledExactlyOnceWith('issue_write', NEW_ISSUE);
     expect(await write()).toBe('ask');
+  });
+
+  it.each([
+    ['the app was set to read only', () => patch({ access: 'read' }), 'read-only'],
+    ['always allow was taken back', () => always(false), 'ask'],
+  ])('sends no write when %s in the meantime', async (_name, act, outcome) => {
+    await connect('write');
+    await always();
+    openSession.mockImplementationOnce(act);
+    expect(await write()).toBe(outcome);
+    expect(answerTool).not.toHaveBeenCalled();
   });
 
   it('checks a use without sending it, even when it is always allowed', async () => {

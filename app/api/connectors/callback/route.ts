@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { isSignInReady, readPerson } from '../../auth/auth';
 import { APPS } from '../apps';
 import { finishLogin } from '../login';
-import { forgetLogin, readLogin, type PendingLogin } from '../login-cookie';
+import { forgetLogin, readPendingLogin, type PendingLogin } from '../login-cookie';
 import { saveConnection } from '../store';
 
 async function connect(request: Request, login: PendingLogin): Promise<'connected' | 'cancelled'> {
@@ -18,16 +18,8 @@ async function connect(request: Request, login: PendingLogin): Promise<'connecte
   return 'connected';
 }
 
-const readPending = (request: Request) => {
-  try {
-    return readLogin(request);
-  } catch {
-    return undefined;
-  }
-};
-
 export async function GET(request: Request) {
-  const login = readPending(request);
+  const login = readPendingLogin(request);
   const back = new URL(login?.returnTo ?? '/connectors', process.env.BETTER_AUTH_URL ?? request.url);
   try {
     if (!login) throw new Error('No login is waiting.');

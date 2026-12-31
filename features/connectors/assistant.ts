@@ -23,6 +23,9 @@ const NEEDS = {
   write: 'is set to read only',
 };
 
+const MAY_HAVE_HAPPENED =
+  'The app did not answer, so it may or may not have happened. Look in the app before you decide. Do not simply send it again.';
+
 const NOT_ASKED: UseConnectorOutput = {
   isError: true,
   text: '[error] The card that asks the person did not load. They were not asked, and nothing was sent.',
@@ -166,7 +169,8 @@ export async function callConnector(
     const needs = readNeed(error);
     if (!needs) {
       posthog.capture('connector_used', { app: app.id, access: tool.access, outcome: 'failed' });
-      return { isError: true, text: `[error] ${describeProblem(error)}` };
+      const isUnsure = tool.access === 'write' && !(error instanceof ConnectorRefusal && error.reason === 'too-many');
+      return { isError: true, text: `[error] ${isUnsure ? MAY_HAVE_HAPPENED : describeProblem(error)}` };
     }
     await loadConnections(accountId);
     return describeNeed(app, needs);

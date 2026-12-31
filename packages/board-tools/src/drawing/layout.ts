@@ -107,7 +107,10 @@ function measureInBox(board: PlaitBoard, leaves: CustomText[], maxWidth: number,
 }
 
 function enlarge(leaves: CustomText[]): CustomText[] {
-  return leaves.map((leaf) => ({ ...leaf, 'font-size': leaf['font-size'] ? SLIDE_FONT_SIZE.detail : SLIDE_FONT_SIZE.label }));
+  return leaves.map((leaf) => {
+    const isDetail = leaf['font-size'] && !('font-family' in leaf);
+    return { ...leaf, 'font-size': isDetail ? SLIDE_FONT_SIZE.detail : SLIDE_FONT_SIZE.label };
+  });
 }
 
 function getNodeSize(board: PlaitBoard, node: FlowNode, leaves: CustomText[]): Size {

@@ -122,6 +122,15 @@ describe('the board language', () => {
     expect(edges.map(({ from, to, label }) => `${from}${to}${label}`)).toEqual(['abthen', 'bcthen']);
   });
 
+  it('takes a box called frame for a box', () => {
+    const { nodes, edges } = parseFlow('frame -> buffer: writes\nframe: Frame of the window {@o/r/a b.md}');
+    expect([...nodes.values()].map(({ label, source }) => [label, source])).toEqual([
+      ['Frame of the window', 'o/r/a b.md'],
+      ['buffer', undefined],
+    ]);
+    expect(edges).toHaveLength(1);
+  });
+
   it('never lets groups contain each other', () => {
     const { nodes } = parseFlow('group a: A\n  group b: B\n    group a: Again\n    x: X');
     expect(nodes.get('a')?.parentId).toBeUndefined();
@@ -287,9 +296,13 @@ notes
   it('makes every frame a slide of one size, with its own things evenly on it', async () => {
     await draw(SLIDES);
     const frames = sortFrames(board.children);
-    const sizes = frames.map(({ points: [[x1, y1], [x2, y2]] }) => [x2 - x1, y2 - y1, y1]);
+    const rects = frames.map(getFrameRect);
+    const sizes = rects.map(({ width, height, y }) => [width, height, y]);
     expect(frames.map(({ name }) => name)).toEqual(['Goals', 'Plan', 'Ideas', 'Later']);
     expect(new Set(sizes.map(String)).size).toBe(1);
+    expect(findFaults(board).filter((fault) => !fault.endsWith('too close to its edge'))).toEqual([]);
+    expect(board.children.map(getElementText)).not.toContain('flow');
+    expect(rects.slice(1).every(({ x }, index) => x >= rects[index].x + rects[index].width)).toBe(true);
     expect(sizes[0][0] / sizes[0][1]).toBeCloseTo(16 / 9, 1);
 
     for (const frame of frames) {

@@ -4,6 +4,7 @@ import type { Size } from './shapes';
 
 const GAP = 24;
 const STACK_GAP = 12;
+const MAX_STRETCH = 480;
 
 function countColumns(count: number, isSlideOfCards: boolean): number {
   if (count === 4 && isSlideOfCards) return 2;
@@ -53,7 +54,7 @@ export function layoutGrid(boxes: GraphBox[], [left, top]: Point, room?: Size) {
   const rowCount = Math.ceil(items.length / columns);
   const natural = largest(items.map(getSize));
   const share = (space: number, count: number) => Math.floor((space + GAP) / count) - GAP;
-  const width = Math.max(natural.width, room ? share(room.width, columns) : 0);
+  const width = Math.max(natural.width, room ? Math.min(share(room.width, columns), MAX_STRETCH) : 0);
   const height = Math.max(natural.height, room ? Math.min(share(room.height, rowCount), width) : 0);
   items.forEach((item, index) => {
     const x = left + (index % columns) * (width + GAP);

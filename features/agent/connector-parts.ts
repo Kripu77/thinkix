@@ -10,13 +10,12 @@ export interface Lookup {
 
 const LOOKUP = /^(?:(?:ls|cat)\s+\/?connectors(?:\/([\w-]*)|\s|$)|grep\s.*\s\/?connectors\/([\w-]*))/;
 
-function matchLookup(part: ToolPart) {
-  const command = (part.input as { command?: unknown } | undefined)?.command;
-  return getToolName(part) === 'run' && typeof command === 'string' ? LOOKUP.exec(command.trim()) : null;
-}
+const CHAIN = /&&|[|;]/;
 
 export function readLookup(part: ToolPart): Lookup | undefined {
-  const match = matchLookup(part);
+  const { command } = (part.input ?? {}) as { command?: unknown };
+  if (getToolName(part) !== 'run' || typeof command !== 'string' || CHAIN.test(command)) return undefined;
+  const match = LOOKUP.exec(command.trim());
   return match ? { app: match.slice(1).find(Boolean) } : undefined;
 }
 
@@ -32,9 +31,9 @@ export function isRepeated(parts: Part[], index: number): boolean {
   const part = parts[index];
   if (!isToolUIPart(part)) return false;
   const later = parts.slice(index + 1);
-  if (matchLookup(part)) {
+  if (readLookup(part)) {
     const next = later.find(isToolUIPart);
-    return next !== undefined && matchLookup(next) !== null;
+    return next !== undefined && readLookup(next) !== undefined;
   }
   const app = readNeededApp(part);
   return app !== undefined && later.some((candidate) => readNeededApp(candidate) === app);

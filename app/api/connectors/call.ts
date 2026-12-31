@@ -41,10 +41,12 @@ interface Pass extends Login {
 const openApp = <Result>(id: ConnectorId, { key, access, limit }: Pass, act: (client: MCPClient) => Promise<Result>) =>
   openServer(APPS[id].toolServer(access), key, limit, act);
 
-async function readDefinitions(id: ConnectorId, pass: Pass): Promise<Definitions> {
+async function readDefinitions(id: ConnectorId, pass: Pass, tool?: string): Promise<Definitions> {
   const place = `${id} ${pass.access}`;
   const known = kept.get(place);
-  if (known && known.readAt > Date.now() - KEEP_MS) return known.definitions;
+  // An app may offer one person fewer tools than the next.
+  const hasTool = !tool || known?.definitions.some(({ name }) => name === tool);
+  if (known && hasTool && known.readAt > Date.now() - KEEP_MS) return known.definitions;
   const { tools: definitions } = await openApp(id, pass, (client) => client.listTools());
   kept.set(place, { definitions, readAt: Date.now() });
   return definitions;
@@ -63,18 +65,19 @@ async function findSchema(userId: string, id: ConnectorId, tool: string) {
   if (!listed) throw new Refusal('not-found');
   const isWrite = listed.access === 'write';
   if (isWrite && pass.access === 'read') throw new Refusal('read-only');
-  const definition = (await readDefinitions(id, pass)).find(({ name }) => name === tool);
+  const definition = (await readDefinitions(id, pass, tool)).find(({ name }) => name === tool);
   if (!definition) throw new Refusal('app-down');
   const { inputSchema } = definition;
   const schema = isWrite ? { ...inputSchema, properties: { ...inputSchema.properties, ...listed.limits } } : inputSchema;
-  return { pass, definition, schema, needsOk: isWrite && !pass.alwaysAllowed.includes(tool) };
+  return { pass, definition, schema, isWrite, needsOk: isWrite && !pass.alwaysAllowed.includes(tool) };
 }
 
 const cut = (text: string) =>
   text.length > MAX_LENGTH ? text.slice(0, MAX_LENGTH - CUT_NOTE.length).toWellFormed() + CUT_NOTE : text;
 
-async function send({ userId, id, tool, input, isAgreed, isCheck }: Use): Promise<CallResult> {
-  const { pass, definition, schema, needsOk } = await findSchema(userId, id, tool);
+async function send(use: Use): Promise<CallResult> {
+  const { userId, id, tool, input, isAgreed, isCheck } = use;
+  const { pass, definition, schema, isWrite, needsOk } = await findSchema(userId, id, tool);
   const checked = z.fromJSONSchema({ ...schema, additionalProperties: false } as never).safeParse(input);
   if (!checked.success) {
     const text = `${z.prettifyError(checked.error)}\nNothing was sent. The full input of ${tool}:\n${JSON.stringify(schema)}`;
@@ -82,18 +85,22 @@ async function send({ userId, id, tool, input, isAgreed, isCheck }: Use): Promis
   }
   if (isCheck || (needsOk && !isAgreed)) return { outcome: 'ask', text: 'The person has to agree first.' };
   const result = await openApp(id, pass, async (client) => {
-    await markUsed(userId, id);
+    if (!(await markUsed(userId, id, isWrite ? { tool, isAgreed } : undefined))) return undefined;
     // The client repeats some inputs as headers only for tools it has been shown.
     client.toolsFromDefinitions({ tools: [definition] });
     return client.callTool({ name: tool, arguments: input }).catch(readAppError);
   });
+  // The person changed the connection in the meantime, so decide again.
+  if (!result) return send(use);
   return { outcome: result.isError ? 'failed' : 'worked', text: cut(readText(result)) };
 }
 
 async function readRefusal(error: unknown, userId: string, id: ConnectorId): Promise<Refusal> {
   if (error instanceof Refusal) return error;
   const down = new Refusal('app-down');
-  const isKeyRefused = MCPClientError.isInstance(error) && error.statusCode === 401;
+  const isFromApp = MCPClientError.isInstance(error);
+  if (!isFromApp) console.error('[connectors]', id, (error as Error).name);
+  const isKeyRefused = isFromApp && error.statusCode === 401;
   if (!isKeyRefused) return down;
   return replaceKey(userId, id).then(
     () => down,

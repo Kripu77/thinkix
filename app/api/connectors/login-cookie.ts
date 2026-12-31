@@ -34,10 +34,14 @@ export function keepLogin(response: NextResponse, login: PendingLogin): void {
 
 export const forgetLogin = (response: NextResponse) => writeCookie(response, '', 0);
 
-export function readLogin(request: Request): PendingLogin | undefined {
+export function readPendingLogin(request: Request): PendingLogin | undefined {
   const value = new NextRequest(request.url, { headers: request.headers }).cookies.get(COOKIE)?.value;
   if (!value) return undefined;
   const [keyVersion, sealed] = value.split('.');
-  const { login, endsAt } = JSON.parse(open({ sealed, keyVersion: Number(keyVersion) }, PLACE));
-  return Date.now() < endsAt ? login : undefined;
+  try {
+    const { login, endsAt } = JSON.parse(open({ sealed, keyVersion: Number(keyVersion) }, PLACE));
+    return Date.now() < endsAt ? login : undefined;
+  } catch {
+    return undefined;
+  }
 }

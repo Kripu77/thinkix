@@ -562,6 +562,7 @@ export function useAgentChat() {
     replyRef.current.abort();
     replyRef.current = new AbortController();
     openReplyIdRef.current = undefined;
+    connectorRunsRef.current = [];
     setIsResuming(false);
     void stop();
     releaseChat();

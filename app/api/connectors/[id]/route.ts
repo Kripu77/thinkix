@@ -34,6 +34,8 @@ export const PATCH = (request: Request, { params }: ConnectorContext) =>
 
 export const DELETE = (request: Request, { params }: ConnectorContext) =>
   answer(request, async ({ userId }) => {
-    await disconnect(userId, readConnectorId((await params).id));
+    const app = findConnector((await params).id);
+    if (!app) throw new Refusal('not-found');
+    await disconnect(userId, app.id);
     return new Response(null, { status: 204 });
   });
