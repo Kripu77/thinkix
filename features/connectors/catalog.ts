@@ -84,7 +84,7 @@ const ONLY_A_PLACE = {
 
 const ONLY_THE_CONTENT = { type: 'string', enum: ['update_properties', 'update_content', 'replace_content', 'insert_content'] };
 
-const nameIssue = (answer = '') => /\/issue\/([A-Z0-9]+-\d+)/.exec(answer)?.[1] ?? 'an issue';
+const nameIssue = (answer = '') => /(?:\/issue\/|^\s*identifier: )([A-Z0-9]+-\d+)/m.exec(answer)?.[1] ?? 'an issue';
 
 export const CATALOG: Connector[] = [
   {
