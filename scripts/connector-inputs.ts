@@ -8,7 +8,8 @@ export interface ToolDefinition {
 const MORE = '…';
 
 function checkChoices(name: string, shown: string[], property: unknown): string[] {
-  const real = (property as { enum?: string[] }).enum ?? [];
+  const { enum: options, type = '' } = property as { enum?: string[]; type?: string };
+  const real = options ?? (type === 'number' ? [type] : []);
   const listed = shown.filter((choice) => choice !== MORE);
   const wrong = listed.filter((choice) => !real.includes(choice)).map((choice) => `${name} can't be ${choice}`);
   const hasMore = real.length > listed.length;
