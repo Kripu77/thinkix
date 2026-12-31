@@ -75,6 +75,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
   1. Everyone: tools and system prompt, one cache for all plans. Every plan sends the same tools. If a plan ever leaves one out, the server refuses it instead of hiding it.
   2. This person: a second system block, built on the server from the account and only for Pro. It holds their name. Memory will go here as it was when the chat started. Anything newer goes on the next message.
   3. The newest message: local time, city, board and selection.
+- **An attached file is text or a shrunk picture before it leaves the browser.** `packages/ai/src/attachments.ts` holds the limits and the schema for both sides. The server refuses links, because the AI SDK would follow them. Text always goes as `text/plain`, because the Anthropic provider throws on `text/markdown`.
 - **A chat keeps its model.** Once there is a second model, a chat stays on the one it started with, because caches and thinking belong to one model.
 - **A tool call acts once.** A reply is read again from its start after a reload, so `onToolCall` claims each call in the saved chat before it acts. A drawing is the exception: its ids come from the call, so it finds the shapes it already put down.
 - **An agent's access is checked on every call**, from the consent and board rows and not only the token, so Disconnect works at once. Its id in a room starts with `agent_`, and it never counts as a person.
