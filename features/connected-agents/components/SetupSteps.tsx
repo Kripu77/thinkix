@@ -103,9 +103,33 @@ const APPS: AppSetup[] = [
   },
 ];
 
+function StepList({ steps }: Pick<AppSetup, 'steps'>) {
+  // An agent that logs in checks that this is the address we answer for.
+  const address = useMcpAddress()!;
+  return (
+    <ol className="grid list-decimal gap-2 pl-5 text-sm marker:text-muted-foreground">
+      {steps(address).map((step, index) => (
+        <li className="space-y-1.5 pl-1" key={index}>
+          {step}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export const CodingAgentSteps = () =>
+  APPS.slice(0, 3).map(({ id, name, steps }) => (
+    <section className="grid gap-3" key={id}>
+      <h3 className="flex items-center gap-2 font-medium">
+        <AppIcon app={id} />
+        {name}
+      </h3>
+      <StepList steps={steps} />
+    </section>
+  ));
+
 export function SetupSteps() {
   const [appId, setAppId] = useState<string>(APPS[0].id);
-  // An agent that logs in checks that this is the address we answer for.
   const address = useMcpAddress()!;
   const { steps } = APPS.find(({ id }) => id === appId)!;
 
@@ -126,13 +150,7 @@ export function SetupSteps() {
           ))}
         </SelectContent>
       </Select>
-      <ol className="grid list-decimal gap-2 pl-5 text-sm marker:text-muted-foreground">
-        {steps(address).map((step, index) => (
-          <li className="space-y-1.5 pl-1" key={index}>
-            {step}
-          </li>
-        ))}
-      </ol>
+      <StepList steps={steps} />
       <p className="text-sm text-muted-foreground">This address works with any agent that supports MCP and can log in by itself.</p>
       <CopyLine label="the address">{address}</CopyLine>
     </>
