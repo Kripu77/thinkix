@@ -24,7 +24,12 @@ const mind = (words: string): PlaitElement => ({
   id: 'mind', type: 'mindmap', layout: 'right', isRoot: true, points: [[0, 0]], data: { topic: { children: [{ text: words }] } }, children: [],
 });
 
-const paste = (board: PlaitBoard, text = URL) => act(async () => board.insertFragment({ text }, [300, 300]));
+const paste = (board: PlaitBoard, text = URL) =>
+  act(async () => {
+    board.insertFragment({ text }, [300, 300]);
+    // Plait selects what it inserts a tick later.
+    await new Promise((resolve) => setTimeout(resolve));
+  });
 const pickFirst = (board: PlaitBoard) => {
   clearSelectedElement(board);
   addSelectedElement(board, board.children[0]);
