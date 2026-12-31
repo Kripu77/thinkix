@@ -19,7 +19,7 @@ async function payAsSam(page: Page) {
   const sent: string[] = [];
   await openPro(page);
   await page.route(SESSION, (route) =>
-    route.fulfill({ json: { user: { name: 'Sam', email: 'sam@example.com' } } }),
+    route.fulfill({ json: { user: { id: 'sam', name: 'Sam', email: 'sam@example.com' } } }),
   );
   await page.route('**/api/plan/checkout', (route) => {
     sent.push(route.request().postData() ?? '');
