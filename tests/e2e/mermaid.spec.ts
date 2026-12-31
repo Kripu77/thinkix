@@ -1,15 +1,19 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { elementCount, openAppMenu, openBoard } from './utils';
 
 const DIAGRAMS = ['Flowchart', 'Architecture', 'Sequence', 'Class', 'State', 'Entity relationship'];
 
+async function openMermaid(page: Page) {
+  await openBoard(page);
+  await openAppMenu(page);
+  await page.getByTestId('app-menu-file-trigger').click();
+  await page.getByTestId('app-menu-import-mermaid').click();
+  return page.getByRole('dialog');
+}
+
 for (const name of DIAGRAMS) {
   test(`puts the ${name} example on the board as shapes whose text fits`, async ({ page }) => {
-    await openBoard(page);
-    await openAppMenu(page);
-    await page.getByTestId('app-menu-file-trigger').click();
-    await page.getByTestId('app-menu-import-mermaid').click();
-    const dialog = page.getByRole('dialog');
+    const dialog = await openMermaid(page);
     await dialog.getByRole('combobox').click();
     await page.getByRole('option', { name, exact: true }).click();
     await expect(dialog.getByRole('alert')).toHaveCount(0);
@@ -29,7 +33,17 @@ for (const name of DIAGRAMS) {
         .map((box) => box.textContent),
     );
     expect(overflowing).toEqual([]);
-    expect(await page.locator('.board-host-svg image').count()).toBe(0);
+    expect(await page.locator('.board-host-svg img').count()).toBe(0);
+  });
+}
+
+for (const type of ['block-beta', 'block']) {
+  test(`puts a ${type} diagram on the board as a picture`, async ({ page }) => {
+    const dialog = await openMermaid(page);
+    await dialog.getByRole('textbox', { name: 'Mermaid' }).fill(`${type}\n  columns 2\n  a b`);
+    await dialog.getByRole('button', { name: 'Insert on board' }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.locator('.board-host-svg img')).toHaveCount(1);
   });
 }
 
