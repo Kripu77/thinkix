@@ -19,6 +19,7 @@ export interface FlowNode {
   icon?: Icon;
   shape: NodeShape;
   color?: Color;
+  source?: string;
   fields: string[];
   isGroup: boolean;
   isDeclared: boolean;
@@ -36,11 +37,13 @@ export interface FlowEdge {
 
 export interface Topic {
   text: string;
+  source?: string;
   parent: number | null;
 }
 
 export interface Note {
   text: string;
+  source?: string;
   color?: Color;
 }
 
@@ -53,6 +56,6 @@ export interface GraphBlock {
 
 export type Block =
   | GraphBlock
-  | { kind: 'title'; text: string }
+  | { kind: 'title'; text: string; source?: string }
   | { kind: 'mind'; topics: Topic[] }
   | { kind: 'notes'; notes: Note[] };

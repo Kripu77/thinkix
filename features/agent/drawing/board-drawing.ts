@@ -10,7 +10,7 @@ import {
 import { PlaitDrawElement, getArrowLineTextRectangle, type PlaitArrowLine } from '@plait/draw';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { DrawingParser } from 'thinkix-dsl';
-import { layoutDrawing, type PlacedElement } from '@thinkix/board-tools/drawing/layout';
+import { layoutDrawing, type Links, type PlacedElement } from '@thinkix/board-tools/drawing/layout';
 import { createDrawingId, reportDrawing } from '@thinkix/board-tools/drawing/report';
 import { findElement } from '@thinkix/board-tools/element-tree';
 import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-elements';
@@ -64,7 +64,11 @@ export class BoardDrawing {
   private isFollowing = true;
   private view?: RectangleClient;
 
-  constructor(readonly board: PlaitBoard, private toolCallId: string) {
+  constructor(
+    readonly board: PlaitBoard,
+    private toolCallId: string,
+    private findLinks: (sources: Set<string>) => Promise<Links | undefined> = async () => undefined,
+  ) {
     this.origin = getSafeInsertPosition(board);
     this.firstIndex = board.children.length;
     if (!PlaitBoard.getHost(board)) return;
@@ -200,7 +204,8 @@ export class BoardDrawing {
   private async layOut() {
     this.isStale = false;
     await loadBoardFonts();
-    const placed = await layoutDrawing(this.board, this.parser.blocks, this.origin, this.idOf, runElk);
+    const links = await this.findLinks(this.parser.sources).catch(() => undefined);
+    const placed = await layoutDrawing(this.board, this.parser.blocks, this.origin, this.idOf, runElk, links);
     if (this.isStopped) return;
     this.laidOutAt = performance.now();
     const themed = syncElementsForBoardTheme(

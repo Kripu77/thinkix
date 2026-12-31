@@ -8,6 +8,7 @@ import { runElk } from '@/features/agent/drawing/elk';
 import { findFaults } from '../__utils__/diagram-faults';
 import { DECISIONS, RIDE_SHARING } from '../__utils__/drawings';
 import { hasUnsafeUrl } from '@thinkix/shared';
+import { getLink, getText, getWords } from '@thinkix/plait-utils';
 import { getElementText } from '@thinkix/board-tools/serializer';
 
 vi.mock('@/features/agent/drawing/elk', () => {
@@ -147,6 +148,25 @@ describe('drawing on the board', () => {
     const byText = (a: unknown, b: unknown) => JSON.stringify(a).localeCompare(JSON.stringify(b));
     expect(describeBoard(board.children).sort(byText)).toEqual(describeBoard(atOnce.children).sort(byText));
     expect(new Set(board.children.map(({ id }) => id)).size).toBe(board.children.length);
+  });
+
+  it('marks what came from an app, and leaves out a source nobody read', async () => {
+    const links = new Map([['KRI-6', { url: 'https://linear.app/issue/KRI-6', title: 'Fix the login' }]]);
+    const text = `# Plan {@KRI-6}
+flow
+  a: Fix the login {bolt green} {@KRI-6}
+  b: Made up {@KRI-99}
+mind Issues
+  - Fix the login {@KRI-6}
+notes
+  - Ship it {yellow} {@KRI-6}`;
+    await settle(new BoardDrawing(board, 'call', async () => links).finish(text));
+
+    const shown = board.children.flatMap((element) => [element, ...(element.children ?? [])] as PlaitElement[]);
+    const linked = shown.filter((element) => getLink(element, board));
+    expect(linked.map((element) => getWords(getText(element, board)!))).toEqual(['Plan', 'Fix the login', 'Fix the login', 'Ship it']);
+    expect(shown.map(getElementText)).toContain('Made up');
+    expect(board.children.filter(hasUnsafeUrl)).toEqual([]);
   });
 
   it('draws nothing that a shared board would hold back', async () => {
