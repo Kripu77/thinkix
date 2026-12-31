@@ -267,17 +267,14 @@ describe('a call that did not end by itself', () => {
     expect(cost).toBe(BigInt(tokens.input) * 100n);
   });
 
-  it('is charged for an image by what Claude counts, not by its letters, when it was stopped before any answer', async () => {
-    const params = {
-      abortSignal: AbortSignal.timeout(5),
-      prompt: [{
-        role: 'tool' as const,
-        content: [{
-          type: 'tool-result' as const, toolCallId: 'look', toolName: 'run',
-          output: { type: 'content' as const, value: [{ type: 'file' as const, mediaType: 'image', data: { type: 'data' as const, data: IMAGE } }] },
-        }],
-      }],
-    };
+  const image = { type: 'file' as const, mediaType: 'image/webp', data: { type: 'data' as const, data: IMAGE } };
+  const opened = { type: 'content' as const, value: [image] };
+
+  it.each([
+    ['attached', { role: 'user' as const, content: [image] }],
+    ['opened', { role: 'tool' as const, content: [{ type: 'tool-result' as const, toolCallId: 'look', toolName: 'run', output: opened }] }],
+  ])('is charged for an %s image by what Claude counts, not by its letters, when it was stopped before any answer', async (_name, message) => {
+    const params = { abortSignal: AbortSignal.timeout(5), prompt: [message] };
     const onStep = vi.fn<OnStep>(async () => {});
     const doStream = () => new Promise<never>((_resolve, reject) => params.abortSignal.addEventListener('abort', reject));
     const call = createMeter(MODEL, onStep).middleware.wrapStream?.({ doStream, doGenerate: vi.fn(), params, model: {} as never });

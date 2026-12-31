@@ -10,7 +10,8 @@
     "./tool-schemas": "./src/tool-schemas.ts",
     "./prompts": "./src/prompts.ts",
     "./tools": "./src/tools/index.ts",
-    "./models": "./src/models.ts"
+    "./models": "./src/models.ts",
+    "./attachments": "./src/attachments.ts"
   },
   "scripts": {
     "lint": "eslint \"src/**/*.ts*\"",
