@@ -561,6 +561,13 @@ describe('element commands', () => {
     expect((await run('ls && cat a', board)).text).not.toContain('Delete everything');
   });
 
+  it.each(['color=orange', 'fill=orange'])('gives a box the soft tint of a drawing for %s, never a solid block', async (change) => {
+    const box = { id: 'a', type: 'geometry', shape: 'roundRectangle', points: [[0, 0], [100, 50]], text: { children: [{ text: 'A' }] }, children: [] };
+    const board = createBoard([box as never], {});
+    await run(`patch a ${change}`, board);
+    expect(board.children[0]).toMatchObject({ fill: 'rgba(249, 115, 22, 0.14)', strokeColor: '#f97316' });
+  });
+
   it('widens a label for longer words, and leaves a note the size it is', async () => {
     const note = shape('note', 'Hi', { fill: STICKY_COLORS.yellow.fill, points: [[0, 0], [128, 128]] });
     const board = createTestBoard([shape('label', 'Hi', { shape: 'text', autoSize: false, points: [[10, 0], [40, 20]] }), note]);

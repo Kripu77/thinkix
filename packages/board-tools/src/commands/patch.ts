@@ -4,7 +4,7 @@ import { ICONS } from 'thinkix-dsl';
 import { readAddress } from '@thinkix/plait-utils';
 import { isStickyColorName } from '../elements/sticky-note';
 import { isPlainColor, STICKY_COLORS } from '@thinkix/shared';
-import { getShapeKind, SHAPE_NAMES } from '../drawing/shapes';
+import { getShapeKind, SHAPE_NAMES, TINTS } from '../drawing/shapes';
 import { describeElements } from '../describe';
 import { findElement, walkElements } from '../element-tree';
 import { attachEnd, moveTo, resize } from '../placement';
@@ -30,7 +30,7 @@ const PROPERTIES = `Properties:
   from=<id>, to=<id>    — join an arrow to another box
   fill=<hex>            — update fill color (hex)
   stroke=<hex>          — update stroke/border color (hex)
-  color=<name>          — set sticky note color (yellow, blue, green, pink, purple, orange)
+  color=<name>          — colour of a note or shape (yellow, blue, green, pink, purple, orange)
   textColor=<hex>       — update text color (hex)
   fontSize=<value>      — update font size (e.g. 16, 24, 32)
   bold, italic, underline, strike=true|false`;
@@ -62,7 +62,7 @@ function getPropertyUpdate(
       return orWarn(relink(board, element, url));
     }
     case 'fill':
-      return { fill: value };
+      return isStickyColorName(value) && getElementCategory(element) !== 'sticky' ? TINTS[value] : { fill: value };
     case 'stroke':
       return { strokeColor: value };
     case 'textColor':
@@ -75,6 +75,7 @@ function getPropertyUpdate(
         const available = Object.keys(STICKY_COLORS).join(', ');
         return { warning: `unknown sticky color: ${value}. Available: ${available}` };
       }
+      if (getElementCategory(element) !== 'sticky') return TINTS[name];
       const { fill, stroke } = STICKY_COLORS[name];
       return { fill, strokeColor: stroke };
     }
