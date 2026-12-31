@@ -19,7 +19,7 @@ export default function Mermaid() {
       <GuideSection title="What you can edit">
         <p className="text-muted-foreground">
           Flowchart, sequence, state, class, entity relationship and requirement diagrams become shapes and arrows. You can move them,
-          restyle them and change their words. Every other type, such as a pie chart, comes in as one picture.
+          restyle them and change their words. Most other types, such as a pie chart, come in as one picture.
         </p>
       </GuideSection>
       <GuideSection title="Already on a board?">

@@ -117,8 +117,10 @@ function StepList({ steps }: Pick<AppSetup, 'steps'>) {
   );
 }
 
+const CODING_AGENTS = ['claude-code', 'codex', 'cursor'];
+
 export const CodingAgentSteps = () =>
-  APPS.slice(0, 3).map(({ id, name, steps }) => (
+  APPS.filter(({ id }) => CODING_AGENTS.includes(id)).map(({ id, name, steps }) => (
     <section className="grid gap-3" key={id}>
       <h3 className="flex items-center gap-2 font-medium">
         <AppIcon app={id} />
