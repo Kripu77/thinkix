@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { elementCount, openAppMenu, openBoard } from './utils';
+import { drag, elementCount, openAppMenu, openBoard, pickTool, savedBoards } from './utils';
 
 const DIAGRAMS = ['Flowchart', 'Architecture', 'Sequence', 'Class', 'State', 'Entity relationship'];
 
@@ -32,6 +32,32 @@ for (const name of DIAGRAMS) {
     expect(await page.locator('.board-host-svg image').count()).toBe(0);
   });
 }
+
+test('the Mermaid page opens its diagram as a new board and leaves the old one alone', async ({ page }) => {
+  await openBoard(page);
+  await pickTool(page, 'Frame');
+  await drag(page, [300, 250], [620, 430]);
+  await expect.poll(async () => (await savedBoards(page))[0].elements.length).toBe(1);
+  const [old] = await savedBoards(page);
+
+  await page.goto('/mermaid?room=team');
+  const open = page.getByRole('button', { name: 'Open as a new board' });
+  await page.locator('.board-host-svg').hover();
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await page.getByRole('textbox', { name: 'Mermaid' }).fill('flowchart LR\n  a[One] -->');
+  await expect(page.getByRole('main').getByRole('alert')).toBeVisible();
+  await expect(open).toBeDisabled();
+  await page.getByRole('textbox', { name: 'Mermaid' }).fill('flowchart LR\n  a[One] --> b[Two]');
+  await open.click();
+
+  await expect(page).toHaveURL('/');
+  await expect.poll(() => elementCount(page)).toBe(3);
+  await expect(page.getByText('Two', { exact: true })).toBeInViewport();
+  const boards = await savedBoards(page);
+  expect(boards).toHaveLength(2);
+  expect(boards.find(({ id }) => id === old.id)).toEqual(old);
+});
 
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });

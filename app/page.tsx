@@ -25,7 +25,7 @@ export default function HomePage() {
           <h1 className="text-2xl font-semibold tracking-tight">Thinkix is an open source AI whiteboard</h1>
           <p>You draw diagrams, mind maps and sketches on an infinite board, alone or with other people.</p>
           <p>The assistant draws on the same board when you describe what you need.</p>
-          <nav className="flex gap-4 underline">
+          <nav className="flex flex-wrap gap-4 underline">
             {listPublicPages().map(({ path, name }) => (
               <a href={path} key={path}>
                 {name}

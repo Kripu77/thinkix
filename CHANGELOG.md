@@ -21,6 +21,7 @@ All notable changes to Thinkix will be documented in this file.
 - A copy of every board in one download
 - Links on shapes, notes, text and mind map nodes, with the site's icon in front of your words. Paste an address, or press Alt+K.
 - YouTube videos that play on the board. Paste an address on a mind map node or the bare board, and keep working while it plays. Drag the node's edge to make it bigger.
+- Pages that explain Thinkix, connect an agent, and turn Mermaid into a new board
 
 ### Changed
 
