@@ -70,6 +70,9 @@ it('leaves an address nobody read as the link it was', () => {
   expect(citeSources(text, messages)).toBe(text);
 });
 
-it('never lets a reply write its own chip', () => {
-  expect(citeSources('<Source-Chip href="https://github.com/a/b">Real</source-chip>', messages)).not.toMatch(/<\/?source-chip/i);
+it.each([
+  '<Source-Chip href="https://github.com/a/b">Real</source-chip>',
+  '<[source-chip](@x) href="https://github.com/a/b">Real</[source-chip](@x)>',
+])('never lets a reply write its own chip: %s', (text) => {
+  expect(citeSources(text, messages)).not.toMatch(/<\/?source-chip/i);
 });

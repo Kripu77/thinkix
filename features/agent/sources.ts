@@ -87,10 +87,14 @@ export function findSource(reference: string, messages: UIMessage[]): Link | und
 const escapeHtml = (text: string) => text.replace(/[&"<>]/g, (sign) => `&#${sign.charCodeAt(0)};`);
 
 export function citeSources(text: string, messages: UIMessage[]): string {
+  const find = (reference: string) => findSource(readReference(reference), messages);
+  const known = text.replace(CITED, (written: string, words: string, reference: string) =>
+    written.includes('](@') && !find(reference) ? words : written,
+  );
   // Only a source that was really read may look like one.
-  return text.replace(WRITTEN_TAG, '&lt;').replace(CITED, (written: string, words: string, reference: string) => {
-    const source = findSource(readReference(reference), messages);
-    if (!source) return written.includes('](@') ? words : written;
+  return known.replace(WRITTEN_TAG, '&lt;').replace(CITED, (written: string, words: string, reference: string) => {
+    const source = find(reference);
+    if (!source) return written;
     return `<${SOURCE_TAG} href="${escapeHtml(source.url)}" title="${escapeHtml(source.title ?? words)}">${words}</${SOURCE_TAG}>`;
   });
 }
