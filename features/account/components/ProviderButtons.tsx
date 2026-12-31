@@ -17,8 +17,8 @@ export function ProviderButtons({ onSignIn }: { onSignIn: (provider: Provider) =
     setIsStarting(true);
     try {
       await onSignIn(provider);
-    } catch {
-      toast.error('Sign-in did not start', { description: 'Check your connection, then try again.' });
+    } catch (error) {
+      toast.error('Sign-in did not start', { description: (error as Error).message });
     } finally {
       setIsStarting(false);
     }

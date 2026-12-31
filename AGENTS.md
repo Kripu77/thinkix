@@ -31,7 +31,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/mcp` | The MCP server for people's own agents: `read`, `draw` and `run`, with templates, comments and pictures. Closed until sign-in, Redis and Liveblocks are set up. It never calls Anthropic and never shows a room id, because a room id opens the board. |
 | `app/api/agents` | Which boards a person's agents can use, and every change an agent makes: lock, load, change, keep a copy, save the difference. `place.ts` is the only file that connects to Liveblocks, and `synced-boards.ts` opens a Pro member’s private boards. `pictures/[ticket]` takes one picture file at an address that works once. A board an agent makes opens at `/open/<id>`, for its owner only. |
 | `app/api/webhooks` | Signed events from outside. Each is saved once, with the change it caused. |
-| `app/api/auth` | Sign-in with Better Auth. `readPerson` says who a request belongs to: an account, or the visitor cookie. |
+| `app/api/auth` | Sign-in with Better Auth. `readPerson` says who a request belongs to: an account, or the visitor cookie. The site answers with and without www, and boards stay in the browser of each, so never redirect one to the other: `address.ts` shares the sign-in and brings people back to where they started. |
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
 | `app/api/link-preview` | Opens a linked page once, for its title and icon. Only through `guarded-fetch`, and the address is never logged. |
 | `app/api/video-picture` | Passes on a video's picture from YouTube. The picture is never saved in a board. |

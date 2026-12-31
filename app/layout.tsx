@@ -3,6 +3,7 @@ import { Geist, JetBrains_Mono, Shantell_Sans } from "next/font/google";
 import { AgentsOpenProvider } from "@/features/connected-agents/agents-open";
 import { ReadyConnectorsProvider } from "@/features/connectors/ready-connectors";
 import { ProOpenProvider } from "@/features/pro/pro-open";
+import { readMcpAddress } from "./api/auth/agent-login";
 import { listReadyApps } from "./api/connectors/apps";
 import { isMcpReady } from "./api/mcp/is-mcp-ready";
 import { isProOpen } from "./api/plan/is-pro-open";
@@ -36,7 +37,7 @@ export default function RootLayout({
       </head>
       <body className="antialiased">
         <ProOpenProvider isProOpen={isProOpen()}>
-          <AgentsOpenProvider isOpen={isMcpReady()}>
+          <AgentsOpenProvider mcpAddress={isMcpReady() ? readMcpAddress() : undefined}>
             <ReadyConnectorsProvider ready={listReadyApps()}>{children}</ReadyConnectorsProvider>
           </AgentsOpenProvider>
         </ProOpenProvider>

@@ -3,6 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { CopyIcon } from '@phosphor-icons/react';
 import { Button, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, toast } from '@thinkix/ui';
+import { useMcpAddress } from '../agents-open';
 import { AppIcon, type AppId } from './AppIcon';
 
 const CURSOR_CLIENT_ID = 'https://cursor.com/oauth/mcp-client.json';
@@ -104,7 +105,8 @@ const APPS: AppSetup[] = [
 
 export function SetupSteps() {
   const [appId, setAppId] = useState<string>(APPS[0].id);
-  const address = `${location.origin}/api/mcp`;
+  // An agent that logs in checks that this is the address we answer for.
+  const address = useMcpAddress()!;
   const { steps } = APPS.find(({ id }) => id === appId)!;
 
   return (

@@ -207,4 +207,44 @@ describe.skipIf(!SETTINGS.DATABASE_URL)('sign-in', () => {
     expect(await findUsers(profile.email)).toEqual([]);
     expect(await connectDatabase().select().from(account).where(eq(account.userId, id))).toEqual([]);
   });
+
+  it('signs in and out from the address without www, past a cookie from before', async () => {
+    const [www, bare] = ['https://www.thinkix.test', 'https://thinkix.test'];
+    vi.stubEnv('BETTER_AUTH_URL', www);
+    vi.resetModules();
+    const auth = await import('@/app/api/auth/[...all]/route');
+    const { getAuth, readPerson: read } = await import('@/app/api/auth/auth');
+    const old = '__Secure-better-auth.session_token=old; __Secure-better-auth.state=old';
+    const send = (path: string, body: object, cookie = old) =>
+      auth.POST(
+        new Request(`${bare}/api/auth/${path}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', origin: bare, cookie },
+          body: JSON.stringify(body),
+        }),
+      );
+
+    answerAsProvider(createProfile());
+    const started = await send('sign-in/social', { provider: 'github', callbackURL: `${bare}/?room=r` });
+    const page = new URL((await started.json()).url);
+    expect(page.searchParams.get('redirect_uri')).toBe(`${www}/api/auth/callback/github`);
+    const back = await auth.GET(
+      new Request(`${www}/api/auth/callback/github?code=code&state=${page.searchParams.get('state')}`, {
+        headers: { cookie: `${old}; ${readCookies(started)}` },
+      }),
+    );
+    expect(back.headers.get('location')).toBe(`${bare}/?room=r`);
+    for (const line of back.headers.getSetCookie()) expect(line).toContain('Domain=thinkix.test;');
+
+    const cookie = `${old}; ${readCookies(back)}`;
+    expect(await read(new Request(bare, { headers: { cookie } }), 'visitor')).toMatchObject({ plan: 'free' });
+    expect((await send('sign-out', {}, cookie)).status).toBe(200);
+    expect(await read(new Request(www, { headers: { cookie } }), 'visitor')).toMatchObject({ plan: 'guest' });
+
+    // Better Auth refuses no address in a test, so this asks its check directly.
+    const context = await getAuth().$context;
+    const elsewhere = ['https://thinkix.test.evil.example', 'https://thinkix.test@evil.example', 'https://other.thinkix.test', 'http://thinkix.test', '//evil.example'];
+    expect(context.isTrustedOrigin(bare)).toBe(true);
+    expect(elsewhere.filter((address) => context.isTrustedOrigin(address, { allowRelativePaths: true }))).toEqual([]);
+  });
 });
