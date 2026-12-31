@@ -5,9 +5,7 @@ import { Button, toast } from '@thinkix/ui';
 import { connectGitHub, useAccountStore } from '../account-store';
 
 const handleConnect = () =>
-  connectGitHub().catch(() =>
-    toast.error('GitHub did not open', { description: 'Check your connection, then try again.' }),
-  );
+  connectGitHub().catch((error: Error) => toast.error('GitHub did not open', { description: error.message }));
 
 export function ConnectGitHub() {
   const support = useAccountStore((state) => state.support);
