@@ -4,10 +4,11 @@ import { checkInputs } from '@/scripts/connector-inputs';
 import github from '../connector-tools/github.json';
 import linear from '../connector-tools/linear.json';
 import notion from '../connector-tools/notion.json';
+import posthog from '../connector-tools/posthog.json';
 
-const LISTS = { github, linear, notion };
+const LISTS = { github, linear, notion, posthog };
 
-const IDS = ['github', 'linear', 'notion'] as const;
+const IDS = ['github', 'linear', 'notion', 'posthog'] as const;
 
 it.each(IDS)('shows the inputs of %s as the app has them', (id) => {
   expect(checkInputs(findConnector(id)!.tools, LISTS[id])).toEqual([]);

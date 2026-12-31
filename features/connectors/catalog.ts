@@ -566,7 +566,7 @@ export const CATALOG: Connector[] = [
     tools: [
       {
         name: 'insights-list',
-        input: '…',
+        input: 'search?, limit?, offset?, …',
         title: 'List insights',
         done: 'Read the list of insights',
         access: 'read',
@@ -574,7 +574,7 @@ export const CATALOG: Connector[] = [
       },
       {
         name: 'insight-query',
-        input: '…',
+        input: 'insightId, …',
         title: 'Open an insight',
         done: 'Read an insight',
         access: 'read',
@@ -582,7 +582,7 @@ export const CATALOG: Connector[] = [
       },
       {
         name: 'dashboards-get-all',
-        input: '…',
+        input: 'search?, limit?, offset?, …',
         title: 'List dashboards',
         done: 'Read the list of dashboards',
         access: 'read',
@@ -590,7 +590,7 @@ export const CATALOG: Connector[] = [
       },
       {
         name: 'dashboard-get',
-        input: '…',
+        input: 'id, …',
         title: 'Open a dashboard',
         done: 'Opened a dashboard',
         access: 'read',
@@ -598,7 +598,7 @@ export const CATALOG: Connector[] = [
       },
       {
         name: 'dashboard-insights-run',
-        input: '…',
+        input: 'id, dashboard_tile_ids?, refresh?=blocking|force_blocking|force_cache, …',
         title: 'Read the numbers on a dashboard',
         done: 'Read the numbers on a dashboard',
         access: 'read',
