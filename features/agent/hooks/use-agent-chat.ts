@@ -5,6 +5,7 @@ import {
   DefaultChatTransport,
   isToolUIPart,
   lastAssistantMessageIsCompleteWithToolCalls,
+  type FileUIPart,
   type FinishReason,
   type UIMessage,
   type UIMessageChunk,
@@ -31,6 +32,7 @@ import { saveCanvas } from '@/features/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { focusAndRevealElements } from '@/features/board/utils';
 import type { AssistantUsage, BoardContext, AskOutput, UseConnectorInput } from '@thinkix/ai';
+import { MAX_REQUEST_BYTES } from '@thinkix/ai/attachments';
 import { USAGE_HEADER } from '@thinkix/ai/models';
 import { listForAssistant } from '@/features/connectors/connection-store';
 import { useReadyConnectors } from '@/features/connectors/ready-connectors';
@@ -64,6 +66,8 @@ const FINISH_NOTICES: Partial<Record<FinishReason, string>> = {
 };
 
 const NOT_SAVED = 'This chat could not be saved, so it will be gone after a reload.';
+const CHAT_FULL = 'This chat is full, so that wasn’t sent. Start a new chat to carry on.';
+const FILES_TOO_BIG = 'Those files are too big to send together. Remove one, then try again.';
 const ANSWERED_ELSEWHERE = 'This chat is being answered in another tab.';
 const TAKE_WITHIN_MS = 1000;
 const UNKNOWN_RESULT =
@@ -113,6 +117,9 @@ function hasReachedStepLimit(messages: UIMessage[]): boolean {
 
 const willContinue = (messages: UIMessage[]) => wantsAnotherStep(messages) && !hasReachedStepLimit(messages);
 
+const isTooBig = (messages: UIMessage[]) =>
+  new Blob([JSON.stringify({ messages: dropSummarised(messages) })]).size > MAX_REQUEST_BYTES;
+
 const createChat = (): OpenChat => ({ id: crypto.randomUUID(), messages: [] });
 
 export function useAgentChat() {
@@ -125,6 +132,7 @@ export function useAgentChat() {
   const [isResuming, setIsResuming] = useState(false);
   const openReplyIdRef = useRef<string>(undefined);
   const releaseChatRef = useRef<() => void>(undefined);
+  const settleSendRef = useRef<(isSent: boolean) => void>(undefined);
   const storedReplyRef = useRef<{ toolRuns: Record<string, ToolRun | null>; response?: Response }>({ toolRuns: {} });
   const { board } = useBoardState();
   const readyConnectors = useReadyConnectors();
@@ -408,7 +416,12 @@ export function useAgentChat() {
       const isCutShort = isDisconnect || (!isError && !finishReason);
       if (openReplyIdRef.current && isCutShort) return void resumeReply(latest);
       setNotice((finishReason && FINISH_NOTICES[finishReason]) ?? null);
-      if (isError || finishReason === 'interrupted' || !willContinue(latest)) void finishReply(latest);
+      const isUnsent = isError && latest.at(-1)?.role === 'user' && settleSendRef.current !== undefined;
+      const kept = isUnsent ? latest.slice(0, -1) : latest;
+      if (isUnsent) setMessages(kept);
+      settleSendRef.current?.(!isUnsent);
+      settleSendRef.current = undefined;
+      if (isError || finishReason === 'interrupted' || !willContinue(latest)) void finishReply(kept);
     },
     async onToolCall({ toolCall }) {
       const answeredElsewhere = ['web_search', 'ask'];
@@ -562,6 +575,7 @@ export function useAgentChat() {
     replyRef.current.abort();
     replyRef.current = new AbortController();
     openReplyIdRef.current = undefined;
+    settleSendRef.current = undefined;
     connectorRunsRef.current = [];
     setIsResuming(false);
     void stop();
@@ -592,9 +606,8 @@ export function useAgentChat() {
   );
 
   const sendPrompt = useCallback(
-    async (text: string) => {
+    async (text: string, files: FileUIPart[]) => {
       setNotice(null);
-      if (!(await takeChat())) return false;
       const { askedIds, city, clearAsked } = useAgentStore.getState();
       const activeBoard = currentBoardRef.current;
       const context: BoardContext = {
@@ -607,16 +620,23 @@ export function useAgentChat() {
         connectors: listForAssistant(),
         selection: boardRef.current ? describeSelection(boardRef.current, askedIds) : undefined,
       };
+      const message: UIMessage = {
+        id: crypto.randomUUID(),
+        role: 'user',
+        parts: [{ type: 'data-context', data: context }, ...files, ...(text ? [{ type: 'text' as const, text }] : [])],
+      };
+      const { messages: earlier } = chatRef.current;
+      if (isTooBig([...earlier, message])) {
+        setNotice(earlier.length > 0 ? CHAT_FULL : FILES_TOO_BIG);
+        return false;
+      }
+      if (!(await takeChat())) return false;
       clearAsked();
 
-      void sendMessage({
-        role: 'user',
-        parts: [
-          { type: 'data-context', data: context },
-          { type: 'text', text },
-        ],
-      });
-      return true;
+      const { promise: isSent, resolve } = Promise.withResolvers<boolean>();
+      settleSendRef.current = resolve;
+      void sendMessage(message);
+      return isSent;
     },
     [sendMessage, takeChat],
   );
