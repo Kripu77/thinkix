@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { OAuthTokens } from '@ai-sdk/mcp';
-import { and, asc, eq, lt } from 'drizzle-orm';
+import { and, asc, eq, gte, lt, sql, type SQL } from 'drizzle-orm';
 import { UNUSED_DAYS, type Access, type ConnectorId } from '../../../features/connectors/catalog';
 import { connectConnectorDatabase, connectDatabase } from '../db/client';
 import { connections } from '../db/connector-schema';
@@ -36,15 +36,39 @@ function openTokens({ id, sealed, keyVersion }: Row): OAuthTokens {
   return JSON.parse(open({ sealed, keyVersion }, id));
 }
 
+const describeRow = (row: Row) => ({
+  connector: row.connector,
+  access: row.access,
+  accountName: row.accountName ?? undefined,
+  state: row.state === 'working' && isUnused(row) ? 'unused' : row.state,
+  alwaysAllowed: row.alwaysAllowed,
+  endsAt: new Date(row.lastUsedAt.getTime() + UNUSED_DAYS * DAY_MS),
+});
+
 export async function listConnections(userId: string) {
   const rows = await connectDatabase().select().from(connections).where(eq(connections.userId, userId));
-  return rows.map((row) => ({
-    connector: row.connector,
-    access: row.access,
-    accountName: row.accountName ?? undefined,
-    state: row.state === 'working' && isUnused(row) ? 'unused' : row.state,
-    endsAt: new Date(row.lastUsedAt.getTime() + UNUSED_DAYS * DAY_MS),
-  }));
+  return rows.map(describeRow);
+}
+
+async function changeWorking(userId: string, connector: ConnectorId, change: object, needs?: SQL) {
+  const isUsable = and(eq(connections.state, 'working'), gte(connections.lastUsedAt, readCutoff()), needs);
+  const [row] = await connectDatabase()
+    .update(connections)
+    .set(change)
+    .where(and(isConnection(userId, connector), isUsable))
+    .returning();
+  if (!row) throw new Refusal('needs-login');
+  return describeRow(row);
+}
+
+export const changeAccess = (userId: string, connector: ConnectorId, access: Access) =>
+  changeWorking(userId, connector, access === 'read' ? { access, alwaysAllowed: [] } : { access });
+
+export function allowAlways(userId: string, connector: ConnectorId, tool: string, isAllowed: boolean) {
+  const others = sql`array_remove(${connections.alwaysAllowed}, ${tool}::text)`;
+  if (!isAllowed) return changeWorking(userId, connector, { alwaysAllowed: others });
+  const alwaysAllowed = sql`array_append(${others}, ${tool}::text)`;
+  return changeWorking(userId, connector, { alwaysAllowed }, eq(connections.access, 'write'));
 }
 
 export async function saveConnection(
@@ -75,19 +99,24 @@ async function refreshLocked(transaction: Transaction, id: string): Promise<stri
   return answer.state === 'working' ? answer.tokens.access_token : undefined;
 }
 
-export async function readKey(userId: string, connector: ConnectorId): Promise<string> {
+export interface Login extends Pick<Row, 'access' | 'alwaysAllowed'> {
+  key: string;
+}
+
+export async function readLogin(userId: string, connector: ConnectorId): Promise<Login> {
   const [row] = await connectDatabase().select().from(connections).where(isConnection(userId, connector));
   if (!row) throw new Refusal('not-found');
   if (!isWorking(row)) throw new Refusal('needs-login');
-  if (!isExpiring(row)) return openTokens(row).access_token;
+  const { access, alwaysAllowed } = row;
+  if (!isExpiring(row)) return { key: openTokens(row).access_token, access, alwaysAllowed };
   const key = await connectConnectorDatabase().transaction((transaction) => refreshLocked(transaction, row.id));
   if (!key) throw new Refusal('needs-login');
-  return key;
+  return { key, access, alwaysAllowed };
 }
 
-export async function replaceKey(userId: string, connector: ConnectorId): Promise<string> {
+export async function replaceKey(userId: string, connector: ConnectorId): Promise<void> {
   await connectDatabase().update(connections).set({ expiresAt: new Date(0) }).where(isConnection(userId, connector));
-  return readKey(userId, connector);
+  await readLogin(userId, connector);
 }
 
 export async function markUsed(userId: string, connector: ConnectorId): Promise<void> {

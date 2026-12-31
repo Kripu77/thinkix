@@ -7,7 +7,7 @@ import type { Person } from '@/app/api/allowance';
 import { GET as CALLBACK } from '@/app/api/connectors/callback/route';
 import { GET as CLEAN } from '@/app/api/connectors/clean/route';
 import { GET as LIST } from '@/app/api/connectors/route';
-import { DELETE, GET as READ } from '@/app/api/connectors/[id]/route';
+import { DELETE, GET as READ, PATCH } from '@/app/api/connectors/[id]/route';
 import { POST as CALL } from '@/app/api/connectors/[id]/call/route';
 import { POST as LOGIN } from '@/app/api/connectors/[id]/login/route';
 import { GET as TOOL } from '@/app/api/connectors/[id]/tools/[tool]/route';
@@ -35,11 +35,12 @@ const giveToken = () => {
   return Response.json({ access_token: key, token_type: 'bearer', expires_in: 28_800, refresh_token: randomUUID(), scope: '' });
 };
 
+const WRITES = ['issue_write', 'add_issue_comment'];
 const COMPLETE = { resultType: 'complete' };
 const answerTool = vi.fn<(tool: string, input: object) => object>();
 
-function answerAsToolServer(body: string, headers: Headers): Response {
-  expect(headers.get('x-mcp-readonly')).toBe('true');
+function answerAsToolServer(body: string, isReadOnly: boolean, headers: Headers): Response {
+  expect(headers.get('x-mcp-readonly')).toBe(String(isReadOnly));
   if (!body) return new Response(null, { status: 405 });
   const { id, method, params } = JSON.parse(body);
   if (id === undefined) return new Response(null, { status: 202 });
@@ -47,7 +48,10 @@ function answerAsToolServer(body: string, headers: Headers): Response {
   if (method === 'server/discover') {
     return reply({ result: { ...COMPLETE, supportedVersions: ['2026-07-28'], capabilities: { tools: {} } } });
   }
-  if (method === 'tools/list') return reply({ result: { ...COMPLETE, tools: definitions } });
+  if (method === 'tools/list') {
+    const tools = isReadOnly ? definitions.filter(({ name }) => !WRITES.includes(name)) : definitions;
+    return reply({ result: { ...COMPLETE, tools } });
+  }
   if (method === 'tools/call' && (params.arguments.owner ?? null) !== headers.get('mcp-param-owner')) {
     return reply({ error: { code: -32020, message: 'header mismatch' } });
   }
@@ -75,7 +79,7 @@ async function answerAsGitHub(input: RequestInfo | URL, init: RequestInit = {}):
   if (pathname === '/login/oauth/access_token') return answerToken(new URLSearchParams(body).get('grant_type')!);
   if (host === 'api.github.com' && init.method === 'DELETE') return endGrant(JSON.parse(body).access_token);
   if (new Headers(init.headers).get('authorization') !== `Bearer ${givenKey()}`) return new Response(null, { status: 401 });
-  if (pathname === '/mcp/readonly') return answerAsToolServer(body, new Headers(init.headers));
+  if (pathname.startsWith('/mcp')) return answerAsToolServer(body, pathname === '/mcp/readonly', new Headers(init.headers));
   if (pathname === '/user') return Response.json({ login: 'Kripu77' });
   if (pathname === '/user/installations') return Response.json({ installations: [{ id: 1 }, { id: 2 }] });
   if (pathname.endsWith('/repositories')) return Response.json({ total_count: 3, repositories: [{ name: 'thinkix' }] });
@@ -101,8 +105,8 @@ const ask = (method = 'GET', body?: object) =>
 
 const ISSUES = { owner: 'Kripu77', repo: 'thinkix' };
 
-async function use(tool: string, input: object = ISSUES) {
-  const response = await CALL(ask('POST', { tool, input }), github);
+async function call(tool: string, input: object = ISSUES, say: object = { isAgreed: false }) {
+  const response = await CALL(ask('POST', { tool, input, ...say }), github);
   return { status: response.status, ...(await response.json()) };
 }
 
@@ -121,7 +125,15 @@ async function comeBack({ cookie, ...answer }: { cookie: string } & Record<strin
   return new URL(response.headers.get('location')!);
 }
 
-const connect = async () => comeBack(await startLogin());
+const connect = async (access = 'read') => comeBack(await startLogin({ access, path: '/connectors' }));
+const NEW_ISSUE = { ...ISSUES, method: 'create', title: 'Plan the launch' };
+const AGREED = { isAgreed: true };
+const patch = async (body: object) => (await PATCH(ask('PATCH', body), github)).status;
+const always = (isAlwaysAllowed = true, tool = 'issue_write') => patch({ tool, isAlwaysAllowed });
+const write = async (say?: object, tool = 'issue_write', input: object = NEW_ISSUE) => {
+  const { outcome, reason } = await call(tool, input, say);
+  return outcome ?? reason;
+};
 const list = async () => (await (await LIST(ask())).json()).connections;
 const readRow = async (userId = readUserId()) =>
   (await connectDatabase().select().from(connections).where(eq(connections.userId, userId)))[0];
@@ -208,7 +220,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
   });
 
   it('starts no login for an unknown app, choice or way back', async () => {
-    for (const body of [{}, { access: 'write', path: '/' }, { access: 'read', path: 'https://evil.example' }]) {
+    for (const body of [{}, { access: 'all', path: '/' }, { access: 'read', path: 'https://evil.example' }]) {
       expect((await LOGIN(ask('POST', body), github)).status).toBe(400);
     }
     const other = { params: Promise.resolve({ id: 'other' }) };
@@ -310,10 +322,10 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     await change({ lastUsedAt: before });
     const tool = await TOOL(ask(), { params: Promise.resolve({ id: 'github', tool: 'list_issues' }) });
     expect((await tool.json()).input).toContain('"OPEN"');
-    expect((await use('list_issues', { owner: 'Kripu77' })).outcome).toBe('wrong-inputs');
+    expect((await call('list_issues', { owner: 'Kripu77' })).outcome).toBe('wrong-inputs');
     expect((await readRow()).lastUsedAt).toEqual(before);
 
-    expect(await use('list_issues')).toEqual({ status: 200, outcome: 'worked', text: 'Issue 84' });
+    expect(await call('list_issues')).toEqual({ status: 200, outcome: 'worked', text: 'Issue 84' });
     expect(answerTool).toHaveBeenCalledExactlyOnceWith('list_issues', ISSUES);
     expect((await readRow()).lastUsedAt.getTime()).toBeGreaterThan(before.getTime());
   });
@@ -324,7 +336,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     ['a choice that is not there', { ...ISSUES, state: 'open' }, 'OPEN'],
   ])('sends nothing for %s, and gives the full input back', async (_name, input, problem) => {
     await connect();
-    const { outcome, text } = await use('list_issues', input);
+    const { outcome, text } = await call('list_issues', input);
     expect(outcome).toBe('wrong-inputs');
     expect(text.split('Nothing was sent')[0]).toContain(problem);
     expect(text).toContain('"perPage"');
@@ -333,8 +345,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
 
   it('refuses a tool that is not on our list, whatever the app offers', async () => {
     await connect();
-    for (const tool of ['issue_write', 'delete_file', 'constructor']) {
-      expect(await use(tool), tool).toEqual({ status: 404, reason: 'not-found' });
+    for (const tool of ['create_branch', 'delete_file', 'constructor']) {
+      expect(await call(tool), tool).toEqual({ status: 404, reason: 'not-found' });
     }
     expect(answerTool).not.toHaveBeenCalled();
   });
@@ -342,24 +354,24 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
   it('refuses a call without a login, with someone else’s, or with an old one', async () => {
     await connect();
     await change({ lastUsedAt: daysAgo(15) });
-    expect(await use('list_issues')).toEqual({ status: 409, reason: 'needs-login' });
+    expect(await call('list_issues')).toEqual({ status: 409, reason: 'needs-login' });
     await change({ lastUsedAt: daysAgo(13) });
     await join();
-    expect(await use('list_issues')).toEqual({ status: 404, reason: 'not-found' });
+    expect(await call('list_issues')).toEqual({ status: 404, reason: 'not-found' });
     session.person = { plan: 'guest', id: randomUUID(), since: new Date() } as Person;
-    expect((await use('list_issues')).status).toBe(401);
+    expect((await call('list_issues')).status).toBe(401);
     expect(answerTool).not.toHaveBeenCalled();
   });
 
   it('passes on what the app says went wrong, and cuts a long answer', async () => {
     await connect();
     answerTool.mockReturnValue({ result: { ...COMPLETE, isError: true, content: [{ type: 'text', text: 'No such repository' }] } });
-    expect(await use('list_issues')).toMatchObject({ outcome: 'failed', text: 'No such repository' });
+    expect(await call('list_issues')).toMatchObject({ outcome: 'failed', text: 'No such repository' });
     answerTool.mockReturnValue({ error: { code: -32602, message: 'Bad cursor' } });
-    expect(await use('list_issues')).toMatchObject({ outcome: 'failed', text: expect.stringContaining('Bad cursor') });
+    expect(await call('list_issues')).toMatchObject({ outcome: 'failed', text: expect.stringContaining('Bad cursor') });
 
     answerTool.mockReturnValue(giveText('🙂'.repeat(20_000)));
-    const { text } = await use('list_issues');
+    const { text } = await call('list_issues');
     expect(text.length).toBeLessThanOrEqual(24_000);
     expect(text).toMatch(/Ask for less/);
     expect(text.isWellFormed()).toBe(true);
@@ -369,22 +381,98 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     await connect();
     givenKey.mockReturnValue(randomUUID());
     answerToken.mockImplementation(() => new Response('unicorn', { status: 503 }));
-    expect(await use('list_issues')).toEqual({ status: 502, reason: 'app-down' });
+    expect(await call('list_issues')).toEqual({ status: 502, reason: 'app-down' });
     expect(await readRow()).toMatchObject({ state: 'working' });
 
     answerToken.mockImplementation(() => Response.json({ error: 'bad_refresh_token' }));
-    expect(await use('list_issues')).toEqual({ status: 409, reason: 'needs-login' });
+    expect(await call('list_issues')).toEqual({ status: 409, reason: 'needs-login' });
     expect(await readRow()).toMatchObject({ state: 'ended', sealed: null });
+  });
+
+  it('writes only with read and write, and only once the person agreed', async () => {
+    await connect();
+    expect(await write(AGREED)).toBe('read-only');
+    expect(await always()).toBe(409);
+    expect(await patch({ access: 'write' })).toBe(200);
+    expect(await write()).toBe('ask');
+    expect(await write(AGREED, 'issue_write', { ...NEW_ISSUE, method: 'delete' })).toBe('wrong-inputs');
+    expect(answerTool).not.toHaveBeenCalled();
+    expect(await write(AGREED)).toBe('worked');
+    expect(answerTool).toHaveBeenCalledExactlyOnceWith('issue_write', NEW_ISSUE);
+    expect(await write()).toBe('ask');
+  });
+
+  it('checks a use without sending it, even when it is always allowed', async () => {
+    await connect('write');
+    await always();
+    const check = { isAgreed: true, isCheck: true };
+    expect(await write(check)).toBe('ask');
+    expect((await call('list_issues', ISSUES, check)).outcome).toBe('ask');
+    expect((await call('list_issues', {}, check)).outcome).toBe('wrong-inputs');
+    expect(answerTool).not.toHaveBeenCalled();
+  });
+
+  it('always allows one action for one person, until it is taken back', async () => {
+    await connect('write');
+    await always();
+    await always();
+    expect(await list()).toEqual([expect.objectContaining({ alwaysAllowed: ['issue_write'] })]);
+    expect(await write()).toBe('worked');
+    expect(await write(undefined, 'add_issue_comment', { ...ISSUES, issue_number: 1, body: 'Hi' })).toBe('ask');
+
+    const owner = readUserId();
+    await join();
+    await connect('write');
+    expect(await write()).toBe('ask');
+    expect((await readRow(owner)).alwaysAllowed).toEqual(['issue_write']);
+
+    await always();
+    expect(await always(false)).toBe(200);
+    expect(await write()).toBe('ask');
+  });
+
+  it('never always allows a read, an unknown action, or from the input of a call', async () => {
+    await connect('write');
+    expect(await always(true, 'list_issues')).toBe(404);
+    expect(await always(true, 'delete_file')).toBe(404);
+    expect(await patch({ access: 'write', tool: 'issue_write', isAlwaysAllowed: true })).toBe(400);
+    expect(await write(undefined, 'issue_write', { ...NEW_ISSUE, isAgreed: true })).toBe('wrong-inputs');
+    expect((await readRow()).alwaysAllowed).toEqual([]);
+    expect(answerTool).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a change to read only', () => patch({ access: 'read' })],
+    ['a new login', () => connect('write')],
+  ])('forgets always allow after %s', async (_name, act) => {
+    await connect('write');
+    await always();
+    await act();
+    expect((await readRow()).alwaysAllowed).toEqual([]);
+  });
+
+  it('changes nothing on an old login or someone else’s', async () => {
+    await connect('write');
+    const owner = readUserId();
+    await change({ lastUsedAt: daysAgo(15) });
+    expect(await always()).toBe(409);
+    expect(await patch({ access: 'read' })).toBe(409);
+    await join();
+    expect(await patch({ access: 'read' })).toBe(409);
+    expect(await readRow(owner)).toMatchObject({ access: 'write', alwaysAllowed: [] });
   });
 
   it('logs only the app, the tool, how it ended and how long it took', async () => {
     await connect();
-    await use('list_issues');
-    await use('Kripu77 secret plan');
+    await call('list_issues');
+    await call('Kripu77 secret plan');
+    await patch({ access: 'write' });
+    await write(AGREED);
     const calls = vi.mocked(console.info).mock.calls.filter(([label]) => label === '[connectors] call');
     expect(calls.map(([, line]) => line)).toEqual([
       { app: 'github', tool: 'list_issues', outcome: 'worked', ms: expect.any(Number) },
       { app: 'github', tool: 'not listed', outcome: 'not-found', ms: expect.any(Number) },
+      { app: 'github', tool: 'issue_write', isAgreed: true, outcome: 'worked', ms: expect.any(Number) },
     ]);
   });
 });

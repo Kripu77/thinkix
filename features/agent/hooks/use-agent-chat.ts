@@ -7,9 +7,10 @@ import {
   lastAssistantMessageIsCompleteWithToolCalls,
   type FinishReason,
   type UIMessage,
+  type UIMessageChunk,
 } from 'ai';
 import type { PlaitBoard } from '@plait/core';
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
+import { createElement, useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { BoardDrawing } from '../drawing/board-drawing';
 import { createConnectors, executeRun, type RunOptions } from '../tools/run-tool';
 import {
@@ -38,7 +39,8 @@ import { dropSummarised } from '../compaction';
 import { describeLocalTime } from '../local-time';
 import { getReplyStart, hasBegun, holdChat, readReplyAgain, RETRY_MS, stopReplyOnServer } from '../open-reply';
 import { describeSelection } from '../selection';
-import type { BoardDirectory } from '@thinkix/board-tools/commands/command';
+import { DeleteBoardCard } from '../components/DeleteBoardCard';
+import { useWaitingCards, type Ask } from '../waiting-cards';
 import { findElement } from '@thinkix/board-tools/element-tree';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 
@@ -70,12 +72,34 @@ const MAX_STEPS = 20;
 const PAUSED = `Thinkix paused after ${MAX_STEPS} steps. Ask it to carry on if there is more to do.`;
 const OPEN_CHAT_KEY = 'thinkix-open-chat';
 
+interface ToolCall {
+  toolName: string;
+  toolCallId: string;
+  input?: unknown;
+}
+
 type OpenChat = Pick<Chat, 'id' | 'messages'> & Partial<Chat>;
 
-export interface PendingDeletion {
-  toolCallId: string;
-  board: BoardDirectory;
-  answer: (isAgreed: boolean) => void;
+// The reply stays open while a card waits, so Stop and a reload still see it.
+class PatientTransport extends DefaultChatTransport<UIMessage> {
+  constructor(
+    private readonly waitForCards: () => Promise<unknown>,
+    options: ConstructorParameters<typeof DefaultChatTransport<UIMessage>>[0],
+  ) {
+    super(options);
+  }
+
+  protected processResponseStream(stream: ReadableStream<Uint8Array>) {
+    const { waitForCards } = this;
+    return super.processResponseStream(stream).pipeThrough(
+      new TransformStream<UIMessageChunk, UIMessageChunk>({
+        async transform(chunk, controller) {
+          if (chunk.type === 'finish-step') await waitForCards();
+          controller.enqueue(chunk);
+        },
+      }),
+    );
+  }
 }
 
 const wantsAnotherStep = (messages: UIMessage[]) => lastAssistantMessageIsCompleteWithToolCalls({ messages });
@@ -94,7 +118,8 @@ export function useAgentChat() {
   const [chat, setChat] = useState(createChat);
   const chatRef = useRef(chat);
   const [notice, setNotice] = useState<string | null>(null);
-  const [pendingDeletion, setPendingDeletion] = useState<PendingDeletion | null>(null);
+  const { waitingCards, createAsk } = useWaitingCards();
+  const connectorRunsRef = useRef<Promise<void>[]>([]);
   const replyRef = useRef(new AbortController());
   const [isResuming, setIsResuming] = useState(false);
   const openReplyIdRef = useRef<string>(undefined);
@@ -266,25 +291,12 @@ export function useAgentChat() {
     [getDrawing],
   );
 
-  const confirmBoardDelete = useCallback(
-    (toolCallId: string, board: BoardDirectory, signal: AbortSignal) =>
-      new Promise<boolean>((resolve) => {
-        const answer = (isAgreed: boolean) => {
-          setPendingDeletion(null);
-          resolve(isAgreed);
-        };
-        signal.addEventListener('abort', () => answer(false), { once: true });
-        setPendingDeletion({ toolCallId, board, answer });
-      }),
-    [],
-  );
-
   const runTool = useCallback(
-    async (toolName: string, toolCallId: string, input: Record<string, unknown>, signal: AbortSignal) => {
+    async (toolName: string, toolCallId: string, input: Record<string, unknown>, signal: AbortSignal, ask: Ask) => {
       if (toolName === 'draw') return finishDrawing(toolCallId, String(input.drawing ?? ''));
       if (toolName === 'use_connector') {
         const { callConnector } = await import('@/features/connectors/assistant');
-        return callConnector(input as UseConnectorInput, readyConnectors, signal);
+        return callConnector(input as UseConnectorInput, { chatId: chat.id, ready: readyConnectors, signal, ask });
       }
       if (toolName !== 'run') return `[error] Unknown tool: ${toolName}`;
 
@@ -308,12 +320,13 @@ export function useAgentChat() {
         onBoardSwitch: handleBoardSwitch,
         onBoardCreate: handleBoardCreate,
         onBoardRename: useBoardStore.getState().renameBoard,
-        confirmBoardDelete: (target) => confirmBoardDelete(toolCallId, target, signal),
+        confirmBoardDelete: async (target) =>
+          Boolean(await ask<boolean>((answer) => createElement(DeleteBoardCard, { board: target, answer }))),
         onBoardDelete: handleBoardDelete,
         onBoardPersist: handleBoardPersist,
       });
     },
-    [confirmBoardDelete, finishDrawing, handleBoardCreate, handleBoardDelete, handleBoardPersist, handleBoardSwitch, readyConnectors],
+    [chat.id, finishDrawing, handleBoardCreate, handleBoardDelete, handleBoardPersist, handleBoardSwitch, readyConnectors],
   );
 
   const releaseChat = useCallback(() => {
@@ -367,7 +380,7 @@ export function useAgentChat() {
 
   const [transport] = useState(
     () =>
-      new DefaultChatTransport({
+      new PatientTransport(() => Promise.all(connectorRunsRef.current), {
         api: '/api/agent',
         prepareSendMessagesRequest: ({ id, messages: latest }) => prepareRequest(id, latest),
         fetch: async (...request) => {
@@ -391,40 +404,47 @@ export function useAgentChat() {
       if (isError || finishReason === 'interrupted' || !willContinue(latest)) void finishReply(latest);
     },
     async onToolCall({ toolCall }) {
-      const { toolName, toolCallId } = toolCall;
       const answeredElsewhere = ['web_search', 'ask'];
-      if (answeredElsewhere.includes(toolName)) return;
-
-      const { signal } = replyRef.current;
-      const replyId = openReplyIdRef.current;
-      let run: ToolRun;
-      try {
-        const claim = replyId ? await claimToolRun(chat.id, replyId, toolCallId) : 'new';
-        if (claim === 'lost') return;
-        if (typeof claim === 'object') {
-          run = claim;
-        } else if (claim === 'started' && toolName !== 'draw') {
-          run = { errorText: UNKNOWN_RESULT };
-        } else {
-          const output = await runTool(toolName, toolCallId, (toolCall.input ?? {}) as Record<string, unknown>, signal);
-          if (!output) return;
-          run = { output };
-        }
-      } catch (err) {
-        run = { errorText: err instanceof Error ? err.message : 'Unknown error' };
-      }
-
-      if (signal.aborted) return;
-      if (replyId) {
-        const boardId = currentBoardRef.current?.id ?? '';
-        const isOpen = await finishToolRun(chat.id, replyId, toolCallId, run, boardId).catch(() => true);
-        if (!isOpen || signal.aborted) return;
-      }
-      const tool = toolName as never;
-      if ('errorText' in run) addToolOutput({ tool, toolCallId, state: 'output-error', errorText: run.errorText });
-      else addToolOutput({ tool, toolCallId, state: 'output-available', output: run.output as never });
+      if (answeredElsewhere.includes(toolCall.toolName)) return;
+      if (toolCall.toolName !== 'use_connector') return answerTool(toolCall);
+      await new Promise<void>((showNext) => {
+        const run = answerTool(toolCall, showNext).finally(showNext);
+        connectorRunsRef.current = [...connectorRunsRef.current, run];
+      });
     },
   });
+
+  async function answerTool({ toolName, toolCallId, input }: ToolCall, onWait?: () => void) {
+    const { signal } = replyRef.current;
+    const replyId = openReplyIdRef.current;
+    let run: ToolRun;
+    try {
+      const claim = replyId ? await claimToolRun(chat.id, replyId, toolCallId) : 'new';
+      if (claim === 'lost') return;
+      if (typeof claim === 'object') {
+        run = claim;
+      } else if (claim === 'started' && toolName !== 'draw') {
+        run = { errorText: UNKNOWN_RESULT };
+      } else {
+        const ask = createAsk(toolCallId, signal, onWait);
+        const output = await runTool(toolName, toolCallId, (input ?? {}) as Record<string, unknown>, signal, ask);
+        if (!output) return;
+        run = { output };
+      }
+    } catch (err) {
+      run = { errorText: err instanceof Error ? err.message : 'Unknown error' };
+    }
+
+    if (signal.aborted) return;
+    if (replyId) {
+      const boardId = currentBoardRef.current?.id ?? '';
+      const isOpen = await finishToolRun(chat.id, replyId, toolCallId, run, boardId).catch(() => true);
+      if (!isOpen || signal.aborted) return;
+    }
+    const tool = toolName as never;
+    if ('errorText' in run) addToolOutput({ tool, toolCallId, state: 'output-error', errorText: run.errorText });
+    else addToolOutput({ tool, toolCallId, state: 'output-available', output: run.output as never });
+  }
 
   const resumeReply = async (shown?: UIMessage[]) => {
     const { signal } = replyRef.current;
@@ -614,7 +634,7 @@ export function useAgentChat() {
     showNotice: setNotice,
     problem: isResuming ? null : notice ?? error?.message ?? (isPaused ? PAUSED : null),
     stop: stopReply,
-    pendingDeletion,
+    waitingCards,
     startChat,
     openChat,
     showDrawing,

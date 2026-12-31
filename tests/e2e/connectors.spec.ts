@@ -102,3 +102,33 @@ test('opens the assistant from a new connection', async ({ page }) => {
   await expect(page).toHaveURL('/');
   await expect(page.getByTestId('agent-prompt-textarea')).toBeVisible();
 });
+
+for (const { name, viewport } of SIZES) {
+  test.describe(`access on ${name}`, () => {
+    test.use({ viewport });
+
+    test('changes at once, and going back to read only forgets always allow', async ({ page }) => {
+      const server = await signIn(page, [GITHUB]);
+      await page.goto('/connectors');
+      const row = page.getByRole('button', { name: /^GitHub/ });
+      const detail = page.getByRole('dialog');
+      await row.click();
+      await expect(detail.getByRole('switch')).toHaveCount(0);
+      await detail.getByRole('radio', { name: 'Read and write' }).click();
+      await detail.getByRole('button', { name: 'Save' }).click();
+      await expect(page.getByText('Kripu77 · Read and write')).toBeVisible();
+
+      await row.click();
+      const always = detail.getByRole('switch', { name: 'Always allow: Open or edit an issue' });
+      await always.click();
+      await expect(always).toBeChecked();
+      expect(server.connections[0].alwaysAllowed).toEqual(['issue_write']);
+
+      await detail.getByRole('radio', { name: 'Read only' }).click();
+      await expect(detail.getByRole('switch')).toHaveCount(0);
+      await detail.getByRole('button', { name: 'Save' }).click();
+      await expect(page.getByText('Kripu77 · Read only')).toBeVisible();
+      expect(server.connections[0].alwaysAllowed).toEqual([]);
+    });
+  });
+}

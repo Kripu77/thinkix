@@ -5,23 +5,52 @@ export type Access = 'read' | 'write';
 export type Action = 'search' | 'list' | 'open' | 'person' | 'edit' | 'comment';
 export type ConnectorId = 'github';
 
-export interface ConnectorTool {
+interface Tool {
   name: string;
   input: string;
   title: string;
-  done: string;
-  access: Access;
   action: Action;
 }
+
+export interface ReadTool extends Tool {
+  access: 'read';
+  done: string;
+}
+
+export interface WriteWords {
+  ask: string;
+  yes: string;
+  no: string;
+  done: string;
+}
+
+export interface WriteTool extends Tool {
+  access: 'write';
+  covers: string;
+  describe: (input: Record<string, unknown>, answer?: string) => WriteWords;
+}
+
+export type ConnectorTool = ReadTool | WriteTool;
 
 export interface Connector {
   id: ConnectorId;
   name: string;
   about: string;
   read: string;
+  write: string;
+  isHeldByUs: boolean;
   heldBy: string;
   afterDisconnect: string;
   tools: ConnectorTool[];
+}
+
+function describeIssueWrite({ method, issue_number: number }: Record<string, unknown>, answer = ''): WriteWords {
+  if (method === 'update') {
+    return { ask: `Change issue ${number} on GitHub?`, yes: 'Change issue', no: 'Don’t change', done: `Changed issue ${number}` };
+  }
+  const opened = /\/issues\/(\d+)/.exec(answer)?.[1];
+  const done = opened ? `Opened issue ${opened}` : 'Opened an issue';
+  return { ask: 'Open this issue on GitHub?', yes: 'Open issue', no: 'Don’t open', done };
 }
 
 export const CATALOG: Connector[] = [
@@ -30,7 +59,9 @@ export const CATALOG: Connector[] = [
     name: 'GitHub',
     about: 'Repositories, files, issues and pull requests',
     read: 'Look at files, issues and pull requests in the repositories you choose.',
-    heldBy: 'GitHub’s own page also asks to write issues. Thinkix holds the assistant to reading.',
+    write: 'Also open, edit and comment on issues. Never code or settings.',
+    isHeldByUs: true,
+    heldBy: 'GitHub’s own page asks for both. Thinkix holds the assistant to your choice.',
     afterDisconnect: 'GitHub is told to end the login too.',
     tools: [
       {
@@ -121,8 +152,33 @@ export const CATALOG: Connector[] = [
         access: 'read',
         action: 'person',
       },
+      {
+        name: 'issue_write',
+        input: 'method=create|update, owner, repo, issue_number?, title?, body?, labels?, state?=open|closed, …',
+        title: 'Open or edit an issue',
+        covers: 'opening and editing issues',
+        describe: describeIssueWrite,
+        access: 'write',
+        action: 'edit',
+      },
+      {
+        name: 'add_issue_comment',
+        input: 'owner, repo, issue_number, body?, …',
+        title: 'Comment on an issue',
+        covers: 'commenting on issues',
+        describe: ({ issue_number: number }) => ({
+          ask: `Comment on issue ${number} on GitHub?`,
+          yes: 'Comment',
+          no: 'Don’t comment',
+          done: `Commented on issue ${number}`,
+        }),
+        access: 'write',
+        action: 'comment',
+      },
     ],
   },
 ];
 
 export const findConnector = (id: string) => CATALOG.find((connector) => connector.id === id);
+
+export const findTool = (id: string, name: string) => findConnector(id)?.tools.find((tool) => tool.name === name);

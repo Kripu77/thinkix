@@ -4,6 +4,8 @@ import type { ConnectorApp } from './apps';
 
 const SETTINGS = ['CONNECTOR_GITHUB_ID', 'CONNECTOR_GITHUB_SECRET', 'CONNECTOR_GITHUB_SLUG'] as const;
 const LOGIN_HOST = 'https://github.com/login/oauth';
+const SERVER_URL = 'https://api.githubcopilot.com/mcp';
+const TOOL_NAMES = findConnector('github')!.tools.map(({ name }) => name).join(',');
 const TIMEOUT_MS = 8000;
 
 const readClient = () => ({
@@ -40,14 +42,11 @@ async function listChosen(key: string): Promise<{ count: number; first?: string 
 }
 
 export const GITHUB: ConnectorApp = {
-  serverUrl: 'https://api.githubcopilot.com/mcp',
-  toolServer: {
-    url: 'https://api.githubcopilot.com/mcp/readonly',
-    headers: {
-      'X-MCP-Readonly': 'true',
-      'X-MCP-Tools': findConnector('github')!.tools.map(({ name }) => name).join(','),
-    },
-  },
+  serverUrl: SERVER_URL,
+  toolServer: (access) => ({
+    url: access === 'write' ? SERVER_URL : `${SERVER_URL}/readonly`,
+    headers: { 'X-MCP-Readonly': String(access === 'read'), 'X-MCP-Tools': TOOL_NAMES },
+  }),
   loginHost: LOGIN_HOST,
   isReady: () => SETTINGS.every((name) => process.env[name]),
   readClient,

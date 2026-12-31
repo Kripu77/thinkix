@@ -3,7 +3,7 @@ export const PRIVACY_TEXT = [
     heading: 'The short version',
     paragraphs: [
       'You can use Thinkix without an account. Your boards and chats stay in your browser unless you share a board, sync your boards on Pro, connect an app or an agent, or ask the assistant for help.',
-      'We don’t sell your data or show ads. Last updated 30 December 2026.',
+      'We don’t sell your data or show ads. Last updated 31 December 2026.',
     ],
   },
   {
@@ -56,9 +56,10 @@ export const PRIVACY_TEXT = [
   {
     heading: 'When you connect an app',
     paragraphs: [
-      'You can connect GitHub and choose which repositories the assistant may look at. You agree on GitHub’s own site, and we never see your password. GitHub gives us a key. We encrypt it and keep it in our database. We delete it when you disconnect, when you delete your account, or when you haven’t used the app for 14 days.',
+      'You can connect GitHub, choose which repositories the assistant may use, and choose whether it may only read, or also write. You agree on GitHub’s own site, and we never see your password. GitHub gives us a key. We encrypt it and keep it in our database. We delete it when you disconnect, when you delete your account, or when you haven’t used the app for 14 days.',
       'When any of those happens, we also ask GitHub to end the login.',
-      'The assistant looks at the app only when your question needs it. What it reads passes through our server to your browser, and goes to Anthropic with the rest of the chat. We don’t store it. On a shared board, everyone there can see what the assistant draws from it.',
+      'If you choose “Always allow” for an action, the assistant does it without asking first, on shared boards too. We remember that choice until you turn it off or the key is deleted.',
+      'The assistant uses the app only when your question needs it. What it reads passes through our server to your browser, and goes to Anthropic with the rest of the chat. We don’t store it. On a shared board, everyone there can see what the assistant draws from it.',
     ],
   },
   {

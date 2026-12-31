@@ -1,9 +1,9 @@
 import { createMCPClient, MCPClientError, type CallToolResult, type ListToolsResult, type MCPClient } from '@ai-sdk/mcp';
 import { z } from 'zod';
-import { findConnector, type ConnectorId } from '../../../features/connectors/catalog';
+import { findTool, type Access, type ConnectorId } from '../../../features/connectors/catalog';
 import { Refusal } from '../refusal';
 import { APPS } from './apps';
-import { markUsed, readKey, replaceKey } from './store';
+import { markUsed, readLogin, replaceKey, type Login } from './store';
 
 const TIMEOUT_MS = 30_000;
 const KEEP_MS = 3_600_000;
@@ -13,30 +13,36 @@ const CUT_NOTE = '\n[Cut here, the answer was too long. Ask for less: fewer per 
 type Definitions = ListToolsResult['tools'];
 
 export interface CallResult {
-  outcome: 'worked' | 'failed' | 'wrong-inputs';
+  outcome: 'worked' | 'failed' | 'wrong-inputs' | 'ask';
   text: string;
 }
 
-const kept = new Map<ConnectorId, { definitions: Definitions; readAt: number }>();
+interface Use {
+  userId: string;
+  id: ConnectorId;
+  tool: string;
+  input: Record<string, unknown>;
+  isAgreed: boolean;
+  isCheck?: boolean;
+}
 
-const isListed = (id: ConnectorId, tool: string) => Boolean(findConnector(id)?.tools.some(({ name }) => name === tool));
+const kept = new Map<string, { definitions: Definitions; readAt: number }>();
 
 function readAppError(error: unknown): CallToolResult {
   if (!MCPClientError.isInstance(error) || error.code === undefined) throw error;
   return { isError: true, content: [{ type: 'text', text: error.message }] };
 }
 
-interface Pass {
-  key: string;
+interface Pass extends Login {
   limit: AbortSignal;
 }
 
 async function openApp<Result>(
   id: ConnectorId,
-  { key, limit }: Pass,
+  { key, access, limit }: Pass,
   act: (client: MCPClient) => Promise<Result>,
 ): Promise<Result> {
-  const { url, headers } = APPS[id].toolServer;
+  const { url, headers } = APPS[id].toolServer(access);
   const client = await createMCPClient({
     clientName: 'thinkix',
     transport: {
@@ -55,15 +61,16 @@ async function openApp<Result>(
 }
 
 async function readDefinitions(id: ConnectorId, pass: Pass): Promise<Definitions> {
-  const known = kept.get(id);
+  const place = `${id} ${pass.access}`;
+  const known = kept.get(place);
   if (known && known.readAt > Date.now() - KEEP_MS) return known.definitions;
   const { tools: definitions } = await openApp(id, pass, (client) => client.listTools());
-  kept.set(id, { definitions, readAt: Date.now() });
+  kept.set(place, { definitions, readAt: Date.now() });
   return definitions;
 }
 
 const startPass = async (userId: string, id: ConnectorId): Promise<Pass> => ({
-  key: await readKey(userId, id),
+  ...(await readLogin(userId, id)),
   limit: AbortSignal.timeout(TIMEOUT_MS),
 });
 
@@ -71,10 +78,12 @@ export const readTools = async (userId: string, id: ConnectorId) => readDefiniti
 
 async function findSchema(userId: string, id: ConnectorId, tool: string) {
   const pass = await startPass(userId, id);
-  if (!isListed(id, tool)) throw new Refusal('not-found');
+  const needed: Access | undefined = findTool(id, tool)?.access;
+  if (!needed) throw new Refusal('not-found');
+  if (needed === 'write' && pass.access === 'read') throw new Refusal('read-only');
   const definition = (await readDefinitions(id, pass)).find(({ name }) => name === tool);
   if (!definition) throw new Refusal('app-down');
-  return { pass, definition, schema: definition.inputSchema };
+  return { pass, definition, schema: definition.inputSchema, needsOk: needed === 'write' && !pass.alwaysAllowed.includes(tool) };
 }
 
 function readText({ content, structuredContent }: CallToolResult): string {
@@ -90,13 +99,14 @@ function readText({ content, structuredContent }: CallToolResult): string {
 const cut = (text: string) =>
   text.length > MAX_LENGTH ? text.slice(0, MAX_LENGTH - CUT_NOTE.length).toWellFormed() + CUT_NOTE : text;
 
-async function send(userId: string, id: ConnectorId, tool: string, input: Record<string, unknown>): Promise<CallResult> {
-  const { pass, definition, schema } = await findSchema(userId, id, tool);
+async function send({ userId, id, tool, input, isAgreed, isCheck }: Use): Promise<CallResult> {
+  const { pass, definition, schema, needsOk } = await findSchema(userId, id, tool);
   const checked = z.fromJSONSchema({ ...schema, additionalProperties: false } as never).safeParse(input);
   if (!checked.success) {
     const text = `${z.prettifyError(checked.error)}\nNothing was sent. The full input of ${tool}:\n${JSON.stringify(schema)}`;
     return { outcome: 'wrong-inputs', text: cut(text) };
   }
+  if (isCheck || (needsOk && !isAgreed)) return { outcome: 'ask', text: 'The person has to agree first.' };
   const result = await openApp(id, pass, async (client) => {
     await markUsed(userId, id);
     // The client repeats some inputs as headers only for tools it has been shown.
@@ -117,13 +127,20 @@ async function readRefusal(error: unknown, userId: string, id: ConnectorId): Pro
   );
 }
 
-export async function callTool(...call: Parameters<typeof send>): Promise<CallResult> {
-  const [userId, app, asked] = call;
-  const tool = isListed(app, asked) ? asked : 'not listed';
+export async function callTool(use: Use): Promise<CallResult> {
+  const { userId, id: app, isAgreed } = use;
+  const tool = findTool(app, use.tool);
   const startedAt = Date.now();
-  const log = (outcome: string) => console.info('[connectors] call', { app, tool, outcome, ms: Date.now() - startedAt });
+  const log = (outcome: string) =>
+    console.info('[connectors] call', {
+      app,
+      tool: tool?.name ?? 'not listed',
+      isAgreed: tool?.access === 'write' ? isAgreed : undefined,
+      outcome,
+      ms: Date.now() - startedAt,
+    });
   try {
-    const result = await send(...call);
+    const result = await send(use);
     log(result.outcome);
     return result;
   } catch (error) {

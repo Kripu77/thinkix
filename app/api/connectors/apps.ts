@@ -1,5 +1,5 @@
 import type { OAuthClientInformation, OAuthTokens } from '@ai-sdk/mcp';
-import { CATALOG, type ConnectorId } from '../../../features/connectors/catalog';
+import { CATALOG, type Access, type ConnectorId } from '../../../features/connectors/catalog';
 import { Refusal } from '../refusal';
 import { GITHUB } from './github';
 
@@ -11,7 +11,7 @@ export interface Repositories {
 
 export interface ConnectorApp {
   serverUrl: string;
-  toolServer: { url: string; headers: Record<string, string> };
+  toolServer: (access: Access) => { url: string; headers: Record<string, string> };
   loginHost: string;
   isReady: () => boolean;
   readClient: () => OAuthClientInformation;
