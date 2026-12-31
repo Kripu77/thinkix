@@ -109,8 +109,11 @@ export type Provider = 'github' | 'google';
 
 async function goToProvider(path: string, provider: Provider, options: object = {}): Promise<void> {
   const callbackURL = location.origin + location.pathname + location.search;
-  const response = await post(path, { provider, callbackURL, errorCallbackURL: callbackURL, ...options });
-  if (!response.ok) throw new Error(`${provider} did not open.`);
+  const response = await post(path, { provider, callbackURL, errorCallbackURL: callbackURL, ...options }).catch(() => {
+    throw new Error('Check your connection, then try again.');
+  });
+  if (response.status === 429) throw new Error('Too many tries. Wait a few seconds, then try again.');
+  if (!response.ok) throw new Error('Something went wrong on our side. Try again in a minute.');
   const { url }: { url: string } = await response.json();
   location.assign(url);
 }

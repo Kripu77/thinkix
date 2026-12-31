@@ -56,6 +56,7 @@ export const getAuth = once(() =>
     },
     plugins: createAgentLogin(),
     disabledPaths: ['/token'],
+    rateLimit: { customRules: { '/sign-in/social': { window: 10, max: 30 } } },
     onAPIError: { errorURL: '/', throw: true },
     logger: { log: (level, ...details) => console[level]('[auth]', ...details.map(hideValues)) },
   }),
