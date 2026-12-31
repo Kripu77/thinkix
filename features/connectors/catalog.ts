@@ -529,7 +529,7 @@ export const CATALOG: Connector[] = [
     tools: [
       {
         name: 'search_meetings',
-        input: '…',
+        input: 'keywords?, participant?, from_date?, to_date?, limit?, cursor?, …',
         title: 'Search meetings',
         done: 'Searched meetings',
         access: 'read',
@@ -537,7 +537,7 @@ export const CATALOG: Connector[] = [
       },
       {
         name: 'get_meetings',
-        input: '…',
+        input: 'meeting_ids?, …',
         title: 'Open meetings',
         done: 'Opened meetings',
         access: 'read',
@@ -545,7 +545,7 @@ export const CATALOG: Connector[] = [
       },
       {
         name: 'list_meeting_folders',
-        input: '…',
+        input: 'query?, limit?, offset?',
         title: 'List folders',
         done: 'Read the folders',
         access: 'read',
