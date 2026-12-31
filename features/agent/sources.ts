@@ -19,7 +19,7 @@ const CODE = /```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`/;
 const CITED = /\[((?:[^\][\n]|\[[^\][\n]*\])+)\]\((@?)((?:[^()\n]|\([^()\n]*\))+)\)/;
 const CODE_OR_CITED = new RegExp(`${CODE.source}|${CITED.source}`, 'g');
 const ADDRESS = /^https:\/\/(?:github\.com\/([^?]+)|(?:linear\.app|app\.notion\.com)\/.*?([A-Z0-9]+-\d+|[0-9a-f]{32})\b.*)$/;
-const NOT_A_FILE = /^(?:commit|pull|tree|releases)\//;
+const NOT_A_FILE = /^(?:blob|commit|pull|tree|releases)\//;
 
 function readAnswers(messages: UIMessage[], app: string): Answer[] {
   const uses = messages.flatMap(({ parts }) => parts.filter(isToolUIPart).filter(isUse));
@@ -74,7 +74,10 @@ function findOnGitHub(id: string, messages: UIMessage[]): Link | undefined {
   const isRead = !path || answers.some(({ input, text }) => input.path === path || text.includes(path));
   if (answers.length === 0 || !isRead) return undefined;
   if (!path) return { url: site, title: id };
-  return { url: `${site}/${NOT_A_FILE.test(path) ? '' : 'blob/HEAD/'}${encodeURI(path).replace(/[?#]/g, encodeURIComponent)}`, title: id };
+  const file = NOT_A_FILE.test(path) ? path : `blob/HEAD/${path}`;
+  const url = `${site}/${encodeURI(file).replace(/[?#]/g, encodeURIComponent)}`;
+  // A path with .. in it would open another place.
+  return new URL(url).href === url ? { url, title: id } : undefined;
 }
 
 function decode(path: string): string {
@@ -88,19 +91,15 @@ function decode(path: string): string {
 function readId(address: string): string {
   const [, place, id] = ADDRESS.exec(address) ?? [];
   if (!place) return id ?? address;
-  return decode(place.replace(/\/(?:issues|pull)\/(\d+)$/, '#$1').replace(/\/blob\/[^/]+/, ''));
+  return decode(place.replace(/\/(?:issues|pull)\/(\d+)$/, '#$1').replace('/blob/HEAD/', '/'));
 }
 
-function findById(id: string, messages: UIMessage[]): Link | undefined {
+export function findSource(reference: string, messages: UIMessage[]): Link | undefined {
+  const id = readId(reference);
   const pageId = id.replaceAll('-', '');
   if (NOTION_ID.test(pageId)) return findPage(pageId, messages);
   if (LINEAR_ID.test(id)) return findIssue(id, messages);
   return findOnGitHub(id, messages);
-}
-
-export function findSource(reference: string, messages: UIMessage[]): Link | undefined {
-  const source = findById(readId(reference), messages);
-  return source && ADDRESS.test(reference) ? { ...source, url: reference } : source;
 }
 
 const escapeHtml = (text: string) => text.replace(/[&"<>|]/g, (sign) => `&#${sign.charCodeAt(0)};`);

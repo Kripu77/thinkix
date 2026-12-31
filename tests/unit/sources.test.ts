@@ -27,7 +27,7 @@ const messages = [
       answer('github/get_file_contents', 'words', { ...REPO, path: 'docs/a b.md' }),
       answer('github/list_commits', '{"html_url":"https://github.com/Kripu77/thinkix/commit/abc1234"}', REPO),
       answer('github/list_issues', '{"number":3,"title":"Login | signup"}', REPO),
-      answer('github/get_file_contents', 'words', { ...REPO, path: 'app/(auth)/[id]/page.tsx' }),
+      answer('github/get_file_contents', 'see ../../evil', { ...REPO, path: 'app/(auth)/[id]/page.tsx' }),
       answer('github/list_issues', '{"number":7,"title":"Broken \\q title"}', REPO),
       answer('github/issue_read', 'not found, number 9', { ...REPO, issue_number: 9 }, true),
     ],
@@ -62,18 +62,20 @@ it('turns a source in a reply into a chip, and an unknown one into plain words',
 });
 
 it.each([
-  [`${PAGE}?pvs=204`],
-  ['https://linear.app/kks/issue/KRI-5/probe'],
-  ['https://github.com/Kripu77/thinkix/pull/2'],
-  ['https://github.com/Kripu77/thinkix/commit/abc1234'],
-  ['https://github.com/Kripu77/thinkix/blob/dev/docs/a%20b.md'],
-])('shows the chip for a full address that was read, and keeps the address: %s', (written) => {
-  expect(citeSources(`[It](${written})`, messages)).toContain(`<source-chip href="${written}"`);
+  [`${PAGE}?pvs=204`, PAGE],
+  ['https://linear.app/someone-else/KRI-5', 'https://linear.app/kks/issue/KRI-5'],
+  ['https://github.com/Kripu77/thinkix/pull/2', 'https://github.com/Kripu77/thinkix/issues/2'],
+  ['https://github.com/Kripu77/thinkix/commit/abc1234', 'https://github.com/Kripu77/thinkix/commit/abc1234'],
+  ['https://github.com/Kripu77/thinkix/blob/HEAD/docs/a%20b.md', 'https://github.com/Kripu77/thinkix/blob/HEAD/docs/a%20b.md'],
+])('opens only what was really read, whatever address was written: %s', (written, url) => {
+  expect(citeSources(`[It](${written})`, messages)).toContain(`<source-chip href="${url}"`);
 });
 
 it.each([
   '[It](https://github.com/someone/else/issues/2)',
   '[It](https://github.com/Kripu77/thinkix/pull/2/files)',
+  '[It](https://github.com/Kripu77/thinkix/blob/dev/docs/a%20b.md)',
+  '[It](https://github.com/Kripu77/thinkix/%2e%2e/%2e%2e/evil)',
   '[It](https://github.com/Kripu77/thinkix/issues/2#issuecomment-9)',
   '```md\n- [Login](https://github.com/Kripu77/thinkix/issues/2)\n```',
   '`[label](@handle)`',
