@@ -68,7 +68,7 @@ const createAtlassianApp = (product: 'jira' | 'confluence') =>
     localId: 'CONNECTOR_ATLASSIAN_LOCAL_ID',
     mayOmitIssuer: true,
     toolServer: () => ({ url: 'https://mcp.atlassian.com/v2/mcp' }),
-    readScope: () => `offline_access read:account read:${product}:agent-interface search:${product}:agent-interface`,
+    readScope: () => `offline_access read:me read:account read:${product}:agent-interface search:${product}:agent-interface`,
   });
 
 export const JIRA = createAtlassianApp('jira');
