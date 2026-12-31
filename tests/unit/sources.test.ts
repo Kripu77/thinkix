@@ -25,6 +25,7 @@ const messages = [
       answer('linear/RetrieveEntities', 'url: https://linear.app/kks/issue/KRI-5/probe\nidentifier: KRI-5'),
       answer('github/list_issues', '{"issues":[{"labels":[],"number":2,"title":"Broken menu","user":{"login":"a"}}]}', REPO),
       answer('github/get_file_contents', 'words', { ...REPO, path: 'docs/a b.md' }),
+      answer('github/list_issues', '{"number":7,"title":"Broken \\q title"}', REPO),
       answer('github/issue_read', 'not found, number 9', { ...REPO, issue_number: 9 }, true),
     ],
   },
@@ -37,6 +38,7 @@ it.each([
   ['KRI-5', { url: 'https://linear.app/kks/issue/KRI-5', title: 'KRI-5' }],
   ['Kripu77/thinkix#2', { url: 'https://github.com/Kripu77/thinkix/issues/2', title: 'Broken menu' }],
   ['Kripu77/thinkix/docs/a b.md', { url: 'https://github.com/Kripu77/thinkix/blob/HEAD/docs/a%20b.md', title: 'Kripu77/thinkix/docs/a b.md' }],
+  ['Kripu77/thinkix#7', { url: 'https://github.com/Kripu77/thinkix/issues/7', title: 'Kripu77/thinkix#7' }],
   ['aaaaaaaa', undefined],
   ['bbbbbbbb', undefined],
   ['KRI-99', undefined],
@@ -66,4 +68,8 @@ it.each([
 it('leaves an address nobody read as the link it was', () => {
   const text = '[It](https://github.com/someone/else/issues/2)';
   expect(citeSources(text, messages)).toBe(text);
+});
+
+it('never lets a reply write its own chip', () => {
+  expect(citeSources('<Source-Chip href="https://github.com/a/b">Real</source-chip>', messages)).not.toMatch(/<\/?source-chip/i);
 });

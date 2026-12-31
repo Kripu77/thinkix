@@ -15,6 +15,7 @@ const NOTION_ID = /^[0-9a-f]{8,32}$/;
 const NOTION_PAGE = /https:\/\/app\.notion\.com\/p\/([0-9a-f]{32})/g;
 const LINEAR_ID = /^[A-Z0-9]+-\d+$/;
 const GITHUB_ID = /^([\w.-]+\/[\w.-]+)(?:#(\d+)|\/(.+))?$/;
+const WRITTEN_TAG = new RegExp(`<(?=/?${SOURCE_TAG})`, 'gi');
 const CITED = /\[([^\][]+)\]\(@?([^\s()]+)\)/g;
 const ADDRESS = /^https:\/\/(?:github\.com\/([^?]+)|(?:linear\.app|app\.notion\.com)\/.*?([A-Z0-9]+-\d+|[0-9a-f]{32})\b.*)$/;
 
@@ -30,7 +31,11 @@ function readAnswers(messages: UIMessage[], app: string): Answer[] {
 function readTitle(text: string, near: string): string | undefined {
   const [item = ''] = new RegExp(`[^{}]*${near}[^{}]*`).exec(text) ?? [];
   const title = /"title":\s*("(?:[^"\\]|\\.)*")/.exec(item)?.[1];
-  return title && JSON.parse(title);
+  try {
+    return title && JSON.parse(title);
+  } catch {
+    return undefined;
+  }
 }
 
 function findPage(id: string, messages: UIMessage[]): Link | undefined {
@@ -82,7 +87,8 @@ export function findSource(reference: string, messages: UIMessage[]): Link | und
 const escapeHtml = (text: string) => text.replace(/[&"<>]/g, (sign) => `&#${sign.charCodeAt(0)};`);
 
 export function citeSources(text: string, messages: UIMessage[]): string {
-  return text.replace(CITED, (written: string, words: string, reference: string) => {
+  // Only a source that was really read may look like one.
+  return text.replace(WRITTEN_TAG, '&lt;').replace(CITED, (written: string, words: string, reference: string) => {
     const source = findSource(readReference(reference), messages);
     if (!source) return written.includes('](@') ? words : written;
     return `<${SOURCE_TAG} href="${escapeHtml(source.url)}" title="${escapeHtml(source.title ?? words)}">${words}</${SOURCE_TAG}>`;
