@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import { SitePage } from '../site-page';
 import { PRIVACY_TEXT, SUBPROCESSORS } from './privacy-text';
 
-export const metadata: Metadata = { title: 'Privacy · Thinkix' };
+export const metadata: Metadata = {
+  title: 'Privacy · Thinkix',
+  description: 'What Thinkix keeps in your browser, what reaches our servers, and which companies handle data for us.',
+};
 
 export default function Privacy() {
   return (

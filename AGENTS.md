@@ -35,6 +35,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
 | `app/api/link-preview` | Opens a linked page once, for its title and icon. Only through `guarded-fetch`, and the address is never logged. |
 | `app/api/video-picture` | Passes on a video's picture from YouTube. The picture is never saved in a board. |
+| `app/public-pages.ts` | The pages search engines may list: the sitemap and the home page’s links read it. A page for one person, and any address with `?room=`, answers noindex instead. |
 | `features/board` | `BoardCanvas`, the Plait plugins, grid, insertion helpers. |
 | `features/agent` | Assistant pane and the board commands Claude calls (`tools/commands`). |
 | `features/collaboration` | Room, invite and status UI. `useRoomSession`: the `?room=` parameter alone decides whether a tab collaborates. |
