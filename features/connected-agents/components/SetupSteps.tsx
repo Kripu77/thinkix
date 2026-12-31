@@ -111,8 +111,6 @@ export function SetupSteps() {
 
   return (
     <>
-      <CopyLine label="the address">{address}</CopyLine>
-      <p className="text-sm text-muted-foreground">Works with any agent that supports MCP and can log in by itself.</p>
       <Select onValueChange={setAppId} value={appId}>
         <SelectTrigger aria-label="Steps for">
           <SelectValue />
@@ -135,6 +133,8 @@ export function SetupSteps() {
           </li>
         ))}
       </ol>
+      <p className="text-sm text-muted-foreground">This address works with any agent that supports MCP and can log in by itself.</p>
+      <CopyLine label="the address">{address}</CopyLine>
     </>
   );
 }
