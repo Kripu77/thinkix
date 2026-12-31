@@ -27,6 +27,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/db` | The Drizzle schema, SQL migrations and the only database connection. A production build on Vercel runs the migrations, so each must also work with the version that is live. |
 | `app/api/allowance` | Each person's monthly usage limit. Ledger rows are never edited: a correction is a new row. |
 | `app/api/plan` | Who has paid, through GitHub Sponsors or Stripe, plus Stripe's checkout and billing page. A Stripe event only says which subscription to fetch: what Stripe says now is what gets saved. `findPro` is the only answer to "is this person Pro?", and says no until `PRO_OPEN` is on. |
+| `app/api/connectors` | Logins to a person's own apps. The only place that sees their keys, which `seal.ts` encrypts for one row each. One refresh runs at a time, under a row lock. `clean` runs daily and ends a login after 14 days without use. |
 | `app/api/mcp` | The MCP server for people's own agents: `read`, `draw` and `run`, with templates, comments and pictures. Closed until sign-in, Redis and Liveblocks are set up. It never calls Anthropic and never shows a room id, because a room id opens the board. |
 | `app/api/agents` | Which boards a person's agents can use, and every change an agent makes: lock, load, change, keep a copy, save the difference. `place.ts` is the only file that connects to Liveblocks, and `synced-boards.ts` opens a Pro member’s private boards. `pictures/[ticket]` takes one picture file at an address that works once. A board an agent makes opens at `/open/<id>`, for its owner only. |
 | `app/api/webhooks` | Signed events from outside. Each is saved once, with the change it caused. |
@@ -48,6 +49,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/dialogs` | Mermaid and Markdown import. |
 | `features/account` | Sign-in dialog, the account's menu items and account deletion. |
 | `features/usage` | The usage meter, and the plan and pricing pages. |
+| `features/connectors` | The connectors page. `catalog.ts` lists the apps and the tools we allow: what is not on it does not exist. An app stays hidden while its settings are missing. The board may import only `ready-connectors.tsx`. |
 | `features/pro` | Prices, the Pro dialog, and what happens after someone pays. |
 | `features/sync` | Sends synced boards to the account and brings them back: the offer, sign-out and the state on the plan page. `packages/storage/lib/synced-boards.ts` keeps each board's Yjs document and mark beside its row. |
 | `features/backdrop` | The dots behind every page except the board, drawn with `shaders` in the theme's own colours. They swell in slow waves and swirl around the pointer. `app/site-page.tsx` puts them there. They never load on the board, send no telemetry, and show nothing without WebGPU. |
@@ -66,7 +68,8 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 
 ## Rules that are easy to break
 
-- **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY`, `VISITOR_SECRET`, the database addresses, the Stripe keys and the sign-in secrets are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`.
+- **Keys stay on the server.** `ANTHROPIC_API_KEY`, `EXA_API_KEY`, `LIVEBLOCKS_SECRET_KEY`, `VISITOR_SECRET`, `CONNECTOR_KEYS`, `CONNECTOR_GITHUB_SECRET`, `CRON_SECRET`, the database addresses, the Stripe keys and the sign-in secrets are read only on the server. Never accept one from the client or prefix one with `NEXT_PUBLIC_`. Keys of connected apps never leave `app/api/connectors`, not even in a log.
+- **`CONNECTOR_KEYS` is `2:<base64>,1:<base64>`**, 32 random bytes each. The first encrypts, any of them opens. To change it: put a new one in front, deploy, run `bun scripts/reseal-connections.ts`, then remove the old one.
 - **Conversation history is append-only.** Claude's thinking blocks stop working when earlier turns change, and the prompt cache misses. Board context travels as a data part on each user message, not in the system prompt. At about 270,000 tokens Claude writes a summary into its own reply. From then on the browser keeps the whole chat but sends only from the summary on. The summary can repeat the system prompt, so never show it.
 - **The prompt has three layers**, and the first two are the same on every request of a chat, or the cache misses. No time or place goes in either.
   1. Everyone: tools and system prompt, one cache for all plans. Every plan sends the same tools. If a plan ever leaves one out, the server refuses it instead of hiding it.

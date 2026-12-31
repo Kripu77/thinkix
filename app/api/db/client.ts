@@ -21,5 +21,6 @@ function createDatabase(max: number) {
 
 export const connectDatabase = once(() => createDatabase(5));
 
-// Its own connections, so a flood of saves cannot block sign-in.
+// Their own connections, so slow saves and refreshes cannot block sign-in.
 export const connectSyncDatabase = once(() => createDatabase(2));
+export const connectConnectorDatabase = once(() => createDatabase(2));
