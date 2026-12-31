@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { findAddress } from '../../../auth/address';
 import { Refusal } from '../../../refusal';
 import { answer, type ConnectorContext } from '../../answer';
 import { APPS, readConnectorId } from '../../apps';
@@ -20,7 +21,8 @@ export const POST = (request: Request, { params }: ConnectorContext) =>
     const { access, path, room } = body.data;
     const { url, notes } = await startLogin(APPS[connector], access);
     const response = NextResponse.json({ url });
-    const returnTo = room ? `${path}?${new URLSearchParams({ room })}` : path;
-    keepLogin(response, { connector, access, userId, returnTo, notes });
+    const back = new URL(path, findAddress(request));
+    if (room) back.searchParams.set('room', room);
+    keepLogin(response, { connector, access, userId, returnTo: back.href, notes });
     return response;
   });

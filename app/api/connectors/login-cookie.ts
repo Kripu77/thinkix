@@ -1,5 +1,6 @@
 import { NextRequest, type NextResponse } from 'next/server';
 import type { Access, ConnectorId } from '../../../features/connectors/catalog';
+import { readBareAddress } from '../auth/address';
 import type { LoginNotes } from './login';
 import { open, seal } from './seal';
 
@@ -18,6 +19,7 @@ export interface PendingLogin {
 const writeCookie = (response: NextResponse, value: string, maxAge: number) =>
   response.cookies.set(COOKIE, value, {
     path: '/api/connectors',
+    domain: readBareAddress()?.hostname,
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
