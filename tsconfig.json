@@ -32,6 +32,7 @@
       "@thinkix/ui/sortable-list": ["./packages/ui/src/components/ui/sortable-list"],
       "@thinkix/ai": ["./packages/ai/src"],
       "@thinkix/ai/models": ["./packages/ai/src/models"],
+      "@thinkix/ai/attachments": ["./packages/ai/src/attachments"],
       "@thinkix/ai/tool-schemas": ["./packages/ai/src/tool-schemas"],
       "@thinkix/ai/prompts": ["./packages/ai/src/prompts"],
       "@thinkix/ai/tools": ["./packages/ai/src/tools"],

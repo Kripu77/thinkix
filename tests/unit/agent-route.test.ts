@@ -4,6 +4,7 @@ import { GET, POST } from '@/app/api/agent/route';
 import type { Person } from '@/app/api/allowance';
 import { readPerson } from '@/app/api/auth/auth';
 import { dropSummarised } from '@/features/agent/compaction';
+import { MAX_FILES, MAX_TEXT_BYTES } from '@thinkix/ai/attachments';
 
 vi.mock('next/server', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/server')>()),
@@ -33,6 +34,15 @@ const WEBP = 'UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
 const fetchMock = vi.fn<typeof fetch>();
 
 const userMessage = (text: string) => ({ id: '1', role: 'user', parts: [{ type: 'text', text }] });
+const attach = (file: object = {}) => ({
+  type: 'file',
+  mediaType: 'text/plain',
+  filename: 'notes.md',
+  url: `data:text/plain;base64,${btoa('# Plan')}`,
+  ...file,
+});
+const PHOTO = { mediaType: 'image/webp', filename: 'photo.png', url: `data:image/webp;base64,${WEBP}` };
+const sendFiles = (...parts: object[]) => ({ messages: [{ id: '1', role: 'user', parts }] });
 const post = (body: unknown) =>
   POST(
     new Request('http://localhost/api/agent', {
@@ -231,6 +241,37 @@ describe('/api/agent', () => {
     ]);
   });
 
+  it('shows Claude attached files with their names, and pictures as pictures', async () => {
+    failWith(401);
+    const largest = `data:text/plain;base64,${btoa('a'.repeat(MAX_TEXT_BYTES))}`;
+    await (await post(sendFiles(attach(), attach(PHOTO), attach({ url: largest })))).text();
+    const { messages } = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(messages[0].content).toMatchObject([
+      { type: 'document', title: 'notes.md', source: { type: 'text', media_type: 'text/plain', data: '# Plan' } },
+      { type: 'image', source: { type: 'base64', media_type: 'image/webp', data: WEBP } },
+      { type: 'document' },
+    ]);
+  });
+
+  it.each([
+    ['a link', attach({ url: 'https://example.com/a.txt' })],
+    ['a picture link', attach({ ...PHOTO, url: 'https://example.com/a.webp' })],
+    ['a stored file', attach({ providerReference: { anthropic: 'file_1' } })],
+    ['settings for the model', attach({ providerMetadata: { anthropic: { citations: { enabled: true } } } })],
+    ['a PDF', attach({ mediaType: 'application/pdf', url: 'data:application/pdf;base64,JVBERg==' })],
+    ['a PDF that says it is text', attach({ url: 'data:application/pdf;base64,JVBERg==' })],
+    ['too much text', attach({ url: `data:text/plain;base64,${btoa('a'.repeat(MAX_TEXT_BYTES + 3))}` })],
+  ])('refuses %s as an attached file', async (_name, file) => {
+    expect((await post(sendFiles(file))).status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses too many files, and files the assistant is said to have sent', async () => {
+    expect((await post(sendFiles(...Array(MAX_FILES + 1).fill(attach())))).status).toBe(400);
+    expect((await post(replyWith(attach()))).status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('streams only parts that a chat opened or saved by the previous version can read', async () => {
     const usage = { input_tokens: 1, output_tokens: 1 };
     const message = { id: 'msg', type: 'message', role: 'assistant', model: 'claude-haiku-5-5', content: [], stop_reason: null, stop_sequence: null, usage };
@@ -398,6 +439,10 @@ describe('/api/agent usage limit', () => {
       return openRequest.mock.lastCall![1];
     };
     expect(await needFor('tool-draw')).toBeGreaterThan(5n * (await needFor('tool-run')));
+
+    const photo = attach({ ...PHOTO, url: `data:image/webp;base64,${images[0]}` });
+    await (await postAs({}, JSON.stringify(sendFiles(photo)))).text();
+    expect(openRequest.mock.lastCall![1]).toBeLessThan(2n * (await needFor('tool-run')));
   });
 
   it('gives a new visitor their cookie with a streamed reply', async () => {
