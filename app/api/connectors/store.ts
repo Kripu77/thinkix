@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type { OAuthTokens } from '@ai-sdk/mcp';
-import { and, asc, eq, gte, lt, sql, type SQL } from 'drizzle-orm';
+import { and, arrayContains, asc, eq, gte, lt, sql, type SQL } from 'drizzle-orm';
 import { UNUSED_DAYS, type Access, type ConnectorId } from '../../../features/connectors/catalog';
-import { connectConnectorDatabase, connectDatabase } from '../db/client';
+import { connectConnectorDatabase } from '../db/client';
 import { connections } from '../db/connector-schema';
 import { Refusal } from '../refusal';
 import { APPS } from './apps';
@@ -46,13 +46,13 @@ const describeRow = (row: Row) => ({
 });
 
 export async function listConnections(userId: string) {
-  const rows = await connectDatabase().select().from(connections).where(eq(connections.userId, userId));
+  const rows = await connectConnectorDatabase().select().from(connections).where(eq(connections.userId, userId));
   return rows.map(describeRow);
 }
 
 async function changeWorking(userId: string, connector: ConnectorId, change: object, needs?: SQL) {
   const isUsable = and(eq(connections.state, 'working'), gte(connections.lastUsedAt, readCutoff()), needs);
-  const [row] = await connectDatabase()
+  const [row] = await connectConnectorDatabase()
     .update(connections)
     .set(change)
     .where(and(isConnection(userId, connector), isUsable))
@@ -77,8 +77,8 @@ export async function saveConnection(
   accountName?: string,
 ): Promise<void> {
   const now = new Date();
-  const fresh = { access, accountName, alwaysAllowed: [], state: 'working' as const, lastUsedAt: now, connectedAt: now };
-  await connectDatabase().transaction(async (transaction) => {
+  const fresh = { access, accountName: accountName ?? null, alwaysAllowed: [], state: 'working' as const, lastUsedAt: now, connectedAt: now };
+  await connectConnectorDatabase().transaction(async (transaction) => {
     const [{ id }] = await transaction
       .insert(connections)
       .values({ id: randomUUID(), userId, connector, ...fresh })
@@ -104,7 +104,7 @@ export interface Login extends Pick<Row, 'access' | 'alwaysAllowed'> {
 }
 
 export async function readLogin(userId: string, connector: ConnectorId): Promise<Login> {
-  const [row] = await connectDatabase().select().from(connections).where(isConnection(userId, connector));
+  const [row] = await connectConnectorDatabase().select().from(connections).where(isConnection(userId, connector));
   if (!row) throw new Refusal('not-found');
   if (!isWorking(row)) throw new Refusal('needs-login');
   const { access, alwaysAllowed } = row;
@@ -115,17 +115,19 @@ export async function readLogin(userId: string, connector: ConnectorId): Promise
 }
 
 export async function replaceKey(userId: string, connector: ConnectorId): Promise<void> {
-  await connectDatabase().update(connections).set({ expiresAt: new Date(0) }).where(isConnection(userId, connector));
+  await connectConnectorDatabase().update(connections).set({ expiresAt: new Date(0) }).where(isConnection(userId, connector));
   await readLogin(userId, connector);
 }
 
-export async function markUsed(userId: string, connector: ConnectorId): Promise<void> {
-  const used = await connectDatabase()
+export async function markUsed(userId: string, connector: ConnectorId, writes?: { tool: string; isAgreed: boolean }): Promise<boolean> {
+  const mayWrite = writes && eq(connections.access, 'write');
+  const isAlways = writes && !writes.isAgreed ? arrayContains(connections.alwaysAllowed, [writes.tool]) : undefined;
+  const used = await connectConnectorDatabase()
     .update(connections)
     .set({ lastUsedAt: new Date() })
-    .where(and(isConnection(userId, connector), eq(connections.state, 'working')))
+    .where(and(isConnection(userId, connector), eq(connections.state, 'working'), mayWrite, isAlways))
     .returning({ id: connections.id });
-  if (used.length === 0) throw new Refusal('needs-login');
+  return used.length > 0;
 }
 
 async function endLogin(row: Row): Promise<void> {
@@ -141,35 +143,26 @@ async function endLogin(row: Row): Promise<void> {
   }
 }
 
-export async function disconnect(userId: string, connector: ConnectorId): Promise<void> {
-  await connectConnectorDatabase().transaction(async (transaction) => {
-    const isOwn = isConnection(userId, connector);
-    const [row] = await transaction.select().from(connections).where(isOwn).for('update');
-    if (!row) return;
-    await endLogin(row);
-    await transaction.delete(connections).where(eq(connections.id, row.id));
-  });
+async function forget(isChosen?: SQL): Promise<void> {
+  const rows = await connectConnectorDatabase().delete(connections).where(isChosen).returning();
+  await Promise.all(rows.map(endLogin));
 }
 
-export async function disconnectAll(userId: string): Promise<void> {
-  const rows = await connectDatabase()
-    .select({ connector: connections.connector })
-    .from(connections)
-    .where(eq(connections.userId, userId));
-  await Promise.all(rows.map(({ connector }) => disconnect(userId, connector)));
-}
+export const disconnect = (userId: string, connector: ConnectorId) => forget(isConnection(userId, connector));
+export const disconnectAll = (userId: string) => forget(eq(connections.userId, userId));
 
 async function endIfUnused(id: string): Promise<void> {
-  await connectConnectorDatabase().transaction(async (transaction) => {
+  const ended = await connectConnectorDatabase().transaction(async (transaction) => {
     const [row] = await transaction.select().from(connections).where(eq(connections.id, id)).for('update');
-    if (!row || row.state !== 'working' || !isUnused(row)) return;
-    await endLogin(row);
+    if (!row || row.state !== 'working' || !isUnused(row)) return undefined;
     await transaction.update(connections).set({ ...NO_KEY, state: 'unused' }).where(eq(connections.id, id));
+    return row;
   });
+  if (ended) await endLogin(ended);
 }
 
 export async function endUnused(): Promise<void> {
-  const rows = await connectDatabase()
+  const rows = await connectConnectorDatabase()
     .select({ id: connections.id })
     .from(connections)
     .where(and(eq(connections.state, 'working'), lt(connections.lastUsedAt, readCutoff())))

@@ -26,7 +26,9 @@ const DAY_MS = 86_400_000;
 const CRON_SECRET = randomUUID();
 
 const answerToken = vi.fn<(grant: string) => Response>();
-const endGrant = vi.fn<(key: string) => Response>();
+const endGrant = vi.fn<(key: string) => Response | Promise<Response>>();
+const openSession = vi.fn<() => Promise<unknown>>();
+const listTools = vi.fn<(tools: typeof definitions) => typeof definitions>();
 const givenKey = vi.fn<() => string>();
 
 const giveToken = () => {
@@ -39,18 +41,19 @@ const WRITES = ['issue_write', 'add_issue_comment'];
 const COMPLETE = { resultType: 'complete' };
 const answerTool = vi.fn<(tool: string, input: object) => object>();
 
-function answerAsToolServer(body: string, isReadOnly: boolean, headers: Headers): Response {
+async function answerAsToolServer(body: string, isReadOnly: boolean, headers: Headers): Promise<Response> {
   expect(headers.get('x-mcp-readonly')).toBe(String(isReadOnly));
   if (!body) return new Response(null, { status: 405 });
   const { id, method, params } = JSON.parse(body);
   if (id === undefined) return new Response(null, { status: 202 });
   const reply = (answer: object) => Response.json({ jsonrpc: '2.0', id, ...answer });
   if (method === 'server/discover') {
+    await openSession();
     return reply({ result: { ...COMPLETE, supportedVersions: ['2026-07-28'], capabilities: { tools: {} } } });
   }
   if (method === 'tools/list') {
     const tools = isReadOnly ? definitions.filter(({ name }) => !WRITES.includes(name)) : definitions;
-    return reply({ result: { ...COMPLETE, tools } });
+    return reply({ result: { ...COMPLETE, tools: listTools(tools) } });
   }
   if (method === 'tools/call' && (params.arguments.owner ?? null) !== headers.get('mcp-param-owner')) {
     return reply({ error: { code: -32020, message: 'header mismatch' } });
@@ -163,6 +166,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});
     answerTool.mockReset().mockReturnValue(giveText('Issue 84'));
     endGrant.mockReset().mockImplementation(() => new Response(null, { status: 204 }));
+    openSession.mockReset();
+    listTools.mockReset().mockImplementation((tools) => tools);
     await join();
   });
   afterAll(() => {
@@ -278,12 +283,13 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     expect(await readRow(owner)).toMatchObject({ state: 'working' });
   });
 
-  it('disconnects even when the app does not answer', async () => {
+  it('deletes our key before it tells the app, whatever the app answers', async () => {
     await connect();
     const key = givenKey();
-    endGrant.mockImplementation(() => new Response(null, { status: 500 }));
+    endGrant.mockImplementation(async () => new Response(null, { status: (await readRow()) ? 204 : 500 }));
     expect((await DELETE(ask('DELETE'), github)).status).toBe(204);
     expect(endGrant).toHaveBeenCalledWith(key);
+    expect(console.error).toHaveBeenCalledWith('[connectors] end login', 'github', 'Error');
     expect(await readRow()).toBeUndefined();
   });
 
@@ -358,6 +364,15 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     expect(answerTool).not.toHaveBeenCalled();
   });
 
+  it('reads the tools again when someone else was offered fewer', async () => {
+    await connect();
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 2 * 3_600_000);
+    listTools.mockReturnValueOnce([]);
+    expect(await call('list_issues')).toMatchObject({ reason: 'app-down' });
+    expect(await call('list_issues')).toMatchObject({ outcome: 'worked' });
+    vi.mocked(Date.now).mockRestore();
+  });
+
   it('refuses a tool that is not on our list, whatever the app offers', async () => {
     await connect();
     for (const tool of ['create_branch', 'delete_file', 'constructor']) {
@@ -415,6 +430,17 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     expect(await write(AGREED)).toBe('worked');
     expect(answerTool).toHaveBeenCalledExactlyOnceWith('issue_write', NEW_ISSUE);
     expect(await write()).toBe('ask');
+  });
+
+  it.each([
+    ['the app was set to read only', () => patch({ access: 'read' }), 'read-only'],
+    ['always allow was taken back', () => always(false), 'ask'],
+  ])('sends no write when %s in the meantime', async (_name, act, outcome) => {
+    await connect('write');
+    await always();
+    openSession.mockImplementationOnce(act);
+    expect(await write()).toBe(outcome);
+    expect(answerTool).not.toHaveBeenCalled();
   });
 
   it('checks a use without sending it, even when it is always allowed', async () => {

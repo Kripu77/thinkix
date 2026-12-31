@@ -23,4 +23,4 @@ export const connectDatabase = once(() => createDatabase(5));
 
 // Their own connections, so slow saves and refreshes cannot block sign-in.
 export const connectSyncDatabase = once(() => createDatabase(2));
-export const connectConnectorDatabase = once(() => createDatabase(2));
+export const connectConnectorDatabase = once(() => createDatabase(10));

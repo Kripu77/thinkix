@@ -137,6 +137,13 @@ describe('use_connector', () => {
     expect(sent()).toEqual(requests);
   });
 
+  it('never suggests repeating a write that may have gone through', async () => {
+    answer.mockImplementation((path) =>
+      path.endsWith('/call') ? Response.json({ reason: 'app-down' }, { status: 502 }) : Response.json({ connections: [] }),
+    );
+    expect(await use('github/issue_write')).toMatchObject({ isError: true, text: expect.stringContaining('may or may not have') });
+  });
+
   it('asks once for each chat and room on a shared board, and again after a no', async () => {
     answer.mockImplementation(answerAsServer);
     history.replaceState(null, '', '/?room=one');

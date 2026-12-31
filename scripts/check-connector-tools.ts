@@ -10,9 +10,10 @@ const connector = findConnector(app);
 if (!connector || !accountName) throw new Error('Say which app and account: bun scripts/check-connector-tools.ts github Kripu77');
 
 const isAccount = and(eq(connections.connector, connector.id), eq(connections.accountName, accountName));
-const [row] = await connectDatabase().select({ userId: connections.userId }).from(connections).where(isAccount);
-if (!row) throw new Error(`${accountName} has not connected ${connector.name}.`);
+const rows = await connectDatabase().select({ userId: connections.userId }).from(connections).where(isAccount);
+// A name can belong to several people, and this would use their login.
+if (rows.length !== 1) throw new Error(`${rows.length} people connected ${connector.name} as ${accountName}, not one.`);
 
-const problems = checkInputs(connector.tools, await readTools(row.userId, connector.id));
+const problems = checkInputs(connector.tools, await readTools(rows[0].userId, connector.id));
 console.log(problems.join('\n') || `All ${connector.tools.length} tools still fit.`);
 process.exit(problems.length > 0 ? 1 : 0);

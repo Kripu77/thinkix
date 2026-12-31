@@ -85,7 +85,7 @@ const TOOLS = {
   use_connector: tool({
     description: toolSchemas.use_connector.description,
     inputSchema: toolSchemas.use_connector.parameters,
-    toModelOutput: ({ output }) => ({ type: 'text', value: output.text }),
+    toModelOutput: ({ output }) => ({ type: 'text', value: output.text ?? String(output) }),
   }),
 };
 
