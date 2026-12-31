@@ -6,7 +6,6 @@ import { isUse } from './connector-parts';
 export const SOURCE_TAG = 'source-chip';
 
 interface Answer {
-  app: string;
   input: Record<string, unknown>;
   text: string;
 }
@@ -16,21 +15,26 @@ const NOTION_PAGE = /https:\/\/app\.notion\.com\/p\/([0-9a-f]{32})/g;
 const LINEAR_ID = /^[A-Z0-9]+-\d+$/;
 const GITHUB_ID = /^([\w.-]+\/[\w.-]+)(?:#(\d+)|\/(.+))?$/;
 const WRITTEN_TAG = new RegExp(`<(?=/?${SOURCE_TAG})`, 'gi');
-const CITED = /\[([^\][]+)\]\(@?([^\s()]+)\)/g;
+const CODE = /```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`/;
+const CITED = /\[((?:[^\][\n]|\[[^\][\n]*\])+)\]\((@?)((?:[^()\n]|\([^()\n]*\))+)\)/;
+const CODE_OR_CITED = new RegExp(`${CODE.source}|${CITED.source}`, 'g');
 const ADDRESS = /^https:\/\/(?:github\.com\/([^?]+)|(?:linear\.app|app\.notion\.com)\/.*?([A-Z0-9]+-\d+|[0-9a-f]{32})\b.*)$/;
+const NOT_A_FILE = /^(?:commit|pull|tree|releases)\//;
 
 function readAnswers(messages: UIMessage[], app: string): Answer[] {
   const uses = messages.flatMap(({ parts }) => parts.filter(isToolUIPart).filter(isUse));
   return uses.flatMap((part) => {
     const { tool = '', input = {} } = (part.input ?? {}) as Partial<UseConnectorInput>;
     const { text, isError } = (part.output ?? {}) as Partial<UseConnectorOutput>;
-    return text && !isError && tool.startsWith(`${app}/`) ? [{ app, input, text }] : [];
+    return text && !isError && tool.startsWith(`${app}/`) ? [{ input, text }] : [];
   });
 }
 
-function readTitle(text: string, near: string): string | undefined {
-  const [item = ''] = new RegExp(`[^{}]*${near}[^{}]*`).exec(text) ?? [];
-  const title = /"title":\s*("(?:[^"\\]|\\.)*")/.exec(item)?.[1];
+function readTitle(text: string, near: RegExp): string | undefined {
+  const at = text.search(near);
+  const start = Math.max(text.lastIndexOf('{', at), text.lastIndexOf('}', at)) + 1;
+  const [item] = text.slice(start).split(/[{}]/, 1);
+  const title = at < 0 ? undefined : /"title":\s*("(?:[^"\\]|\\.)*")/.exec(item)?.[1];
   try {
     return title && JSON.parse(title);
   } catch {
@@ -42,7 +46,7 @@ function findPage(id: string, messages: UIMessage[]): Link | undefined {
   const text = readAnswers(messages, 'notion').map((answer) => answer.text).join('\n');
   const pages = new Set([...text.matchAll(NOTION_PAGE)].filter(([, page]) => page.startsWith(id)).map(([url]) => url));
   const [url] = pages;
-  return pages.size === 1 ? { url, title: readTitle(text, url) } : undefined;
+  return pages.size === 1 ? { url, title: readTitle(text, new RegExp(`"url":\\s*"${url}`)) } : undefined;
 }
 
 function findIssue(id: string, messages: UIMessage[]): Link | undefined {
@@ -61,40 +65,56 @@ function findOnGitHub(id: string, messages: UIMessage[]): Link | undefined {
   );
   const site = `https://github.com/${place}`;
   if (number) {
-    const listed = `(?:"number":\\s*|${place}/(?:issues|pull)/)${number}\\b`;
+    const listed = new RegExp(`(?:"number":\\s*|${place}/(?:issues|pull)/)${number}\\b`);
     const isRead = ({ input, text }: Answer) =>
-      [input.issue_number, input.pullNumber].includes(Number(number)) || new RegExp(listed).test(text);
+      [input.issue_number, input.pullNumber].includes(Number(number)) || listed.test(text);
     const answer = answers.find(isRead);
     return answer && { url: `${site}/issues/${number}`, title: readTitle(answer.text, listed) ?? id };
   }
   const isRead = !path || answers.some(({ input, text }) => input.path === path || text.includes(path));
   if (answers.length === 0 || !isRead) return undefined;
-  return { url: path ? `${site}/blob/HEAD/${encodeURI(path).replace(/[?#]/g, encodeURIComponent)}` : site, title: id };
+  if (!path) return { url: site, title: id };
+  return { url: `${site}/${NOT_A_FILE.test(path) ? '' : 'blob/HEAD/'}${encodeURI(path).replace(/[?#]/g, encodeURIComponent)}`, title: id };
 }
 
-const readReference = (written: string) => {
-  const [, place, id] = ADDRESS.exec(written) ?? [];
-  return id ?? place?.replace(/\/(?:issues|pull)\/(\d+)$/, '#$1').replace(/\/blob\/[^/]+/, '') ?? written;
-};
+function decode(path: string): string {
+  try {
+    return decodeURIComponent(path);
+  } catch {
+    return path;
+  }
+}
+
+function readId(address: string): string {
+  const [, place, id] = ADDRESS.exec(address) ?? [];
+  if (!place) return id ?? address;
+  return decode(place.replace(/\/(?:issues|pull)\/(\d+)$/, '#$1').replace(/\/blob\/[^/]+/, ''));
+}
+
+function findById(id: string, messages: UIMessage[]): Link | undefined {
+  const pageId = id.replaceAll('-', '');
+  if (NOTION_ID.test(pageId)) return findPage(pageId, messages);
+  if (LINEAR_ID.test(id)) return findIssue(id, messages);
+  return findOnGitHub(id, messages);
+}
 
 export function findSource(reference: string, messages: UIMessage[]): Link | undefined {
-  const pageId = reference.replaceAll('-', '');
-  if (NOTION_ID.test(pageId)) return findPage(pageId, messages);
-  if (LINEAR_ID.test(reference)) return findIssue(reference, messages);
-  return findOnGitHub(reference, messages);
+  const source = findById(readId(reference), messages);
+  return source && ADDRESS.test(reference) ? { ...source, url: reference } : source;
 }
 
-const escapeHtml = (text: string) => text.replace(/[&"<>]/g, (sign) => `&#${sign.charCodeAt(0)};`);
+const escapeHtml = (text: string) => text.replace(/[&"<>|]/g, (sign) => `&#${sign.charCodeAt(0)};`);
+
+type Cite = (words: string, source: Link | undefined, isId: boolean) => string | undefined;
 
 export function citeSources(text: string, messages: UIMessage[]): string {
-  const find = (reference: string) => findSource(readReference(reference), messages);
-  const known = text.replace(CITED, (written: string, words: string, reference: string) =>
-    written.includes('](@') && !find(reference) ? words : written,
-  );
+  const rewrite = (reply: string, cite: Cite) =>
+    reply.replace(CODE_OR_CITED, (written: string, words?: string, mark?: string, reference?: string) =>
+      words && reference ? (cite(words, findSource(reference, messages), mark === '@') ?? written) : written,
+    );
+  const known = rewrite(text, (words, source, isId) => (isId && !source ? words : undefined));
   // Only a source that was really read may look like one.
-  return known.replace(WRITTEN_TAG, '&lt;').replace(CITED, (written: string, words: string, reference: string) => {
-    const source = find(reference);
-    if (!source) return written;
-    return `<${SOURCE_TAG} href="${escapeHtml(source.url)}" title="${escapeHtml(source.title ?? words)}">${words}</${SOURCE_TAG}>`;
-  });
+  return rewrite(known.replace(WRITTEN_TAG, '&lt;'), (words, source) =>
+    source && `<${SOURCE_TAG} href="${escapeHtml(source.url)}" title="${escapeHtml(source.title ?? words)}">${words}</${SOURCE_TAG}>`,
+  );
 }

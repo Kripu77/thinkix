@@ -25,6 +25,9 @@ const messages = [
       answer('linear/RetrieveEntities', 'url: https://linear.app/kks/issue/KRI-5/probe\nidentifier: KRI-5'),
       answer('github/list_issues', '{"issues":[{"labels":[],"number":2,"title":"Broken menu","user":{"login":"a"}}]}', REPO),
       answer('github/get_file_contents', 'words', { ...REPO, path: 'docs/a b.md' }),
+      answer('github/list_commits', '{"html_url":"https://github.com/Kripu77/thinkix/commit/abc1234"}', REPO),
+      answer('github/list_issues', '{"number":3,"title":"Login | signup"}', REPO),
+      answer('github/get_file_contents', 'words', { ...REPO, path: 'app/(auth)/[id]/page.tsx' }),
       answer('github/list_issues', '{"number":7,"title":"Broken \\q title"}', REPO),
       answer('github/issue_read', 'not found, number 9', { ...REPO, issue_number: 9 }, true),
     ],
@@ -38,6 +41,7 @@ it.each([
   ['KRI-5', { url: 'https://linear.app/kks/issue/KRI-5', title: 'KRI-5' }],
   ['Kripu77/thinkix#2', { url: 'https://github.com/Kripu77/thinkix/issues/2', title: 'Broken menu' }],
   ['Kripu77/thinkix/docs/a b.md', { url: 'https://github.com/Kripu77/thinkix/blob/HEAD/docs/a%20b.md', title: 'Kripu77/thinkix/docs/a b.md' }],
+  ['Kripu77/thinkix/commit/abc1234', { url: 'https://github.com/Kripu77/thinkix/commit/abc1234', title: 'Kripu77/thinkix/commit/abc1234' }],
   ['Kripu77/thinkix#7', { url: 'https://github.com/Kripu77/thinkix/issues/7', title: 'Kripu77/thinkix#7' }],
   ['aaaaaaaa', undefined],
   ['bbbbbbbb', undefined],
@@ -58,16 +62,43 @@ it('turns a source in a reply into a chip, and an unknown one into plain words',
 });
 
 it.each([
-  [`${PAGE}?pvs=204`, PAGE],
-  ['https://linear.app/kks/issue/KRI-5/probe', 'https://linear.app/kks/issue/KRI-5'],
-  ['https://github.com/Kripu77/thinkix/pull/2', 'https://github.com/Kripu77/thinkix/issues/2'],
-])('shows the chip for a full address that was read: %s', (written, url) => {
-  expect(citeSources(`[It](${written})`, messages)).toContain(`<source-chip href="${url}"`);
+  [`${PAGE}?pvs=204`],
+  ['https://linear.app/kks/issue/KRI-5/probe'],
+  ['https://github.com/Kripu77/thinkix/pull/2'],
+  ['https://github.com/Kripu77/thinkix/commit/abc1234'],
+  ['https://github.com/Kripu77/thinkix/blob/dev/docs/a%20b.md'],
+])('shows the chip for a full address that was read, and keeps the address: %s', (written) => {
+  expect(citeSources(`[It](${written})`, messages)).toContain(`<source-chip href="${written}"`);
 });
 
-it('leaves an address nobody read as the link it was', () => {
-  const text = '[It](https://github.com/someone/else/issues/2)';
+it.each([
+  '[It](https://github.com/someone/else/issues/2)',
+  '[It](https://github.com/Kripu77/thinkix/pull/2/files)',
+  '[It](https://github.com/Kripu77/thinkix/issues/2#issuecomment-9)',
+  '```md\n- [Login](https://github.com/Kripu77/thinkix/issues/2)\n```',
+  '`[label](@handle)`',
+])('leaves an address nobody read, and all code, as it was: %s', (text) => {
   expect(citeSources(text, messages)).toBe(text);
+});
+
+it.each([
+  ['[docs](@Kripu77/thinkix/docs/a b.md)', 'blob/HEAD/docs/a%20b.md'],
+  ['[[id]/page.tsx](@Kripu77/thinkix/app/(auth)/[id]/page.tsx)', 'blob/HEAD/app/(auth)/%5Bid%5D/page.tsx'],
+])('links a file whose name has spaces or brackets: %s', (text, path) => {
+  expect(citeSources(text, messages)).toContain(`<source-chip href="https://github.com/Kripu77/thinkix/${path}"`);
+});
+
+it('keeps a table whole when a title has a line in it', () => {
+  expect(citeSources('| [Login](@Kripu77/thinkix#3) | Open |', messages).split('|')).toHaveLength(4);
+});
+
+it('finds a title in a long answer without holding up the page', () => {
+  const long = [{ id: '1', role: 'assistant', parts: [
+    answer('github/list_issues', `{"number":1,"body":"${'word '.repeat(4500)}"},{"number":2,"title":"Menu"}`, REPO),
+  ] }] as unknown as UIMessage[];
+  const startedAt = performance.now();
+  expect(findSource('Kripu77/thinkix#2', long)?.title).toBe('Menu');
+  expect(performance.now() - startedAt).toBeLessThan(50);
 });
 
 it.each([

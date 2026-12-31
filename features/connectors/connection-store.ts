@@ -18,7 +18,9 @@ export const useConnection = (id?: ConnectorId) =>
 export async function loadConnections(accountId: string): Promise<void> {
   useConnectionStore.setState({ hasFailed: false });
   try {
-    useConnectionStore.setState({ connections: await listConnections(accountId) });
+    const connections = await listConnections(accountId);
+    const { session } = useAccountStore.getState();
+    if (session.status === 'signed-in' && session.id === accountId) useConnectionStore.setState({ connections });
   } catch {
     useConnectionStore.setState({ hasFailed: true });
   }
