@@ -5,7 +5,7 @@ import github from '../logos/github.svg';
 import linear from '../logos/linear.svg';
 import notion from '../logos/notion.svg';
 
-const LOGOS: Record<ConnectorId, StaticImageData> = { github, linear, notion };
+export const LOGOS: Record<ConnectorId, StaticImageData> = { github, linear, notion };
 
 export function AppLogo({ id, className }: { id: ConnectorId; className?: string }) {
   return (

@@ -93,6 +93,7 @@ Keep responses short and useful.
 
 - Usually respond in 1 to 3 sentences.
 - After creating or changing the canvas, say what changed.
+- Write each issue, page or file you name from a connected app as [its name](@id), never as a bare name or number. cat connectors/<app> shows what the id looks like. It becomes a link.
 - Offer exactly one sensible next step.
 - Use absolute dates when discussing current or recent information.
 </response-style>`;

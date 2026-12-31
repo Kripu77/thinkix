@@ -27,6 +27,7 @@ import { formatResetDate, isUsedUp, UsageButton } from '@/features/usage';
 import { forgetLongChat, readAgentConfig, useAgentStore } from '../agent-store';
 import { isCompaction } from '../compaction';
 import { isRepeated } from '../connector-parts';
+import { citeSources } from '../sources';
 import { useAgentChat } from '../hooks/use-agent-chat';
 import { usePaneMorph } from '../hooks/use-pane-morph';
 import { AgentQuestions } from './AgentQuestions';
@@ -125,6 +126,7 @@ interface MessagePartProps {
   onCardAnswer: () => void;
   onShowDrawing: (toolCallId: string) => void;
   onAnswer?: (toolCallId: string, answers: string[][]) => void;
+  messages: UIMessage[];
 }
 
 function SelectionNote({ count, onClear }: { count: number; onClear?: () => void }) {
@@ -146,13 +148,13 @@ function SelectionNote({ count, onClear }: { count: number; onClear?: () => void
   );
 }
 
-function MessagePart({ part, waitingCards, onCardAnswer, onAnswer, ...line }: MessagePartProps) {
+function MessagePart({ part, waitingCards, onCardAnswer, onAnswer, messages, ...line }: MessagePartProps) {
   const { isActive } = line;
   if (isCompaction(part)) return <CompactionPart isActive={isActive} part={part} />;
   if (isTextUIPart(part)) {
     return (
       <MessageContent>
-        <MessageResponse isAnimating={isActive}>{part.text}</MessageResponse>
+        <MessageResponse isAnimating={isActive}>{citeSources(part.text, messages)}</MessageResponse>
       </MessageContent>
     );
   }
@@ -391,6 +393,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
                     isActive={isGenerating && message === reply}
                     isLatest={message === lastMessage}
                     key={index}
+                    messages={messages}
                     onAnswer={openQuestions.some((question) => question === part) ? submitAnswer : undefined}
                     onConnect={keepQuestion}
                     onShowDrawing={showDrawingOnBoard}

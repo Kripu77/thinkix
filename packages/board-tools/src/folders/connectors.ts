@@ -12,6 +12,7 @@ export interface ConnectedApp {
   id: string;
   name: string;
   status: string;
+  source: string;
   tools: AppTool[];
 }
 
@@ -45,10 +46,10 @@ async function open(path: string[], ctx: CommandContext): Promise<CommandResult>
     return succeed(lines.join('\n'), { summary: 'Looked at your connected apps' });
   }
 
-  const [{ id, name, status, tools }] = apps;
+  const [{ id, name, status, source, tools }] = apps;
   const [, toolName, ...rest] = path;
   if (!toolName) {
-    const lines = [`${id} | ${status}`, HOW_TO_READ, ...tools.map(describeTool)];
+    const lines = [`${id} | ${status}`, HOW_TO_READ, `The id in {@id} and [its name](@id): ${source}`, ...tools.map(describeTool)];
     return succeed(lines.join('\n'), { summary: `Looked up what ${name} can do` });
   }
   const tool = tools.find((candidate) => candidate.name === toolName);

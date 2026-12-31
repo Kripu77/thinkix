@@ -7,6 +7,7 @@ import { math } from '@streamdown/math';
 import type { UIMessage } from 'ai';
 import type { ComponentProps, HTMLAttributes } from 'react';
 import { createContext, memo, useContext } from 'react';
+import { SOURCE_TAG } from '../../sources';
 import { Markdown } from './markdown';
 
 type MessageProps = HTMLAttributes<HTMLDivElement> & {
@@ -49,9 +50,12 @@ export const MessageContent = ({
 
 const streamdownPlugins = { cjk, code, math } as unknown as ComponentProps<typeof Markdown>['plugins'];
 
+const SOURCE_TAGS = { [SOURCE_TAG]: ['href', 'title'] };
+
 export const MessageResponse = memo(
   ({ className, ...props }: ComponentProps<typeof Markdown>) => (
     <Markdown
+      allowedTags={SOURCE_TAGS}
       animated={{ animation: 'blurIn', duration: 200, easing: 'ease-out', sep: 'word' }}
       caret="circle"
       className={cn('size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0', className)}

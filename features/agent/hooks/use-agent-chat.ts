@@ -39,6 +39,7 @@ import { dropSummarised } from '../compaction';
 import { describeLocalTime } from '../local-time';
 import { getReplyStart, hasBegun, holdChat, readReplyAgain, RETRY_MS, stopReplyOnServer } from '../open-reply';
 import { describeSelection } from '../selection';
+import { findSource } from '../sources';
 import { DeleteBoardCard } from '../components/DeleteBoardCard';
 import { useWaitingCards, type Ask } from '../waiting-cards';
 import { findElement } from '@thinkix/board-tools/element-tree';
@@ -266,13 +267,19 @@ export function useAgentChat() {
  
   const drawingsRef = useRef(new Map<string, BoardDrawing>());
 
+  const findLinks = useCallback(async (references: Set<string>) => {
+    if (references.size === 0) return undefined;
+    const { addLogos } = await import('@/features/connectors/source-logos');
+    return addLogos([...references], (reference) => findSource(reference, chatRef.current.messages));
+  }, []);
+
   const getDrawing = useCallback((toolCallId: string) => {
     const existing = drawingsRef.current.get(toolCallId);
     if (existing || !boardRef.current || storedReplyRef.current.toolRuns[toolCallId]) return existing;
-    const drawing = new BoardDrawing(boardRef.current, toolCallId);
+    const drawing = new BoardDrawing(boardRef.current, toolCallId, findLinks);
     drawingsRef.current.set(toolCallId, drawing);
     return drawing;
-  }, []);
+  }, [findLinks]);
 
   const finishDrawing = useCallback(
     async (toolCallId: string, text: string) => {

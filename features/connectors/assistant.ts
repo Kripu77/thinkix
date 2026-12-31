@@ -61,9 +61,9 @@ async function listApps(ready: ConnectorId[]): Promise<ConnectedApp[]> {
   if (accountId && !useConnectionStore.getState().connections) await loadConnections(accountId);
   const { connections, hasFailed } = useConnectionStore.getState();
   if (accountId && hasFailed && !connections) throw new Error('The connected apps did not load. Try again later');
-  return CATALOG.filter(({ id }) => ready.includes(id)).map(({ id, name, tools }) => {
+  return CATALOG.filter(({ id }) => ready.includes(id)).map(({ id, name, source, tools }) => {
     const connection = accountId && connections?.find(({ connector }) => connector === id);
-    return { id, name, tools, status: connection ? describeForAssistant(connection) : 'not connected' };
+    return { id, name, source, tools, status: connection ? describeForAssistant(connection) : 'not connected' };
   });
 }
 
