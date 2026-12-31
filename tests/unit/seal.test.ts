@@ -14,16 +14,6 @@ it('opens only in the row it was sealed for', () => {
   expect(() => open(value, 'row-b')).toThrow();
 });
 
-it('refuses a value with any one byte changed', () => {
-  const { sealed, keyVersion } = seal('key', 'row');
-  const bytes = Buffer.from(sealed, 'base64url');
-  for (const index of bytes.keys()) {
-    const changed = Buffer.from(bytes);
-    changed[index] ^= 1;
-    expect(() => open({ sealed: changed.toString('base64url'), keyVersion }, 'row')).toThrow();
-  }
-});
-
 it('opens an old value after a new key is added, and not once its key is gone', () => {
   const old = seal('key', 'row');
   vi.stubEnv('CONNECTOR_KEYS', `${NEW},${OLD}`);

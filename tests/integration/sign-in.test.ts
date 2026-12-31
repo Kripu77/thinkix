@@ -6,10 +6,12 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { GET, POST } from '@/app/api/auth/[...all]/route';
 import { isSignInReady, readPerson } from '@/app/api/auth/auth';
 import { clearPerson } from '@/app/api/allowance';
+import { disconnectAll } from '@/app/api/connectors/store';
 import { account, session, user } from '@/app/api/db/auth-schema';
 import { connectDatabase } from '@/app/api/db/client';
 
 vi.mock('@/app/api/allowance', () => ({ clearPerson: vi.fn() }));
+vi.mock('@/app/api/connectors/store', () => ({ disconnectAll: vi.fn() }));
 
 const ORIGIN = 'http://localhost:3000';
 const SETTINGS = {
@@ -203,6 +205,7 @@ describe.skipIf(!SETTINGS.DATABASE_URL)('sign-in', () => {
 
     expect((await post('delete-user', {}, cookie)).ok).toBe(true);
     expect(clearPerson).toHaveBeenLastCalledWith(id);
+    expect(disconnectAll).toHaveBeenLastCalledWith(id);
     expect(await read(cookie)).toEqual({ plan: 'guest', id: 'visitor' });
     expect(await findUsers(profile.email)).toEqual([]);
     expect(await connectDatabase().select().from(account).where(eq(account.userId, id))).toEqual([]);

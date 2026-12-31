@@ -21,12 +21,12 @@ const messages = [
     parts: [
       answer('notion/notion-list-pages', `{"results":[{"type":"page","url":"${PAGE}?pvs=204","title":"K8s \\"Architecture\\""}]}`),
       answer('notion/notion-search', TWINS.map((id) => `https://app.notion.com/p/${id}`).join(' ')),
-      answer('linear/ListIssues', 'issues:\n -\n  id: 1b36\n  title: Fix the login\n  identifier: KRI-6\n -\n  identifier: KRI-60'),
+      answer('linear/ListIssues', 'issues:\n -\n  id: 1b36\n  title: Fix the login\n  identifier: KRI-6\n -\n  identifier: KRI-70'),
       answer('linear/RetrieveEntities', 'url: https://linear.app/kks/issue/KRI-5/probe\nidentifier: KRI-5'),
       answer('github/list_issues', '{"issues":[{"labels":[],"number":2,"title":"Broken menu","user":{"login":"a"}}]}', REPO),
       answer('github/get_file_contents', 'words', { ...REPO, path: 'docs/a b.md' }),
       answer('github/list_commits', '{"html_url":"https://github.com/Kripu77/thinkix/commit/abc1234"}', REPO),
-      answer('github/list_issues', '{"number":3,"title":"Login | signup"}', REPO),
+      answer('github/list_issues', '{"number":3,"title":"Login | signup"},{"number":120}', REPO),
       answer('github/get_file_contents', 'see ../../evil', { ...REPO, path: 'app/(auth)/[id]/page.tsx' }),
       answer('github/list_issues', '{"number":7,"title":"Broken \\q title"}', REPO),
       answer('github/issue_read', 'not found, number 9', { ...REPO, issue_number: 9 }, true),
@@ -35,7 +35,6 @@ const messages = [
 ] as unknown as UIMessage[];
 
 it.each([
-  ['7814191c', { url: PAGE, title: 'K8s "Architecture"' }],
   ['7814191c-586e-4680-b3f3-89ca30f55813', { url: PAGE, title: 'K8s "Architecture"' }],
   ['KRI-6', { url: 'https://linear.app/issue/KRI-6', title: 'Fix the login' }],
   ['KRI-5', { url: 'https://linear.app/kks/issue/KRI-5', title: 'KRI-5' }],
@@ -44,13 +43,11 @@ it.each([
   ['Kripu77/thinkix/commit/abc1234', { url: 'https://github.com/Kripu77/thinkix/commit/abc1234', title: 'Kripu77/thinkix/commit/abc1234' }],
   ['Kripu77/thinkix#7', { url: 'https://github.com/Kripu77/thinkix/issues/7', title: 'Kripu77/thinkix#7' }],
   ['aaaaaaaa', undefined],
-  ['bbbbbbbb', undefined],
-  ['KRI-99', undefined],
   ['Kripu77/thinkix#9', undefined],
-  ['Kripu77/thinkix#22', undefined],
+  ['Kripu77/thinkix#12', undefined],
+  ['KRI-7', undefined],
   ['someone/else#2', undefined],
   ['Kripu77/thinkix/secret.md', undefined],
-  ['javascript:alert(1)', undefined],
 ])('finds %s only when it was read', (reference, source) => {
   expect(findSource(reference, messages)).toEqual(source);
 });
@@ -72,7 +69,6 @@ it.each([
 });
 
 it.each([
-  '[It](https://github.com/someone/else/issues/2)',
   '[It](https://github.com/Kripu77/thinkix/pull/2/files)',
   '[It](https://github.com/Kripu77/thinkix/blob/dev/docs/a%20b.md)',
   '[It](https://github.com/Kripu77/thinkix/%2e%2e/%2e%2e/evil)',

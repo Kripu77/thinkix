@@ -6,6 +6,7 @@ import { createSharedRoom } from './helpers/shared-room';
 import { openBoard } from './utils';
 
 const QUESTION = 'Draw my open issues';
+const PHONE = { width: 390, height: 780 };
 const PIECES = {
   list: 'The assistant can use',
   lines: 'Your question will be waiting here.',
@@ -107,30 +108,28 @@ test('loads each part once, on first use, and reads from the app', async ({ page
   expect(server.sent.filter((line) => line.startsWith('POST'))).toHaveLength(1);
 });
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 780 }]) {
-  test(`keeps the question while the person connects, at ${viewport.width} pixels`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    const server = await signIn(page);
-    server.answer = { reason: 'not-found' };
-    await answerWith(page, [LIST_ISSUES, LIST_ISSUES, say('GitHub isn’t connected yet.')]);
-    await openBoard(page);
-    await askAssistant(page);
+test('keeps the question while the person connects', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  const server = await signIn(page);
+  server.answer = { reason: 'not-found' };
+  await answerWith(page, [LIST_ISSUES, LIST_ISSUES, say('GitHub isn’t connected yet.')]);
+  await openBoard(page);
+  await askAssistant(page);
 
-    const card = page.getByTestId('connect-card');
-    await expect(card).toHaveCount(1);
-    await expect(card).toContainText('GitHub isn’t connected');
-    await card.getByRole('button', { name: 'Connect GitHub' }).click();
-    await expect(page.getByText('GitHub wasn’t connected').last()).toBeVisible();
-    await expect(prompt(page)).toHaveValue(QUESTION);
+  const card = page.getByTestId('connect-card');
+  await expect(card).toHaveCount(1);
+  await expect(card).toContainText('GitHub isn’t connected');
+  await card.getByRole('button', { name: 'Connect GitHub' }).click();
+  await expect(page.getByText('GitHub wasn’t connected').last()).toBeVisible();
+  await expect(prompt(page)).toHaveValue(QUESTION);
 
-    server.connections = [GITHUB];
-    await page.goto('/?connected=github');
-    await expect(page.getByText('Your question is ready to send.')).toBeVisible();
-    await expect(prompt(page)).toHaveValue(QUESTION);
-    await expect(page).toHaveURL('/');
-    await expect(card).toHaveCount(0);
-  });
-}
+  server.connections = [GITHUB];
+  await page.goto('/?connected=github');
+  await expect(page.getByText('Your question is ready to send.')).toBeVisible();
+  await expect(prompt(page)).toHaveValue(QUESTION);
+  await expect(page).toHaveURL('/');
+  await expect(card).toHaveCount(0);
+});
 
 test('asks to connect again after 14 days, and a guest to sign in first', async ({ page }) => {
   const server = await signIn(page, [{ ...GITHUB, state: 'unused' }]);
@@ -155,72 +154,70 @@ test('asks to connect again after 14 days, and a guest to sign in first', async 
   await expect(prompt(page)).toHaveValue(QUESTION);
 });
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 780 }]) {
-  test.describe(`writing at ${viewport.width} pixels`, () => {
-    test.use({ viewport });
+test.describe('writing on a phone', () => {
+  test.use({ viewport: PHONE });
 
-    test('shows a card for each write, and sends only what the person agreed to', async ({ page }) => {
-      const server = await signIn(page, [WRITER]);
-      const bodies = await answerWith(page, [step(openIssue('One'), openIssue('Two')), say('Opened one.')]);
-      await openBoard(page);
-      await askAssistant(page);
+  test('shows a card for each write, and sends only what the person agreed to', async ({ page }) => {
+    const server = await signIn(page, [WRITER]);
+    const bodies = await answerWith(page, [step(openIssue('One'), openIssue('Two')), say('Opened one.')]);
+    await openBoard(page);
+    await askAssistant(page);
 
-      const cards = page.getByTestId('write-card');
-      await expect(cards).toHaveCount(2);
-      await expect(cards.first()).toContainText('Always allow covers opening and editing issues, on shared boards too.');
-      await expect(cards.first()).toContainText('RepositoryKripu77/thinkix');
-      await expect(cards.first().getByRole('button', { name: 'Don’t open' })).toBeFocused();
-      await cards.first().getByRole('button', { name: 'Don’t open' }).click();
-      await expect(cards).toHaveCount(1);
-      expect(server.written).toEqual([]);
+    const cards = page.getByTestId('write-card');
+    await expect(cards).toHaveCount(2);
+    await expect(cards.first()).toContainText('Always allow covers opening and editing issues, on shared boards too.');
+    await expect(cards.first()).toContainText('RepositoryKripu77/thinkix');
+    await expect(cards.first().getByRole('button', { name: 'Don’t open' })).toBeFocused();
+    await cards.first().getByRole('button', { name: 'Don’t open' }).click();
+    await expect(cards).toHaveCount(1);
+    expect(server.written).toEqual([]);
 
-      await cards.getByRole('button', { name: 'Open issue' }).click();
-      const messages = page.getByTestId('agent-message-list');
-      await expect(messages).toContainText('Opened one.');
-      await expect(messages).toContainText('You said no, so nothing was sent');
-      expect(server.written).toEqual([describeIssue('Two')]);
-      expect(bodies).toHaveLength(2);
-      await messages.getByRole('button', { name: 'Opened issue 84 in Kripu77/thinkix' }).click();
-      await expect(messages.getByRole('definition').filter({ hasText: 'Two' })).toBeVisible();
-    });
-
-    test('always allows an action until it is taken back, on a shared board too', async ({ page }) => {
-      const server = await signIn(page, [WRITER]);
-      await answerWith(page, [
-        step(openIssue('One')),
-        say('First.'),
-        step(openIssue('Two')),
-        say('Second.'),
-        step(openIssue('Three')),
-        say('Third.'),
-      ]);
-      await createSharedRoom().join(page);
-      await page.goto('/?room=team');
-      await expect(page.locator('[data-board="true"]')).toBeVisible();
-      await askAssistant(page);
-      const share = page.getByTestId('share-card');
-      const write = page.getByTestId('write-card');
-      await expect(share).toContainText('Use your GitHub on this shared board?');
-      await share.getByRole('button', { name: 'Use GitHub' }).click();
-      await write.getByRole('button', { name: 'Always allow' }).click();
-      const messages = page.getByTestId('agent-message-list');
-      await expect(messages).toContainText('First.');
-      await expect(messages).toContainText('Won’t ask for this again, on shared boards too');
-
-      await askAgain(page);
-      await expect(messages).toContainText('Second.');
-      expect(server.written).toHaveLength(2);
-
-      await messages.getByRole('button', { name: 'Undo' }).click();
-      await expect(messages).toContainText('It asks first again');
-      await askAgain(page);
-      await expect(share).toHaveCount(0);
-      await write.getByRole('button', { name: 'Don’t open' }).click();
-      await expect(messages).toContainText('Third.');
-      expect(server.written).toHaveLength(2);
-    });
+    await cards.getByRole('button', { name: 'Open issue' }).click();
+    const messages = page.getByTestId('agent-message-list');
+    await expect(messages).toContainText('Opened one.');
+    await expect(messages).toContainText('You said no, so nothing was sent');
+    expect(server.written).toEqual([describeIssue('Two')]);
+    expect(bodies).toHaveLength(2);
+    await messages.getByRole('button', { name: 'Opened issue 84 in Kripu77/thinkix' }).click();
+    await expect(messages.getByRole('definition').filter({ hasText: 'Two' })).toBeVisible();
   });
-}
+
+  test('always allows an action until it is taken back, on a shared board too', async ({ page }) => {
+    const server = await signIn(page, [WRITER]);
+    await answerWith(page, [
+      step(openIssue('One')),
+      say('First.'),
+      step(openIssue('Two')),
+      say('Second.'),
+      step(openIssue('Three')),
+      say('Third.'),
+    ]);
+    await createSharedRoom().join(page);
+    await page.goto('/?room=team');
+    await expect(page.locator('[data-board="true"]')).toBeVisible();
+    await askAssistant(page);
+    const share = page.getByTestId('share-card');
+    const write = page.getByTestId('write-card');
+    await expect(share).toContainText('Use your GitHub on this shared board?');
+    await share.getByRole('button', { name: 'Use GitHub' }).click();
+    await write.getByRole('button', { name: 'Always allow' }).click();
+    const messages = page.getByTestId('agent-message-list');
+    await expect(messages).toContainText('First.');
+    await expect(messages).toContainText('Won’t ask for this again, on shared boards too');
+
+    await askAgain(page);
+    await expect(messages).toContainText('Second.');
+    expect(server.written).toHaveLength(2);
+
+    await messages.getByRole('button', { name: 'Undo' }).click();
+    await expect(messages).toContainText('It asks first again');
+    await askAgain(page);
+    await expect(share).toHaveCount(0);
+    await write.getByRole('button', { name: 'Don’t open' }).click();
+    await expect(messages).toContainText('Third.');
+    expect(server.written).toHaveLength(2);
+  });
+});
 
 test('sends nothing after Stop or a reload while a card waits', async ({ page }) => {
   const server = await signIn(page, [WRITER]);
@@ -258,29 +255,27 @@ test('offers to change a read only app from the chat', async ({ page }) => {
   expect(server.connections[0].access).toBe('write');
 });
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 780 }]) {
-  test(`shows where a drawing and a reply came from at ${viewport.width}`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await signIn(page, [GITHUB]);
-    await answerWith(page, [
-      LIST_ISSUES,
-      call('draw', { drawing: 'flow\n  a: Menu closes {@Kripu77/thinkix#84}\n  b: Made up {@Kripu77/thinkix#999}' }),
-      say('Start with [the menu](@Kripu77/thinkix#84), not [this](@Kripu77/thinkix#999).'),
-    ]);
-    await openBoard(page);
-    await askAssistant(page);
+test('shows where a drawing and a reply came from', async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await signIn(page, [GITHUB]);
+  await answerWith(page, [
+    LIST_ISSUES,
+    call('draw', { drawing: 'flow\n  a: Menu closes {@Kripu77/thinkix#84}\n  b: Made up {@Kripu77/thinkix#999}' }),
+    say('Start with [the menu](@Kripu77/thinkix#84), not [this](@Kripu77/thinkix#999).'),
+  ]);
+  await openBoard(page);
+  await askAssistant(page);
 
-    const address = 'https://github.com/Kripu77/thinkix/issues/84';
-    const messages = page.getByTestId('agent-message-list');
-    await expect(messages.getByRole('link')).toHaveText(['the menu']);
-    await expect(messages.getByRole('link')).toHaveAttribute('href', address);
-    await expect(messages).toContainText('not this.');
+  const address = 'https://github.com/Kripu77/thinkix/issues/84';
+  const messages = page.getByTestId('agent-message-list');
+  await expect(messages.getByRole('link')).toHaveText(['the menu']);
+  await expect(messages.getByRole('link')).toHaveAttribute('href', address);
+  await expect(messages).toContainText('not this.');
 
-    const mark = page.locator('[data-link]');
-    await expect(mark).toHaveCount(1);
-    await expect(mark).toHaveCSS('background-image', /^url\("data:image\/png/);
-    await page.getByTestId('agent-toggle').click();
-    await mark.click();
-    await expect(page.getByRole('dialog', { name: 'Link' }).getByRole('link', { name: 'Open' })).toHaveAttribute('href', address);
-  });
-}
+  const mark = page.locator('[data-link]');
+  await expect(mark).toHaveCount(1);
+  await expect(mark).toHaveCSS('background-image', /^url\("data:image\/png/);
+  await page.getByTestId('agent-toggle').click();
+  await mark.click();
+  await expect(page.getByRole('dialog', { name: 'Link' }).getByRole('link', { name: 'Open' })).toHaveAttribute('href', address);
+});

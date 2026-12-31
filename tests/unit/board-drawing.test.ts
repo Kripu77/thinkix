@@ -296,9 +296,13 @@ notes
   it('makes every frame a slide of one size, with its own things evenly on it', async () => {
     await draw(SLIDES);
     const frames = sortFrames(board.children);
-    const sizes = frames.map(({ points: [[x1, y1], [x2, y2]] }) => [x2 - x1, y2 - y1, y1]);
+    const rects = frames.map(getFrameRect);
+    const sizes = rects.map(({ width, height, y }) => [width, height, y]);
     expect(frames.map(({ name }) => name)).toEqual(['Goals', 'Plan', 'Ideas', 'Later']);
     expect(new Set(sizes.map(String)).size).toBe(1);
+    expect(findFaults(board).filter((fault) => !fault.endsWith('too close to its edge'))).toEqual([]);
+    expect(board.children.map(getElementText)).not.toContain('flow');
+    expect(rects.slice(1).every(({ x }, index) => x >= rects[index].x + rects[index].width)).toBe(true);
     expect(sizes[0][0] / sizes[0][1]).toBeCloseTo(16 / 9, 1);
 
     for (const frame of frames) {
