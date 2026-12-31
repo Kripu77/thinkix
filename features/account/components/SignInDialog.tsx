@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect } from 'react';
 import {
   Dialog,
@@ -8,12 +7,14 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
+  LogoMark,
   toast,
 } from '@thinkix/ui';
 import { MONTHLY_MESSAGES } from '@/features/usage';
 import { loadSession, signIn, useAccountStore } from '../account-store';
-import { ProviderButtons } from './ProviderButtons';
+import { SignInOptions } from './SignInOptions';
 
+const MORE_MESSAGES = `Get about ${MONTHLY_MESSAGES.free} messages a month with the assistant instead of ${MONTHLY_MESSAGES.guest}. Your boards stay in this browser.`;
 const VERIFY_EMAIL = 'Verify your email address with GitHub or Google, then try again.';
 const REASONS = new Map([
   ['email_not_verified', VERIFY_EMAIL],
@@ -38,7 +39,7 @@ function reportFailedSignIn(): void {
 
 export function SignInDialog() {
   const isOpen = useAccountStore((state) => state.isSignInOpen);
-  const signInTo = useAccountStore((state) => state.signInTo);
+  const reason = useAccountStore((state) => state.signInReason);
   const close = useAccountStore((state) => state.closeSignIn);
 
   useEffect(() => {
@@ -48,22 +49,13 @@ export function SignInDialog() {
 
   return (
     <Dialog open={isOpen} onOpenChange={close}>
-      <DialogContent className="max-w-sm">
+      <DialogContent className="max-w-sm gap-5">
+        <LogoMark className="size-9" />
         <DialogHeader>
-          <DialogTitle>Sign in to {signInTo ?? 'Thinkix'}</DialogTitle>
-          <DialogDescription>
-            {signInTo
-              ? `First sign in to Thinkix. Next you ${signInTo}.`
-              : `Send the assistant about ${MONTHLY_MESSAGES.free} messages a month instead of ${MONTHLY_MESSAGES.guest}. Everything else works without an account.`}
-          </DialogDescription>
+          <DialogTitle>Sign in to Thinkix</DialogTitle>
+          <DialogDescription>{reason ?? MORE_MESSAGES}</DialogDescription>
         </DialogHeader>
-        <ProviderButtons onSignIn={signIn} />
-        <p className="text-xs text-muted-foreground">
-          No password to remember. Your boards stay in this browser.{' '}
-          <Link className="text-foreground underline" href="/privacy" prefetch={false} target="_blank">
-            How we handle your data
-          </Link>
-        </p>
+        <SignInOptions onSignIn={signIn} />
       </DialogContent>
     </Dialog>
   );

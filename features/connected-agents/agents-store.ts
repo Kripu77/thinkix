@@ -1,10 +1,11 @@
 import { forgetDeletedRooms, sortOwnRooms } from '@thinkix/storage';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
-import { useAccountStore } from '@/features/account/account-store';
+import { signIn, useAccountStore, type Provider } from '@/features/account/account-store';
 import { describeUndo } from './words';
 
 export const CHANGE_TOAST = 'agent-change';
+const REOPEN_KEY = 'thinkix-agents-after-sign-in';
 
 export interface ConnectedApp {
   id: string;
@@ -38,7 +39,22 @@ export function openAgents(): void {
   toast.dismiss(CHANGE_TOAST);
   useAgentsStore.setState({ isDialogOpen: true, lastChange: null });
 }
-export const closeAgents = () => useAgentsStore.setState({ isDialogOpen: false });
+
+export function closeAgents(): void {
+  sessionStorage.removeItem(REOPEN_KEY);
+  useAgentsStore.setState({ isDialogOpen: false });
+}
+
+export function signInForAgents(provider: Provider): Promise<void> {
+  sessionStorage.setItem(REOPEN_KEY, 'yes');
+  return signIn(provider);
+}
+
+export function reopenAfterSignIn(): void {
+  if (!sessionStorage.getItem(REOPEN_KEY)) return;
+  sessionStorage.removeItem(REOPEN_KEY);
+  openAgents();
+}
 
 async function send<Answer>(method: 'GET' | 'POST' | 'DELETE', path: string, body?: object): Promise<Answer> {
   const response = await fetch(`/api/agents${path}`, {
