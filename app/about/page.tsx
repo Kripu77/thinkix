@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { FeatureList } from '@/features/pro/FeatureList';
 import { FREE_FEATURES } from '@/features/pro/included';
+import { RoomLink } from '@/features/usage/RoomLink';
 import { GITHUB_URL } from '@/shared/constants/links';
+import { listReadyApps } from '../api/connectors/apps';
+import { isMcpReady } from '../api/mcp/is-mcp-ready';
 import { GuidePage, GuideSection } from '../guide-page';
 import board from './board.webp';
 
@@ -20,13 +22,13 @@ const ABILITIES = [
   ['Import and export', 'Start from a template, Mermaid or Markdown. Save a board as a file, or as an SVG, PNG or JPG picture.'],
 ];
 
-const NEEDS_ACCOUNT = [
-  'More messages to the assistant each month',
-  'Letting the assistant use apps such as GitHub, Linear and Notion',
-  'Connecting your own agent, such as Claude Code, Codex or Cursor',
-];
-
 export default function About() {
+  const needsAccount = [
+    'More messages to the assistant each month',
+    ...(listReadyApps().length > 0 ? ['Letting the assistant use apps such as GitHub, Linear and Notion'] : []),
+    ...(isMcpReady() ? ['Connecting your own agent, such as Claude Code, Codex or Cursor'] : []),
+  ];
+
   return (
     <GuidePage
       lead="You and an assistant draw on the same infinite board. It runs in your browser, so there is nothing to install."
@@ -34,9 +36,7 @@ export default function About() {
       title="Thinkix is an open source AI whiteboard"
       top={
         <Button asChild className="justify-self-center" size="lg">
-          <Link href="/" prefetch={false}>
-            Open a board
-          </Link>
+          <RoomLink>Open a board</RoomLink>
         </Button>
       }
     >
@@ -55,8 +55,8 @@ export default function About() {
           <FeatureList features={FREE_FEATURES} />
         </GuideSection>
         <GuideSection title="What needs an account">
-          <FeatureList features={NEEDS_ACCOUNT} />
-          <p className="text-muted-foreground">You sign in with GitHub or Google. You can draw, share and ask the assistant without an account.</p>
+          <FeatureList features={needsAccount} />
+          <p className="text-muted-foreground">An account is free, and you sign in with GitHub or Google. You can draw, share and ask the assistant without an account.</p>
         </GuideSection>
       </div>
       <GuideSection title="The code is open">

@@ -1,8 +1,8 @@
-import { Suspense, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { FeatureList } from '@/features/pro/FeatureList';
 import { FREE_FEATURES } from '@/features/pro/included';
-import { BoardLink } from './BoardLink';
+import { RoomLink } from './RoomLink';
 import { SponsorStrip } from './SponsorStrip';
 
 export function PricingPage({ account }: { account?: ReactNode }) {
@@ -21,11 +21,9 @@ export function PricingPage({ account }: { account?: ReactNode }) {
             <b className="text-4xl font-semibold tracking-tight text-foreground">$0</b>
             for everyone
           </p>
-          <Suspense>
-            <Button asChild size="lg">
-              <BoardLink>Open a board</BoardLink>
-            </Button>
-          </Suspense>
+          <Button asChild size="lg">
+            <RoomLink>Open a board</RoomLink>
+          </Button>
           {account}
           <p className="mt-1 text-sm text-muted-foreground">
             No account needed. Sign in only if you want more messages.

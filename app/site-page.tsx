@@ -1,11 +1,11 @@
-import { Suspense, type ReactNode } from 'react';
-import Link from 'next/link';
+import type { ReactNode } from 'react';
 import { Toaster } from '@thinkix/ui';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { LogoMark } from '@thinkix/ui/components/ui/loading-logo';
 import { SignInDialog } from '@/features/account';
 import { Backdrop } from '@/features/backdrop';
 import { ProSetup } from '@/features/pro/ProSetup';
+import { RoomLink } from '@/features/usage/RoomLink';
 import { GITHUB_URL } from '@/shared/constants/links';
 import { BackToBoard } from './back-to-board';
 import { listPublicPages } from './public-pages';
@@ -19,22 +19,20 @@ export function SitePage({ children }: { children: ReactNode }) {
           <LogoMark className="size-5" />
           Thinkix
         </span>
-        <Suspense>
-          <BackToBoard />
-        </Suspense>
+        <BackToBoard />
       </header>
       <main className="flex-1 px-4 py-8 sm:px-6">{children}</main>
-      <footer className="flex flex-wrap justify-center p-4">
-        {listPublicPages().map(({ path, name }) => (
-          <Button asChild key={path} variant="link">
-            <Link href={path} prefetch={false}>
-              {name}
-            </Link>
+      <footer>
+        <nav aria-label="Site" className="flex flex-wrap justify-center p-4">
+          {listPublicPages().map(({ path, name }) => (
+            <Button asChild key={path} variant="link">
+              <RoomLink path={path}>{name}</RoomLink>
+            </Button>
+          ))}
+          <Button asChild variant="link">
+            <a href={GITHUB_URL}>GitHub</a>
           </Button>
-        ))}
-        <Button asChild variant="link">
-          <a href={GITHUB_URL}>GitHub</a>
-        </Button>
+        </nav>
       </footer>
       <SignInDialog />
       <ProSetup />

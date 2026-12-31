@@ -30,3 +30,15 @@ test('the plan page and a page that does not exist stay out of search', async ({
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
   expect((await page.goto('/nothing-here'))?.status()).toBe(404);
 });
+
+test.describe('in a shared room', () => {
+  test.use({ javaScriptEnabled: true });
+
+  test('links between the pages and back to the board stay in the room', async ({ page }) => {
+    await page.goto('/about?room=team');
+    await expect(page.getByRole('link', { name: 'Open a board' })).toHaveAttribute('href', '/?room=team');
+    await page.getByRole('link', { name: 'Pricing' }).click();
+    await expect(page).toHaveURL('/pricing?room=team');
+    await expect(page.getByRole('link', { name: 'Back to the board' })).toHaveAttribute('href', '/?room=team');
+  });
+});
