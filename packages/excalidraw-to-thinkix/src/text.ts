@@ -25,6 +25,8 @@ export function getWords({ text, originalText }: TextItem): string {
   return originalText ?? text;
 }
 
+export const getAlignment = ({ textAlign }: TextItem) => Object.values(Alignment).find((side) => side === textAlign);
+
 export function createText(item: TextItem, words: string, size = Math.round(item.fontSize), color?: string): ParagraphElement {
   const family = item.fontFamily && FONTS[item.fontFamily];
   const leaf = {
@@ -33,8 +35,7 @@ export function createText(item: TextItem, words: string, size = Math.round(item
     ...(family && { 'font-family': family }),
     ...(color && { color }),
   };
-  const align = Object.values(Alignment).find((side) => side === item.textAlign);
-  return richText([leaf as CustomText], align) as ParagraphElement;
+  return richText([leaf as CustomText], getAlignment(item)) as ParagraphElement;
 }
 
 export function getTextColor(item: TextItem, container?: Item): string | undefined {

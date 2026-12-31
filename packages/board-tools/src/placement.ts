@@ -67,12 +67,16 @@ export function getSafeInsertPosition(board: PlaitBoard): [number, number] {
   }
 }
 
-export function insertCopies(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
+export function insertCopies(
+  board: PlaitBoard,
+  elements: PlaitElement[],
+  position = getSafeInsertPosition(board),
+): PlaitElement[] {
   if (elements.length === 0) return [];
   const previousIds = new Set(board.children.map(({ id }) => id));
   board.insertFragment(
     { elements: structuredClone(elements) },
-    getSafeInsertPosition(board),
+    position,
     // A paste would put a mind map inside whatever is selected.
     WritableClipboardOperationType.duplicate,
   );

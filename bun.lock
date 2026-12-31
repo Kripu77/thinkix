@@ -180,6 +180,7 @@
       "name": "@thinkix/file-utils",
       "version": "0.0.1",
       "dependencies": {
+        "@thinkix/excalidraw-to-thinkix": "workspace:*",
         "@thinkix/plait-utils": "workspace:*",
         "@thinkix/shared": "workspace:*",
         "browser-fs-access": "^0.38.0",
@@ -190,6 +191,7 @@
         "typescript": "^5",
       },
       "peerDependencies": {
+        "@plait/common": "^0.92.0",
         "@plait/core": "^0.92.1",
       },
     },

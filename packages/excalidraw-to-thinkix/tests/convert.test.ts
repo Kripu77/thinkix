@@ -31,6 +31,7 @@ it('keeps shapes, their words, styles and links', async () => {
   expect(findByWords(elements, 'Invite')).toMatchObject({ shape: 'rectangle', fill: '#a5d8ff', fillStyle: 'hachure' });
   expect(findByWords(elements, 'Tilted')).toMatchObject({ strokeStyle: 'dotted', angle: expect.closeTo(0.6435, 4) });
   expect(elements.find(({ strokeColor }) => strokeColor === 'rgba(0, 0, 0, 0.5)')).toMatchObject({ fill: 'rgba(255, 201, 201, 0.5)' });
+  expect(findByWords(elements, 'Top left').text.align).toBe('left');
   expect(getLink(findByWords(elements, 'Guest'))?.url).toBe('https://example.com/guests');
   expect(changes).toContain('1 text at the top or bottom of its shape is now in the middle');
   expect(changes).toContain('1 sticky note lost its date');

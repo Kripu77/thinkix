@@ -10,7 +10,7 @@ import { createInk, createLine } from './lines';
 import { createPicture } from './pictures';
 import { isBox, isFrameItem, isLine, readDrawing, type BoxItem, type EmbedItem, type Item, type LineItem, type TextItem } from './schema';
 import { getFill, getStroke, hasFill } from './style';
-import { createFreeText, createShapeText, createText, getTextColor, getWords, type Measure } from './text';
+import { createFreeText, createShapeText, createText, getAlignment, getTextColor, getWords, type Measure } from './text';
 
 export type { Measure } from './text';
 
@@ -53,11 +53,10 @@ function createBox(item: BoxItem, label: TextItem | undefined, measure: Measure,
   }
 
   if (item.type === 'diamond' && item.roundness) changes.add('corner');
+  const text = label ? createShapeText(label, item, measure, changes) : '';
+  const style = { ...getStroke(item), fill: getFill(item) };
   return {
-    ...createGeometryElement(getShape(item), getCorners(item), label ? createShapeText(label, item, measure, changes) : '', {
-      ...getStroke(item),
-      fill: getFill(item),
-    }),
+    ...createGeometryElement(getShape(item), getCorners(item), text, style, { align: label && getAlignment(label) }),
     angle: item.angle,
     ...(hasFill(item) && { fillStyle: item.fillStyle }),
   };
