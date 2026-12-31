@@ -71,6 +71,16 @@ function AccessGroup({ connector, chosen, onChoose }: {
   chosen: Access;
   onChoose: (access: Access) => void;
 }) {
+  if (!connector.write) {
+    return (
+      <Group note={connector.heldBy} title="Access">
+        <div className={ROW}>
+          <EyeIcon className="size-5 shrink-0 text-muted-foreground" />
+          <RowText title="Read only">{connector.read}</RowText>
+        </div>
+      </Group>
+    );
+  }
   return (
     <Group note={connector.heldBy} title="Access">
       <RadioGroup aria-label="Access" onValueChange={(value) => onChoose(value as Access)} value={chosen}>

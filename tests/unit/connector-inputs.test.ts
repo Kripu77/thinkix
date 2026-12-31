@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { CATALOG, findTool } from '@/features/connectors/catalog';
+import { findConnector, findTool } from '@/features/connectors/catalog';
 import { checkInputs } from '@/scripts/connector-inputs';
 import github from '../connector-tools/github.json';
 import linear from '../connector-tools/linear.json';
@@ -7,8 +7,10 @@ import notion from '../connector-tools/notion.json';
 
 const LISTS = { github, linear, notion };
 
-it.each(CATALOG)('shows the inputs of $name as the app has them', ({ id, tools }) => {
-  expect(checkInputs(tools, LISTS[id])).toEqual([]);
+const IDS = ['github', 'linear', 'notion'] as const;
+
+it.each(IDS)('shows the inputs of %s as the app has them', (id) => {
+  expect(checkInputs(findConnector(id)!.tools, LISTS[id])).toEqual([]);
 });
 
 it.each([

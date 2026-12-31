@@ -13,7 +13,7 @@ async function connect(request: Request, login: PendingLogin): Promise<'connecte
 
   const app = APPS[login.connector];
   const tokens = await finishLogin(app, login.notes, answer);
-  const accountName = await app.readAccountName(tokens.access_token).catch(() => undefined);
+  const accountName = await app.readAccountName?.(tokens.access_token).catch(() => undefined);
   await saveConnection(login, tokens, accountName);
   return 'connected';
 }

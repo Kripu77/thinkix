@@ -10,8 +10,9 @@ import { DELETE, GET as READ, PATCH } from '@/app/api/connectors/[id]/route';
 import { POST as CALL } from '@/app/api/connectors/[id]/call/route';
 import { POST as LOGIN } from '@/app/api/connectors/[id]/login/route';
 import { GET as TOOL } from '@/app/api/connectors/[id]/tools/[tool]/route';
-import { listReadyApps } from '@/app/api/connectors/apps';
+import { APPS, listReadyApps } from '@/app/api/connectors/apps';
 import { user } from '@/app/api/db/auth-schema';
+import { CATALOG, type ConnectorId } from '@/features/connectors/catalog';
 import { connectDatabase } from '@/app/api/db/client';
 import { connections } from '@/app/api/db/connector-schema';
 import linear from '../connector-tools/linear.json';
@@ -21,6 +22,7 @@ const { session } = vi.hoisted(() => ({ session: { person: {} as Person } }));
 vi.mock('@/app/api/auth/auth', () => ({ isSignInReady: () => true, readPerson: async () => session.person }));
 
 const SITE = 'http://localhost';
+const LOGIN_PATH = '/.well-known/oauth-authorization-server';
 const COMPLETE = { resultType: 'complete' };
 const WHO = {
   GetCurrentUser: 'user:\n  id: 1\n  name: Sam\n  timezone: Australia/Sydney',
@@ -28,15 +30,23 @@ const WHO = {
 };
 
 const giveToken = vi.fn<() => Response>();
-const endLogin = vi.fn<(body: URLSearchParams) => void>();
+const endLogin = vi.fn<(body: URLSearchParams, url: string) => void>();
 const callTool = vi.fn<(url: string, tool: string, input: object) => void>();
+
+const LISTS: Partial<Record<ConnectorId, object[]>> = { linear, notion };
+const INPUT = { type: 'object', properties: { query: { type: 'string' } } };
+
+const listTools = (host: string) =>
+  CATALOG.filter(({ id }) => new URL(APPS[id].serverUrl).host === host).flatMap(
+    ({ id, tools }) => LISTS[id] ?? tools.map(({ name }) => ({ name, inputSchema: INPUT })),
+  );
 
 function answerAsToolServer(url: string, body: string): Response {
   if (!body) return new Response(null, { status: 405 });
   const { id, method, params } = JSON.parse(body);
   const reply = (result: object) => Response.json({ jsonrpc: '2.0', id, result: { ...COMPLETE, ...result } });
   if (method === 'server/discover') return reply({ supportedVersions: ['2026-07-28'], capabilities: { tools: {} } });
-  if (method === 'tools/list') return reply({ tools: url.includes('linear') ? linear : notion });
+  if (method === 'tools/list') return reply({ tools: listTools(new URL(url).host) });
   const who = WHO[params.name as keyof typeof WHO];
   if (!who) callTool(url, params.name, params.arguments);
   return reply({ content: [{ type: 'text', text: who ?? 'Done' }] });
@@ -45,11 +55,12 @@ function answerAsToolServer(url: string, body: string): Response {
 async function answerAsApp(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
   const { origin, pathname, href } = new URL(String(input));
   if (pathname.startsWith('/.well-known/oauth-protected-resource')) {
-    return Response.json({ resource: `${origin}/mcp`, authorization_servers: [origin], scopes_supported: ['read', 'write'] });
+    const { serverUrl, loginHost } = Object.values(APPS).find((app) => app.serverUrl.startsWith(origin))!;
+    return Response.json({ resource: serverUrl, authorization_servers: [loginHost], scopes_supported: ['read', 'write'] });
   }
-  if (pathname === '/.well-known/oauth-authorization-server') {
+  if (pathname.startsWith(LOGIN_PATH)) {
     return Response.json({
-      issuer: origin,
+      issuer: origin + pathname.slice(LOGIN_PATH.length),
       authorization_endpoint: `${origin}/authorize`,
       token_endpoint: `${origin}/token`,
       response_types_supported: ['code'],
@@ -57,10 +68,10 @@ async function answerAsApp(input: RequestInfo | URL, init: RequestInit = {}): Pr
       token_endpoint_auth_methods_supported: ['none'],
     });
   }
-  if (pathname === '/token') {
+  if (pathname === '/token' || pathname.includes('/revoke')) {
     const body = new URLSearchParams(String(init.body));
     if (body.has('grant_type')) return giveToken();
-    endLogin(body);
+    endLogin(body, href);
     return new Response(null, { status: 200 });
   }
   if (new Headers(init.headers).get('authorization') !== 'Bearer good') return new Response(null, { status: 401 });
@@ -82,9 +93,10 @@ async function startLogin(id: string, access: string) {
   return { cookie, url: new URL((await response.json()).url) };
 }
 
-async function connect(id: string, access = 'read') {
+async function connect(id: string, access = 'read', issuer: string | null = APPS[id as ConnectorId].loginHost) {
   const { cookie, url } = await startLogin(id, access);
-  const query = new URLSearchParams({ code: 'good', iss: url.origin, state: url.searchParams.get('state')! });
+  const query = new URLSearchParams({ code: 'good', state: url.searchParams.get('state')! });
+  if (issuer) query.set('iss', issuer);
   await CALLBACK(new NextRequest(`${SITE}/api/connectors/callback?${query}`, { headers: { cookie } }));
 }
 
@@ -98,7 +110,7 @@ async function call(id: string, tool: string, input: object) {
 
 const ISSUE_ID = randomUUID();
 
-describe.skipIf(!process.env.TEST_DATABASE_URL)('Linear and Notion', () => {
+describe.skipIf(!process.env.TEST_DATABASE_URL)('apps that hold their own login', () => {
   beforeAll(() => {
     vi.stubEnv('DATABASE_URL', process.env.TEST_DATABASE_URL);
     vi.stubEnv('UPSTASH_REDIS_REST_URL', '');
@@ -111,6 +123,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Linear and Notion', () => {
     vi.stubEnv('BETTER_AUTH_URL', SITE);
     vi.stubEnv('CONNECTOR_LINEAR_LOCAL_ID', 'local');
     vi.stubEnv('CONNECTOR_NOTION_LOCAL_ID', 'local');
+    vi.stubEnv('CONNECTOR_ATLASSIAN_LOCAL_ID', 'local');
+    vi.stubEnv('CONNECTOR_GRANOLA_LOCAL_ID', 'local');
+    vi.stubEnv('CONNECTOR_POSTHOG_LOCAL_ID', 'local');
     vi.spyOn(console, 'error').mockImplementation(() => {});
     vi.spyOn(console, 'info').mockImplementation(() => {});
     endLogin.mockReset();
@@ -130,9 +145,9 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Linear and Notion', () => {
   it('are hidden on this computer without a local id, and use the hosted one on the live site', async () => {
     vi.stubEnv('CONNECTOR_LINEAR_LOCAL_ID', '');
     vi.stubEnv('CONNECTOR_NOTION_LOCAL_ID', '');
-    expect(listReadyApps()).toEqual([]);
+    expect(listReadyApps()).toEqual(['jira', 'confluence', 'granola', 'posthog']);
     vi.stubEnv('BETTER_AUTH_URL', 'https://www.thinkix.app');
-    expect(listReadyApps()).toEqual(['linear', 'notion']);
+    expect(listReadyApps()).toHaveLength(6);
     const { url } = await startLogin('linear', 'read');
     const hosted = await CLIENT().json();
     expect(url.searchParams.get('client_id')).toBe('https://www.thinkix.app/api/connectors/client');
@@ -161,6 +176,41 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('Linear and Notion', () => {
     await DELETE(ask('DELETE'), context(id));
     expect(Object.fromEntries(endLogin.mock.calls[0][0])).toEqual({ token: 'renew', client_id: 'local' });
     expect(await readRow()).toBeUndefined();
+  });
+
+  it.each([
+    ['jira', 'searchJiraIssuesUsingJql', 'https://auth.atlassian.com/oauth/revoke', /^offline_access read:me read:jira\S+ search:jira\S+$/],
+    ['confluence', 'searchConfluence', 'https://auth.atlassian.com/oauth/revoke', /^offline_access read:me read:confluence\S+ search:confluence\S+$/],
+    ['granola', 'search_meetings', 'https://mcp-auth.granola.ai/oauth2/revoke', /^offline_access$/],
+    ['posthog', 'insights-list', 'https://oauth.posthog.com/oauth/revoke/', /^(\w+:read ?)+$/],
+  ])('%s can only read, and is told to end the login', async (id, tool, endUrl, scope) => {
+    expect((await startLogin(id, 'read')).url.searchParams.get('scope')).toMatch(scope);
+    expect((await LOGIN(ask('POST', { access: 'write', path: '/' }), context(id))).status).toBe(400);
+    await connect(id);
+    expect(await readRow()).toMatchObject({ connector: id, accountName: null, access: 'read', state: 'working' });
+    expect((await PATCH(ask('PATCH', { access: 'write' }), context(id))).status).toBe(400);
+    expect(await call(id, tool, { query: 'plan' })).toBe('worked');
+    await DELETE(ask('DELETE'), context(id));
+    expect(endLogin).toHaveBeenCalledExactlyOnceWith(expect.anything(), endUrl);
+  });
+
+  it.each([
+    ['posthog', null, true],
+    ['posthog', 'https://us.posthog.com', false],
+    ['jira', 'https://auth.atlassian.com', false],
+    ['linear', null, false],
+  ])('%s with an answer from %s connects: %s', async (id, issuer, isConnected) => {
+    await connect(id, 'read', issuer);
+    expect(Boolean(await readRow())).toBe(isConnected);
+  });
+
+  it('ends an Atlassian login that is dead, not the app being down', async () => {
+    await connect('jira');
+    await connectDatabase().update(connections).set({ expiresAt: new Date(0) }).where(eq(connections.userId, readUserId()));
+    giveToken.mockImplementation(() =>
+      Response.json({ error: 'unauthorized_client', error_description: 'refresh_token is invalid' }, { status: 403 }),
+    );
+    expect(await call('jira', 'searchJiraIssuesUsingJql', {})).toBe('needs-login');
   });
 
   it.each([

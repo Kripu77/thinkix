@@ -24,12 +24,11 @@ function limitFetch(): typeof fetch {
   const signal = AbortSignal.timeout(TIMEOUT_MS);
   return async (input, init) => {
     const response = await fetch(input, { ...init, redirect: 'error', signal });
-    if (!response.ok) return response;
-    const body = await response.clone().json().catch(() => undefined);
-    if (!body?.error) return response;
-    // GitHub refuses with status 200, which the SDK reads as an outage.
-    const error = String(body.error).startsWith('bad_') ? 'invalid_grant' : body.error;
-    return Response.json({ error }, { status: 400 });
+    const { error = '', error_description: reason } = (await response.clone().json().catch(() => null)) ?? {};
+    // GitHub and Atlassian name a dead login in their own ways.
+    const isDead = String(error).startsWith('bad_') || /refresh_token is invalid/.test(reason);
+    if (isDead) return Response.json({ error: 'invalid_grant' }, { status: 400 });
+    return response.ok && error ? Response.json({ error }, { status: 400 }) : response;
   };
 }
 
@@ -67,7 +66,7 @@ export async function startLogin(app: ConnectorApp, access: Access): Promise<{ u
 
 export async function finishLogin(app: ConnectorApp, notes: LoginNotes, answer: URLSearchParams): Promise<OAuthTokens> {
   const code = answer.get('code');
-  const issuer = answer.get('iss');
+  const issuer = answer.get('iss') ?? (app.mayOmitIssuer ? app.loginHost : undefined);
   // The SDK accepts an answer that leaves out its issuer.
   if (!code || issuer !== app.loginHost) throw new Error('The answer is not from the login we know.');
   const tokens = Promise.withResolvers<OAuthTokens>();

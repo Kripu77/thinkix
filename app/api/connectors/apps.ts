@@ -3,7 +3,7 @@ import { CATALOG, type Access, type ConnectorId } from '../../../features/connec
 import { Refusal } from '../refusal';
 import type { AppServer } from './app-server';
 import { GITHUB } from './github';
-import { LINEAR, NOTION } from './hosted-apps';
+import { CONFLUENCE, GRANOLA, JIRA, LINEAR, NOTION, POSTHOG } from './hosted-apps';
 
 export interface Repositories {
   count: number;
@@ -16,14 +16,23 @@ export interface ConnectorApp {
   toolServer: (access: Access) => AppServer;
   readScope?: (access: Access) => string;
   loginHost: string;
+  mayOmitIssuer?: boolean;
   isReady: () => boolean;
   readClient: () => OAuthClientInformation;
-  readAccountName: (key: string) => Promise<string | undefined>;
+  readAccountName?: (key: string) => Promise<string | undefined>;
   readRepositories?: (key: string) => Promise<Repositories>;
   endLogin: (tokens: OAuthTokens) => Promise<void>;
 }
 
-export const APPS: Record<ConnectorId, ConnectorApp> = { github: GITHUB, linear: LINEAR, notion: NOTION };
+export const APPS: Record<ConnectorId, ConnectorApp> = {
+  github: GITHUB,
+  linear: LINEAR,
+  notion: NOTION,
+  jira: JIRA,
+  confluence: CONFLUENCE,
+  granola: GRANOLA,
+  posthog: POSTHOG,
+};
 
 export function listReadyApps(): ConnectorId[] {
   if (!process.env.CONNECTOR_KEYS) return [];

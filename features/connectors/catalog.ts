@@ -3,7 +3,7 @@ export const WARN_DAYS = 3;
 
 export type Access = 'read' | 'write';
 export type Action = 'search' | 'list' | 'open' | 'person' | 'edit' | 'comment';
-export type ConnectorId = 'github' | 'linear' | 'notion';
+export type ConnectorId = 'github' | 'linear' | 'notion' | 'jira' | 'confluence' | 'granola' | 'posthog';
 
 interface Tool {
   name: string;
@@ -38,7 +38,7 @@ export interface Connector {
   name: string;
   about: string;
   read: string;
-  write: string;
+  write?: string;
   isHeldByUs: boolean;
   heldBy: string;
   afterDisconnect: string;
@@ -439,6 +439,170 @@ export const CATALOG: Connector[] = [
         }),
         access: 'write',
         action: 'comment',
+      },
+    ],
+  },
+  {
+    id: 'jira',
+    name: 'Jira',
+    about: 'Issues and projects',
+    read: 'Search and open issues.',
+    isHeldByUs: false,
+    heldBy: 'Atlassian itself holds the assistant to this.',
+    afterDisconnect: 'Atlassian is told to end the login too.',
+    place: { title: 'Site', text: 'The one you choose on Atlassian’s page' },
+    source: 'the full web address from the answer',
+    tools: [
+      {
+        name: 'searchJiraIssuesUsingJql',
+        input: '…',
+        title: 'Search issues',
+        done: 'Searched issues',
+        access: 'read',
+        action: 'search',
+      },
+      {
+        name: 'getJiraIssue',
+        input: '…',
+        title: 'Open an issue',
+        done: 'Opened an issue',
+        access: 'read',
+        action: 'open',
+      },
+      {
+        name: 'getAccessibleAtlassianResources',
+        input: '…',
+        title: 'See your site',
+        done: 'Checked your site',
+        access: 'read',
+        action: 'list',
+      },
+    ],
+  },
+  {
+    id: 'confluence',
+    name: 'Confluence',
+    about: 'Pages and spaces',
+    read: 'Search and open pages.',
+    isHeldByUs: false,
+    heldBy: 'Atlassian itself holds the assistant to this.',
+    afterDisconnect: 'Atlassian is told to end the login too.',
+    place: { title: 'Site', text: 'The one you choose on Atlassian’s page' },
+    source: 'the full web address from the answer',
+    tools: [
+      {
+        name: 'searchConfluence',
+        input: '…',
+        title: 'Search pages',
+        done: 'Searched pages',
+        access: 'read',
+        action: 'search',
+      },
+      {
+        name: 'getConfluenceContent',
+        input: '…',
+        title: 'Open a page',
+        done: 'Opened a page',
+        access: 'read',
+        action: 'open',
+      },
+      {
+        name: 'getAccessibleAtlassianResources',
+        input: '…',
+        title: 'See your site',
+        done: 'Checked your site',
+        access: 'read',
+        action: 'list',
+      },
+    ],
+  },
+  {
+    id: 'granola',
+    name: 'Granola',
+    about: 'Meeting notes',
+    read: 'Search and open your meeting notes.',
+    isHeldByUs: false,
+    heldBy: 'Granola has no read-only login, so Thinkix holds the assistant to this.',
+    afterDisconnect: 'Granola is told to end the login too.',
+    place: { title: 'Meetings', text: 'Every meeting in your workspace you can open' },
+    source: 'the full web address from the answer',
+    tools: [
+      {
+        name: 'search_meetings',
+        input: '…',
+        title: 'Search meetings',
+        done: 'Searched meetings',
+        access: 'read',
+        action: 'search',
+      },
+      {
+        name: 'get_meetings',
+        input: '…',
+        title: 'Open meetings',
+        done: 'Opened meetings',
+        access: 'read',
+        action: 'open',
+      },
+      {
+        name: 'list_meeting_folders',
+        input: '…',
+        title: 'List folders',
+        done: 'Read the folders',
+        access: 'read',
+        action: 'list',
+      },
+    ],
+  },
+  {
+    id: 'posthog',
+    name: 'PostHog',
+    about: 'Insights and dashboards',
+    read: 'Look at insights and dashboards, and the numbers in them.',
+    isHeldByUs: false,
+    heldBy: 'PostHog itself holds the assistant to this.',
+    afterDisconnect: 'PostHog is told to end the login too.',
+    place: { title: 'Project', text: 'The one you choose on PostHog’s page' },
+    source: 'the full web address from the answer',
+    tools: [
+      {
+        name: 'insights-list',
+        input: '…',
+        title: 'List insights',
+        done: 'Read the list of insights',
+        access: 'read',
+        action: 'list',
+      },
+      {
+        name: 'insight-query',
+        input: '…',
+        title: 'Open an insight',
+        done: 'Read an insight',
+        access: 'read',
+        action: 'open',
+      },
+      {
+        name: 'dashboards-get-all',
+        input: '…',
+        title: 'List dashboards',
+        done: 'Read the list of dashboards',
+        access: 'read',
+        action: 'list',
+      },
+      {
+        name: 'dashboard-get',
+        input: '…',
+        title: 'Open a dashboard',
+        done: 'Opened a dashboard',
+        access: 'read',
+        action: 'open',
+      },
+      {
+        name: 'dashboard-insights-run',
+        input: '…',
+        title: 'Read the numbers on a dashboard',
+        done: 'Read the numbers on a dashboard',
+        access: 'read',
+        action: 'open',
       },
     ],
   },
