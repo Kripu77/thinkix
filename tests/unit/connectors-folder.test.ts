@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 import { createBoard } from '@plait/core';
 import { isValidElement, type ReactElement } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { useAccountStore } from '@/features/account/account-store';
 import { createConnectors, executeRun } from '@/features/agent/tools/run-tool';
 import type { Ask } from '@/features/agent/waiting-cards';
 import { callConnector } from '@/features/connectors/assistant';
 import type { ConnectorId } from '@/features/connectors/catalog';
-import { useConnectionStore } from '@/features/connectors/connection-store';
+import { useConnectionStore, waitForConnections } from '@/features/connectors/connection-store';
 import type { Connection } from '@/features/connectors/connector-api';
 
 const GITHUB: Connection = {
@@ -96,6 +96,27 @@ describe('connectors folder', () => {
 
   it('does not exist without a source, as on the MCP server', async () => {
     expect(await run('ls connectors', [])).toMatchObject({ exitCode: 1, text: expect.stringContaining('No such folder') });
+  });
+});
+
+describe('waiting for the connected apps', () => {
+  const SAM = { status: 'signed-in', id: 'sam', name: 'Sam', email: 'sam@example.com' } as const;
+
+  it.each([
+    ['a guest', { status: 'guest' }, false, 0],
+    ['a session that could not be read', { status: 'loading' }, false, 0],
+    ['a list that failed', SAM, true, 0],
+    ['a list that never comes', SAM, false, 5000],
+  ] as const)('holds a question for %s no longer than it helps', async (_, session, hasFailed, longest) => {
+    vi.useFakeTimers();
+    onTestFinished(() => void vi.useRealTimers());
+    useAccountStore.setState({ session, hasAskedForSession: false });
+    useConnectionStore.setState({ connections: undefined, hasFailed });
+    const start = Date.now();
+    const wait = waitForConnections(new AbortController().signal);
+    await vi.runAllTimersAsync();
+    await wait;
+    expect(Date.now() - start).toBe(longest);
   });
 });
 
