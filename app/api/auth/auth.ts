@@ -7,6 +7,7 @@ import { connectDatabase } from '../db/client';
 import { hideValues } from '../db/hide-values';
 import { once } from '../once';
 import { cancelSubscriptions, findPro } from '../plan';
+import { shareWithBareAddress } from './address';
 import { createAgentLogin } from './agent-login';
 
 type Account = Pick<typeof schema.user.$inferSelect, 'id' | 'name' | 'createdAt'>;
@@ -40,6 +41,7 @@ async function endAccount(person: { id: string }): Promise<void> {
 
 export const getAuth = once(() =>
   betterAuth({
+    ...shareWithBareAddress(),
     baseURL: process.env.BETTER_AUTH_URL,
     secret: process.env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(connectDatabase(), { provider: 'pg', schema, transaction: true }),
@@ -54,6 +56,7 @@ export const getAuth = once(() =>
     },
     plugins: createAgentLogin(),
     disabledPaths: ['/token'],
+    rateLimit: { customRules: { '/sign-in/social': { window: 10, max: 30 } } },
     onAPIError: { errorURL: '/', throw: true },
     logger: { log: (level, ...details) => console[level]('[auth]', ...details.map(hideValues)) },
   }),
