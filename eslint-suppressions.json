@@ -181,7 +181,7 @@
   },
   "packages/board-tools/src/drawing/layout.ts": {
     "no-restricted-syntax": {
-      "count": 2
+      "count": 1
     }
   },
   "packages/board-tools/src/elements/frame-clipboard.ts": {

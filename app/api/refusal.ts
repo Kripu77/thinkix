@@ -1,5 +1,6 @@
 export type Reason =
   | 'invalid'
+  | 'other-site'
   | 'signed-out'
   | 'needs-pro'
   | 'not-found'
@@ -9,10 +10,14 @@ export type Reason =
   | 'too-big'
   | 'full'
   | 'too-many'
-  | 'busy';
+  | 'busy'
+  | 'needs-login'
+  | 'read-only'
+  | 'app-down';
 
 const STATUS: Record<Reason, number> = {
   invalid: 400,
+  'other-site': 403,
   'signed-out': 401,
   'needs-pro': 403,
   'not-found': 404,
@@ -23,6 +28,9 @@ const STATUS: Record<Reason, number> = {
   full: 413,
   'too-many': 429,
   busy: 503,
+  'needs-login': 409,
+  'read-only': 403,
+  'app-down': 502,
 };
 
 export class Refusal extends Error {

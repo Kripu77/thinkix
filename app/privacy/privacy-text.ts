@@ -2,8 +2,8 @@ export const PRIVACY_TEXT = [
   {
     heading: 'The short version',
     paragraphs: [
-      'You can use Thinkix without an account. Your boards and chats stay in your browser unless you share a board, sync your boards on Pro, connect an agent or ask the assistant for help.',
-      'We don’t sell your data or show ads. Last updated 30 December 2026.',
+      'You can use Thinkix without an account. Your boards and chats stay in your browser unless you share a board, sync your boards on Pro, connect an app or an agent, or ask the assistant for help.',
+      'We don’t sell your data or show ads. Last updated 31 December 2026.',
     ],
   },
   {
@@ -15,7 +15,7 @@ export const PRIVACY_TEXT = [
   {
     heading: 'When you sync your boards',
     paragraphs: [
-      'On Pro you can turn on sync. Your boards, with their names and pictures, are then also stored in our Neon database, so they open on every device you sign in to. Comments, chats and templates stay in your browser.',
+      'On Pro you can turn on sync. Your boards, with their names and pictures, are then also stored in our database, so they open on every device you sign in to. Comments, chats and templates stay in your browser.',
       'When you delete a synced board while signed in, we delete our copy as soon as you are online. We keep only its number and the date, so your other devices delete it too. An agent’s last change to it goes within 24 hours.',
       'If Pro ends, sync stops. Our copies stay until you delete the boards or your account.',
     ],
@@ -51,6 +51,15 @@ export const PRIVACY_TEXT = [
       'We hold a copy of each reply for about five minutes after it ends, so a reload doesn’t lose it. We don’t store what you wrote.',
       'On Pro, your account name and rough city go to Anthropic too, so replies can fit you. The city is worked out from your network address, and we don’t store it.',
       'If you dictate, your browser turns speech into text, and some browsers send the sound to their maker to do it. We never receive the sound.',
+    ],
+  },
+  {
+    heading: 'When you connect an app',
+    paragraphs: [
+      'You can connect GitHub, Linear and Notion, and choose whether the assistant may only read, or also write. On GitHub you also choose which repositories. You agree on the app’s own site, and we never see your password. The app gives us a key. We encrypt it and keep it in our database. We delete it when you disconnect, when you delete your account, or when you haven’t used the app for 14 days.',
+      'When any of those happens, we also ask the app to end the login.',
+      'If you choose “Always allow” for an action, the assistant does it without asking first, on shared boards too. We remember that choice until you turn it off or the key is deleted.',
+      'The assistant uses the app only when your question needs it. What it reads passes through our server to your browser, and goes to Anthropic with the rest of the chat. We don’t store it. On a shared board, everyone there can see what the assistant draws from it.',
     ],
   },
   {
@@ -111,7 +120,7 @@ export const SUBPROCESSORS = [
   { name: 'Anthropic', gets: 'Messages and board content you send to the assistant, and on Pro your name and rough city', policy: 'https://www.anthropic.com/legal/privacy' },
   { name: 'Exa', gets: 'Web searches the assistant makes', policy: 'https://exa.ai/privacy-policy' },
   { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
-  { name: 'Neon', gets: 'Accounts, synced boards, connected agents and the boards they can use, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
+  { name: 'Neon', gets: 'Accounts, synced boards, encrypted keys of connected apps, connected agents and the boards they can use, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
   { name: 'PostHog', gets: 'Which tools are used, page speed and errors', policy: 'https://posthog.com/privacy' },
   { name: 'Stripe', gets: 'Your email address and payments for Pro', policy: 'https://stripe.com/privacy' },
   { name: 'Upstash', gets: 'Short-lived replies, usage counts, and an agent’s last change to a board for 24 hours', policy: 'https://upstash.com/trust/privacy.pdf' },

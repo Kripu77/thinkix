@@ -5,10 +5,20 @@ export const describeDraw = (opening: string) => `${opening}
 
 ${LANGUAGE_GUIDE}`;
 
+const SOURCES = `Sources: a drawing of anything read from a connected app always says where it came from. Put {@id} at the very end of the line, after any other braces. cat connectors/<app> shows what the id looks like.
+- Boxes that are items there, like issues or pages: on each of them, as in
+  menu: Menu closes too early {orange} {@owner/repo#12}
+- A drawing of what one page, issue or file says: once, on its # title or centre topic, as in
+  # Login plan {@7814191c}
+- Your reply after it: each item it names, and the page it came from, as in
+  I’d start with [Menu closes too early](@owner/repo#12).`;
+
 const draw = {
-  description: describeDraw(
+  description: `${describeDraw(
     'Draw on the current board in the board language. Each line appears on the board as you write it, and the board does the layout, so never write positions.',
-  ),
+  )}
+
+${SOURCES}`,
   parameters: z.object({
     drawing: z.string().describe('The drawing in the board language, with real line breaks'),
   }),
@@ -65,6 +75,10 @@ Comments on a shared board:
   mv comments/<board-id>/<comment-id> comments/<board-id>/resolved/    resolve
   mv comments/<board-id>/resolved/<comment-id> comments/<board-id>/    reopen
 
+Apps the person connected, like GitHub, Linear and Notion. Act on one with use_connector:
+  ls connectors                  list the apps
+  cat connectors/<app>[/<tool>]  its tools with their main inputs, or one tool's full input
+
 Preferred usage:
 - use ls before modifying existing board content
 - use ls / before switching or deleting boards when uncertain
@@ -119,10 +133,28 @@ const ask = {
   }),
 };
 
+const use_connector = {
+  description:
+    'Use one tool of an app the person connected, like GitHub. First run cat connectors/<app> to see its tools, unless you already did. When the app still has to be connected, the chat shows a button for it. Then say so in a few words and stop. The chat asks the person before anything is written, so don’t ask first. Do say in a few words what you are about to change, by its name and not its id.',
+  parameters: z.object({
+    tool: z.string().max(200).describe('The app and its tool, like github/list_issues'),
+    input: z.record(z.string(), z.unknown()).describe('The inputs of that tool'),
+  }),
+};
+
+export type UseConnectorInput = z.infer<typeof use_connector.parameters>;
+
+export interface UseConnectorOutput {
+  text: string;
+  isError?: boolean;
+  needs?: 'connect' | 'connect-again' | 'write';
+  answer?: 'no' | 'not-here' | 'always';
+}
+
 export type AskInput = z.infer<typeof ask.parameters>;
 
 export interface AskOutput {
   answers: string[][];
 }
 
-export const toolSchemas = { draw, run, web_search, ask } as const;
+export const toolSchemas = { draw, run, web_search, ask, use_connector } as const;

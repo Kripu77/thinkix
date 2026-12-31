@@ -10,6 +10,7 @@ import {
 } from '@thinkix/ui';
 import { SPONSORS_URL } from '@/shared/constants';
 import { signOut, useAccountStore, useSession } from '../account-store';
+import { useReadyConnectors } from '@/features/connectors/ready-connectors';
 import { useSyncStore } from '@/features/sync/sync-store';
 import { useSyncing } from '@/features/sync/use-syncing';
 import { SupporterBadge } from './SupporterBadge';
@@ -21,6 +22,7 @@ const handleSignOut = () =>
 
 export function AccountMenuItems() {
   const session = useSession();
+  const hasConnectors = useReadyConnectors().length > 0;
   const hasSyncedBoards = useSyncing().ownMarks.some(({ isDeleted }) => !isDeleted);
   const openSignIn = useAccountStore((state) => state.openSignIn);
   const startSignOut = () => {
@@ -57,6 +59,13 @@ export function AccountMenuItems() {
             Pricing
           </Link>
         </DropdownMenuItem>
+        {hasConnectors && (
+          <DropdownMenuItem asChild>
+            <Link href={`/connectors${location.search}`} prefetch={false}>
+              Connectors
+            </Link>
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem asChild>
           <a href={SPONSORS_URL} rel="noreferrer" target="_blank">
             Support Thinkix

@@ -5,7 +5,7 @@ import * as Y from 'yjs';
 import type { Person, SignedIn } from '../allowance';
 import { connectSyncDatabase } from '../db/client';
 import { boards } from '../db/sync-schema';
-import { Refusal } from './refusal';
+import { Refusal } from '../refusal';
 
 export const MAX_BOARD_BYTES = 4_000_000;
 const MAX_BOARDS_AND_MARKERS = 5000;

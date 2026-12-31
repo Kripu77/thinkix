@@ -30,8 +30,8 @@ type Direction = GraphBlock['direction'];
 
 const LABEL_ROOM: Size = { width: 24, height: 8 };
 const MIN_STEP = 12;
-const GROUP_HEADER = 48;
-const GROUP_PADDING = 24;
+export const GROUP_HEADER = 48;
+export const GROUP_PADDING = 24;
 const TITLE_MARGIN = 8;
 export const GROUP_INSET = 16;
 
@@ -274,7 +274,7 @@ export async function layoutGraph(
       ...(label && { labelAt: [left + label.x! + label.width! / 2, top + label.y! + label.height! / 2] }),
     });
   }
-  return { rects, routes, height };
+  return { rects, routes, width, height };
 }
 
 export function joinOutlines(points: Point[], source: PlaitGeometry, target: PlaitGeometry): Point[] {

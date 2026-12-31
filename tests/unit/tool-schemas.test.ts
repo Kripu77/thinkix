@@ -10,7 +10,7 @@ describe('tool-schemas', () => {
     const parser = new DrawingParser();
     parser.read(example, true);
 
-    expect(parser.blocks.map(({ kind }) => kind)).toEqual(['title', 'flow', 'sequence', 'mind', 'notes']);
+    expect(parser.blocks.map(({ kind }) => kind)).toEqual(['title', 'flow', 'sequence', 'mind', 'notes', 'frame', 'flow', 'frame', 'flow']);
     expect(Object.fromEntries((parser.blocks[1] as GraphBlock).nodes).db.fields).toHaveLength(2);
     expect((parser.blocks[1] as GraphBlock).nodes.get('web')).toMatchObject({ label: 'Web app', detail: 'Next.js', icon: 'desktop' });
     for (const word of [...NODE_SHAPES, ...ICONS, ...Object.keys(STICKY_COLORS)]) {

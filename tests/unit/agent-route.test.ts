@@ -92,7 +92,7 @@ describe('/api/agent', () => {
       context_management: { edits: [{ type: 'compact_20260112', trigger: { type: 'input_tokens', value: 270_300 } }] },
     });
     expect(body.temperature).toBeUndefined();
-    expect(body.tools.map(({ name }: { name: string }) => name)).toEqual(['draw', 'run', 'web_search', 'ask']);
+    expect(body.tools.map(({ name }: { name: string }) => name)).toEqual(['draw', 'run', 'web_search', 'ask', 'use_connector']);
     expect(stream).toContain('Check ANTHROPIC_API_KEY');
     expect(stream).not.toContain(KEY);
   });

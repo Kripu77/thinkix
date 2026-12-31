@@ -57,13 +57,15 @@ function craftSlowUpdate(items: number): Uint8Array {
 
 const getBoardId = vi.fn<() => string>();
 
-function call(handler: typeof GET, { body, as }: { body?: Uint8Array; as?: string } = {}) {
+function call(handler: typeof GET, { body, as, from }: { body?: Uint8Array; as?: string; from?: string } = {}) {
   const account = as ?? (session.person as Pro).userId;
   const request = new Request('http://localhost/api/sync', {
     method: body ? 'POST' : 'GET',
     headers: { 'x-thinkix-account': account },
     body: body as BodyInit,
   });
+  request.headers.set('host', 'localhost');
+  if (from) request.headers.set('origin', from);
   return handler(request, { params: Promise.resolve({ id: getBoardId() }) });
 }
 
@@ -150,6 +152,14 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('board sync', () => {
     expect((await call(GET, { as: randomUUID() })).status).toBe(401);
     session.person = { plan: 'guest', id: 'visitor' };
     expect((await call(GET, { as: 'visitor' })).status).toBe(401);
+  });
+
+  it('refuses a request sent from another site', async () => {
+    await send(draw({ note: 'a' }));
+    for (const from of ['https://evil.example', 'http://localhost.evil.example', 'null']) {
+      expect((await call(DELETE, { from })).status).toBe(403);
+    }
+    expect((await call(DELETE, { from: 'http://localhost' })).status).toBe(204);
   });
 
   it('still opens and deletes boards after Pro ends, but saves nothing', async () => {

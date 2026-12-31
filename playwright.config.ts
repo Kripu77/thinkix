@@ -32,6 +32,14 @@ export default defineConfig({
     url: 'http://127.0.0.1:3100',
     reuseExistingServer: false,
     timeout: 300 * 1000,
-    env: { VISITOR_SECRET: 'only-for-the-end-to-end-test-server' },
+    env: {
+      VISITOR_SECRET: 'only-for-the-end-to-end-test-server',
+      CONNECTOR_KEYS: `1:${Buffer.alloc(32).toString('base64')}`,
+      CONNECTOR_GITHUB_ID: 'only-for-tests',
+      CONNECTOR_GITHUB_SECRET: 'only-for-tests',
+      CONNECTOR_GITHUB_SLUG: 'only-for-tests',
+      CONNECTOR_LINEAR_LOCAL_ID: 'only-for-tests',
+      CONNECTOR_NOTION_LOCAL_ID: 'only-for-tests',
+    },
   },
 });

@@ -5,7 +5,7 @@ import * as Y from 'yjs';
 import { findPerson } from '../auth/auth';
 import { connectDatabase } from '../db/client';
 import { isProOpen } from '../plan/is-pro-open';
-import { Refusal, type Reason } from '../sync/refusal';
+import { Refusal, type Reason } from '../refusal';
 import { exchangeBoard, listBoards, readBoard, type Pro } from '../sync/store';
 import { formatTime } from './names';
 import { hash, type Place } from './place';

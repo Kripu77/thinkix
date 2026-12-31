@@ -5,12 +5,15 @@ import { createBoard, getSelectedElements, PlaitBoard } from '@plait/core';
 import { MindElement } from '@plait/mind';
 import { useBoard } from '@plait-board/react-board';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
+import { ReadyConnectorsProvider } from '@/features/connectors/ready-connectors';
 import { usePresentStore } from '@/features/present/present-store';
 import { AppMenu } from '@/features/toolbar/components/AppMenu';
 import { useCommandKeys } from '@/features/toolbar/components/use-command-keys';
 import { MAIN_GROUPS, useCommands } from '@/features/toolbar/components/use-commands';
 
 const switchBoard = vi.hoisted(() => vi.fn());
+const push = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/features/board/hooks/use-board-state', () => ({ useBoardState: vi.fn() }));
 vi.mock('@/features/storage', () => {
   const boards = Array.from({ length: 11 }, (_, index) => ({ id: `${index + 1}`, name: `Plan ${index + 1}` }));
@@ -55,7 +58,7 @@ describe('command keys', () => {
       const commands = useCommands({ ...menu, startSharing: ran, changeNickname: ran, stopSharing: ran });
       useCommandKeys(commands.map((command) => ({ ...command, run: () => ran(command.id) })));
       return commands;
-    });
+    }, { wrapper: ({ children }) => <ReadyConnectorsProvider ready={['github']}>{children}</ReadyConnectorsProvider> });
     return result.current;
   }
 
@@ -67,6 +70,14 @@ describe('command keys', () => {
     }
     const withoutKeys = commands.filter(({ group, keys }) => !keys && MAIN_GROUPS.some((name) => name === group));
     expect(withoutKeys).toEqual([]);
+  });
+
+  it('offers connectors only when an app is ready', () => {
+    listCommands().find(({ id }) => id === 'connectors')?.run();
+    expect(push).toHaveBeenCalledWith('/connectors');
+
+    const { result } = renderHook(() => useCommands(menu));
+    expect(result.current.map(({ id }) => id)).not.toContain('connectors');
   });
 
   // Plait, the browser and macOS answer these.

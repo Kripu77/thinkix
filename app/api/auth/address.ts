@@ -1,4 +1,4 @@
-const readBareAddress = (): URL | undefined => {
+export const readBareAddress = (): URL | undefined => {
   const { origin } = new URL(process.env.BETTER_AUTH_URL!);
   return origin.includes('://www.') ? new URL(origin.replace('://www.', '://')) : undefined;
 };
