@@ -187,6 +187,21 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('connected apps', () => {
     });
   });
 
+  it('connects from the address without www, and goes back to it', async () => {
+    const [www, bare] = ['https://www.thinkix.test', 'https://thinkix.test'];
+    vi.stubEnv('BETTER_AUTH_URL', www);
+    const start = ask('POST', { access: 'read', path: '/' });
+    start.headers.set('origin', bare);
+    start.headers.set('host', 'thinkix.test');
+    const response = await LOGIN(start, github);
+    vi.stubEnv('BETTER_AUTH_URL', SITE);
+
+    const kept = response.headers.get('set-cookie')!;
+    const state = new URL((await response.json()).url).searchParams.get('state')!;
+    expect(kept).toContain('Domain=thinkix.test');
+    expect((await comeBack({ cookie: kept.split(';')[0], state })).href).toBe(`${bare}/?connected=github`);
+  });
+
   it('saves nothing when the way back does not match the login that started', async () => {
     const wrong: [string, () => Promise<{ cookie: string } & Record<string, string>>][] = [
       ['state', async () => ({ ...(await startLogin()), state: 'other' })],
