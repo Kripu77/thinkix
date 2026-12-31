@@ -84,7 +84,51 @@ it('makes words smaller until they fit, and says so', async () => {
   const { elements, changes } = await convertItems({ ...box, height: 30 }, { ...label, text: 'Several words here', originalText: 'Several words here' });
   const { text, points } = elements[0];
   expect(measure(text as ParagraphElement, 84).height).toBeLessThanOrEqual(RectangleClient.getRectangleByPoints(points!).height * 1.2);
-  expect(changes).toEqual(['1 text is now smaller, so it fits']);
+  expect(changes).toEqual(['1 text is now smaller']);
+});
+
+it('fades default ink the way the board does, so it still turns light on a dark board', async () => {
+  const { elements } = await convertItems({ ...box, opacity: 40 }, { ...label, opacity: 40, strokeColor: '#1e1e1e' });
+  expect(elements[0]).toMatchObject({ strokeColor: 'rgba(0, 0, 0, 0.4)', text: { children: [{ color: 'rgba(0, 0, 0, 0.4)' }] } });
+});
+
+it('reads the way older files were written', async () => {
+  const { elements, changes } = await convertItems(
+    { ...box, strokeSharpness: 'round', angle: null, groupIds: null, locked: null },
+    { ...label, containerId: null, fontSize: undefined, font: '36px Virgil' },
+    { ...arrow, type: 'draw' },
+    arrow,
+  );
+  expect(elements.map(({ shape }) => shape)).toEqual(['roundRectangle', 'text', 'straight', 'straight']);
+  expect(elements[1].text.children[0]['font-size']).toBe('36');
+  expect(elements.slice(2).map(({ target }) => target.marker)).toEqual(['none', 'open-triangle']);
+  expect(changes).toEqual([]);
+});
+
+it('counts what it cannot draw and keeps the rest', async () => {
+  const loop = { ...arrow, id: 'loop', type: 'line', points: [[0, 0], [50, 0], [50, 50], [0, 0]] };
+  const { elements, changes } = await convertItems(
+    { ...box, height: 0 },
+    { ...arrow, points: [[0, 0]] },
+    { ...box, id: 'frame', type: 'frame' },
+    { ...box, id: 'frame', type: 'frame' },
+    loop,
+    { ...label, containerId: 'loop' },
+  );
+  expect(elements.map(({ type }) => type)).toEqual(['frame', 'vector-line', 'geometry']);
+  expect(changes).toEqual(['3 items could not be drawn, so they were left out']);
+});
+
+it('names a font, corners and fading it cannot keep', async () => {
+  const video = { ...box, id: 'video', type: 'embeddable', link: 'https://youtu.be/abcdefghijk', opacity: 20 };
+  const picture = { ...box, id: 'picture', type: 'image', fileId: 'dot', roundness: { type: 3 } };
+  const files = { dot: { dataURL: 'data:image/png;base64,AAAA' }, bad: null };
+  const { changes } = await convertExcalidraw({ elements: [{ ...label, fontFamily: 7 }, video, picture], files, appState: null }, measure);
+  expect(changes).toEqual([
+    '1 faded video is now solid',
+    '1 picture now has square corners',
+    '1 text is now in a plainer font',
+  ]);
 });
 
 it('leaves out deleted items and names what it could not bring along', async () => {

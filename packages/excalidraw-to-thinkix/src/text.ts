@@ -1,7 +1,7 @@
 import { Alignment, type CustomText, type ParagraphElement } from '@plait/common';
 import { RectangleClient, rotatePoints, type PlaitElement } from '@plait/core';
 import { BasicShapes, createGeometryElement } from '@plait/draw';
-import { richText } from '@thinkix/board-tools/elements/builders';
+import { INK, richText } from '@thinkix/board-tools/elements/builders';
 import { CODE_FONT, HANDDRAWN_FONT } from '@thinkix/shared';
 import type { Changes } from './changes';
 import { DEFAULT_INK, fade, hasFill } from './style';
@@ -10,6 +10,7 @@ import type { BoxItem, Item, TextItem } from './schema';
 export type Measure = (text: ParagraphElement, width?: number) => { width: number; height: number };
 
 const FONTS: Record<number, string> = { 1: HANDDRAWN_FONT, 5: HANDDRAWN_FONT, 3: CODE_FONT, 8: CODE_FONT };
+const PLAIN_FONTS = [2, 6, 9, 10];
 const INSET = 4;
 const SMALLEST_FONT = 6;
 // Our lines are taller than theirs by this share of the font size.
@@ -21,7 +22,12 @@ const BOXES = {
   diamond: { widthShare: 1 / 2, holds: (width: number, height: number) => width + height <= 1 },
 };
 
-export function getWords({ text, originalText }: TextItem): string {
+export function losesFont(item: Item): boolean {
+  if (item.type !== 'text' || !item.fontFamily) return false;
+  return !FONTS[item.fontFamily] && !PLAIN_FONTS.includes(item.fontFamily);
+}
+
+export function getOriginalWords({ text, originalText }: TextItem): string {
   return originalText ?? text;
 }
 
@@ -40,8 +46,8 @@ export function createText(item: TextItem, words: string, size = Math.round(item
 
 export function getTextColor(item: TextItem, container?: Item): string | undefined {
   const isOnPaint = container && hasFill(container) && container.fillStyle === 'solid' && container.backgroundColor !== '#ffffff';
-  if (item.strokeColor === DEFAULT_INK && item.opacity === 100 && !isOnPaint) return undefined;
-  return fade(item.strokeColor, item.opacity);
+  if (item.strokeColor !== DEFAULT_INK || isOnPaint) return fade(item.strokeColor, item.opacity);
+  return item.opacity === 100 ? undefined : fade(INK, item.opacity);
 }
 
 function getFittingSize(item: TextItem, box: BoxItem, measure: Measure): number {
@@ -51,7 +57,7 @@ function getFittingSize(item: TextItem, box: BoxItem, measure: Measure): number 
 
   const fits = (size: number) => {
     if (measure(createText(item, longestWords, size)).width > room) return false;
-    const { width, height } = measure(createText(item, getWords(item), size), room);
+    const { width, height } = measure(createText(item, getOriginalWords(item), size), room);
     return holds(width / box.width, (height - size * LINE_SLACK) / box.height);
   };
   const shrink = (size: number): number => (size <= SMALLEST_FONT || fits(size) ? size : shrink(Math.floor(size * 0.95)));
@@ -62,12 +68,12 @@ export function createShapeText(item: TextItem, box: BoxItem, measure: Measure, 
   const size = getFittingSize(item, box, measure);
   if (size < Math.round(item.fontSize)) changes.add('smaller');
   if (item.verticalAlign !== 'middle') changes.add('centred');
-  return createText(item, getWords(item), size, getTextColor(item, box));
+  return createText(item, getOriginalWords(item), size, getTextColor(item, box));
 }
 
 export function createFreeText(item: TextItem, measure: Measure): PlaitElement {
   const isAutoSized = item.autoResize;
-  const text = createText(item, isAutoSized ? item.text : getWords(item), undefined, getTextColor(item));
+  const text = createText(item, isAutoSized ? item.text : getOriginalWords(item), undefined, getTextColor(item));
   const measured = measure(text, isAutoSized ? undefined : item.width);
   const width = isAutoSized ? measured.width : item.width;
   const spare = item.width - width;

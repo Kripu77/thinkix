@@ -10,7 +10,7 @@ import { createInk, createLine } from './lines';
 import { createPicture } from './pictures';
 import { isBox, isFrameItem, isLine, readDrawing, type BoxItem, type EmbedItem, type Item, type LineItem, type TextItem } from './schema';
 import { getFill, getStroke, hasFill } from './style';
-import { createFreeText, createShapeText, createText, getAlignment, getTextColor, getWords, type Measure } from './text';
+import { createFreeText, createShapeText, createText, getAlignment, getTextColor, getOriginalWords, losesFont, type Measure } from './text';
 
 export type { Measure } from './text';
 
@@ -22,7 +22,7 @@ export interface Drawing {
 const getCorners = (item: Item): [Point, Point] => RectangleClient.getPoints(item);
 
 function getLabels(items: Item[]): Map<string, TextItem> {
-  const holders = new Set(items.filter((item) => isBox(item) || isLine(item)).map(({ id }) => id));
+  const holders = new Set(items.filter((item) => isBox(item) || item.type === 'arrow').map(({ id }) => id));
   const labels = new Map<string, TextItem>();
   for (const item of items) {
     if (item.type !== 'text' || !item.containerId || !holders.has(item.containerId)) continue;
@@ -48,7 +48,7 @@ function createBox(item: BoxItem, label: TextItem | undefined, measure: Measure,
   if (item.type === 'stickynote') {
     if (item.created) changes.add('date');
     const note = createStickyNoteElement({ points: getCorners(item) });
-    const text = label ? createText(label, getWords(label), undefined, getTextColor(label, item)) : note.text;
+    const text = label ? createText(label, getOriginalWords(label), undefined, getTextColor(label, item)) : note.text;
     return { ...note, text, fill: getFill(item), angle: item.angle };
   }
 
@@ -65,8 +65,9 @@ function createBox(item: BoxItem, label: TextItem | undefined, measure: Measure,
 function createEmbed(item: EmbedItem, url: string | null, changes: Changes): PlaitElement {
   const video = url && readVideo(url);
   const points = getCorners(item);
+  if (video && item.opacity < 100) changes.add('solid');
   if (video) return { id: idCreator(), type: 'image', angle: item.angle, points, ...getPicture(video) };
-  changes.add('embed');
+  if (url) changes.add('embed');
   const style = { ...getStroke(item), fill: getFill(item) };
   const text = url ? createLinkText(url) : '';
   return { ...createGeometryElement(BasicShapes.roundRectangle, points, text as never, style), angle: item.angle };
@@ -113,7 +114,7 @@ function createFrames(items: Item[]): Map<string, PlaitElement> {
 }
 
 export async function convertExcalidraw(data: unknown, measure: Measure): Promise<Drawing> {
-  const { items, pictures, background, unknownCount } = readDrawing(data);
+  const { items, pictures, background, brokenCount, unknownCount } = readDrawing(data);
   const changes = new Changes();
   const labels = getLabels(items);
   const frames = createFrames(items);
@@ -138,6 +139,7 @@ export async function convertExcalidraw(data: unknown, measure: Measure): Promis
     if (item.type !== 'image') return null;
     const picture = await createPicture(item, pictures);
     if (!picture) changes.add('picture');
+    if (picture && item.roundness) changes.add('square');
     return picture;
   };
 
@@ -161,6 +163,8 @@ export async function convertExcalidraw(data: unknown, measure: Measure): Promis
     [startBinding, endBinding].some((binding) => binding && frames.has(binding.elementId));
   changes.add('loose', items.filter((item) => isLine(item) && isFrameBound(item)).length);
   changes.add('clipped', countClipped(elements, [...frames.values()]));
+  changes.add('font', items.filter(losesFont).length);
+  changes.add('broken', brokenCount + items.filter(isFrameItem).length - frames.size);
   changes.add('unknown', unknownCount);
   if (background && background !== 'transparent' && background !== '#ffffff') changes.add('background');
   return { elements: [...frames.values(), ...elements, ...groups.values()], changes: changes.list() };

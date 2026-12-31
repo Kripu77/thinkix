@@ -8,7 +8,7 @@ import {
   type PlaitGeometry,
 } from '@plait/draw';
 import { attach, line } from '@thinkix/board-tools/elements/builders';
-import { createScribbleElement } from '@thinkix/board-tools/elements/scribble';
+import { ScribbleElement, createScribbleElement } from '@thinkix/board-tools/elements/scribble';
 import type { Changes } from './changes';
 import type { InkItem, LineItem, TextItem } from './schema';
 import { getFill, getStroke, hasFill } from './style';
@@ -64,7 +64,7 @@ function connect(
   shapes: Map<string, PlaitElement>,
 ): ArrowLineHandle {
   const shape = binding && (shapes.get(binding.elementId) as PlaitGeometry | undefined);
-  if (!shape) return { marker };
+  if (!shape || ScribbleElement.isScribble(shape)) return { marker };
   const { x, y, width, height } = RectangleClient.getRectangleByPoints(shape.points);
   const upright = rotatePoints(end, RectangleClient.getCenterPoint({ x, y, width, height }), -(shape.angle ?? 0));
   if (binding.mode !== 'inside') return attach(shape, upright, marker);

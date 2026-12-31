@@ -3,7 +3,8 @@ const CHANGES = {
   arrowhead: ['arrowhead is now a plain one', 'arrowheads are now plain ones'],
   corner: ['rounded diamond now has sharp corners', 'rounded diamonds now have sharp corners'],
   centred: ['text at the top or bottom of its shape is now in the middle', 'texts at the top or bottom of their shapes are now in the middle'],
-  smaller: ['text is now smaller, so it fits', 'texts are now smaller, so they fit'],
+  smaller: ['text is now smaller', 'texts are now smaller'],
+  font: ['text is now in a plainer font', 'texts are now in a plainer font'],
   pen: ['pen stroke now has one width', 'pen strokes now have one width'],
   locked: ['locked item can now be moved', 'locked items can now be moved'],
   loose: ['line is no longer attached to a frame', 'lines are no longer attached to a frame'],
@@ -12,7 +13,10 @@ const CHANGES = {
   embed: ['web page is now a link', 'web pages are now links'],
   link: ['link could not be kept', 'links could not be kept'],
   picture: ['picture could not be added', 'pictures could not be added'],
+  square: ['picture now has square corners', 'pictures now have square corners'],
+  solid: ['faded video is now solid', 'faded videos are now solid'],
   background: ['background colour was left out', 'background colours were left out'],
+  broken: ['item could not be drawn, so it was left out', 'items could not be drawn, so they were left out'],
   unknown: ['item is a kind we do not know, so it was left out', 'items are a kind we do not know, so they were left out'],
 };
 
