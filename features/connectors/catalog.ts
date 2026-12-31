@@ -455,7 +455,7 @@ export const CATALOG: Connector[] = [
     tools: [
       {
         name: 'searchJiraIssuesUsingJql',
-        input: '…',
+        input: 'cloudId, jql, maxResults?, view?=compact|evidence|full, nextPageToken?, …',
         title: 'Search issues',
         done: 'Searched issues',
         access: 'read',
@@ -463,7 +463,7 @@ export const CATALOG: Connector[] = [
       },
       {
         name: 'getJiraIssue',
-        input: '…',
+        input: 'cloudId, issueIdOrKey, view?=compact|evidence|full, …',
         title: 'Open an issue',
         done: 'Opened an issue',
         access: 'read',
@@ -471,7 +471,7 @@ export const CATALOG: Connector[] = [
       },
       {
         name: 'getAccessibleAtlassianResources',
-        input: '…',
+        input: '',
         title: 'See your site',
         done: 'Checked your site',
         access: 'read',
@@ -508,7 +508,7 @@ export const CATALOG: Connector[] = [
       },
       {
         name: 'getAccessibleAtlassianResources',
-        input: '…',
+        input: '',
         title: 'See your site',
         done: 'Checked your site',
         access: 'read',

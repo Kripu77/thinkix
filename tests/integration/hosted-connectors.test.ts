@@ -179,8 +179,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('apps that hold their own login'
   });
 
   it.each([
-    ['jira', 'searchJiraIssuesUsingJql', 'https://auth.atlassian.com/oauth/revoke', /^offline_access read:me read:jira\S+ search:jira\S+$/],
-    ['confluence', 'searchConfluence', 'https://auth.atlassian.com/oauth/revoke', /^offline_access read:me read:confluence\S+ search:confluence\S+$/],
+    ['jira', 'searchJiraIssuesUsingJql', 'https://auth.atlassian.com/oauth/revoke', /^offline_access read:account read:jira\S+ search:jira\S+$/],
+    ['confluence', 'searchConfluence', 'https://auth.atlassian.com/oauth/revoke', /^offline_access read:account read:confluence\S+ search:confluence\S+$/],
     ['granola', 'search_meetings', 'https://mcp-auth.granola.ai/oauth2/revoke', /^offline_access$/],
     ['posthog', 'insights-list', 'https://oauth.posthog.com/oauth/revoke/', /^(\w+:read ?)+$/],
   ])('%s can only read, and is told to end the login', async (id, tool, endUrl, scope) => {
