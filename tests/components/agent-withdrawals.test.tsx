@@ -21,7 +21,7 @@ it('takes a deleted board away from agents, and tries again after a failure', as
 
   fetchMock.mockRejectedValueOnce(new Error('offline'));
   render(
-    <AgentsOpenProvider isOpen>
+    <AgentsOpenProvider mcpAddress="http://localhost:3000/api/mcp">
       <AgentsDialog onShare={vi.fn()} roomId={null} />
     </AgentsOpenProvider>,
   );
