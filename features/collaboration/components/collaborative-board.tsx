@@ -118,8 +118,8 @@ function DelayedOfflineWarning() {
 }
 
 function JoiningRoom({ onLeave }: { onLeave: () => void }) {
-  return (
-    <div className="relative grid h-full place-items-center bg-background text-foreground">
+  return createPortal(
+    <div className="fixed inset-0 z-50 grid place-items-center bg-background text-foreground">
       <LoadingLogo />
       {useHasWaited() && (
         <div className="absolute inset-x-0 top-1/2 mt-16 grid justify-items-center gap-3 text-sm" role="status">
@@ -127,7 +127,8 @@ function JoiningRoom({ onLeave }: { onLeave: () => void }) {
           <Button onClick={onLeave} variant="outline">Leave</Button>
         </div>
       )}
-    </div>
+    </div>,
+    document.body,
   );
 }
 
