@@ -25,16 +25,11 @@ function sync(element: Fields, theme: BoardThemeMode) {
 }
 
 describe('syncElementsForBoardTheme', () => {
-  it('turns faded default ink light on a dark board and back again', () => {
-    const faded = { type: 'geometry', shape: 'rectangle', strokeColor: 'rgba(0, 0, 0, 0.4)' };
-    const dark = sync(faded, 'dark');
-    expect(dark.strokeColor).toBe('rgba(229, 231, 235, 0.4)');
-    expect(sync(dark, 'default').strokeColor).toBe('rgba(0, 0, 0, 0.4)');
-  });
-
   it.each<[string, Fields, BoardThemeMode, Fields]>([
     ['default ink on a dark board', shape({ strokeColor: '#000' }, 'rgb(0, 0, 0)'), 'dark', { strokeColor: '#e5e7eb', text: { children: [{ color: '#f8fafc' }] } }],
     ['default ink back on a light board', shape({ strokeColor: '#e5e7eb' }, '#f8fafc'), 'default', { strokeColor: '#000000', text: { children: [{ color: '#000000' }] } }],
+    ['faded default ink on a dark board', shape({ strokeColor: 'rgba(0, 0, 0, 0.4)' }, 'rgba(0, 0, 0, 0.4)'), 'dark', { strokeColor: 'rgba(229, 231, 235, 0.4)', text: { children: [{ color: 'rgba(248, 250, 252, 0.4)' }] } }],
+    ['faded default ink back on a light board', shape({ strokeColor: 'rgba(229, 231, 235, 0.4)' }, 'rgba(248, 250, 252, 0.4)'), 'default', { strokeColor: 'rgba(0, 0, 0, 0.4)', text: { children: [{ color: 'rgba(0, 0, 0, 0.4)' }] } }],
     ['a missing stroke', shape({ strokeColor: undefined }), 'starry', { strokeColor: '#e5e7eb' }],
     ['a default fill', shape({ fill: '#ECECFF' }), 'starry', { fill: '#1f3f60', text: { children: [{ color: '#f8fafc' }] } }],
     ['text on a custom light fill', shape({ fill: '#bbf7d0' }), 'dark', { fill: '#bbf7d0', text: { children: [{ color: '#000000' }] } }],
