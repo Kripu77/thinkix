@@ -10,6 +10,7 @@ import {
   STARRY_BOARD_FILLS,
   type BoardThemeMode,
   STICKY_SUBTYPE,
+  rgba,
 } from '@thinkix/shared';
 import { getThinkixMindRootFill, isThinkixMindRootFill } from './mind-theme';
 
@@ -126,16 +127,13 @@ export function resolveTextInkForFill(
 }
 
 function remapDefaultInk(color: string, theme: BoardThemeMode, kind: 'stroke' | 'text') {
-  const normalized = normalizeColorToken(color);
-  const lightValue = kind === 'stroke' ? LIGHT_BOARD_INK.stroke : LIGHT_BOARD_INK.text;
-  const darkValue = kind === 'stroke' ? DARK_BOARD_INK.stroke : DARK_BOARD_INK.text;
+  const rgb = parseRgb(color);
+  if (!rgb) return color;
+  const solid = normalizeColorToken(`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`);
+  if (solid !== LIGHT_BOARD_INK[kind] && solid !== DARK_BOARD_INK[kind]) return color;
+
   const target = getBoardInkColors(theme)[kind];
-
-  if (normalized === lightValue || normalized === darkValue) {
-    return target;
-  }
-
-  return color;
+  return rgb.a < 1 ? rgba(target, rgb.a) : target;
 }
 
 function remapDefaultFill(fill: string, theme: BoardThemeMode) {
