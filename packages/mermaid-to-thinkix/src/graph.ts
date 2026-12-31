@@ -11,6 +11,7 @@ import {
 import { FILLS, HAIRLINE, INK, OUTLINE, attach, group, line, positionOnLine, richText, shape, textBlock } from './elements';
 import { centerOf, measureShape, readLabel, readPath, toHexColor, type Label } from './measure';
 import type { GraphData, GraphEdge, GraphNode, RenderedDiagram } from './render';
+import { growToFit } from './fit';
 import type { MermaidToBoardResult } from './index';
 
 const SHAPES: Record<string, GeometryShapes> = {
@@ -202,13 +203,14 @@ function readEdgePath(svg: SVGSVGElement, edge: GraphEdge): { points: Point[]; c
   return { points: [...pieces[0].slice(0, -1), ...pieces[1].slice(0, -1), ...pieces[2]], curved: true };
 }
 
-export function convertGraph({ svg, type }: RenderedDiagram, graph: GraphData): MermaidToBoardResult {
+export function convertGraph({ svg, type }: RenderedDiagram, graph: GraphData): MermaidToBoardResult & { growth: number } {
   const warnings: string[] = [];
   const clusters: PlaitElement[] = [];
   const nodes: PlaitElement[] = [];
   const edges: PlaitElement[] = [];
   const groups = new Map<string, PlaitGroup>();
   const nodeGroups: PlaitGroup[] = [];
+  const growths: number[] = [];
   const anchors = new Map<string, PlaitGeometry>();
   const parentOf = new Map(graph.nodes.map((node) => [node.id, node.parentId]));
 
@@ -244,13 +246,14 @@ export function convertGraph({ svg, type }: RenderedDiagram, graph: GraphData): 
       continue;
     }
     const parent = groups.get(node.parentId ?? '');
-    const { anchor, parts } = convertNode(svg, element, node, type);
+    const { anchor, parts, growth } = convertNode(svg, element, node, type);
     if (parts.length === 1) {
       if (parent) anchor.groupId = parent.id;
     } else {
       nodeGroups.push(group(parts, parent));
     }
     anchors.set(node.id, anchor);
+    growths.push(growth);
     nodes.push(...parts);
   }
 
@@ -276,6 +279,7 @@ export function convertGraph({ svg, type }: RenderedDiagram, graph: GraphData): 
   return {
     elements: [...clusters, ...edges.filter(isLine), ...nodes, ...edges.filter((e) => !isLine(e)), ...terminals, ...groups.values(), ...nodeGroups],
     warnings,
+    growth: Math.max(0, ...growths),
   };
 }
 
@@ -288,7 +292,7 @@ function convertNode(
   element: SVGGraphicsElement,
   node: GraphNode,
   diagramType: string,
-): { anchor: PlaitGeometry; parts: PlaitElement[] } {
+): { anchor: PlaitGeometry; parts: PlaitElement[]; growth: number } {
   const styles = parseStyles(node.cssCompiledStyles, node.cssStyles);
   const outline = element.querySelector<SVGGraphicsElement>(':scope > :not(.label, title)') ?? element;
   const rect = measureShape(svg, outline);
@@ -310,12 +314,15 @@ function convertNode(
 
   if (labels.length <= 1 && dividers.length === 0) {
     if (!RINGED_SHAPES.has(kind)) {
-      const anchor = shape(boardShape, rect, options, labels[0]);
-      return { anchor, parts: [anchor] };
+      const roomyRect = growToFit(boardShape, rect, labels[0]);
+      const anchor = shape(boardShape, roomyRect, options, labels[0]);
+      return { anchor, parts: [anchor], growth: roomyRect.width - rect.width };
     }
-    const anchor = shape(boardShape, rect, options);
-    const inner = shape(boardShape, inset(rect, 4), kind === 'stateEnd' ? { ...options, fill: INK } : options, labels[0]);
-    return { anchor, parts: [anchor, inner] };
+    const innerRect = growToFit(boardShape, inset(rect, 4), labels[0]);
+    const outerRect = inset(innerRect, -4);
+    const anchor = shape(boardShape, outerRect, options);
+    const inner = shape(boardShape, innerRect, kind === 'stateEnd' ? { ...options, fill: INK } : options, labels[0]);
+    return { anchor, parts: [anchor, inner], growth: outerRect.width - rect.width };
   }
 
   const anchor = shape(boardShape, rect, options);
@@ -329,7 +336,7 @@ function convertNode(
       ...(options.strokeColor ? { strokeColor: options.strokeColor } : {}),
     }),
   );
-  return { anchor, parts: [anchor, ...rules, ...labels.map(textBlock)] };
+  return { anchor, parts: [anchor, ...rules, ...labels.map(textBlock)], growth: 0 };
 }
 
 function convertEdge(

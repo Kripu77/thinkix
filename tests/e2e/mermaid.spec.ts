@@ -1,7 +1,16 @@
 import { expect, test, type Page } from '@playwright/test';
-import { elementCount, openAppMenu, openBoard } from './utils';
+import { elementCount, openAppMenu, openBoard, savedBoards } from './utils';
 
 const DIAGRAMS = ['Flowchart', 'Architecture', 'Sequence', 'Class', 'State', 'Entity relationship'];
+
+const NARROW_SHAPES = `flowchart LR
+  a((Circle notes)) --> b(((Ring notes))) --> c[/Slanted notes/] --> d{{Hexagon notes}}
+  e@{ shape: tri, label: "Triangle notes" } --> f@{ shape: flip-tri, label: "Flipped notes" } --> g@{ shape: h-cyl, label: "Disk notes" }`;
+
+const TEN_MESSAGES = `sequenceDiagram
+  autonumber 9
+  Ann->>Bob: Hello
+  Bob->>Ann: Hello back`;
 
 async function openMermaid(page: Page) {
   await openBoard(page);
@@ -10,6 +19,13 @@ async function openMermaid(page: Page) {
   await page.getByTestId('app-menu-import-mermaid').click();
   return page.getByRole('dialog');
 }
+
+const findBrokenLabels = (page: Page) =>
+  page.locator('.board-host-svg [data-slate-string]').evaluateAll((texts) =>
+    texts
+      .filter((text) => new Set([...text.getClientRects()].map(({ top }) => Math.round(top))).size > 1)
+      .map((text) => text.textContent),
+  );
 
 for (const name of DIAGRAMS) {
   test(`puts the ${name} example on the board as shapes whose text fits`, async ({ page }) => {
@@ -33,9 +49,35 @@ for (const name of DIAGRAMS) {
         .map((box) => box.textContent),
     );
     expect(overflowing).toEqual([]);
+    expect(await findBrokenLabels(page)).toEqual([]);
     expect(await page.locator('.board-host-svg img').count()).toBe(0);
   });
 }
+
+for (const [name, source, label] of [
+  ['a shape with little room', NARROW_SHAPES, 'Disk notes'],
+  ['a message number above nine', TEN_MESSAGES, '10'],
+]) {
+  test(`keeps the label of ${name} on one line`, async ({ page }) => {
+    const dialog = await openMermaid(page);
+    await dialog.getByRole('textbox', { name: 'Mermaid' }).fill(source);
+    await dialog.getByRole('button', { name: 'Insert on board' }).click();
+    await expect(page.locator('.board-host-svg').getByText(label, { exact: true })).toBeVisible();
+    expect(await findBrokenLabels(page)).toEqual([]);
+  });
+}
+
+test('keeps shapes with long labels apart', async ({ page }) => {
+  const dialog = await openMermaid(page);
+  await dialog
+    .getByRole('textbox', { name: 'Mermaid' })
+    .fill('flowchart TD\n  a[/A rather long label in here/]\n  b[/Another rather long label/]');
+  await dialog.getByRole('button', { name: 'Insert on board' }).click();
+  const readShapes = async () => (await savedBoards(page)).flatMap(({ elements }) => elements).map(({ points }) => points!);
+  await expect.poll(async () => (await readShapes()).length).toBe(2);
+  const [left, right] = (await readShapes()).sort((a, b) => a[0][0] - b[0][0]);
+  expect(right[0][0]).toBeGreaterThan(left[1][0]);
+});
 
 for (const type of ['block-beta', 'block']) {
   test(`puts a ${type} diagram on the board as a picture`, async ({ page }) => {

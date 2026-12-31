@@ -1,7 +1,7 @@
 import type { PlaitElement } from '@plait/core';
 import { image } from './elements';
 import { convertGraph } from './graph';
-import { withRenderedDiagram } from './render';
+import { NODE_GAP, withRenderedDiagram, type RenderedDiagram } from './render';
 import { convertSequence } from './sequence';
 
 export interface MermaidToBoardResult {
@@ -9,6 +9,7 @@ export interface MermaidToBoardResult {
   warnings: string[];
 }
 
+const SMALLEST_GAP = 10;
 const GRAPH_TYPES = /^(flowchart|state|class|er$|requirement)/;
 
 function convertToImage(svg: SVGSVGElement): MermaidToBoardResult {
@@ -21,10 +22,15 @@ function convertToImage(svg: SVGSVGElement): MermaidToBoardResult {
   };
 }
 
-export function parseMermaidToBoard(definition: string): Promise<MermaidToBoardResult> {
-  return withRenderedDiagram(definition, (diagram) => {
-    if (diagram.type === 'sequence') return convertSequence(diagram);
-    if (diagram.graph && GRAPH_TYPES.test(diagram.type)) return convertGraph(diagram, diagram.graph);
-    return convertToImage(diagram.svg);
-  });
+function convert(diagram: RenderedDiagram): MermaidToBoardResult & { growth?: number } {
+  if (diagram.type === 'sequence') return convertSequence(diagram);
+  if (diagram.graph && GRAPH_TYPES.test(diagram.type)) return convertGraph(diagram, diagram.graph);
+  return convertToImage(diagram.svg);
+}
+
+export async function parseMermaidToBoard(definition: string): Promise<MermaidToBoardResult> {
+  const { growth = 0, ...result } = await withRenderedDiagram(definition, convert);
+  if (NODE_GAP - growth >= SMALLEST_GAP) return result;
+  const { elements, warnings } = await withRenderedDiagram(definition, convert, NODE_GAP + growth);
+  return { elements, warnings };
 }

@@ -2,6 +2,7 @@ import type { Mermaid } from 'mermaid';
 import { DEFAULT_FONT_FAMILY } from '@plait/common';
 
 const FONT_SIZE = 14;
+export const NODE_GAP = 50;
 
 const CONFIG: Parameters<Mermaid['initialize']>[0] = {
   startOnLoad: false,
@@ -61,9 +62,10 @@ let renderCount = 0;
 export async function withRenderedDiagram<T>(
   definition: string,
   read: (diagram: RenderedDiagram) => T,
+  nodeGap = NODE_GAP,
 ): Promise<T> {
   const { default: mermaid } = await import('mermaid');
-  mermaid.initialize(CONFIG);
+  mermaid.initialize({ ...CONFIG, flowchart: { ...CONFIG.flowchart, nodeSpacing: nodeGap, rankSpacing: nodeGap } });
 
   const diagram = await mermaid.mermaidAPI.getDiagramFromText(definition);
   const { svg: markup } = await mermaid.render(`thinkix-mermaid-${++renderCount}`, definition);
