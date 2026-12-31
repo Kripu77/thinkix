@@ -8,6 +8,7 @@ import {
   type Point,
 } from '@plait/core';
 import { PlaitDrawElement, getArrowLineTextRectangle, type PlaitArrowLine } from '@plait/draw';
+import { FRAME_TYPE, insertFrame, type Frame } from '@thinkix/plait-utils';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { DrawingParser } from 'thinkix-dsl';
 import { layoutDrawing, type Links, type PlacedElement } from '@thinkix/board-tools/drawing/layout';
@@ -265,6 +266,11 @@ export class BoardDrawing {
 
   private insert({ isBackground, parentKey }: PlacedElement, element: PlaitElement): boolean {
     const { children } = this.board;
+    if (element.type === FRAME_TYPE) {
+      insertFrame(this.board, element as Frame);
+      this.firstIndex += 1;
+      return true;
+    }
     if (parentKey) {
       const parent = findElement(children, this.idOf(parentKey));
       if (parent) Transforms.insertNode(this.board, element, [...parent.path, parent.element.children?.length ?? 0]);

@@ -15,7 +15,7 @@ export function createDrawingId(callId: string, key: string): string {
 
 function getTitle({ blocks }: DrawingParser): string | undefined {
   for (const block of blocks) {
-    if (block.kind === 'title') return block.text;
+    if (block.kind === 'title' || block.kind === 'frame') return block.text;
     if (block.kind === 'mind') return block.topics[0]?.text;
   }
 }

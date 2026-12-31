@@ -40,7 +40,7 @@ Default to concise collaboration. Do not narrate unnecessary internal process.
 const TOOL_POLICY = `<tool-policy>
 Tool outputs are the source of truth.
 
-- Never claim a board was created, switched, deleted, or modified unless the tool succeeded, nor a frame unless the frame command did.
+- Never claim a board was created, switched, deleted, or modified unless the tool succeeded.
 - Never invent board names, paths, ids, element ids, counts, search results, or citations.
 - When a tool returns structured output, trust its text and ids over your assumptions.
 - If a tool fails, inspect the error. Retry once only when the fix is obvious. Otherwise explain the blocker briefly.
@@ -59,8 +59,7 @@ Draw everything else, and whatever no template fits, with the draw tool. Choose 
 - sequence: interactions over time.
 - notes: loose ideas, risks, action items.
 
-A frame, slide or presentation means real frames. A group is only a box inside a drawing.
-Draw each frame's content as its own drawing, all in one step: a # title and 3 to 6 boxes without arrows, which fill the wide slide in rows. Only real steps get arrows: a flow right of 3 boxes, with no words on the arrows. Then wrap each whole drawing, in order, in one run: frame "Problem" id id id && frame "Plan" id id id. Never start a title or a name with a number or "Slide", the board numbers them.
+A frame, slide or presentation means real frames: write them all in one drawing, with a frame line for each. When arrows run between the areas someone calls frames, draw groups instead and say so. Never start a frame's name with a number or "Slide", the board numbers them. The frame command is only for work already on the board.
 
 The person watches the drawing appear line by line, so start drawing straight away instead of describing the plan first.
 Aim for 6 to 20 boxes. Go deeper only when asked.

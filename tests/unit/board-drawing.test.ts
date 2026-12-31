@@ -8,7 +8,7 @@ import { runElk } from '@/features/agent/drawing/elk';
 import { findFaults } from '../__utils__/diagram-faults';
 import { DECISIONS, RIDE_SHARING } from '../__utils__/drawings';
 import { hasUnsafeUrl } from '@thinkix/shared';
-import { getLink, getText, getWords } from '@thinkix/plait-utils';
+import { getFrameRect, getLink, getText, getWords, isFrame, sortFrames } from '@thinkix/plait-utils';
 import { getElementText } from '@thinkix/board-tools/serializer';
 
 vi.mock('@/features/agent/drawing/elk', () => {
@@ -47,6 +47,28 @@ mind Launch
   - Product
 notes
   - Ship in March {yellow}
+`;
+
+const SLIDES = `frame Goals
+  flow
+    grow: Grow sales | Double the orders by June, in every country we sell to today {rocket}
+    care: Care
+    team: Build the team
+frame Plan
+# Plan
+flow right
+  a: Start with a long name that wraps
+  a -> b
+  b -> c
+  c -> d
+  d -> e
+  e -> f
+frame Ideas
+mind Launch
+  - Marketing
+    - Press kit
+frame Later
+flow
 `;
 
 function parse(text: string) {
@@ -187,7 +209,7 @@ notes
     expect(board.children).toEqual([]);
   });
 
-  it.each([DECISIONS, EVERYTHING, RIDE_SHARING])('ends the same when it is cut after any shape and read again', async (text) => {
+  it.each([DECISIONS, EVERYTHING, RIDE_SHARING, SLIDES])('ends the same when it is cut after any shape and read again', async (text) => {
     const describeOrder = () => board.children.map(({ id, type, shape }) => [id, type, shape]);
     await settle(new BoardDrawing(board, 'call').finish(text));
     const uncut = describeOrder();
@@ -260,6 +282,26 @@ notes
     expect(boxes.map(getElementText)).toEqual(names);
     expect(Math.max(...boxes.map(({ points }) => points![1][0]))).toBeLessThan(1100);
     expect(findFaults(board)).toEqual([]);
+  });
+
+  it('makes every frame a slide of one size, with its own things evenly on it', async () => {
+    await draw(SLIDES);
+    const frames = sortFrames(board.children);
+    const sizes = frames.map(({ points: [[x1, y1], [x2, y2]] }) => [x2 - x1, y2 - y1, y1]);
+    expect(frames.map(({ name }) => name)).toEqual(['Goals', 'Plan', 'Ideas', 'Later']);
+    expect(new Set(sizes.map(String)).size).toBe(1);
+    expect(sizes[0][0] / sizes[0][1]).toBeCloseTo(16 / 9, 1);
+
+    for (const frame of frames) {
+      const { x, y, width, height } = getFrameRect(frame);
+      const inside = board.children.filter(({ frameId }) => frameId === frame.id);
+      const corners = inside.flatMap(({ points = [] }) => points);
+      expect(corners.every(([cx, cy]) => cx > x && cx < x + width && cy > y && cy < y + height)).toBe(true);
+      expect(inside.filter((item) => getElementText(item) === frame.name)).toHaveLength(1);
+    }
+    const cards = board.children.filter(({ frameId, shape }) => frameId === frames[0].id && shape === 'roundRectangle');
+    expect(new Set(cards.map(({ points: [[x1, y1], [x2, y2]] = [] }) => `${x2 - x1}x${y2 - y1}`)).size).toBe(1);
+    expect(board.children.filter((item) => !isFrame(item) && !item.frameId)).toEqual([]);
   });
 
   it('survives groups that are empty, looping arrows and arrows to groups', async () => {
