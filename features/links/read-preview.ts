@@ -25,7 +25,7 @@ function getBacking(pixels: Uint8ClampedArray): string | null {
   return brightness > LIGHT ? 'black' : null;
 }
 
-async function drawIcon(icon: string): Promise<string | undefined> {
+export async function drawIcon(icon: string): Promise<string | undefined> {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = ICON_SIZE;
   const context = canvas.getContext('2d');

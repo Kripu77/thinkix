@@ -257,3 +257,30 @@ test('offers to change a read only app from the chat', async ({ page }) => {
   await expect(page.getByTestId('agent-message-list')).toContainText('GitHub was set to read only');
   expect(server.connections[0].access).toBe('write');
 });
+
+for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 780 }]) {
+  test(`shows where a drawing and a reply came from at ${viewport.width}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await signIn(page, [GITHUB]);
+    await answerWith(page, [
+      LIST_ISSUES,
+      call('draw', { drawing: 'flow\n  a: Menu closes {@Kripu77/thinkix#84}\n  b: Made up {@Kripu77/thinkix#999}' }),
+      say('Start with [the menu](@Kripu77/thinkix#84), not [this](@Kripu77/thinkix#999).'),
+    ]);
+    await openBoard(page);
+    await askAssistant(page);
+
+    const address = 'https://github.com/Kripu77/thinkix/issues/84';
+    const messages = page.getByTestId('agent-message-list');
+    await expect(messages.getByRole('link')).toHaveText(['the menu']);
+    await expect(messages.getByRole('link')).toHaveAttribute('href', address);
+    await expect(messages).toContainText('not this.');
+
+    const mark = page.locator('[data-link]');
+    await expect(mark).toHaveCount(1);
+    await expect(mark).toHaveCSS('background-image', /^url\("data:image\/png/);
+    await page.getByTestId('agent-toggle').click();
+    await mark.click();
+    await expect(page.getByRole('dialog', { name: 'Link' }).getByRole('link', { name: 'Open' })).toHaveAttribute('href', address);
+  });
+}

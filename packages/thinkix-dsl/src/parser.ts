@@ -20,6 +20,7 @@ const TITLE = /^#+\s+(.+)$/;
 const ARROW = /\s+(<-->|<->|-->|->|--)\s+/;
 const LABEL_START = /:(?=\s|$)/;
 const ATTRIBUTES = /^(.*?)\s*\{([a-z ,]+)\}$/;
+const SOURCE = /\s*\{@([^\s{}]*)\}/;
 const DETAIL = /\s+\|\s+/;
 const BULLET = /^[-*]\s+/;
 
@@ -28,7 +29,7 @@ const isIcon = (word: string): word is Icon => (ICONS as readonly string[]).incl
 const isColor = (word: string): word is Color => (COLORS as readonly string[]).includes(word);
 
 function readText(raw: string): string {
-  return raw.trim().replace(/^"(.*)"$/, '$1').replaceAll('\\n', '\n');
+  return raw.replace(SOURCE, '').trim().replace(/^"(.*)"$/, '$1').replaceAll('\\n', '\n');
 }
 
 interface Label {
@@ -36,19 +37,23 @@ interface Label {
   shape?: NodeShape;
   color?: Color;
   icon?: Icon;
+  source?: string;
 }
 
-function readLabel(raw: string): Label {
+function readLabel(marked: string): Label {
+  const source = SOURCE.exec(marked)?.[1] || undefined;
+  const raw = marked.replace(SOURCE, '');
   const [, body, list] = ATTRIBUTES.exec(raw.trim()) ?? [];
   const words = list?.split(/[\s,]+/).filter(Boolean) ?? [];
   const shape = words.find(isShape);
   const color = words.find(isColor);
   const icon = words.find(isIcon);
-  if (!shape && !color && !icon) return { text: readText(raw) };
-  return { text: readText(body), shape, color, icon };
+  if (!shape && !color && !icon) return { text: readText(raw), source };
+  return { text: readText(body), shape, color, icon, source };
 }
 
 export class DrawingParser {
+  readonly sources = new Set<string>();
   readonly blocks: Block[] = [];
   private position = 0;
   private lineCount = 0;
@@ -88,14 +93,24 @@ export class DrawingParser {
     const [, graph, direction] = GRAPH_HEADER.exec(text) ?? [];
     const mind = MIND_HEADER.exec(text);
 
-    if (title) this.blocks.push({ kind: 'title', text: readText(title) });
+    if (title) this.blocks.push({ kind: 'title', ...this.readMarked(title) });
     else if (graph) this.startGraph(graph as GraphBlock['kind'], direction as GraphBlock['direction']);
-    else if (mind) this.blocks.push({ kind: 'mind', topics: mind[1] ? [{ text: readText(mind[1]), parent: null }] : [] });
+    else if (mind) this.blocks.push({ kind: 'mind', topics: mind[1] ? [{ ...this.readMarked(mind[1]), parent: null }] : [] });
     else if (text === 'notes') this.blocks.push({ kind: 'notes', notes: [] });
     else return false;
 
     this.open = [];
     return true;
+  }
+
+  private keepSource(source?: string): string | undefined {
+    if (source) this.sources.add(source);
+    return source;
+  }
+
+  private readMarked(raw: string): { text: string; source?: string } {
+    const { text, source } = readLabel(raw);
+    return { text, source: this.keepSource(source) };
   }
 
   private startGraph(kind: GraphBlock['kind'], direction: GraphBlock['direction'] = 'down'): GraphBlock {
@@ -113,13 +128,12 @@ export class DrawingParser {
   private addTopic(topics: Topic[], indent: number, text: string) {
     const parent = this.findParent(indent) as number | undefined;
     const isRoot = topics.length === 0;
-    topics.push({ text: readLabel(text.replace(BULLET, '')).text, parent: isRoot ? null : (parent ?? 0) });
+    topics.push({ ...this.readMarked(text.replace(BULLET, '')), parent: isRoot ? null : (parent ?? 0) });
     this.open.push({ indent, key: topics.length - 1 });
   }
 
   private addNote(notes: Note[], raw: string) {
-    const { text, color } = readLabel(raw.replace(BULLET, ''));
-    notes.push({ text, color });
+    notes.push({ ...this.readMarked(raw.replace(BULLET, '')), color: readLabel(raw).color });
   }
 
   private addToGraph(block: GraphBlock, indent: number, text: string) {
@@ -139,7 +153,7 @@ export class DrawingParser {
     const isGroup = block.kind === 'flow' && head.startsWith('group ');
     const name = isGroup ? head.slice('group '.length) : head;
     const bare = readLabel(name);
-    const { text, shape, color, icon } = rest.trim() ? readLabel(rest) : bare;
+    const { text, shape, color, icon, source } = rest.trim() ? readLabel(rest) : bare;
     const [label, ...detail] = text.split(DETAIL);
     const parentId = this.findParent(indent) as string | undefined;
 
@@ -149,6 +163,7 @@ export class DrawingParser {
     node.icon = icon ?? node.icon;
     node.shape = shape ?? node.shape;
     node.color = color ?? node.color;
+    node.source = this.keepSource(source) ?? node.source;
     if (!node.isDeclared) Object.assign(node, { parentId, isGroup, isDeclared: true });
 
     if (node.isGroup) this.open.push({ indent, key: node.id });

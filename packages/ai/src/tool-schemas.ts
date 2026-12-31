@@ -5,10 +5,20 @@ export const describeDraw = (opening: string) => `${opening}
 
 ${LANGUAGE_GUIDE}`;
 
+const SOURCES = `Sources: a drawing of anything read from a connected app always says where it came from. Put {@id} at the very end of the line, after any other braces. cat connectors/<app> shows what the id looks like.
+- Boxes that are items there, like issues or pages: on each of them, as in
+  menu: Menu closes too early {orange} {@owner/repo#12}
+- A drawing of what one page, issue or file says: once, on its # title or centre topic, as in
+  # Login plan {@7814191c}
+- Your reply after it: each item it names, and the page it came from, as in
+  I’d start with [Menu closes too early](@owner/repo#12).`;
+
 const draw = {
-  description: describeDraw(
+  description: `${describeDraw(
     'Draw on the current board in the board language. Each line appears on the board as you write it, and the board does the layout, so never write positions.',
-  ),
+  )}
+
+${SOURCES}`,
   parameters: z.object({
     drawing: z.string().describe('The drawing in the board language, with real line breaks'),
   }),

@@ -1,0 +1,78 @@
+import type { UIMessage } from 'ai';
+import { expect, it } from 'vitest';
+import { citeSources, findSource } from '@/features/agent/sources';
+
+const PAGE = 'https://app.notion.com/p/7814191c586e4680b3f389ca30f55813';
+const TWINS = ['aaaaaaaa586e4680b3f389ca30f55813', 'aaaaaaaa586e4680b3f389ca30f55814'];
+
+const answer = (tool: string, text: string, input = {}, isError = false) => ({
+  type: 'tool-use_connector',
+  toolCallId: tool,
+  state: 'output-available',
+  input: { tool, input },
+  output: { text, isError },
+});
+
+const REPO = { owner: 'Kripu77', repo: 'thinkix' };
+const messages = [
+  {
+    id: '1',
+    role: 'assistant',
+    parts: [
+      answer('notion/notion-list-pages', `{"results":[{"type":"page","url":"${PAGE}?pvs=204","title":"K8s \\"Architecture\\""}]}`),
+      answer('notion/notion-search', TWINS.map((id) => `https://app.notion.com/p/${id}`).join(' ')),
+      answer('linear/ListIssues', 'issues:\n -\n  id: 1b36\n  title: Fix the login\n  identifier: KRI-6\n -\n  identifier: KRI-60'),
+      answer('linear/RetrieveEntities', 'url: https://linear.app/kks/issue/KRI-5/probe\nidentifier: KRI-5'),
+      answer('github/list_issues', '{"issues":[{"labels":[],"number":2,"title":"Broken menu","user":{"login":"a"}}]}', REPO),
+      answer('github/get_file_contents', 'words', { ...REPO, path: 'docs/a b.md' }),
+      answer('github/list_issues', '{"number":7,"title":"Broken \\q title"}', REPO),
+      answer('github/issue_read', 'not found, number 9', { ...REPO, issue_number: 9 }, true),
+    ],
+  },
+] as unknown as UIMessage[];
+
+it.each([
+  ['7814191c', { url: PAGE, title: 'K8s "Architecture"' }],
+  ['7814191c-586e-4680-b3f3-89ca30f55813', { url: PAGE, title: 'K8s "Architecture"' }],
+  ['KRI-6', { url: 'https://linear.app/issue/KRI-6', title: 'Fix the login' }],
+  ['KRI-5', { url: 'https://linear.app/kks/issue/KRI-5', title: 'KRI-5' }],
+  ['Kripu77/thinkix#2', { url: 'https://github.com/Kripu77/thinkix/issues/2', title: 'Broken menu' }],
+  ['Kripu77/thinkix/docs/a b.md', { url: 'https://github.com/Kripu77/thinkix/blob/HEAD/docs/a%20b.md', title: 'Kripu77/thinkix/docs/a b.md' }],
+  ['Kripu77/thinkix#7', { url: 'https://github.com/Kripu77/thinkix/issues/7', title: 'Kripu77/thinkix#7' }],
+  ['aaaaaaaa', undefined],
+  ['bbbbbbbb', undefined],
+  ['KRI-99', undefined],
+  ['Kripu77/thinkix#9', undefined],
+  ['Kripu77/thinkix#22', undefined],
+  ['someone/else#2', undefined],
+  ['Kripu77/thinkix/secret.md', undefined],
+  ['javascript:alert(1)', undefined],
+])('finds %s only when it was read', (reference, source) => {
+  expect(findSource(reference, messages)).toEqual(source);
+});
+
+it('turns a source in a reply into a chip, and an unknown one into plain words', () => {
+  expect(citeSources('From [K8s](@7814191c), [Nope](@KRI-99) and [site](https://a.com).', messages)).toBe(
+    `From <source-chip href="${PAGE}" title="K8s &#34;Architecture&#34;">K8s</source-chip>, Nope and [site](https://a.com).`,
+  );
+});
+
+it.each([
+  [`${PAGE}?pvs=204`, PAGE],
+  ['https://linear.app/kks/issue/KRI-5/probe', 'https://linear.app/kks/issue/KRI-5'],
+  ['https://github.com/Kripu77/thinkix/pull/2', 'https://github.com/Kripu77/thinkix/issues/2'],
+])('shows the chip for a full address that was read: %s', (written, url) => {
+  expect(citeSources(`[It](${written})`, messages)).toContain(`<source-chip href="${url}"`);
+});
+
+it('leaves an address nobody read as the link it was', () => {
+  const text = '[It](https://github.com/someone/else/issues/2)';
+  expect(citeSources(text, messages)).toBe(text);
+});
+
+it.each([
+  '<Source-Chip href="https://github.com/a/b">Real</source-chip>',
+  '<[source-chip](@x) href="https://github.com/a/b">Real</[source-chip](@x)>',
+])('never lets a reply write its own chip: %s', (text) => {
+  expect(citeSources(text, messages)).not.toMatch(/<\/?source-chip/i);
+});
