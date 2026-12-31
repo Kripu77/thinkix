@@ -16,12 +16,12 @@ export const MAX_LINES = 400;
 
 const GRAPH_HEADER = /^(flow|sequence)(?:\s+(down|right))?$/;
 const MIND_HEADER = /^mind(?:\s+(.+))?$/;
-const FRAME_HEADER = /^frame:?\s+(.+)$/;
+const FRAME_HEADER = /^frame\s+(?![\s<-])(.+)$/;
 const TITLE = /^#+\s+(.+)$/;
 const ARROW = /\s+(<-->|<->|-->|->|--)\s+/;
 const LABEL_START = /:(?=\s|$)/;
 const ATTRIBUTES = /^(.*?)\s*\{([a-z ,]+)\}$/;
-const SOURCE = /\s*\{@([^\s{}]*)\}/;
+const SOURCE = /\s*\{@([^{}]*)\}/;
 const DETAIL = /\s+\|\s+/;
 const BULLET = /^[-*]\s+/;
 
@@ -109,7 +109,7 @@ export class DrawingParser {
     const mind = MIND_HEADER.exec(text);
 
     const last = this.blocks.at(-1);
-    if (title && last?.kind === 'frame') Object.assign(last, this.readMarked(title));
+    if (title && last?.kind === 'frame') this.renameFrame(last, this.readMarked(title));
     else if (title) this.blocks.push({ kind: 'title', ...this.readMarked(title) });
     else if (graph) this.startGraph(graph as GraphBlock['kind'], direction as GraphBlock['direction']);
     else if (mind) this.blocks.push({ kind: 'mind', topics: mind[1] ? [{ ...this.readMarked(mind[1]), parent: null }] : [] });
@@ -118,6 +118,10 @@ export class DrawingParser {
 
     this.open = [];
     return true;
+  }
+
+  private renameFrame(frame: Extract<Block, { kind: 'frame' }>, { text, source = frame.source }: { text: string; source?: string }) {
+    this.blocks[this.blocks.length - 1] = { ...frame, text, source };
   }
 
   private keepSource(source?: string): string | undefined {
@@ -188,7 +192,7 @@ export class DrawingParser {
   }
 
   private addEdges(block: GraphBlock, head: string, label: string) {
-    const parts = head.trim().split(ARROW);
+    const parts = head.replace(SOURCE, '').trim().split(ARROW);
     for (let index = 0; index + 2 < parts.length; index += 2) {
       const arrow = parts[index + 1];
       block.edges.push({

@@ -122,6 +122,15 @@ describe('the board language', () => {
     expect(edges.map(({ from, to, label }) => `${from}${to}${label}`)).toEqual(['abthen', 'bcthen']);
   });
 
+  it('takes a box called frame for a box', () => {
+    const { nodes, edges } = parseFlow('frame -> buffer: writes\nframe: Frame of the window {@o/r/a b.md}');
+    expect([...nodes.values()].map(({ label, source }) => [label, source])).toEqual([
+      ['Frame of the window', 'o/r/a b.md'],
+      ['buffer', undefined],
+    ]);
+    expect(edges).toHaveLength(1);
+  });
+
   it('never lets groups contain each other', () => {
     const { nodes } = parseFlow('group a: A\n  group b: B\n    group a: Again\n    x: X');
     expect(nodes.get('a')?.parentId).toBeUndefined();
