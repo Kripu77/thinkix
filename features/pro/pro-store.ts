@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { readSupport, useAccountStore } from '@/features/account/account-store';
+import { readSupport, signInFor, useAccountStore } from '@/features/account/account-store';
 import type { Billing } from './pro-price';
 
 const SEARCH_KEY = 'thinkix-return-to';
@@ -17,11 +17,14 @@ export const chooseBilling = (billing: Billing) => useProStore.setState(startChe
 
 export const closeUpgrade = () => useProStore.setState({ isUpgradeOpen: false });
 
-type AfterSignIn = 'upgrade' | 'wait';
+const REASONS = {
+  upgrade: 'Pro belongs to an account, so sign in first.',
+  wait: 'Use the account you paid from, and Pro turns on.',
+};
 
-export function signInFirst(next: AfterSignIn): void {
+export function signInFirst(next: keyof typeof REASONS): void {
   sessionStorage.setItem(AFTER_SIGN_IN_KEY, next);
-  useAccountStore.getState().openSignIn();
+  signInFor(REASONS[next]);
 }
 
 export function takeAfterSignIn(): string | null {

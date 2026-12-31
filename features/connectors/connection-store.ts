@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { useAccountStore } from '@/features/account/account-store';
+import { signInFor, useAccountStore } from '@/features/account/account-store';
 import type { Connector, ConnectorId } from './catalog';
 import { listConnections, type Connection } from './connector-api';
 
@@ -40,7 +40,7 @@ export const listForAssistant = () =>
 
 export function signInToConnect({ id, name }: Connector): void {
   sessionStorage.setItem(AFTER_SIGN_IN_KEY, id);
-  useAccountStore.setState({ isSignInOpen: true, signInTo: `connect ${name}` });
+  signInFor(`Then you can connect ${name}.`);
 }
 
 export function takeAfterSignIn(): ConnectorId | null {

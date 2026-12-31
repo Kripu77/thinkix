@@ -146,7 +146,7 @@ test('asks to connect again after 14 days, and a guest to sign in first', async 
   await page.reload();
   await askAssistant(page);
   await page.getByRole('button', { name: 'Connect GitHub' }).click();
-  await expect(page.getByRole('dialog', { name: 'Sign in to connect GitHub' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Sign in to Thinkix' })).toBeVisible();
 
   await page.unroute('**/api/auth/get-session', answerAsGuest);
   await page.reload();

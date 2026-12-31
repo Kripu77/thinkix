@@ -5,7 +5,9 @@ import { useEffect, useState } from 'react';
 import { readSyncAccount, useBoardStore } from '@thinkix/storage';
 import { Button } from '@thinkix/ui';
 import { Note, PageCard } from '@thinkix/ui/components/ui/page-card';
-import { useAccountStore, useSession } from '@/features/account';
+import { useSession } from '@/features/account';
+import { signIn } from '@/features/account/account-store';
+import { SignInOptions } from '@/features/account/components/SignInOptions';
 import { bringCloudBoard } from '@/features/sync/sync-boards';
 import { findMadeBoard } from '../agents-store';
 
@@ -32,7 +34,6 @@ export function OpenBoard({ id }: { id: string }) {
   const session = useSession();
   const { status } = session;
   const accountId = session.status === 'signed-in' ? session.id : undefined;
-  const openSignIn = useAccountStore((state) => state.openSignIn);
   const [problem, setProblem] = useState<string>();
 
   useEffect(() => {
@@ -55,9 +56,7 @@ export function OpenBoard({ id }: { id: string }) {
   return (
     <PageCard title="Sign in to open this board">
       <Note>Use the account your agent is connected to.</Note>
-      <Button onClick={openSignIn} size="lg">
-        Sign in
-      </Button>
+      <SignInOptions onSignIn={signIn} />
     </PageCard>
   );
 }

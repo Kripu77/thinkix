@@ -1,20 +1,23 @@
 'use client';
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Button, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@thinkix/ui';
+import { Button, cn, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@thinkix/ui';
 import { useBoardStore } from '@thinkix/storage';
-import { useAccountStore, useSession } from '@/features/account/account-store';
+import { useSession } from '@/features/account/account-store';
+import { SignInOptions } from '@/features/account/components/SignInOptions';
 import { syncBoards } from '@/features/sync/sync-boards';
 import { useSyncing } from '@/features/sync/use-syncing';
 import {
   closeAgents,
   readAgents,
   readLastChange,
+  signInForAgents,
   undoChange,
   useAgentsStore,
   type AskedPlace,
 } from '../agents-store';
 import { describeChange } from '../words';
+import { APP_IDS, AppIcon } from './AppIcon';
 import { AppList } from './ConnectedApps';
 import { SetupSteps } from './SetupSteps';
 
@@ -28,6 +31,16 @@ const Section = ({ title, children }: { title: string; children: ReactNode }) =>
     <h3 className="text-sm font-semibold">{title}</h3>
     {children}
   </section>
+);
+
+const AppTiles = () => (
+  <div aria-hidden className="flex gap-2">
+    {APP_IDS.map((app) => (
+      <span className="grid size-9 place-items-center rounded-lg border bg-muted [&_svg]:size-5" key={app}>
+        <AppIcon app={app} />
+      </span>
+    ))}
+  </div>
 );
 
 function usePlace(roomId: string | null): AskedPlace | undefined {
@@ -98,14 +111,9 @@ function LastChange({ place }: { place: AskedPlace }) {
 
 function OwnApps(props: SectionsProps) {
   const hasApps = useAgentsStore((state) => state.apps.length > 0);
-  const setup = (
-    <Section title={hasApps ? 'Connect another agent' : 'Connect an agent'}>
-      <SetupSteps />
-    </Section>
-  );
   return (
     <>
-      {!hasApps && setup}
+      {!hasApps && <SetupSteps />}
       {hasApps && (
         <>
           <Section title="Connected agents">
@@ -115,7 +123,11 @@ function OwnApps(props: SectionsProps) {
         </>
       )}
       {props.place && <LastChange place={props.place} />}
-      {hasApps && setup}
+      {hasApps && (
+        <Section title="Connect another agent">
+          <SetupSteps />
+        </Section>
+      )}
     </>
   );
 }
@@ -123,7 +135,7 @@ function OwnApps(props: SectionsProps) {
 export function AgentsDialog({ roomId, onShare }: AgentsDialogProps) {
   const place = usePlace(roomId);
   const status = useSession().status;
-  const openSignIn = useAccountStore((state) => state.openSignIn);
+  const isGuest = status === 'guest';
   const [isRead, setIsRead] = useState(false);
 
   useEffect(() => {
@@ -136,16 +148,17 @@ export function AgentsDialog({ roomId, onShare }: AgentsDialogProps) {
 
   return (
     <Dialog open onOpenChange={closeAgents}>
-      <DialogContent className="max-h-[85dvh] max-w-md overflow-y-auto">
+      <DialogContent className={cn('max-h-[85dvh] max-w-md overflow-y-auto', isGuest && 'max-w-sm gap-5')}>
+        {isGuest && <AppTiles />}
         <DialogHeader>
           <DialogTitle>Connect an agent</DialogTitle>
-          <DialogDescription>Let agents like Claude Code and Codex read and draw on your boards.</DialogDescription>
+          <DialogDescription>
+            {isGuest ? 'Sign in to let' : 'Let'} agents like Claude Code and Codex read and draw on your boards.
+          </DialogDescription>
         </DialogHeader>
-        {status === 'guest' && (
+        {isGuest && (
           <>
-            <Button className="justify-self-start" onClick={openSignIn} size="lg">
-              Sign in to connect an agent
-            </Button>
+            <SignInOptions onSignIn={signInForAgents} />
             {roomId && <LastChange place={{ roomId }} />}
           </>
         )}

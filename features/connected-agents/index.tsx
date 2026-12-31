@@ -5,7 +5,7 @@ import { useEffect, type ComponentProps } from 'react';
 import { useBoardStore } from '@thinkix/storage';
 import { useSession } from '@/features/account/account-store';
 import { useAreAgentsOpen } from './agents-open';
-import { useAgentsStore, withdrawOldRooms } from './agents-store';
+import { reopenAfterSignIn, useAgentsStore, withdrawOldRooms } from './agents-store';
 
 const LazyDialog = dynamic(() => import('./components/AgentsDialog').then((mod) => mod.AgentsDialog), { ssr: false });
 const LazyNotices = dynamic(() => import('./components/AgentNotices').then((mod) => mod.AgentNotices), { ssr: false });
@@ -23,6 +23,7 @@ function useWithdrawals() {
 
 export function AgentsDialog(props: ComponentProps<typeof LazyDialog>) {
   useWithdrawals();
+  useEffect(reopenAfterSignIn, []);
   return useAgentsStore((state) => state.isDialogOpen) && <LazyDialog {...props} />;
 }
 

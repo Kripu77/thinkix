@@ -1,7 +1,7 @@
 import Image, { type StaticImageData } from 'next/image';
 import { cn } from '@thinkix/ui/lib/utils';
 import type { ConnectorId } from '../catalog';
-import github from '../logos/github.svg';
+import github from '@/features/account/logos/github.svg';
 import linear from '../logos/linear.svg';
 import notion from '../logos/notion.svg';
 

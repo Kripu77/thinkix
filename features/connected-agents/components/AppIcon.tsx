@@ -11,6 +11,8 @@ const LOGOS = {
 
 export type AppId = keyof typeof LOGOS;
 
+export const APP_IDS = Object.keys(LOGOS) as AppId[];
+
 const SITES: [address: string, app: AppId][] = [
   ['https://claude.ai/oauth/claude-code-client-metadata', 'claude-code'],
   ['https://claude.ai/', 'claude'],

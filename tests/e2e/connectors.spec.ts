@@ -106,7 +106,7 @@ test('carries on to GitHub once a guest has signed in, but not after they change
   await page.route('**/api/auth/get-session', answerAsGuest);
   await page.goto('/connectors');
   const press = () => findConnect(page).click();
-  const signingIn = page.getByRole('dialog', { name: 'Sign in to connect GitHub' });
+  const signingIn = page.getByRole('dialog', { name: 'Sign in to Thinkix' });
   await press();
   await page.keyboard.press('Escape');
   await expect(signingIn).toBeHidden();
