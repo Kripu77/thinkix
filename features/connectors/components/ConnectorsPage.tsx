@@ -74,7 +74,7 @@ function Row({ connector, accountId }: { connector: Connector; accountId?: strin
 }
 
 const listNames = (ids: ConnectorId[]) =>
-  new Intl.ListFormat('en').format(ids.map((id) => findConnector(id)!.name));
+  new Intl.ListFormat('en-AU').format(ids.map((id) => findConnector(id)!.name));
 
 export function ConnectorsPage() {
   const session = useSession();

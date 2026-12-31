@@ -23,7 +23,7 @@ export function ConnectorDrawer() {
   return (
     <Drawer open={isOpen} onOpenChange={closeDetail}>
       <DrawerContent finalFocus={getReturnFocus}>
-        <ConnectorDetail {...{ connector, connection }} Description={DrawerDescription} Title={DrawerTitle} />
+        <ConnectorDetail key={openId} {...{ connector, connection }} Description={DrawerDescription} Title={DrawerTitle} />
         <DrawerClose
           aria-label="Close"
           className="absolute top-3 right-2"

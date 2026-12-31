@@ -2,8 +2,10 @@ import Image, { type StaticImageData } from 'next/image';
 import { cn } from '@thinkix/ui/lib/utils';
 import type { ConnectorId } from '../catalog';
 import github from '../logos/github.svg';
+import linear from '../logos/linear.svg';
+import notion from '../logos/notion.svg';
 
-const LOGOS: Record<ConnectorId, StaticImageData> = { github };
+const LOGOS: Record<ConnectorId, StaticImageData> = { github, linear, notion };
 
 export function AppLogo({ id, className }: { id: ConnectorId; className?: string }) {
   return (

@@ -3,12 +3,17 @@ interface SentFieldsProps {
   accountName?: string;
 }
 
-const toLabel = (name: string) => (name.charAt(0).toUpperCase() + name.slice(1)).replaceAll('_', ' ');
+function toLabel(name: string): string {
+  const words = name.replaceAll('_', ' ').replace(/([a-z])([A-Z])/g, (_, end, start) => `${end} ${start.toLowerCase()}`);
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
 
 function toText(value: unknown): string {
   if (typeof value === 'string') return value;
-  const isWordList = Array.isArray(value) && value.every((item) => typeof item === 'string');
-  return isWordList ? value.join(', ') : JSON.stringify(value);
+  if (Array.isArray(value)) return value.map(toText).join(value.every((item) => typeof item === 'string') ? ', ' : '\n\n');
+  if (value === null) return 'None';
+  if (typeof value !== 'object') return String(value);
+  return Object.entries(value).map(([name, inner]) => `${toLabel(name)}: ${toText(inner)}`).join('\n');
 }
 
 function readFields({ owner, repo, ...rest }: Record<string, unknown>): [string, unknown][] {

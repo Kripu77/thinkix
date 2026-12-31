@@ -1,9 +1,11 @@
 import { expect, it } from 'vitest';
-import { CATALOG } from '@/features/connectors/catalog';
+import { CATALOG, findTool } from '@/features/connectors/catalog';
 import { checkInputs } from '@/scripts/connector-inputs';
 import github from '../connector-tools/github.json';
+import linear from '../connector-tools/linear.json';
+import notion from '../connector-tools/notion.json';
 
-const LISTS = { github };
+const LISTS = { github, linear, notion };
 
 it.each(CATALOG)('shows the inputs of $name as the app has them', ({ id, tools }) => {
   expect(checkInputs(tools, LISTS[id])).toEqual([]);
@@ -20,4 +22,11 @@ it.each([
 ])('notices when %s(%s) is wrong', (name, input, problem) => {
   const tool = { name, input, title: '', done: '', access: 'read', action: 'list' } as const;
   expect(checkInputs([tool], github)).toContain(`${name} ${problem}`);
+});
+
+it('names the new Linear issue from the answer Linear gives', () => {
+  const tool = findTool('linear', 'CreateIssue');
+  if (tool?.access !== 'write') throw new Error('CreateIssue has to be a write tool.');
+  const answer = 'issue:\n id: 1b36c904-78c9-41db-b15a-fd7167ba1e3d\n title: Hi\n identifier: KRI-6';
+  expect(tool.describe({ title: 'Hi' }, answer).done).toBe('Created KRI-6');
 });

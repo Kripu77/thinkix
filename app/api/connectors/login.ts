@@ -5,6 +5,7 @@ import {
   type OAuthClientProvider,
   type OAuthTokens,
 } from '@ai-sdk/mcp';
+import type { Access } from '../../../features/connectors/catalog';
 import type { ConnectorApp } from './apps';
 
 const TIMEOUT_MS = 8000;
@@ -47,7 +48,7 @@ const describe = (app: ConnectorApp): OAuthClientProvider => ({
   },
 });
 
-export async function startLogin(app: ConnectorApp): Promise<{ url: string; notes: LoginNotes }> {
+export async function startLogin(app: ConnectorApp, access: Access): Promise<{ url: string; notes: LoginNotes }> {
   const state = randomUUID();
   const address = Promise.withResolvers<URL>();
   const verifier = Promise.withResolvers<string>();
@@ -59,7 +60,7 @@ export async function startLogin(app: ConnectorApp): Promise<{ url: string; note
     saveCodeVerifier: verifier.resolve,
     saveAuthorizationServerInformation: server.resolve,
   };
-  await auth(provider, { serverUrl: app.serverUrl, fetchFn: limitFetch() });
+  await auth(provider, { serverUrl: app.serverUrl, scope: app.readScope?.(access), fetchFn: limitFetch() });
   const notes = { state, verifier: await verifier.promise, server: await server.promise };
   return { url: (await address.promise).href, notes };
 }
@@ -88,6 +89,7 @@ export async function finishLogin(app: ConnectorApp, notes: LoginNotes, answer: 
 }
 
 export async function refreshLogin(app: ConnectorApp, tokens: OAuthTokens): Promise<Refreshed> {
+  if (!tokens.refresh_token) return { state: 'ended' };
   const outcomes: Refreshed[] = [];
   const provider: OAuthClientProvider = {
     ...describe(app),
