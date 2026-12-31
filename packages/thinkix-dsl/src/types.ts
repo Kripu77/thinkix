@@ -57,5 +57,6 @@ export interface GraphBlock {
 export type Block =
   | GraphBlock
   | { kind: 'title'; text: string; source?: string }
+  | { kind: 'frame'; name: string; text: string; source?: string }
   | { kind: 'mind'; topics: Topic[] }
   | { kind: 'notes'; notes: Note[] };

@@ -16,6 +16,7 @@ export const MAX_LINES = 400;
 
 const GRAPH_HEADER = /^(flow|sequence)(?:\s+(down|right))?$/;
 const MIND_HEADER = /^mind(?:\s+(.+))?$/;
+const FRAME_HEADER = /^frame:?\s+(.+)$/;
 const TITLE = /^#+\s+(.+)$/;
 const ARROW = /\s+(<-->|<->|-->|->|--)\s+/;
 const LABEL_START = /:(?=\s|$)/;
@@ -58,6 +59,7 @@ export class DrawingParser {
   private position = 0;
   private lineCount = 0;
   private lastNode?: FlowNode;
+  private margin?: number;
   private open: { indent: number; key: string | number }[] = [];
 
   get isTooLong(): boolean {
@@ -79,13 +81,26 @@ export class DrawingParser {
     const text = line.trimStart();
     if (!text || text.startsWith('```') || ++this.lineCount > MAX_LINES) return;
 
-    const indent = line.length - text.length;
+    const spaces = line.length - text.length;
+    this.margin ??= spaces;
+    const indent = Math.max(0, spaces - this.margin);
+    if (spaces === 0 && this.startFrame(text)) return;
     if (indent === 0 && this.startBlock(text)) return;
 
     const block = this.blocks.at(-1);
     if (block?.kind === 'mind') this.addTopic(block.topics, indent, text);
     else if (block?.kind === 'notes') this.addNote(block.notes, text);
-    else this.addToGraph(block && block.kind !== 'title' ? block : this.startGraph('flow'), indent, text);
+    else this.addToGraph(block?.kind === 'flow' || block?.kind === 'sequence' ? block : this.startGraph('flow'), indent, text);
+  }
+
+  private startFrame(text: string): boolean {
+    const [, heading] = FRAME_HEADER.exec(text) ?? [];
+    if (!heading) return false;
+    const { text: name, source } = this.readMarked(heading);
+    this.blocks.push({ kind: 'frame', name, text: name, source });
+    this.margin = undefined;
+    this.open = [];
+    return true;
   }
 
   private startBlock(text: string): boolean {
@@ -93,7 +108,9 @@ export class DrawingParser {
     const [, graph, direction] = GRAPH_HEADER.exec(text) ?? [];
     const mind = MIND_HEADER.exec(text);
 
-    if (title) this.blocks.push({ kind: 'title', ...this.readMarked(title) });
+    const last = this.blocks.at(-1);
+    if (title && last?.kind === 'frame') Object.assign(last, this.readMarked(title));
+    else if (title) this.blocks.push({ kind: 'title', ...this.readMarked(title) });
     else if (graph) this.startGraph(graph as GraphBlock['kind'], direction as GraphBlock['direction']);
     else if (mind) this.blocks.push({ kind: 'mind', topics: mind[1] ? [{ ...this.readMarked(mind[1]), parent: null }] : [] });
     else if (text === 'notes') this.blocks.push({ kind: 'notes', notes: [] });

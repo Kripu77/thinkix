@@ -1,4 +1,5 @@
 import { Transforms, type PlaitBoard } from '@plait/core';
+import { FRAME_TYPE, insertFrame, type Frame } from '@thinkix/plait-utils';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { DrawingParser } from 'thinkix-dsl';
 import { findElement } from '../element-tree';
@@ -19,6 +20,10 @@ export async function drawAtOnce(board: PlaitBoard, text: string, callId: string
 
   const backToFront = [...items.filter(({ isBackground }) => isBackground), ...items.filter(({ isBackground }) => !isBackground)];
   for (const { element, parentKey } of backToFront) {
+    if (element.type === FRAME_TYPE) {
+      insertFrame(board, element as Frame);
+      continue;
+    }
     const parent = parentKey && findElement(board.children, idOf(parentKey));
     const path = parent ? [...parent.path, parent.element.children?.length ?? 0] : [board.children.length];
     Transforms.insertNode(board, element, path);

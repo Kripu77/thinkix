@@ -9,12 +9,12 @@ import {
 } from '@plait/draw';
 import { FILLS, HAIRLINE, attach, line, positionOnLine, richText, shape } from '@thinkix/mermaid-to-thinkix/elements';
 import type { Block, FlowEdge, FlowNode, GraphBlock, Topic } from 'thinkix-dsl';
-import { createRootTopic, createTopic, withLink, type Link } from '@thinkix/plait-utils';
+import { FRAME_TYPE, createRootTopic, createTopic, withLink, type Link } from '@thinkix/plait-utils';
 import { createStickyNoteElement, estimateStickySize } from '../elements/sticky-note';
-import type { StickyColorName } from '@thinkix/shared';
-import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize, type GraphArrow, type GraphBox, type RunElk } from './graph-layout';
+import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize, type GraphArrow, type GraphBox, type Route, type RunElk } from './graph-layout';
+import { layoutGrid } from './even-grid';
 import { getIconLeaves } from './icons';
-import { SHAPES, type Size } from './shapes';
+import { SHAPES, TINTS, type Size } from './shapes';
 
 export interface PlacedElement {
   key: string;
@@ -26,8 +26,18 @@ export interface PlacedElement {
 
 interface PlacedBlock {
   placed: PlacedElement[];
+  width: number;
   height: number;
 }
+
+interface Slide {
+  index: number;
+  title: PlacedBlock;
+  bodyTop: number;
+  body: PlacedBlock;
+}
+
+type FrameBlock = Extract<Block, { kind: 'frame' }>;
 
 export type Links = Map<string, Link>;
 
@@ -51,20 +61,16 @@ const SELF_MESSAGE: Size = { width: 48, height: 26 };
 const TOPIC_HEIGHT = 58;
 const NOTE_GAP = 32;
 const NOTES_PER_ROW = 4;
+const TOPIC_GAP = 72;
+const SLIDE: Size = { width: 960, height: 540 };
+const SLIDE_FONT_SIZE = { label: '18', detail: '15' };
+const SLIDE_PADDING = 48;
+const SLIDE_GAP = 80;
 
 const CONNECTOR = '#64748b';
 const DETAIL_COLOR = 'color-mix(in srgb, currentColor 65%, transparent)';
 const NODE_STROKE = '#94a3b8';
 const GROUP_STYLE = { fill: 'rgba(100, 116, 139, 0.07)', strokeColor: 'rgba(100, 116, 139, 0.45)', strokeWidth: HAIRLINE };
-
-const TINTS: Record<StickyColorName, { fill: string; strokeColor: string }> = {
-  yellow: { fill: 'rgba(234, 179, 8, 0.16)', strokeColor: '#ca8a04' },
-  blue: { fill: 'rgba(59, 130, 246, 0.14)', strokeColor: '#3b82f6' },
-  green: { fill: 'rgba(16, 185, 129, 0.14)', strokeColor: '#10b981' },
-  pink: { fill: 'rgba(236, 72, 153, 0.13)', strokeColor: '#ec4899' },
-  purple: { fill: 'rgba(139, 92, 246, 0.15)', strokeColor: '#8b5cf6' },
-  orange: { fill: 'rgba(249, 115, 22, 0.14)', strokeColor: '#f97316' },
-};
 
 function measure(board: PlaitBoard, leaves: CustomText[], fontSize = FONT_SIZE, maxWidth?: number): Size {
   return measureElement(board, richText(leaves), { fontSize, fontFamily: DEFAULT_FONT_FAMILY }, maxWidth);
@@ -100,10 +106,14 @@ function measureInBox(board: PlaitBoard, leaves: CustomText[], maxWidth: number,
   return settled.width > text.width && room < MAX_BOX_WIDTH ? measureInBox(board, leaves, room, padding) : text;
 }
 
-function getNodeSize(board: PlaitBoard, node: FlowNode, links: Links): Size {
+function enlarge(leaves: CustomText[]): CustomText[] {
+  return leaves.map((leaf) => ({ ...leaf, 'font-size': leaf['font-size'] ? SLIDE_FONT_SIZE.detail : SLIDE_FONT_SIZE.label }));
+}
+
+function getNodeSize(board: PlaitBoard, node: FlowNode, leaves: CustomText[]): Size {
   const { textWidth = MAX_TEXT_WIDTH, grow, scale = { width: 1, height: 1 } } = getShape(node);
   const padding = PADDING.width + (grow?.width ?? 0);
-  const text = measureInBox(board, getLeaves(node, links), textWidth, padding);
+  const text = measureInBox(board, leaves, textWidth, padding);
   const width = (text.width + padding) * scale.width;
   const height = (text.height + PADDING.height + (grow?.height ?? 0)) * scale.height;
   return toEvenSize({ width: Math.max(width, MIN_SIZE.width), height: Math.max(height, MIN_SIZE.height) });
@@ -120,13 +130,13 @@ function drawText(board: PlaitBoard, leaves: CustomText[], [x, y]: Point, fontSi
   return { ...element, autoSize: false } as PlaitGeometry;
 }
 
-function drawNode(node: FlowNode, rect: RectangleClient, links: Links): PlaitGeometry {
+function drawNode(node: FlowNode, rect: RectangleClient, leaves: CustomText[]): PlaitGeometry {
   const style = node.color ? TINTS[node.color] : { fill: FILLS.surface, strokeColor: NODE_STROKE };
   const element = shape(
     getShape(node).kind,
     rect,
     style,
-    { rect, leaves: getLeaves(node, links) },
+    { rect, leaves },
   );
   if (node.fields.length > 0) element.text!.align = Alignment.left;
   return element;
@@ -155,13 +165,16 @@ async function layoutFlow(
   create: CreateElement,
   runElk: RunElk,
   links: Links,
+  room?: Size,
 ): Promise<PlacedBlock> {
   const nodes = [...block.nodes.values()];
   const childrenOf = Map.groupBy(nodes, ({ parentId }) => parentId);
+  const isLarge = room && childrenOf.size === 1;
+  const getWords = (node: FlowNode) => (isLarge ? enlarge(getLeaves(node, links)) : getLeaves(node, links));
   const boxes = nodes.map((node): GraphBox => ({
     id: node.id,
     parentId: node.parentId,
-    size: childrenOf.has(node.id) ? measure(board, getGroupTitle(node, links)) : getNodeSize(board, node, links),
+    size: childrenOf.has(node.id) ? measure(board, getGroupTitle(node, links)) : getNodeSize(board, node, getWords(node)),
     isDecision: getShape(node) === SHAPES.diamond,
   }));
   const arrows = block.edges.map(({ from, to, label }): GraphArrow => ({
@@ -169,7 +182,10 @@ async function layoutFlow(
     to,
     ...(label && { labelSize: measureLabel(board, label) }),
   }));
-  const { rects, routes, height } = await layoutGraph(runElk, boxes, arrows, block.direction, () => [left, top]);
+  const { rects, routes, width, height } =
+    arrows.length > 0
+      ? await layoutGraph(runElk, boxes, arrows, block.direction, () => [left, top])
+      : { ...layoutGrid(boxes, [left, top], room), routes: new Map<GraphArrow, Route>() };
   const lines = [...routes.values()].map(({ points }) => points);
 
   const connected = new Set(block.edges.flatMap(({ from, to }) => [from, to]));
@@ -218,14 +234,14 @@ async function layoutFlow(
       if (!childrenOf.has(node.id)) placeGroup(node);
     } else {
       if (node.parentId) placeGroup(block.nodes.get(node.parentId)!);
-      const element = create(node.id, drawNode(node, rect, links)) as PlaitGeometry;
+      const element = create(node.id, drawNode(node, rect, getWords(node))) as PlaitGeometry;
       drawn.set(node.id, element);
       placed.push({ key: node.id, element, isLoose: !connected.has(node.id) });
     }
     placeReadyArrows();
   }
 
-  return { placed, height };
+  return { placed, width, height };
 }
 
 function layoutSequence(
@@ -235,7 +251,7 @@ function layoutSequence(
   create: CreateElement,
   links: Links,
 ): PlacedBlock {
-  const actors = [...block.nodes.values()].map((node) => ({ node, size: getNodeSize(board, node, links), x: 0 }));
+  const actors = [...block.nodes.values()].map((node) => ({ node, size: getNodeSize(board, node, getLeaves(node, links)), x: 0 }));
   const indexOf = new Map(actors.map(({ node }, index) => [node.id, index]));
   const messages = block.edges.map((edge) => ({
     edge,
@@ -286,11 +302,12 @@ function layoutSequence(
     const lifelineKey = `${node.id}/lifeline`;
     return [
       { key: lifelineKey, element: create(lifelineKey, lifeline), isBackground: true },
-      { key: node.id, element: create(node.id, drawNode(node, rect, links)) },
+      { key: node.id, element: create(node.id, drawNode(node, rect, getLeaves(node, links))) },
     ];
   });
 
-  return { placed: [...heads, ...arrows], height: bottom - top };
+  const last = actors[actors.length - 1];
+  return { placed: [...heads, ...arrows], width: last ? last.x + last.size.width / 2 : 0, height: bottom - top };
 }
 
 function markTopic(topic: PlaitElement, links: Links, source?: string): PlaitElement {
@@ -298,7 +315,14 @@ function markTopic(topic: PlaitElement, links: Links, source?: string): PlaitEle
   return { ...topic, data: { ...data, topic: { ...data.topic, children: mark(data.topic.children, links, source) } } };
 }
 
-function layoutMind(topics: Topic[], [left, top]: Point, create: CreateElement, links: Links): PlacedBlock {
+function measureMind(board: PlaitBoard, topics: Topic[]): number {
+  const getDepth = ({ parent }: Topic): number => (parent === null ? 0 : getDepth(topics[parent]) + 1);
+  const levels = Map.groupBy(topics, getDepth);
+  const widths = [...levels.values()].map((level) => Math.max(...level.map(({ text }) => measure(board, [{ text }]).width)));
+  return widths.reduce((sum, width) => sum + width + TOPIC_GAP, 0);
+}
+
+function layoutMind(board: PlaitBoard, topics: Topic[], [left, top]: Point, create: CreateElement, links: Links): PlacedBlock {
   const parents = new Set(topics.map(({ parent }) => parent));
   const leafCount = topics.filter((_, index) => !parents.has(index)).length;
   const height = Math.max(leafCount, 1) * TOPIC_HEIGHT;
@@ -312,7 +336,7 @@ function layoutMind(topics: Topic[], [left, top]: Point, create: CreateElement, 
     root.points = [[left, top + (height - MIN_SIZE.height) / 2]];
     return { key, element: create(key, root) };
   });
-  return { placed, height };
+  return { placed, width: measureMind(board, topics), height };
 }
 
 function layoutNotes(
@@ -332,7 +356,11 @@ function layoutNotes(
     note.text.children = mark(note.text.children, links, source);
     return { key, element: create(key, note) };
   });
-  return { placed, height: Math.ceil(notes.length / NOTES_PER_ROW) * (height + NOTE_GAP) };
+  return {
+    placed,
+    width: Math.min(notes.length, NOTES_PER_ROW) * (width + NOTE_GAP) - NOTE_GAP,
+    height: Math.ceil(notes.length / NOTES_PER_ROW) * (height + NOTE_GAP) - NOTE_GAP,
+  };
 }
 
 async function layoutBlock(
@@ -342,22 +370,47 @@ async function layoutBlock(
   create: CreateElement,
   runElk: RunElk,
   links: Links,
+  room?: Size,
 ): Promise<PlacedBlock> {
   switch (block.kind) {
+    case 'frame':
     case 'title': {
       const words = [{ text: block.text, bold: true, 'font-size': String(TITLE_FONT_SIZE) }];
       const element = drawText(board, mark(words, links, block.source), origin, TITLE_FONT_SIZE);
-      return { placed: [{ key: 'title', element: create('title', element) }], height: element.points[1][1] - origin[1] };
+      const [, [right, bottom]] = element.points;
+      return { placed: [{ key: 'title', element: create('title', element) }], width: right - origin[0], height: bottom - origin[1] };
     }
     case 'flow':
-      return layoutFlow(board, block, origin, create, runElk, links);
+      return layoutFlow(board, block, origin, create, runElk, links, room);
     case 'sequence':
       return layoutSequence(board, block, origin, create, links);
     case 'mind':
-      return layoutMind(block.topics, origin, create, links);
+      return layoutMind(board, block.topics, origin, create, links);
     case 'notes':
       return layoutNotes(block.notes, origin, create, links);
   }
+}
+
+function moveBy({ element, ...item }: PlacedElement, dx: number, dy: number): PlacedElement {
+  const points = element.points?.map(([x, y]): Point => [x + dx, y + dy]);
+  return { ...item, element: { ...element, ...(points && { points }) } };
+}
+
+function fitSlide(slides: Slide[]): Size {
+  const widest = Math.max(...slides.map(({ title, body }) => Math.max(title.width, body.width)));
+  const tallest = Math.max(...slides.map(({ bodyTop, body }) => bodyTop + body.height));
+  const ratio = SLIDE.width / SLIDE.height;
+  const width = Math.max(SLIDE.width, widest + SLIDE_PADDING * 2, (tallest + SLIDE_PADDING * 2) * ratio);
+  return toEvenSize({ width, height: width / ratio });
+}
+
+function splitAtFrames(blocks: Block[]): number[][] {
+  const parts: number[][] = [[]];
+  blocks.forEach(({ kind }, index) => {
+    if (kind === 'frame') parts.push([index]);
+    else parts[parts.length - 1].push(index);
+  });
+  return parts;
 }
 
 export async function layoutDrawing(
@@ -368,24 +421,66 @@ export async function layoutDrawing(
   runElk: RunElk,
   links: Links = new Map(),
 ): Promise<PlacedElement[]> {
-  const drawing: PlacedElement[] = [];
-  let y = top;
-  for (const [index, block] of blocks.entries()) {
+  const place = async (index: number, origin: Point, room?: Size): Promise<PlacedBlock> => {
     const nameOf = (key: string) => `${index}/${key}`;
-    const { placed, height } = await layoutBlock(board, block, [left, y], (key, element) => ({
-      ...element,
-      id: idOf(nameOf(key)),
-    }), runElk, links);
-    y += height + (block.kind === 'title' ? TITLE_GAP : BLOCK_GAP);
+    const create: CreateElement = (key, element) => ({ ...element, id: idOf(nameOf(key)) });
+    const { placed, ...size } = await layoutBlock(board, blocks[index], origin, create, runElk, links, room);
     const isStillWriting = index === blocks.length - 1;
-    for (const item of placed) {
-      drawing.push({
+    return {
+      ...size,
+      placed: placed.map((item) => ({
         ...item,
         key: nameOf(item.key),
         isLoose: item.isLoose && isStillWriting,
         ...(item.parentKey && { parentKey: nameOf(item.parentKey) }),
-      });
-    }
+      })),
+    };
+  };
+
+  const stack = async (indexes: number[], room?: Size): Promise<PlacedBlock> => {
+    const parts = await Promise.all(indexes.map((index) => place(index, [0, 0], indexes.length === 1 ? room : undefined)));
+    const spaces = indexes.map((index) => (blocks[index].kind === 'title' ? TITLE_GAP : BLOCK_GAP));
+    const getBottom = (count: number) => parts.slice(0, count).reduce((sum, { height }, part) => sum + height + spaces[part], 0);
+    return {
+      placed: parts.flatMap(({ placed }, part) => placed.map((item) => moveBy(item, 0, getBottom(part)))),
+      width: Math.max(0, ...parts.map((part) => part.width)),
+      height: Math.max(0, getBottom(parts.length) - (spaces.at(-1) ?? 0)),
+    };
+  };
+
+  const fillSlides = (size: Size, slides: number[][]): Promise<Slide[]> =>
+    Promise.all(slides.map(async ([index, ...inside]) => {
+      const title = await place(index, [0, 0]);
+      const bodyTop = title.height + TITLE_GAP;
+      const room = { width: size.width - SLIDE_PADDING * 2, height: size.height - SLIDE_PADDING * 2 - bodyTop };
+      return { index, title, bodyTop, body: await stack(inside, room) };
+    }));
+
+  const [loose, ...slides] = splitAtFrames(blocks);
+  const above = await stack(loose);
+  const first = await fillSlides(SLIDE, slides);
+  const { width, height } = fitSlide(first);
+  const parts = width > SLIDE.width ? await fillSlides({ width, height }, slides) : first;
+  const slideTop = top + (loose.length > 0 ? above.height + BLOCK_GAP : 0);
+
+  const drawing = above.placed.map((item) => moveBy(item, left, top));
+  for (const [position, { index, title, bodyTop, body }] of parts.entries()) {
+    const x = left + position * (width + SLIDE_GAP);
+    const key = `${index}/frame`;
+    const { name } = blocks[index] as FrameBlock;
+    const points: Point[] = [[x, slideTop], [x + width, slideTop + height]];
+    const frame: PlaitElement = { id: idOf(key), type: FRAME_TYPE, name, points };
+    const [innerLeft, innerTop] = [x + SLIDE_PADDING, slideTop + SLIDE_PADDING];
+    const spareX = Math.floor((width - SLIDE_PADDING * 2 - body.width) / 2);
+    const spareY = Math.floor((height - SLIDE_PADDING * 2 - bodyTop - body.height) / 2);
+    const inside = [
+      ...title.placed.map((item) => moveBy(item, innerLeft, innerTop)),
+      ...body.placed.map((item) => moveBy(item, innerLeft + spareX, innerTop + bodyTop + spareY)),
+    ];
+    drawing.push(
+      { key, element: frame, isBackground: true },
+      ...inside.map((item) => (item.parentKey ? item : { ...item, element: { ...item.element, frameId: frame.id } })),
+    );
   }
   return drawing;
 }

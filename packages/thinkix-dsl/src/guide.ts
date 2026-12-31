@@ -1,6 +1,6 @@
 import { ICONS } from './types';
 
-export const LANGUAGE_GUIDE = `One thing per line. Start each part at the left edge with its kind (flow, sequence, mind or notes) and indent what is inside it. An example with every part:
+export const LANGUAGE_GUIDE = `One thing per line. Start each part at the left edge with its kind (frame, flow, sequence, mind or notes) and indent what is inside it. An example with every part:
 
 # Checkout
 flow right
@@ -27,7 +27,25 @@ mind Launch plan
 notes
   - Ship in March {yellow}
 
+A presentation or a set of frames, one slide each:
+
+frame Our goals
+flow
+  grow: Grow sales | Double the orders by June {rocket}
+  care: Keep people happy | Answer within a day {chat}
+  team: Build the team | Hire four people {users}
+frame The plan
+flow right
+  design: Design
+  design -> build
+  build: Build
+  build -> launch
+  launch: Launch
+
 - # is a heading above the drawing. Use only the parts the request needs, usually one.
+- frame starts a new slide, and everything up to the next frame goes on it. Its name is also the heading, so add no # line. The board makes all slides the same size, sets them side by side and spreads boxes without arrows evenly.
+- A slide holds one flow. Most slides are 3 to 6 boxes without arrows, each with a short name and, after the |, one line that says something. Use arrows only for real steps in order: flow right, 3 or 4 boxes, no words on the arrows.
+- Use frames only when asked for frames, slides or a presentation. Arrows never go from one frame to another: the areas of one diagram are groups.
 - flow has boxes and arrows. Use "flow right" for up to about six steps in a row, and "flow down" for anything longer.
 - A box is an id, a colon and its label. Lines starting with - under a box are fields inside it, for tables and classes.
 - Text after a | is a small second line. Use it for the technology or a short fact, and leave it out when there is nothing to add.
