@@ -109,7 +109,6 @@
       "version": "0.0.1",
       "dependencies": {
         "@thinkix/collaboration": "workspace:*",
-        "@thinkix/mermaid-to-thinkix": "workspace:*",
         "@thinkix/plait-utils": "workspace:*",
         "@thinkix/shared": "workspace:*",
         "elkjs": "0.12.2",
@@ -176,6 +175,7 @@
       "name": "@thinkix/mermaid-to-thinkix",
       "version": "0.1.0",
       "dependencies": {
+        "@thinkix/board-tools": "workspace:*",
         "@thinkix/shared": "workspace:*",
         "mermaid": "^11.12.2",
       },

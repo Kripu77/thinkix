@@ -9,7 +9,7 @@ import {
   type Point,
 } from '@plait/core';
 import { PlaitDrawElement } from '@plait/draw';
-import { attach } from '@thinkix/mermaid-to-thinkix/elements';
+import { attach } from './elements/builders';
 import { getMembers } from '@thinkix/plait-utils';
 import { settleMoved } from './elements/frame-members';
 import { createLogger } from '@thinkix/shared';

@@ -8,7 +8,7 @@ import {
   type Point,
 } from '@plait/core';
 import { ArrowLineShape, BasicShapes, getArrowLinePoints, getArrowLineTextRectangle, type PlaitGeometry } from '@plait/draw';
-import { attach, positionOnLine } from '@thinkix/mermaid-to-thinkix/elements';
+import { attach, positionOnLine } from './elements/builders';
 import { getFrameRect, getMembers, getPointsAround, isFrame, updateElement, type Frame } from '@thinkix/plait-utils';
 import type { CommandContext } from './commands/command';
 import { GROUP_INSET, clearOfLines, joinOutlines, layoutGraph, toEvenSize } from './drawing/graph-layout';

@@ -249,7 +249,7 @@
       "count": 1
     }
   },
-  "packages/mermaid-to-thinkix/src/elements.ts": {
+  "packages/board-tools/src/elements/builders.ts": {
     "no-restricted-syntax": {
       "count": 3
     }
