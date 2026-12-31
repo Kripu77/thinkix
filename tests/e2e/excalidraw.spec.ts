@@ -15,6 +15,7 @@ test('drops an Excalidraw drawing where the pointer is, undoes it in one step an
   }, DRAWING);
   await expect.poll(() => elementCount(page)).toBe(ITEMS);
   await expect(page.getByText('4 arrowheads are now plain ones')).toBeVisible();
+  await expect(page.locator('[data-handdrawn="true"]')).toBeVisible();
 
   await page.keyboard.press(`${MOD}+z`);
   await expect.poll(() => elementCount(page)).toBe(0);

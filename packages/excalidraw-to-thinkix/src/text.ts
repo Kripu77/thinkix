@@ -2,15 +2,23 @@ import { Alignment, type CustomText, type ParagraphElement } from '@plait/common
 import { RectangleClient, rotatePoints, type PlaitElement } from '@plait/core';
 import { BasicShapes, createGeometryElement } from '@plait/draw';
 import { INK, richText } from '@thinkix/board-tools/elements/builders';
-import { CODE_FONT, HANDDRAWN_FONT } from '@thinkix/shared';
+import { CODE_FONT, HANDDRAWN_FONT, PLAIN_FONT } from '@thinkix/shared';
 import type { Changes } from './changes';
 import { DEFAULT_INK, fade, hasFill } from './style';
 import type { BoxItem, Item, TextItem } from './schema';
 
 export type Measure = (text: ParagraphElement, width?: number) => { width: number; height: number };
 
-const FONTS: Record<number, string> = { 1: HANDDRAWN_FONT, 5: HANDDRAWN_FONT, 3: CODE_FONT, 8: CODE_FONT };
-const PLAIN_FONTS = [2, 6, 9, 10];
+const FONTS: Record<number, string> = {
+  1: HANDDRAWN_FONT,
+  2: PLAIN_FONT,
+  3: CODE_FONT,
+  5: HANDDRAWN_FONT,
+  6: PLAIN_FONT,
+  8: CODE_FONT,
+  9: PLAIN_FONT,
+  10: PLAIN_FONT,
+};
 const INSET = 4;
 const SMALLEST_FONT = 6;
 // Our lines are taller than theirs by this share of the font size.
@@ -23,8 +31,7 @@ const BOXES = {
 };
 
 export function losesFont(item: Item): boolean {
-  if (item.type !== 'text' || !item.fontFamily) return false;
-  return !FONTS[item.fontFamily] && !PLAIN_FONTS.includes(item.fontFamily);
+  return item.type === 'text' && !!item.fontFamily && !FONTS[item.fontFamily];
 }
 
 export function getOriginalWords({ text, originalText }: TextItem): string {
@@ -34,7 +41,7 @@ export function getOriginalWords({ text, originalText }: TextItem): string {
 export const getAlignment = ({ textAlign }: TextItem) => Object.values(Alignment).find((side) => side === textAlign);
 
 export function createText(item: TextItem, words: string, size = Math.round(item.fontSize), color?: string): ParagraphElement {
-  const family = item.fontFamily && FONTS[item.fontFamily];
+  const family = item.fontFamily && (FONTS[item.fontFamily] ?? PLAIN_FONT);
   const leaf = {
     text: words,
     'font-size': String(size),

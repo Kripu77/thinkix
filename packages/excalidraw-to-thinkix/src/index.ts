@@ -17,6 +17,7 @@ export type { Measure } from './text';
 export interface Drawing {
   elements: PlaitElement[];
   changes: string[];
+  isSketchy: boolean;
 }
 
 const getCorners = (item: Item): [Point, Point] => RectangleClient.getPoints(item);
@@ -71,6 +72,11 @@ function createEmbed(item: EmbedItem, url: string | null, changes: Changes): Pla
   const style = { ...getStroke(item), fill: getFill(item) };
   const text = url ? createLinkText(url) : '';
   return { ...createGeometryElement(BasicShapes.roundRectangle, points, text as never, style), angle: item.angle };
+}
+
+function isMostlySketchy(items: Item[]): boolean {
+  const drawn = items.filter((item) => isBox(item) || isLine(item));
+  return drawn.filter(({ roughness }) => roughness > 0).length > drawn.length / 2;
 }
 
 function countClipped(elements: PlaitElement[], frames: PlaitElement[]): number {
@@ -167,5 +173,9 @@ export async function convertExcalidraw(data: unknown, measure: Measure): Promis
   changes.add('broken', brokenCount + items.filter(isFrameItem).length - frames.size);
   changes.add('unknown', unknownCount);
   if (background && background !== 'transparent' && background !== '#ffffff') changes.add('background');
-  return { elements: [...frames.values(), ...elements, ...groups.values()], changes: changes.list() };
+  return {
+    elements: [...frames.values(), ...elements, ...groups.values()],
+    changes: changes.list(),
+    isSketchy: isMostlySketchy(items),
+  };
 }

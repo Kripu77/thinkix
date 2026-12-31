@@ -3,6 +3,7 @@ import path from 'node:path';
 import type { CustomText, ParagraphElement } from '@plait/common';
 import { RectangleClient, type PlaitElement } from '@plait/core';
 import { getLink, getWords, isFrame } from '@thinkix/plait-utils';
+import { PLAIN_FONT } from '@thinkix/shared';
 import { expect, it } from 'vitest';
 import { convertExcalidraw, type Measure } from '../src';
 
@@ -32,6 +33,7 @@ it('keeps shapes, their words, styles and links', async () => {
   expect(findByWords(elements, 'Tilted')).toMatchObject({ strokeStyle: 'dotted', angle: expect.closeTo(0.6435, 4) });
   expect(elements.find(({ strokeColor }) => strokeColor === 'rgba(0, 0, 0, 0.5)')).toMatchObject({ fill: 'rgba(255, 201, 201, 0.5)' });
   expect(findByWords(elements, 'Top left').text.align).toBe('left');
+  expect(findByWords(elements, 'Plain').text.children[0]['font-family']).toBe(PLAIN_FONT);
   expect(getLink(findByWords(elements, 'Guest'))?.url).toBe('https://example.com/guests');
   expect(changes).toContain('1 text at the top or bottom of its shape is now in the middle');
   expect(changes).toContain('1 sticky note lost its date');
@@ -129,6 +131,14 @@ it('names a font, corners and fading it cannot keep', async () => {
     '1 picture now has square corners',
     '1 text is now in a plainer font',
   ]);
+});
+
+it('is sketchy when most of its shapes and lines are', async () => {
+  const clean = { ...box, roughness: 0 };
+  const isSketchy = async (...items: object[]) => (await convertItems(...items)).isSketchy;
+  expect(await isSketchy(box, arrow, clean)).toBe(true);
+  expect(await isSketchy(box, clean, clean, { ...label, containerId: null })).toBe(false);
+  expect(await isSketchy({ ...label, containerId: null })).toBe(false);
 });
 
 it('leaves out deleted items and names what it could not bring along', async () => {

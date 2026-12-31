@@ -24,6 +24,7 @@ const base = z.object({
   strokeStyle: z.enum(StrokeStyle).catch(StrokeStyle.solid),
   strokeWidth: z.number().min(0).max(THICKEST).catch(2),
   opacity: z.number().min(0).max(100).catch(100),
+  roughness: z.number().catch(1),
   roundness: z.unknown().optional(),
   groupIds: z.array(z.string()).catch([]),
   frameId: z.string().nullish(),

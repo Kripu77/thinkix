@@ -28,6 +28,7 @@ interface BoardFile {
 
 interface BoardContents extends Pick<BoardFile, 'elements' | 'theme'> {
   changes: string[];
+  isSketchy: boolean;
 }
 
 export const isBoardFileName = (name: string): boolean =>
@@ -130,7 +131,7 @@ export const isCopiedExcalidraw = (text: string): boolean => /^\s*\{\s*"type":\s
 export async function readBoardFile(board: PlaitBoard, contents: string): Promise<BoardContents> {
   const data = parseJson(contents);
   const isExcalidraw = isRecord(data) && EXCALIDRAW_TYPES.includes(data.type);
-  const read = isExcalidraw ? await readExcalidraw(board, data) : { ...readBoard(data), changes: [] };
+  const read = isExcalidraw ? await readExcalidraw(board, data) : { ...readBoard(data), changes: [], isSketchy: false };
   if (!read.elements.every((element) => canDraw(board, element))) {
     throw new Error('This board file contains an element Thinkix cannot draw.');
   }
