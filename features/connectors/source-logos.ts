@@ -6,11 +6,10 @@ import { LOGOS } from './components/AppLogo';
 
 const drawn = new Map<ConnectorId, Promise<string | undefined>>();
 
-async function readLogo(id: ConnectorId): Promise<string | undefined> {
+function readLogo(id: ConnectorId): Promise<string | undefined> {
   const known = drawn.get(id);
-  const file = LOGOS[id];
-  if (known || !file) return known;
-  const logo = drawIcon(file.src).catch(() => undefined);
+  if (known) return known;
+  const logo = drawIcon(LOGOS[id].src).catch(() => undefined);
   drawn.set(id, logo);
   return logo;
 }
