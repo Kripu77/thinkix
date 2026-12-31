@@ -61,6 +61,7 @@ it('nests groups from the inside out and keeps frames with their members', async
   expect([morning.name, evening.name]).toEqual(['Morning', 'Evening']);
   const [wake, run] = ['Wake up', 'Run'].map((words) => findByWords(elements, words));
   expect(elements.find(({ id }) => id === wake.groupId)).toMatchObject({ type: 'group', groupId: run.groupId });
+  expect(findByWords(elements, 'Locked').groupId).toBeUndefined();
   expect(wake.frameId).toBe(morning.id);
   expect(elements.find(({ video }) => video)).toMatchObject({ type: 'image', video: { id: 'abcdefghijk' } });
   expect(changes).toEqual(

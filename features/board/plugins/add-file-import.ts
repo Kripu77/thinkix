@@ -11,12 +11,13 @@ import { showImportChanges } from '../utils/show-import-changes';
 async function addDrawing(board: PlaitBoard, reading: Promise<string>, [x, y]: Point, source: 'drop' | 'paste') {
   const { elements, changes } = await readBoardFile(board, await reading);
   if (!PlaitBoard.getBoardContainer(board).isConnected) return;
-  if (elements.length === 0) return void toast('There is nothing on this board to add');
+  showImportChanges(changes);
+  if (elements.length === 0 && changes.length === 0) toast('This file is empty, so nothing was added');
+  if (elements.length === 0) return;
 
   const rects = elements.flatMap(({ points }) => (points ? [RectangleClient.getRectangleByPoints(points)] : []));
   const [centerX, centerY] = RectangleClient.getCenterPoint(RectangleClient.getBoundingRectangle(rects));
   insertCopies(board, syncElementsForBoardTheme(elements, getBoardThemeMode(board.theme)), [x - centerX, y - centerY]);
-  showImportChanges(changes);
   posthog.capture('board_file_added', { source, element_count: elements.length });
 }
 

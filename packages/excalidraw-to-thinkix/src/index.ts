@@ -86,7 +86,12 @@ function countClipped(elements: PlaitElement[], frames: PlaitElement[]): number 
   }).length;
 }
 
-function joinGroups(element: PlaitElement, { groupIds }: Item, groups: Map<string, PlaitGroup>): void {
+function getSharedGroupIds(items: Item[]): Set<string> {
+  const ids = items.flatMap(({ groupIds }) => groupIds);
+  return new Set(ids.filter((id, index) => ids.indexOf(id) !== index));
+}
+
+function joinGroups(element: PlaitElement, groupIds: string[], groups: Map<string, PlaitGroup>): void {
   // Excalidraw lists the innermost group first.
   const innermost = groupIds.reduceRight<PlaitGroup | undefined>((parent, id) => {
     const group = groups.get(id) ?? createGroup(parent?.id);
@@ -137,15 +142,17 @@ export async function convertExcalidraw(data: unknown, measure: Measure): Promis
   };
 
   const isLabel = (item: Item) => item.type === 'text' && labels.get(item.containerId ?? '') === item;
+  const visible = items.filter((item) => !isLabel(item));
+  const sharedGroupIds = getSharedGroupIds(visible);
   const drawn: { item: Item; shape: PlaitElement | null }[] = [];
-  for (const item of items.filter((candidate) => !isLabel(candidate))) drawn.push({ item, shape: await createShape(item) });
+  for (const item of visible) drawn.push({ item, shape: await createShape(item) });
   const shapes = new Map(drawn.flatMap(({ item, shape }) => (shape ? [[item.id, shape]] : [])));
 
   const elements = drawn.flatMap(({ item, shape }) => {
     if (item.locked) changes.add('locked');
     const element = isLine(item) ? createLine(item, labels.get(item.id), shapes, changes) : shape;
     if (!element) return [];
-    joinGroups(element, item, groups);
+    joinGroups(element, item.groupIds.filter((id) => sharedGroupIds.has(id)), groups);
     const frame = frames.get(item.frameId ?? '');
     return frame ? { ...element, frameId: frame.id } : element;
   });

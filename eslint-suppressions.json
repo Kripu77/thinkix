@@ -184,6 +184,11 @@
       "count": 1
     }
   },
+  "packages/board-tools/src/elements/builders.ts": {
+    "no-restricted-syntax": {
+      "count": 3
+    }
+  },
   "packages/board-tools/src/elements/frame-clipboard.ts": {
     "no-restricted-syntax": {
       "count": 3
@@ -242,16 +247,6 @@
   "packages/collaboration/tests/remote-change.test.tsx": {
     "no-restricted-syntax": {
       "count": 4
-    }
-  },
-  "packages/file-utils/src/board-file.ts": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
-  "packages/board-tools/src/elements/builders.ts": {
-    "no-restricted-syntax": {
-      "count": 3
     }
   },
   "packages/mermaid-to-thinkix/src/graph.ts": {
