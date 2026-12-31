@@ -1,21 +1,16 @@
 import {
   PlaitBoard,
   PlaitElement,
-  PlaitOptionsBoard,
   PlaitPluginElementContext,
   RectangleClient,
   Selection,
 } from '@plait/core';
-import { ScribbleElement, SCRIBBLE_ELEMENT_TYPE } from '@thinkix/board-tools/elements/scribble';
+import { ScribbleElement } from '@thinkix/board-tools/elements/scribble';
 import { ScribbleComponent } from './scribble-component';
 import { withScribbleDraw } from './with-scribble-draw';
 import { checkHitScribble, checkRectangleHitScribble } from './helpers';
 import { withScribbleClipboard } from '@thinkix/board-tools/elements/scribble-clipboard';
-import {
-  getHitDrawElement,
-  WithDrawOptions,
-  WithDrawPluginKey,
-} from '@plait/draw';
+import { getHitDrawElement } from '@plait/draw';
 
 export const withScribble = (board: PlaitBoard) => {
   const {
@@ -79,11 +74,6 @@ export const withScribble = (board: PlaitBoard) => {
     }
     return isAlign(element);
   };
-
-  (board as PlaitOptionsBoard).setPluginOptions<WithDrawOptions>(
-    WithDrawPluginKey,
-    { customGeometryTypes: [SCRIBBLE_ELEMENT_TYPE] }
-  );
 
   return withScribbleClipboard(withScribbleDraw(board));
 };
