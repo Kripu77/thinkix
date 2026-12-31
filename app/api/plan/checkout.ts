@@ -11,21 +11,21 @@ interface Checkout {
   returnTo: string;
 }
 
-const toAddress = (path: string) => new URL(path, process.env.BETTER_AUTH_URL);
-
-export function returnWith(path: string, result: 'paid' | 'cancelled' | 'failed'): string {
-  const url = toAddress(path);
+export function returnWith(returnTo: string, result: 'paid' | 'cancelled' | 'failed'): string {
+  // Older checkouts were saved with only a path.
+  const url = new URL(returnTo, process.env.BETTER_AUTH_URL);
   url.searchParams.set('pro', result);
   return url.href;
 }
 
-export async function openPortal(userId: string): Promise<string> {
+export async function openPortal(userId: string, address: string): Promise<string> {
+  const planPage = new URL('/plan', address).href;
   const customer = await findCustomer(userId);
-  if (!customer) return returnWith('/plan', 'failed');
+  if (!customer) return returnWith(planPage, 'failed');
   const { url } = await connectStripe().billingPortal.sessions.create({
     customer,
     configuration: process.env.STRIPE_PORTAL_CONFIGURATION,
-    return_url: toAddress('/plan').href,
+    return_url: planPage,
   });
   return url;
 }
@@ -73,7 +73,7 @@ export async function openCheckout(checkout: Checkout): Promise<string> {
   const { status, url } = await sessions.retrieve(sessionId);
   if (subscriptions.length > 0) {
     if (status === 'open') await sessions.expire(sessionId);
-    return openPortal(checkout.userId);
+    return openPortal(checkout.userId, checkout.returnTo);
   }
   // A repeated create returns its first answer, so only this one is current.
   return url ?? returnWith(saved.returnTo, 'failed');
