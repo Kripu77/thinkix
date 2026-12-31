@@ -1,11 +1,8 @@
 import type { Link } from '@thinkix/plait-utils';
 import { drawIcon } from '@/features/links/read-preview';
+import { findAppOf } from '@/features/agent/sources';
 import type { ConnectorId } from './catalog';
 import { LOGOS } from './components/AppLogo';
-
-const SITES: Record<string, ConnectorId> = { 'github.com': 'github', 'linear.app': 'linear', 'app.notion.com': 'notion' };
-
-export const findAppOf = (url: string): ConnectorId | undefined => (URL.canParse(url) ? SITES[new URL(url).host] : undefined);
 
 const drawn = new Map<ConnectorId, Promise<string | undefined>>();
 

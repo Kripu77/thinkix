@@ -1,6 +1,7 @@
 import { isToolUIPart, type UIMessage } from 'ai';
 import type { UseConnectorInput, UseConnectorOutput } from '@thinkix/ai';
 import type { Link } from '@thinkix/plait-utils';
+import type { ConnectorId } from '@/features/connectors/catalog';
 import { isUse } from './connector-parts';
 
 export const SOURCE_TAG = 'source-chip';
@@ -9,6 +10,18 @@ interface Answer {
   input: Record<string, unknown>;
   text: string;
 }
+
+const SITES: [ConnectorId, RegExp][] = [
+  ['github', /^https:\/\/github\.com\//],
+  ['linear', /^https:\/\/linear\.app\//],
+  ['notion', /^https:\/\/app\.notion\.com\//],
+  ['confluence', /^https:\/\/[\w-]+\.atlassian\.net\/wiki\//],
+  ['jira', /^https:\/\/[\w-]+\.atlassian\.net\//],
+  ['granola', /^https:\/\/(?:app|notes)\.granola\.ai\//],
+  ['posthog', /^https:\/\/(?:us|eu)\.posthog\.com\//],
+];
+
+export const findAppOf = (url: string) => SITES.find(([, site]) => site.test(url))?.[0];
 
 const NOTION_ID = /^[0-9a-f]{8,32}$/;
 const NOTION_PAGE = /https:\/\/app\.notion\.com\/p\/([0-9a-f]{32})/g;
@@ -21,7 +34,7 @@ const CODE_OR_CITED = new RegExp(`${CODE.source}|${CITED.source}`, 'g');
 const ADDRESS = /^https:\/\/(?:github\.com\/([^?]+)|(?:linear\.app|app\.notion\.com)\/.*?([A-Z0-9]+-\d+|[0-9a-f]{32})\b.*)$/;
 const NOT_A_FILE = /^(?:blob|commit|pull|tree|releases)\//;
 
-function readAnswers(messages: UIMessage[], app: string): Answer[] {
+function readAnswers(messages: UIMessage[], app: ConnectorId): Answer[] {
   const uses = messages.flatMap(({ parts }) => parts.filter(isToolUIPart).filter(isUse));
   return uses.flatMap((part) => {
     const { tool = '', input = {} } = (part.input ?? {}) as Partial<UseConnectorInput>;
@@ -94,12 +107,18 @@ function readId(address: string): string {
   return decode(place.replace(/\/(?:issues|pull)\/(\d+)$/, '#$1').replace('/blob/HEAD/', '/'));
 }
 
+function findAddress(url: string, messages: UIMessage[]): Link | undefined {
+  const app = findAppOf(url);
+  const isRead = app && readAnswers(messages, app).some(({ text }) => text.match(/https:\/\/[^\s"'<>()\\]+/g)?.includes(url));
+  return isRead ? { url } : undefined;
+}
+
 export function findSource(reference: string, messages: UIMessage[]): Link | undefined {
   const id = readId(reference);
   const pageId = id.replaceAll('-', '');
   if (NOTION_ID.test(pageId)) return findPage(pageId, messages);
   if (LINEAR_ID.test(id)) return findIssue(id, messages);
-  return findOnGitHub(id, messages);
+  return findOnGitHub(id, messages) ?? findAddress(reference, messages);
 }
 
 const escapeHtml = (text: string) => text.replace(/[&"<>|]/g, (sign) => `&#${sign.charCodeAt(0)};`);

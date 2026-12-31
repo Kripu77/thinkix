@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { findAppOf } from '../source-logos';
+import { findAppOf } from '@/features/agent/sources';
 import { AppLogo } from './AppLogo';
 
 export interface SourceChipProps {

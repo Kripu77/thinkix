@@ -2,6 +2,7 @@
 
 import { useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
+import { createPortal } from 'react-dom';
 import { LogoMark, Toaster, cn, useIsCompact } from '@thinkix/ui';
 import { useAccountStore, useSession } from '@/features/account/account-store';
 import { openUpgrade } from '@/features/pro/pro-store';
@@ -28,9 +29,11 @@ import { LoadingScreen } from './loading-screen';
 const DEFAULT_AGENT_WIDTH = 384;
 const FEATURE_PLUGINS = [withFrames, withVideoSize];
 
+const FullLoadingScreen = () => createPortal(<div className="fixed inset-0 z-50"><LoadingScreen /></div>, document.body);
+
 const BoardCanvas = dynamic(() => import('@/features/board').then((mod) => mod.BoardCanvas), {
   ssr: false,
-  loading: LoadingScreen,
+  loading: FullLoadingScreen,
 });
 const BoardToolbar = dynamic(() => import('@/features/toolbar').then((mod) => mod.BoardToolbar), { ssr: false });
 const UndoRedoButtons = dynamic(() => import('@/features/toolbar').then((mod) => mod.UndoRedoButtons), { ssr: false });

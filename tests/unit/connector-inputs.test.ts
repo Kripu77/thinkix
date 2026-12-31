@@ -1,14 +1,19 @@
 import { expect, it } from 'vitest';
-import { CATALOG, findTool } from '@/features/connectors/catalog';
+import { findConnector, findTool } from '@/features/connectors/catalog';
 import { checkInputs } from '@/scripts/connector-inputs';
 import github from '../connector-tools/github.json';
+import granola from '../connector-tools/granola.json';
+import jira from '../connector-tools/jira.json';
 import linear from '../connector-tools/linear.json';
 import notion from '../connector-tools/notion.json';
+import posthog from '../connector-tools/posthog.json';
 
-const LISTS = { github, linear, notion };
+const LISTS = { github, linear, notion, jira, granola, posthog };
 
-it.each(CATALOG)('shows the inputs of $name as the app has them', ({ id, tools }) => {
-  expect(checkInputs(tools, LISTS[id])).toEqual([]);
+const IDS = ['github', 'linear', 'notion', 'jira', 'granola', 'posthog'] as const;
+
+it.each(IDS)('shows the inputs of %s as the app has them', (id) => {
+  expect(checkInputs(findConnector(id)!.tools, LISTS[id])).toEqual([]);
 });
 
 it.each([
