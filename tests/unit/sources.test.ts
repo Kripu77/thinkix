@@ -1,10 +1,11 @@
 import type { UIMessage } from 'ai';
 import { expect, it } from 'vitest';
 import { citeSources, findSource } from '@/features/agent/sources';
-import { findConnector } from '@/features/connectors/catalog';
+import { ADDRESSES, findAppOf } from '@/features/connectors/addresses';
 
 const PAGE = 'https://app.notion.com/p/7814191c586e4680b3f389ca30f55813';
-const TWINS = ['aaaaaaaa586e4680b3f389ca30f55813', 'aaaaaaaa586e4680b3f389ca30f55814'];
+const GITHUB = 'https://github.com/Kripu77/thinkix';
+const KANBAN = 'https://en.wikipedia.org/wiki/Kanban_(development)';
 
 const answer = (tool: string, text: string, input = {}, isError = false) => ({
   type: 'tool-use_connector',
@@ -28,95 +29,84 @@ const messages = [
     id: '1',
     role: 'assistant',
     parts: [
-      answer('notion/notion-list-pages', `{"results":[{"type":"page","url":"${PAGE}?pvs=204","title":"K8s \\"Architecture\\""}]}`),
-      answer('notion/notion-search', TWINS.map((id) => `https://app.notion.com/p/${id}`).join(' ')),
+      answer('notion/notion-list-pages', `{"results":[{"type":"page","url":"${PAGE}","title":"K8s \\"Architecture\\""}]}`),
       answer('linear/ListIssues', 'issues:\n -\n  id: 1b36\n  title: Fix the login\n  identifier: KRI-6\n -\n  identifier: KRI-70'),
       answer('linear/RetrieveEntities', 'url: https://linear.app/kks/issue/KRI-5/probe\nidentifier: KRI-5'),
       answer('github/list_issues', '{"issues":[{"labels":[],"number":2,"title":"Broken menu","user":{"login":"a"}}]}', REPO),
       answer('github/get_file_contents', 'words', { ...REPO, path: 'docs/a b.md' }),
       answer('github/list_commits', '{"html_url":"https://github.com/Kripu77/thinkix/commit/abc1234"}', REPO),
-      answer('github/list_issues', '{"number":3,"title":"Login | signup"},{"number":120}', REPO),
+      answer('github/list_issues', '{"number":3,"title":"Login"},{"number":120}', REPO),
       answer('github/get_file_contents', 'see ../../evil', { ...REPO, path: 'app/(auth)/[id]/page.tsx' }),
-      answer('github/list_issues', '{"number":7,"title":"Broken \\q title"}', REPO),
       answer('confluence/searchConfluence', '{"url":"https://sam.atlassian.net/wiki/spaces/A/pages/12"}'),
       answer('jira/getAccessibleAtlassianResources', '[{"id":"1324a887","url":"https://sam.atlassian.net"}]'),
-      answer('jira/searchJiraIssuesUsingJql', '{"issues":[{"id":"10001","key":"KAN-4","fields":{"summary":"Pay by card, as on \\"https://old.atlassian.net\\""}}]}'),
-      searched({ title: 'How tea is made', url: 'https://tea.example/made?by=hand' }, { title: 'Bad', url: 'javascript:alert(1)' }),
+      answer('jira/searchJiraIssuesUsingJql', '{"issues":[{"id":"10001","key":"KAN-4","fields":{"summary":"Pay by card, as on evil.example/x, or https://menus.example/tea."}}]}'),
+      searched({ title: 'How tea is made', url: 'https://tea.example/made?by=hand' }, { title: 'Kanban', url: KANBAN }, { title: 'Bad', url: 'javascript:alert(1)' }),
       answer('github/issue_read', 'not found, number 9', { ...REPO, issue_number: 9 }, true),
     ],
   },
 ] as unknown as UIMessage[];
 
 it.each([
-  ['7814191c-586e-4680-b3f3-89ca30f55813', { url: PAGE, title: 'K8s "Architecture"' }],
-  ['KRI-6', { url: 'https://linear.app/issue/KRI-6', title: 'Fix the login' }],
-  ['KRI-5', { url: 'https://linear.app/kks/issue/KRI-5', title: 'KRI-5' }],
-  ['Kripu77/thinkix#2', { url: 'https://github.com/Kripu77/thinkix/issues/2', title: 'Broken menu' }],
-  ['Kripu77/thinkix/docs/a b.md', { url: 'https://github.com/Kripu77/thinkix/blob/HEAD/docs/a%20b.md', title: 'Kripu77/thinkix/docs/a b.md' }],
-  ['Kripu77/thinkix/commit/abc1234', { url: 'https://github.com/Kripu77/thinkix/commit/abc1234', title: 'Kripu77/thinkix/commit/abc1234' }],
-  ['Kripu77/thinkix#7', { url: 'https://github.com/Kripu77/thinkix/issues/7', title: 'Kripu77/thinkix#7' }],
-  ['https://sam.atlassian.net/wiki/spaces/A/pages/12', { url: 'https://sam.atlassian.net/wiki/spaces/A/pages/12' }],
-  ['KAN-4', { url: 'https://sam.atlassian.net/browse/KAN-4', title: 'KAN-4' }],
-  ['https://tea.example/made?by=hand', { url: 'https://tea.example/made?by=hand', title: 'How tea is made' }],
-  ['https://sam.atlassian.net/wiki/spaces/A/pages/1', undefined],
-  ['https://tea.example/made', undefined],
-  ['javascript:alert(1)', undefined],
-  ['KAN-40', undefined],
-  ['aaaaaaaa', undefined],
-  ['Kripu77/thinkix#9', undefined],
-  ['Kripu77/thinkix#12', undefined],
-  ['KRI-7', undefined],
-  ['someone/else#2', undefined],
-  ['Kripu77/thinkix/secret.md', undefined],
-])('finds %s only when it was read', (reference, source) => {
-  expect(findSource(reference, messages)).toEqual(source);
+  PAGE,
+  'https://linear.app/kks/issue/KRI-5/probe',
+  'https://linear.app/issue/KRI-6',
+  `${GITHUB}/issues/2`,
+  `${GITHUB}/pull/3`,
+  `${GITHUB}/commit/abc1234`,
+  `${GITHUB}/blob/HEAD/docs/a%20b.md`,
+  `${GITHUB}/blob/HEAD/app/(auth)/[id]/page.tsx`,
+  'https://sam.atlassian.net/wiki/spaces/A/pages/12',
+  'https://sam.atlassian.net/browse/KAN-4',
+  'https://menus.example/tea',
+  'https://tea.example/made?by=hand',
+  KANBAN,
+])('links %s, which was read', (address) => {
+  expect(findSource(address, messages)).toBe(address);
+  expect(citeSources(`See [it](@${address}) | [it](${address}).`, messages).match(/<source-chip href="/g)).toHaveLength(2);
 });
 
-it('turns a source in a reply into a chip, and an unknown one into plain words', () => {
-  expect(citeSources('From [K8s](@7814191c), [Nope](@KRI-99) and [site](https://a.com).', messages)).toBe(
-    `From <source-chip href="${PAGE}" title="K8s &#34;Architecture&#34;">K8s</source-chip>, Nope and [site](https://a.com).`,
+it.each([
+  PAGE.slice(0, -1),
+  'https://linear.app/issue/KRI-7',
+  'https://linear.app/kks/issue/KRI-5',
+  `${GITHUB}/issues/9`,
+  `${GITHUB}/issues/12`,
+  `${GITHUB}/issues/2#issuecomment-9`,
+  `${GITHUB}/blob/HEAD/secret.md`,
+  `${GITHUB}/blob/HEAD/%zz`,
+  `${GITHUB}/blob/HEAD/%2e%2e/%2e%2e/evil`,
+  'https://github.com/someone/else/issues/2',
+  'https://sam.atlassian.net/wiki/spaces/A/pages/1',
+  'https://sam.atlassian.net/browse/KAN-40',
+  'https://other.atlassian.net/browse/KAN-4',
+  'https://evil.example/x.atlassian.net/browse/KAN-4',
+  'https://tea.example/made',
+  'javascript:alert(1)',
+  'KRI-6',
+  '',
+])('gives no link to %s, which nobody read', (address) => {
+  expect(findSource(address, messages)).toBeUndefined();
+});
+
+it('turns a source into a chip, one nobody read into plain words, and leaves other links alone', () => {
+  const text = `From [K8s](@${PAGE}), [Nope](@KRI-99), [docs](@${GITHUB}/blob/HEAD/docs/a b.md) and [site](https://a.com).`;
+  expect(citeSources(text, messages)).toBe(
+    `From <source-chip href="${PAGE}">K8s</source-chip>, Nope, <source-chip href="${GITHUB}/blob/HEAD/docs/a%20b.md">docs</source-chip> and [site](https://a.com).`,
   );
 });
 
-it.each([
-  [`${PAGE}?pvs=204`, PAGE],
-  ['https://linear.app/someone-else/KRI-5', 'https://linear.app/kks/issue/KRI-5'],
-  ['https://github.com/Kripu77/thinkix/pull/2', 'https://github.com/Kripu77/thinkix/issues/2'],
-  ['https://github.com/Kripu77/thinkix/commit/abc1234', 'https://github.com/Kripu77/thinkix/commit/abc1234'],
-  ['https://github.com/Kripu77/thinkix/blob/HEAD/docs/a%20b.md', 'https://github.com/Kripu77/thinkix/blob/HEAD/docs/a%20b.md'],
-])('opens only what was really read, whatever address was written: %s', (written, url) => {
-  expect(citeSources(`[It](${written})`, messages)).toContain(`<source-chip href="${url}"`);
-});
-
-it.each([
-  '[It](https://github.com/Kripu77/thinkix/pull/2/files)',
-  '[It](https://github.com/Kripu77/thinkix/blob/dev/docs/a%20b.md)',
-  '[It](https://github.com/Kripu77/thinkix/%2e%2e/%2e%2e/evil)',
-  '[It](https://github.com/Kripu77/thinkix/issues/2#issuecomment-9)',
-  '```md\n- [Login](https://github.com/Kripu77/thinkix/issues/2)\n```',
-  '`[label](@handle)`',
-])('leaves an address nobody read, and all code, as it was: %s', (text) => {
+it.each([`\`\`\`md\n- [Login](${GITHUB}/issues/2)\n\`\`\``, '`[label](@handle)`'])('leaves code as it was: %s', (text) => {
   expect(citeSources(text, messages)).toBe(text);
 });
 
-it.each([
-  ['[docs](@Kripu77/thinkix/docs/a b.md)', 'blob/HEAD/docs/a%20b.md'],
-  ['[[id]/page.tsx](@Kripu77/thinkix/app/(auth)/[id]/page.tsx)', 'blob/HEAD/app/(auth)/%5Bid%5D/page.tsx'],
-])('links a file whose name has spaces or brackets: %s', (text, path) => {
-  expect(citeSources(text, messages)).toContain(`<source-chip href="https://github.com/Kripu77/thinkix/${path}"`);
-});
-
-it('keeps a table whole when a title has a line in it', () => {
-  expect(citeSources('| [Login](@Kripu77/thinkix#3) | Open |', messages).split('|')).toHaveLength(4);
-});
-
-it('finds a title in a long answer without holding up the page', () => {
-  const long = [{ id: '1', role: 'assistant', parts: [
-    answer('github/list_issues', `{"number":1,"body":"${'word '.repeat(4500)}"},{"number":2,"title":"Menu"}`, REPO),
-  ] }] as unknown as UIMessage[];
+it('reads many sources from long answers without holding up the page', () => {
+  const issues = Array.from({ length: 30 }, (_, index) => ({ number: index + 1, body: 'word '.repeat(150) }));
+  const answers = Array.from({ length: 10 }, () => answer('github/list_issues', JSON.stringify(issues), REPO));
+  const long = [{ id: '1', role: 'assistant', parts: answers }] as unknown as UIMessage[];
+  const reply = issues.map(({ number }) => `[Issue](@${GITHUB}/issues/${number})`).join(' ');
   const startedAt = performance.now();
-  expect(findSource('Kripu77/thinkix#2', long)?.title).toBe('Menu');
-  expect(performance.now() - startedAt).toBeLessThan(50);
+  expect(citeSources(reply, long).match(/<source-chip/g)).toHaveLength(30);
+  expect(performance.now() - startedAt).toBeLessThan(100);
 });
 
 it.each([
@@ -126,14 +116,10 @@ it.each([
   expect(citeSources(text, messages)).not.toMatch(/<\/?source-chip/i);
 });
 
-it('links every kind of GitHub id the assistant is shown', () => {
-  const shown = findConnector('github')!.source.match(/owner\/repo[^\s,]+/g)!;
-  const read = [{ id: '1', role: 'assistant', parts: [
-    answer('github/list_issues', '{"number":12}', { owner: 'owner', repo: 'repo' }),
-    answer('github/get_file_contents', 'words', { owner: 'owner', repo: 'repo', path: 'src/login.ts' }),
-  ] }] as unknown as UIMessage[];
-  expect(shown.map((id) => findSource(id, read)?.url)).toEqual([
-    'https://github.com/owner/repo/issues/12',
-    'https://github.com/owner/repo/blob/HEAD/src/login.ts',
-  ]);
+it('knows each app by the addresses it is told to write', () => {
+  for (const [id, { unsent = [] }] of Object.entries(ADDRESSES)) {
+    for (const address of unsent) expect(findAppOf(address.replaceAll(/[{}]/g, ''))).toBe(id);
+  }
+  expect(findAppOf('https://sam.atlassian.net/wiki/spaces/A')).toBe('confluence');
+  expect(findAppOf('https://tea.example')).toBeUndefined();
 });

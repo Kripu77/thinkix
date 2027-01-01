@@ -1,15 +1,14 @@
 import { GlobeIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
-import { findAppOf } from '@/features/agent/sources';
+import { findAppOf } from '../addresses';
 import { AppLogo } from './AppLogo';
 
 export interface SourceChipProps {
   children?: ReactNode;
   href?: string;
-  title?: string;
 }
 
-export function SourceChip({ children, href = '', title }: SourceChipProps) {
+export function SourceChip({ children, href = '' }: SourceChipProps) {
   const app = findAppOf(href);
   return (
     <a
@@ -17,7 +16,7 @@ export function SourceChip({ children, href = '', title }: SourceChipProps) {
       href={href}
       rel="noopener noreferrer"
       target="_blank"
-      title={title}
+      title={href}
     >
       {app ? <AppLogo className="size-4 rounded-sm border-0" id={app} /> : <GlobeIcon className="size-4 p-0.5" />}
       <span className="truncate">{children}</span>

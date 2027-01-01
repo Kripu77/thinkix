@@ -4,6 +4,7 @@ import posthog from 'posthog-js';
 import { createElement } from 'react';
 import { useAccountStore } from '@/features/account/account-store';
 import type { Ask } from '@/features/agent/waiting-cards';
+import { ADDRESSES } from './addresses';
 import { CATALOG, type Connector, type ConnectorId, type ConnectorTool } from './catalog';
 import { describeForAssistant, loadConnections, useConnectionStore } from './connection-store';
 import { callTool, ConnectorRefusal, readToolInput, type CallResult } from './connector-api';
@@ -64,9 +65,9 @@ async function listApps(ready: ConnectorId[]): Promise<ConnectedApp[]> {
   if (accountId && !useConnectionStore.getState().connections) await loadConnections(accountId);
   const { connections, hasFailed } = useConnectionStore.getState();
   if (accountId && hasFailed && !connections) throw new Error('The connected apps did not load. Try again later');
-  return CATALOG.filter(({ id }) => ready.includes(id)).map(({ id, name, source, tools }) => {
+  return CATALOG.filter(({ id }) => ready.includes(id)).map(({ id, name, tools }) => {
     const connection = accountId && connections?.find(({ connector }) => connector === id);
-    return { id, name, source, tools, status: connection ? describeForAssistant(connection) : 'not connected' };
+    return { id, name, addresses: ADDRESSES[id].unsent, tools, status: connection ? describeForAssistant(connection) : 'not connected' };
   });
 }
 

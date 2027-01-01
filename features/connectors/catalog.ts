@@ -43,7 +43,6 @@ export interface Connector {
   heldBy: string;
   afterDisconnect: string;
   place: { title: string; text?: string };
-  source: string;
   tools: ConnectorTool[];
 }
 
@@ -98,7 +97,6 @@ export const CATALOG: Connector[] = [
     heldBy: 'GitHub’s own page asks for both. Thinkix holds the assistant to your choice.',
     afterDisconnect: 'GitHub is told to end the login too.',
     place: { title: 'Repositories' },
-    source: 'owner/repo#12 for an issue or pull request, owner/repo/src/login.ts for a file or folder',
     tools: [
       {
         name: 'search_repositories',
@@ -223,7 +221,6 @@ export const CATALOG: Connector[] = [
     heldBy: 'Linear itself holds the assistant to this.',
     afterDisconnect: 'Linear is told to end the login too.',
     place: { title: 'Teams', text: 'Every team you can see' },
-    source: 'KRI-5',
     tools: [
       {
         name: 'SearchEntities',
@@ -346,7 +343,6 @@ export const CATALOG: Connector[] = [
     heldBy: 'Notion has no read-only login, so Thinkix holds the assistant to this.',
     afterDisconnect: 'Notion is told to end the login too. You can also remove Thinkix in Notion’s settings.',
     place: { title: 'Pages', text: 'Every page you can open' },
-    source: '7814191c, the first 8 characters of the page id',
     tools: [
       {
         name: 'notion-search',
@@ -451,7 +447,6 @@ export const CATALOG: Connector[] = [
     heldBy: 'Atlassian itself holds the assistant to this.',
     afterDisconnect: 'Atlassian is told to end the login too.',
     place: { title: 'Site', text: 'The one you choose on Atlassian’s page' },
-    source: 'KAN-4',
     tools: [
       {
         name: 'searchJiraIssuesUsingJql',
@@ -488,7 +483,6 @@ export const CATALOG: Connector[] = [
     heldBy: 'Atlassian itself holds the assistant to this.',
     afterDisconnect: 'Atlassian is told to end the login too.',
     place: { title: 'Site', text: 'The one you choose on Atlassian’s page' },
-    source: 'the full web address from the answer',
     tools: [
       {
         name: 'searchConfluence',
@@ -525,7 +519,6 @@ export const CATALOG: Connector[] = [
     heldBy: 'Granola has no read-only login, so Thinkix holds the assistant to this.',
     afterDisconnect: 'Granola is told to end the login too.',
     place: { title: 'Meetings', text: 'Every meeting in your workspace you can open' },
-    source: 'the full web address from the answer',
     tools: [
       {
         name: 'search_meetings',
@@ -562,7 +555,6 @@ export const CATALOG: Connector[] = [
     heldBy: 'PostHog itself holds the assistant to this.',
     afterDisconnect: 'PostHog is told to end the login too.',
     place: { title: 'Project', text: 'The one you choose on PostHog’s page' },
-    source: 'the full web address from the answer',
     tools: [
       {
         name: 'insights-list',

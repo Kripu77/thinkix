@@ -7,6 +7,7 @@ import { openBoard } from './utils';
 
 const QUESTION = 'Draw my open issues';
 const GUIDE = 'https://menus.example/guide';
+const ISSUES = 'https://github.com/Kripu77/thinkix/issues';
 const PHONE = { width: 390, height: 780 };
 const PIECES = {
   list: 'The assistant can use',
@@ -272,14 +273,14 @@ test('shows where a drawing and a reply came from', async ({ page }) => {
     step(
       { type: 'tool-input-available', input: { query: 'menus' }, toolCallId: 'search', toolName: 'web_search' },
       { type: 'tool-output-available', toolCallId: 'search', output: { query: 'menus', count: 1, results: [{ title: 'Menus', url: GUIDE, summary: '' }] } },
-      createCall('draw', { drawing: `flow\n  a: Menu closes {@Kripu77/thinkix#84}\n  b: Made up {@Kripu77/thinkix#999}\n  c: Good menus {@${GUIDE}}` }),
+      createCall('draw', { drawing: `flow\n  a: Menu closes {@${ISSUES}/84}\n  b: Made up {@${ISSUES}/999}\n  c: Good menus {@${GUIDE}}` }),
     ),
-    say(`Start with [the menu](@Kripu77/thinkix#84), not [this](@Kripu77/thinkix#999). See [the guide](@${GUIDE}).`),
+    say(`Start with [the menu](@${ISSUES}/84), not [this](@${ISSUES}/999). See [the guide](@${GUIDE}).`),
   ]);
   await openBoard(page);
   await askAssistant(page);
 
-  const address = 'https://github.com/Kripu77/thinkix/issues/84';
+  const address = `${ISSUES}/84`;
   const messages = page.getByTestId('agent-message-list');
   const chips = messages.locator('p').getByRole('link');
   await expect(chips).toHaveText(['the menu', 'the guide']);

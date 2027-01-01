@@ -5,16 +5,16 @@ export const describeDraw = (opening: string) => `${opening}
 
 ${LANGUAGE_GUIDE}`;
 
-const SOURCES = `Sources: a drawing of anything read from a connected app or found on the web always says where it came from. Put {@id} at the very end of the line, after any other braces. cat connectors/<app> shows what the id looks like. The id of a web page is its full address.
+const SOURCES = `Sources: a drawing of anything read from a connected app or found on the web always says where it came from. Put {@address} at the very end of the line, after any other braces. It is the full web address, exactly as you read it. When an app’s answer leaves it out, cat connectors/<app> shows how to write it. Any other address gets no link.
 - Boxes that are items there, like issues, pages or files: on each of them, as in
-  menu: Menu closes too early {orange} {@owner/repo#12}
-  login: Checks the password {@owner/repo/src/login.ts}
+  menu: Menu closes too early {orange} {@https://github.com/owner/repo/issues/12}
+  login: Checks the password {@https://github.com/owner/repo/blob/HEAD/src/login.ts}
 - A drawing of what one page, issue or file says: once, on its # title or centre topic, as in
-  # Login plan {@7814191c}
+  # Login plan {@https://app.notion.com/p/7814191c586e4680b3f389ca30f55813}
 - A drawing that joins several pages, like a web search: each page on the boxes it backs up, as in
   - Sprints last a month or less {@https://scrumguides.org/scrum-guide.html}
 - Your reply after it: each item it names, and the page it came from, as in
-  I’d start with [Menu closes too early](@owner/repo#12).`;
+  I’d start with [Menu closes too early](@https://github.com/owner/repo/issues/12).`;
 
 const draw = {
   description: `${describeDraw(
