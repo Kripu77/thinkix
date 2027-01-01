@@ -1,4 +1,12 @@
-import { PlaitBoard, PlaitElement, getRectangleByElements, getSelectedElements, getViewBox, toSvgData } from '@plait/core';
+import {
+  PlaitBoard,
+  PlaitElement,
+  depthFirstRecursion,
+  getRectangleByElements,
+  getSelectedElements,
+  getViewBox,
+  toSvgData,
+} from '@plait/core';
 import { getFontEmbedCSS } from 'html-to-image';
 import {
   DEFAULT_BOARD_BACKGROUND,
@@ -171,11 +179,19 @@ export async function exportAsJpg(board: PlaitBoard, name = 'board'): Promise<vo
   download(await rasterize(board, true, 'image/jpeg'), `${sanitizeFileName(name)}.jpg`);
 }
 
+function getWithBranches(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
+  const found: PlaitElement[] = [];
+  for (const element of elements) {
+    depthFirstRecursion(element, (node) => found.push(node), (node) => board.isRecursion(node));
+  }
+  return found;
+}
+
 export async function drawBoardPicture(board: PlaitBoard, lastView: GridFrame): Promise<Blob> {
   const shapes = board.children.map((element) => ({ element, area: getRectangleByElements(board, [element], true) }));
   const frame = chooseFrame(shapes.map(({ area }) => area), lastView);
   const elements = shapes.filter(({ area }) => isTouching(area, frame)).map(({ element }) => element);
-  const { markup } = await renderBoardSvg(board, true, { frame, elements });
+  const { markup } = await renderBoardSvg(board, true, { frame, elements: getWithBranches(board, elements) });
   const width = 2 * CARD_WIDTH;
   return encodePhoto(drawOnCanvas(await toImage(markup), width, (width * frame.height) / frame.width));
 }
