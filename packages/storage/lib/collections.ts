@@ -19,7 +19,7 @@ async function openDoc(ownerId: string): Promise<CollectionsDoc> {
   return doc;
 }
 
-const readState = () =>
+export const readCollections = () =>
   db.transaction('r', TABLES, async () => {
     const stored = await db.collections.get(await readOwner());
     if (!stored) return NO_COLLECTIONS;
@@ -29,7 +29,7 @@ const readState = () =>
   });
 
 export function useCollections(): CollectionsState | undefined {
-  return useLiveQuery(readState);
+  return useLiveQuery(readCollections);
 }
 
 export async function changeCollections<Result>(apply: (doc: CollectionsDoc) => Result): Promise<Result> {

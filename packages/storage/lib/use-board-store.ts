@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import type { PlaitElement, PlaitTheme } from '@plait/core';
+import type { PlaitTheme } from '@plait/core';
 import {
   addBoardIfNone,
   addSecondCopy,

@@ -51,11 +51,14 @@ export const PLAIN_ICON: CollectionIcon = 'cards-three';
 export const isIcon = (name: unknown): name is CollectionIcon => COLLECTION_ICONS.includes(name as CollectionIcon);
 export const isColor = (name: unknown): name is CollectionColor => COLLECTION_COLORS.includes(name as CollectionColor);
 
-const isMatch = (word: string, typed: string) => word === typed || `${word}s` === typed || (typed.length > 3 && word.startsWith(typed));
+const isExact = (word: string, typed: string) => word === typed || `${word}s` === typed;
+const isStart = (word: string, typed: string) => typed.length > 3 && word.startsWith(typed);
 
 export function findIcons(text: string): CollectionIcon[] {
   const typed = text.toLowerCase().split(/[^a-z0-9]+/).filter((part) => part.length > 2);
-  return COLLECTION_ICONS.filter((icon) => ICON_WORDS[icon].split(' ').some((word) => typed.some((part) => isMatch(word, part))));
+  const findBy = (isMatch: typeof isExact) =>
+    COLLECTION_ICONS.filter((icon) => ICON_WORDS[icon].split(' ').some((word) => typed.some((part) => isMatch(word, part))));
+  return [...new Set([...findBy(isExact), ...findBy(isStart)])];
 }
 
 export const suggestIcon = (name: string): CollectionIcon => findIcons(name)[0] ?? PLAIN_ICON;

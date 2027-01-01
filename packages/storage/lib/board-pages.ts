@@ -1,3 +1,6 @@
+'use client';
+
+import { useLiveQuery } from 'dexie-react-hooks';
 import type { BoardMetadata } from './board-rows';
 import { BOARD_LIST_INDEX, db } from './db';
 
@@ -26,7 +29,9 @@ export async function readBoardPage(
   return { ...rest, items: [...items, ...rest.items] };
 }
 
-export const readListVersion = async () => {
+const readListVersion = async () => {
   const [count, newest] = await Promise.all([db.boards.count(), db.boards.orderBy(BOARD_LIST_INDEX).reverse().limit(1).keys()]);
   return `${count}:${newest}`;
 };
+
+export const useListVersion = () => useLiveQuery(readListVersion);

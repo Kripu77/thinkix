@@ -15,9 +15,9 @@ export {
   useChats,
 } from './chats';
 export type { Chat, ChatSummary } from './chats';
-export { readBoardPage, readListVersion, type BoardCursor } from './board-pages';
+export { readBoardPage, useListVersion, type BoardCursor } from './board-pages';
 export { readBoardToDraw, savePicture, useOldPictures, usePicture, type BoardToDraw } from './pictures';
-export { changeCollections, undoCollections, useCollections } from './collections';
+export { changeCollections, readCollections, undoCollections, useCollections } from './collections';
 export { deleteOwnTemplate, restoreOwnTemplate, saveOwnTemplate, useOwnTemplates } from './templates';
 export type { OwnTemplate } from './templates';
 export {
