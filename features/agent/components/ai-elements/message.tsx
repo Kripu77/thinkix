@@ -50,7 +50,7 @@ export const MessageContent = ({
 
 const streamdownPlugins = { cjk, code, math } as unknown as ComponentProps<typeof Markdown>['plugins'];
 
-const SOURCE_TAGS = { [SOURCE_TAG]: ['href', 'title'] };
+const SOURCE_TAGS = { [SOURCE_TAG]: ['href'] };
 
 export const MessageResponse = memo(
   ({ className, ...props }: ComponentProps<typeof Markdown>) => (

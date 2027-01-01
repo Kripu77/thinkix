@@ -12,7 +12,7 @@ export interface ConnectedApp {
   id: string;
   name: string;
   status: string;
-  source: string;
+  addresses?: string[];
   tools: AppTool[];
 }
 
@@ -24,6 +24,9 @@ export interface ConnectorSource {
 const HOW_TO_READ = '? may be left out. … more in cat connectors/<app>/<tool>. Act with use_connector.';
 
 const describeTool = ({ name, input, access, title }: AppTool) => `${name}(${input})  ${access}  ${title}`;
+
+const describeSource = (addresses: string[]) =>
+  addresses.length > 0 ? [`When an answer leaves out the web address, write ${addresses.join(' or ')}`] : [];
 
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 
@@ -46,10 +49,10 @@ async function open(path: string[], ctx: CommandContext): Promise<CommandResult>
     return succeed(lines.join('\n'), { summary: 'Looked at your connected apps' });
   }
 
-  const [{ id, name, status, source, tools }] = apps;
+  const [{ id, name, status, addresses = [], tools }] = apps;
   const [, toolName, ...rest] = path;
   if (!toolName) {
-    const lines = [`${id} | ${status}`, HOW_TO_READ, `The id in {@id} and [its name](@id): ${source}`, ...tools.map(describeTool)];
+    const lines = [`${id} | ${status}`, HOW_TO_READ, ...describeSource(addresses), ...tools.map(describeTool)];
     return succeed(lines.join('\n'), { summary: `Looked up what ${name} can do` });
   }
   const tool = tools.find((candidate) => candidate.name === toolName);

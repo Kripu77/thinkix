@@ -1,6 +1,6 @@
 import type { Link } from '@thinkix/plait-utils';
 import { drawIcon } from '@/features/links/read-preview';
-import { findAppOf } from '@/features/agent/sources';
+import { findAppOf } from './addresses';
 import type { ConnectorId } from './catalog';
 import { LOGOS } from './components/AppLogo';
 
@@ -14,12 +14,13 @@ function readLogo(id: ConnectorId): Promise<string | undefined> {
   return logo;
 }
 
-export async function addLogos(references: string[], find: (reference: string) => Link | undefined): Promise<Map<string, Link>> {
+export async function addLogos(references: string[], find: (reference: string) => string | undefined): Promise<Map<string, Link>> {
   const links = new Map<string, Link>();
   for (const reference of references) {
-    const link = find(reference);
-    const app = link && findAppOf(link.url);
-    if (app) links.set(reference, { ...link, src: await readLogo(app) });
+    const url = find(reference);
+    if (!url) continue;
+    const app = findAppOf(url);
+    links.set(reference, { url, src: app && (await readLogo(app)) });
   }
   return links;
 }
