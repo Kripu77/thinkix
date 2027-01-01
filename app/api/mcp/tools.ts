@@ -5,8 +5,10 @@ import { parseChain, parseCommand } from '@thinkix/board-tools/chain-parser';
 import { boardCommands } from '@thinkix/board-tools/commands';
 import { resolveBoard, trimSlashes } from '@thinkix/board-tools/commands/boards';
 import { fail, type CommandSpec } from '@thinkix/board-tools/commands/command';
+import { organize } from '@thinkix/board-tools/commands/folders';
 import { drawAtOnce } from '@thinkix/board-tools/drawing/draw';
 import { findFolder } from '@thinkix/board-tools/folders';
+import { findPlace, isPlacePath, makePlace, organises, type CollectionsSource } from '@thinkix/board-tools/folders/collections';
 import type { TemplateSource } from '@thinkix/board-tools/folders/templates';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 import { executeRun } from '@thinkix/board-tools/run-tool';
@@ -24,6 +26,7 @@ import { readPicture } from '../agents/picture-files';
 import { boardNameSchema } from '../agents/names';
 import { isProOpen } from '../plan/is-pro-open';
 import { AgentRefusal, logFailure } from '../agents/refusal';
+import { openCollections } from '../agents/synced-boards';
 import { createUpload } from '../agents/uploads';
 import { checkLimits, checkNewBoards } from './limits';
 
@@ -57,6 +60,16 @@ const touchAny: CommandSpec = {
 };
 const commentCommands = { echo, mv };
 const isForComments = (name: string) => Object.hasOwn(commentCommands, name);
+const makeCollection: CommandSpec = {
+  help: 'mkdir — make a collection or a tag\nUsage: mkdir collections/<name>',
+  minArgs: 1,
+  run(args, ctx) {
+    const path = args.join(' ');
+    const place = findPlace(path, ctx);
+    return place ? organize(path, () => makePlace(place, ctx)) : ONLY_ALONE;
+  },
+};
+const organizeCommands = { mkdir: makeCollection, mv, patch, rm };
 const NOT_HERE = fail('rmdir: agents cannot delete boards. The person can delete one from the list of boards in Thinkix');
 const rmdir: CommandSpec = { help: 'rmdir — not here. The person deletes boards in Thinkix', refusalInChain: NOT_HERE, run: () => NOT_HERE };
 const editCommands = { mkdir, rmdir, touch: touchAny, patch, arrange, frame, cp, rm };
@@ -84,6 +97,11 @@ Templates need no board either:
   ls /templates/<group>            say what each one in a group is for
   cat /templates/<group>/<name>    read its parts, and how to fill them in
 
+Collections and tags sort the private boards, and need no board either. ls / says which each board has:
+  ls collections/          list the collections
+  ls collections/<name>    list the boards in one
+  ls tags/                 list the tags
+
 Comments on a board:
   ls comments/<board-id>                  list open comments
   ls comments/<board-id>/resolved/        list resolved comments
@@ -104,7 +122,16 @@ ${listHelp(editCommands)}
 
 Replying to and resolving comments, and renaming a private board, go in a call of their own. The person cannot undo them, so do it only when they ask.
 
-${listHelp(commentCommands)}`;
+${listHelp(commentCommands)}
+
+Sorting private boards also goes in a call of its own, without board, and only when they ask. The person cannot undo it with one press. Join several with &&:
+  mkdir collections/<name>
+  mv <board> [<board> ...] collections/<name>/     move boards in, each is in one collection or none
+  mv collections/<name>/<board> /                  take a board out
+  mv collections/<old name> collections/<new name>
+  patch collections/<name> icon=plane color=blue
+  patch /<board>/ tags=+client,-draft              add and remove tags, a new tag is made
+  rm collections/<name>                            the boards in it stay`;
 
 const DRAW = describeDraw(
   'Draw on a board in the board language. The board does the layout and finds free space, so never write positions. It only adds: use run to change what is there.',
@@ -149,7 +176,7 @@ function openFor(caller: Caller, reference: string | undefined, boards: Reachabl
   return { board, place: board.open(), author: createAuthor(board, caller.client) };
 }
 
-const runOn = (commands: Record<string, CommandSpec>, command: string, boards: ReachableBoard[], open?: OpenBoard) =>
+const runOn = (commands: Record<string, CommandSpec>, command: string, boards: ReachableBoard[], open?: OpenBoard, collections?: CollectionsSource) =>
   (canvas: PlaitBoard) =>
     executeRun(command, {
       board: canvas,
@@ -160,6 +187,7 @@ const runOn = (commands: Record<string, CommandSpec>, command: string, boards: R
       maxDuration: MAX_DURATION,
       runElk,
       templates,
+      collections,
       readImage: readPicture,
       getComments: () => open?.place.readComments(open.author),
     });
@@ -171,7 +199,8 @@ function opensManyPictures(command: string): boolean {
 
 function readsNoBoard(command: string): boolean {
   const { name, args } = parseCommand(command);
-  return (name === 'ls' && ['/', '-a'].includes(args.join())) || findFolder(args.at(-1) ?? '')?.name === 'templates';
+  const path = args.at(-1) ?? '';
+  return (name === 'ls' && ['/', '-a'].includes(args.join())) || isPlacePath(path) || findFolder(path)?.name === 'templates';
 }
 
 async function runWithoutSaving(commands: Record<string, CommandSpec>, command: string, boards: ReachableBoard[], open: OpenBoard) {
@@ -182,8 +211,24 @@ async function runWithoutSaving(commands: Record<string, CommandSpec>, command: 
 async function readWithoutBoard(caller: Caller, boards: ReachableBoard[], command: string): Promise<CallToolResult> {
   const asked = command.trim() === 'ls' ? 'ls /' : command;
   if (!parseChain(asked).every(({ command: step }) => readsNoBoard(step))) throw new AgentRefusal('Say which board to read, with board. Use ls / to see them.');
-  const { text, exitCode } = await runOn(readCommands, asked, await tellCopiesApart(boards))(createServerBoard([]));
+  const collections = await openCollections(caller.userId);
+  const { text, exitCode } = await runOn(readCommands, asked, await tellCopiesApart(boards), undefined, collections?.source)(createServerBoard([]));
   return toResult(boards.length > 0 ? text : text.replace('/ (no boards)', describeNoBoards(caller)), exitCode !== 0);
+}
+
+const isOrganizing = (command: string) =>
+  parseChain(command).some((step) => {
+    const { name, args } = parseCommand(step.command);
+    return organises(name, args);
+  });
+
+async function answerOrganizing({ userId }: Caller, command: string, boards: ReachableBoard[]): Promise<CallToolResult> {
+  const collections = await openCollections(userId);
+  if (!collections) throw new AgentRefusal(`There are no collections to change. ${PRIVATE_NEEDS_PRO}`);
+  const privateBoards = boards.filter(({ roomId }) => !roomId);
+  const { text, exitCode } = await runOn(organizeCommands, command, privateBoards, undefined, collections.source)(createServerBoard([]));
+  await collections.save();
+  return toResult(text, exitCode !== 0);
 }
 
 function readNewName(command: string): string | undefined {
@@ -288,10 +333,11 @@ export function createServer(caller: Caller): McpServer {
     {
       title: 'Change a board',
       description: RUN,
-      inputSchema: z.object({ board: boardSchema.optional().describe(`${BOARD_HELP}. Leave it out for mkdir, and to rename a board`), command: commandSchema }),
+      inputSchema: z.object({ board: boardSchema.optional().describe(`${BOARD_HELP}. Leave it out for mkdir, to rename a board, and for collections and tags`), command: commandSchema }),
       annotations: { readOnlyHint: false, destructiveHint: true },
     },
     ({ board: reference, command }) => {
+      if (isOrganizing(command)) return answerCall(caller, true, (boards) => answerOrganizing(caller, command, boards));
       const newName = readNewName(command);
       if (newName !== undefined) return answerCall(caller, true, () => answerMkdir(caller, newName));
       const rename = readRename(command);

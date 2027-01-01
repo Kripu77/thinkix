@@ -1,12 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import { ThemeColorMode } from '@plait/core';
+import type { CollectionsSource } from '@thinkix/board-tools/folders/collections';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
+import { CollectionsDoc } from '@thinkix/collections';
 import * as Y from 'yjs';
 import { findPerson } from '../auth/auth';
 import { connectDatabase } from '../db/client';
 import { isProOpen } from '../plan/is-pro-open';
 import { Refusal, type Reason } from '../refusal';
-import { exchangeBoard, listBoards, readBoard, type Pro } from '../sync/store';
+import { exchangeBoard, listBoards, mergeCollections, readBoard, readCollections, type Pro } from '../sync/store';
 import { formatTime } from './names';
 import { hash, type Place } from './place';
 import type { ReachableBoard } from './reachable-boards';
@@ -77,4 +79,23 @@ export async function makeSyncedBoard(userId: string, name: string): Promise<str
   const board = { id: randomUUID(), docId: randomUUID() };
   await openSynced(person, board).save(doc.encode());
   return board.id;
+}
+
+interface OpenCollections {
+  source: CollectionsSource;
+  save: () => Promise<void>;
+}
+
+export async function openCollections(userId: string): Promise<OpenCollections | undefined> {
+  const person = await findProPerson(userId);
+  if (!person) return undefined;
+  const doc = new CollectionsDoc();
+  const stored = await readCollections(person, connectDatabase());
+  if (stored) doc.receive(stored.doc);
+  return {
+    source: { read: async () => doc.read(), change: async (_, apply) => doc.change(() => apply(doc)) },
+    async save() {
+      await attempt(mergeCollections(person, doc.encode()));
+    },
+  };
 }

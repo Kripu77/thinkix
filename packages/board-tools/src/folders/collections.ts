@@ -37,6 +37,14 @@ export function findPlace(reference: string, { collections }: CommandContext): P
   return collections && isKind(kind) ? { kind, path } : null;
 }
 
+export const isPlacePath = (reference: string) => isKind(splitPath(reference)[0] ?? '');
+
+export function organises(name: string, args: string[]): boolean {
+  if (name === 'patch' && args.some((arg) => arg.startsWith('tags='))) return true;
+  if (name === 'mv' && args.at(-1) === '/') return true;
+  return args.some((arg) => isPlacePath(arg) && splitPath(arg).length > 1);
+}
+
 function getSource({ collections, isShared }: CommandContext): CollectionsSource {
   if (!collections) throw new Error('No such folder');
   if (isShared) throw new Error('This board is shared, so collections and tags are out of reach until the person leaves the room');
