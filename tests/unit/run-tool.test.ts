@@ -625,6 +625,18 @@ describe('element commands', () => {
     expect(board.children[3].texts).toEqual([]);
   });
 
+  it.each([
+    ['one end moves', 'to=right'],
+    ['both ends move', 'from=below to=corner'],
+  ])('joins the sides that face each other when %s', async (_, assignment) => {
+    const board = withDraw(createTestBoard([
+      shape('a'), shape('below', 'below', { points: [[0, 300], [100, 400]] }), shape('right', 'right', { points: [[300, 0], [400, 100]] }), shape('corner', 'corner', { points: [[300, 300], [400, 400]] }),
+      { id: 'arrow', type: 'arrow-line', shape: 'straight', points: [[50, 100], [50, 300]], texts: [], source: { boundId: 'a', connection: [0.5, 1], marker: 'none' }, target: { boundId: 'below', connection: [0.5, 0], marker: 'arrow' } } as PlaitElement,
+    ]));
+    expectSuccess(await run(`patch arrow ${assignment}`, board));
+    expect(board.children[4]).toMatchObject({ source: { connection: [1, 0.5] }, target: { connection: [0, 0.5] } });
+  });
+
   it('keeps an arrow coming in off the side another arrow leaves from', async () => {
     const line = (id: string, from: string, to: string, points: Point[]) => ({
       id, type: 'arrow-line', shape: 'elbow', points, texts: [],

@@ -100,6 +100,20 @@ export function resize(element: PlaitElement, width: number, height: number): Pa
   return { points: [[x, y], [x + width, y + height]], ...('autoSize' in element && { autoSize: false }) };
 }
 
+const distance = ([x, y]: Point, [toX, toY]: Point) => Math.hypot(x - toX, y - toY);
+
+function getFreeSides(board: PlaitBoard, arrow: PlaitElement, end: 'source' | 'target', box: PlaitElement): Point[] {
+  const rect = RectangleClient.getRectangleByPoints(box.points!);
+  const taken = board.children
+    .filter((element) => PlaitDrawElement.isArrowLine(element) && element.id !== arrow.id)
+    .map((line) => line[end === 'source' ? 'target' : 'source'])
+    .filter(({ boundId, connection }) => boundId === box.id && connection)
+    .map(({ connection }) => RectangleClient.getConnectionPoint(rect, connection));
+  const sides: Point[] = RectangleClient.getEdgeCenterPoints(rect);
+  const free = sides.filter((side) => !taken.some((point) => distance(point, side) < 1));
+  return free.length > 0 ? free : sides;
+}
+
 export function attachEnd(
   board: PlaitBoard,
   arrow: PlaitElement,
@@ -107,17 +121,18 @@ export function attachEnd(
   box: PlaitElement,
 ): Partial<PlaitElement> | null {
   if (!PlaitDrawElement.isArrowLine(arrow) || !PlaitDrawElement.isGeometry(box)) return null;
-  const isSource = end === 'source';
-  const other = isSource ? arrow.points[arrow.points.length - 1] : arrow.points[0];
-  const rect = RectangleClient.getRectangleByPoints(box.points);
-  const opposite = board.children
-    .filter((element) => PlaitDrawElement.isArrowLine(element) && element.id !== arrow.id)
-    .map((line) => line[isSource ? 'target' : 'source'])
-    .filter(({ boundId, connection }) => boundId === box.id && connection)
-    .map(({ connection }) => RectangleClient.getConnectionPoint(rect, connection));
-  const distance = ([x, y]: Point, [toX, toY]: Point) => Math.hypot(x - toX, y - toY);
-  const isTaken = (side: Point) => opposite.some((point) => distance(point, side) < 1);
-  const sides = RectangleClient.getEdgeCenterPoints(rect).toSorted((a, b) => distance(a, other) - distance(b, other));
-  const side = sides.find((candidate) => !isTaken(candidate)) ?? sides[0];
-  return { points: isSource ? [side, other] : [other, side], [end]: attach(box, side, arrow[end].marker) };
+  const otherEnd = end === 'source' ? 'target' : 'source';
+  const otherId = arrow[otherEnd].boundId;
+  const joined = otherId ? findElement(board.children, otherId)?.element : undefined;
+  const otherBox = joined && PlaitDrawElement.isGeometry(joined) ? joined : undefined;
+  const otherPoint = otherEnd === 'source' ? arrow.points[0] : arrow.points[arrow.points.length - 1];
+  const otherSides = otherBox ? getFreeSides(board, arrow, otherEnd, otherBox) : [otherPoint];
+  const [[side, otherSide]] = getFreeSides(board, arrow, end, box)
+    .flatMap((from) => otherSides.map((to) => [from, to]))
+    .toSorted((a, b) => distance(a[0], a[1]) - distance(b[0], b[1]));
+  return {
+    points: end === 'source' ? [side, otherSide] : [otherSide, side],
+    [end]: attach(box, side, arrow[end].marker),
+    ...(otherBox && { [otherEnd]: attach(otherBox, otherSide, arrow[otherEnd].marker) }),
+  };
 }
