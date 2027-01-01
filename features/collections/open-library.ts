@@ -23,9 +23,13 @@ async function withLibrary(open: (flight: typeof import('./flight')) => void): P
 
 export const openBoardsPage = () => withLibrary(({ openLibrary }) => openLibrary());
 
+const visit = { isNew: true };
+
 export function reopenBoardsPage(): void {
-  const [visit] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
-  if (visit?.type !== 'reload') return;
+  if (!visit.isNew) return;
+  visit.isNew = false;
+  const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  if (navigation?.type !== 'reload') return;
   void useLibrary.persist?.rehydrate();
   if (useLibrary.getState().isOpen) void withLibrary(({ showPage }) => showPage());
 }

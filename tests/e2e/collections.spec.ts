@@ -210,6 +210,17 @@ test('a board from a template shows the whole template, in the collection it was
   await expect(tile(page, 'Work')).toContainText('1');
 });
 
+test('a new board opens after the Boards page was refreshed', async ({ page }) => {
+  await openWithBoards(page, []);
+  await page.reload();
+  await expect(card(page, 'My Board')).toBeVisible();
+  await page.keyboard.press('n');
+  await page.getByRole('button', { name: 'System design' }).click();
+  await expect(switcher(page)).toHaveText('System design');
+  await expect(page.locator('[data-library-page]')).toHaveCount(0);
+  await pickTool(page, 'rectangle');
+});
+
 test('turning round on the way lands where the last press said', async ({ page }) => {
   await openBoard(page);
   await pickTool(page, 'rectangle');
