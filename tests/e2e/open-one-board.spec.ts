@@ -30,6 +30,17 @@ async function drawBox(page: Page, left: number) {
   await drag(page, [left, 500], [left + 60, 560]);
 }
 
+const fillSpace = (page: Page) =>
+  page.evaluate(() => {
+    const { put } = IDBObjectStore.prototype;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name === 'boards') throw new DOMException('No space', 'QuotaExceededError');
+      return put.apply(this, args);
+    };
+    Object.assign(window, { freeSpace: () => (IDBObjectStore.prototype.put = put) });
+  });
+const freeSpace = (page: Page) => page.evaluate(() => (window as unknown as { freeSpace: () => void }).freeSpace());
+
 const openBoards = (page: Page) => page.getByRole('button', { name: /^(My Board|Plan \d+)/ }).first().click();
 const countShapes = async (page: Page, name: string) => (await savedBoards(page)).find((board) => board.name === name)!.elements.length;
 
@@ -86,13 +97,7 @@ test('a shape drawn just before a reload is still there', async ({ page }) => {
 
 test('with no space left, an edited board stays open until it is saved', async ({ page }) => {
   await addBoards(page, 2);
-  await page.evaluate(() => {
-    const { put } = IDBObjectStore.prototype;
-    IDBObjectStore.prototype.put = function () {
-      throw new DOMException('No space', 'QuotaExceededError');
-    };
-    Object.assign(window, { freeSpace: () => (IDBObjectStore.prototype.put = put) });
-  });
+  await fillSpace(page);
   const before = await elementCount(page);
   await drawBox(page, 300);
   await openBoards(page);
@@ -100,8 +105,45 @@ test('with no space left, an edited board stays open until it is saved', async (
   await expect(page.getByText('Your last change is not saved yet')).toBeVisible();
   expect(await elementCount(page)).toBe(before + 1);
 
-  await page.evaluate(() => (window as unknown as { freeSpace: () => void }).freeSpace());
+  await freeSpace(page);
   await openBoards(page);
   await page.getByRole('button', { name: 'Plan 1', exact: true }).click();
   await expect.poll(() => countShapes(page, 'My Board')).toBe(before + 1);
+});
+
+test('an old tab that could not save never replaces newer work', async ({ page, context }) => {
+  await openBoard(page);
+  const oldTab = await context.newPage();
+  await openBoard(oldTab);
+  await fillSpace(oldTab);
+  await drawBox(oldTab, 300);
+  await oldTab.waitForTimeout(700);
+  await freeSpace(oldTab);
+
+  await page.bringToFront();
+  for (const left of [300, 400, 500]) await drawBox(page, left);
+  await expect.poll(() => countShapes(page, 'My Board')).toBe(3);
+
+  await oldTab.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await oldTab.waitForTimeout(500);
+  expect(await countShapes(page, 'My Board')).toBe(3);
+
+  await oldTab.goto('about:blank');
+  await page.reload();
+  await expect.poll(() => elementCount(page)).toBe(3);
+  expect(await countShapes(page, 'My Board')).toBe(3);
+});
+
+test('a shared link waits for an unsaved change and says so', async ({ page }) => {
+  await openBoard(page);
+  await fillSpace(page);
+  await drawBox(page, 300);
+  await page.waitForTimeout(700);
+  await page.evaluate(() => history.pushState(null, '', '/?room=plan'));
+  await expect(page.getByText('Your last change is not saved yet')).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  expect(await elementCount(page)).toBe(1);
 });

@@ -8,7 +8,8 @@ import {
   addSecondCopy,
   deleteRoomDatabases,
   detachRooms,
-  readFromIndex,
+  readNames,
+  readOwners,
   rememberDeletedRooms,
   removeBoardRows,
   roomKey,
@@ -132,10 +133,8 @@ export function watchSyncedDoc(boardId: string, onChange: (doc: Uint8Array) => v
   return () => changes.unsubscribe();
 }
 
-const readBoardNames = () => readFromIndex('name');
-
 export function watchBoardNames(onChange: (names: Map<string, string>) => void): () => void {
-  const changes = liveQuery(readBoardNames).subscribe({
+  const changes = liveQuery(readNames).subscribe({
     next: onChange,
     error: (error) => console.error('Failed to read the list of boards:', error),
   });
@@ -185,7 +184,7 @@ async function readLocalSync(): Promise<LocalSync> {
       readSyncAccount(),
       readValue(DECLINED_KEY),
       db.syncMarks.toArray(),
-      readBoardNames(),
+      readNames(),
     ]);
     return { accountId, declinedId, marks, names };
   } catch (error) {
@@ -202,7 +201,7 @@ export const useSyncDocId = (boardId?: string) =>
 export async function listUnsyncedBoards(accountId: string): Promise<BoardDto[]> {
   const [ids, owners, marked, metadata] = await Promise.all([
     db.boards.toCollection().primaryKeys(),
-    readFromIndex('ownerId'),
+    readOwners(),
     db.syncMarks.toCollection().primaryKeys(),
     db.metadata.toArray(),
   ]);
@@ -300,7 +299,7 @@ export async function removeSentBoard(boardId: string, isDeleted = false): Promi
 }
 
 export async function listUnsentNames(accountId: string): Promise<string[]> {
-  const [marks, names] = await Promise.all([readMarks(accountId), readBoardNames()]);
+  const [marks, names] = await Promise.all([readMarks(accountId), readNames()]);
   return marks.filter(({ unsentId }) => unsentId).flatMap(({ boardId }) => names.get(boardId) ?? []);
 }
 

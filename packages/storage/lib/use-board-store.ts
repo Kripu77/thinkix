@@ -52,7 +52,7 @@ interface BoardActions {
   setOpenRoom: (openRoom: BoardState['openRoom']) => void;
   deleteBoard: (id: string) => Promise<Board | null>;
   renameBoard: (id: string, name: string) => Promise<void>;
-  saveBoard: (board: BoardContent, editedInRoomId?: string) => Promise<boolean>;
+  saveBoard: (board: BoardContent, editedInRoomId?: string, retriedEditAt?: number) => Promise<boolean>;
   updateBoardTheme: (id: string, theme: PlaitTheme) => Promise<void>;
   refreshBoards: () => Promise<void>;
 }
@@ -64,10 +64,12 @@ const BOARD_TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.sync
 async function saveContent(
   { id, ...content }: BoardContent & { updatedAt: number },
   roomId: string | undefined,
+  retriedEditAt?: number,
 ): Promise<void> {
   const isSaved = await db.transaction('rw', BOARD_TABLES, async () => {
     const [stored, rooms] = await Promise.all([db.boards.get(id), findRooms(id)]);
     if (!stored) throw new Error('The board no longer exists');
+    if (retriedEditAt && stored.updatedAt >= retriedEditAt) return false;
 
     const openKey = roomId && roomKey(roomId);
     if (openKey && !rooms.some(({ key, isDetached }) => key === openKey && !isDetached)) return false;
@@ -81,10 +83,9 @@ async function saveContent(
   if (isSaved && content.elements) markSaved(id, content.elements, content.theme);
 }
 
-async function saveUnsavedEdits(): Promise<void> {
+export async function saveUnsavedEdits(): Promise<void> {
   for (const { roomId, ...edit } of await readUnsavedEdits()) {
-    const stored = await db.boards.get(edit.id);
-    if (stored && stored.updatedAt < edit.updatedAt) await saveContent(edit, roomId);
+    if (await db.boards.get(edit.id)) await saveContent(edit, roomId, edit.updatedAt);
     await forgetUnsavedEdit(edit.id);
   }
 }
@@ -250,14 +251,14 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     set((state) => applyBoardChanges(state, id, changes));
   },
 
-  saveBoard: async ({ id, viewport, elements, theme }, editedInRoomId) => {
+  saveBoard: async ({ id, viewport, elements, theme }, editedInRoomId, retriedEditAt) => {
     const { boards, openRoom } = get();
     if (!boards.some((board) => board.id === id)) return false;
     const openRoomId = openRoom?.boardId === id ? openRoom.roomId : undefined;
     set({ saveStatus: 'saving' });
     try {
       const changes = { viewport, ...(elements && { elements }), ...(theme && { theme }), updatedAt: Date.now() };
-      await saveContent({ id, ...changes }, editedInRoomId ?? openRoomId);
+      await saveContent({ id, ...changes }, editedInRoomId ?? openRoomId, retriedEditAt);
       set((state) => ({ saveStatus: 'saved', ...applyBoardChanges(state, id, changes) }));
       return true;
     } catch (error) {

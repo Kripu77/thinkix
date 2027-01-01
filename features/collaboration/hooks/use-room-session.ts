@@ -3,6 +3,7 @@
 import { useCallback, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useBoardStore } from '@thinkix/storage';
+import { sayNotSaved } from '@/features/sync/open-board';
 import { shareLink } from '../share-link';
 
 const ROOM_ID = /^[\w-]{1,128}$/;
@@ -37,11 +38,17 @@ export function useRoomSession() {
     }
     if (isLoading || isOpen) return;
     let isCurrent = true;
-    void openRoomBoard(roomId).then((roomBoard) => isCurrent && setOpenRoom({ roomId, ...roomBoard }));
+    void openRoomBoard(roomId).then(
+      (roomBoard) => isCurrent && setOpenRoom({ roomId, ...roomBoard }),
+      () => {
+        sayNotSaved();
+        router.push('/');
+      },
+    );
     return () => {
       isCurrent = false;
     };
-  }, [isLoading, isOpen, roomId]);
+  }, [isLoading, isOpen, roomId, router]);
 
   useEffect(() => {
     if (hasSwitchedBoard) router.push('/');

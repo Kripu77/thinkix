@@ -43,14 +43,17 @@ export async function listBoards(): Promise<BoardMetadata[]> {
   return boards.sort((a, b) => a.createdAt - b.createdAt);
 }
 
-export async function readFromIndex(field: 'name' | 'ownerId'): Promise<Map<string, string>> {
-  const indexed = db.boards.orderBy(field);
-  const [ids, values] = await Promise.all([indexed.primaryKeys(), indexed.keys()]);
-  return new Map(ids.map((id, index) => [id, values[index] as string]));
+export async function readNames(): Promise<Map<string, string>> {
+  return new Map((await listBoards()).map(({ id, name }) => [id, name]));
+}
+
+export async function readOwners(): Promise<Map<string, string>> {
+  const keys = (await db.boards.orderBy('[id+ownerId]').keys()) as unknown as [string, string][];
+  return new Map(keys);
 }
 
 export async function createFreeName(base: string): Promise<string> {
-  const names = await readFromIndex('name');
+  const names = await readNames();
   return findFreeName(base, new Set(names.values()));
 }
 
@@ -73,8 +76,8 @@ const toRoomId = ({ key }: MetadataDto) => key.slice(ROOM_KEY_PREFIX.length);
 
 export async function sortOwnRooms(accountId: string): Promise<OwnRooms> {
   const [names, owners, metadata, marks] = await Promise.all([
-    readFromIndex('name'),
-    readFromIndex('ownerId'),
+    readNames(),
+    readOwners(),
     db.metadata.toArray(),
     db.syncMarks.toArray(),
   ]);

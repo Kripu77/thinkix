@@ -1,4 +1,4 @@
-import { readMarks, removeSentBoard, useBoardStore } from '@thinkix/storage';
+import { readMarks, removeSentBoard, saveUnsavedEdits, useBoardStore } from '@thinkix/storage';
 import { toast } from '@thinkix/ui';
 import { signOut, useAccountStore } from '@/features/account/account-store';
 import { whileClosed } from './open-boards';
@@ -16,6 +16,7 @@ async function leaveSyncedBoard(syncedIds: string[]): Promise<void> {
 }
 
 async function removeSyncedBoards(accountId: string): Promise<number> {
+  await saveUnsavedEdits();
   const syncedIds = (await readMarks(accountId)).filter(({ isDeleted }) => !isDeleted).map(({ boardId }) => boardId);
   await leaveSyncedBoard(syncedIds);
   await syncBoards({ isFull: false });
@@ -38,6 +39,6 @@ export async function leaveAccount({ removesBoards }: { removesBoards: boolean }
       description: 'They have changes that are not synced, or are open in another tab.',
     });
   } catch {
-    toast.error('You are still signed in', { description: 'Check your connection, then try again.' });
+    toast.error('You are still signed in', { description: 'Check your connection and free space, then try again.' });
   }
 }

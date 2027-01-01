@@ -16,13 +16,13 @@ interface UseAutoSaveOptions {
 
 const getViewportToSave = (board: PlaitBoard) => getHeldCamera(board) ?? board.viewport;
 
-export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: string) {
+export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: string, retriedEditAt?: number) {
   return useBoardStore.getState().saveBoard({
     id: boardId,
     elements: board.children,
     viewport: getViewportToSave(board),
     theme: board.theme,
-  }, editedInRoomId);
+  }, editedInRoomId, retriedEditAt);
 }
 
 function changesBoard(operation: PlaitOperation): boolean {
@@ -65,6 +65,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     let hasNewContent = false;
 
     const saving = new Set<Promise<boolean>>();
+    const lastEdit = { at: 0, hasFailed: false };
 
     const save = (): Promise<boolean> => {
       clearTimeout(timer);
@@ -73,9 +74,10 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
         return useBoardStore.getState().saveBoard({ id: boardId, viewport: getViewportToSave(board) }, editedInRoomId);
       }
       hasNewContent = false;
-      const saved = saveCanvas(boardId, board, editedInRoomId).then((isSaved) => {
+      const saved = saveCanvas(boardId, board, editedInRoomId, lastEdit.hasFailed ? lastEdit.at : undefined).then((isSaved) => {
         saving.delete(saved);
         hasNewContent ||= !isSaved;
+        lastEdit.hasFailed = !isSaved;
         if (isSaved) void askToKeepBoards();
         return isSaved;
       });
@@ -89,7 +91,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     const keepBeforeClosing = () => {
       if (hasNewContent || saving.size > 0) {
         const { children: elements, theme } = board;
-        keepUnsavedEdit({ id: boardId, elements, theme, viewport: getViewportToSave(board), updatedAt: Date.now(), roomId: editedInRoomId });
+        keepUnsavedEdit({ id: boardId, elements, theme, viewport: getViewportToSave(board), updatedAt: lastEdit.at, roomId: editedInRoomId });
       }
       void flush();
     };
@@ -99,6 +101,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
 
     const scheduleSave = (isOnlyView = false) => {
       hasNewContent ||= !isOnlyView;
+      if (!isOnlyView) Object.assign(lastEdit, { at: Date.now(), hasFailed: false });
       const { openRoom } = useBoardStore.getState();
       editedInRoomId = openRoom?.boardId === boardId ? openRoom.roomId : undefined;
       clearTimeout(timer);
