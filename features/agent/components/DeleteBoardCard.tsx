@@ -1,5 +1,6 @@
 'use client';
 
+import { TrashIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import { useId } from 'react';
 import { useSyncing } from '@/features/sync/use-syncing';
@@ -36,6 +37,7 @@ export function DeleteBoardCard({ board, answer }: DeleteBoardCardProps) {
           Keep
         </Button>
         <Button className="pointer-coarse:h-11" onClick={() => answer(true)} size="sm" variant="destructive">
+          <TrashIcon />
           Delete
         </Button>
       </div>

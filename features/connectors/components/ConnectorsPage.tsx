@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
-import { CaretRightIcon } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon, CaretRightIcon, PlugIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import { useSession } from '@/features/account/account-store';
 import { CATALOG, findConnector, type Connector, type ConnectorId } from '../catalog';
@@ -66,6 +66,7 @@ function Row({ connector, accountId }: { connector: Connector; accountId?: strin
       {isWorking && <CaretRightIcon className="size-4 shrink-0 text-muted-foreground" />}
       {isKnown && !isWorking && (
         <Button className="relative" onClick={connection ? connectAgain : open} size="lg" variant="outline">
+          <PlugIcon />
           {connection ? 'Connect again' : 'Connect'}
         </Button>
       )}
@@ -109,6 +110,7 @@ export function ConnectorsPage() {
         <p className="mt-4 flex flex-wrap items-center gap-3 text-sm" role="status">
           Your connections did not load.
           <Button onClick={() => void loadConnections(accountId)} variant="outline">
+            <ArrowClockwiseIcon />
             Try again
           </Button>
         </p>

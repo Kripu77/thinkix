@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { EyeIcon, LockSimpleIcon, PencilSimpleIcon, PlugIcon, PlusIcon, WarningIcon, type Icon } from '@phosphor-icons/react';
+import { EyeIcon, LockSimpleIcon, PencilSimpleIcon, PlugIcon, PlusIcon, SignInIcon, WarningIcon, type Icon } from '@phosphor-icons/react';
 import { getOrCreateName } from '@thinkix/collaboration/user-identity';
 import { Button } from '@thinkix/ui';
 import { LogoMark } from '@thinkix/ui/components/ui/loading-logo';
@@ -100,6 +100,7 @@ function RequestCard({ request, email }: { request: AgentRequest; email: string 
       </ul>
       <div className="grid gap-2">
         <Button disabled={state === 'sending'} onClick={() => void answer(true)} size="lg">
+          <PlugIcon />
           Connect
         </Button>
         <Button disabled={state === 'sending'} onClick={() => void answer(false)} size="lg" variant="ghost">
@@ -130,7 +131,10 @@ export function ConsentCard() {
       <PageCard title="Sign in first">
         <Note>Then you can connect your agent.</Note>
         <Button asChild size="lg">
-          <a href={`/sign-in${search}`}>Sign in</a>
+          <a href={`/sign-in${search}`}>
+            <SignInIcon />
+            Sign in
+          </a>
         </Button>
       </PageCard>
     );

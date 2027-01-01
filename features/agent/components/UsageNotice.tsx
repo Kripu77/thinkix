@@ -1,5 +1,5 @@
 import type { AssistantUsage } from '@thinkix/ai';
-import { WarningIcon } from '@phosphor-icons/react';
+import { SignInIcon, WarningIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import {
   formatResetDate,
@@ -43,6 +43,7 @@ function UsedUpCard({ usage, onSignIn, onUpgrade }: UsageNoticeProps) {
         {canUpgrade && <Button onClick={onUpgrade}>Get Pro for A$8 a month</Button>}
         {onSignIn && (
           <Button onClick={onSignIn} variant={canUpgrade ? 'outline' : 'default'}>
+            <SignInIcon />
             Sign in
           </Button>
         )}

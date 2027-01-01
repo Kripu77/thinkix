@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { DynamicToolUIPart, ToolUIPart } from 'ai';
-import { HandPalmIcon, MagnifyingGlassIcon, PlugsConnectedIcon, ShieldCheckIcon } from '@phosphor-icons/react';
+import { ArrowUUpLeftIcon, HandPalmIcon, MagnifyingGlassIcon, PlugsConnectedIcon, ShieldCheckIcon } from '@phosphor-icons/react';
 import type { UseConnectorInput, UseConnectorOutput } from '@thinkix/ai';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 import { Button } from '@thinkix/ui';
@@ -93,6 +93,7 @@ function AlwaysLine({ app, tool }: { app: Connector; tool: ConnectorTool }) {
       <Trace Icon={ShieldCheckIcon} title={isOn ? 'Won’t ask for this again, on shared boards too' : 'It asks first again'} />
       {isOn && (
         <Button disabled={isSaving} onClick={() => void undo()} size="sm" variant="ghost">
+          <ArrowUUpLeftIcon />
           Undo
         </Button>
       )}

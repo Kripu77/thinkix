@@ -1,5 +1,6 @@
 'use client';
 
+import { UsersIcon } from '@phosphor-icons/react';
 import {
   Button,
   Dialog,
@@ -36,7 +37,10 @@ export function ShareDialog({ commentCount, isOpen, onOpenChange, onShare }: Sha
           <Button onClick={() => onOpenChange(false)} variant="outline">
             Cancel
           </Button>
-          <Button onClick={share}>Share and copy link</Button>
+          <Button onClick={share}>
+            <UsersIcon />
+            Share and copy link
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

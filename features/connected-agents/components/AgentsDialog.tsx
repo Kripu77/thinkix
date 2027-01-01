@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { ArrowUUpLeftIcon, UsersIcon } from '@phosphor-icons/react';
 import { Button, cn, Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@thinkix/ui';
 import { useBoardStore } from '@thinkix/storage';
 import { useSession } from '@/features/account/account-store';
@@ -72,6 +73,7 @@ function Boards({ place, onShare }: SectionsProps) {
         <div className="flex items-center justify-between gap-4 text-sm">
           <span>This board is only in your browser. Anyone with the link can open and change a shared board.</span>
           <Button onClick={onShare} variant="outline">
+            <UsersIcon />
             Share it
           </Button>
         </div>
@@ -102,6 +104,7 @@ function LastChange({ place }: { place: AskedPlace }) {
           {describeChange(change)} by {change.appName} at {time}
         </span>
         <Button disabled={isUndoing} onClick={() => void undo()} variant="outline">
+          <ArrowUUpLeftIcon />
           Undo
         </Button>
       </div>

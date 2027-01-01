@@ -1,6 +1,7 @@
 'use client';
 
 import { Component, type ReactNode } from 'react';
+import { ArrowClockwiseIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import { logger } from '../logger';
 
@@ -29,6 +30,7 @@ export class CollaborationErrorBoundary extends Component<{ children: ReactNode 
       >
         Live sharing stopped. Your board is safe.
         <Button size="sm" variant="outline" onClick={() => this.setState({ error: null })}>
+          <ArrowClockwiseIcon />
           Reconnect
         </Button>
       </div>

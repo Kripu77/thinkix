@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { GithubLogoIcon } from '@phosphor-icons/react/ssr';
 import { Button } from '@thinkix/ui/components/ui/button';
 import { FeatureList } from '@/features/pro/FeatureList';
 import { FREE_FEATURES } from '@/features/pro/included';
@@ -64,7 +65,10 @@ export default function About() {
           Thinkix has the MIT licence. You can read the code, change it and run it on your own computer or server.
         </p>
         <Button asChild className="justify-self-start" size="lg" variant="outline">
-          <a href={GITHUB_URL}>Thinkix on GitHub</a>
+          <a href={GITHUB_URL}>
+            <GithubLogoIcon />
+            Thinkix on GitHub
+          </a>
         </Button>
       </GuideSection>
     </GuidePage>

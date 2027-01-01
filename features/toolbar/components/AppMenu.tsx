@@ -5,14 +5,17 @@ import Link from 'next/link';
 import {
   CheckIcon,
   ExportIcon,
+  FileImageIcon,
+  FloppyDiskIcon,
   FolderOpenIcon,
   InfoIcon,
   LayoutIcon,
   ListIcon,
   MagnifyingGlassIcon,
   PaletteIcon,
-  PlugIcon,
+  RobotIcon,
   TrashIcon,
+  TreeStructureIcon,
   UsersIcon,
 } from '@phosphor-icons/react';
 import { useBoard, useListRender } from '@plait-board/react-board';
@@ -48,7 +51,7 @@ import {
   exportAsJpg,
 } from '@thinkix/file-utils';
 import { saveCanvas, useBoardStore } from '@/features/storage';
-import { MarkdownToMindmapDialog, MermaidToBoardDialog } from '@/features/dialogs';
+import { MarkdownToMindmapDialog, MermaidIcon, MermaidToBoardDialog } from '@/features/dialogs';
 import {
   NicknameDialog,
   useOptionalSyncBus,
@@ -265,13 +268,16 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           </DropdownMenuItem>
           <MenuSection icon={<FolderOpenIcon />} label="File" testId="app-menu-file-trigger">
             <DropdownMenuItem data-testid="app-menu-open-file" onSelect={handleOpenFile} shortcut={COMMAND_KEYS.open}>
+              <FolderOpenIcon />
               Open file
             </DropdownMenuItem>
             <DropdownMenuItem data-testid="app-menu-save-file" onSelect={handleSaveFile} shortcut={COMMAND_KEYS.save}>
+              <FloppyDiskIcon />
               Save file
             </DropdownMenuItem>
             {isProOpen && (
               <DropdownMenuItem disabled={board.children.length === 0} onSelect={handleSaveTemplate}>
+                <LayoutIcon />
                 Save as a template
               </DropdownMenuItem>
             )}
@@ -281,6 +287,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               onSelect={() => setIsMarkdownDialogOpen(true)}
               shortcut={COMMAND_KEYS.markdown}
             >
+              <TreeStructureIcon />
               Markdown to mind map
             </DropdownMenuItem>
             <DropdownMenuItem
@@ -288,6 +295,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               onSelect={() => setIsMermaidDialogOpen(true)}
               shortcut={COMMAND_KEYS.mermaid}
             >
+              <MermaidIcon />
               Mermaid to board
             </DropdownMenuItem>
             {isCompact && (
@@ -302,24 +310,28 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               data-testid="app-menu-export-svg"
               onSelect={() => handleExport('svg')}
             >
+              <FileImageIcon />
               SVG
             </DropdownMenuItem>
             <DropdownMenuItem
               data-testid="app-menu-export-png-transparent"
               onSelect={() => handleExport('png', true)}
             >
+              <FileImageIcon />
               PNG, transparent
             </DropdownMenuItem>
             <DropdownMenuItem
               data-testid="app-menu-export-png-white"
               onSelect={() => handleExport('png')}
             >
+              <FileImageIcon />
               PNG, white background
             </DropdownMenuItem>
             <DropdownMenuItem
               data-testid="app-menu-export-jpg"
               onSelect={() => handleExport('jpg')}
             >
+              <FileImageIcon />
               JPG
             </DropdownMenuItem>
           </MenuSection>
@@ -351,7 +363,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
           )}
           {areAgentsOpen && (
             <DropdownMenuItem onSelect={openAgents}>
-              <PlugIcon />
+              <RobotIcon />
               Connect an agent
             </DropdownMenuItem>
           )}
@@ -398,6 +410,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
               variant="destructive"
               onClick={confirmClearBoard}
             >
+              <TrashIcon />
               Clear board
             </Button>
           </DialogFooter>
