@@ -79,6 +79,16 @@ test('keeps shapes with long labels apart', async ({ page }) => {
   expect(right[0][0]).toBeGreaterThan(left[1][0]);
 });
 
+test('an arrow still meets the side of a shape that grew', async ({ page }) => {
+  const dialog = await openMermaid(page);
+  await dialog
+    .getByRole('textbox', { name: 'Mermaid' })
+    .fill('flowchart LR\n  a[Box] --> b@{ shape: h-cyl, label: "Disk notes" }');
+  await dialog.getByRole('button', { name: 'Insert on board' }).click();
+  const readArrow = async () => (await savedBoards(page)).flatMap(({ elements }) => elements).find(({ target }) => target);
+  await expect.poll(async () => (await readArrow())?.target?.connection?.[0]).toBeCloseTo(0, 1);
+});
+
 test('puts a block diagram on the board as a picture', async ({ page }) => {
   const dialog = await openMermaid(page);
   await dialog.getByRole('textbox', { name: 'Mermaid' }).fill('block-beta\n  columns 2\n  a b');

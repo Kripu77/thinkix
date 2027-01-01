@@ -1,4 +1,4 @@
-import type { PlaitElement, PlaitGroup, Point, RectangleClient } from '@plait/core';
+import { RectangleClient, type PlaitElement, type PlaitGroup, type Point } from '@plait/core';
 import { StrokeStyle } from '@plait/common';
 import {
   ArrowLineMarkerType,
@@ -246,14 +246,15 @@ export function convertGraph({ svg, type }: RenderedDiagram, graph: GraphData): 
       continue;
     }
     const parent = groups.get(node.parentId ?? '');
-    const { anchor, parts, growth } = convertNode(svg, element, node, type);
+    const { anchor, parts, drawnRect } = convertNode(svg, element, node, type);
     if (parts.length === 1) {
       if (parent) anchor.groupId = parent.id;
     } else {
       nodeGroups.push(group(parts, parent));
     }
-    anchors.set(node.id, anchor);
-    growths.push(growth);
+    // Mermaid's arrows end on the shape it drew, before it grew.
+    anchors.set(node.id, { ...anchor, points: RectangleClient.getPoints(drawnRect) });
+    growths.push(RectangleClient.getRectangleByPoints(anchor.points).width - drawnRect.width);
     nodes.push(...parts);
   }
 
@@ -292,10 +293,10 @@ function convertNode(
   element: SVGGraphicsElement,
   node: GraphNode,
   diagramType: string,
-): { anchor: PlaitGeometry; parts: PlaitElement[]; growth: number } {
+): { anchor: PlaitGeometry; parts: PlaitElement[]; drawnRect: RectangleClient } {
   const styles = parseStyles(node.cssCompiledStyles, node.cssStyles);
   const outline = element.querySelector<SVGGraphicsElement>(':scope > :not(.label, title)') ?? element;
-  const rect = measureShape(svg, outline);
+  const drawnRect = measureShape(svg, outline);
   const dividers = [...element.querySelectorAll<SVGGraphicsElement>('.divider')];
   const labels = [...element.querySelectorAll('.label')].flatMap((label) => {
     const read = tint(readLabel(svg, label), styles);
@@ -314,18 +315,16 @@ function convertNode(
 
   if (labels.length <= 1 && dividers.length === 0) {
     if (!RINGED_SHAPES.has(kind)) {
-      const roomyRect = growToFit(boardShape, rect, labels[0]);
-      const anchor = shape(boardShape, roomyRect, options, labels[0]);
-      return { anchor, parts: [anchor], growth: roomyRect.width - rect.width };
+      const anchor = shape(boardShape, growToFit(boardShape, drawnRect, labels[0]), options, labels[0]);
+      return { anchor, parts: [anchor], drawnRect };
     }
-    const innerRect = growToFit(boardShape, inset(rect, 4), labels[0]);
-    const outerRect = inset(innerRect, -4);
-    const anchor = shape(boardShape, outerRect, options);
+    const innerRect = growToFit(boardShape, inset(drawnRect, 4), labels[0]);
+    const anchor = shape(boardShape, inset(innerRect, -4), options);
     const inner = shape(boardShape, innerRect, kind === 'stateEnd' ? { ...options, fill: INK } : options, labels[0]);
-    return { anchor, parts: [anchor, inner], growth: outerRect.width - rect.width };
+    return { anchor, parts: [anchor, inner], drawnRect };
   }
 
-  const anchor = shape(boardShape, rect, options);
+  const anchor = shape(boardShape, drawnRect, options);
   const rows = [...element.querySelectorAll<SVGGraphicsElement>('.row-rect-odd, .row-rect-even')].slice(1);
   const rules = [
     ...dividers.map((divider) => measureShape(svg, divider)),
@@ -336,7 +335,7 @@ function convertNode(
       ...(options.strokeColor ? { strokeColor: options.strokeColor } : {}),
     }),
   );
-  return { anchor, parts: [anchor, ...rules, ...labels.map(textBlock)], growth: 0 };
+  return { anchor, parts: [anchor, ...rules, ...labels.map(textBlock)], drawnRect };
 }
 
 function convertEdge(
