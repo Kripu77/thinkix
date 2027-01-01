@@ -346,6 +346,8 @@ test('collections follow the account to another device, and never reach the next
   for (const name of ['Travel', 'Work', 'Home']) await expect(tile(laptop.page, name)).toBeVisible();
 
   laptop.account = 'kim';
+  const asked: string[] = [];
+  await laptop.page.route('**/api/auth/get-session', (route) => (asked.push(route.request().url()) === 2 ? route.abort() : route.fallback()));
   await laptop.page.reload();
   await openBoardsPage(laptop.page);
   await expect(tile(laptop.page, 'Travel')).toHaveCount(0);

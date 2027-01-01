@@ -12,14 +12,19 @@ import { SyncOffer } from './SyncOffer';
 const SEND_DELAY = 3_000;
 const LIMIT_RESET = 61_000;
 const AGENT_CHECK = 10_000;
+const ASK_AGAIN = 1_000;
 
 const isSomeoneElse = (session: Session, accountId: string) =>
   session.status === 'guest' || (session.status === 'signed-in' && session.id !== accountId);
 
 // This tab may not know yet that they signed in from another one.
-async function stopUnlessOwnerIsBack(accountId: string): Promise<void> {
+async function stopUnlessOwnerIsBack(accountId: string, signal: AbortSignal): Promise<void> {
   const session = await confirmSession();
-  if (session && isSomeoneElse(session, accountId)) await stopSyncing();
+  if (signal.aborted) return;
+  if (session && isSomeoneElse(session, accountId)) return stopSyncing();
+  if (session) return;
+  await new Promise((resolve) => setTimeout(resolve, ASK_AGAIN));
+  if (!signal.aborted) return stopUnlessOwnerIsBack(accountId, signal);
 }
 
 function keepBoardListFresh(): () => void {
@@ -86,7 +91,10 @@ export function CloudSync() {
   const hasOwnerLeft = syncAccount !== undefined && isSomeoneElse(session, syncAccount);
 
   useEffect(() => {
-    if (hasOwnerLeft) void stopUnlessOwnerIsBack(syncAccount);
+    if (!hasOwnerLeft) return;
+    const leaving = new AbortController();
+    void stopUnlessOwnerIsBack(syncAccount, leaving.signal);
+    return () => leaving.abort();
   }, [hasOwnerLeft, syncAccount]);
 
   useEffect(() => (isOn && !isLoading ? keepBoardListFresh() : undefined), [isLoading, isOn]);
