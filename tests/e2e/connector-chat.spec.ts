@@ -135,8 +135,16 @@ test('asks to connect again after 14 days, and a guest to sign in first', async 
   const server = await signIn(page, [{ ...GITHUB, state: 'unused' }]);
   server.answer = { reason: 'needs-login' };
   const bodies = await answerWith(page, [LIST_ISSUES, say('Connect it again.'), LIST_ISSUES, say('Sign in first.')]);
+  const list = Promise.withResolvers<void>();
+  await page.route('**/api/connectors', (route) => list.promise.then(() => route.fallback()));
   await openBoard(page);
   await askAssistant(page);
+  await page.getByRole('button', { name: 'Stop' }).click();
+  await expect(prompt(page)).toHaveValue(QUESTION);
+  await prompt(page).press('Enter');
+  await expect(page.getByRole('button', { name: 'Stop' })).toBeVisible();
+  expect(bodies).toEqual([]);
+  list.resolve();
   await expect(page.getByTestId('connect-card').getByRole('button', { name: 'Connect again' })).toBeVisible();
   expect(bodies[0]).toContain('github (needs connecting again)');
 
