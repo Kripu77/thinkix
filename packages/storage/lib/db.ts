@@ -83,6 +83,7 @@ export interface SyncDocDto {
 
 export interface CollectionsDto {
   ownerId: string;
+  accountId?: string;
   docId: string;
   doc: Uint8Array;
   version?: string;

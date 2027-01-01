@@ -68,13 +68,25 @@ export const undoCollections = () => edit((doc) => doc.undo());
 
 // What was organised before syncing goes to the account, like its boards.
 export const giveCollectionsTo = (accountId: string) =>
-  db.transaction('rw', TABLES, async () => {
-    const local = await db.collections.get(LOCAL_OWNER);
-    if (!local || (await readSyncAccount()) !== accountId) return;
-    const own = await db.collections.get(accountId);
-    const doc = own ? mergeDocs(own.doc, local.doc) : local.doc;
-    await db.collections.put({ ...local, ...own, ownerId: accountId, doc, unsentId: crypto.randomUUID() });
-    await db.collections.delete(LOCAL_OWNER);
+  makeRoomFor(() =>
+    db.transaction('rw', TABLES, async () => {
+      const local = await db.collections.get(LOCAL_OWNER);
+      const isOthers = local?.accountId !== undefined && local.accountId !== accountId;
+      if (!local || isOthers || (await readSyncAccount()) !== accountId) return;
+      const own = await db.collections.get(accountId);
+      const doc = own ? mergeDocs(own.doc, local.doc) : local.doc;
+      await db.collections.put({ ...local, ...own, ownerId: accountId, doc, unsentId: crypto.randomUUID() });
+      await db.collections.delete(LOCAL_OWNER);
+    }),
+  );
+
+export const keepCollectionsOf = (accountId: string) =>
+  db.transaction('rw', db.collections, async () => {
+    const [own, local] = await db.collections.bulkGet([accountId, LOCAL_OWNER]);
+    if (!own) return;
+    const doc = local ? mergeDocs(own.doc, local.doc) : own.doc;
+    await db.collections.put({ ownerId: LOCAL_OWNER, accountId, docId: crypto.randomUUID(), doc });
+    await db.collections.delete(accountId);
   });
 
 export const readCollectionsToSend = (accountId: string) => db.collections.get(accountId);

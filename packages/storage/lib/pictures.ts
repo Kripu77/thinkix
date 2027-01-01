@@ -6,7 +6,9 @@ import { db } from './db';
 import { isStorageFull, makeRoomFor } from './make-room';
 import { readSyncedDrawing } from './synced-boards';
 
-export type BoardToDraw = Board & { editedAt: number };
+export type BoardToDraw = Board & { editedAt: number; syncedVersion?: string };
+
+const readSyncedVersion = async (id: string) => (await db.syncMarks.get(id))?.version;
 
 async function findOldPictures(): Promise<string[]> {
   if (isStorageFull()) return [];
@@ -24,14 +26,18 @@ export async function readBoardToDraw(id: string): Promise<BoardToDraw | undefin
   const editedAt = readEditTime(row);
   const isSame = (await db.pictures.get(id))?.editedAt === editedAt;
   if (isSame) await db.pictures.update(id, { takenFrom: row.updatedAt });
-  return isSame ? undefined : { ...toBoard(row), ...(await readSyncedDrawing(id)), editedAt };
+  if (isSame) return undefined;
+  const syncedVersion = await readSyncedVersion(id);
+  return { ...toBoard(row), ...(await readSyncedDrawing(id)), editedAt, syncedVersion };
 }
 
-export const savePicture = ({ id, updatedAt, editedAt }: BoardToDraw, blob?: Blob) =>
+export const savePicture = ({ id, updatedAt, editedAt, syncedVersion }: BoardToDraw, blob?: Blob) =>
   makeRoomFor(() =>
-    db.transaction('rw', db.boards, db.pictures, async () => {
+    db.transaction('rw', db.boards, db.syncMarks, db.pictures, async () => {
       const isKept = !isStorageFull() && (await db.boards.where({ id }).count()) > 0;
-      if (isKept) await db.pictures.put({ boardId: id, takenFrom: updatedAt, editedAt, blob });
+      if (!isKept) return;
+      const isCurrent = (await readSyncedVersion(id)) === syncedVersion;
+      await db.pictures.put({ boardId: id, takenFrom: isCurrent ? updatedAt : 0, editedAt: isCurrent ? editedAt : 0, blob });
     }),
   );
 

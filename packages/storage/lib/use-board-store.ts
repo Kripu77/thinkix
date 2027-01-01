@@ -82,24 +82,26 @@ async function saveContent(
   roomId: string | undefined,
   retriedEditAt?: number,
 ): Promise<void> {
-  const isSaved = await db.transaction('rw', BOARD_TABLES, async () => {
-    const [stored, rooms] = await Promise.all([db.boards.get(id), findRooms(id)]);
-    if (!stored) throw new Error('The board no longer exists');
+  const isSaved = await makeRoomFor(() =>
+    db.transaction('rw', BOARD_TABLES, async () => {
+      const [stored, rooms] = await Promise.all([db.boards.get(id), findRooms(id)]);
+      if (!stored) throw new Error('The board no longer exists');
 
-    const openKey = roomId && roomKey(roomId);
-    if (openKey && !rooms.some(({ key, isDetached }) => key === openKey && !isDetached)) return false;
+      const openKey = roomId && roomKey(roomId);
+      if (openKey && !rooms.some(({ key, isDetached }) => key === openKey && !isDetached)) return false;
 
-    if (retriedEditAt && readEditTime(stored) >= retriedEditAt) {
-      await keepBoth(stored, content);
-      return false;
-    }
+      if (retriedEditAt && readEditTime(stored) >= retriedEditAt) {
+        await keepBoth(stored, content);
+        return false;
+      }
 
-    await db.boards.put(applyChanges(stored, content));
-    await recordSave(stored, content);
-    const isEdited = rooms.length > 0 && content.elements && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
-    if (isEdited) await detachRooms(id, openKey);
-    return true;
-  });
+      await db.boards.put(applyChanges(stored, content));
+      await recordSave(stored, content);
+      const isEdited = rooms.length > 0 && content.elements && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
+      if (isEdited) await detachRooms(id, openKey);
+      return true;
+    }),
+  );
   if (isSaved && content.elements) markSaved(id, content.elements, content.theme);
 }
 
@@ -214,19 +216,21 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   setOpenRoom: (openRoom) => set({ openRoom }),
 
   openRoomBoard: async (roomId, name = 'Shared board') => {
-    const { roomBoard, isUnfilled } = await db.transaction('rw', db.boards, db.metadata, async () => {
-      const link = await db.metadata.get(roomKey(roomId));
-      const linked = link && !link.isDetached && (await db.boards.get(link.value));
-      if (linked) {
-        await db.metadata.update(link.key, { openedAt: Date.now() });
-        return { roomBoard: linked, isUnfilled: link.isUnfilled === true };
-      }
+    const { roomBoard, isUnfilled } = await makeRoomFor(() =>
+      db.transaction('rw', db.boards, db.metadata, async () => {
+        const link = await db.metadata.get(roomKey(roomId));
+        const linked = link && !link.isDetached && (await db.boards.get(link.value));
+        if (linked) {
+          await db.metadata.update(link.key, { openedAt: Date.now() });
+          return { roomBoard: linked, isUnfilled: link.isUnfilled === true };
+        }
 
-      const newBoard = createEmptyBoard(await createFreeName(name));
-      await db.boards.add(newBoard);
-      await db.metadata.put({ key: roomKey(roomId), value: newBoard.id, isJoined: true, openedAt: Date.now() });
-      return { roomBoard: newBoard, isUnfilled: false };
-    });
+        const newBoard = createEmptyBoard(await createFreeName(name));
+        await db.boards.add(newBoard);
+        await db.metadata.put({ key: roomKey(roomId), value: newBoard.id, isJoined: true, openedAt: Date.now() });
+        return { roomBoard: newBoard, isUnfilled: false };
+      }),
+    );
 
     if (!get().boards.some(({ id }) => id === roomBoard.id)) {
       set((state) => ({ boards: addToList(state.boards, roomBoard) }));
@@ -272,8 +276,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     set({ saveStatus: 'saving' });
     try {
       const changes = { viewport, ...(elements && { elements }), ...(theme && { theme }), updatedAt: Date.now() };
-      const save = () => saveContent({ id, ...changes }, editedInRoomId ?? openRoomId, retriedEditAt);
-      await makeRoomFor(save);
+      await saveContent({ id, ...changes }, editedInRoomId ?? openRoomId, retriedEditAt);
       set((state) => ({ saveStatus: 'saved', ...applyBoardChanges(state, id, changes) }));
       if (retriedEditAt) await get().refreshBoards();
       return true;

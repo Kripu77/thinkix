@@ -2,6 +2,7 @@
 
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db, type WaitingCommentDto } from './db';
+import { makeRoomFor } from './make-room';
 
 export type WaitingComment = WaitingCommentDto;
 
@@ -20,7 +21,7 @@ export function useWaitingComments(owner: 'boardId' | 'roomId', id: string): Wai
 }
 
 export async function addWaitingComment(comment: WaitingComment): Promise<void> {
-  await db.comments.add(comment);
+  await makeRoomFor(() => db.comments.add(comment));
 }
 
 export async function editWaitingComment(id: string, text: string): Promise<void> {

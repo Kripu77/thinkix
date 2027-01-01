@@ -15,6 +15,10 @@ export const undoLast = async () => {
   await undo().catch(sayNotSaved);
 };
 
+export const setUndo = (undo: () => Promise<unknown>) => {
+  last.undo = undo;
+};
+
 export function offerUndo(words: string, undo?: () => Promise<unknown>): void {
   last.undo = undo;
   toast(words, { id: TOAST_ID, duration: TOAST_MS, description: undefined, action: { label: 'Undo', onClick: undoLast } });
