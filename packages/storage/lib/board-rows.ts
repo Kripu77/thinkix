@@ -1,7 +1,7 @@
 import Dexie from 'dexie';
 import { ThemeColorMode, type PlaitElement, type PlaitTheme, type Viewport } from '@plait/core';
 import { findFreeName } from '@thinkix/shared';
-import { db, type BoardDto, type MetadataDto } from './db';
+import { BOARD_LIST_INDEX, db, type BoardDto, type MetadataDto } from './db';
 
 export interface Board {
   id: string;
@@ -12,6 +12,8 @@ export interface Board {
   createdAt: number;
   updatedAt: number;
 }
+
+export type BoardMetadata = Pick<Board, 'id' | 'name' | 'createdAt' | 'updatedAt'>;
 
 export const ROOM_KEY_PREFIX = 'room:';
 const DELETED_ROOM_PREFIX = 'deleted-room:';
@@ -31,13 +33,33 @@ export function createEmptyBoard(name: string): Board {
   };
 }
 
+export async function addBoardIfNone(): Promise<void> {
+  if ((await db.boards.count()) === 0) await db.boards.add(createEmptyBoard('My Board'));
+}
+
+export async function listBoards(): Promise<BoardMetadata[]> {
+  const keys = (await db.boards.orderBy(BOARD_LIST_INDEX).keys()) as unknown as [number, string, string, number][];
+  const boards = keys.map(([updatedAt, id, name, createdAt]) => ({ id, name, createdAt, updatedAt }));
+  return boards.sort((a, b) => a.createdAt - b.createdAt);
+}
+
+export async function readNames(): Promise<Map<string, string>> {
+  return new Map((await listBoards()).map(({ id, name }) => [id, name]));
+}
+
+export async function readOwners(): Promise<Map<string, string>> {
+  const keys = (await db.boards.orderBy('[id+ownerId]').keys()) as unknown as [string, string][];
+  return new Map(keys);
+}
+
 export async function createFreeName(base: string): Promise<string> {
-  return findFreeName(base, new Set((await db.boards.toArray()).map(({ name }) => name)));
+  const names = await readNames();
+  return findFreeName(base, new Set(names.values()));
 }
 
 export async function addSecondCopy(row: BoardDto): Promise<void> {
   const now = Date.now();
-  await db.boards.add({ ...row, id: crypto.randomUUID(), name: await createFreeName(row.name), createdAt: now, updatedAt: now });
+  await db.boards.add({ ...row, id: crypto.randomUUID(), name: await createFreeName(row.name), createdAt: now, updatedAt: now, editedAt: now });
 }
 
 export async function findRooms(boardId: string): Promise<MetadataDto[]> {
@@ -53,15 +75,19 @@ interface OwnRooms {
 const toRoomId = ({ key }: MetadataDto) => key.slice(ROOM_KEY_PREFIX.length);
 
 export async function sortOwnRooms(accountId: string): Promise<OwnRooms> {
-  const [rows, metadata, marks] = await Promise.all([db.boards.toArray(), db.metadata.toArray(), db.syncMarks.toArray()]);
-  const owners = new Map(marks.map((mark) => [mark.boardId, mark.accountId]));
-  const boards = rows.filter(({ id, ownerId = owners.get(id) ?? accountId }) => ownerId === accountId);
-  const names = new Map(boards.map(({ id, name }) => [id, name]));
+  const [names, owners, metadata, marks] = await Promise.all([
+    readNames(),
+    readOwners(),
+    db.metadata.toArray(),
+    db.syncMarks.toArray(),
+  ]);
+  const syncOwners = new Map(marks.map((mark) => [mark.boardId, mark.accountId]));
+  const isOwn = (boardId: string) => (owners.get(boardId) ?? syncOwners.get(boardId) ?? accountId) === accountId;
   const deleted = metadata.filter(({ key }) => key.startsWith(DELETED_ROOM_PREFIX)).map(({ key }) => key.slice(DELETED_ROOM_PREFIX.length));
   const own = metadata
     .filter(({ key, isJoined }) => key.startsWith(ROOM_KEY_PREFIX) && !isJoined)
     .sort((a, b) => (b.openedAt ?? 0) - (a.openedAt ?? 0));
-  const attached = own.filter(({ value, isDetached }) => names.has(value) && !isDetached);
+  const attached = own.filter(({ value, isDetached }) => names.has(value) && isOwn(value) && !isDetached);
   const newest = attached.filter((room) => attached.find(({ value }) => value === room.value) === room);
   return {
     boards: newest.map((room) => ({ roomId: toRoomId(room), name: names.get(room.value)! })),
@@ -91,7 +117,7 @@ export async function removeBoardRows(boardId: string): Promise<MetadataDto[]> {
     db.syncMarks.delete(boardId),
     db.syncDocs.delete(boardId),
   ]);
-  if ((await db.boards.count()) === 0) await db.boards.add(createEmptyBoard('My Board'));
+  await addBoardIfNone();
   return rooms;
 }
 

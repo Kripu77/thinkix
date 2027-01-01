@@ -8,6 +8,15 @@ const { mockDb } = vi.hoisted(() => {
     return {
       rows,
       toArray: async () => [...rows.values()],
+      toCollection: () => ({ first: async () => [...rows.values()][0] }),
+      orderBy: (index: string) => {
+        const fields = index.replace(/[[\]]/g, '').split('+') as (keyof T)[];
+        const indexed = [...rows.values()].filter((row) => fields.every((field) => row[field] !== undefined));
+        return {
+          primaryKeys: async () => indexed.map((row) => row[key]),
+          keys: async () => indexed.map((row) => (fields.length > 1 ? fields.map((field) => row[field]) : row[fields[0]])),
+        };
+      },
       count: async () => rows.size,
       get: async (id: unknown) => rows.get(id),
       add: async (row: T) => void rows.set(row[key], row),
@@ -41,7 +50,8 @@ const { mockDb } = vi.hoisted(() => {
   };
 });
 
-vi.mock('./db', () => ({ db: mockDb }));
+vi.mock('./unsaved-edits', () => ({ readUnsavedEdits: async () => [] }));
+vi.mock('./db', () => ({ db: mockDb, BOARD_LIST_INDEX: '[updatedAt+id+name+createdAt]' }));
 
 import Dexie from 'dexie';
 import { forgetDeletedRooms, sortOwnRooms } from './board-rows';
@@ -105,7 +115,7 @@ describe('useBoardStore', () => {
     await store().saveBoard({ ...board, elements: [shape] });
     expect(mockDb.boards.rows.get(board.id)).toMatchObject({ name: 'New', elements: [shape] });
     expect(store().currentBoard).toMatchObject({ name: 'New', elements: [shape] });
-    expect(store().boards[0]).toMatchObject({ name: 'New', elementCount: 1 });
+    expect(store().boards[0]).toMatchObject({ name: 'New' });
   });
 
   it('does not bring back a deleted board with a late save', async () => {

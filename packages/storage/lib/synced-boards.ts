@@ -4,7 +4,17 @@ import { ThemeColorMode, type PlaitElement, type PlaitTheme } from '@plait/core'
 import { BoardDoc, isSameElement } from '@thinkix/collaboration/board-doc';
 import { liveQuery } from 'dexie';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { addSecondCopy, deleteRoomDatabases, detachRooms, rememberDeletedRooms, removeBoardRows, roomKey, ROOM_KEY_PREFIX } from './board-rows';
+import {
+  addSecondCopy,
+  deleteRoomDatabases,
+  detachRooms,
+  readNames,
+  readOwners,
+  rememberDeletedRooms,
+  removeBoardRows,
+  roomKey,
+  ROOM_KEY_PREFIX,
+} from './board-rows';
 import { db, type BoardDto, type SyncMarkDto, type SyncProblem } from './db';
 
 export type SyncMark = SyncMarkDto;
@@ -36,7 +46,7 @@ function readStored(stored: Uint8Array): BoardDoc | undefined {
   }
 }
 
-const isSameContent = (a: unknown[], b: unknown[]) =>
+export const isSameContent = (a: unknown[], b: unknown[]) =>
   a.length === b.length && (a as PlaitElement[]).every((element, index) => isSameElement(element, b[index] as PlaitElement));
 
 function openCanvasDoc(row: BoardDto, { docId }: SyncMark, stored: Uint8Array): BoardDoc {
@@ -123,14 +133,8 @@ export function watchSyncedDoc(boardId: string, onChange: (doc: Uint8Array) => v
   return () => changes.unsubscribe();
 }
 
-async function readBoardNames(): Promise<Map<string, string>> {
-  const byName = db.boards.orderBy('name');
-  const [ids, names] = await Promise.all([byName.primaryKeys(), byName.keys()]);
-  return new Map(ids.map((id, index) => [id, names[index] as string]));
-}
-
 export function watchBoardNames(onChange: (names: Map<string, string>) => void): () => void {
-  const changes = liveQuery(readBoardNames).subscribe({
+  const changes = liveQuery(readNames).subscribe({
     next: onChange,
     error: (error) => console.error('Failed to read the list of boards:', error),
   });
@@ -180,7 +184,7 @@ async function readLocalSync(): Promise<LocalSync> {
       readSyncAccount(),
       readValue(DECLINED_KEY),
       db.syncMarks.toArray(),
-      readBoardNames(),
+      readNames(),
     ]);
     return { accountId, declinedId, marks, names };
   } catch (error) {
@@ -195,17 +199,17 @@ export const useSyncDocId = (boardId?: string) =>
   useLiveQuery(async () => (boardId ? (await db.syncMarks.get(boardId).catch(() => undefined))?.docId : undefined), [boardId]);
 
 export async function listUnsyncedBoards(accountId: string): Promise<BoardDto[]> {
-  const [ids, marked, metadata] = await Promise.all([
+  const [ids, owners, marked, metadata] = await Promise.all([
     db.boards.toCollection().primaryKeys(),
+    readOwners(),
     db.syncMarks.toCollection().primaryKeys(),
     db.metadata.toArray(),
   ]);
   const joined = metadata.filter(({ key, isJoined, isDetached }) => key.startsWith(ROOM_KEY_PREFIX) && isJoined && !isDetached);
   const skipped = new Set([...marked, ...joined.map(({ value }) => value)]);
-  const rows = await db.boards.bulkGet(ids.filter((id) => !skipped.has(id)));
-  return rows
-    .filter((row) => row !== undefined)
-    .filter(({ elements, isLocalOnly, ownerId = accountId }) => elements.length > 0 && !isLocalOnly && ownerId === accountId);
+  const isOwn = (id: string) => (owners.get(id) ?? accountId) === accountId;
+  const rows = await db.boards.bulkGet(ids.filter((id) => !skipped.has(id) && isOwn(id)));
+  return rows.filter((row) => row !== undefined).filter(({ elements, isLocalOnly }) => elements.length > 0 && !isLocalOnly);
 }
 
 export const createSyncedDoc = (accountId: string, boardId: string) =>
@@ -274,7 +278,7 @@ export const saveCloudBoard = (accountId: string, boardId: string, { docId, doc 
     if (row && !isSameContent(row.elements, elements)) await addSecondCopy(row);
 
     const now = Date.now();
-    const content = { name: cloud.name ?? 'Board', elements, theme: cloud.theme ?? undefined, updatedAt: now };
+    const content = { name: cloud.name ?? 'Board', elements, theme: cloud.theme ?? undefined, updatedAt: now, editedAt: now };
     await db.boards.put({ id: boardId, viewport: { zoom: 1 }, createdAt: now, ...row, ...content });
     await detachRooms(boardId);
     await db.syncDocs.put({ boardId, doc });
@@ -295,7 +299,7 @@ export async function removeSentBoard(boardId: string, isDeleted = false): Promi
 }
 
 export async function listUnsentNames(accountId: string): Promise<string[]> {
-  const [marks, names] = await Promise.all([readMarks(accountId), readBoardNames()]);
+  const [marks, names] = await Promise.all([readMarks(accountId), readNames()]);
   return marks.filter(({ unsentId }) => unsentId).flatMap(({ boardId }) => names.get(boardId) ?? []);
 }
 
@@ -311,6 +315,7 @@ export const keepDeletedBoard = (boardId: string) =>
     const doc = stored && readStored(stored.doc);
     if (doc) await keepStrayRow(row, mark, doc);
     const name = `${row.name} (kept here)`;
-    await db.boards.put({ ...row, elements: doc?.read() ?? row.elements, name, isLocalOnly: true, updatedAt: Date.now() });
+    const now = Date.now();
+    await db.boards.put({ ...row, elements: doc?.read() ?? row.elements, name, isLocalOnly: true, updatedAt: now, editedAt: now });
     return { before: row.name, name };
   });

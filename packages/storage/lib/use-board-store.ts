@@ -3,30 +3,27 @@
 import { create } from 'zustand';
 import { ThemeColorMode, type PlaitElement, type PlaitTheme } from '@plait/core';
 import {
+  addBoardIfNone,
+  addSecondCopy,
   createEmptyBoard,
   createFreeName,
   deleteRoomDatabases,
   detachRooms,
   findRooms,
   getRoomDatabaseName,
+  listBoards,
   rememberDeletedRooms,
   removeBoardRows,
   roomKey,
   type Board,
+  type BoardMetadata,
 } from './board-rows';
 import { db, type BoardDto } from './db';
-import { markSaved, readSyncAccount, recordSave } from './synced-boards';
+import { isSameContent, markSaved, readSyncAccount, recordSave } from './synced-boards';
+import { forgetUnsavedEdit, readUnsavedEdits } from './unsaved-edits';
 
 export { getRoomDatabaseName };
-export type { Board };
-
-export interface BoardMetadata {
-  id: string;
-  name: string;
-  elementCount: number;
-  createdAt: number;
-  updatedAt: number;
-}
+export type { Board, BoardMetadata };
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -41,6 +38,7 @@ interface BoardState {
   isLoading: boolean;
   saveStatus: SaveStatus;
   openRoom: (RoomBoard & { roomId: string }) | null;
+  saveOpenCanvas?: () => Promise<boolean>;
 }
 
 type BoardContent = Pick<Board, 'id' | 'viewport'> & Partial<Pick<Board, 'elements' | 'theme'>>;
@@ -55,7 +53,7 @@ interface BoardActions {
   setOpenRoom: (openRoom: BoardState['openRoom']) => void;
   deleteBoard: (id: string) => Promise<Board | null>;
   renameBoard: (id: string, name: string) => Promise<void>;
-  saveBoard: (board: BoardContent, editedInRoomId?: string) => Promise<boolean>;
+  saveBoard: (board: BoardContent, editedInRoomId?: string, retriedEditAt?: number) => Promise<boolean>;
   updateBoardTheme: (id: string, theme: PlaitTheme) => Promise<void>;
   refreshBoards: () => Promise<void>;
 }
@@ -64,9 +62,24 @@ type BoardStore = BoardState & BoardActions;
 
 const BOARD_TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.syncDocs];
 
+const readEditTime = ({ editedAt, updatedAt }: BoardDto) => editedAt ?? updatedAt;
+
+const applyChanges = (stored: BoardDto, changes: Partial<BoardDto> & { updatedAt: number }): BoardDto => ({
+  ...stored,
+  ...changes,
+  editedAt: changes.elements ? changes.updatedAt : readEditTime(stored),
+});
+
+async function keepBoth(stored: BoardDto, { elements = [], theme, viewport }: Omit<BoardContent, 'id'>): Promise<void> {
+  if (isSameContent(stored.elements, elements)) return;
+  const ownerId = (await db.syncMarks.get(stored.id))?.accountId ?? stored.ownerId;
+  await addSecondCopy({ ...stored, elements, theme, viewport, ownerId });
+}
+
 async function saveContent(
   { id, ...content }: BoardContent & { updatedAt: number },
   roomId: string | undefined,
+  retriedEditAt?: number,
 ): Promise<void> {
   const isSaved = await db.transaction('rw', BOARD_TABLES, async () => {
     const [stored, rooms] = await Promise.all([db.boards.get(id), findRooms(id)]);
@@ -75,7 +88,12 @@ async function saveContent(
     const openKey = roomId && roomKey(roomId);
     if (openKey && !rooms.some(({ key, isDetached }) => key === openKey && !isDetached)) return false;
 
-    await db.boards.put({ ...stored, ...content });
+    if (retriedEditAt && readEditTime(stored) >= retriedEditAt) {
+      await keepBoth(stored, content);
+      return false;
+    }
+
+    await db.boards.put(applyChanges(stored, content));
     await recordSave(stored, content);
     const isEdited = rooms.length > 0 && content.elements && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
     if (isEdited) await detachRooms(id, openKey);
@@ -84,11 +102,28 @@ async function saveContent(
   if (isSaved && content.elements) markSaved(id, content.elements, content.theme);
 }
 
+export async function saveUnsavedEdits(): Promise<void> {
+  for (const { roomId, ...edit } of await readUnsavedEdits()) {
+    if (await db.boards.get(edit.id)) await saveContent(edit, roomId, edit.updatedAt);
+    await forgetUnsavedEdit(edit.id, edit.updatedAt);
+  }
+}
+
+async function openStoredBoard(id: string): Promise<Board | null> {
+  const boardDto = await db.boards.get(id);
+  if (!boardDto) return null;
+
+  const board = mapBoardDtoToBoard(boardDto);
+  await db.metadata.put({ key: 'activeBoardId', value: id });
+  useBoardStore.setState({ currentBoard: board });
+  return board;
+}
+
 const updateRow = (id: string, changes: Partial<BoardDto> & { updatedAt: number }) =>
   db.transaction('rw', BOARD_TABLES, async () => {
     const stored = await db.boards.get(id);
     if (!stored) return;
-    await db.boards.put({ ...stored, ...changes });
+    await db.boards.put(applyChanges(stored, changes));
     await recordSave(stored, changes);
   });
 
@@ -104,13 +139,9 @@ export async function loadBoards(): Promise<Board[]> {
   return (await db.boards.toArray()).map(mapBoardDtoToBoard);
 }
 
-function toBoardMetadata({ id, name, elements, createdAt, updatedAt }: BoardDto): BoardMetadata {
-  return { id, name, elementCount: elements.length, createdAt, updatedAt };
-}
-
-const addToList = (boards: BoardMetadata[], added: BoardDto) => [
-  ...boards.filter(({ id }) => id !== added.id),
-  toBoardMetadata(added),
+const addToList = (boards: BoardMetadata[], { id, name, createdAt, updatedAt }: BoardDto) => [
+  ...boards.filter((board) => board.id !== id),
+  { id, name, createdAt, updatedAt },
 ];
 
 function applyBoardChanges(
@@ -118,18 +149,11 @@ function applyBoardChanges(
   id: string,
   changes: Partial<Board>,
 ): Pick<BoardState, 'boards' | 'currentBoard'> {
-  const { name, elements, updatedAt } = changes;
   return {
-    boards: boards.map((board) =>
-      board.id === id
-        ? {
-            ...board,
-            name: name ?? board.name,
-            elementCount: elements?.length ?? board.elementCount,
-            updatedAt: updatedAt ?? board.updatedAt,
-          }
-        : board,
-    ),
+    boards: boards.map((board) => {
+      const { name = board.name, updatedAt = board.updatedAt } = changes;
+      return board.id === id ? { ...board, name, updatedAt } : board;
+    }),
     currentBoard: currentBoard?.id === id ? { ...currentBoard, ...changes } : currentBoard,
   };
 }
@@ -143,24 +167,19 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
   initialize: async () => {
     try {
+      await saveUnsavedEdits().catch((error) => console.error('An unsaved edit is still waiting:', error));
       const { boards, activeBoard } = await db.transaction('rw', db.boards, db.metadata, async () => {
-        const storedBoards = await db.boards.toArray();
-        if (storedBoards.length === 0) {
-          const firstBoard = createEmptyBoard('My Board');
-          await db.boards.add(firstBoard);
-          storedBoards.push(firstBoard);
-        }
-
-        const activeId = (await db.metadata.get('activeBoardId'))?.value;
-        const active = storedBoards.find(({ id }) => id === activeId) ?? storedBoards[0];
+        await addBoardIfNone();
+        const activeId = (await db.metadata.get('activeBoardId'))?.value ?? '';
+        const active = (await db.boards.get(activeId)) ?? (await db.boards.toCollection().first())!;
         if (active.id !== activeId) {
           await db.metadata.put({ key: 'activeBoardId', value: active.id });
         }
-        return { boards: storedBoards, activeBoard: active };
+        return { boards: await listBoards(), activeBoard: active };
       });
 
       set({
-        boards: boards.map(toBoardMetadata),
+        boards,
         currentBoard: mapBoardDtoToBoard(activeBoard),
         isLoading: false,
       });
@@ -183,13 +202,10 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   },
 
   switchBoard: async (id) => {
-    const boardDto = await db.boards.get(id);
-    if (!boardDto) return null;
-
-    const board = mapBoardDtoToBoard(boardDto);
-    await db.metadata.put({ key: 'activeBoardId', value: id });
-    set({ currentBoard: board });
-    return board;
+    const { saveOpenCanvas, currentBoard } = get();
+    const isSaved = (await saveOpenCanvas?.()) ?? true;
+    if (!isSaved && currentBoard && (await db.boards.get(currentBoard.id))) throw new Error('The open board is not saved yet');
+    return openStoredBoard(id);
   },
 
   linkRoom: async (roomId, boardId) => {
@@ -231,7 +247,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
     if (currentBoard?.id === id) {
       const fallback = boards.find((board) => board.id !== id)!;
-      if (!(await get().switchBoard(fallback.id))) {
+      if (!(await openStoredBoard(fallback.id))) {
         throw new Error(`Failed to open ${fallback.name} before deleting the active board`);
       }
     }
@@ -254,15 +270,16 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     set((state) => applyBoardChanges(state, id, changes));
   },
 
-  saveBoard: async ({ id, viewport, elements, theme }, editedInRoomId) => {
+  saveBoard: async ({ id, viewport, elements, theme }, editedInRoomId, retriedEditAt) => {
     const { boards, openRoom } = get();
     if (!boards.some((board) => board.id === id)) return false;
     const openRoomId = openRoom?.boardId === id ? openRoom.roomId : undefined;
     set({ saveStatus: 'saving' });
     try {
       const changes = { viewport, ...(elements && { elements }), ...(theme && { theme }), updatedAt: Date.now() };
-      await saveContent({ id, ...changes }, editedInRoomId ?? openRoomId);
+      await saveContent({ id, ...changes }, editedInRoomId ?? openRoomId, retriedEditAt);
       set((state) => ({ saveStatus: 'saved', ...applyBoardChanges(state, id, changes) }));
+      if (retriedEditAt) await get().refreshBoards();
       return true;
     } catch (error) {
       console.error('Failed to save board:', error);
@@ -278,7 +295,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   },
 
   refreshBoards: async () => {
-    const boards = (await db.boards.toArray()).map(toBoardMetadata);
+    const boards = await listBoards();
     set(({ boards: before, currentBoard }) => {
       const open = before.find(({ id }) => id === currentBoard?.id);
       const found = boards.find(({ id }) => id === open?.id);

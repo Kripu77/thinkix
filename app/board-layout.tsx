@@ -20,6 +20,7 @@ import { withFrames } from '@/features/frames/plugin/with-frames';
 import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
 import { BoardSwitcher, useBoardStore } from '@/features/storage';
+import { openBoard } from '@/features/sync/open-board';
 import { Templates } from '@/features/templates';
 import { withVideoSize } from '@/features/videos/with-video-size';
 import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
@@ -60,7 +61,7 @@ interface BoardLayoutProps {
 export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: BoardLayoutProps) {
   const { isOpen: isAgentOpen, toggle: toggleAgent } = useAgentStore();
   const [agentWidth, setAgentWidth] = useState(DEFAULT_AGENT_WIDTH);
-  const { boards, currentBoard, createBoard, switchBoard, deleteBoard, renameBoard } = useBoardStore();
+  const { boards, currentBoard, createBoard, deleteBoard, renameBoard } = useBoardStore();
   const isInTalk = useIsInTalk();
   const isCompact = useIsCompact();
   const showsComments = useShowsComments();
@@ -90,7 +91,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
               boards={boards}
               currentBoardId={currentBoard?.id ?? null}
               onCreateBoard={createBoard}
-              onSelectBoard={switchBoard}
+              onSelectBoard={openBoard}
               onDeleteBoard={deleteBoard}
               onRenameBoard={renameBoard}
             />

@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { PlaitOperation, type PlaitBoard } from '@plait/core';
 import { isSameElement, useOptionalSyncBus, type BoardElement } from '@thinkix/collaboration';
-import { useBoardStore } from '@thinkix/storage';
+import { forgetUnsavedEdit, keepUnsavedEdit, saveUnsavedEdits, useBoardStore } from '@thinkix/storage';
 import { getHeldCamera } from '@/features/board/utils/camera';
 import { askToKeepBoards } from '../ask-to-keep-boards';
 
@@ -16,13 +16,13 @@ interface UseAutoSaveOptions {
 
 const getViewportToSave = (board: PlaitBoard) => getHeldCamera(board) ?? board.viewport;
 
-export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: string) {
+export function saveCanvas(boardId: string, board: PlaitBoard, editedInRoomId?: string, retriedEditAt?: number) {
   return useBoardStore.getState().saveBoard({
     id: boardId,
     elements: board.children,
     viewport: getViewportToSave(board),
     theme: board.theme,
-  }, editedInRoomId);
+  }, editedInRoomId, retriedEditAt);
 }
 
 function changesBoard(operation: PlaitOperation): boolean {
@@ -64,28 +64,58 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     let editedInRoomId: string | undefined;
     let hasNewContent = false;
 
-    const save = () => {
+    const saving = new Set<Promise<boolean>>();
+    const lastEdit = { at: 0, hasFailed: false, keptAt: 0 };
+
+    const save = (): Promise<boolean> => {
       clearTimeout(timer);
       timer = undefined;
       if (!hasNewContent) {
-        void useBoardStore.getState().saveBoard({ id: boardId, viewport: getViewportToSave(board) }, editedInRoomId);
-        return;
+        return useBoardStore.getState().saveBoard({ id: boardId, viewport: getViewportToSave(board) }, editedInRoomId);
       }
       hasNewContent = false;
-      void saveCanvas(boardId, board, editedInRoomId).then((isSaved) => {
+      const saved = saveCanvas(boardId, board, editedInRoomId, lastEdit.hasFailed ? lastEdit.at : undefined).then((isSaved) => {
+        saving.delete(saved);
         hasNewContent ||= !isSaved;
+        lastEdit.hasFailed = !isSaved;
         if (isSaved) void askToKeepBoards();
+        if (isSaved && lastEdit.keptAt && !hasNewContent && saving.size === 0) {
+          void forgetUnsavedEdit(boardId, lastEdit.keptAt).catch((error) => console.error('A saved edit is still kept:', error));
+          lastEdit.keptAt = 0;
+        }
+        return isSaved;
       });
+      saving.add(saved);
+      return saved;
     };
-    const flush = () => {
-      if (timer) save();
+    const flush = async () => {
+      const inFlight = await Promise.all(timer || hasNewContent ? [save()] : saving);
+      return !inFlight.includes(false);
+    };
+    const flushWhenLeaving = () => {
+      if (timer && !lastEdit.hasFailed) void flush();
+    };
+    const keepBeforeClosing = () => {
+      if (hasNewContent || saving.size > 0) {
+        const { children: elements, theme } = board;
+        lastEdit.keptAt = lastEdit.at;
+        keepUnsavedEdit({ id: boardId, elements, theme, viewport: getViewportToSave(board), updatedAt: lastEdit.at, roomId: editedInRoomId });
+      }
+      flushWhenLeaving();
     };
     const flushWhenHidden = () => {
-      if (document.visibilityState === 'hidden') flush();
+      if (document.visibilityState === 'hidden') flushWhenLeaving();
+    };
+
+    const settleAfterReturn = async ({ persisted }: PageTransitionEvent) => {
+      if (!persisted) return;
+      await saveUnsavedEdits().catch((error) => console.error('An unsaved edit is still waiting:', error));
+      await useBoardStore.getState().refreshBoards();
     };
 
     const scheduleSave = (isOnlyView = false) => {
       hasNewContent ||= !isOnlyView;
+      if (!isOnlyView) Object.assign(lastEdit, { at: Date.now(), hasFailed: false });
       const { openRoom } = useBoardStore.getState();
       editedInRoomId = openRoom?.boardId === boardId ? openRoom.roomId : undefined;
       clearTimeout(timer);
@@ -97,14 +127,18 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
       if (!timer && !isStored(elements)) scheduleSave();
     });
     document.addEventListener('visibilitychange', flushWhenHidden);
-    window.addEventListener('pagehide', flush);
+    window.addEventListener('pagehide', keepBeforeClosing);
+    window.addEventListener('pageshow', settleAfterReturn);
+    useBoardStore.setState({ saveOpenCanvas: flush });
 
     return () => {
       stopWatching();
       stopRemote?.();
       document.removeEventListener('visibilitychange', flushWhenHidden);
-      window.removeEventListener('pagehide', flush);
-      flush();
+      window.removeEventListener('pagehide', keepBeforeClosing);
+      window.removeEventListener('pageshow', settleAfterReturn);
+      useBoardStore.setState({ saveOpenCanvas: undefined });
+      void flush();
     };
   }, [board, boardId, enabled, previousCanvas, syncBus]);
 }

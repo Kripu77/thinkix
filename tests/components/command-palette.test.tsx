@@ -11,15 +11,16 @@ import { AppMenu } from '@/features/toolbar/components/AppMenu';
 import { useCommandKeys } from '@/features/toolbar/components/use-command-keys';
 import { MAIN_GROUPS, useCommands } from '@/features/toolbar/components/use-commands';
 
-const switchBoard = vi.hoisted(() => vi.fn());
+const openBoard = vi.hoisted(() => vi.fn());
 const push = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }) }));
 vi.mock('@/features/board/hooks/use-board-state', () => ({ useBoardState: vi.fn() }));
 vi.mock('@/features/storage', () => {
   const boards = Array.from({ length: 11 }, (_, index) => ({ id: `${index + 1}`, name: `Plan ${index + 1}` }));
-  const store = { boards, currentBoard: boards[0], switchBoard };
+  const store = { boards, currentBoard: boards[0] };
   return { saveCanvas: vi.fn(), useBoardStore: (select: (state: object) => unknown) => select(store) };
 });
+vi.mock('@/features/sync/open-board', () => ({ openBoard }));
 vi.mock('@/features/dialogs', () => ({
   MarkdownToMindmapDialog: () => null,
   MermaidToBoardDialog: () => null,
@@ -150,7 +151,7 @@ describe('CommandPalette', () => {
     expect(await screen.findByRole('option', { name: 'Eraser' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Plan 11' })).toBeNull();
     await userEvent.type(await findSearch(), 'plan 11{Enter}');
-    expect(switchBoard).toHaveBeenCalledWith('11');
+    expect(openBoard).toHaveBeenCalledWith({ id: '11', name: 'Plan 11' });
   });
 
   it('gives the keyboard back to where it was', async () => {

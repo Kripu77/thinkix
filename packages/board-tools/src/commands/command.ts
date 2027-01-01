@@ -7,7 +7,6 @@ import type { TemplateSource } from '../folders/templates';
 export interface BoardDirectory {
   id: string;
   name: string;
-  elementCount?: number;
   kind?: string;
 }
 

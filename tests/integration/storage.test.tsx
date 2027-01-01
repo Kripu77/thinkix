@@ -129,7 +129,7 @@ describe('useAutoSave', () => {
     await draw(canvas);
     useBoardStore.setState({ openRoom: null });
     vi.runAllTimers();
-    expect(saveBoard).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'a' }), 'room');
+    expect(saveBoard).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ id: 'a' }), 'room', undefined);
   });
 
   it('never saves the previous canvas into the board that was just opened', async () => {
@@ -201,7 +201,6 @@ describe('BoardSwitcher', () => {
   const boards = ['Alpha', 'Beta'].map((name) => ({
     id: name,
     name,
-    elementCount: 0,
     createdAt: 0,
     updatedAt: 0,
   }));

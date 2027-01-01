@@ -38,7 +38,7 @@ interface BoardSwitcherProps {
   boards: BoardMetadata[];
   currentBoardId: string | null;
   onCreateBoard: (name: string) => void;
-  onSelectBoard: (id: string) => void;
+  onSelectBoard: (board: Pick<BoardMetadata, 'id' | 'name'>) => void;
   onDeleteBoard: (id: string) => void;
   onRenameBoard: (id: string, name: string) => void;
   loading?: boolean;
@@ -175,7 +175,7 @@ export function BoardSwitcher({
                         className="min-w-0 flex-1 justify-start px-2 font-normal"
                         aria-current={board.id === currentBoardId}
                         onClick={() => {
-                          onSelectBoard(board.id);
+                          onSelectBoard(board);
                           posthog.capture('board_switched', { board_id: board.id });
                           setIsOpen(false);
                         }}
@@ -222,7 +222,7 @@ export function BoardSwitcher({
                     title="On another device. Open it here."
                     onClick={() => {
                       setIsOpen(false);
-                      void import('@/features/sync/sync-boards').then(({ openCloudBoard }) => openCloudBoard(board));
+                      onSelectBoard(board);
                     }}
                   >
                     <span className="truncate">{board.name || 'Untitled'}</span>

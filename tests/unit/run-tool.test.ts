@@ -190,13 +190,13 @@ describe('run-tool mind map flow', () => {
 
   it('lists every board with its id, so the assistant can open the right one', async () => {
     const boards = [
-      { id: 'board-1', name: 'My Board', elementCount: 0 },
-      { id: 'board-hello', name: 'hello', elementCount: 2 },
+      { id: 'board-1', name: 'My Board' },
+      { id: 'board-hello', name: 'hello' },
     ];
     const { text } = await run('ls /', createTestBoard(), { boards });
     expect(text.split('\n')).toEqual([
-      '/My Board/ (0 elements, id: board-1) [current]',
-      '/hello/ (2 elements, id: board-hello)',
+      '/My Board/ (id: board-1) [current]',
+      '/hello/ (id: board-hello)',
     ]);
   });
 
@@ -204,8 +204,8 @@ describe('run-tool mind map flow', () => {
     const changeBoard = vi.fn();
     const output = await run(`${name} hello`, createTestBoard(), {
       boards: [
-        { id: 'board-2', name: 'hello', elementCount: 1 },
-        { id: 'board-3', name: 'hello', elementCount: 2 },
+        { id: 'board-2', name: 'hello' },
+        { id: 'board-3', name: 'hello' },
       ],
       onBoardSwitch: changeBoard,
       onBoardDelete: changeBoard,
@@ -224,8 +224,8 @@ describe('run-tool mind map flow', () => {
       const onBoardDelete = vi.fn(async () => ({ deletedBoardId: 'board-hello', deletedBoardName: 'hello' }));
       const output = await run(command, createTestBoard(), {
         boards: [
-          { id: 'board-1', name: 'My Board', elementCount: 250 },
-          { id: 'board-hello', name: 'hello', elementCount: 1 },
+          { id: 'board-1', name: 'My Board' },
+          { id: 'board-hello', name: 'hello' },
         ],
         confirmBoardDelete,
         onBoardDelete,
@@ -235,7 +235,7 @@ describe('run-tool mind map flow', () => {
 
     it('removes the one board the person agreed to', async () => {
       const { output, confirmBoardDelete, onBoardDelete } = await removeBoard('rmdir hello', true);
-      expect(confirmBoardDelete).toHaveBeenCalledWith({ id: 'board-hello', name: 'hello', elementCount: 1 });
+      expect(confirmBoardDelete).toHaveBeenCalledWith({ id: 'board-hello', name: 'hello' });
       expect(onBoardDelete).toHaveBeenCalledWith('board-hello');
       expect(output.text).toBe('Removed /hello/');
     });
@@ -248,7 +248,7 @@ describe('run-tool mind map flow', () => {
 
     it('never offers to delete the only board', async () => {
       const confirmBoardDelete = vi.fn(async () => true);
-      const boards = [{ id: 'board-1', name: 'My Board', elementCount: 0 }];
+      const boards = [{ id: 'board-1', name: 'My Board' }];
       const output = await run('rmdir "My Board"', createTestBoard(), { boards, confirmBoardDelete, onBoardDelete: vi.fn() });
       expect(output).toMatchObject({ exitCode: 1, text: expect.stringContaining('cannot delete the last board') });
       expect(confirmBoardDelete).not.toHaveBeenCalled();
@@ -274,8 +274,8 @@ describe('run-tool mind map flow', () => {
       const output = await run(command, createTestBoard(), {
         isShared: true,
         boards: [
-          { id: 'board-1', name: 'My Board', elementCount: 0 },
-          { id: 'board-2', name: 'Salaries', elementCount: 3 },
+          { id: 'board-1', name: 'My Board' },
+          { id: 'board-2', name: 'Salaries' },
         ],
         onBoardSwitch: reachBoard,
         onBoardCreate: reachBoard,
@@ -414,7 +414,7 @@ describe('command chains', () => {
 
   it('renames a board, and never guesses between two with one name', async () => {
     const onBoardRename = vi.fn(async () => {});
-    const boards = ['one', 'two', 'plan'].map((id) => ({ id, name: id === 'plan' ? 'Plan' : 'Twin', elementCount: 0 }));
+    const boards = ['one', 'two', 'plan'].map((id) => ({ id, name: id === 'plan' ? 'Plan' : 'Twin' }));
     const output = await run('mv /Plan/ "/Q1 plan/" && ls / ; mv Twin Other ; mv plan /', createTestBoard(), { boards, onBoardRename });
     expect(output.text).toContain('Renamed /Plan/ to /Q1 plan/');
     expect(output.text).toMatch(/\/Q1 plan\/ .*\n[\s\S]*multiple boards match this name/);
@@ -426,8 +426,8 @@ describe('command chains', () => {
     const onBoardSwitch = vi.fn(async () => null);
     await run('cd My Plan', createTestBoard(), {
       boards: [
-        { id: 'plan', name: 'My Plan', elementCount: 0 },
-        { id: 'my', name: 'My', elementCount: 0 },
+        { id: 'plan', name: 'My Plan' },
+        { id: 'my', name: 'My' },
       ],
       onBoardSwitch,
     });

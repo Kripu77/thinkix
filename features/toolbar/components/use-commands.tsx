@@ -41,6 +41,7 @@ import { openAddress, showLinkCard, showLinkField, showVideoCard, useLinkStore }
 import { enterPlayer, playVideo, stopVideo, useVideoStore } from '@/features/videos/video-store';
 import { usePresentAction } from '@/features/present';
 import { useBoardStore } from '@/features/storage';
+import { openBoard } from '@/features/sync/open-board';
 import { ALL_TOOLS, COMMAND_KEYS, DEFAULT_TOOL, SHAPE_DROPDOWN_ICON, SHAPE_TOOL_CONFIGS, TEXT_MARKS } from '@/shared/constants';
 import { hasTextProperty } from './inline/utils';
 
@@ -86,7 +87,6 @@ export function useCommands(menu: MenuActions): Command[] {
   const { state, setActiveTool, toggleHanddrawn } = useBoardState();
   const boards = useBoardStore((store) => store.boards);
   const currentBoardId = useBoardStore((store) => store.currentBoard?.id);
-  const switchBoard = useBoardStore((store) => store.switchBoard);
   const toggleAgent = useAgentStore((store) => store.toggle);
   const { isCommenting, toggle: toggleCommenting } = useCommentMode();
   const { stopCommenting, toggleHidden } = useCommentStore.getState();
@@ -180,7 +180,7 @@ export function useCommands(menu: MenuActions): Command[] {
         icon: <SquaresFourIcon />,
         keys: index < 9 ? `alt+${index + 1}` : undefined,
         isCurrent,
-        run: () => void (isCurrent || switchBoard(id)),
+        run: () => void (isCurrent || openBoard({ id, name })),
       };
     }),
     { id: 'svg', group: 'Image formats', label: 'Export SVG', icon: <FileImageIcon />, run: () => menu.exportImage('svg') },

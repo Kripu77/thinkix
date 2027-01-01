@@ -119,11 +119,7 @@ export async function executeRun(
 
   const syncCurrentBoard = () => {
     if (!boardId) return;
-    boards = upsertBoardDirectory(boards, {
-      id: boardId,
-      name: boardName,
-      elementCount: board.children.length,
-    });
+    boards = upsertBoardDirectory(boards, { id: boardId, name: boardName });
   };
   syncCurrentBoard();
 
