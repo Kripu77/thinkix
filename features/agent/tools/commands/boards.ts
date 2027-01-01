@@ -1,5 +1,5 @@
 import { findFolder } from '@thinkix/board-tools/folders';
-import { findPlace, makePlace } from '@thinkix/board-tools/folders/collections';
+import { findPlace, loadPlaces } from '@thinkix/board-tools/folders/places';
 import { formatBoardPath, resolveBoard } from '@thinkix/board-tools/commands/boards';
 import { organize } from '@thinkix/board-tools/commands/folders';
 import {
@@ -53,7 +53,7 @@ Usage: mkdir <name>
     const name = args.join(' ').trim();
     if (!name) return fail('mkdir: board name is required');
     const place = name.includes('/') && findPlace(name, ctx);
-    if (place) return organize(name, () => makePlace(place, ctx));
+    if (place) return organize(name, async () => (await loadPlaces()).makePlace(place, ctx));
     if (findFolder(name)?.path.length) return fail(`mkdir: ${name}: a board cannot be made in here`);
     if (!ctx.onBoardCreate) return fail('mkdir: board creation not available');
 

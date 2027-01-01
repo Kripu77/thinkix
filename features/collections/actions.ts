@@ -1,4 +1,5 @@
-import { readCollections, useBoardStore } from '@thinkix/storage';
+import { useBoardStore } from '@thinkix/storage';
+import { readCollections } from '@thinkix/storage/collections';
 import type { Collection, Tag } from '@thinkix/collections';
 import { toast } from '@thinkix/ui';
 import posthog from 'posthog-js';

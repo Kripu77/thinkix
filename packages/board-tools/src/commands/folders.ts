@@ -1,5 +1,5 @@
 import { findAnyFolder, findFolder } from '../folders';
-import { editPlace, findPlace, isTagging, movePlaces, removePlace } from '../folders/collections';
+import { findPlace, isTagging, loadPlaces } from '../folders/places';
 import { formatBoardPath, resolveBoard, trimSlashes } from './boards';
 import { fail, NOT_IN_BOARD, succeed, type CommandContext, type CommandResult, type CommandSpec } from './command';
 
@@ -15,12 +15,12 @@ export const organize = (label: string, run: () => Promise<CommandResult>) => re
 
 type IsForPlaces = (args: string[], ctx: CommandContext) => boolean;
 
-function withPlaces(command: CommandSpec, isForPlaces: IsForPlaces, act: CommandSpec['run']): CommandSpec {
+function withPlaces(command: CommandSpec, isForPlaces: IsForPlaces, act: 'editPlace' | 'removePlace'): CommandSpec {
   return {
     ...command,
     needsBoard: false,
     run(args, ctx) {
-      if (isForPlaces(args, ctx)) return organize(args[0], async () => act(args, ctx));
+      if (isForPlaces(args, ctx)) return organize(args[0], async () => (await loadPlaces())[act](args, ctx));
       return ctx.currentBoardId ? command.run(args, ctx) : NOT_IN_BOARD;
     },
   };
@@ -28,18 +28,18 @@ function withPlaces(command: CommandSpec, isForPlaces: IsForPlaces, act: Command
 
 const startsInPlace: IsForPlaces = ([reference], ctx) => findPlace(reference, ctx) !== null;
 
-export const withRemoving = (command: CommandSpec) => withPlaces(command, startsInPlace, removePlace);
+export const withRemoving = (command: CommandSpec) => withPlaces(command, startsInPlace, 'removePlace');
 export const withEditing = (command: CommandSpec) =>
-  withPlaces(command, (args, ctx) => startsInPlace(args, ctx) || isTagging(args, ctx), editPlace);
+  withPlaces(command, (args, ctx) => startsInPlace(args, ctx) || isTagging(args, ctx), 'editPlace');
 
 export function withFolders(command: CommandSpec, action: 'list' | 'read' | 'search' | 'copy'): CommandSpec {
   return {
     ...command,
     needsBoard: false,
-    run(args, ctx) {
+    async run(args, ctx) {
       const words = args.filter((arg) => !/^(-\w+|\.)$/.test(arg));
       const reference = (action === 'copy' ? words.shift() : words.pop()) ?? '';
-      const target = findAnyFolder(reference, ctx);
+      const target = await findAnyFolder(reference, ctx);
       const isWord = action === 'search' && (words.length === 0 || !reference.includes('/'));
       if (!target || isWord) return command.needsBoard && !ctx.currentBoardId ? NOT_IN_BOARD : command.run(args, ctx);
       if ((action === 'list' || action === 'read') && words.length > 0) return fail(`${reference}: one path at a time, with nothing before it`);
@@ -100,7 +100,7 @@ Examples:
   minArgs: 2,
   run(args, ctx) {
     const [from, to] = args.map(findFolder);
-    if (!from && !to && isForPlaces(args, ctx)) return organize('mv', () => movePlaces(args, ctx));
+    if (!from && !to && isForPlaces(args, ctx)) return organize('mv', async () => (await loadPlaces()).movePlaces(args, ctx));
     if (args.length > 2) return fail('mv: move one thing at a time');
     if (!from && !to) return renameBoard(args, ctx);
     if (!from || !to || from.name !== to.name) return fail('mv: both paths must be in the same folder, like comments/');

@@ -1,4 +1,3 @@
-import { NO_COLLECTIONS } from '@thinkix/collections';
 import { fail, pluralize, succeed, type BoardDirectory, type CommandContext, type CommandResult } from './command';
 
 export function formatBoardPath(name: string): string {
@@ -6,10 +5,10 @@ export function formatBoardPath(name: string): string {
 }
 
 export async function describeBoards(ctx: CommandContext, boards: BoardDirectory[]): Promise<string[]> {
-  const { collections, tags, collectionOf, tagsOf } = (!ctx.isShared && (await ctx.collections?.read())) || NO_COLLECTIONS;
+  const state = ctx.isShared ? undefined : await ctx.collections?.read();
   return boards.map(({ id, name, kind }) => {
-    const collection = collections.find((entry) => entry.id === collectionOf.get(id));
-    const ownTags = tags.filter((tag) => tagsOf.get(id)?.includes(tag.id)).map((tag) => tag.name);
+    const collection = state?.collections.find((entry) => entry.id === state.collectionOf.get(id));
+    const ownTags = state?.tags.filter((tag) => state.tagsOf.get(id)?.includes(tag.id)).map((tag) => tag.name) ?? [];
     return [
       `${formatBoardPath(name)} (${kind ? `${kind}, ` : ''}id: ${id})${id === ctx.currentBoardId ? ' [current]' : ''}`,
       ...(collection ? [`collection: ${collection.name}`] : []),

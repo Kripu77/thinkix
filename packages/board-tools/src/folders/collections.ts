@@ -13,37 +13,10 @@ import {
 } from '@thinkix/collections';
 import { describeBoards, trimSlashes } from '../commands/boards';
 import { pluralize, succeed, type BoardDirectory, type CommandContext, type CommandResult } from '../commands/command';
-import { splitPath, type Folder } from './folder';
+import type { Folder } from './folder';
+import { findPlace, NOUNS, type CollectionsSource, type Kind, type Place } from './places';
 
-export interface CollectionsSource {
-  read: () => Promise<CollectionsState>;
-  change: <Result>(words: string, apply: (doc: CollectionsDoc) => Result) => Promise<Result | undefined>;
-}
-
-type Kind = 'collections' | 'tags';
-
-interface Place {
-  kind: Kind;
-  path: string[];
-}
-
-const NOUNS = { collections: COLLECTION_WORDS.one, tags: 'tag' };
 const SIGNED_TAG = /^([+-])(.+)$/;
-
-const isKind = (name: string): name is Kind => Object.hasOwn(NOUNS, name);
-
-export function findPlace(reference: string, { collections }: CommandContext): Place | null {
-  const [kind = '', ...path] = splitPath(reference);
-  return collections && isKind(kind) ? { kind, path } : null;
-}
-
-export const isPlacePath = (reference: string) => isKind(splitPath(reference)[0] ?? '');
-
-export function organises(name: string, args: string[]): boolean {
-  if (name === 'patch' && args.some((arg) => arg.startsWith('tags='))) return true;
-  if (name === 'mv' && args.at(-1) === '/') return true;
-  return args.some((arg) => isPlacePath(arg) && splitPath(arg).length > 1);
-}
 
 function getSource({ collections, isShared }: CommandContext): CollectionsSource {
   if (!collections) throw new Error('No such folder');
@@ -241,9 +214,6 @@ async function editTags(state: CollectionsState, reference: string, assignments:
     }
   });
 }
-
-export const isTagging = ([reference, ...assignments]: string[], ctx: CommandContext) =>
-  Boolean(ctx.collections) && (reference.startsWith('/') || assignments.some((assignment) => assignment.startsWith('tags=')));
 
 export async function editPlace([reference, ...assignments]: string[], ctx: CommandContext): Promise<CommandResult> {
   const state = await getSource(ctx).read();

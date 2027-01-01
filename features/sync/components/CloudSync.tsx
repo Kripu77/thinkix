@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { stopSyncing, useBoardStore, watchBoardNames, watchUnsentCollections } from '@thinkix/storage';
+import { stopSyncing, useBoardStore, watchBoardNames } from '@thinkix/storage';
+import { watchUnsentCollections } from '@thinkix/storage/collections';
 import { confirmSession, useSession, type Session } from '@/features/account/account-store';
 import { syncBoards } from '../sync-boards';
 import { useSyncStore } from '../sync-store';

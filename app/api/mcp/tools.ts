@@ -8,7 +8,7 @@ import { fail, type CommandSpec } from '@thinkix/board-tools/commands/command';
 import { organize } from '@thinkix/board-tools/commands/folders';
 import { drawAtOnce } from '@thinkix/board-tools/drawing/draw';
 import { findFolder } from '@thinkix/board-tools/folders';
-import { findPlace, isPlacePath, makePlace, organises, type CollectionsSource } from '@thinkix/board-tools/folders/collections';
+import { findPlace, isPlacePath, loadPlaces, organises, type CollectionsSource } from '@thinkix/board-tools/folders/places';
 import type { TemplateSource } from '@thinkix/board-tools/folders/templates';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 import { executeRun } from '@thinkix/board-tools/run-tool';
@@ -66,7 +66,7 @@ const makeCollection: CommandSpec = {
   run(args, ctx) {
     const path = args.join(' ');
     const place = findPlace(path, ctx);
-    return place ? organize(path, () => makePlace(place, ctx)) : ONLY_ALONE;
+    return place ? organize(path, async () => (await loadPlaces()).makePlace(place, ctx)) : ONLY_ALONE;
   },
 };
 const organizeCommands = { mkdir: makeCollection, mv, patch, rm };

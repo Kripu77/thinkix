@@ -2,22 +2,20 @@ import * as Y from 'yjs';
 import {
   createSyncedDoc,
   forgetDeletion,
-  giveCollectionsTo,
   keepDeletedBoard,
   listUnsyncedBoards,
-  readCollectionsToSend,
   readDocToSend,
   readMarks,
   readSyncAccount,
   removeSentBoard,
   saveAnswer,
   saveCloudBoard,
-  saveCloudCollections,
   saveProblem,
   useBoardStore,
   type SyncMark,
   type SyncProblem,
 } from '@thinkix/storage';
+import { giveCollectionsTo, readCollectionsToSend, saveCloudCollections } from '@thinkix/storage/collections';
 import { toast } from '@thinkix/ui';
 import { readSupport, refreshSession, useAccountStore } from '@/features/account/account-store';
 import { canSync, whileClosed } from './open-boards';

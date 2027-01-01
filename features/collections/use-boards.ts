@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
-import { readBoardPage, useBoardStore, useCollections, useListVersion, type BoardCursor } from '@thinkix/storage';
+import { readBoardPage, useBoardStore, useListVersion, type BoardCursor } from '@thinkix/storage';
+import { useCollections } from '@thinkix/storage/collections';
 import { NO_COLLECTIONS, type Collection, type CollectionsState } from '@thinkix/collections';
 import { usePages, type Page } from '@thinkix/ui/lib/use-pages';
 import { useSyncStore } from '@/features/sync/sync-store';
@@ -33,11 +34,7 @@ function createFilter({ collections, tags, collectionOf, tagsOf }: CollectionsSt
   };
 }
 
-export function useCloudBoards(): ListedBoard[] {
-  const { isOn } = useSyncing();
-  const cloudBoards = useSyncStore((state) => state.cloudBoards);
-  return isOn ? cloudBoards : NO_BOARDS;
-}
+export const useCloudBoards = (): ListedBoard[] => useSyncStore(({ isOn, cloudBoards }) => (isOn ? cloudBoards : NO_BOARDS));
 
 export function useFindProblem() {
   const { isOn, marks } = useSyncing();

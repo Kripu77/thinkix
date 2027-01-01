@@ -1,7 +1,7 @@
 import type { PlaitBoard, PlaitElement, RectangleClient } from '@plait/core';
 import type { AssistantComments } from '@thinkix/collaboration/comments';
 import type { RunElk } from '../drawing/graph-layout';
-import type { CollectionsSource } from '../folders/collections';
+import type { CollectionsSource } from '../folders/places';
 import type { ConnectorSource } from '../folders/connectors';
 import type { TemplateSource } from '../folders/templates';
 

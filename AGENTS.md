@@ -45,7 +45,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/comments` | Pins, threads and the comment list, on shared and unshared boards. |
 | `features/links` | The link card, and what happens after an address is added. A link is one icon leaf in front of the words: `packages/plait-utils/lib/links.ts` decides what counts as an address. |
 | `features/videos` | YouTube pictures and the one player. The player sits in its own layer over the board and is never moved in the page, or the video starts again. `useClearOfPlayer` keeps bars and menus off it. |
-| `features/collections` | The Boards page over the live board, the board menu, the New board pop-up, and collections and tags. It loads on first use. The word “Collections” is only in `packages/collections/src/looks.ts`. |
+| `features/collections` | The Boards page over the live board, the board menu, the New board pop-up, and collections and tags. It loads on first use. The word “Collections” is only in `packages/collections/src/words.ts`. |
 | `features/pictures` | The small picture of each board. It is drawn while nobody draws, kept in this browser only, and the first thing to go when storage is full. |
 | `features/templates` | The gallery. `templates.json` lists the templates and `boards/` holds one file per version. After changing one, run `bun scripts/draw-template-pictures.ts` for its small picture. |
 | `features/toolbar` | Board, zoom and selection toolbars, and the main menu. |

@@ -1,4 +1,4 @@
-import { changeCollections, undoCollections } from '@thinkix/storage';
+import { changeCollections, undoCollections } from '@thinkix/storage/collections';
 import type { CollectionsDoc } from '@thinkix/collections';
 import { toast } from '@thinkix/ui';
 

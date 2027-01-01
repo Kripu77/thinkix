@@ -1,6 +1,6 @@
 import { useCallback, useEffect, type Ref } from 'react';
 import { CloudArrowDownIcon } from '@phosphor-icons/react';
-import { usePicture } from '@thinkix/storage';
+import { usePicture } from '@thinkix/storage/pictures';
 import { cn } from '@thinkix/ui';
 import { showCard } from '@/features/pictures/picture-store';
 

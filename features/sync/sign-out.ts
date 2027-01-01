@@ -1,4 +1,5 @@
-import { readMarks, removeSentBoard, removeSentCollections, saveUnsavedEdits, useBoardStore } from '@thinkix/storage';
+import { readMarks, removeSentBoard, saveUnsavedEdits, useBoardStore } from '@thinkix/storage';
+import { removeSentCollections } from '@thinkix/storage/collections';
 import { toast } from '@thinkix/ui';
 import { signOut, useAccountStore } from '@/features/account/account-store';
 import { whileClosed } from './open-boards';

@@ -1,6 +1,7 @@
 'use client';
 
 import { CloudIcon } from '@phosphor-icons/react';
+import { useBoardNames } from '@thinkix/storage';
 import { Button } from '@thinkix/ui';
 import { RowCard } from '@thinkix/ui/components/ui/page-card';
 import { canSync } from '../open-boards';
@@ -30,7 +31,8 @@ function describeSync({ isPro, isOn, progress, waitingCount, syncedCount }: Sync
 }
 
 export function SyncCard() {
-  const { account, isPro, isOn, ownMarks, names } = useSyncing();
+  const { account, isPro, isOn, ownMarks } = useSyncing();
+  const names = useBoardNames();
   const progress = useSyncStore((state) => state.progress);
   const boards = ownMarks.filter(({ isDeleted }) => !isDeleted);
   if (!account || !(isPro || boards.length > 0)) return null;
@@ -55,7 +57,7 @@ export function SyncCard() {
         ({ boardId, problem }) =>
           problem && (
             <p className="mt-1 text-foreground" key={boardId}>
-              {describeProblem(problem, names.get(boardId) ?? 'A board')}
+              {describeProblem(problem, names?.get(boardId) ?? 'A board')}
             </p>
           ),
       )}

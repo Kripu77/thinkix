@@ -175,25 +175,25 @@ export interface LocalSync {
   accountId?: string;
   declinedId?: string;
   marks: SyncMark[];
-  names: Map<string, string>;
 }
 
 async function readLocalSync(): Promise<LocalSync> {
   try {
-    const [accountId, declinedId, marks, names] = await Promise.all([
+    const [accountId, declinedId, marks] = await Promise.all([
       readSyncAccount(),
       readValue(DECLINED_KEY),
       db.syncMarks.toArray(),
-      readNames(),
     ]);
-    return { accountId, declinedId, marks, names };
+    return { accountId, declinedId, marks };
   } catch (error) {
     console.error('Failed to read what is synced:', error);
-    return { marks: [], names: new Map() };
+    return { marks: [] };
   }
 }
 
 export const useLocalSync = () => useLiveQuery(readLocalSync);
+
+export const useBoardNames = () => useLiveQuery(readNames);
 
 export const useSyncDocId = (boardId?: string) =>
   useLiveQuery(async () => (boardId ? (await db.syncMarks.get(boardId).catch(() => undefined))?.docId : undefined), [boardId]);

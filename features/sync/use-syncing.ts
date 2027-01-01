@@ -3,7 +3,6 @@ import { useAccountStore } from '@/features/account/account-store';
 import { useIsProOpen } from '@/features/pro/pro-open';
 
 const NO_MARKS: SyncMark[] = [];
-const NO_NAMES = new Map<string, string>();
 
 export function useSyncing() {
   const isProOpen = useIsProOpen();
@@ -19,7 +18,6 @@ export function useSyncing() {
     isOn,
     local,
     marks,
-    names: local?.names ?? NO_NAMES,
     ownMarks: marks.filter(({ accountId }) => accountId === account?.id),
   };
 }

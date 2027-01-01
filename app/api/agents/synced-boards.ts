@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { ThemeColorMode } from '@plait/core';
-import type { CollectionsSource } from '@thinkix/board-tools/folders/collections';
+import type { CollectionsSource } from '@thinkix/board-tools/folders/places';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
 import { CollectionsDoc } from '@thinkix/collections';
 import * as Y from 'yjs';

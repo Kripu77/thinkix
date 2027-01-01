@@ -67,5 +67,3 @@ export function pickNextColor(used: { color: CollectionColor }[]): CollectionCol
   const free = COLLECTION_COLORS.find((color) => !used.some((entry) => entry.color === color));
   return free ?? COLLECTION_COLORS[used.length % COLLECTION_COLORS.length];
 }
-
-export const COLLECTION_WORDS = { one: 'collection', many: 'collections' };

@@ -41,6 +41,7 @@
       "@thinkix/plait-utils": ["./packages/plait-utils/lib"],
       "@thinkix/collections": ["./packages/collections/src"],
       "@thinkix/storage": ["./packages/storage/lib"],
+      "@thinkix/storage/*": ["./packages/storage/lib/*"],
       "@thinkix/shared": ["./packages/shared/src"],
       "@thinkix/file-utils": ["./packages/file-utils/src"],
       "@thinkix/excalidraw-to-thinkix": ["./packages/excalidraw-to-thinkix/src"],
