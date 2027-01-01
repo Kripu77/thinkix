@@ -19,6 +19,7 @@ import {
 } from './board-rows';
 import { db, type BoardDto } from './db';
 import { markSaved, readSyncAccount, recordSave } from './synced-boards';
+import { forgetUnsavedEdit, readUnsavedEdits } from './unsaved-edits';
 
 export { getRoomDatabaseName };
 export type { Board, BoardMetadata };
@@ -36,6 +37,7 @@ interface BoardState {
   isLoading: boolean;
   saveStatus: SaveStatus;
   openRoom: (RoomBoard & { roomId: string }) | null;
+  saveOpenCanvas?: () => Promise<boolean>;
 }
 
 type BoardContent = Pick<Board, 'id' | 'viewport'> & Partial<Pick<Board, 'elements' | 'theme'>>;
@@ -77,6 +79,24 @@ async function saveContent(
     return true;
   });
   if (isSaved && content.elements) markSaved(id, content.elements, content.theme);
+}
+
+async function saveUnsavedEdits(): Promise<void> {
+  for (const { roomId, ...edit } of await readUnsavedEdits()) {
+    const stored = await db.boards.get(edit.id);
+    if (stored && stored.updatedAt < edit.updatedAt) await saveContent(edit, roomId);
+    await forgetUnsavedEdit(edit.id);
+  }
+}
+
+async function openStoredBoard(id: string): Promise<Board | null> {
+  const boardDto = await db.boards.get(id);
+  if (!boardDto) return null;
+
+  const board = mapBoardDtoToBoard(boardDto);
+  await db.metadata.put({ key: 'activeBoardId', value: id });
+  useBoardStore.setState({ currentBoard: board });
+  return board;
 }
 
 const updateRow = (id: string, changes: Partial<BoardDto> & { updatedAt: number }) =>
@@ -127,6 +147,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
   initialize: async () => {
     try {
+      await saveUnsavedEdits().catch((error) => console.error('An unsaved edit is still waiting:', error));
       const { boards, activeBoard } = await db.transaction('rw', db.boards, db.metadata, async () => {
         await addBoardIfNone();
         const activeId = (await db.metadata.get('activeBoardId'))?.value ?? '';
@@ -161,13 +182,10 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   },
 
   switchBoard: async (id) => {
-    const boardDto = await db.boards.get(id);
-    if (!boardDto) return null;
-
-    const board = mapBoardDtoToBoard(boardDto);
-    await db.metadata.put({ key: 'activeBoardId', value: id });
-    set({ currentBoard: board });
-    return board;
+    const { saveOpenCanvas, currentBoard } = get();
+    const isSaved = (await saveOpenCanvas?.()) ?? true;
+    if (!isSaved && currentBoard && (await db.boards.get(currentBoard.id))) throw new Error('The open board is not saved yet');
+    return openStoredBoard(id);
   },
 
   linkRoom: async (roomId, boardId) => {
@@ -209,7 +227,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
     if (currentBoard?.id === id) {
       const fallback = boards.find((board) => board.id !== id)!;
-      if (!(await get().switchBoard(fallback.id))) {
+      if (!(await openStoredBoard(fallback.id))) {
         throw new Error(`Failed to open ${fallback.name} before deleting the active board`);
       }
     }

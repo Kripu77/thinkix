@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { PlaitOperation, type PlaitBoard } from '@plait/core';
 import { isSameElement, useOptionalSyncBus, type BoardElement } from '@thinkix/collaboration';
-import { useBoardStore } from '@thinkix/storage';
+import { keepUnsavedEdit, useBoardStore } from '@thinkix/storage';
 import { getHeldCamera } from '@/features/board/utils/camera';
 import { askToKeepBoards } from '../ask-to-keep-boards';
 
@@ -64,24 +64,37 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     let editedInRoomId: string | undefined;
     let hasNewContent = false;
 
-    const save = () => {
+    const saving = new Set<Promise<boolean>>();
+
+    const save = (): Promise<boolean> => {
       clearTimeout(timer);
       timer = undefined;
       if (!hasNewContent) {
-        void useBoardStore.getState().saveBoard({ id: boardId, viewport: getViewportToSave(board) }, editedInRoomId);
-        return;
+        return useBoardStore.getState().saveBoard({ id: boardId, viewport: getViewportToSave(board) }, editedInRoomId);
       }
       hasNewContent = false;
-      void saveCanvas(boardId, board, editedInRoomId).then((isSaved) => {
+      const saved = saveCanvas(boardId, board, editedInRoomId).then((isSaved) => {
+        saving.delete(saved);
         hasNewContent ||= !isSaved;
         if (isSaved) void askToKeepBoards();
+        return isSaved;
       });
+      saving.add(saved);
+      return saved;
     };
-    const flush = () => {
-      if (timer) save();
+    const flush = async () => {
+      const inFlight = await Promise.all(timer || hasNewContent ? [save()] : saving);
+      return !inFlight.includes(false);
+    };
+    const keepBeforeClosing = () => {
+      if (hasNewContent || saving.size > 0) {
+        const { children: elements, theme } = board;
+        keepUnsavedEdit({ id: boardId, elements, theme, viewport: getViewportToSave(board), updatedAt: Date.now(), roomId: editedInRoomId });
+      }
+      void flush();
     };
     const flushWhenHidden = () => {
-      if (document.visibilityState === 'hidden') flush();
+      if (document.visibilityState === 'hidden') void flush();
     };
 
     const scheduleSave = (isOnlyView = false) => {
@@ -97,14 +110,16 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
       if (!timer && !isStored(elements)) scheduleSave();
     });
     document.addEventListener('visibilitychange', flushWhenHidden);
-    window.addEventListener('pagehide', flush);
+    window.addEventListener('pagehide', keepBeforeClosing);
+    useBoardStore.setState({ saveOpenCanvas: flush });
 
     return () => {
       stopWatching();
       stopRemote?.();
       document.removeEventListener('visibilitychange', flushWhenHidden);
-      window.removeEventListener('pagehide', flush);
-      flush();
+      window.removeEventListener('pagehide', keepBeforeClosing);
+      useBoardStore.setState({ saveOpenCanvas: undefined });
+      void flush();
     };
   }, [board, boardId, enabled, previousCanvas, syncBus]);
 }

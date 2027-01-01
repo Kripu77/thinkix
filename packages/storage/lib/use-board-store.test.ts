@@ -50,6 +50,7 @@ const { mockDb } = vi.hoisted(() => {
   };
 });
 
+vi.mock('./unsaved-edits', () => ({ readUnsavedEdits: async () => [] }));
 vi.mock('./db', () => ({ db: mockDb, BOARD_LIST_INDEX: '[updatedAt+id+name+createdAt]' }));
 
 import Dexie from 'dexie';
