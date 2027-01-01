@@ -7,6 +7,8 @@ import { BOARD_LIST_INDEX, db } from './db';
 type ListKey = [updatedAt: number, id: string, name: string, createdAt: number];
 export type BoardCursor = [updatedAt: number, id: string];
 
+const SMALLEST_READ = 200;
+
 export interface BoardPage {
   items: BoardMetadata[];
   next?: BoardCursor;
@@ -20,13 +22,19 @@ export async function readBoardPage(
   cursor: BoardCursor = [Infinity, ''],
   isWanted: (board: BoardMetadata) => boolean = () => true,
 ): Promise<BoardPage> {
-  const keys = await readKeys(limit, cursor);
-  const items = keys.map(([updatedAt, id, name, createdAt]) => ({ id, name, createdAt, updatedAt })).filter(isWanted);
-  if (keys.length < limit) return { items };
-  const [updatedAt, id] = keys[limit - 1];
-  if (items.length === limit) return { items, next: [updatedAt, id] };
-  const rest = await readBoardPage(limit - items.length, [updatedAt, id], isWanted);
-  return { ...rest, items: [...items, ...rest.items] };
+  const amount = Math.max(limit, SMALLEST_READ);
+  const keys = await readKeys(amount, cursor);
+  const wanted = keys.map(([updatedAt, id, name, createdAt]) => ({ id, name, createdAt, updatedAt })).filter(isWanted);
+  const isLast = keys.length < amount;
+  if (wanted.length > limit || (wanted.length === limit && !isLast)) {
+    const items = wanted.slice(0, limit);
+    const { updatedAt, id } = items[limit - 1];
+    return { items, next: [updatedAt, id] };
+  }
+  if (isLast) return { items: wanted };
+  const [updatedAt, id] = keys[amount - 1];
+  const rest = await readBoardPage(limit - wanted.length, [updatedAt, id], isWanted);
+  return { ...rest, items: [...wanted, ...rest.items] };
 }
 
 const readListVersion = async () => {

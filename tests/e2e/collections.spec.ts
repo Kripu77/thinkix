@@ -147,3 +147,41 @@ test('turning round on the way lands where the last press said', async ({ page }
   await drag(page, [400, 300], [560, 400]);
   await expect.poll(() => elementCount(page)).toBeGreaterThan(0);
 });
+
+test('a long list shows every board once, also when one changes on the way', async ({ page }) => {
+  await openBoard(page);
+  const changeBoards = (names: string[], updatedAt: number) =>
+    page.evaluate(
+      ({ rows, at }) =>
+        new Promise<void>((resolve) => {
+          const opening = indexedDB.open('thinkix-storage-v2');
+          opening.onsuccess = () => {
+            const writing = opening.result.transaction('boards', 'readwrite');
+            const row = { elements: [], viewport: { zoom: 1 }, createdAt: at, updatedAt: at };
+            for (const name of rows) writing.objectStore('boards').put({ ...row, id: name, name });
+            writing.oncomplete = () => {
+              opening.result.close();
+              resolve();
+            };
+          };
+        }),
+      { rows: names, at: updatedAt },
+    );
+  const names = Array.from({ length: 300 }, (_, index) => `Plan ${index}`);
+  await changeBoards(names, 1_000);
+  await page.reload();
+  await openBoardsPage(page);
+  const seen = new Set<string>();
+  const look = async () => {
+    for (const label of await page.locator('[data-card] [data-open]').evaluateAll((cards) => cards.map((card) => card.getAttribute('data-open')!))) seen.add(label);
+    expect(await page.locator('[data-card]').count()).toBeLessThan(150);
+    await page.mouse.wheel(0, 500);
+  };
+  await page.mouse.move(600, 500);
+  for (const _ of names.slice(0, 5)) await look();
+  await changeBoards(['Plan 250'], 2_000);
+  await expect.poll(async () => look().then(() => names.filter((name) => !seen.has(name))), { timeout: 20_000, intervals: [50] }).toEqual(['Plan 250']);
+  await page.keyboard.press('/');
+  await page.keyboard.type('Plan 250');
+  await expect(page.locator('[data-card]')).toHaveCount(1);
+});
