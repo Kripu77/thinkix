@@ -1,15 +1,19 @@
-import { rotate, type Point } from '@plait/core';
+import { distanceBetweenPointAndPoint, rotate, type Point } from '@plait/core';
 import { ArrowLineMarkerType, ArrowLineShape, type PlaitArrowLine } from '@plait/draw';
-import { getLength } from './helpers';
 
+const TRIANGLE = { length: 15, angle: 25, widening: 0 };
 const HEADS: Partial<Record<ArrowLineMarkerType, { length: number; angle: number; widening: number }>> = {
   [ArrowLineMarkerType.openTriangle]: { length: 25, angle: 20, widening: 2 / 3 },
-  [ArrowLineMarkerType.solidTriangle]: { length: 15, angle: 25, widening: 0 },
-  [ArrowLineMarkerType.hollowTriangle]: { length: 15, angle: 25, widening: 0 },
+  [ArrowLineMarkerType.solidTriangle]: TRIANGLE,
+  [ArrowLineMarkerType.hollowTriangle]: TRIANGLE,
 };
 
 const SHORTEST = 10;
 const THICKEST = 4;
+
+function getLength(points: Point[]): number {
+  return points.slice(1).reduce((total, point, index) => total + distanceBetweenPointAndPoint(...points[index], ...point), 0);
+}
 
 function stretchHead(path: SVGPathElement, marker: ArrowLineMarkerType, shape: ArrowLineShape, points: Point[]): void {
   const head = HEADS[marker];
@@ -27,7 +31,7 @@ function stretchHead(path: SVGPathElement, marker: ArrowLineMarkerType, shape: A
 }
 
 export function stretchArrowheads(g: SVGGElement, { source, target, shape }: PlaitArrowLine, points: Point[]): void {
-  const paths = g.querySelectorAll<SVGPathElement>(':scope > mask + g path');
+  const paths = g.querySelectorAll<SVGPathElement>('mask + g path');
   if (!paths.length || points.length < 2) return;
   const ends = [
     { marker: source.marker, points },

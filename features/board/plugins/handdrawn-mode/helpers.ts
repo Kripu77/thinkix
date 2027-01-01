@@ -21,12 +21,14 @@ const ROUGHNESS = 1;
 const SMALL_SIDE = 20;
 const SMALL_LENGTH = 50;
 const CURVE_STEP = 40;
+const BEND_STEP = 10;
+const BEND = 0.35;
 
 const UNSKETCHED_PATH_RE = /^[MLQ\s\d.e+-]+Z?$/;
 
 let currentDrawingElement: PlaitElement | null = null;
 
-const INTERFACE_COLORS = [PRIMARY_COLOR, '#999', '#99999995'];
+const INTERFACE_COLORS = [PRIMARY_COLOR, `${PRIMARY_COLOR}ff`, '#999', '#99999995'];
 
 function isInterfaceDrawing(options: unknown): boolean {
   const { stroke, fill } = (options ?? {}) as Partial<Options>;
@@ -39,7 +41,7 @@ export function setCurrentDrawingElement(element: PlaitElement | null): PlaitEle
   return prev;
 }
 
-export function seedFromId(id: string): number {
+function seedFromId(id: string): number {
   let hash = 0;
   for (let i = 0; i < id.length; i++) {
     hash = ((hash << 5) - hash + id.charCodeAt(i)) | 0;
@@ -53,31 +55,34 @@ function getSeed(element: PlaitElement | null): number {
 }
 
 function getRoughness({ type, points }: PlaitElement): number {
-  if (!points?.length) return ROUGHNESS;
+  if (!points || points.length < 2) return ROUGHNESS;
   const { width, height } = RectangleClient.getRectangleByPoints(points);
   const isThin = type === 'geometry' && Math.min(width, height) < SMALL_SIDE;
   return isThin || Math.max(width, height) < SMALL_LENGTH ? ROUGHNESS / 2 : ROUGHNESS;
 }
 
-export function getLength(points: Point[]): number {
-  return points.slice(1).reduce((total, point, index) => total + distanceBetweenPointAndPoint(...points[index], ...point), 0);
+function getDirection(points: Point[], index: number): number {
+  const [[x, y], [nextX, nextY]] = points.slice(index, index + 2);
+  return Math.atan2(nextY - y, nextX - x);
 }
 
 // Every point of a curve gets its own wobble, and Plait sends dozens.
 function thinCurve(points: Point[]): Point[] {
-  const step = Math.min(CURVE_STEP, getLength(points) / 10);
   const end = points[points.length - 1];
-  const kept = [points[0]];
-  for (const point of points) {
-    const neighbours = [kept[kept.length - 1], end];
-    if (neighbours.every((near) => distanceBetweenPointAndPoint(...near, ...point) >= step)) kept.push(point);
+  const kept = [0];
+  for (const [index, point] of points.slice(0, -1).entries()) {
+    const last = kept[kept.length - 1];
+    const isBend = Math.cos(getDirection(points, index) - getDirection(points, last)) < Math.cos(BEND);
+    const step = isBend ? BEND_STEP : CURVE_STEP;
+    if ([points[last], end].every((near) => distanceBetweenPointAndPoint(...near, ...point) >= step)) kept.push(index);
   }
-  return [...kept, end];
+  return [...kept.map((index) => points[index]), end];
 }
 
 function getSketchOptions({ stroke, strokeWidth = 2, strokeLineDash, disableMultiStroke }: Partial<Options>): Partial<Options> {
   const isBroken = Boolean(strokeLineDash?.length);
-  const roughness = currentDrawingElement ? getRoughness(currentDrawingElement) : ROUGHNESS;
+  const fullRoughness = currentDrawingElement ? getRoughness(currentDrawingElement) : ROUGHNESS;
+  const roughness = disableMultiStroke ? ROUGHNESS / 2 : fullRoughness;
   return {
     roughness,
     curveFitting: 1,
@@ -87,7 +92,7 @@ function getSketchOptions({ stroke, strokeWidth = 2, strokeLineDash, disableMult
     fillWeight: strokeWidth / 2,
     hachureGap: strokeWidth * 4,
     seed: getSeed(currentDrawingElement),
-    ...(disableMultiStroke && { roughness: ROUGHNESS / 2, fillShapeRoughnessGain: -ROUGHNESS / 2 }),
+    ...(disableMultiStroke && { fillShapeRoughnessGain: -roughness }),
     ...(stroke && { stroke }),
   };
 }
@@ -115,21 +120,27 @@ export function createRoughSVGProxy(original: RoughSVG): RoughSVG {
   });
 }
 
-export function sketchPlainPaths(g: SVGGElement, roughSVG: RoughSVG): void {
+function readPoints(path: string): Point[] {
+  const numbers = path.match(/-?[\d.]+(e-?\d+)?/g)!.map(Number);
+  return numbers.flatMap((x, index) => (index % 2 ? [] : [[x, numbers[index + 1]] as Point]));
+}
+
+export function sketchPlainPaths(g: SVGGElement, roughSVG: RoughSVG, isCurve: boolean): void {
   for (const path of g.querySelectorAll('path')) {
     const d = path.getAttribute('d')?.trim();
     const parent = path.parentElement;
     if (!d || !parent || !UNSKETCHED_PATH_RE.test(d)) continue;
 
     const dash = path.getAttribute('stroke-dasharray');
-    const sketch = roughSVG.path(d, {
+    const options: Options = {
       stroke: path.getAttribute('stroke') ?? undefined,
       strokeWidth: Number(path.getAttribute('stroke-width') ?? 1),
       fill: path.getAttribute('fill') ?? undefined,
       fillStyle: 'solid',
       disableMultiStroke: d.endsWith('Z'),
       ...(dash && { strokeLineDash: dash.split(/[\s,]+/).map(Number) }),
-    });
+    };
+    const sketch = isCurve ? roughSVG.curve(readPoints(d), options) : roughSVG.path(d, options);
 
     if (parent.tagName !== 'g' || parent === (g as Element)) {
       path.replaceWith(sketch);

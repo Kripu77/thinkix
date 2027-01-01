@@ -1,6 +1,6 @@
 import { PlaitBoard, type PlaitElement } from '@plait/core';
 import { Generator } from '@plait/common';
-import { PlaitDrawElement, getArrowLinePoints } from '@plait/draw';
+import { PlaitDrawElement, VectorLineShape, getArrowLinePoints } from '@plait/draw';
 import type { RoughSVG } from 'roughjs/bin/svg';
 import { stretchArrowheads } from './arrowheads';
 import { getStoredHanddrawn, isHanddrawn, markHanddrawn } from './state';
@@ -39,7 +39,8 @@ function patchPlaitDrawing(): void {
       if (!this.g || !isHanddrawn(this.board)) return;
       const isArrow = PlaitDrawElement.isArrowLine(element);
       if (isArrow) stretchArrowheads(this.g, element, getArrowLinePoints(this.board, element));
-      if (isArrow || PlaitDrawElement.isVectorLine(element)) sketchPlainPaths(this.g, PlaitBoard.getRoughSVG(this.board));
+      if (!isArrow && !PlaitDrawElement.isVectorLine(element)) return;
+      sketchPlainPaths(this.g, PlaitBoard.getRoughSVG(this.board), element.shape === VectorLineShape.curve && !isArrow);
     } finally {
       setCurrentDrawingElement(previousElement);
     }
