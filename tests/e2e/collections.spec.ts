@@ -47,9 +47,11 @@ test('boards dragged onto a collection and a tag stay there, and deleting the co
   await dragOnto(page, card(page, 'Porto'), page.getByRole('button', { name: 'client', exact: true }));
   await expect(card(page, 'Porto')).toContainText('client');
 
+  await tile(page, 'Travel').locator('[data-go]').click();
+  await expect(page.locator('[data-card]')).toHaveCount(1);
   await page.reload();
-  await openBoardsPage(page);
-  await hasLanded(page);
+  await expect(page.locator('[data-card]')).toHaveCount(1);
+  await page.keyboard.press('Escape');
   await expect(tile(page, 'Travel')).toContainText('1');
   await page.getByRole('button', { name: 'client', exact: true }).click();
   await expect(page.locator('[data-card]')).toHaveCount(2);
@@ -153,6 +155,29 @@ test('a tag can be taken back at once, and Enter finishes its new name', async (
   await page.keyboard.press('Enter');
   await expect(card(page, 'Porto')).toContainText('customer');
   await expect(page.getByRole('textbox', { name: 'Tag name' })).toHaveCount(0);
+});
+
+test('a picture grows to where its drawing is on the board', async ({ page }) => {
+  await openBoard(page);
+  await pickTool(page, 'rectangle');
+  await drag(page, [200, 500], [320, 600]);
+  await expect.poll(async () => (await readTable(page, 'pictures')).length, { timeout: 15_000 }).toBe(1);
+  await openBoardsPage(page);
+  await hasLanded(page);
+  await page.evaluate(() => {
+    const note = () => {
+      const drawing = document.querySelector('[data-flyer] > *')?.getBoundingClientRect();
+      if (drawing) document.body.dataset.landed = JSON.stringify([drawing.x + drawing.width / 2, drawing.y + drawing.height / 2, drawing.width]);
+      requestAnimationFrame(note);
+    };
+    note();
+  });
+  await card(page, 'My Board').locator('[data-open]').click();
+  await expect(page.locator('[data-flyer]')).toHaveCount(0);
+  const [x, y, width] = JSON.parse((await page.locator('body').getAttribute('data-landed'))!);
+  expect(Math.abs(x - 260)).toBeLessThan(3);
+  expect(Math.abs(y - 550)).toBeLessThan(3);
+  expect(Math.abs(width - 360)).toBeLessThan(3);
 });
 
 test('a board from a template shows the whole template, in the collection it was made in', async ({ page }) => {

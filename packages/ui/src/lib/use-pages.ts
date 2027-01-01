@@ -26,6 +26,7 @@ export function usePages<Item, Cursor>({ key, readPage, version }: PagesOptions<
       networkMode: 'always',
       placeholderData: keepPreviousData,
       staleTime: Infinity,
+      gcTime: 0,
       refetchOnWindowFocus: false,
     },
     client,

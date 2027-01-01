@@ -1,5 +1,7 @@
 import type { CollectionColor, CollectionIcon, CollectionsState } from '@thinkix/collections';
+import type { Landing } from '@thinkix/storage/pictures';
 import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
 
 export interface Box {
   x: number;
@@ -46,6 +48,7 @@ export interface Flight {
   picture?: string;
   isToBoard?: boolean;
   isToFit?: boolean;
+  landing?: Landing;
 }
 
 interface Library {
@@ -64,7 +67,14 @@ interface Library {
 const AT_HOME = { view: undefined, query: '', tagIds: [] };
 export const NONE_PICKED = { pickedIds: [], lastPickedId: undefined };
 
-export const useLibrary = create<Library>(() => ({ isOpen: false, ...AT_HOME, ...NONE_PICKED }));
+export const useLibrary = create<Library>()(
+  persist((): Library => ({ isOpen: false, ...AT_HOME, ...NONE_PICKED }), {
+    name: 'thinkix:boards-page',
+    storage: createJSONStorage(() => sessionStorage),
+    partialize: ({ isOpen, flight, view, query, tagIds }) => ({ isOpen: isOpen && !flight?.isToBoard, view, query, tagIds }),
+    skipHydration: true,
+  }),
+);
 
 export const setLibrary = useLibrary.setState;
 export const openPanel = (panel: Panel) => setLibrary({ panel });

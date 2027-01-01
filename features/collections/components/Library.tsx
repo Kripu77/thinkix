@@ -6,8 +6,9 @@ import { BoardTransforms, PlaitBoard } from '@plait/core';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { blurBoard, focusBoard } from '@/features/board/plugins/with-board-focus';
 import { getFittedViewport } from '@/features/board/utils';
+import { findPictureFrame } from '@thinkix/file-utils';
 import { useBoardStore } from '@thinkix/storage';
-import { useLibrary } from '../store';
+import { setLibrary, useLibrary } from '../store';
 import { BoardsPage } from './BoardsPage';
 import { Flyer } from './Flyer';
 import { Panels } from './Panels';
@@ -27,8 +28,13 @@ function useFittedNewBoard(): void {
   const currentId = useBoardStore((store) => store.currentBoard?.id);
   useEffect(() => {
     if (!board || !newId || newId !== currentId || newId !== state.currentBoardId) return;
-    const { origination, zoom } = getFittedViewport(board, PlaitBoard.getBoardContainer(board).getBoundingClientRect());
-    if (origination) BoardTransforms.updateViewport(board, origination, zoom);
+    const { width, height } = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
+    const { origination, zoom } = getFittedViewport(board, { width, height });
+    if (!origination) return;
+    BoardTransforms.updateViewport(board, origination, zoom);
+    const [x, y] = origination;
+    const frame = findPictureFrame(board, { x, y, width: width / zoom, height: height / zoom });
+    setLibrary(({ flight }) => ({ flight: flight && { ...flight, landing: { frame, viewport: { origination, zoom } } } }));
   }, [board, currentId, newId, state.currentBoardId]);
 }
 

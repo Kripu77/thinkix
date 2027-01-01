@@ -95,7 +95,7 @@ export function BoardsPage() {
   const boardId = flight?.from ? undefined : flight?.boardId;
   useEffect(() => {
     if (!saved || !boardId || !currentBoard || pages.isPending) return;
-    if (!isWanted(currentBoard)) return setLibrary({ view: undefined, query: '', tagIds: [] });
+    if (!isWanted(currentBoard)) return void setLibrary({ view: undefined, query: '', tagIds: [] });
     const index = pages.items.findIndex(({ id }) => id === boardId);
     if (index < 0 && pages.hasMore) return pages.readMore();
     const shot = findShot(boardId);
@@ -183,7 +183,7 @@ export function BoardsPage() {
       data-library-page
       inert={flight?.isToBoard}
       role="dialog"
-      style={{ opacity: useTransform(share, [0, 0.59], [1, 0]) }}
+      style={{ opacity: useTransform(share, [0.8, 1], [1, 0]) }}
       tabIndex={-1}
     >
       <PageHead />

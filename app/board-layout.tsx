@@ -156,7 +156,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
             </BoardCanvas>
           </RoomContent>
         </div>
-        {Library && <Library />}
+        {Library ? <Library /> : isLibraryOpen && <div className="absolute inset-0 z-60 bg-muted dark:bg-background" />}
       </main>
       <div className={fade} inert={isInTalk}>
         <AgentPane

@@ -1,8 +1,9 @@
 'use client';
 
+import type { Viewport } from '@plait/core';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { listBoards, readEditTime, toBoard, type Board } from './board-rows';
-import { db } from './db';
+import { db, type PictureDto } from './db';
 import { isStorageFull, makeRoomFor } from './make-room';
 import { readSyncedDrawing } from './synced-boards';
 
@@ -33,14 +34,27 @@ export async function readBoardToDraw(id: string): Promise<BoardToDraw | undefin
   return { ...toBoard(row), ...(await readSyncedDrawing(id)), editedAt, syncedVersion };
 }
 
-export const savePicture = ({ id, updatedAt, editedAt, syncedVersion }: BoardToDraw, blob?: Blob) =>
+export const savePicture = ({ id, updatedAt, editedAt, syncedVersion }: BoardToDraw, picture?: Pick<PictureDto, 'blob' | 'frame' | 'paper'>) =>
   makeRoomFor(() =>
     db.transaction('rw', db.boards, db.syncMarks, db.pictures, async () => {
       const isKept = !isStorageFull() && (await db.boards.where({ id }).count()) > 0;
       if (!isKept) return;
       const isCurrent = (await readSyncedVersion(id)) === syncedVersion;
-      await db.pictures.put({ boardId: id, takenFrom: isCurrent ? updatedAt : 0, editedAt: isCurrent ? editedAt : 0, blob });
+      await db.pictures.put({ boardId: id, takenFrom: isCurrent ? updatedAt : 0, editedAt: isCurrent ? editedAt : 0, ...picture });
     }),
   ).catch((error) => console.error('A board picture was not saved:', error));
+
+export interface Landing {
+  frame: NonNullable<PictureDto['frame']>;
+  viewport: Viewport;
+  paper?: string;
+}
+
+async function readLanding(boardId: string): Promise<Landing | undefined> {
+  const [picture, board] = await Promise.all([db.pictures.get(boardId), db.boards.get(boardId)]);
+  return picture?.frame && board && { frame: picture.frame, viewport: board.viewport, paper: picture.paper };
+}
+
+export const useLanding = (boardId: string) => useLiveQuery(() => readLanding(boardId), [boardId]);
 
 export const usePicture = (boardId: string) => useLiveQuery(async () => ({ blob: (await db.pictures.get(boardId))?.blob }), [boardId]);

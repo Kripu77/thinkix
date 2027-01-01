@@ -187,11 +187,17 @@ function getWithBranches(board: PlaitBoard, elements: PlaitElement[]): PlaitElem
   return found;
 }
 
-export async function drawBoardPicture(board: PlaitBoard, lastView: GridFrame): Promise<Blob> {
-  const shapes = board.children.map((element) => ({ element, area: getRectangleByElements(board, [element], true) }));
+const getAreas = (board: PlaitBoard) => board.children.map((element) => ({ element, area: getRectangleByElements(board, [element], true) }));
+
+export const findPictureFrame = (board: PlaitBoard, lastView: GridFrame) =>
+  chooseFrame(getAreas(board).map(({ area }) => area), lastView);
+
+export async function drawBoardPicture(board: PlaitBoard, lastView: GridFrame) {
+  const shapes = getAreas(board);
   const frame = chooseFrame(shapes.map(({ area }) => area), lastView);
   const elements = shapes.filter(({ area }) => isTouching(area, frame)).map(({ element }) => element);
   const { markup } = await renderBoardSvg(board, true, { frame, elements: getWithBranches(board, elements) });
   const width = 2 * CARD_WIDTH;
-  return encodePhoto(drawOnCanvas(await toImage(markup), width, (width * frame.height) / frame.width));
+  const blob = await encodePhoto(drawOnCanvas(await toImage(markup), width, (width * frame.height) / frame.width));
+  return { blob, frame, paper: getBackground(board).color };
 }

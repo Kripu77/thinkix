@@ -95,6 +95,8 @@ export interface PictureDto {
   takenFrom: number;
   editedAt: number;
   blob?: Blob;
+  frame?: { x: number; y: number; width: number; height: number };
+  paper?: string;
 }
 
 export const CHAT_SUMMARY_INDEX = '[updatedAt+title+id+boardId]';

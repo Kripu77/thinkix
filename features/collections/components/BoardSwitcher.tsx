@@ -1,16 +1,18 @@
 'use client';
 
+import { useLayoutEffect } from 'react';
 import { CaretDownIcon } from '@phosphor-icons/react';
 import { useBoardStore } from '@thinkix/storage';
 import { Button, cn, LogoMark } from '@thinkix/ui';
 import { THEME } from '@/shared/constants';
-import { LIBRARY_PRELOAD, openBoardsMenu } from '../open-library';
+import { LIBRARY_PRELOAD, openBoardsMenu, reopenBoardsPage } from '../open-library';
 import { useLibrary } from '../store';
 
 export function BoardSwitcher() {
   const name = useBoardStore(({ boards, currentBoard }) => boards.find(({ id }) => id === currentBoard?.id)?.name);
   const hasSaveError = useBoardStore((state) => state.saveStatus === 'error');
   const isOpen = useLibrary((state) => state.panel?.kind === 'boards');
+  useLayoutEffect(reopenBoardsPage, []);
   return (
     <Button
       aria-expanded={isOpen}

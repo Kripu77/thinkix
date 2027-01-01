@@ -334,7 +334,7 @@ test('collections follow the account to another device, and never reach the next
   const asked: string[] = [];
   await laptop.page.route('**/api/auth/get-session', (route) => (asked.push(route.request().url()) === 2 ? route.abort() : route.fallback()));
   await laptop.page.reload();
-  await openBoardsPage(laptop.page);
+  await expect(laptop.page.locator('[data-card]').first()).toBeVisible();
   await expect(tile(laptop.page, 'Travel')).toHaveCount(0);
   await leaveBoardsPage(laptop.page);
   await addBoard(laptop.page, 'Kim’s');

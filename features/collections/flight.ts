@@ -57,6 +57,8 @@ function flyToBoard(flight: Flight, open: () => Promise<unknown>): void {
   });
 }
 
+export const showPage = () => share.jump(PAGE);
+
 export function openLibrary(): void {
   const boardId = readCurrentId();
   if (!boardId) return;
@@ -90,7 +92,7 @@ export function closeLibrary(): void {
 }
 
 export function growNewBoard(flight: Flight): void {
-  share.jump(PAGE);
+  showPage();
   showView();
   flyToBoard(flight, async () => {});
 }
