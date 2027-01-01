@@ -327,7 +327,7 @@ test('collections follow the account to another device, and never reach the next
   await expect.poll(() => server.collections.has('sam')).toBe(true);
 
   const phone = await server.join(browser);
-  await openBoard(phone.page);
+  await phone.page.goto('/');
   await accept(phone.page);
   await openBoardsPage(phone.page);
   await expect(tile(phone.page, 'Travel')).toContainText('1');
