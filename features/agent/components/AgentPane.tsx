@@ -15,6 +15,7 @@ import {
   GitForkIcon,
   NotePencilIcon,
   SelectionIcon,
+  SignInIcon,
   TreeStructureIcon,
   TrendUpIcon,
   XIcon,
@@ -454,7 +455,12 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
               {problem}
             </p>
           )}
-          {problem && needsSignIn && onSignIn && <Button className="self-start" onClick={onSignIn}>Sign in</Button>}
+          {problem && needsSignIn && onSignIn && (
+            <Button className="self-start" onClick={onSignIn}>
+              <SignInIcon />
+              Sign in
+            </Button>
+          )}
           {messages.length === 0 && isConfigured && !hasNoneLeft && attached.length === 0 && (
             <ul aria-label="Suggestions" className="grid grid-cols-2 gap-2 pb-1 max-sm:order-last max-sm:pb-0">
               {SUGGESTIONS.map(({ Icon, label, prompt }) => (

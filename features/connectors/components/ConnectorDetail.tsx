@@ -11,6 +11,8 @@ import {
   FolderSimpleIcon,
   type Icon,
   PencilSimpleIcon,
+  PlugIcon,
+  PlugsIcon,
 } from '@phosphor-icons/react';
 import { Button, cn, Collapsible, CollapsibleContent, CollapsibleTrigger, Switch, toast } from '@thinkix/ui';
 import { RadioGroup, RadioGroupItem } from '@thinkix/ui/components/ui/radio-group';
@@ -186,6 +188,7 @@ function Disconnect({ connector, accountId, onKeep, Title, Description }: Omit<D
           Keep
         </Button>
         <Button disabled={isEnding} onClick={() => void confirm()} variant="destructive">
+          <PlugsIcon />
           Disconnect
         </Button>
       </div>
@@ -295,12 +298,14 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
       <div className="flex items-center gap-2 border-t px-5 py-3">
         {isWorking && (
           <Button className="-ml-3 text-destructive" onClick={() => setIsAsking(true)} variant="ghost">
+            <PlugsIcon />
             Disconnect
           </Button>
         )}
         <span className="flex-1" />
         {!isWorking && (
           <Button autoFocus disabled={isLeaving} onClick={() => void leave()}>
+            {connection && <PlugIcon />}
             {connection ? 'Connect again' : `Continue to ${name}`}
           </Button>
         )}
@@ -313,6 +318,7 @@ export function ConnectorDetail({ connector, connection, Title, Description }: D
           <Button asChild>
             <a href={repositories.changeUrl} rel="noreferrer" target="_blank">
               Choose repositories
+              <ArrowSquareOutIcon />
             </a>
           </Button>
         )}

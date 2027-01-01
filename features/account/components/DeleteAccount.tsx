@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { SignInIcon, TrashIcon } from '@phosphor-icons/react';
 import {
   Button,
   Dialog,
@@ -34,7 +35,7 @@ export function DeleteAccount() {
       } else {
         toast('Sign in again to delete your account', {
           description: 'It has been a while since you signed in.',
-          action: { label: 'Sign in', onClick: () => signInFor('Then you can delete your account.') },
+          action: { label: <><SignInIcon /> Sign in</>, onClick: () => signInFor('Then you can delete your account.') },
         });
       }
     } catch {
@@ -47,6 +48,7 @@ export function DeleteAccount() {
   return (
     <>
       <Button onClick={() => setIsOpen(true)} variant="outline">
+        <TrashIcon />
         Delete my account
       </Button>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -64,6 +66,7 @@ export function DeleteAccount() {
               Cancel
             </Button>
             <Button disabled={isDeleting} onClick={() => void confirm()} variant="destructive">
+              <TrashIcon />
               Delete my account
             </Button>
           </DialogFooter>

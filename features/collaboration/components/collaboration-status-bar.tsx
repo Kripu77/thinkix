@@ -13,7 +13,7 @@ import {
   cn,
   useIsCompact,
 } from '@thinkix/ui';
-import { LinkSimpleIcon, RobotIcon, UserCircleIcon, XIcon } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon, LinkSimpleIcon, RobotIcon, UserCircleIcon, XIcon } from '@phosphor-icons/react';
 import { COMMAND_KEYS } from '@/shared/constants';
 import { openAgents, useAreAgentsOpen } from '@/features/connected-agents';
 import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
@@ -63,6 +63,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
         )}
         {session && status === 'disconnected' && (
           <Button onClick={session.reconnect} size="sm" variant="ghost">
+            <ArrowClockwiseIcon />
             Retry
           </Button>
         )}

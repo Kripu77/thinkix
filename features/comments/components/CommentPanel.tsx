@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { XIcon } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon, XIcon } from '@phosphor-icons/react';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import type { CommentThread } from '@thinkix/collaboration/comments';
 import { Button, HintButton, ToggleGroup, ToggleGroupItem, cn, usesTouch } from '@thinkix/ui';
@@ -32,6 +32,7 @@ function NotConnected() {
     <>
       <Message>This board isn’t connected, so its comments can’t be shown.</Message>
       <Button className="mx-2 mb-1 self-start" onClick={collaboration.reconnect} variant="outline">
+        <ArrowClockwiseIcon />
         Try again
       </Button>
     </>

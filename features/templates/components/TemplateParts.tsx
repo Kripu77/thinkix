@@ -1,5 +1,5 @@
 import type { MouseEvent, Ref } from 'react';
-import { ArrowClockwiseIcon, FolderIcon, TrashIcon, type Icon } from '@phosphor-icons/react';
+import { ArrowClockwiseIcon, ArrowUUpLeftIcon, FolderIcon, TrashIcon, type Icon } from '@phosphor-icons/react';
 import {
   Button,
   CommandEmpty,
@@ -111,6 +111,7 @@ export function TemplateOptions({ deleteChosen, undoDelete, setVersion, template
   if (undoDelete) {
     return (
       <Button className="max-sm:h-12" key="undo" onClick={undoDelete} size="sm" variant="outline">
+        <ArrowUUpLeftIcon />
         Undo
       </Button>
     );

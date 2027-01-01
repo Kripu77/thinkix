@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CheckIcon, ClockCounterClockwiseIcon, TrashIcon } from '@phosphor-icons/react';
+import { ArrowUUpLeftIcon, CheckIcon, ClockCounterClockwiseIcon, TrashIcon } from '@phosphor-icons/react';
 import {
   deleteChat,
   restoreChat,
@@ -153,6 +153,7 @@ export function ChatHistory({ openChatId, onOpen, onStart }: ChatHistoryProps) {
           <div className="flex items-center justify-between border-t py-1 pr-1 pl-3 text-sm" role="status">
             Chat deleted
             <Button onClick={handleUndo} size="sm" variant="ghost">
+              <ArrowUUpLeftIcon />
               Undo
             </Button>
           </div>

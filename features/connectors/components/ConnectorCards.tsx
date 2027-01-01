@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useState, type ReactNode } from 'react';
+import { PlugIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import { useSession } from '@/features/account/account-store';
 import type { Connector, WriteTool } from '../catalog';
@@ -57,6 +58,7 @@ export function ConnectCard({ app, needs, onConnect }: { app: Connector; needs: 
       app={app}
       buttons={
         <Button {...BUTTON} disabled={isLeaving} onClick={() => void connect()}>
+          <PlugIcon />
           {isNew ? `Connect ${app.name}` : 'Connect again'}
         </Button>
       }
