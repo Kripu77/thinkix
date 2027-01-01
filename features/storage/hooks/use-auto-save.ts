@@ -65,7 +65,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     let hasNewContent = false;
 
     const saving = new Set<Promise<boolean>>();
-    const lastEdit = { at: 0, hasFailed: false, isKept: false };
+    const lastEdit = { at: 0, hasFailed: false, keptAt: 0 };
 
     const save = (): Promise<boolean> => {
       clearTimeout(timer);
@@ -79,9 +79,9 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
         hasNewContent ||= !isSaved;
         lastEdit.hasFailed = !isSaved;
         if (isSaved) void askToKeepBoards();
-        if (isSaved && lastEdit.isKept && !hasNewContent) {
-          lastEdit.isKept = false;
-          void forgetUnsavedEdit(boardId);
+        if (isSaved && lastEdit.keptAt && !hasNewContent && saving.size === 0) {
+          void forgetUnsavedEdit(boardId, lastEdit.keptAt);
+          lastEdit.keptAt = 0;
         }
         return isSaved;
       });
@@ -98,7 +98,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     const keepBeforeClosing = () => {
       if (hasNewContent || saving.size > 0) {
         const { children: elements, theme } = board;
-        lastEdit.isKept = true;
+        lastEdit.keptAt = lastEdit.at;
         keepUnsavedEdit({ id: boardId, elements, theme, viewport: getViewportToSave(board), updatedAt: lastEdit.at, roomId: editedInRoomId });
       }
       flushWhenLeaving();
