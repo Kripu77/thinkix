@@ -147,6 +147,8 @@ it('names the diamonds whose corners look different', async () => {
   const rounded = { ...sharp, id: 'rounded', roundness: { type: 2 } };
   expect(await listChanges(sharp, rounded)).toEqual(['1 sharp diamond now has soft corners']);
   expect(await listChanges({ ...sharp, roughness: 0 }, { ...rounded, roughness: 0 })).toEqual(['1 rounded diamond now has sharp corners']);
+  const clean = [sharp, rounded].map((item) => ({ ...item, roughness: 0 }));
+  expect((await convertExcalidraw({ elements: clean }, measure, true)).changes).toEqual(['1 sharp diamond now has soft corners']);
 });
 
 it('leaves out deleted items and names what it could not bring along', async () => {

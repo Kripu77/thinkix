@@ -118,7 +118,7 @@ function createFrames(items: Item[]): Map<string, PlaitElement> {
   );
 }
 
-export async function convertExcalidraw(data: unknown, measure: Measure): Promise<Drawing> {
+export async function convertExcalidraw(data: unknown, measure: Measure, isHanddrawn = false): Promise<Drawing> {
   const { items, pictures, background, brokenCount, unknownCount } = readDrawing(data);
   const changes = new Changes();
   const labels = getLabels(items);
@@ -169,8 +169,8 @@ export async function convertExcalidraw(data: unknown, measure: Measure): Promis
     [startBinding, endBinding].some((binding) => binding && frames.has(binding.elementId));
   changes.add('loose', items.filter((item) => isLine(item) && isFrameBound(item)).length);
   const diamonds = items.filter(({ type }) => type === 'diamond') as BoxItem[];
-  const isSoft = ({ roundness }: BoxItem) => Boolean(roundness);
-  changes.add(isSketchy ? 'soft' : 'corner', diamonds.filter((item) => isSoft(item) !== isSketchy).length);
+  const areSoft = isSketchy || isHanddrawn;
+  changes.add(areSoft ? 'soft' : 'corner', diamonds.filter(({ roundness }) => Boolean(roundness) !== areSoft).length);
   changes.add('clipped', countClipped(elements, [...frames.values()]));
   changes.add('font', items.filter(losesFont).length);
   changes.add('broken', brokenCount + items.filter(isFrameItem).length - frames.size);

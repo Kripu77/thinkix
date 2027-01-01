@@ -6,11 +6,11 @@ import { toBoardPoint } from '@thinkix/plait-utils';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { toast } from '@thinkix/ui';
 import posthog from 'posthog-js';
-import { turnOnHanddrawn } from './handdrawn-mode';
+import { isHanddrawn, turnOnHanddrawn } from './handdrawn-mode';
 import { showImportChanges } from '../utils/show-import-changes';
 
 async function addDrawing(board: PlaitBoard, reading: Promise<string>, [x, y]: Point, source: 'drop' | 'paste') {
-  const { elements, changes, isSketchy } = await readBoardFile(board, await reading);
+  const { elements, changes, isSketchy } = await readBoardFile(board, await reading, isHanddrawn(board));
   if (!PlaitBoard.getBoardContainer(board).isConnected) return;
   showImportChanges(changes);
   if (elements.length === 0 && changes.length === 0) toast('This file is empty, so nothing was added');

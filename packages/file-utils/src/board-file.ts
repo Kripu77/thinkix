@@ -116,36 +116,39 @@ export function canDraw(board: PlaitBoard, element: PlaitElement): boolean {
   }
 }
 
-async function readExcalidraw(board: PlaitBoard, data: unknown): Promise<BoardContents> {
+async function readExcalidraw(board: PlaitBoard, data: unknown, isHanddrawn: boolean): Promise<BoardContents> {
   const { convertExcalidraw } = await import('@thinkix/excalidraw-to-thinkix');
   // Text is measured to fit, so the fonts have to be there.
   await document.fonts?.ready;
   const font = { fontSize: PLAIT_FONT_SIZE, fontFamily: DEFAULT_FONT_FAMILY };
-  const drawing = await convertExcalidraw(data, (text, width) => measureElement(board, text, font, width));
+  const drawing = await convertExcalidraw(data, (text, width) => measureElement(board, text, font, width), isHanddrawn);
   checkElements(drawing.elements);
   return drawing;
 }
 
 export const isCopiedExcalidraw = (text: string): boolean => /^\s*\{\s*"type":\s*"excalidraw/.test(text);
 
-export async function readBoardFile(board: PlaitBoard, contents: string): Promise<BoardContents> {
+export async function readBoardFile(board: PlaitBoard, contents: string, isHanddrawn: boolean): Promise<BoardContents> {
   const data = parseJson(contents);
   const isExcalidraw = isRecord(data) && EXCALIDRAW_TYPES.includes(data.type);
-  const read = isExcalidraw ? await readExcalidraw(board, data) : { ...readBoard(data), changes: [], isSketchy: false };
+  const read = isExcalidraw ? await readExcalidraw(board, data, isHanddrawn) : { ...readBoard(data), changes: [], isSketchy: false };
   if (!read.elements.every((element) => canDraw(board, element))) {
     throw new Error('This board file contains an element Thinkix cannot draw.');
   }
   return read;
 }
 
-export async function loadBoardFromFile(board: PlaitBoard): Promise<(BoardContents & { name: string }) | null> {
+export async function loadBoardFromFile(
+  board: PlaitBoard,
+  isHanddrawn: boolean,
+): Promise<(BoardContents & { name: string }) | null> {
   try {
     const file = await fileOpen({
       description: 'Thinkix and Excalidraw files',
       extensions: BOARD_EXTENSIONS,
       mimeTypes: [MIME_TYPE],
     });
-    return { ...(await readBoardFile(board, await file.text())), name: file.name.replace(/\.[^.]+$/, '') };
+    return { ...(await readBoardFile(board, await file.text(), isHanddrawn)), name: file.name.replace(/\.[^.]+$/, '') };
   } catch (error) {
     if (isAbortError(error)) return null;
     throw error;
