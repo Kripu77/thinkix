@@ -18,9 +18,10 @@ const TOAST_CLASSES = {
   cancelButton: cn(buttonVariants({ variant: 'ghost', size: 'sm' }), BUTTON),
 };
 
-export function Toaster() {
+export function Toaster({ isRaised }: { isRaised?: boolean }) {
   return (
     <Sonner
+      className={cn('transition-transform duration-200', isRaised && '-translate-y-14')}
       mobileOffset={{ bottom: 'calc(env(safe-area-inset-bottom) + 5rem)' }}
       position="bottom-center"
       toastOptions={{ unstyled: true, classNames: TOAST_CLASSES }}

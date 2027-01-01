@@ -6,6 +6,8 @@ import { MagnifyingGlassIcon } from '@phosphor-icons/react';
 import { cn } from '../../lib/utils';
 import { Kbd, toAriaKeys } from './kbd';
 
+export { CommandPrimitive };
+
 function matchWords(_: string, search: string, keywords: string[] = []): number {
   const text = keywords.join(' ').toLowerCase();
   const words = search.toLowerCase().split(/\s+/);

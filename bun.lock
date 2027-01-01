@@ -112,6 +112,7 @@
       "version": "0.0.1",
       "dependencies": {
         "@thinkix/collaboration": "workspace:*",
+        "@thinkix/collections": "workspace:*",
         "@thinkix/plait-utils": "workspace:*",
         "@thinkix/shared": "workspace:*",
         "elkjs": "0.12.2",
@@ -298,6 +299,7 @@
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
         "cmdk": "1.1.1",
+        "motion": "15.1.0",
         "radix-ui": "1.4.3",
         "react": "^19.0.0",
         "react-dom": "^19.0.0",
