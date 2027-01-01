@@ -17,6 +17,7 @@ async function leaveSyncedBoard(syncedIds: string[]): Promise<void> {
 
 async function removeSyncedBoards(accountId: string): Promise<number> {
   await saveUnsavedEdits();
+  await syncBoards({ isFull: false });
   const syncedIds = (await readMarks(accountId)).filter(({ isDeleted }) => !isDeleted).map(({ boardId }) => boardId);
   await leaveSyncedBoard(syncedIds);
   await syncBoards({ isFull: false });
