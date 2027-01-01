@@ -20,16 +20,16 @@ export function PictureMaker() {
     if (!nextId || toDraw) return;
     const stop = new AbortController();
     const readNext = async () => {
-      if (isAtWork()) return wait();
       await waitForIdle(stop.signal);
       const board = await readBoardToDraw(nextId);
       if (!board || stop.signal.aborted) return;
-      if (board.elements.length === 0) await savePicture(board);
+      if (isAtWork()) return wait(QUIET_MS);
+      if (!board.elements?.length) await savePicture(board);
       else setToDraw(board);
     };
     const timers = new Set<ReturnType<typeof setTimeout>>();
-    const wait = () => void timers.add(setTimeout(readNext, shownIds.has(nextId) ? 0 : QUIET_MS));
-    wait();
+    const wait = (ms: number) => void timers.add(setTimeout(readNext, ms));
+    wait(shownIds.has(nextId) ? 0 : QUIET_MS);
     return () => {
       stop.abort();
       timers.forEach(clearTimeout);

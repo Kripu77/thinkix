@@ -1,11 +1,11 @@
 import { chromium, expect, test, type Page } from '@playwright/test';
-import { drag, elementCount, openBoard, openBoardMenu, pickTool, putBoards, renameBoard, savedBoards, switchBoard } from './utils';
+import { drag, elementCount, openBoard, openBoardMenu, pickTool, putRows, renameBoard, savedBoards, switchBoard } from './utils';
 
 async function addBoards(page: Page, count: number) {
   await openBoard(page);
   const shape = { id: 'shape', type: 'geometry', shape: 'rectangle', points: [[0, 0], [60, 40]], text: { children: [{ text: '' }] } };
   const now = Date.now();
-  await putBoards(page, Array.from({ length: count }, (_, index) => (
+  await putRows(page, 'boards', Array.from({ length: count }, (_, index) => (
     { id: `${index}`, name: `Plan ${index}`, elements: [shape], viewport: { zoom: 1 }, createdAt: now + index, updatedAt: now + index }
   )));
   await page.reload();

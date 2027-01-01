@@ -16,7 +16,8 @@ export const undoLast = async () => {
 export async function change<Result>(words: string, apply: (doc: CollectionsDoc) => Result, group?: string): Promise<Result | undefined> {
   const isOneOfMany = group !== undefined && group === last.group;
   try {
-    const result = await changeCollections(apply, group);
+    const { result, canUndo } = await changeCollections(apply, group);
+    if (!canUndo) return result;
     last.group = group;
     toast(isOneOfMany ? 'Organised your boards' : words, { id: TOAST_ID, duration: TOAST_MS, description: undefined, action: { label: 'Undo', onClick: undoLast } });
     return result;

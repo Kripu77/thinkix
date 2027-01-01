@@ -78,35 +78,37 @@ export function elementCount(page: Page) {
   return page.locator('[data-board="true"]').getAttribute('data-element-count').then(Number);
 }
 
-export function savedBoards(page: Page): Promise<SavedBoard[]> {
-  return page.evaluate(
-    () =>
+export const readTable = <Row>(page: Page, table: string): Promise<Row[]> =>
+  page.evaluate(
+    (name) =>
       new Promise<never>((resolve, reject) => {
         const opening = indexedDB.open('thinkix-storage-v2');
         opening.onerror = () => reject(opening.error);
         opening.onsuccess = () => {
-          const reading = opening.result.transaction('boards').objectStore('boards').getAll();
+          const reading = opening.result.transaction(name).objectStore(name).getAll();
           reading.onsuccess = () => {
             opening.result.close();
             resolve(reading.result as never);
           };
         };
       }),
+    table,
   );
-}
 
-export const putBoards = (page: Page, boards: object[]) =>
+export const savedBoards = (page: Page) => readTable<SavedBoard>(page, 'boards');
+
+export const putRows = (page: Page, table: string, rows: object[]) =>
   page.evaluate(
-    (rows) =>
+    ([name, added]) =>
       new Promise<void>((resolve) => {
         const opening = indexedDB.open('thinkix-storage-v2');
         opening.onsuccess = () => {
-          const writing = opening.result.transaction('boards', 'readwrite');
-          rows.forEach((row) => writing.objectStore('boards').put(row));
+          const writing = opening.result.transaction(name, 'readwrite');
+          added.forEach((row) => writing.objectStore(name).put(row));
           writing.oncomplete = () => resolve(opening.result.close());
         };
       }),
-    boards,
+    [table, rows] as const,
   );
 
 interface Corners {

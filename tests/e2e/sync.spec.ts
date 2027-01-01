@@ -11,6 +11,7 @@ import {
   openBoardsPage,
   pickFromCard,
   pickTool,
+  readTable,
   renameBoard,
   savedBoards,
   switchBoard,
@@ -85,22 +86,6 @@ async function leaveRoom(page: Page) {
   await page.getByTestId('collaboration-leave-button').click();
   await expect(page).not.toHaveURL(/room=/);
 }
-
-const readTable = <Row>(page: Page, table: string): Promise<Row[]> =>
-  page.evaluate(
-    (name) =>
-      new Promise<never>((resolve) => {
-        const opening = indexedDB.open('thinkix-storage-v2');
-        opening.onsuccess = () => {
-          const reading = opening.result.transaction(name).objectStore(name).getAll();
-          reading.onsuccess = () => {
-            opening.result.close();
-            resolve(reading.result as never);
-          };
-        };
-      }),
-    table,
-  );
 
 const changeRow = (page: Page, table: string, boardId: string, changes: object) =>
   page.evaluate(

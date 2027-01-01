@@ -407,6 +407,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
       expect(await call('run', { command: 'mv "Open plan" collections/Travel/' })).toMatchObject({ isError: true });
       expect(await call('run', { board: rome.id, command: 'rm collections/Travel && touch sticky "Hi"' })).toMatchObject({ isError: true });
       expect((await call('read', { command: 'ls collections/Travel' })).text).toContain('Rome');
+      expect(await call('run', { board: rome.id, command: 'touch sticky "tags/labels for the shop"' })).toMatchObject({ isError: false });
 
       await connectDatabase().update(plans).set({ state: 'ended' }).where(eq(plans.userId, person.userId));
       expect((await call('run', { command: 'rm collections/Travel' })).text).toContain('only while the person has Pro');

@@ -21,7 +21,7 @@ import {
   type BoardMetadata,
 } from './board-rows';
 import { db, type BoardDto } from './db';
-import { isStorageFull, makeRoomForBoards } from './pictures';
+import { makeRoomFor } from './make-room';
 import { isSameContent, markSaved, readSyncAccount, recordSave } from './synced-boards';
 import { forgetUnsavedEdit, readUnsavedEdits } from './unsaved-edits';
 
@@ -121,12 +121,14 @@ async function openStoredBoard(id: string): Promise<Board | null> {
 }
 
 const updateRow = (id: string, changes: Partial<BoardDto> & { updatedAt: number }) =>
-  db.transaction('rw', BOARD_TABLES, async () => {
-    const stored = await db.boards.get(id);
-    if (!stored) return;
-    await db.boards.put(applyChanges(stored, changes));
-    await recordSave(stored, changes);
-  });
+  makeRoomFor(() =>
+    db.transaction('rw', BOARD_TABLES, async () => {
+      const stored = await db.boards.get(id);
+      if (!stored) return;
+      await db.boards.put(applyChanges(stored, changes));
+      await recordSave(stored, changes);
+    }),
+  );
 
 export async function loadBoards(): Promise<Board[]> {
   return (await db.boards.toArray()).map(toBoard);
@@ -184,7 +186,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
   createBoard: async (name, content) => {
     const newBoard = { ...createEmptyBoard(name), ...content };
-    await db.boards.add(newBoard);
+    await makeRoomFor(() => db.boards.add(newBoard));
     await db.metadata.put({ key: 'activeBoardId', value: newBoard.id });
 
     set((state) => ({
@@ -271,10 +273,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     try {
       const changes = { viewport, ...(elements && { elements }), ...(theme && { theme }), updatedAt: Date.now() };
       const save = () => saveContent({ id, ...changes }, editedInRoomId ?? openRoomId, retriedEditAt);
-      await save().catch(async (error) => {
-        if (!isStorageFull(error) || !(await makeRoomForBoards())) throw error;
-        await save();
-      });
+      await makeRoomFor(save);
       set((state) => ({ saveStatus: 'saved', ...applyBoardChanges(state, id, changes) }));
       if (retriedEditAt) await get().refreshBoards();
       return true;

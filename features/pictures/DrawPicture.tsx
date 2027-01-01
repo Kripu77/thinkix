@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Component, useEffect, type ReactNode } from 'react';
 import { Board, Wrapper, useBoard } from '@plait-board/react-board';
 import { PlaitBoard } from '@plait/core';
 import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-elements';
@@ -20,6 +20,13 @@ interface DrawPictureProps {
 async function waitForImages(board: PlaitBoard): Promise<void> {
   const images = [...PlaitBoard.getHost(board).querySelectorAll('img')];
   await Promise.all(images.map((image) => image.decode().catch(() => {})));
+}
+
+class DamagedBoard extends Component<{ children: ReactNode; onFound: () => void }, { isFound: boolean }> {
+  state = { isFound: false };
+  static getDerivedStateFromError = () => ({ isFound: true });
+  componentDidCatch = () => this.props.onFound();
+  render = () => !this.state.isFound && this.props.children;
 }
 
 function TakePicture({ toDraw, onDone }: DrawPictureProps) {
@@ -48,19 +55,23 @@ function TakePicture({ toDraw, onDone }: DrawPictureProps) {
   return null;
 }
 
-export function DrawPicture({ toDraw, onDone }: DrawPictureProps) {
-  return (
-    <div aria-hidden className="pointer-events-none fixed top-0 left-[200vw] h-[900px] w-[1440px]" inert>
-      <Wrapper
-        options={PREVIEW_OPTIONS}
-        plugins={PREVIEW_PLUGINS}
-        theme={toDraw.theme}
-        value={syncElementsForBoardTheme(toDraw.elements, getBoardThemeMode(toDraw.theme))}
-      >
-        <Board />
-        <TakePicture onDone={onDone} toDraw={toDraw} />
-        <ReleaseElements />
-      </Wrapper>
-    </div>
-  );
-}
+const Drawing = ({ toDraw, onDone }: DrawPictureProps) => (
+  <div aria-hidden className="pointer-events-none fixed top-0 left-[200vw] h-[900px] w-[1440px]" inert>
+    <Wrapper
+      options={PREVIEW_OPTIONS}
+      plugins={PREVIEW_PLUGINS}
+      theme={toDraw.theme}
+      value={syncElementsForBoardTheme(toDraw.elements, getBoardThemeMode(toDraw.theme))}
+    >
+      <Board />
+      <TakePicture onDone={onDone} toDraw={toDraw} />
+      <ReleaseElements />
+    </Wrapper>
+  </div>
+);
+
+export const DrawPicture = ({ toDraw, onDone }: DrawPictureProps) => (
+  <DamagedBoard onFound={() => void savePicture(toDraw).finally(onDone)}>
+    <Drawing onDone={onDone} toDraw={toDraw} />
+  </DamagedBoard>
+);

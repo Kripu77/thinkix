@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addBoard, drag, elementCount, openBoard, openBoardsPage, pickTool, putBoards, savedBoards } from './utils';
+import { addBoard, drag, elementCount, openBoard, openBoardsPage, pickTool, putRows, readTable, savedBoards } from './utils';
 
 const card = (page: Page, name: string) => page.locator('[data-card]').filter({ hasText: name });
 const tile = (page: Page, name: string) => page.locator('[data-tile]').filter({ hasText: name });
@@ -151,7 +151,7 @@ test('turning round on the way lands where the last press said', async ({ page }
 test('a long list shows every board once, also when one changes on the way', async ({ page }) => {
   await openBoard(page);
   const changeBoards = (names: string[], updatedAt: number) =>
-    putBoards(page, names.map((name) => ({ id: name, name, elements: [], viewport: { zoom: 1 }, createdAt: updatedAt, updatedAt })));
+    putRows(page, 'boards', names.map((name) => ({ id: name, name, elements: [], viewport: { zoom: 1 }, createdAt: updatedAt, updatedAt })));
   const names = Array.from({ length: 300 }, (_, index) => `Plan ${index}`);
   await changeBoards(names, 1_000);
   await page.reload();
@@ -169,4 +169,15 @@ test('a long list shows every board once, also when one changes on the way', asy
   await page.keyboard.press('/');
   await page.keyboard.type('Plan 250');
   await expect(page.locator('[data-card]')).toHaveCount(1);
+});
+
+test('a damaged board or damaged collections never take the other boards away', async ({ page }) => {
+  await openBoard(page);
+  await putRows(page, 'boards', [{ id: 'broken', name: 'Broken', elements: [null], viewport: { zoom: 1 }, createdAt: Date.now(), updatedAt: Date.now() }]);
+  await putRows(page, 'collections', [{ ownerId: 'local', docId: 'broken', doc: new Uint8Array([1, 2, 3, 4, 5]) }]);
+  await page.reload();
+  await expect.poll(async () => (await readTable(page, 'pictures')).length, { timeout: 15_000 }).toBe(2);
+  await openBoardsPage(page);
+  await expect(card(page, 'My Board')).toBeVisible();
+  await expect(card(page, 'Broken')).toBeVisible();
 });

@@ -93,7 +93,7 @@ export async function openCollections(userId: string): Promise<OpenCollections |
   const stored = await readCollections(person, connectDatabase());
   if (stored) doc.receive(stored.doc);
   return {
-    source: { read: async () => doc.read(), change: async (_, apply) => doc.change(() => apply(doc)) },
+    source: { read: async () => doc.read(), change: async (_, apply) => doc.change(() => apply(doc)).result },
     async save() {
       await attempt(mergeCollections(person, doc.encode()));
     },

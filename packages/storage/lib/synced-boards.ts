@@ -16,12 +16,15 @@ import {
   ROOM_KEY_PREFIX,
 } from './board-rows';
 import { db, type BoardDto, type SyncMarkDto, type SyncProblem } from './db';
+import { makeRoomFor } from './make-room';
 
 export type SyncMark = SyncMarkDto;
 
 const ACCOUNT_KEY = 'syncAccount';
 const DECLINED_KEY = 'syncDeclined';
 const TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.syncDocs, db.pictures];
+
+const EMPTY_UPDATE_LENGTH = 2;
 
 const canvases = new Map<string, { docId?: string; doc: BoardDoc }>();
 
@@ -48,6 +51,15 @@ function readStored(stored: Uint8Array): BoardDoc | undefined {
 
 export const isSameContent = (a: unknown[], b: unknown[]) =>
   a.length === b.length && (a as PlaitElement[]).every((element, index) => isSameElement(element, b[index] as PlaitElement));
+
+export async function readSyncedDrawing(boardId: string): Promise<{ elements: PlaitElement[] } | undefined> {
+  const stored = await db.syncDocs.get(boardId);
+  const doc = stored && readStored(stored.doc);
+  return doc && { elements: doc.read() };
+}
+
+// The old picture stays on its card until the new one is drawn.
+const redrawPicture = (boardId: string) => db.pictures.update(boardId, { takenFrom: 0, editedAt: 0 });
 
 function openCanvasDoc(row: BoardDto, { docId }: SyncMark, stored: Uint8Array): BoardDoc {
   const canvas = canvases.get(row.id);
@@ -161,6 +173,7 @@ async function bringRowUpToDate(boardId: string): Promise<void> {
   if (!row || !mark || !doc) return;
   await keepStrayRow(row, mark, doc);
   await db.boards.update(boardId, { elements: doc.read(), theme: doc.theme ?? row.theme });
+  await redrawPicture(boardId);
 }
 
 export const forgetAccount = (accountId: string) =>
@@ -248,42 +261,47 @@ export interface Answer {
 }
 
 export const saveAnswer = (sent: SyncMark, { version, serverVector, missing }: Answer) =>
-  db.transaction('rw', TABLES, async () => {
-    const { boardId } = sent;
-    const [row, mark, stored] = await Promise.all([
-      db.boards.get(boardId),
-      db.syncMarks.get(boardId),
-      db.syncDocs.get(boardId),
-    ]);
-    if (!row || !stored || mark?.docId !== sent.docId) return;
-    const merged = BoardDoc.from(stored.doc, missing);
-    const { name = row.name } = merged;
-    const unsentId = mark.unsentId === sent.unsentId ? undefined : mark.unsentId;
-    await db.syncDocs.put({ boardId, doc: merged.encode() });
-    await db.syncMarks.put({ ...mark, version, serverVector, unsentId, problem: undefined });
-    if (name !== row.name) await db.boards.update(boardId, { name });
-  });
+  makeRoomFor(() =>
+    db.transaction('rw', TABLES, async () => {
+      const { boardId } = sent;
+      const [row, mark, stored] = await Promise.all([
+        db.boards.get(boardId),
+        db.syncMarks.get(boardId),
+        db.syncDocs.get(boardId),
+      ]);
+      if (!row || !stored || mark?.docId !== sent.docId) return;
+      const merged = BoardDoc.from(stored.doc, missing);
+      const { name = row.name } = merged;
+      const unsentId = mark.unsentId === sent.unsentId ? undefined : mark.unsentId;
+      await db.syncDocs.put({ boardId, doc: merged.encode() });
+      await db.syncMarks.put({ ...mark, version, serverVector, unsentId, problem: undefined });
+      if (name !== row.name) await db.boards.update(boardId, { name });
+      if (missing.length > EMPTY_UPDATE_LENGTH) await redrawPicture(boardId);
+    }),
+  );
 
 export const saveProblem = (boardId: string, problem: SyncProblem) => db.syncMarks.update(boardId, { problem });
 
 export const forgetDeletion = (boardId: string) => db.syncMarks.delete(boardId);
 
 export const saveCloudBoard = (accountId: string, boardId: string, { docId, doc }: { docId: string; doc: Uint8Array }) =>
-  db.transaction('rw', TABLES, async () => {
-    if ((await readSyncAccount()) !== accountId) throw new Error('Sync stopped');
-    const cloud = BoardDoc.from(doc);
-    if (!cloud.isSeeded) throw new Error('The synced board is empty');
-    const row = await db.boards.get(boardId);
-    const elements = cloud.read();
-    if (row && !isSameContent(row.elements, elements)) await addSecondCopy(row);
+  makeRoomFor(() =>
+    db.transaction('rw', TABLES, async () => {
+      if ((await readSyncAccount()) !== accountId) throw new Error('Sync stopped');
+      const cloud = BoardDoc.from(doc);
+      if (!cloud.isSeeded) throw new Error('The synced board is empty');
+      const row = await db.boards.get(boardId);
+      const elements = cloud.read();
+      if (row && !isSameContent(row.elements, elements)) await addSecondCopy(row);
 
-    const now = Date.now();
-    const content = { name: cloud.name ?? 'Board', elements, theme: cloud.theme ?? undefined, updatedAt: now, editedAt: now };
-    await db.boards.put({ id: boardId, viewport: { zoom: 1 }, createdAt: now, ...row, ...content });
-    await detachRooms(boardId);
-    await db.syncDocs.put({ boardId, doc });
-    await db.syncMarks.put({ boardId, accountId, docId, rowUpdatedAt: now });
-  });
+      const now = Date.now();
+      const content = { name: cloud.name ?? 'Board', elements, theme: cloud.theme ?? undefined, updatedAt: now, editedAt: now };
+      await db.boards.put({ id: boardId, viewport: { zoom: 1 }, createdAt: now, ...row, ...content });
+      await detachRooms(boardId);
+      await db.syncDocs.put({ boardId, doc });
+      await db.syncMarks.put({ boardId, accountId, docId, rowUpdatedAt: now });
+    }),
+  );
 
 export async function removeSentBoard(boardId: string, isDeleted = false): Promise<boolean> {
   const rooms = await db.transaction('rw', TABLES, async () => {

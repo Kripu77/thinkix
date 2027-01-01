@@ -57,14 +57,16 @@ export class CollectionsDoc {
     return Y.encodeStateAsUpdate(this.ydoc);
   }
 
-  change<Result>(apply: () => Result, group?: string): Result {
+  change<Result>(apply: () => Result, group?: string): { result: Result; canUndo: boolean } {
     const { undoStack } = this.undoManager;
     const count = undoStack.length;
-    this.undoManager.captureTimeout = group && group === this.group ? Infinity : 0;
+    const isSameGroup = group !== undefined && group === this.group;
+    this.undoManager.captureTimeout = isSameGroup ? Infinity : 0;
     const result = this.write(apply);
     this.undoManager.captureTimeout = 0;
-    if (undoStack.length > count) this.group = group;
-    return result;
+    const isNewStep = undoStack.length > count;
+    if (isNewStep) this.group = group;
+    return { result, canUndo: isNewStep || isSameGroup };
   }
 
   undo(): boolean {
@@ -86,14 +88,16 @@ export class CollectionsDoc {
 
     const collectionIds = new Set(collections.map(({ id }) => id));
     const collectionOf = new Map([...this.places].filter(([, id]) => collectionIds.has(id)));
+    const order = new Map(tags.map(({ id }, index) => [id, index]));
     const tagsOf = new Map<string, string[]>();
-    for (const { id } of tags) {
-      for (const pair of this.boardTags.keys()) {
-        if (!pair.startsWith(`${id}/`)) continue;
-        const boardId = pair.slice(id.length + 1);
-        tagsOf.set(boardId, [...(tagsOf.get(boardId) ?? []), id]);
-      }
+    for (const pair of this.boardTags.keys()) {
+      const [tagId, boardId] = pair.split(/\/(.*)/s);
+      if (!order.has(tagId)) continue;
+      const ids = tagsOf.get(boardId) ?? [];
+      tagsOf.set(boardId, ids);
+      ids.push(tagId);
     }
+    for (const ids of tagsOf.values()) ids.sort((a, b) => order.get(a)! - order.get(b)!);
     return { collections, tags, collectionOf, tagsOf };
   }
 

@@ -29,7 +29,7 @@ function setUp(options: Partial<RunOptions> = {}) {
         read: async () => doc.read(),
         change: async (words, apply) => {
           toasts.push(words);
-          return doc.change(() => apply(doc));
+          return doc.change(() => apply(doc)).result;
         },
       },
       ...options,

@@ -37,9 +37,6 @@ export async function readBoardPage(
   return { ...rest, items: [...wanted, ...rest.items] };
 }
 
-const readListVersion = async () => {
-  const [count, newest] = await Promise.all([db.boards.count(), db.boards.orderBy(BOARD_LIST_INDEX).reverse().limit(1).keys()]);
-  return `${count}:${newest}`;
-};
+const readListVersion = async () => (await db.boards.orderBy(BOARD_LIST_INDEX).keys()).join();
 
 export const useListVersion = () => useLiveQuery(readListVersion);

@@ -26,9 +26,10 @@ export function findPlace(reference: string, { collections }: CommandContext): P
 export const isPlacePath = (reference: string) => isKind(splitPath(reference)[0] ?? '');
 
 export function organises(name: string, args: string[]): boolean {
-  if (name === 'patch' && args.some((arg) => arg.startsWith('tags='))) return true;
-  if (name === 'mv' && args.at(-1) === '/') return true;
-  return args.some((arg) => isPlacePath(arg) && splitPath(arg).length > 1);
+  const isInPlace = (arg = '') => isPlacePath(arg) && (arg.endsWith('/') || splitPath(arg).length > 1);
+  if (name === 'patch') return isInPlace(args[0]) || args.some((arg) => arg.startsWith('tags='));
+  if (name === 'rm') return isInPlace(args[0]);
+  return (name === 'mkdir' || name === 'mv') && (args.some(isInPlace) || (name === 'mv' && args.at(-1) === '/'));
 }
 
 export const isTagging = ([reference, ...assignments]: string[], ctx: CommandContext) =>

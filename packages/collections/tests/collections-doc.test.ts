@@ -49,6 +49,13 @@ describe('CollectionsDoc', () => {
     expect(doc.read().collections).toHaveLength(0);
   });
 
+  it('has nothing to take back when nothing changed', () => {
+    const doc = new CollectionsDoc();
+    const travel = doc.addCollection({ name: 'Travel' });
+    expect(doc.change(() => doc.removeCollection(travel), 'reply').canUndo).toBe(true);
+    expect(doc.change(() => doc.removeCollection(travel), 'next').canUndo).toBe(false);
+  });
+
   it('takes back one change at a time, and leaves what another device did', () => {
     const phone = new CollectionsDoc();
     const travel = phone.addCollection({ name: 'Travel' });
