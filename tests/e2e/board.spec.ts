@@ -26,7 +26,7 @@ test.afterEach(() => expect(problems).toEqual([]));
 const TOOLS: [tool: string, saved: object][] = [
   ['rectangle', { type: 'geometry', shape: 'rectangle' }],
   ['Arrow', { type: 'arrow-line' }],
-  ['Freehand', { type: 'scribble' }],
+  ['Freehand', { type: 'scribble', strokeWidth: 3 }],
   ['Sticky note', {}],
 ];
 
