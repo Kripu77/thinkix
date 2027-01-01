@@ -21,12 +21,14 @@ import {
   finishToolRun,
   loadChat,
   openReply,
+  readCollections,
   saveChat,
   useBoardStore,
   type Board,
   type Chat,
   type ToolRun,
 } from '@thinkix/storage';
+import { change } from '@/features/collections/change';
 import { saveCanvas } from '@/features/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { focusAndRevealElements } from '@/features/board/utils';
@@ -326,6 +328,7 @@ export function useAgentChat() {
         currentBoardUpdatedAt: activeBoard?.updatedAt,
         boards: boardsRef.current,
         connectors: createConnectors(readyConnectors),
+        collections: { read: readCollections, change },
         isShared: new URLSearchParams(window.location.search).has('room'),
         onBoardSwitch: handleBoardSwitch,
         onBoardCreate: handleBoardCreate,

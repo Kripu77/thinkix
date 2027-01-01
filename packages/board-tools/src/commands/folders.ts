@@ -1,14 +1,36 @@
-import { findFolder } from '../folders';
+import { findAnyFolder, findFolder } from '../folders';
+import { editPlace, findPlace, isTagging, movePlaces, removePlace } from '../folders/collections';
 import { formatBoardPath, resolveBoard, trimSlashes } from './boards';
 import { fail, NOT_IN_BOARD, succeed, type CommandContext, type CommandResult, type CommandSpec } from './command';
 
-export async function refuseWithReason(label: string, run: () => Promise<CommandResult>): Promise<CommandResult> {
+export async function refuseWithReason(label: string, run: () => Promise<CommandResult>, summary?: string): Promise<CommandResult> {
   try {
     return await run();
   } catch (error) {
-    return fail(`${label}: ${error instanceof Error ? error.message : String(error)}`);
+    return fail(`${label}: ${error instanceof Error ? error.message : String(error)}`, summary);
   }
 }
+
+export const organize = (label: string, run: () => Promise<CommandResult>) => refuseWithReason(label, run, 'Organising your boards didn’t work');
+
+type IsForPlaces = (args: string[], ctx: CommandContext) => boolean;
+
+function withPlaces(command: CommandSpec, isForPlaces: IsForPlaces, act: CommandSpec['run']): CommandSpec {
+  return {
+    ...command,
+    needsBoard: false,
+    run(args, ctx) {
+      if (isForPlaces(args, ctx)) return organize(args[0], async () => act(args, ctx));
+      return ctx.currentBoardId ? command.run(args, ctx) : NOT_IN_BOARD;
+    },
+  };
+}
+
+const startsInPlace: IsForPlaces = ([reference], ctx) => findPlace(reference, ctx) !== null;
+
+export const withRemoving = (command: CommandSpec) => withPlaces(command, startsInPlace, removePlace);
+export const withEditing = (command: CommandSpec) =>
+  withPlaces(command, (args, ctx) => startsInPlace(args, ctx) || isTagging(args, ctx), editPlace);
 
 export function withFolders(command: CommandSpec, action: 'list' | 'read' | 'search' | 'copy'): CommandSpec {
   return {
@@ -17,7 +39,7 @@ export function withFolders(command: CommandSpec, action: 'list' | 'read' | 'sea
     run(args, ctx) {
       const words = args.filter((arg) => !/^(-\w+|\.)$/.test(arg));
       const reference = (action === 'copy' ? words.shift() : words.pop()) ?? '';
-      const target = findFolder(reference);
+      const target = findAnyFolder(reference, ctx);
       const isWord = action === 'search' && (words.length === 0 || !reference.includes('/'));
       if (!target || isWord) return command.needsBoard && !ctx.currentBoardId ? NOT_IN_BOARD : command.run(args, ctx);
       if ((action === 'list' || action === 'read') && words.length > 0) return fail(`${reference}: one path at a time, with nothing before it`);
@@ -62,6 +84,12 @@ async function renameBoard([reference, newPath]: string[], ctx: CommandContext):
   });
 }
 
+function isForPlaces(args: string[], ctx: CommandContext): boolean {
+  const target = args.at(-1) ?? '';
+  const isIntoPlace = Boolean(ctx.collections) && (target === '/' || findPlace(target, ctx) !== null);
+  return isIntoPlace || args.some((reference) => findPlace(reference, ctx)?.path.length);
+}
+
 export const mv: CommandSpec = {
   help: `mv — rename a board, or move something between folders
 Usage: mv "/Old name/" "/New name/"
@@ -72,6 +100,7 @@ Examples:
   minArgs: 2,
   run(args, ctx) {
     const [from, to] = args.map(findFolder);
+    if (!from && !to && isForPlaces(args, ctx)) return organize('mv', () => movePlaces(args, ctx));
     if (args.length > 2) return fail('mv: move one thing at a time');
     if (!from && !to) return renameBoard(args, ctx);
     if (!from || !to || from.name !== to.name) return fail('mv: both paths must be in the same folder, like comments/');

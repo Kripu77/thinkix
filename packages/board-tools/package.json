@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@thinkix/collaboration": "workspace:*",
+    "@thinkix/collections": "workspace:*",
     "@thinkix/plait-utils": "workspace:*",
     "@thinkix/shared": "workspace:*",
     "elkjs": "0.12.2",

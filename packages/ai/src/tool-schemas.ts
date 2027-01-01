@@ -41,8 +41,8 @@ Workspace model:
 Navigation:
   ls              list elements in the current board
   ls --page <n>   the next 100 elements
-  ls /            list all boards
-  ls -a           list all boards
+  ls /            list all boards, each with its collection and tags
+  ls -a           the same list
   cd <board>      switch to a board by unique name or id
   pwd             show the current board path
 
@@ -50,6 +50,17 @@ Board operations:
   mkdir <name>    create a new board and switch into it
   mv "/Old name/" "/New name/"    rename a board
   rmdir <name>    delete a board by unique name or id, except the last remaining board. The person is asked to agree each time, so run it alone and do not ask first
+
+Collections and tags sort the person's boards. A board is in one collection or none, and can have many tags:
+  ls collections/   ls tags/              what there is. ls collections/Travel lists the boards in one
+  mkdir collections/Travel                make one. It picks a fitting icon and color by itself
+  mv <board> [<board> ...] collections/Travel/    move boards in, all in one command
+  mv collections/Travel/<board> /         take a board out
+  mv collections/Travel collections/Trips rename it
+  patch collections/Travel icon=plane color=blue
+  patch /<board>/ tags=+client,-draft     add and remove tags. A new tag is made
+  rm collections/Travel                   remove a collection, never its boards
+  mkdir, mv, patch and rm work the same on tags/client, which has a color and no icon
 
 Element operations:
   cat <id>        read element details

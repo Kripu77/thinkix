@@ -1,6 +1,7 @@
 import type { PlaitBoard, PlaitElement, RectangleClient } from '@plait/core';
 import type { AssistantComments } from '@thinkix/collaboration/comments';
 import type { RunElk } from '../drawing/graph-layout';
+import type { CollectionsSource } from '../folders/collections';
 import type { ConnectorSource } from '../folders/connectors';
 import type { TemplateSource } from '../folders/templates';
 
@@ -40,6 +41,7 @@ export interface CommandContext {
   view?: BoardView;
   templates?: TemplateSource;
   connectors?: ConnectorSource;
+  collections?: CollectionsSource;
   getComments?: (boardId: string | null) => AssistantComments | null | undefined;
   readImage?: (board: PlaitBoard, url: string) => Promise<string>;
   onBoardSwitch?: (boardId: string) => Promise<BoardHandle | null> | BoardHandle | null;

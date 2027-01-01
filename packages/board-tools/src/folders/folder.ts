@@ -1,5 +1,7 @@
 import type { CommandContext, CommandResult } from '../commands/command';
 
+export const splitPath = (reference: string) => reference.split('/').filter((part) => part && part !== '.');
+
 export interface Folder {
   list: (path: string[], ctx: CommandContext) => Promise<CommandResult>;
   read: (path: string[], ctx: CommandContext) => Promise<CommandResult>;

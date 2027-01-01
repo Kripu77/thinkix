@@ -2,7 +2,7 @@ import { changeCollections, undoCollections } from '@thinkix/storage';
 import type { CollectionsDoc } from '@thinkix/collections';
 import { toast } from '@thinkix/ui';
 
-const TOAST_ID = 'collections';
+export const TOAST_ID = 'collections';
 const TOAST_MS = 7000;
 
 export const undoLast = async () => {

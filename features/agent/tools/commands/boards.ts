@@ -1,5 +1,7 @@
 import { findFolder } from '@thinkix/board-tools/folders';
+import { findPlace, makePlace } from '@thinkix/board-tools/folders/collections';
 import { formatBoardPath, resolveBoard } from '@thinkix/board-tools/commands/boards';
+import { organize } from '@thinkix/board-tools/commands/folders';
 import {
   fail,
   succeed,
@@ -43,12 +45,15 @@ Usage: pwd`,
 
 export const mkdir: CommandSpec = {
   help: `mkdir — create a new board
-Usage: mkdir <name>`,
+Usage: mkdir <name>
+  mkdir collections/<name>    make a collection, or tags/<name> a tag`,
   minArgs: 1,
   reachesOtherBoards: true,
   async run(args, ctx) {
     const name = args.join(' ').trim();
     if (!name) return fail('mkdir: board name is required');
+    const place = name.includes('/') && findPlace(name, ctx);
+    if (place) return organize(name, () => makePlace(place, ctx));
     if (findFolder(name)?.path.length) return fail(`mkdir: ${name}: a board cannot be made in here`);
     if (!ctx.onBoardCreate) return fail('mkdir: board creation not available');
 
