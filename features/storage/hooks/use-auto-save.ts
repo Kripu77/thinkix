@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { PlaitOperation, type PlaitBoard } from '@plait/core';
 import { isSameElement, useOptionalSyncBus, type BoardElement } from '@thinkix/collaboration';
-import { keepUnsavedEdit, saveUnsavedEdits, useBoardStore } from '@thinkix/storage';
+import { forgetUnsavedEdit, keepUnsavedEdit, saveUnsavedEdits, useBoardStore } from '@thinkix/storage';
 import { getHeldCamera } from '@/features/board/utils/camera';
 import { askToKeepBoards } from '../ask-to-keep-boards';
 
@@ -65,7 +65,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     let hasNewContent = false;
 
     const saving = new Set<Promise<boolean>>();
-    const lastEdit = { at: 0, hasFailed: false };
+    const lastEdit = { at: 0, hasFailed: false, isKept: false };
 
     const save = (): Promise<boolean> => {
       clearTimeout(timer);
@@ -79,6 +79,10 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
         hasNewContent ||= !isSaved;
         lastEdit.hasFailed = !isSaved;
         if (isSaved) void askToKeepBoards();
+        if (isSaved && lastEdit.isKept && !hasNewContent) {
+          lastEdit.isKept = false;
+          void forgetUnsavedEdit(boardId);
+        }
         return isSaved;
       });
       saving.add(saved);
@@ -94,6 +98,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     const keepBeforeClosing = () => {
       if (hasNewContent || saving.size > 0) {
         const { children: elements, theme } = board;
+        lastEdit.isKept = true;
         keepUnsavedEdit({ id: boardId, elements, theme, viewport: getViewportToSave(board), updatedAt: lastEdit.at, roomId: editedInRoomId });
       }
       flushWhenLeaving();
@@ -104,7 +109,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
 
     const settleAfterReturn = async ({ persisted }: PageTransitionEvent) => {
       if (!persisted) return;
-      await saveUnsavedEdits();
+      await saveUnsavedEdits().catch((error) => console.error('An unsaved edit is still waiting:', error));
       await useBoardStore.getState().refreshBoards();
     };
 

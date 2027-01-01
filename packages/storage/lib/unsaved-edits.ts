@@ -19,7 +19,10 @@ db.on('ready', () => {
   const opening = indexedDB.open(db.name);
   opening.onsuccess = () => {
     leaving.connection = opening.result;
-    opening.result.onversionchange = () => opening.result.close();
+    opening.result.onversionchange = () => {
+      leaving.connection = undefined;
+      opening.result.close();
+    };
   };
 });
 

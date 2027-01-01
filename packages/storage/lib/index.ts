@@ -1,6 +1,6 @@
 export { forgetDeletedRooms, sortOwnRooms } from './board-rows';
 export { getRoomDatabaseName, loadBoards, saveUnsavedEdits, useBoardStore } from './use-board-store';
-export { keepUnsavedEdit } from './unsaved-edits';
+export { forgetUnsavedEdit, keepUnsavedEdit } from './unsaved-edits';
 export type { Board, BoardMetadata, SaveStatus } from './use-board-store';
 export {
   claimToolRun,
