@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, use, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, use, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 import { animate, mix, useMotionValue, usePresence, useTransform } from 'motion/react';
 import * as m from 'motion/react-m';
 import { Dialog as DialogPrimitive, DropdownMenu as MenuPrimitive } from 'radix-ui';
@@ -29,6 +29,15 @@ const readBox = (opener: Element, point?: PanelProps['point']) =>
 
 const keepFocus = (event: Event) => event.preventDefault();
 
+const ignoreMessages = (event: Event) => {
+  if (event.target instanceof Element && event.target.closest('[data-sonner-toaster]')) event.preventDefault();
+};
+
+// Or Enter in a field also presses the opener, which has focus by then.
+const keepEnterInField = (event: ReactKeyboardEvent) => {
+  if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault();
+};
+
 function useGrowth(from: DOMRect, opener: Element) {
   const ref = useRef<HTMLDivElement>(null);
   const edges = useRef([0, 0, 0, 0]);
@@ -37,8 +46,12 @@ function useGrowth(from: DOMRect, opener: Element) {
 
   useEffect(() => {
     const { activeElement } = document;
-    const hasFocus = activeElement === document.body || ref.current?.contains(activeElement);
-    if (!isPresent && hasFocus && opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    const isInside = ref.current?.contains(activeElement);
+    if (isPresent) {
+      if (!isInside) (ref.current?.querySelector('input') ?? ref.current)?.focus({ preventScroll: true });
+      return;
+    }
+    if ((isInside || activeElement === document.body) && opener instanceof HTMLElement) opener.focus({ preventScroll: true });
   }, [isPresent, opener]);
 
   useEffect(() => {
@@ -98,6 +111,8 @@ export function Panel({ opener, point, label, onClose, onEscape, className, chil
               onCloseAutoFocus={keepFocus}
               onEscapeKeyDown={onEscape}
               onFocusOutside={keepFocus}
+              onKeyDown={keepEnterInField}
+              onPointerDownOutside={ignoreMessages}
             >
               <m.div className={cn(SURFACE, 'pointer-events-auto flex max-h-full shrink-0 flex-col', className)} inert={isLeaving} layout={hasRoomToGrow} ref={ref} role={role} style={style} transition={{ layout: spring(260, 32) }}>
                 <DialogPrimitive.Title className="sr-only">{label}</DialogPrimitive.Title>
@@ -130,6 +145,7 @@ export function PanelMenu({ opener, point, label, onClose, className, children }
           collisionPadding={8}
           forceMount
           onCloseAutoFocus={keepFocus}
+          onPointerDownOutside={ignoreMessages}
           sideOffset={-box.height}
         >
           <m.div aria-label={label} className={cn(SURFACE, 'w-52 p-1', className)} inert={isLeaving} ref={ref} style={style} {...glow.listProps}>

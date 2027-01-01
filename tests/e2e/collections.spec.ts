@@ -131,6 +131,30 @@ test('taking a move back never takes back the drawing underneath', async ({ page
   expect(await elementCount(page)).toBe(1);
 });
 
+test('a tag can be taken back at once, and Enter finishes its new name', async ({ page }) => {
+  await openWithBoards(page, ['Porto']);
+  const tagPorto = async () => {
+    await page.keyboard.press('t');
+    await page.keyboard.type('client');
+    await page.keyboard.press('Enter');
+    await expect(card(page, 'Porto')).toContainText('client');
+  };
+  await tagPorto();
+  await undo(page);
+  await expect(card(page, 'Porto')).not.toContainText('client');
+  await page.keyboard.press('Escape');
+
+  await card(page, 'Porto').locator('[data-open]').focus();
+  await tagPorto();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'client', exact: true }).click();
+  await page.getByRole('button', { name: 'Edit the tag client' }).click();
+  await page.getByRole('textbox', { name: 'Tag name' }).fill('customer');
+  await page.keyboard.press('Enter');
+  await expect(card(page, 'Porto')).toContainText('customer');
+  await expect(page.getByRole('textbox', { name: 'Tag name' })).toHaveCount(0);
+});
+
 test('a board from a template shows the whole template, in the collection it was made in', async ({ page }) => {
   await openWithBoards(page, []);
   await page.getByRole('button', { name: 'New collection' }).click();

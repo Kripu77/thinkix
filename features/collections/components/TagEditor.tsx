@@ -36,7 +36,7 @@ export function TagEditor({ tagId, onClose, ...place }: PanelPlace & { tagId: st
           maxLength={MAX_NAME_LENGTH}
           onChange={({ target }) => setName(target.value)}
           onFocus={({ target }) => target.select()}
-          onKeyDown={({ key }) => key === 'Enter' && close()}
+          onKeyDown={({ key, nativeEvent }) => key === 'Enter' && !nativeEvent.isComposing && close()}
           value={name ?? tag.name}
         />
       </label>
