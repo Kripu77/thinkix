@@ -17,7 +17,7 @@ export const Picture = ({ src, className, ref }: PictureProps) => (
   </span>
 );
 
-export function BoardPicture({ boardId, className }: { boardId: string; className?: string }) {
+export function BoardPicture({ boardId }: { boardId: string }) {
   const blob = usePicture(boardId)?.blob;
   useEffect(() => showCard(boardId), [boardId]);
 
@@ -29,11 +29,11 @@ export function BoardPicture({ boardId, className }: { boardId: string; classNam
     },
     [blob],
   );
-  return <Picture className={className} ref={blob && showBlob} />;
+  return <Picture className="size-full" ref={blob && showBlob} />;
 }
 
-export const FarPicture = ({ className }: { className?: string }) => (
-  <span className={cn('grid place-items-center bg-card text-muted-foreground', className)}>
+export const FarPicture = () => (
+  <span className="grid size-full place-items-center bg-card text-muted-foreground">
     <CloudArrowDownIcon className="size-5.5" />
   </span>
 );

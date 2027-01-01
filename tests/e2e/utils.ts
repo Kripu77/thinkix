@@ -95,6 +95,20 @@ export function savedBoards(page: Page): Promise<SavedBoard[]> {
   );
 }
 
+export const putBoards = (page: Page, boards: object[]) =>
+  page.evaluate(
+    (rows) =>
+      new Promise<void>((resolve) => {
+        const opening = indexedDB.open('thinkix-storage-v2');
+        opening.onsuccess = () => {
+          const writing = opening.result.transaction('boards', 'readwrite');
+          rows.forEach((row) => writing.objectStore('boards').put(row));
+          writing.oncomplete = () => resolve(opening.result.close());
+        };
+      }),
+    boards,
+  );
+
 interface Corners {
   left: number;
   top: number;

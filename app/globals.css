@@ -227,14 +227,6 @@
   --spark: #f2a65a;
   --spark-alt: #7fd1c7;
   --spark-glow: #f2d58a;
-  --collection-blue: #6ea0ff;
-  --collection-teal: #3cc7c0;
-  --collection-green: #63c974;
-  --collection-amber: #f0b63a;
-  --collection-orange: #ff8f52;
-  --collection-red: #ff7a7a;
-  --collection-pink: #f37ab8;
-  --collection-violet: #a98bff;
 }
 
 :root[data-board-theme='colorful'] {

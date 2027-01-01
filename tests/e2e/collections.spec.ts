@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { addBoard, drag, elementCount, openBoard, openBoardsPage, pickTool, savedBoards } from './utils';
+import { addBoard, drag, elementCount, openBoard, openBoardsPage, pickTool, putBoards, savedBoards } from './utils';
 
 const card = (page: Page, name: string) => page.locator('[data-card]').filter({ hasText: name });
 const tile = (page: Page, name: string) => page.locator('[data-tile]').filter({ hasText: name });
@@ -151,22 +151,7 @@ test('turning round on the way lands where the last press said', async ({ page }
 test('a long list shows every board once, also when one changes on the way', async ({ page }) => {
   await openBoard(page);
   const changeBoards = (names: string[], updatedAt: number) =>
-    page.evaluate(
-      ({ rows, at }) =>
-        new Promise<void>((resolve) => {
-          const opening = indexedDB.open('thinkix-storage-v2');
-          opening.onsuccess = () => {
-            const writing = opening.result.transaction('boards', 'readwrite');
-            const row = { elements: [], viewport: { zoom: 1 }, createdAt: at, updatedAt: at };
-            for (const name of rows) writing.objectStore('boards').put({ ...row, id: name, name });
-            writing.oncomplete = () => {
-              opening.result.close();
-              resolve();
-            };
-          };
-        }),
-      { rows: names, at: updatedAt },
-    );
+    putBoards(page, names.map((name) => ({ id: name, name, elements: [], viewport: { zoom: 1 }, createdAt: updatedAt, updatedAt })));
   const names = Array.from({ length: 300 }, (_, index) => `Plan ${index}`);
   await changeBoards(names, 1_000);
   await page.reload();

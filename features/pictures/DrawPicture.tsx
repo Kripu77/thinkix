@@ -52,7 +52,6 @@ export function DrawPicture({ toDraw, onDone }: DrawPictureProps) {
   return (
     <div aria-hidden className="pointer-events-none fixed top-0 left-[200vw] h-[900px] w-[1440px]" inert>
       <Wrapper
-        key={toDraw.id}
         options={PREVIEW_OPTIONS}
         plugins={PREVIEW_PLUGINS}
         theme={toDraw.theme}

@@ -126,7 +126,7 @@ export function BoardsPage() {
   const drop = ({ over }: Pick<DragEndEvent, 'over'>) => {
     if (!lifted) return;
     const { target, tag } = (over?.data.current ?? {}) as { target?: string; tag?: Tag };
-    const place = document.querySelector('[data-over]')?.getBoundingClientRect() ?? (over ? new DOMRect(over.rect.left, over.rect.top, over.rect.width, over.rect.height) : undefined);
+    const place = over ? new DOMRect(over.rect.left, over.rect.top, over.rect.width, over.rect.height) : undefined;
     setLifted({ ...lifted, target: place, isDropped: true });
     if (tag) {
       setLibrary({ pickedIds: [] });
@@ -136,7 +136,7 @@ export function BoardsPage() {
   };
 
   const shownTags = tags.filter(({ id }) => !collection || (boardsIn.get(collection.id) ?? []).some((board) => tagsOf.get(board.id)?.includes(id)));
-  const makingBoards = (making?.boardIds ?? []).map((id): ListedBoard => ({ id, name: '', updatedAt: 0 }));
+  const foundCount = `${pages.hasMore ? 'More than ' : ''}${countBoards(pages.items.length)} found`;
 
   const tiles = (
     <LongList<Collection | typeof NEW>
@@ -151,12 +151,7 @@ export function BoardsPage() {
     >
       {(entry) =>
         entry === NEW ? (
-          <NewTile
-            collections={collections}
-            isFirst={collections.length === 0}
-            making={making?.place === 'tile' ? making : undefined}
-            makingBoards={makingBoards}
-          />
+          <NewTile collections={collections} making={making?.place === 'tile' ? making : undefined} />
         ) : (
           <Tile boards={boardsIn.get(entry.id) ?? []} collection={entry} collections={collections} />
         )
@@ -203,7 +198,7 @@ export function BoardsPage() {
               )}
               {collection && <Lead collection={collection} collections={collections} count={boardsIn.get(collection.id)?.length ?? 0} />}
               <div className="mb-3 flex min-h-7 items-center gap-3 empty:hidden">
-                {!collection && <h2 className="shrink-0 font-medium text-muted-foreground">{query ? <FoundCount pages={pages} /> : 'Boards'}</h2>}
+                {!collection && <h2 className="shrink-0 font-medium text-muted-foreground">{query ? foundCount : 'Boards'}</h2>}
                 <TagRow tags={shownTags} />
               </div>
               <LongList<ListedBoard>
@@ -218,20 +213,18 @@ export function BoardsPage() {
                 ref={listRef}
                 scrollRef={bodyRef}
               >
-                {(board) => {
-                  return (
-                    <Card
-                      board={board}
-                      home={collection ? undefined : findHome(board.id)}
-                      isCurrent={board.id === currentBoard?.id}
-                      isLifted={isDragging && lifted.ids.includes(board.id)}
-                      layoutId={collection && fanIds.has(board.id) ? toLeafId(collection.id, board.id) : undefined}
-                      onPick={pick}
-                      problem={findProblem(board)}
-                      tags={(tagsOf.get(board.id) ?? []).map((id) => byId.get(id)!)}
-                    />
-                  );
-                }}
+                {(board) => (
+                  <Card
+                    board={board}
+                    home={collection ? undefined : findHome(board.id)}
+                    isCurrent={board.id === currentBoard?.id}
+                    isLifted={isDragging && lifted.ids.includes(board.id)}
+                    layoutId={collection && fanIds.has(board.id) ? toLeafId(collection.id, board.id) : undefined}
+                    onPick={pick}
+                    problem={findProblem(board)}
+                    tags={(tagsOf.get(board.id) ?? []).map((id) => byId.get(id)!)}
+                  />
+                )}
               </LongList>
             </div>
             {marquee.box}
@@ -243,6 +236,3 @@ export function BoardsPage() {
     </m.section>
   );
 }
-
-const FoundCount = ({ pages }: { pages: { items: unknown[]; hasMore: boolean } }) =>
-  `${pages.hasMore ? 'More than ' : ''}${countBoards(pages.items.length)} found`;

@@ -3,6 +3,7 @@ import { useBoardStore } from '@thinkix/storage';
 import { toast } from '@thinkix/ui';
 import { spring } from '@thinkix/ui/lib/spring';
 import { switchTo } from './actions';
+import { TOAST_ID } from './change';
 import { NONE_PICKED, setLibrary, showView, useLibrary, type Box, type Flight } from './store';
 
 const PAGE = 0;
@@ -59,7 +60,7 @@ function flyToBoard(flight: Flight, open: () => Promise<unknown>): void {
 export function openLibrary(): void {
   const boardId = readCurrentId();
   if (!boardId) return;
-  toast.dismiss('collections');
+  toast.dismiss(TOAST_ID);
   setLibrary({ isOpen: true, panel: undefined });
   if (useLibrary.getState().flight?.from) flyToPage(boardId);
   else {

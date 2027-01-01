@@ -2,7 +2,6 @@
 
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { cn } from '../../lib/utils';
 import type { Pages } from '../../lib/use-pages';
 import { Button } from './button';
 
@@ -16,17 +15,14 @@ interface LongListProps<Item> {
   label: string;
   getKey: (item: Item) => string;
   getHeight: (width: number) => number;
-  children: (item: Item, index: number) => ReactNode;
+  children: (item: Item) => ReactNode;
   minWidth?: number;
   minColumns?: number;
   isSideways?: boolean;
-  gap?: { x: number; y: number };
+  gap: { x: number; y: number };
   empty?: ReactNode;
-  className?: string;
   ref?: Ref<LongListHandle>;
 }
-
-const NO_GAP = { x: 0, y: 0 };
 
 export function LongList<Item>({
   pages: { items, hasMore, readMore, isPending, isError, retry },
@@ -38,9 +34,8 @@ export function LongList<Item>({
   minWidth = Infinity,
   minColumns = 1,
   isSideways = false,
-  gap = NO_GAP,
+  gap,
   empty,
-  className,
   ref,
 }: LongListProps<Item>) {
   const listRef = useRef<HTMLUListElement>(null);
@@ -104,7 +99,7 @@ export function LongList<Item>({
     <ul
       aria-busy={isPending}
       aria-label={label}
-      className={cn('relative', className)}
+      className="relative"
       ref={listRef}
       style={isSideways ? { width: length, height } : { height: length }}
     >
@@ -118,7 +113,7 @@ export function LongList<Item>({
             key={key}
             style={{ width: itemWidth, height, transform: `translate(${x}px, ${y}px)` }}
           >
-            {children(items[index], index)}
+            {children(items[index])}
           </li>
         );
       })}

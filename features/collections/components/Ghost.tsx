@@ -55,7 +55,7 @@ export function Ghost({ lifted: { ids, from, pointer, target, isDropped }, isOve
   }, [from, isDropped, onGone, opacity, scale, target, x, y]);
 
   return (
-    <m.div aria-hidden className="pointer-events-none fixed top-0 left-0 z-80 origin-top-left" data-ghost style={{ x, y, scale, rotate, opacity, width: WIDTH }}>
+    <m.div aria-hidden className="pointer-events-none fixed top-0 left-0 z-80 origin-top-left" style={{ x, y, scale, rotate, opacity, width: WIDTH }}>
       {pictures
         .map((picture, index) => (
           <Picture

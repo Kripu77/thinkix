@@ -24,13 +24,13 @@ function getSource({ collections, isShared }: CommandContext): CollectionsSource
   return collections;
 }
 
-async function save(ctx: CommandContext, words: string, apply: (doc: CollectionsDoc) => void): Promise<CommandResult> {
+async function save(ctx: CommandContext, words: string, apply: (doc: CollectionsDoc) => void, detail = ''): Promise<CommandResult> {
   const isSaved = await getSource(ctx).change(words, (doc) => {
     apply(doc);
     return true;
   });
   if (!isSaved) throw new Error('That was not saved. There may be no space left on this device');
-  return succeed(words, { summary: words });
+  return succeed(`${words}${detail}`, { summary: words });
 }
 
 const isSameName = (one: string, other: string) => one.toLowerCase() === other.toLowerCase();
@@ -131,10 +131,8 @@ export async function removePlace(references: string[], ctx: CommandContext): Pr
   const place = findPlace(references[0], ctx);
   if (!place || references.length > 1) throw new Error('Remove one at a time, with quotes around a name that has spaces');
   const { id, name } = pickPlace(await getSource(ctx).read(), place);
-  const { output, ...result } = await save(ctx, `Deleted ${name}`, (doc) =>
-    place.kind === 'tags' ? doc.removeTag(id) : doc.removeCollection(id),
-  );
-  return { ...result, output: `${output}. Every board is still there` };
+  const remove = (doc: CollectionsDoc) => (place.kind === 'tags' ? doc.removeTag(id) : doc.removeCollection(id));
+  return save(ctx, `Deleted ${name}`, remove, '. Every board is still there');
 }
 
 async function rename(state: CollectionsState, from: Place, to: Place | null, ctx: CommandContext): Promise<CommandResult> {
@@ -223,8 +221,6 @@ export async function editPlace([reference, ...assignments]: string[], ctx: Comm
 
   const { id, name } = pickPlace(state, place);
   const look = Object.assign({}, ...assignments.map((assignment) => readLook(place.kind, assignment)));
-  const { output, ...result } = await save(ctx, `Changed ${name}`, (doc) =>
-    place.kind === 'tags' ? doc.editTag(id, look) : doc.editCollection(id, look),
-  );
-  return { ...result, output: `${output}: ${Object.entries(look).map(([key, value]) => `${key}=${value}`).join(' ')}` };
+  const edit = (doc: CollectionsDoc) => (place.kind === 'tags' ? doc.editTag(id, look) : doc.editCollection(id, look));
+  return save(ctx, `Changed ${name}`, edit, `: ${Object.entries(look).map(([key, value]) => `${key}=${value}`).join(' ')}`);
 }

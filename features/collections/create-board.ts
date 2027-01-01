@@ -4,7 +4,6 @@ import { changeCollections } from '@thinkix/storage/collections';
 import { toast } from '@thinkix/ui';
 import posthog from 'posthog-js';
 import { loadBoard } from '@/features/templates/load-board';
-import { closePanel } from './store';
 import { growNewBoard, readBox } from './flight';
 import { ONE } from './words';
 
@@ -29,12 +28,8 @@ const moveNewBoard = (id: string, collectionId: string) =>
 
 const run = { isMaking: false };
 
-async function readElements({ file, elements }: Start): Promise<PlaitElement[] | undefined> {
-  return file ? loadBoard(file) : (elements as PlaitElement[] | undefined);
-}
-
 async function make({ start, name, collectionId, sheet, theme }: NewBoardWish): Promise<void> {
-  const elements = await readElements(start).catch(() => null);
+  const elements = start.file ? await loadBoard(start.file).catch(() => null) : (start.elements as PlaitElement[] | undefined);
   if (elements === null) {
     toast.error('This template did not load', { description: 'Check your connection, then try again.' });
     return;
@@ -44,7 +39,6 @@ async function make({ start, name, collectionId, sheet, theme }: NewBoardWish): 
   try {
     const { id } = await useBoardStore.getState().createBoard(name, content);
     if (collectionId) await moveNewBoard(id, collectionId);
-    closePanel();
     growNewBoard({ boardId: id, from, picture: start.picture, isToFit: elements !== undefined });
     posthog.capture('board_created', { board_id: id });
     if (elements) posthog.capture('template_used', { template: start.file ?? 'own', purpose: 'create' });

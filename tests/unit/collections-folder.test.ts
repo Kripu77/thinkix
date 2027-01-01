@@ -175,7 +175,7 @@ it('still renames a board, also one called like a folder', async () => {
   expect(onBoardRename.mock.calls).toEqual([['b6', 'labels'], ['b1', 'Q1 plan']]);
 });
 
-it('does not exist without a source, as on the MCP server', async () => {
+it('does not exist without a source', async () => {
   const { run, onBoardRename } = setUp({ collections: undefined });
   expect((await run('rm collections/Work')).text).toContain('No such element');
   await run('mv Plan collections/Work');

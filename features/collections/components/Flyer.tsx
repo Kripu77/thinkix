@@ -23,7 +23,7 @@ function FlyingPicture({ boardId, from, picture }: { boardId: string; from: Box;
       style={style}
       transition={{ duration: 0.16 }}
     >
-      {picture ? <Picture className="size-full" src={picture} /> : <BoardPicture boardId={boardId} className="size-full" />}
+      {picture ? <Picture className="size-full" src={picture} /> : <BoardPicture boardId={boardId} />}
     </m.div>
   );
 }

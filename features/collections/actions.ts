@@ -1,11 +1,11 @@
 import { useBoardStore } from '@thinkix/storage';
 import { readCollections } from '@thinkix/storage/collections';
-import type { Collection, Tag } from '@thinkix/collections';
+import { COLLECTION_WORDS, type Collection, type Tag } from '@thinkix/collections';
 import { toast } from '@thinkix/ui';
 import posthog from 'posthog-js';
 import { openBoard } from '@/features/sync/open-board';
 import { useSyncStore } from '@/features/sync/sync-store';
-import { change, TOAST_ID } from './change';
+import { change, sayNotSaved, TOAST_ID } from './change';
 import { clearPicked, setLibrary, useLibrary } from './store';
 import { countBoards } from './words';
 
@@ -23,7 +23,7 @@ export async function moveBoards(ids: string[], collectionId?: string): Promise<
   clearPicked();
   if (moving.length === 0) return;
   const nameOf = (id?: string) => collections.find((collection) => collection.id === id)?.name;
-  const from = moving.length > 1 ? 'their collections' : nameOf(collectionOf.get(moving[0]));
+  const from = moving.length > 1 ? `their ${COLLECTION_WORDS.many}` : nameOf(collectionOf.get(moving[0]));
   const words = collectionId ? `Moved ${sayWhich(moving)} to ${nameOf(collectionId)}` : `Took ${sayWhich(moving)} out of ${from}`;
   await change(words, (doc) => doc.moveBoards(moving, collectionId));
 }
@@ -60,13 +60,12 @@ export const deleteTag = ({ id, name }: Tag) => change(`Deleted the tag ${name}`
 export async function renameBoard(id: string, name: string): Promise<void> {
   const { renameBoard: save } = useBoardStore.getState();
   const before = findBoardName(id);
-  const sayFailed = () => toast.error('That was not saved', { id: TOAST_ID, description: 'Free up some space on this device, then try again.', action: undefined });
   try {
     await save(id, name);
     posthog.capture('board_renamed', { board_id: id });
-    toast(`Renamed to ${name}`, { id: TOAST_ID, action: { label: 'Undo', onClick: () => void save(id, before).catch(sayFailed) } });
+    toast(`Renamed to ${name}`, { id: TOAST_ID, action: { label: 'Undo', onClick: () => void save(id, before).catch(sayNotSaved) } });
   } catch {
-    sayFailed();
+    sayNotSaved();
   }
 }
 

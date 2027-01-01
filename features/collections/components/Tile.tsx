@@ -44,7 +44,7 @@ export function Fan({ collectionId, boards, className }: { collectionId: string;
           transition={SOFT}
           variants={LEAVES[places[index]]}
         >
-          {board && (board.updatedAt === undefined ? <FarPicture className="size-full" /> : <BoardPicture boardId={board.id} className="size-full" />)}
+          {board && (board.updatedAt === undefined ? <FarPicture /> : <BoardPicture boardId={board.id} />)}
         </m.span>
       ))}
     </span>
@@ -112,13 +112,11 @@ export function Tile({ collection, collections, boards }: TileProps) {
 }
 
 interface NewTileProps {
-  isFirst: boolean;
   making?: NewCollection;
   collections: Collection[];
-  makingBoards: ListedBoard[];
 }
 
-export function NewTile({ isFirst, making, collections, makingBoards }: NewTileProps) {
+export function NewTile({ making, collections }: NewTileProps) {
   const { setNodeRef, isOver, active } = useDroppable({ id: 'tile:new', data: { target: NEW }, disabled: making !== undefined });
 
   if (making) {
@@ -126,7 +124,7 @@ export function NewTile({ isFirst, making, collections, makingBoards }: NewTileP
       <NewCollectionField collections={collections} making={making}>
         {(look, glyph, field) => (
           <m.div animate="rest" className={cn(TILE, 'shadow-float ring-[1.5px] ring-ring')} initial="rest" style={toTint(look.color)}>
-            <Fan boards={makingBoards} collectionId={NEW} />
+            <Fan boards={making.boardIds.map((id) => ({ id, name: '', updatedAt: 0 }))} collectionId={NEW} />
             <div className={FOOT}>
               {glyph}
               {field}
@@ -145,14 +143,13 @@ export function NewTile({ isFirst, making, collections, makingBoards }: NewTileP
       )}
       data-drop
       data-go
-      data-tile={NEW}
       onClick={() => setLibrary({ making: { place: 'tile', boardIds: [] } })}
       ref={setNodeRef}
       type="button"
     >
       <PlusIcon className="size-5" />
       New {ONE}
-      {isFirst && <small className="text-xs font-normal">Drag boards here to keep them together</small>}
+      {collections.length === 0 && <small className="text-xs font-normal">Drag boards here to keep them together</small>}
     </button>
   );
 }

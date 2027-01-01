@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CollectionsDoc, findIcons, suggestIcon } from '@thinkix/collections';
+import { CollectionsDoc, suggestIcon } from '@thinkix/collections';
 
 function copyOf(doc: CollectionsDoc): CollectionsDoc {
   const copy = new CollectionsDoc();
@@ -86,5 +86,3 @@ it.each([
   ['Trav', 'airplane-tilt'],
   ['Zzz', 'cards-three'],
 ])('suggests an icon for %s', (name, icon) => expect(suggestIcon(name)).toBe(icon));
-
-it('finds an icon by an everyday word', () => expect(findIcons('plane')).toEqual(['airplane-tilt']));

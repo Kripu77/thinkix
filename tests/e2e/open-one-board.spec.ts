@@ -1,27 +1,13 @@
 import { chromium, expect, test, type Page } from '@playwright/test';
-import { drag, elementCount, openBoard, openBoardMenu, pickTool, renameBoard, savedBoards, switchBoard } from './utils';
+import { drag, elementCount, openBoard, openBoardMenu, pickTool, putBoards, renameBoard, savedBoards, switchBoard } from './utils';
 
 async function addBoards(page: Page, count: number) {
   await openBoard(page);
-  await page.evaluate(
-    (total) =>
-      new Promise<void>((resolve) => {
-        const opening = indexedDB.open('thinkix-storage-v2');
-        opening.onsuccess = () => {
-          const writing = opening.result.transaction('boards', 'readwrite');
-          const shape = { id: 'shape', type: 'geometry', shape: 'rectangle', points: [[0, 0], [60, 40]], text: { children: [{ text: '' }] } };
-          for (const number of Array(total).keys()) {
-            const time = Date.now() + number;
-            writing.objectStore('boards').put({ id: `${number}`, name: `Plan ${number}`, elements: [shape], viewport: { zoom: 1 }, createdAt: time, updatedAt: time });
-          }
-          writing.oncomplete = () => {
-            opening.result.close();
-            resolve();
-          };
-        };
-      }),
-    count,
-  );
+  const shape = { id: 'shape', type: 'geometry', shape: 'rectangle', points: [[0, 0], [60, 40]], text: { children: [{ text: '' }] } };
+  const now = Date.now();
+  await putBoards(page, Array.from({ length: count }, (_, index) => (
+    { id: `${index}`, name: `Plan ${index}`, elements: [shape], viewport: { zoom: 1 }, createdAt: now + index, updatedAt: now + index }
+  )));
   await page.reload();
 }
 

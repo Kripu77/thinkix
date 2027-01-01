@@ -93,7 +93,7 @@ export function Card({ board, home, tags, isCurrent, isLifted, problem, layoutId
             layoutId={layoutId}
             transition={GLIDE}
           >
-            {updatedAt === undefined ? <FarPicture className="size-full" /> : <BoardPicture boardId={id} className="size-full" />}
+            {updatedAt === undefined ? <FarPicture /> : <BoardPicture boardId={id} />}
           </m.span>
         </m.span>
         {!isRenaming && words}

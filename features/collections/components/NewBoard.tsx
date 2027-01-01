@@ -16,7 +16,7 @@ import { createNewBoard, type Start } from '../create-board';
 import { findNeighbour } from '../find-neighbour';
 import { useLibrary, type PanelPlace } from '../store';
 import { useSavedCollections } from '../use-boards';
-import { ONE } from '../words';
+import { ONE, TITLE_ONE } from '../words';
 import { Picture } from './BoardPicture';
 import { Glyph } from './Glyph';
 
@@ -32,20 +32,6 @@ const matches = (typed: string) => {
     return words.every((word) => text.includes(word));
   };
 };
-
-function useStarts(version: Version) {
-  const { board } = useBoardState();
-  const theme = getBoardThemeMode(board?.theme);
-  const isProOpen = useIsProOpen();
-  const saved = useOwnTemplates();
-
-  const toStart = (template: Template): Start => {
-    const file = getBoardFile(template, version);
-    return { id: template.id, name: template.name, file, picture: getPictureUrl(file, theme) };
-  };
-  const own = (saved ?? []).map(({ id, name, elements }): Start => ({ id, name, elements }));
-  return { toStart, own, hasOwn: isProOpen, theme: board?.theme };
-}
 
 interface StartButtonProps {
   start: Start;
@@ -124,7 +110,7 @@ function Homes({ homeId, onPick }: HomesProps) {
     </button>
   );
   return (
-    <div aria-label="Collection" className="absolute inset-0 overflow-y-auto bg-popover [scrollbar-width:thin]" onKeyDown={walk} role="listbox" {...glow.listProps}>
+    <div aria-label={TITLE_ONE} className="absolute inset-0 overflow-y-auto bg-popover [scrollbar-width:thin]" onKeyDown={walk} role="listbox" {...glow.listProps}>
       {renderHome(undefined, `No ${ONE}`, <span className="grid size-6.5 place-items-center rounded-md bg-highlight text-muted-foreground"><XIcon /></span>)}
       {collections.map((collection) => renderHome(collection.id, collection.name, <Glyph {...collection} />))}
     </div>
@@ -143,17 +129,23 @@ export function NewBoard({ collectionId, ...place }: PanelPlace & { collectionId
   const [showsAll, setShowsAll] = useState(false);
   const [showsHomes, setShowsHomes] = useState(false);
   const [chosenId, setChosenId] = useState(BLANK.id);
-  const { toStart, own, hasOwn, theme } = useStarts(version);
+  const theme = useBoardState().board?.theme;
+  const hasOwn = useIsProOpen();
+  const own: Start[] = useOwnTemplates() ?? [];
   const glowId = useId();
   const startsRef = useRef<HTMLDivElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const homeRef = useRef<HTMLButtonElement>(null);
 
+  const toStart = (template: Template): Start => {
+    const file = getBoardFile(template, version);
+    return { id: template.id, name: template.name, file, picture: getPictureUrl(file, getBoardThemeMode(theme)) };
+  };
   const found = TEMPLATES.filter(matches(typed));
   const groups = [...new Set(found.map(({ group }) => group))];
   const foundOwn = own.filter((start) => start.name.toLowerCase().includes(typed.toLowerCase()));
   const first = FIRST_IDS.map((id) => TEMPLATES.find((template) => template.id === id)!);
-  const starts = showsAll ? [...groups.flatMap((group) => found.filter((template) => template.group === group)).map(toStart), ...(hasOwn ? foundOwn : [])] : [BLANK, ...first.map(toStart)];
+  const starts = showsAll ? [...found.map(toStart), ...(hasOwn ? foundOwn : [])] : [BLANK, ...first.map(toStart)];
   const chosen = starts.find(({ id }) => id === chosenId) ?? starts[0];
 
   useLayoutEffect(() => {

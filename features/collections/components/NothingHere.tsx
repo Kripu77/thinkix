@@ -1,9 +1,8 @@
 import type { Collection } from '@thinkix/collections';
 import * as m from 'motion/react-m';
-import { Button } from '@thinkix/ui';
-import { usesTouch } from '@thinkix/ui';
+import { Button, usesTouch } from '@thinkix/ui';
 import { clearSearch, openPanel, useLibrary } from '../store';
-import { TITLE_ONE } from '../words';
+import { ONE, TITLE_ONE } from '../words';
 import { toTint } from './Glyph';
 import { Fan } from './Tile';
 
@@ -17,7 +16,7 @@ export function NothingHere({ collection }: { collection?: Collection }) {
     return (
       <div className={SHELL}>
         <b className="text-base font-semibold text-foreground">{query ? `Nothing found for “${query}”` : 'No board has all of these tags'}</b>
-        {query ? 'Try a board, a collection or a tag.' : 'Take one off to see more.'}
+        {query ? `Try a board, a ${ONE} or a tag.` : 'Take one off to see more.'}
         <Button className="mt-3.5" onClick={clearSearch}>Show all</Button>
       </div>
     );

@@ -4,6 +4,8 @@ import { toast } from '@thinkix/ui';
 
 export const TOAST_ID = 'collections';
 const TOAST_MS = 7000;
+export const sayNotSaved = () =>
+  toast.error('That was not saved', { id: TOAST_ID, description: 'Free up some space on this device, then try again.', action: undefined });
 const last: { group?: string } = {};
 
 export const undoLast = async () => {
@@ -19,7 +21,6 @@ export async function change<Result>(words: string, apply: (doc: CollectionsDoc)
     toast(isOneOfMany ? 'Organised your boards' : words, { id: TOAST_ID, duration: TOAST_MS, description: undefined, action: { label: 'Undo', onClick: undoLast } });
     return result;
   } catch {
-    toast.error('That was not saved', { id: TOAST_ID, description: 'Free up some space on this device, then try again.' });
-    return undefined;
+    sayNotSaved();
   }
 }
