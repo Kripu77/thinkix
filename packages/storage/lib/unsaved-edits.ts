@@ -11,13 +11,24 @@ interface UnsavedEdit extends Pick<Board, 'id' | 'viewport' | 'theme' | 'updated
 const db = new Dexie('thinkix-unsaved-edits') as Dexie & { edits: Table<UnsavedEdit, string> };
 db.version(1).stores({ edits: 'id' });
 
+const leaving: { connection?: IDBDatabase } = {};
+
+// Dexie closes its own connections before a page that can come back is hidden.
+db.on('ready', () => {
+  if (leaving.connection) return;
+  const opening = indexedDB.open(db.name);
+  opening.onsuccess = () => {
+    leaving.connection = opening.result;
+    opening.result.onversionchange = () => opening.result.close();
+  };
+});
+
 export const readUnsavedEdits = () => db.edits.toArray();
 export const forgetUnsavedEdit = (boardId: string) => db.edits.delete(boardId);
 
 // Dexie commits too late for a page that is closing.
 export function keepUnsavedEdit(edit: UnsavedEdit): void {
-  if (!db.isOpen()) return;
-  const writing = db.backendDB().transaction('edits', 'readwrite');
-  writing.objectStore('edits').put(edit);
-  writing.commit();
+  const writing = leaving.connection?.transaction('edits', 'readwrite');
+  writing?.objectStore('edits').put(edit);
+  writing?.commit();
 }

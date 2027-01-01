@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { PlaitOperation, type PlaitBoard } from '@plait/core';
 import { isSameElement, useOptionalSyncBus, type BoardElement } from '@thinkix/collaboration';
-import { keepUnsavedEdit, useBoardStore } from '@thinkix/storage';
+import { keepUnsavedEdit, saveUnsavedEdits, useBoardStore } from '@thinkix/storage';
 import { getHeldCamera } from '@/features/board/utils/camera';
 import { askToKeepBoards } from '../ask-to-keep-boards';
 
@@ -102,6 +102,12 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
       if (document.visibilityState === 'hidden') flushWhenLeaving();
     };
 
+    const settleAfterReturn = async ({ persisted }: PageTransitionEvent) => {
+      if (!persisted) return;
+      await saveUnsavedEdits();
+      await useBoardStore.getState().refreshBoards();
+    };
+
     const scheduleSave = (isOnlyView = false) => {
       hasNewContent ||= !isOnlyView;
       if (!isOnlyView) Object.assign(lastEdit, { at: Date.now(), hasFailed: false });
@@ -117,6 +123,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
     });
     document.addEventListener('visibilitychange', flushWhenHidden);
     window.addEventListener('pagehide', keepBeforeClosing);
+    window.addEventListener('pageshow', settleAfterReturn);
     useBoardStore.setState({ saveOpenCanvas: flush });
 
     return () => {
@@ -124,6 +131,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
       stopRemote?.();
       document.removeEventListener('visibilitychange', flushWhenHidden);
       window.removeEventListener('pagehide', keepBeforeClosing);
+      window.removeEventListener('pageshow', settleAfterReturn);
       useBoardStore.setState({ saveOpenCanvas: undefined });
       void flush();
     };

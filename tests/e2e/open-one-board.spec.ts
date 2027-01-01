@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { chromium, expect, test, type Page } from '@playwright/test';
 import { drag, elementCount, openBoard, pickTool, savedBoards } from './utils';
 
 async function addBoards(page: Page, count: number) {
@@ -162,4 +162,27 @@ test('a shared link waits for an unsaved change and says so', async ({ page }) =
   await expect(page.getByText('Your last change is not saved yet')).toBeVisible();
   await expect(page).toHaveURL(/\/$/);
   expect(await elementCount(page)).toBe(1);
+});
+
+test('a shape drawn just before following a link is there next time, once', async ({ baseURL }) => {
+  // The headless shell never keeps a page for the Back button.
+  const browser = await chromium.launch({ channel: 'chromium', ignoreDefaultArgs: ['--disable-back-forward-cache'] });
+  const context = await browser.newContext({ baseURL });
+  const page = await context.newPage();
+  await openBoard(page);
+  await drawBox(page, 300);
+  await page.evaluate(() => location.assign('/pricing'));
+  await page.waitForURL('**/pricing');
+
+  const other = await context.newPage();
+  await openBoard(other);
+  await expect.poll(() => elementCount(other)).toBe(1);
+  await other.close();
+
+  await page.goBack();
+  await drawBox(page, 500);
+  await expect.poll(() => countShapes(page, 'My Board')).toBe(2);
+  await page.reload();
+  await expect.poll(async () => (await savedBoards(page)).map(({ elements }) => elements.length)).toEqual([2]);
+  await browser.close();
 });
