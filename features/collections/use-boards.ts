@@ -4,6 +4,7 @@ import { NO_COLLECTIONS, type Collection, type CollectionsState } from '@thinkix
 import { usePages, type Page } from '@thinkix/ui/lib/use-pages';
 import { useSyncStore } from '@/features/sync/sync-store';
 import { useSyncing } from '@/features/sync/use-syncing';
+import { describeProblem } from '@/features/sync/words';
 import { useLibrary } from './store';
 
 const PAGE_SIZE = 24;
@@ -36,6 +37,14 @@ export function useCloudBoards(): ListedBoard[] {
   const { isOn } = useSyncing();
   const cloudBoards = useSyncStore((state) => state.cloudBoards);
   return isOn ? cloudBoards : NO_BOARDS;
+}
+
+export function useFindProblem() {
+  const { isOn, marks } = useSyncing();
+  return ({ id, name }: ListedBoard) => {
+    const problem = isOn ? marks.find(({ boardId }) => boardId === id)?.problem : undefined;
+    return problem && describeProblem(problem, name);
+  };
 }
 
 export function useShownBoards(state: CollectionsState) {

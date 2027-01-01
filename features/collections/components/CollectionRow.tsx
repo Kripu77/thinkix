@@ -6,7 +6,7 @@ import { cn } from '@thinkix/ui';
 import { useGlow } from '@thinkix/ui/components/ui/glow';
 import { setLibrary, showView, useLibrary } from '../store';
 import type { ListedBoard } from '../use-boards';
-import { ONE } from '../words';
+import { ONE, TITLE } from '../words';
 import { BareGlyph, toTint } from './Glyph';
 import { NewCollectionField } from './NewCollection';
 
@@ -75,7 +75,7 @@ export function CollectionRow({ collections, boardsIn, isShown, isDragging }: Co
 
   return (
     <nav
-      aria-label="Collections"
+      aria-label={TITLE}
       className={cn(
         'absolute inset-x-0 top-0 z-20 flex gap-1 overflow-x-auto bg-linear-to-b from-(--page) from-[calc(100%-0.5rem)] to-transparent px-6 pt-1 pb-2.5 transition-[opacity,translate,visibility] duration-150 [scrollbar-width:none] compact:px-4',
         !isShown && 'invisible -translate-y-2 opacity-0',

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { MAX_NAME_LENGTH } from '@thinkix/collections';
-import { cn } from '@thinkix/ui';
-import { usesTouch } from '@thinkix/ui';
+import { cn, usesTouch } from '@thinkix/ui';
 
 interface TypingProps {
   label: string;

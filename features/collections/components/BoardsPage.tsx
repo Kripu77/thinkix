@@ -7,12 +7,10 @@ import { useBoardStore } from '@thinkix/storage';
 import type { Collection, Tag } from '@thinkix/collections';
 import { cn, useIsCompact } from '@thinkix/ui';
 import { LongList, type LongListHandle } from '@thinkix/ui/components/ui/long-list';
-import { useSyncing } from '@/features/sync/use-syncing';
-import { describeProblem } from '@/features/sync/words';
 import { moveBoards, tagBoards } from '../actions';
 import { findShot, landOnCard, share } from '../flight';
 import { setLibrary, togglePicked, useLibrary } from '../store';
-import { useBoardsByCollection, useCollectionPages, useSavedCollections, useShownBoards, type ListedBoard } from '../use-boards';
+import { useFindProblem, useBoardsByCollection, useCollectionPages, useSavedCollections, useShownBoards, type ListedBoard } from '../use-boards';
 import { usePageKeys } from '../use-page-keys';
 import { useMarquee } from '../use-marquee';
 import { countBoards, TITLE } from '../words';
@@ -51,7 +49,7 @@ export function BoardsPage() {
   const collectionPages = useCollectionPages(state);
   const boardsIn = useBoardsByCollection(state);
   const currentBoard = useBoardStore((store) => store.currentBoard);
-  const { isOn, marks } = useSyncing();
+  const findProblem = useFindProblem();
   const isCompact = useIsCompact();
 
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -169,7 +167,7 @@ export function BoardsPage() {
   return (
     <m.section
       aria-label="Boards"
-      className="absolute inset-0 z-60 flex flex-col bg-(--page) text-sm select-none [--page:var(--muted)] dark:[--page:var(--background)]"
+      className="absolute inset-0 z-60 flex flex-col bg-(--page) text-sm select-none soft-buttons [--page:var(--muted)] dark:[--page:var(--background)]"
       data-library-page
       inert={flight?.isToBoard}
       role="dialog"
@@ -221,7 +219,6 @@ export function BoardsPage() {
                 scrollRef={bodyRef}
               >
                 {(board) => {
-                  const mark = isOn ? marks.find((entry) => entry.boardId === board.id) : undefined;
                   return (
                     <Card
                       board={board}
@@ -230,7 +227,7 @@ export function BoardsPage() {
                       isLifted={isDragging && lifted.ids.includes(board.id)}
                       layoutId={collection && fanIds.has(board.id) ? toLeafId(collection.id, board.id) : undefined}
                       onPick={pick}
-                      problem={mark?.problem && describeProblem(mark.problem, board.name)}
+                      problem={findProblem(board)}
                       tags={(tagsOf.get(board.id) ?? []).map((id) => byId.get(id)!)}
                     />
                   );

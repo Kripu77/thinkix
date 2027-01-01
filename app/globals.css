@@ -265,6 +265,12 @@
   transition-timing-function: var(--ease-soft);
 }
 
+@utility soft-buttons {
+  & [data-slot='button']:not(:active) {
+    @apply hover-soft;
+  }
+}
+
 @utility motion-popup {
   @apply animate-in fade-in-0 zoom-in-95 duration-150 ease-settle;
   transform-origin: var(--radix-popper-transform-origin, center);

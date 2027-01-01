@@ -5,7 +5,7 @@ import { COMMAND_KEYS } from '@/shared/constants';
 import { switchTo } from '../actions';
 import { openLibrary } from '../flight';
 import { closePanel, openPanel, type PanelPlace } from '../store';
-import { useCloudBoards, useSavedCollections } from '../use-boards';
+import { useCloudBoards, useFindProblem, useSavedCollections } from '../use-boards';
 import { BareGlyph } from './Glyph';
 
 const RECENT_COUNT = 6;
@@ -14,6 +14,7 @@ export function BoardsMenu(place: PanelPlace) {
   const { boards, currentBoard } = useBoardStore();
   const cloudBoards = useCloudBoards();
   const { collections, collectionOf } = useSavedCollections();
+  const findProblem = useFindProblem();
 
   const newest = [...boards].sort((a, b) => b.updatedAt - a.updatedAt);
   const recent = newest.slice(0, RECENT_COUNT);
@@ -24,9 +25,15 @@ export function BoardsMenu(place: PanelPlace) {
     <PanelMenu className="w-66" label="Boards" {...place}>
       {recent.map((board) => {
         const home = collections.find(({ id }) => id === collectionOf.get(board.id));
+        const problem = findProblem(board);
         return (
           <PanelMenuItem
-            end={board === current && <CheckIcon aria-label="Open now" />}
+            end={
+              <>
+                {problem && <span className="text-xs text-muted-foreground" title={problem}>Not synced</span>}
+                {board === current && <CheckIcon aria-label="Open now" />}
+              </>
+            }
             icon={home ? <BareGlyph {...home} /> : <span className="w-4 shrink-0" />}
             itemKey={board.id}
             key={board.id}
