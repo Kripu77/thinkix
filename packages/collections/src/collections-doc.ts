@@ -47,6 +47,8 @@ export class CollectionsDoc {
     captureTimeout: 0,
   });
 
+  private group?: string;
+
   receive(update: Uint8Array): void {
     Y.applyUpdate(this.ydoc, update);
   }
@@ -55,11 +57,18 @@ export class CollectionsDoc {
     return Y.encodeStateAsUpdate(this.ydoc);
   }
 
-  change<Result>(apply: () => Result): Result {
-    return this.ydoc.transact(apply, LOCAL);
+  change<Result>(apply: () => Result, group?: string): Result {
+    const { undoStack } = this.undoManager;
+    const count = undoStack.length;
+    this.undoManager.captureTimeout = group && group === this.group ? Infinity : 0;
+    const result = this.write(apply);
+    this.undoManager.captureTimeout = 0;
+    if (undoStack.length > count) this.group = group;
+    return result;
   }
 
   undo(): boolean {
+    this.group = undefined;
     return this.undoManager.undo() !== null;
   }
 
@@ -105,15 +114,15 @@ export class CollectionsDoc {
   }
 
   removeCollection(id: string): void {
-    this.change(() => this.collections.delete(id));
+    this.write(() => this.collections.delete(id));
   }
 
   removeTag(id: string): void {
-    this.change(() => this.tags.delete(id));
+    this.write(() => this.tags.delete(id));
   }
 
   moveBoards(boardIds: string[], collectionId?: string): void {
-    this.change(() => {
+    this.write(() => {
       for (const boardId of boardIds) {
         if (!collectionId) this.places.delete(boardId);
         else if (this.places.get(boardId) !== collectionId) this.places.set(boardId, collectionId);
@@ -122,7 +131,7 @@ export class CollectionsDoc {
   }
 
   tagBoards(boardIds: string[], tagId: string, isOn: boolean): void {
-    this.change(() => {
+    this.write(() => {
       for (const pair of boardIds.map((boardId) => toPair(boardId, tagId))) {
         if (!isOn) this.boardTags.delete(pair);
         else if (!this.boardTags.has(pair)) this.boardTags.set(pair, true);
@@ -130,14 +139,18 @@ export class CollectionsDoc {
     });
   }
 
+  private write<Result>(apply: () => Result): Result {
+    return this.ydoc.transact(apply, LOCAL);
+  }
+
   private add(entries: Y.Map<Entry>, values: Partial<Collection>): string {
     const id = crypto.randomUUID();
-    this.change(() => entries.set(id, new Y.Map(Object.entries(values))));
+    this.write(() => entries.set(id, new Y.Map(Object.entries(values))));
     return id;
   }
 
   private edit(entry: Entry | undefined, { name, ...look }: Partial<Collection>): void {
     const changes = Object.entries({ ...look, ...(name && { name: toName(name) }) });
-    this.change(() => changes.forEach(([key, value]) => entry?.set(key, value)));
+    this.write(() => changes.forEach(([key, value]) => entry?.set(key, value)));
   }
 }

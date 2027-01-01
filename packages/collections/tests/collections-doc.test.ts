@@ -34,6 +34,21 @@ describe('CollectionsDoc', () => {
     expect(tagsOf).toEqual(new Map([['rome', [client]]]));
   });
 
+  it('takes back everything one reply changed together, and nothing before it', () => {
+    const doc = new CollectionsDoc();
+    const travel = doc.addCollection({ name: 'Travel' });
+    doc.change(() => doc.moveBoards(['rome']), 'reply');
+    doc.change(() => doc.addTag({ name: 'client' }), 'reply');
+    doc.change(() => doc.moveBoards(['rome'], travel), 'reply');
+    doc.undo();
+    expect(doc.read()).toMatchObject({ collections: [{ name: 'Travel' }], tags: [], collectionOf: new Map() });
+    doc.change(() => doc.addTag({ name: 'draft' }), 'reply');
+    doc.undo();
+    expect(doc.read().collections).toHaveLength(1);
+    doc.undo();
+    expect(doc.read().collections).toHaveLength(0);
+  });
+
   it('takes back one change at a time, and leaves what another device did', () => {
     const phone = new CollectionsDoc();
     const travel = phone.addCollection({ name: 'Travel' });
