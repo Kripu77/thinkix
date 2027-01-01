@@ -153,7 +153,6 @@ test('adds a template beside the work with one undo, and makes a new board witho
   await expect(page.getByTestId('board-switcher')).toHaveText('Team retro');
   await expect.poll(() => elementCount(page)).toBe(46);
   await expectWholeBoardInView(page);
-  await page.mouse.click(100, 400);
   await page.keyboard.press(`${MOD}+a`);
   const mainBar = (await page.getByTestId('board-toolbar').boundingBox())!;
   const barTop = async () => (await page.getByTestId('selection-toolbar').boundingBox())?.y;

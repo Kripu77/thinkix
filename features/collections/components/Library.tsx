@@ -15,11 +15,13 @@ import { Panels } from './Panels';
 
 function useQuietBoard(isOpen: boolean): void {
   const { board } = useBoardState();
+  const isArriving = useLibrary(({ flight }) => flight?.isToBoard);
   useEffect(() => {
-    if (!isOpen || !board || !PlaitBoard.isFocus(board)) return;
+    if (!board) return;
+    if (!isOpen) return void (isArriving && focusBoard(board));
     blurBoard(board);
     return () => focusBoard(board);
-  }, [board, isOpen]);
+  }, [board, isArriving, isOpen]);
 }
 
 function useFittedNewBoard(): void {
