@@ -39,6 +39,7 @@
       "thinkix-dsl": ["./packages/thinkix-dsl/src"],
       "@thinkix/board-tools/*": ["./packages/board-tools/src/*"],
       "@thinkix/plait-utils": ["./packages/plait-utils/lib"],
+      "@thinkix/collections": ["./packages/collections/src"],
       "@thinkix/storage": ["./packages/storage/lib"],
       "@thinkix/shared": ["./packages/shared/src"],
       "@thinkix/file-utils": ["./packages/file-utils/src"],
