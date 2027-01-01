@@ -67,7 +67,6 @@ function getSketchOptions({ stroke, strokeWidth = 2, strokeLineDash }: Partial<O
   const isBroken = Boolean(strokeLineDash?.length);
   return {
     roughness: currentDrawingElement ? getRoughness(currentDrawingElement) : ROUGHNESS,
-    bowing: 0,
     curveFitting: 1,
     preserveVertices: true,
     disableMultiStroke: isBroken,
