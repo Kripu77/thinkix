@@ -13,6 +13,8 @@ export const COMMAND_KEYS = {
   comments: 'shift+C',
   cursors: 'shift+V',
   boards: 'B',
+  switchBoard: 'shift+B',
+  newBoard: 'alt+N',
   templates: 'G',
   shapes: 'S',
   frames: 'shift+F',
