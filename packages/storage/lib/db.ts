@@ -81,6 +81,7 @@ export interface SyncDocDto {
 }
 
 export const CHAT_SUMMARY_INDEX = '[updatedAt+title+id+boardId]';
+export const BOARD_LIST_INDEX = '[updatedAt+id+name+createdAt]';
 
 export class ThinkixDB extends Dexie {
   boards!: Table<BoardDto, string>;
@@ -101,6 +102,7 @@ export class ThinkixDB extends Dexie {
     this.version(3).stores({ comments: 'id, boardId, roomId, threadId' });
     this.version(4).stores({ templates: 'id, updatedAt' });
     this.version(5).stores({ syncMarks: 'boardId, accountId', syncDocs: 'boardId' });
+    this.version(6).stores({ boards: `id, name, updatedAt, ownerId, ${BOARD_LIST_INDEX}` });
   }
 }
 

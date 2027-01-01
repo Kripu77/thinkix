@@ -201,7 +201,6 @@ describe('BoardSwitcher', () => {
   const boards = ['Alpha', 'Beta'].map((name) => ({
     id: name,
     name,
-    elementCount: 0,
     createdAt: 0,
     updatedAt: 0,
   }));

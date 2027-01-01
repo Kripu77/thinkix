@@ -3,30 +3,25 @@
 import { create } from 'zustand';
 import { ThemeColorMode, type PlaitElement, type PlaitTheme } from '@plait/core';
 import {
+  addBoardIfNone,
   createEmptyBoard,
   createFreeName,
   deleteRoomDatabases,
   detachRooms,
   findRooms,
   getRoomDatabaseName,
+  listBoards,
   rememberDeletedRooms,
   removeBoardRows,
   roomKey,
   type Board,
+  type BoardMetadata,
 } from './board-rows';
 import { db, type BoardDto } from './db';
 import { markSaved, readSyncAccount, recordSave } from './synced-boards';
 
 export { getRoomDatabaseName };
-export type { Board };
-
-export interface BoardMetadata {
-  id: string;
-  name: string;
-  elementCount: number;
-  createdAt: number;
-  updatedAt: number;
-}
+export type { Board, BoardMetadata };
 
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
@@ -104,13 +99,9 @@ export async function loadBoards(): Promise<Board[]> {
   return (await db.boards.toArray()).map(mapBoardDtoToBoard);
 }
 
-function toBoardMetadata({ id, name, elements, createdAt, updatedAt }: BoardDto): BoardMetadata {
-  return { id, name, elementCount: elements.length, createdAt, updatedAt };
-}
-
-const addToList = (boards: BoardMetadata[], added: BoardDto) => [
-  ...boards.filter(({ id }) => id !== added.id),
-  toBoardMetadata(added),
+const addToList = (boards: BoardMetadata[], { id, name, createdAt, updatedAt }: BoardDto) => [
+  ...boards.filter((board) => board.id !== id),
+  { id, name, createdAt, updatedAt },
 ];
 
 function applyBoardChanges(
@@ -118,18 +109,11 @@ function applyBoardChanges(
   id: string,
   changes: Partial<Board>,
 ): Pick<BoardState, 'boards' | 'currentBoard'> {
-  const { name, elements, updatedAt } = changes;
   return {
-    boards: boards.map((board) =>
-      board.id === id
-        ? {
-            ...board,
-            name: name ?? board.name,
-            elementCount: elements?.length ?? board.elementCount,
-            updatedAt: updatedAt ?? board.updatedAt,
-          }
-        : board,
-    ),
+    boards: boards.map((board) => {
+      const { name = board.name, updatedAt = board.updatedAt } = changes;
+      return board.id === id ? { ...board, name, updatedAt } : board;
+    }),
     currentBoard: currentBoard?.id === id ? { ...currentBoard, ...changes } : currentBoard,
   };
 }
@@ -144,23 +128,17 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   initialize: async () => {
     try {
       const { boards, activeBoard } = await db.transaction('rw', db.boards, db.metadata, async () => {
-        const storedBoards = await db.boards.toArray();
-        if (storedBoards.length === 0) {
-          const firstBoard = createEmptyBoard('My Board');
-          await db.boards.add(firstBoard);
-          storedBoards.push(firstBoard);
-        }
-
-        const activeId = (await db.metadata.get('activeBoardId'))?.value;
-        const active = storedBoards.find(({ id }) => id === activeId) ?? storedBoards[0];
+        await addBoardIfNone();
+        const activeId = (await db.metadata.get('activeBoardId'))?.value ?? '';
+        const active = (await db.boards.get(activeId)) ?? (await db.boards.toCollection().first())!;
         if (active.id !== activeId) {
           await db.metadata.put({ key: 'activeBoardId', value: active.id });
         }
-        return { boards: storedBoards, activeBoard: active };
+        return { boards: await listBoards(), activeBoard: active };
       });
 
       set({
-        boards: boards.map(toBoardMetadata),
+        boards,
         currentBoard: mapBoardDtoToBoard(activeBoard),
         isLoading: false,
       });
@@ -278,7 +256,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   },
 
   refreshBoards: async () => {
-    const boards = (await db.boards.toArray()).map(toBoardMetadata);
+    const boards = await listBoards();
     set(({ boards: before, currentBoard }) => {
       const open = before.find(({ id }) => id === currentBoard?.id);
       const found = boards.find(({ id }) => id === open?.id);

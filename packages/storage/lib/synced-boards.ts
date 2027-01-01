@@ -4,7 +4,16 @@ import { ThemeColorMode, type PlaitElement, type PlaitTheme } from '@plait/core'
 import { BoardDoc, isSameElement } from '@thinkix/collaboration/board-doc';
 import { liveQuery } from 'dexie';
 import { useLiveQuery } from 'dexie-react-hooks';
-import { addSecondCopy, deleteRoomDatabases, detachRooms, rememberDeletedRooms, removeBoardRows, roomKey, ROOM_KEY_PREFIX } from './board-rows';
+import {
+  addSecondCopy,
+  deleteRoomDatabases,
+  detachRooms,
+  readFromIndex,
+  rememberDeletedRooms,
+  removeBoardRows,
+  roomKey,
+  ROOM_KEY_PREFIX,
+} from './board-rows';
 import { db, type BoardDto, type SyncMarkDto, type SyncProblem } from './db';
 
 export type SyncMark = SyncMarkDto;
@@ -123,11 +132,7 @@ export function watchSyncedDoc(boardId: string, onChange: (doc: Uint8Array) => v
   return () => changes.unsubscribe();
 }
 
-async function readBoardNames(): Promise<Map<string, string>> {
-  const byName = db.boards.orderBy('name');
-  const [ids, names] = await Promise.all([byName.primaryKeys(), byName.keys()]);
-  return new Map(ids.map((id, index) => [id, names[index] as string]));
-}
+const readBoardNames = () => readFromIndex('name');
 
 export function watchBoardNames(onChange: (names: Map<string, string>) => void): () => void {
   const changes = liveQuery(readBoardNames).subscribe({
@@ -195,17 +200,17 @@ export const useSyncDocId = (boardId?: string) =>
   useLiveQuery(async () => (boardId ? (await db.syncMarks.get(boardId).catch(() => undefined))?.docId : undefined), [boardId]);
 
 export async function listUnsyncedBoards(accountId: string): Promise<BoardDto[]> {
-  const [ids, marked, metadata] = await Promise.all([
+  const [ids, owners, marked, metadata] = await Promise.all([
     db.boards.toCollection().primaryKeys(),
+    readFromIndex('ownerId'),
     db.syncMarks.toCollection().primaryKeys(),
     db.metadata.toArray(),
   ]);
   const joined = metadata.filter(({ key, isJoined, isDetached }) => key.startsWith(ROOM_KEY_PREFIX) && isJoined && !isDetached);
   const skipped = new Set([...marked, ...joined.map(({ value }) => value)]);
-  const rows = await db.boards.bulkGet(ids.filter((id) => !skipped.has(id)));
-  return rows
-    .filter((row) => row !== undefined)
-    .filter(({ elements, isLocalOnly, ownerId = accountId }) => elements.length > 0 && !isLocalOnly && ownerId === accountId);
+  const isOwn = (id: string) => (owners.get(id) ?? accountId) === accountId;
+  const rows = await db.boards.bulkGet(ids.filter((id) => !skipped.has(id) && isOwn(id)));
+  return rows.filter((row) => row !== undefined).filter(({ elements, isLocalOnly }) => elements.length > 0 && !isLocalOnly);
 }
 
 export const createSyncedDoc = (accountId: string, boardId: string) =>
