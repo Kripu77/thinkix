@@ -48,6 +48,7 @@ const PresentButton = dynamic(() => import('@/features/present').then((mod) => m
 const LinkCard = dynamic(() => import('@/features/links/LinkCard').then((mod) => mod.LinkCard), { ssr: false });
 const VideoPlayer = dynamic(() => import('@/features/videos/VideoPlayer').then((mod) => mod.VideoPlayer), { ssr: false });
 const PresentMode = dynamic(() => import('@/features/present').then((mod) => mod.PresentMode), { ssr: false });
+const PictureMaker = dynamic(() => import('@/features/pictures/PictureMaker').then((mod) => mod.PictureMaker), { ssr: false });
 const AgentPane = dynamic(() => import('@/features/agent').then((mod) => mod.AgentPane), { ssr: false });
 
 interface BoardLayoutProps {
@@ -166,6 +167,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
         />
       </div>
       {currentBoard && <AgentsDialog onShare={onShare} roomId={roomId} />}
+      {currentBoard && <PictureMaker />}
       <Toaster />
     </div>
   );
