@@ -66,5 +66,7 @@ export function withLink(text: SlateElement, link: Link | null, newWords?: strin
   return { ...text, children: [icon, ...words] };
 }
 
+export const createLinkText = (url: string) => withLink({ children: [{ text: getSiteName(url) }] } as SlateElement, { url });
+
 export const setLink = (board: PlaitBoard, element: PlaitElement, link: Link | null, newWords?: string): void =>
   applyTextChange(board, [element], (text) => withLink(text, link, newWords));

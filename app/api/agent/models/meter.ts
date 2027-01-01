@@ -23,11 +23,22 @@ type StreamPart = Awaited<ReturnType<WrapStream>>['stream'] extends ReadableStre
 
 const REFUSED: CallUsage[] = [{ kind: 'model', tokens: NO_TOKENS }];
 
-const findImages = (prompt: Parameters<WrapStream>[0]['params']['prompt']) =>
+type Message = Parameters<WrapStream>[0]['params']['prompt'][number];
+
+function listContent(message: Message) {
+  if (message.role === 'user') return message.content;
+  if (message.role !== 'tool') return [];
+  return message.content.flatMap((part) =>
+    part.type === 'tool-result' && part.output.type === 'content' ? part.output.value : [],
+  );
+}
+
+const findImages = (prompt: Message[]) =>
   prompt
-    .flatMap((message) => (message.role === 'tool' ? message.content : []))
-    .flatMap((part) => (part.type === 'tool-result' && part.output.type === 'content' ? part.output.value : []))
-    .flatMap((item) => (item.type === 'file' && item.data.type === 'data' ? item.data.data : []));
+    .flatMap<ReturnType<typeof listContent>[number]>(listContent)
+    .flatMap((part) =>
+      part.type === 'file' && part.mediaType.startsWith('image') && part.data.type === 'data' ? part.data.data : [],
+    );
 
 export function createMeter(model: AgentModel, onStep: OnStep) {
   const steps: ('model' | 'search')[] = [];

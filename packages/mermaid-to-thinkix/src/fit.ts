@@ -1,7 +1,6 @@
 import { createBoard, type RectangleClient } from '@plait/core';
 import { BasicShapes, FlowchartSymbols, getCustomTextRectangle, type GeometryShapes } from '@plait/draw';
-import { shape } from './elements';
-import type { Label } from './measure';
+import { shape, type Label } from '@thinkix/board-tools/elements/builders';
 
 export const TEXT_MARGIN = 12;
 const GROWTH = 1.04;

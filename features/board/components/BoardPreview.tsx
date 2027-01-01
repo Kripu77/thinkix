@@ -6,6 +6,7 @@ import { BoardTransforms, PlaitBoard, type PlaitElement, type PlaitPlugin, type 
 import { withGroup, withText } from '@plait/common';
 import { withDraw } from '@plait/draw';
 import { withMind } from '@plait/mind';
+import { cn } from '@thinkix/ui';
 import { ReleaseElements } from './ReleaseElements';
 import { addImageRenderer } from '@/features/board/plugins/add-image-renderer';
 import { addTextRenderer } from '@/features/board/plugins/add-text-renderer';
@@ -49,13 +50,14 @@ function FitToFrame({ ref }: { ref?: Ref<PlaitBoard> }) {
 interface BoardPreviewProps {
   elements: PlaitElement[];
   theme?: PlaitTheme;
+  isInPage?: boolean;
   ref?: Ref<PlaitBoard>;
 }
 
-export function BoardPreview({ elements, theme, ref }: BoardPreviewProps) {
+export function BoardPreview({ elements, theme, isInPage, ref }: BoardPreviewProps) {
   return (
     <Wrapper key={theme?.themeColorMode} value={elements} options={OPTIONS} plugins={PLUGINS} theme={theme}>
-      <Board className="h-full w-full [&_.frame-name]:hidden" />
+      <Board className={cn('h-full w-full [&_.frame-name]:hidden', isInPage && '[&:not(.focused)_.viewport-container]:overflow-hidden!')} />
       <div className="absolute bottom-3 left-3">
         <ZoomToolbar />
       </div>

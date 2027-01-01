@@ -4,6 +4,7 @@ import {
   APICallError,
   convertToModelMessages,
   createUIMessageStreamResponse,
+  isFileUIPart,
   isReasoningUIPart,
   isStaticToolUIPart,
   isStepCount,
@@ -22,6 +23,7 @@ import {
 import { after } from 'next/server';
 import { z } from 'zod';
 import { USAGE_HEADER, toolSchemas, type AskOutput } from '@thinkix/ai';
+import { attachmentSchema, MAX_FILES, MAX_REQUEST_BYTES, pictureSchema } from '@thinkix/ai/attachments';
 import { SYSTEM_PROMPT, boardContextSchema, describePerson, formatBoardContext } from '@thinkix/ai/prompts';
 import { webSearch } from '@thinkix/ai/tools';
 import { openRequest, type OpenRequest, type Person } from '../allowance';
@@ -36,7 +38,6 @@ import { recordReply } from './reply-store';
 import { readStatus, toUsage } from './usage';
 import { addToDailyTotals, isUsageLimitReady, refuseTooMany } from './usage-limit';
 
-const MAX_BODY_BYTES = 4_450_000;
 const MAX_SERVER_STEPS = 10;
 const MAX_REPLY_MS = 285_000;
 
@@ -102,13 +103,20 @@ const openedImagesSchema = z.object({
 const findImages = (messages: Record<string, unknown>[]) =>
   messages
     .flatMap(({ parts }) => (Array.isArray(parts) ? parts : []))
-    .flatMap((part) => openedImagesSchema.safeParse(part).data?.output.images ?? []);
+    .flatMap((part) => openedImagesSchema.safeParse(part).data?.output.images ?? pictureSchema.safeParse(part).data?.url ?? []);
 
 const PART_TYPES = new Set(['text', 'reasoning', 'step-start', 'data-context']);
 const TOOL_STATES = new Set(['input-streaming', 'input-available', 'output-available', 'output-error']);
 
 const isWrittenHere = (part: UIMessage['parts'][number]) =>
   isStaticToolUIPart(part) ? TOOL_STATES.has(part.state) && !part.approval : PART_TYPES.has(part.type);
+
+const isAttachment = (part: UIMessage['parts'][number]) => attachmentSchema.safeParse(part).success;
+
+function isAllowed({ role, parts }: UIMessage): boolean {
+  if (role === 'system' || parts.filter(isFileUIPart).length > MAX_FILES) return false;
+  return parts.every((part) => isWrittenHere(part) || (role === 'user' && isAttachment(part)));
+}
 
 const isCutOff = (part: UIMessage['parts'][number]) =>
   (isReasoningUIPart(part) && part.state === 'streaming') || (isTextUIPart(part) && !part.text.trim());
@@ -185,7 +193,7 @@ async function answer(request: Request, visitorId: string): Promise<Response> {
 
   const body = await request.text();
   const bodyBytes = Buffer.byteLength(body);
-  if (bodyBytes > MAX_BODY_BYTES) {
+  if (bodyBytes > MAX_REQUEST_BYTES) {
     return refuse(413, 'This conversation is too long. Start a new chat.');
   }
 
@@ -276,7 +284,6 @@ async function streamReply(request: ReplyRequest): Promise<Response> {
     messages: request.messages,
     dataSchemas: { context: boardContextSchema },
   });
-  const isAllowed = ({ role, parts }: UIMessage) => role !== 'system' && parts.every(isWrittenHere);
   if (!validated.success || !validated.data.every(isAllowed)) {
     return refuse(400, 'The conversation is not valid. Start a new chat.');
   }

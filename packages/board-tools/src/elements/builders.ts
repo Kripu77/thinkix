@@ -14,10 +14,14 @@ import {
   type PlaitGeometry,
 } from '@plait/draw';
 import { LIGHT_BOARD_FILLS, LIGHT_BOARD_INK } from '@thinkix/shared';
-import type { Label } from './measure';
 
 const TEXT_LINE_HEIGHT = 20;
 const TEXT_INSET = 4;
+
+export interface Label {
+  rect: RectangleClient;
+  leaves: CustomText[];
+}
 
 export const INK = LIGHT_BOARD_INK.stroke;
 export const FILLS = LIGHT_BOARD_FILLS;

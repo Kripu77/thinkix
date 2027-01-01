@@ -1,5 +1,5 @@
 diff --git a/fesm2022/plait-draw.mjs b/fesm2022/plait-draw.mjs
-index c66478e071aa029f80ab3ca12a09ca5836612d65..55d651579cb94335ff86b6aba0da83204056a07a 100644
+index c66478e071aa029f80ab3ca12a09ca5836612d65..a0ef8dd5175e1b2f04e93b109605b47fdac38730 100644
 --- a/fesm2022/plait-draw.mjs
 +++ b/fesm2022/plait-draw.mjs
 @@ -1403,6 +1403,20 @@ const getCurvePoints = (board, element) => {
@@ -471,6 +471,15 @@ index c66478e071aa029f80ab3ca12a09ca5836612d65..55d651579cb94335ff86b6aba0da8320
              const targetConnectionPoint = getConnectionPoint(targetElement, line.target.connection);
              targetPoint = rotatePointsByElement(targetConnectionPoint, targetElement) || targetConnectionPoint;
          }
+@@ -7778,7 +7832,7 @@ const withDrawFragment = (baseBoard) => {
+             }
+         }
+         if (clipboardData?.elements?.length) {
+-            const drawElements = clipboardData.elements?.filter(value => PlaitDrawElement.isDrawElement(value));
++            const drawElements = clipboardData.elements?.filter(value => PlaitDrawElement.isDrawElement(value) || PlaitDrawElement.isCustomGeometryElement(board, value));
+             if (clipboardData.elements && clipboardData.elements.length > 0 && drawElements.length > 0) {
+                 insertClipboardData(board, drawElements, targetPoint);
+             }
 @@ -7909,12 +7963,14 @@ const withArrowLineResize = (board) => {
              }
          },

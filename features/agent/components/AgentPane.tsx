@@ -3,9 +3,11 @@
 import { Button, LogoMark, cn, usesTouch } from '@thinkix/ui';
 import type { BoardContext } from '@thinkix/ai';
 import {
+  isFileUIPart,
   isReasoningUIPart,
   isTextUIPart,
   isToolUIPart,
+  type FileUIPart,
   type UIMessage,
 } from 'ai';
 import {
@@ -17,7 +19,7 @@ import {
   TrendUpIcon,
   XIcon,
 } from '@phosphor-icons/react';
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { useBoardStore } from '@thinkix/storage';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { PlugButton } from '@/features/connectors/components/PlugButton';
@@ -25,6 +27,8 @@ import { useIsProOpen } from '@/features/pro/pro-open';
 import { SEND_LATER_KEY, useProStore } from '@/features/pro/pro-store';
 import { formatResetDate, isUsedUp, UsageButton } from '@/features/usage';
 import { forgetLongChat, readAgentConfig, useAgentStore } from '../agent-store';
+import { useAttachments } from '../attachments/use-attachments';
+import { useFileDrop } from '../attachments/use-file-drop';
 import { isCompaction } from '../compaction';
 import { isRepeated } from '../connector-parts';
 import { citeSources } from '../sources';
@@ -32,8 +36,11 @@ import { useAgentChat } from '../hooks/use-agent-chat';
 import { usePaneMorph } from '../hooks/use-pane-morph';
 import { AgentQuestions } from './AgentQuestions';
 import { AgentToolRenderer } from './AgentToolRenderer';
+import { AttachButton } from './AttachButton';
+import { AttachmentCard } from './AttachmentCard';
 import { ChatHistory } from './ChatHistory';
 import { CompactionPart } from './CompactionPart';
+import { RemoveButton } from './RemoveButton';
 import { SheetHandle } from './SheetHandle';
 import { SpeechInput } from './SpeechInput';
 import { UsageNotice } from './UsageNotice';
@@ -134,16 +141,7 @@ function SelectionNote({ count, onClear }: { count: number; onClear?: () => void
     <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
       <SelectionIcon className="size-3.5 text-spark" />
       {count === 1 ? '1 item' : `${count} items`} from the board
-      {onClear && (
-        <button
-          aria-label="Remove the selection"
-          className="relative -mr-1 grid size-5 place-items-center rounded-sm outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:after:absolute pointer-coarse:after:-inset-3"
-          onClick={onClear}
-          type="button"
-        >
-          <XIcon className="size-3" />
-        </button>
-      )}
+      {onClear && <RemoveButton label="Remove the selection" onClick={onClear} />}
     </span>
   );
 }
@@ -158,6 +156,7 @@ function MessagePart({ part, waitingCards, onCardAnswer, onAnswer, messages, ...
       </MessageContent>
     );
   }
+  if (isFileUIPart(part)) return <AttachmentCard name={part.filename ?? 'File'} part={part} />;
   if (isReasoningUIPart(part)) {
     return <Reasoning isStreaming={isActive && part.state === 'streaming'}>{part.text}</Reasoning>;
   }
@@ -200,6 +199,9 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     openChat,
     showDrawing,
   } = useAgentChat();
+
+  const { attached, files, isReading, attach, remove, clear, giveBack } = useAttachments(showNotice);
+  const { isOver, dropHandlers } = useFileDrop(attach);
 
   const { board } = useBoardState();
   const isBoardReady = useBoardStore(({ currentBoard }) => Boolean(board && currentBoard));
@@ -272,17 +274,33 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     showBoard();
   };
 
-  const submitPrompt = async (rawText: string) => {
+  const submitPrompt = async (rawText: string, files: FileUIPart[] = []) => {
     useAgentStore.setState({ speech: 'off' });
     const text = rawText.trim();
-    if (!text || !isConfigured || isGenerating || hasNoneLeft) return false;
+    if ((!text && files.length === 0) || !isConfigured || isGenerating || hasNoneLeft) return false;
     showBoard();
-    return sendPrompt(text);
+    return sendPrompt(text, files);
+  };
+
+  const submitWithFiles = async (text: string, files: FileUIPart[]) => {
+    clear();
+    const isSent = await submitPrompt(text, files);
+    if (!isSent) giveBack(attached);
+    return isSent;
+  };
+
+  const pasteFiles = (event: ClipboardEvent) => {
+    const { files, types } = event.clipboardData;
+    // Cells copied from a spreadsheet also bring a picture of themselves.
+    const isRichText = types.includes('text/html') && types.includes('text/plain');
+    if (files.length === 0 || isRichText) return;
+    event.preventDefault();
+    void attach([...files]);
   };
 
   const upgrade = () => {
-    // Marked shapes do not survive the trip to Stripe, so that message waits.
-    const isBlocked = hasNoneLeft && askedIds.length === 0;
+    // Neither marked shapes nor files survive the trip to Stripe, so it waits.
+    const isBlocked = hasNoneLeft && askedIds.length === 0 && attached.length === 0;
     sessionStorage.setItem(SEND_LATER_KEY, isBlocked ? (promptRef.current?.value ?? '') : '');
     onUpgrade?.();
   };
@@ -334,6 +352,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
       )}
       data-testid="agent-pane"
       inert={!open}
+      {...dropHandlers}
       style={{ width, '--sheet-height': sheetHeight } as CSSProperties}
     >
       <div
@@ -349,6 +368,12 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
         role="separator"
         tabIndex={0}
       />
+
+      {isOver && (
+        <p className="pointer-events-none absolute inset-2 z-20 grid place-items-center rounded-lg border-2 border-dashed border-ring bg-card/90 text-sm font-medium">
+          Drop files to attach them
+        </p>
+      )}
 
       <header className="relative isolate flex h-12 shrink-0 items-center gap-1 border-b pr-2 pl-4">
         <SheetHandle
@@ -430,7 +455,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
             </p>
           )}
           {problem && needsSignIn && onSignIn && <Button className="self-start" onClick={onSignIn}>Sign in</Button>}
-          {messages.length === 0 && isConfigured && !hasNoneLeft && (
+          {messages.length === 0 && isConfigured && !hasNoneLeft && attached.length === 0 && (
             <ul aria-label="Suggestions" className="grid grid-cols-2 gap-2 pb-1 max-sm:order-last max-sm:pb-0">
               {SUGGESTIONS.map(({ Icon, label, prompt }) => (
                 <li key={label}>
@@ -453,8 +478,20 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
           className="shrink-0 space-y-0 rounded-lg border border-input transition-colors duration-150 focus-within:border-ring"
           data-testid="agent-prompt-form"
           draftKey={DRAFT_KEY}
-          onSubmit={({ text }) => submitPrompt(text)}
+          files={files}
+          isReading={isReading}
+          onPaste={pasteFiles}
+          onSubmit={({ text, files }) => submitWithFiles(text, files)}
         >
+          {attached.length > 0 && (
+            <ul aria-label="Attached files" className="flex max-h-28 flex-wrap gap-1.5 overflow-y-auto p-2 pb-0">
+              {attached.map(({ id, name, part }) => (
+                <li className="flex max-w-full" key={id}>
+                  <AttachmentCard name={name} onRemove={() => remove(id)} part={part} />
+                </li>
+              ))}
+            </ul>
+          )}
           <PromptInputTextarea
             ref={promptRef}
             aria-label="Message Thinkix"
@@ -466,6 +503,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
           <div className="flex items-center justify-between p-1.5">
             <div className="flex items-center">
               <PlugButton isShown={open} onReturn={() => useAgentStore.setState({ isOpen: true })} />
+              <AttachButton onAttach={attach} />
               <span className="px-1.5 text-xs text-muted-foreground">
                 <span role="status">{SPEECH_CAPTIONS[speech]}</span>
                 {speech === 'off' && model?.name}

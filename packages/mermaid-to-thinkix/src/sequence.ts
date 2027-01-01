@@ -2,7 +2,7 @@ import type { PlaitElement, PlaitGroup, Point } from '@plait/core';
 import { StrokeStyle } from '@plait/common';
 import { BasicShapes, FlowchartSymbols } from '@plait/draw';
 import { lineEnd } from './graph';
-import { FILLS, HAIRLINE, group, line, shape, textBlock } from './elements';
+import { FILLS, HAIRLINE, group, line, shape, textBlock } from '@thinkix/board-tools/elements/builders';
 import { centerOf, measureShape, readLabel, readPath, toHexColor } from './measure';
 import type { RenderedDiagram } from './render';
 import { TEXT_MARGIN } from './fit';

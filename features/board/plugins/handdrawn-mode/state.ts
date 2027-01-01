@@ -1,5 +1,5 @@
 import type { PlaitBoard } from '@plait/core';
-import { STORAGE_KEYS } from '@/shared/constants';
+import { CUSTOM_EVENTS, STORAGE_KEYS } from '@/shared/constants';
 import { HANDDRAWN_FONT } from '@thinkix/shared';
 
 const HANDDRAWN_BOARDS = new WeakSet<PlaitBoard>();
@@ -30,4 +30,9 @@ export function storeHanddrawn(enabled: boolean): void {
   } catch {
     return;
   }
+}
+
+export function turnOnHanddrawn(): void {
+  storeHanddrawn(true);
+  window.dispatchEvent(new Event(CUSTOM_EVENTS.HANDDRAWN_ON));
 }

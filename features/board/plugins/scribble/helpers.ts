@@ -1,5 +1,4 @@
 import {
-  idCreator,
   isPointInPolygon,
   RectangleClient,
   rotateAntiPointsByElement,
@@ -8,16 +7,9 @@ import {
   type Selection,
 } from '@plait/core';
 import { isClosedPoints, isHitPolyLine, isRectangleHitRotatedPoints } from '@plait/draw';
-import { INK_POINTER, SCRIBBLE_ELEMENT_TYPE, ScribbleElement } from '@thinkix/board-tools/elements/scribble';
+import type { ScribbleElement } from '@thinkix/board-tools/elements/scribble';
 
 const NEIGHBOUR_WEIGHT = Math.exp(-0.5);
-
-export const createScribbleElement = (points: Point[]): ScribbleElement => ({
-  id: idCreator(),
-  type: SCRIBBLE_ELEMENT_TYPE,
-  shape: INK_POINTER,
-  points,
-});
 
 export const checkHitScribble = (
   board: PlaitBoard,

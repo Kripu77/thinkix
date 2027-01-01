@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import type { AskInput } from '@thinkix/ai';
 import { USAGE_HEADER } from '@thinkix/ai/models';
@@ -622,6 +623,73 @@ test('says how to add the key, and shows what went wrong when a request fails', 
   await expect(page.getByTestId('agent-setup-notice')).toBeHidden();
   await send(page, 'Hi');
   await expect(page.getByTestId('agent-pane').getByRole('alert')).toContainText('too long');
+});
+
+const writePdf = (content: string) => `%PDF-1.4
+1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
+2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj
+3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 200]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj
+4 0 obj<</Length ${content.length}>>stream
+${content}
+endstream endobj
+5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj
+trailer<</Root 1 0 R>>`;
+
+const DROPPED = [
+  { name: 'half.svg', type: 'image/svg+xml', content: Buffer.from(PICTURE) },
+  { name: 'notes.md', type: '', content: Buffer.from('# Café') },
+  { name: 'budget.docx', type: '', content: readFileSync('tests/e2e/fixtures/budget.docx') },
+  { name: 'report.pdf', type: 'application/pdf', content: Buffer.from(writePdf('BT /F1 18 Tf 20 100 Td (Sales grew) Tj ET')) },
+  { name: 'scan.pdf', type: 'application/pdf', content: Buffer.from(writePdf('')) },
+];
+
+test('sends dropped files as text and a smaller picture, gives them back when that fails, and keeps them after a reload', async ({ page }) => {
+  interface FilePart { type: string; mediaType: string; filename: string; url: string }
+  const sent: FilePart[][] = [];
+  await openPane(page, async (route, turn) => {
+    const { messages } = route.request().postDataJSON() as { messages: { parts: FilePart[] }[] };
+    sent.push(messages.at(-1)!.parts.filter(({ type }) => type !== 'data-context'));
+    if (turn === 1) return route.fulfill({ status: 429, body: 'Too fast' });
+    await fulfillUIMessageStream(route, say('Read them.'));
+  });
+  const dropped = await page.evaluateHandle((files) => {
+    const transfer = new DataTransfer();
+    for (const { name, type, data } of files) {
+      transfer.items.add(new File([Uint8Array.from(atob(data), (letter) => letter.charCodeAt(0))], name, { type }));
+    }
+    return transfer;
+  }, DROPPED.map(({ content, ...file }) => ({ ...file, data: content.toString('base64') })));
+  const pane = page.getByTestId('agent-pane');
+  await pane.dispatchEvent('drop', { dataTransfer: dropped });
+  const waiting = page.getByRole('list', { name: 'Attached files' }).getByRole('listitem');
+  await expect(waiting).toHaveText(['half.svg', 'notes.md', 'budget.docx', 'report.pdf']);
+  await expect(pane.getByRole('alert')).toContainText('This PDF is a scan');
+
+  await send(page, 'Compare these');
+  await expect(pane.getByRole('alert')).toContainText('Too fast');
+  await expect(waiting).toHaveCount(4);
+  await expect(page.getByTestId('agent-prompt-textarea')).toHaveValue('Compare these');
+  const list = page.getByTestId('agent-message-list');
+  await expect(list).toBeEmpty();
+
+  await page.getByTestId('agent-prompt-textarea').fill('');
+  await page.getByTestId('agent-send-button').click();
+  await expect(list).toContainText('Read them.');
+  await expect(waiting).toHaveCount(0);
+  const [picture, ...texts] = sent[1];
+  expect(picture).toMatchObject({ mediaType: 'image/webp', filename: 'half.svg' });
+  expect(texts.map(({ mediaType, filename }) => [mediaType, filename])).toEqual(
+    ['notes.md', 'budget.docx', 'report.pdf'].map((name) => ['text/plain', name]),
+  );
+  const [notes, budget, report] = texts.map(({ url }) => Buffer.from(url.split(',')[1], 'base64').toString());
+  expect(notes).toBe('# Café');
+  expect(budget).toMatch(/<h1>Budget<\/h1><table>.*<td><p>Venue<\/p><\/td><td><p>4200<\/p><\/td>/);
+  expect(report).toBe('Page 1\nSales grew');
+
+  await page.reload();
+  await page.getByTestId('agent-toggle').click();
+  await expect(list.getByTestId('attachment')).toHaveText(['half.svg', 'notes.md', 'budget.docx', 'report.pdf']);
+  expect(await elementCount(page)).toBe(0);
 });
 
 test('says so when a reply is cut off after a drawing, instead of stopping without a word', async ({ page }) => {

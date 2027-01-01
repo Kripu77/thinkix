@@ -16,6 +16,7 @@ import { withMind } from '@plait/mind';
 import { addPenMode } from '../plugins/add-pen-mode';
 import { addImageRenderer } from '../plugins/add-image-renderer';
 import { addEmojiRenderer } from '../plugins/add-emoji-renderer';
+import { addFileImport } from '../plugins/add-file-import';
 import { addImageInteractions } from '../plugins/add-image-interactions';
 import { addLinkPaste } from '../plugins/add-link-paste';
 import { addTextRenderer } from '../plugins/add-text-renderer';
@@ -87,6 +88,7 @@ const createPlugins = (
   (board: PlaitBoard) => addPenMode(board, onPencilModeChange),
   addLinkPaste,
   addImageInteractions,
+  addFileImport,
   withScribble,
   withEraser,
   withStickyNote,

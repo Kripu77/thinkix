@@ -2,8 +2,7 @@ import { PlaitBoard, PlaitHistoryBoard, Transforms, getElementById, getSelectedE
 import { DrawTransforms } from '@plait/draw';
 import { MindElement, createMindElement, findNewChildNodePath } from '@plait/mind';
 import posthog from 'posthog-js';
-import type { Element as SlateElement } from 'slate';
-import { canHoldLink, getLink, getSiteName, getText, getWords, setLink, withLink, type Link } from '@thinkix/plait-utils';
+import { canHoldLink, createLinkText, getLink, getSiteName, getText, getWords, setLink, type Link } from '@thinkix/plait-utils';
 import { isPlaceholder } from '@/features/board/plugins/with-text-normalization';
 import { readPreview, shortenTitle } from './read-preview';
 
@@ -47,10 +46,8 @@ export function insertChild(board: PlaitBoard, parent: MindElement, child: MindE
   return child;
 }
 
-const createLabel = (url: string) => withLink({ children: [{ text: getSiteName(url) }] } as SlateElement, { url });
-
 function insertLabel(board: PlaitBoard, point: Point, url: string): PlaitElement {
-  DrawTransforms.insertText(board, point, createLabel(url));
+  DrawTransforms.insertText(board, point, createLinkText(url));
   return board.children[board.children.length - 1];
 }
 
@@ -67,7 +64,7 @@ export function pasteLink(board: PlaitBoard, url: string, point: Point, picked =
   }
   const isNode = picked && MindElement.isMindElement(board, picked);
   const added = isNode
-    ? insertChild(board, picked, createMindElement(createLabel(url), {}))
+    ? insertChild(board, picked, createMindElement(createLinkText(url), {}))
     : insertLabel(board, findFreePoint(board, picked, point), url);
   startFillingIn(board, added, url);
 }

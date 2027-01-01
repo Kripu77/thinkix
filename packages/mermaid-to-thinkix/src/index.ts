@@ -1,5 +1,5 @@
 import type { PlaitElement } from '@plait/core';
-import { image } from './elements';
+import { image } from '@thinkix/board-tools/elements/builders';
 import { convertGraph } from './graph';
 import { NODE_GAP, withRenderedDiagram, type RenderedDiagram } from './render';
 import { convertSequence } from './sequence';

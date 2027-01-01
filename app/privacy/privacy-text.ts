@@ -46,6 +46,7 @@ export const PRIVACY_TEXT = [
     heading: 'When you ask the assistant',
     paragraphs: [
       'Your message, the chat so far, the parts of your board it needs, and your local date and time zone go to Anthropic, which writes the reply. Anthropic doesn’t train its models on them. It deletes them within 30 days at the latest, unless the law or a breach of its rules means it must keep them longer.',
+      'Files you attach are read in your browser. Their text and names, or a smaller copy of a picture, go to Anthropic with your message, on the same terms. They stay in the chat in your browser, and we don’t store them.',
       'The assistant can open pictures on your board. Any it opens go to Anthropic too, on the same terms.',
       'If the assistant searches the web, the search goes to Exa. Exa may use searches to train its own models, so don’t ask it to look up anything private.',
       'We hold a copy of each reply for about five minutes after it ends, so a reload doesn’t lose it. We don’t store what you wrote.',
@@ -117,7 +118,7 @@ export const PRIVACY_TEXT = [
 ];
 
 export const SUBPROCESSORS = [
-  { name: 'Anthropic', gets: 'Messages and board content you send to the assistant, and on Pro your name and rough city', policy: 'https://www.anthropic.com/legal/privacy' },
+  { name: 'Anthropic', gets: 'Messages, attached files and board content you send to the assistant, and on Pro your name and rough city', policy: 'https://www.anthropic.com/legal/privacy' },
   { name: 'Exa', gets: 'Web searches the assistant makes', policy: 'https://exa.ai/privacy-policy' },
   { name: 'Liveblocks', gets: 'Shared boards, comments and the names on them', policy: 'https://liveblocks.io/privacy' },
   { name: 'Neon', gets: 'Accounts, synced boards, encrypted keys of connected apps, connected agents and the boards they can use, usage and plan records, kept in the United States', policy: 'https://www.databricks.com/legal/privacynotice' },
