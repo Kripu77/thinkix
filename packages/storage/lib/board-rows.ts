@@ -59,7 +59,7 @@ export async function createFreeName(base: string): Promise<string> {
 
 export async function addSecondCopy(row: BoardDto): Promise<void> {
   const now = Date.now();
-  await db.boards.add({ ...row, id: crypto.randomUUID(), name: await createFreeName(row.name), createdAt: now, updatedAt: now });
+  await db.boards.add({ ...row, id: crypto.randomUUID(), name: await createFreeName(row.name), createdAt: now, updatedAt: now, editedAt: now });
 }
 
 export async function findRooms(boardId: string): Promise<MetadataDto[]> {

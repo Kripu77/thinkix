@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { ThemeColorMode, type PlaitElement, type PlaitTheme } from '@plait/core';
 import {
   addBoardIfNone,
+  addSecondCopy,
   createEmptyBoard,
   createFreeName,
   deleteRoomDatabases,
@@ -18,7 +19,7 @@ import {
   type BoardMetadata,
 } from './board-rows';
 import { db, type BoardDto } from './db';
-import { markSaved, readSyncAccount, recordSave } from './synced-boards';
+import { isSameContent, markSaved, readSyncAccount, recordSave } from './synced-boards';
 import { forgetUnsavedEdit, readUnsavedEdits } from './unsaved-edits';
 
 export { getRoomDatabaseName };
@@ -61,6 +62,20 @@ type BoardStore = BoardState & BoardActions;
 
 const BOARD_TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.syncDocs];
 
+const readEditTime = ({ editedAt, updatedAt }: BoardDto) => editedAt ?? updatedAt;
+
+const applyChanges = (stored: BoardDto, changes: Partial<BoardDto> & { updatedAt: number }): BoardDto => ({
+  ...stored,
+  ...changes,
+  editedAt: changes.elements ? changes.updatedAt : readEditTime(stored),
+});
+
+async function keepBoth(stored: BoardDto, { elements = [], theme, viewport }: Omit<BoardContent, 'id'>): Promise<void> {
+  if (isSameContent(stored.elements, elements)) return;
+  const ownerId = (await db.syncMarks.get(stored.id))?.accountId ?? stored.ownerId;
+  await addSecondCopy({ ...stored, elements, theme, viewport, ownerId });
+}
+
 async function saveContent(
   { id, ...content }: BoardContent & { updatedAt: number },
   roomId: string | undefined,
@@ -69,12 +84,16 @@ async function saveContent(
   const isSaved = await db.transaction('rw', BOARD_TABLES, async () => {
     const [stored, rooms] = await Promise.all([db.boards.get(id), findRooms(id)]);
     if (!stored) throw new Error('The board no longer exists');
-    if (retriedEditAt && stored.updatedAt >= retriedEditAt) return false;
 
     const openKey = roomId && roomKey(roomId);
     if (openKey && !rooms.some(({ key, isDetached }) => key === openKey && !isDetached)) return false;
 
-    await db.boards.put({ ...stored, ...content });
+    if (retriedEditAt && readEditTime(stored) >= retriedEditAt) {
+      await keepBoth(stored, content);
+      return false;
+    }
+
+    await db.boards.put(applyChanges(stored, content));
     await recordSave(stored, content);
     const isEdited = rooms.length > 0 && content.elements && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
     if (isEdited) await detachRooms(id, openKey);
@@ -104,7 +123,7 @@ const updateRow = (id: string, changes: Partial<BoardDto> & { updatedAt: number 
   db.transaction('rw', BOARD_TABLES, async () => {
     const stored = await db.boards.get(id);
     if (!stored) return;
-    await db.boards.put({ ...stored, ...changes });
+    await db.boards.put(applyChanges(stored, changes));
     await recordSave(stored, changes);
   });
 
@@ -260,6 +279,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
       const changes = { viewport, ...(elements && { elements }), ...(theme && { theme }), updatedAt: Date.now() };
       await saveContent({ id, ...changes }, editedInRoomId ?? openRoomId, retriedEditAt);
       set((state) => ({ saveStatus: 'saved', ...applyBoardChanges(state, id, changes) }));
+      if (retriedEditAt) await get().refreshBoards();
       return true;
     } catch (error) {
       console.error('Failed to save board:', error);

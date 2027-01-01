@@ -46,7 +46,7 @@ function readStored(stored: Uint8Array): BoardDoc | undefined {
   }
 }
 
-const isSameContent = (a: unknown[], b: unknown[]) =>
+export const isSameContent = (a: unknown[], b: unknown[]) =>
   a.length === b.length && (a as PlaitElement[]).every((element, index) => isSameElement(element, b[index] as PlaitElement));
 
 function openCanvasDoc(row: BoardDto, { docId }: SyncMark, stored: Uint8Array): BoardDoc {
@@ -278,7 +278,7 @@ export const saveCloudBoard = (accountId: string, boardId: string, { docId, doc 
     if (row && !isSameContent(row.elements, elements)) await addSecondCopy(row);
 
     const now = Date.now();
-    const content = { name: cloud.name ?? 'Board', elements, theme: cloud.theme ?? undefined, updatedAt: now };
+    const content = { name: cloud.name ?? 'Board', elements, theme: cloud.theme ?? undefined, updatedAt: now, editedAt: now };
     await db.boards.put({ id: boardId, viewport: { zoom: 1 }, createdAt: now, ...row, ...content });
     await detachRooms(boardId);
     await db.syncDocs.put({ boardId, doc });
@@ -315,6 +315,7 @@ export const keepDeletedBoard = (boardId: string) =>
     const doc = stored && readStored(stored.doc);
     if (doc) await keepStrayRow(row, mark, doc);
     const name = `${row.name} (kept here)`;
-    await db.boards.put({ ...row, elements: doc?.read() ?? row.elements, name, isLocalOnly: true, updatedAt: Date.now() });
+    const now = Date.now();
+    await db.boards.put({ ...row, elements: doc?.read() ?? row.elements, name, isLocalOnly: true, updatedAt: now, editedAt: now });
     return { before: row.name, name };
   });

@@ -111,7 +111,7 @@ test('with no space left, an edited board stays open until it is saved', async (
   await expect.poll(() => countShapes(page, 'My Board')).toBe(before + 1);
 });
 
-test('an old tab that could not save never replaces newer work', async ({ page, context }) => {
+test('an old tab that could not save keeps its drawing beside newer work', async ({ page, context }) => {
   await openBoard(page);
   const oldTab = await context.newPage();
   await openBoard(oldTab);
@@ -134,7 +134,23 @@ test('an old tab that could not save never replaces newer work', async ({ page, 
   await oldTab.goto('about:blank');
   await page.reload();
   await expect.poll(() => elementCount(page)).toBe(3);
-  expect(await countShapes(page, 'My Board')).toBe(3);
+  expect((await savedBoards(page)).map(({ elements }) => elements.length).sort()).toEqual([1, 3]);
+});
+
+test('a shape that could not be saved survives renaming its board', async ({ page }) => {
+  await addBoards(page, 1);
+  await fillSpace(page);
+  const before = await elementCount(page);
+  await drawBox(page, 300);
+  await page.waitForTimeout(700);
+  await freeSpace(page);
+  await openBoards(page);
+  await page.getByRole('button', { name: 'Rename My Board' }).click();
+  await page.getByRole('textbox', { name: 'Rename My Board' }).fill('Trip');
+  await page.keyboard.press('Enter');
+  await page.getByRole('button', { name: 'Plan 0', exact: true }).click();
+  await expect(page.getByLabel('Boards')).toHaveCount(0);
+  expect(await countShapes(page, 'Trip')).toBe(before + 1);
 });
 
 test('a shared link waits for an unsaved change and says so', async ({ page }) => {

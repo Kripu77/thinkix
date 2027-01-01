@@ -13,6 +13,7 @@ export interface BoardDto {
   ownerId?: string;
   createdAt: number;
   updatedAt: number;
+  editedAt?: number;
 }
 
 export interface MetadataDto {

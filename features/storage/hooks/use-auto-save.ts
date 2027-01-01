@@ -88,15 +88,18 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
       const inFlight = await Promise.all(timer || hasNewContent ? [save()] : saving);
       return !inFlight.includes(false);
     };
+    const flushWhenLeaving = () => {
+      if (timer && !lastEdit.hasFailed) void flush();
+    };
     const keepBeforeClosing = () => {
       if (hasNewContent || saving.size > 0) {
         const { children: elements, theme } = board;
         keepUnsavedEdit({ id: boardId, elements, theme, viewport: getViewportToSave(board), updatedAt: lastEdit.at, roomId: editedInRoomId });
       }
-      void flush();
+      flushWhenLeaving();
     };
     const flushWhenHidden = () => {
-      if (document.visibilityState === 'hidden') void flush();
+      if (document.visibilityState === 'hidden') flushWhenLeaving();
     };
 
     const scheduleSave = (isOnlyView = false) => {
