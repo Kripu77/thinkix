@@ -45,7 +45,9 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/comments` | Pins, threads and the comment list, on shared and unshared boards. |
 | `features/links` | The link card, and what happens after an address is added. A link is one icon leaf in front of the words: `packages/plait-utils/lib/links.ts` decides what counts as an address. |
 | `features/videos` | YouTube pictures and the one player. The player sits in its own layer over the board and is never moved in the page, or the video starts again. `useClearOfPlayer` keeps bars and menus off it. |
-| `features/templates` | The gallery. `templates.json` lists the templates and `boards/` holds one file per version. |
+| `features/collections` | The Boards page over the live board, the board menu, the New board pop-up, and collections and tags. It loads on first use. The word “Collections” is only in `packages/collections/src/looks.ts`. |
+| `features/pictures` | The small picture of each board. It is drawn while nobody draws, kept in this browser only, and the first thing to go when storage is full. |
+| `features/templates` | The gallery. `templates.json` lists the templates and `boards/` holds one file per version. After changing one, run `bun scripts/draw-template-pictures.ts` for its small picture. |
 | `features/toolbar` | Board, zoom and selection toolbars, and the main menu. |
 | `features/dialogs` | Mermaid and Markdown import, and the Mermaid page’s editor, which only ever makes a new board. |
 | `features/account` | Sign-in dialog, the account's menu items and account deletion. |
@@ -56,6 +58,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/backdrop` | The dots behind every page except the board, drawn with `shaders` in the theme's own colours. They swell in slow waves and swirl around the pointer. `app/site-page.tsx` puts them there. They never load on the board, send no telemetry, and show nothing without WebGPU. |
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | System prompt, tool schemas, web search. |
+| `packages/collections` | One small Yjs document per person: collections, tags and which board is where. Icons and colours are saved by name. It is never part of a board, so people on a shared board never see it. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
 | `packages/file-utils` | Opens and saves `.thinkix` files, opens Excalidraw ones, and exports SVG, PNG and JPG. |
 | `packages/board-tools` | Draws, reads and changes a board: the layout, the commands, the element builders and the text that describes a board. |
@@ -84,8 +87,9 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 - **A synced board is three rows**: the board, its document and its mark, written in one Dexie transaction. Anything that saves a board goes through `recordSave`, or its work never syncs. Work goes only to the account named on the mark, and only while `syncAccount` is the person signed in.
 - **Screen and board positions** convert through `toBoardPoint` and `toClientPoint` in `packages/plait-utils`. They read the DOM; the stored viewport lags behind panning.
 - **Controls come from shadcn.** Reuse `packages/ui` first, install a missing one from shadcn, and build by hand only when shadcn has nothing that fits.
+- **A long list** has three parts: a function that reads one page and returns `{ items, next }`, `usePages` from `@thinkix/ui/lib/use-pages`, and `LongList` from `@thinkix/ui/components/ui/long-list`. `next` is a position, such as a date and an id, never an offset. Pass a `version` that changes when the data does, and the loaded pages update in place.
 - **Colours, shadows and radii are tokens** in `app/globals.css`, defined for light, dark and each board theme. No raw colours in components.
-- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting and the dots behind every page except the board.
+- **Motion** is 150 to 200ms on colour, opacity, shadow and transform only. The only exceptions are the camera glide while presenting, the dots behind every page except the board, and the Boards page with its panels: there things grow out of what was pressed on a spring, and hovers fade in slowly with `hover-soft`. Use the springs in `packages/ui/src/lib/spring.ts`, and never scale the live canvas.
 - **Plugin order** in `BoardCanvas.tsx` matters.
 - Do not add webpack or Turbopack aliases for `@plait/*`.
 
