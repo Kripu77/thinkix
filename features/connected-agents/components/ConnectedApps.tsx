@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { PlugIcon } from '@phosphor-icons/react';
+import { PlugsIcon, RobotIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import { RowCard } from '@thinkix/ui/components/ui/page-card';
 import { useSession } from '@/features/account/account-store';
@@ -23,6 +23,7 @@ export function AppList() {
             </span>
           </span>
           <Button aria-label={`Disconnect ${app.name}`} onClick={() => void disconnectApp(app)} variant="outline">
+            <PlugsIcon />
             Disconnect
           </Button>
         </li>
@@ -41,7 +42,7 @@ export function ConnectedAppsCard() {
 
   if (!isSignedIn || !hasApps) return null;
   return (
-    <RowCard icon={<PlugIcon />} title="Connected agents">
+    <RowCard icon={<RobotIcon />} title="Connected agents">
       <div className="mt-3 text-foreground">
         <AppList />
       </div>

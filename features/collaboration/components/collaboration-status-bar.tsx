@@ -13,7 +13,7 @@ import {
   cn,
   useIsCompact,
 } from '@thinkix/ui';
-import { LinkSimpleIcon, PlugIcon, UserCircleIcon, XIcon } from '@phosphor-icons/react';
+import { LinkSimpleIcon, RobotIcon, UserCircleIcon, XIcon } from '@phosphor-icons/react';
 import { COMMAND_KEYS } from '@/shared/constants';
 import { openAgents, useAreAgentsOpen } from '@/features/connected-agents';
 import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
@@ -58,7 +58,7 @@ export function CollaborationStatusBar({ roomId, onDisableCollaboration }: Colla
         </ToolbarButton>
         {areAgentsOpen && !isCompact && (
           <ToolbarButton label="Connect an agent" onClick={openAgents}>
-            <PlugIcon />
+            <RobotIcon />
           </ToolbarButton>
         )}
         {session && status === 'disconnected' && (
