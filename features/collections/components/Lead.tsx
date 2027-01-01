@@ -13,7 +13,7 @@ export function Lead({ collection, collections, count }: { collection: Collectio
   const { id, name } = collection;
   const isRenaming = useLibrary(({ renaming }) => renaming !== undefined && 'collectionId' in renaming && renaming.place === 'lead');
   return (
-    <div className="group mt-1 mb-7 flex items-center gap-4 compact:mb-5 compact:gap-3">
+    <div className="group mt-1 mb-7 flex items-center gap-4 compact:mb-5 compact:gap-3" data-lead>
       <m.button
         aria-label="Change icon and colour"
         className="rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring"

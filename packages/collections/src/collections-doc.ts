@@ -57,16 +57,16 @@ export class CollectionsDoc {
     return Y.encodeStateAsUpdate(this.ydoc);
   }
 
-  change<Result>(apply: () => Result, group?: string): { result: Result; canUndo: boolean } {
+  change<Result>(apply: () => Result, group?: string): { result: Result; isNewStep: boolean; isMerged: boolean } {
     const { undoStack } = this.undoManager;
     const count = undoStack.length;
-    const isSameGroup = group !== undefined && group === this.group;
-    this.undoManager.captureTimeout = isSameGroup ? Infinity : 0;
+    const isMerged = group !== undefined && group === this.group;
+    this.undoManager.captureTimeout = isMerged ? Infinity : 0;
     const result = this.write(apply);
     this.undoManager.captureTimeout = 0;
     const isNewStep = undoStack.length > count;
     if (isNewStep) this.group = group;
-    return { result, canUndo: isNewStep || isSameGroup };
+    return { result, isNewStep, isMerged };
   }
 
   undo(): boolean {

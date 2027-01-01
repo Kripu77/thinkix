@@ -16,14 +16,13 @@ interface TypingProps {
 export function Typing({ ref, label, initialName = '', maxLength = MAX_NAME_LENGTH, className, findProblem, onChange, onDone }: TypingProps) {
   const [name, setName] = useState(initialName);
   const [problem, setProblem] = useState<string>();
-  const [focusedBefore] = useState(() => document.activeElement);
 
-  useEffect(
-    () => () => {
-      if (document.activeElement === document.body && focusedBefore instanceof HTMLElement) focusedBefore.focus({ preventScroll: true });
-    },
-    [focusedBefore],
-  );
+  useEffect(() => {
+    const place = document.activeElement?.closest('[data-card], [data-tile], [data-lead]');
+    return () => {
+      if (document.activeElement === document.body) place?.querySelector<HTMLElement>('[data-open], [data-go], button')?.focus({ preventScroll: true });
+    };
+  }, []);
 
   const finish = (typed: string, wasEntered = false) => {
     const trimmed = typed.trim();

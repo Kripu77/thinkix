@@ -66,6 +66,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
   const { Library } = useLibraryParts();
   const isLibraryOpen = useLibrary((state) => state.isOpen);
   const isPicking = useLibrary((state) => state.pickedIds.length > 0);
+  const isEditing = useLibrary(({ panel }) => panel !== undefined && ['tag', 'look', 'edit-tag'].includes(panel.kind));
   const isInTalk = useIsInTalk();
   const isCompact = useIsCompact();
   const showsComments = useShowsComments();
@@ -167,7 +168,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
       </div>
       {currentBoard && <AgentsDialog onShare={onShare} roomId={roomId} />}
       {currentBoard && <PictureMaker />}
-      <Toaster isAtTop={isCompact && isLibraryOpen} isRaised={isPicking} />
+      <Toaster isAtTop={isEditing} isRaised={isPicking} />
     </div>
   );
 }

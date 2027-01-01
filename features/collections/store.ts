@@ -1,4 +1,4 @@
-import type { CollectionColor, CollectionIcon } from '@thinkix/collections';
+import type { CollectionColor, CollectionIcon, CollectionsState } from '@thinkix/collections';
 import { create } from 'zustand';
 
 export interface Box {
@@ -81,3 +81,19 @@ export const togglePicked = (id: string) =>
 
 export const toggleTag = (id: string) =>
   setLibrary(({ tagIds }) => ({ tagIds: tagIds.includes(id) ? tagIds.filter((tagId) => tagId !== id) : [...tagIds, id] }));
+
+function findSubject(panel: Panel): string | undefined {
+  if (panel.kind === 'edit-tag') return panel.tagId;
+  return panel.kind === 'collection' || panel.kind === 'look' ? panel.collectionId : undefined;
+}
+
+// Another tab or device may have deleted what is shown here.
+export function forgetMissing({ collections, tags }: CollectionsState): void {
+  const ids = new Set([...collections, ...tags].map(({ id }) => id));
+  const isHere = (id?: string) => id === undefined || ids.has(id);
+  setLibrary(({ view, tagIds, panel }) => ({
+    view: isHere(view) ? view : undefined,
+    tagIds: tagIds.every(isHere) ? tagIds : tagIds.filter(isHere),
+    panel: panel && isHere(findSubject(panel)) ? panel : undefined,
+  }));
+}

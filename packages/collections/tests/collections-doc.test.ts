@@ -52,8 +52,8 @@ describe('CollectionsDoc', () => {
   it('has nothing to take back when nothing changed', () => {
     const doc = new CollectionsDoc();
     const travel = doc.addCollection({ name: 'Travel' });
-    expect(doc.change(() => doc.removeCollection(travel), 'reply').canUndo).toBe(true);
-    expect(doc.change(() => doc.removeCollection(travel), 'next').canUndo).toBe(false);
+    expect(doc.change(() => doc.removeCollection(travel), 'reply').isNewStep).toBe(true);
+    expect(doc.change(() => doc.removeCollection(travel), 'next').isNewStep).toBe(false);
   });
 
   it('takes back one change at a time, and leaves what another device did', () => {

@@ -5,7 +5,7 @@ import { toast } from '@thinkix/ui';
 import posthog from 'posthog-js';
 import { openBoard } from '@/features/sync/open-board';
 import { useSyncStore } from '@/features/sync/sync-store';
-import { change, offerUndo, sayNotSaved, setUndo, TOAST_ID } from './change';
+import { addToHistory, change, offerUndo, sayNotSaved, TOAST_ID } from './change';
 import { clearPicked, setLibrary, useLibrary } from './store';
 import { countBoards } from './words';
 
@@ -63,7 +63,8 @@ export async function renameBoard(id: string, name: string): Promise<void> {
   try {
     await save(id, name);
     posthog.capture('board_renamed', { board_id: id });
-    offerUndo(`Renamed to ${name}`, () => save(id, before));
+    addToHistory(() => save(id, before));
+    offerUndo(`Renamed to ${name}`);
   } catch {
     sayNotSaved();
   }
@@ -73,7 +74,7 @@ export async function deleteBoard(id: string): Promise<void> {
   try {
     await useBoardStore.getState().deleteBoard(id);
     posthog.capture('board_deleted', { board_id: id });
-    setUndo(async () => toast('A deleted board cannot come back', { id: TOAST_ID, action: undefined }));
+    addToHistory(async () => toast('A deleted board cannot come back', { id: TOAST_ID, action: undefined }));
     toast('Deleted the board', { id: TOAST_ID, action: undefined });
   } catch {
     toast.error('The board was not deleted', { id: TOAST_ID, action: undefined });

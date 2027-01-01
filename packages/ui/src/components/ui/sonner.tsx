@@ -27,7 +27,7 @@ export function Toaster({ isRaised, isAtTop }: ToasterProps) {
   return (
     <Sonner
       className={cn('transition-transform duration-200', isRaised && !isAtTop && '-translate-y-14')}
-      mobileOffset={{ top: 'calc(env(safe-area-inset-top) + 7rem)', bottom: 'calc(env(safe-area-inset-bottom) + 5rem)' }}
+      mobileOffset={{ top: 'calc(env(safe-area-inset-top) + 0.5rem)', bottom: 'calc(env(safe-area-inset-bottom) + 5rem)' }}
       position={isAtTop ? 'top-center' : 'bottom-center'}
       toastOptions={{ unstyled: true, classNames: TOAST_CLASSES }}
     />

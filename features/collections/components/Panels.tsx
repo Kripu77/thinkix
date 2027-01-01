@@ -33,7 +33,9 @@ function OpenPanel({ panel }: { panel: Panel }) {
   }
 }
 
+const SUBJECT = ['kind', 'boardId', 'boardIds', 'collectionId', 'tagId'];
+
 export function Panels() {
   const panel = useLibrary((state) => state.panel);
-  return <AnimatePresence>{panel && <OpenPanel key={panel.kind} panel={panel} />}</AnimatePresence>;
+  return <AnimatePresence>{panel && <OpenPanel key={JSON.stringify(panel, SUBJECT)} panel={panel} />}</AnimatePresence>;
 }

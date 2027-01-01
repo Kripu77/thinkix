@@ -4,13 +4,14 @@ import * as m from 'motion/react-m';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBoardStore } from '@thinkix/storage';
-import type { Collection, Tag } from '@thinkix/collections';
+import { useCollections } from '@thinkix/storage/collections';
+import { NO_COLLECTIONS, type Collection, type Tag } from '@thinkix/collections';
 import { cn, useIsCompact } from '@thinkix/ui';
 import { LongList, type LongListHandle } from '@thinkix/ui/components/ui/long-list';
 import { findBoardName, moveBoards, tagBoards } from '../actions';
 import { findShot, landOnCard, share } from '../flight';
-import { setLibrary, togglePicked, useLibrary } from '../store';
-import { useFindProblem, useBoardsByCollection, useCollectionPages, useSavedCollections, useShownBoards, type ListedBoard } from '../use-boards';
+import { forgetMissing, setLibrary, togglePicked, useLibrary } from '../store';
+import { useFindProblem, useBoardsByCollection, useCollectionPages, useShownBoards, type ListedBoard } from '../use-boards';
 import { usePageKeys } from '../use-page-keys';
 import { useMarquee } from '../use-marquee';
 import { countBoards, TITLE } from '../words';
@@ -57,7 +58,8 @@ const isInView = (element: Element, view: Element) => {
 };
 
 export function BoardsPage() {
-  const state = useSavedCollections();
+  const saved = useCollections();
+  const state = saved ?? NO_COLLECTIONS;
   const { collections, tags, collectionOf, tagsOf } = state;
   const { view, query, making, flight } = useLibrary();
   const { pages, readAllIds, isWanted } = useShownBoards(state);
@@ -83,8 +85,8 @@ export function BoardsPage() {
   const hasRow = collections.length > 0 && (!isHome || isPastTiles);
 
   useEffect(() => {
-    if (view && collections.length > 0 && !collection && !query) setLibrary({ view: undefined });
-  }, [collection, collections, query, view]);
+    if (saved) forgetMissing(saved);
+  }, [saved]);
 
   useLayoutEffect(() => {
     bodyRef.current?.scrollTo(0, 0);
@@ -92,7 +94,7 @@ export function BoardsPage() {
 
   const boardId = flight?.from ? undefined : flight?.boardId;
   useEffect(() => {
-    if (!boardId || !currentBoard || pages.isPending) return;
+    if (!saved || !boardId || !currentBoard || pages.isPending) return;
     if (!isWanted(currentBoard)) return setLibrary({ view: undefined, query: '', tagIds: [] });
     const index = pages.items.findIndex(({ id }) => id === boardId);
     if (index < 0 && pages.hasMore) return pages.readMore();
@@ -100,7 +102,7 @@ export function BoardsPage() {
     if (index >= 0 && !(shot && isInView(shot, bodyRef.current!))) listRef.current?.scrollTo(index);
     const frame = requestAnimationFrame(() => requestAnimationFrame(() => landOnCard(boardId)));
     return () => cancelAnimationFrame(frame);
-  }, [boardId, currentBoard, isWanted, pages]);
+  }, [boardId, currentBoard, isWanted, pages, saved]);
 
   const pick = (id: string, withRange: boolean) => {
     const ids = pages.items.map((board) => board.id);

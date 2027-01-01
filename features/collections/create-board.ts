@@ -1,12 +1,12 @@
 import type { PlaitElement, PlaitTheme } from '@plait/core';
 import { useBoardStore } from '@thinkix/storage';
-import { changeCollections } from '@thinkix/storage/collections';
+import { changeCollections, undoCollections } from '@thinkix/storage/collections';
 import { toast } from '@thinkix/ui';
 import posthog from 'posthog-js';
 import { loadBoard } from '@/features/templates/load-board';
-import { TOAST_ID } from './change';
+import { addToHistory, TOAST_ID } from './change';
 import { growNewBoard, readBox } from './flight';
-import { useLibrary, type Panel } from './store';
+import { useLibrary } from './store';
 import { ONE } from './words';
 
 export interface Start {
@@ -27,21 +27,26 @@ interface NewBoardWish {
 
 const moveNewBoard = (id: string, collectionId: string) => {
   toast.dismiss(TOAST_ID);
-  return changeCollections((doc) => doc.moveBoards([id], collectionId)).catch(() => toast.error(`The board is not in its ${ONE}`, { description: 'Free up some space on this device, then move it there.' }));
+  return changeCollections((doc) => doc.moveBoards([id], collectionId))
+    .then(() => addToHistory(undoCollections))
+    .catch(() => toast.error(`The board is not in its ${ONE}`, { description: 'Free up some space on this device, then move it there.' }));
 };
 
-const run: { panel?: Panel } = {};
+const run: { wish?: NewBoardWish; isMaking?: boolean } = {};
 const readPanel = () => useLibrary.getState().panel;
 
-async function make({ start, name, collectionId, sheet, theme }: NewBoardWish): Promise<void> {
+export async function createNewBoard(wish: NewBoardWish): Promise<void> {
+  const { start, name, collectionId, sheet, theme } = wish;
+  run.wish = wish;
   const panel = readPanel();
   const elements = start.file ? await loadBoard(start.file).catch(() => null) : (start.elements as PlaitElement[] | undefined);
-  if (readPanel() !== panel) return;
+  if (!panel || readPanel() !== panel || run.wish !== wish || run.isMaking) return;
   if (elements === null) {
     toast.error('This template did not load', { description: 'Check your connection, then try again.' });
     return;
   }
   const from = readBox(sheet);
+  run.isMaking = true;
   const content = elements && { elements: structuredClone(elements), theme };
   try {
     const { id } = await useBoardStore.getState().createBoard(name, content);
@@ -52,13 +57,7 @@ async function make({ start, name, collectionId, sheet, theme }: NewBoardWish): 
   } catch (error) {
     posthog.captureException(error);
     toast.error('The board was not created', { description: 'This browser could not save it.' });
+  } finally {
+    run.isMaking = false;
   }
-}
-
-export async function createNewBoard(wish: NewBoardWish): Promise<void> {
-  const panel = readPanel();
-  if (run.panel === panel) return;
-  run.panel = panel;
-  await make(wish);
-  if (run.panel === panel) run.panel = undefined;
 }

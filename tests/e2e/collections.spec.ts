@@ -99,6 +99,9 @@ test('a board can be made, moved, tagged, found and opened without a mouse', asy
   await expect(card(page, 'Porto').locator('[data-open]')).toBeFocused();
   await page.keyboard.press('z');
   await expect(card(page, 'Lisbon').locator('[data-open]')).toBeFocused();
+  await page.keyboard.press('z');
+  await expect(card(page, 'Lisbon')).not.toContainText('client');
+  await expect(tile(page, 'Travel')).toContainText('1');
 
   await page.keyboard.press('Space');
   await expect(page.getByRole('checkbox', { name: 'Select Lisbon' })).toBeChecked();

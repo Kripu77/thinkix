@@ -9,6 +9,7 @@ import { useCloudBoards } from './use-boards';
 
 const CARD = '[data-open]';
 const TILE = '[data-go]';
+const HEAD_HEIGHT = 56;
 
 interface PageKeysOptions {
   isDragging: boolean;
@@ -18,10 +19,18 @@ interface PageKeysOptions {
 
 const findAll = (selector: string) => [...document.querySelectorAll<HTMLElement>(`[data-library-page] ${selector}`)];
 
+const isBelowHead = (element: Element) => element.getBoundingClientRect().top > HEAD_HEIGHT;
+
+function isInPopover({ target }: Event): boolean {
+  const popover = target instanceof Element && target.closest('[role=dialog], [role=menu]');
+  return popover instanceof Element && !popover.matches('[data-library-page]');
+}
+
 function moveFocus(key: string): boolean {
   const focused = document.activeElement as HTMLElement | null;
   if (focused?.matches('body, [data-library-page]')) {
-    (findAll(CARD)[0] ?? findAll(TILE)[0])?.focus();
+    const cards = findAll(CARD);
+    (cards.find(isBelowHead) ?? cards[0] ?? findAll(TILE)[0])?.focus();
     return true;
   }
   const kind = [CARD, TILE].find((selector) => focused?.matches(selector));
@@ -46,14 +55,15 @@ export function usePageKeys({ isDragging, pick, readAllIds }: PageKeysOptions): 
 
   const handleKeyDown = (event: KeyboardEvent) => {
     const isSearching = event.target instanceof Element && event.target.matches('[data-search]');
-    if (event.isComposing || (isField(event.target) && !isSearching)) return;
+    if (event.isComposing || isInPopover(event) || (isField(event.target) && !isSearching)) return;
     if (isLeaving) return void (event.key === 'b' && openLibrary());
     if (event.key === 'Escape') return goBack();
     if (isSearching || event.altKey) return;
     if (event.metaKey || event.ctrlKey) {
-      if (isShortcut('mod+z', event)) void undoLast();
-      if (event.key !== 'a') return;
+      const isUndo = isShortcut('mod+z', event);
+      if (!isUndo && event.key !== 'a') return;
       event.preventDefault();
+      if (isUndo) return void undoLast();
       void readAllIds().then((pickedIds) => setLibrary({ pickedIds }));
       return;
     }
