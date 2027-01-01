@@ -151,9 +151,13 @@ export async function bringCloudBoard(accountId: string, id: string): Promise<vo
   await switchBoard(id);
 }
 
-export async function openCloudBoard({ id, name }: CloudBoard): Promise<void> {
+export async function openCloudBoard({ id, name }: Pick<CloudBoard, 'id' | 'name'>): Promise<void> {
   const { session } = useAccountStore.getState();
-  if (session.status !== 'signed-in') return;
+  if (session.status !== 'signed-in' || !useSyncStore.getState().isOn) {
+    toast.error(`“${name}” is no longer in this browser`);
+    await useBoardStore.getState().refreshBoards();
+    return;
+  }
   try {
     await bringCloudBoard(session.id, id);
   } catch (error) {
