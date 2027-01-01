@@ -1,3 +1,4 @@
+import { PlusIcon } from '@phosphor-icons/react';
 import type { Collection } from '@thinkix/collections';
 import * as m from 'motion/react-m';
 import { Button, usesTouch } from '@thinkix/ui';
@@ -29,6 +30,7 @@ export function NothingHere({ collection }: { collection?: Collection }) {
       <b className="text-base font-semibold text-foreground">Nothing in here yet</b>
       {usesTouch() ? `Press and hold a board, then ${TITLE_ONE}.` : 'Drag a board onto its name at the top, or start one here.'}
       <Button className="mt-3.5" onClick={({ currentTarget }) => openPanel({ kind: 'new-board', collectionId: collection.id, opener: currentTarget })}>
+        <PlusIcon />
         New board
       </Button>
     </div>

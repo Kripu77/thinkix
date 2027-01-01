@@ -1,3 +1,4 @@
+import { TrashIcon } from '@phosphor-icons/react';
 import { useSyncing } from '@/features/sync/use-syncing';
 import { describeDeletion } from '@/features/sync/words';
 import { Button } from '@thinkix/ui';
@@ -19,7 +20,10 @@ export function DeleteBoard({ boardId, ...place }: PanelPlace & { boardId: strin
         <p className="mt-1 mb-3 text-muted-foreground">{describeDeletion(mark, local?.accountId)}</p>
         <div className="flex justify-end gap-1.5">
           <Button autoFocus onClick={closePanel} variant="ghost">Cancel</Button>
-          <Button onClick={remove} variant="destructive">Delete board</Button>
+          <Button onClick={remove} variant="destructive">
+            <TrashIcon />
+            Delete board
+          </Button>
         </div>
       </div>
     </Panel>

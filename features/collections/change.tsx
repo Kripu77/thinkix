@@ -1,3 +1,4 @@
+import { ArrowUUpLeftIcon } from '@phosphor-icons/react';
 import { changeCollections, undoCollections } from '@thinkix/storage/collections';
 import type { CollectionsDoc } from '@thinkix/collections';
 import { toast } from '@thinkix/ui';
@@ -36,7 +37,12 @@ export const offerUndo = (words: string) =>
     duration: TOAST_MS,
     description: undefined,
     action: {
-      label: 'Undo',
+      label: (
+        <>
+          <ArrowUUpLeftIcon />
+          Undo
+        </>
+      ),
       onClick: (event) => {
         event.preventDefault();
         void undoLast();
