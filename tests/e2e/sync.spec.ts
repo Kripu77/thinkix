@@ -307,6 +307,58 @@ test('nothing of one account goes to the next person who signs in', async ({ bro
   expect(server.boardsOf('kim').size).toBe(1);
 });
 
+async function sortInto(page: Page, board: string, collection: string) {
+  await openBoardsPage(page);
+  await pickFromCard(page, board, 'Collection');
+  await page.keyboard.type(collection);
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(`Moved “${board}” to ${collection}`)).toBeVisible();
+  await leaveBoardsPage(page);
+}
+
+const tile = (page: Page, name: string) => page.locator('[data-tile]').filter({ hasText: name });
+
+test('collections follow the account to another device, and never reach the next person', async ({ browser }) => {
+  const { server, device: laptop } = await startAsGuest(browser);
+  await sortInto(laptop.page, 'My Board', 'Travel');
+  laptop.account = 'sam';
+  await laptop.page.reload();
+  await accept(laptop.page);
+  await expect.poll(() => server.collections.has('sam')).toBe(true);
+
+  const phone = await server.join(browser);
+  await openBoard(phone.page);
+  await accept(phone.page);
+  await openBoardsPage(phone.page);
+  await expect(tile(phone.page, 'Travel')).toContainText('1');
+  await leaveBoardsPage(phone.page);
+
+  phone.isOffline = true;
+  await addBoard(phone.page, 'Porto');
+  await sortInto(phone.page, 'Porto', 'Work');
+  await addBoard(laptop.page, 'Oslo');
+  await sortInto(laptop.page, 'Oslo', 'Home');
+  phone.isOffline = false;
+  await goOnline(phone.page);
+  await expect.poll(() => server.collections.get('sam')!.ydoc.getMap('collections').size, SLOW).toBe(3);
+  await goOnline(laptop.page);
+  await openBoardsPage(laptop.page);
+  for (const name of ['Travel', 'Work', 'Home']) await expect(tile(laptop.page, name)).toBeVisible();
+
+  laptop.account = 'kim';
+  await laptop.page.reload();
+  await openBoardsPage(laptop.page);
+  await expect(tile(laptop.page, 'Travel')).toHaveCount(0);
+  await leaveBoardsPage(laptop.page);
+  await addBoard(laptop.page, 'Kim’s');
+  await sortInto(laptop.page, 'Kim’s', 'Mine');
+  await draw(laptop.page, 'cloud', [300, 200]);
+  await expect.poll(() => shapesOn(laptop.page, 'Kim’s')).toEqual(['cloud']);
+  await laptop.page.reload();
+  await accept(laptop.page);
+  await expect.poll(() => server.collections.get('kim')?.ydoc.getMap('collections').size, SLOW).toBe(1);
+});
+
 test('the owner is asked before work done while signed out reaches the account', async ({ browser }) => {
   const { server, first, boardId } = await startWithBoard(browser);
   first.account = null;

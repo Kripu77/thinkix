@@ -2,14 +2,17 @@ import * as Y from 'yjs';
 import {
   createSyncedDoc,
   forgetDeletion,
+  giveCollectionsTo,
   keepDeletedBoard,
   listUnsyncedBoards,
+  readCollectionsToSend,
   readDocToSend,
   readMarks,
   readSyncAccount,
   removeSentBoard,
   saveAnswer,
   saveCloudBoard,
+  saveCloudCollections,
   saveProblem,
   useBoardStore,
   type SyncMark,
@@ -18,7 +21,7 @@ import {
 import { toast } from '@thinkix/ui';
 import { readSupport, refreshSession, useAccountStore } from '@/features/account/account-store';
 import { canSync, whileClosed } from './open-boards';
-import { deleteCloudBoard, listCloudBoards, postBoard, readCloudBoard, SyncRefusal } from './sync-api';
+import { deleteCloudBoard, listCloudBoards, postBoard, postCollections, readCloudBoard, readCloudCollections, SyncRefusal } from './sync-api';
 import { useSyncStore, type CloudBoard } from './sync-store';
 
 const MAX_BOARD_BYTES = 4_000_000;
@@ -58,7 +61,7 @@ async function carryOnAfter(step: Promise<void>): Promise<void> {
     await step;
   } catch (error) {
     if (error instanceof SyncRefusal && STOPS.includes(error.reason)) throw error;
-    console.error('A board did not sync:', error);
+    console.error('This did not sync:', error);
   }
 }
 
@@ -86,15 +89,23 @@ interface Pass {
   isRetry?: boolean;
 }
 
-async function readCloud(accountId: string): Promise<CloudBoard[]> {
-  const { boards, hasAgents } = await listCloudBoards(accountId);
-  useSyncStore.setState({ hasAgents });
-  return boards;
+async function readCloud(accountId: string) {
+  const cloud = await listCloudBoards(accountId);
+  useSyncStore.setState({ hasAgents: cloud.hasAgents });
+  return cloud;
+}
+
+async function syncCollections(accountId: string, isPro: boolean, cloudVersion?: string): Promise<void> {
+  const row = await readCollectionsToSend(accountId);
+  if (isPro && row?.unsentId) await saveCloudCollections(accountId, await postCollections(accountId, row.doc), row.unsentId);
+  else if (cloudVersion && cloudVersion !== row?.version) await saveCloudCollections(accountId, await readCloudCollections(accountId));
 }
 
 async function runPass(accountId: string, { isFull, isRetry }: Pass): Promise<void> {
   const isPro = useAccountStore.getState().support?.pro !== undefined;
-  const cloudBoards = isFull ? await readCloud(accountId) : [];
+  await giveCollectionsTo(accountId);
+  const { boards: cloudBoards, collectionsVersion } = isFull ? await readCloud(accountId) : { boards: [] };
+  await carryOnAfter(syncCollections(accountId, isPro, collectionsVersion));
   const cloud = new Map(cloudBoards.map((board) => [board.id, board]));
   if (isPro) for (const { id } of await listUnsyncedBoards(accountId)) await carryOnAfter(createSyncedDoc(accountId, id));
 

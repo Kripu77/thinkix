@@ -20,3 +20,12 @@ export const boards = pgTable(
   },
   (table) => [primaryKey({ columns: [table.ownerId, table.id] })],
 );
+
+export const collections = pgTable('collections', {
+  ownerId: text('owner_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  doc: bytes('doc').notNull(),
+  version: uuid('version').notNull(),
+  updatedAt: time('updated_at').notNull(),
+});

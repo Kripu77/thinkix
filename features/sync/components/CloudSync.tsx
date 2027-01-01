@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { stopSyncing, useBoardStore, watchBoardNames } from '@thinkix/storage';
+import { stopSyncing, useBoardStore, watchBoardNames, watchUnsentCollections } from '@thinkix/storage';
 import { confirmSession, useSession, type Session } from '@/features/account/account-store';
 import { syncBoards } from '../sync-boards';
 import { useSyncStore } from '../sync-store';
@@ -30,7 +30,7 @@ function keepBoardListFresh(): () => void {
   });
 }
 
-function startSending(): () => void {
+function startSending(accountId: string): () => void {
   const stopping = new AbortController();
   const { signal } = stopping;
   const timers: ReturnType<typeof setTimeout>[] = [];
@@ -48,11 +48,11 @@ function startSending(): () => void {
   const syncAll = () => void sync({ isFull: true });
   const isHidden = () => document.visibilityState === 'hidden';
 
+  const sendSoon = () => (isHidden() ? send() : setTimer(send, SEND_DELAY));
   const stopWatching = useBoardStore.subscribe(({ boards }, before) => {
-    if (boards === before.boards) return;
-    if (isHidden()) send();
-    else setTimer(send, SEND_DELAY);
+    if (boards !== before.boards) sendSoon();
   });
+  const stopWatchingCollections = watchUnsentCollections(accountId, sendSoon);
   const handleVisibility = () => (isHidden() ? send() : syncAll());
   document.addEventListener('visibilitychange', handleVisibility, { signal });
   window.addEventListener('online', syncAll, { signal });
@@ -62,6 +62,7 @@ function startSending(): () => void {
     stopping.abort();
     clearTimer();
     stopWatching();
+    stopWatchingCollections();
   };
 }
 
@@ -92,7 +93,7 @@ export function CloudSync() {
 
   useEffect(() => useSyncStore.setState({ isOn }), [isOn]);
 
-  useEffect(() => (isOn ? startSending() : undefined), [isOn, isPro, boardId]);
+  useEffect(() => (isOn && syncAccount ? startSending(syncAccount) : undefined), [isOn, isPro, boardId, syncAccount]);
 
   useEffect(() => {
     if (!isWatching) return;

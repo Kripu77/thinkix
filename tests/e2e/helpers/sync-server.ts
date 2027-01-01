@@ -27,8 +27,9 @@ const toBody = (text: string, ...parts: Uint8Array[]) => {
 
 export function createSyncServer() {
   const accounts = new Map<string, Map<string, CloudBoard>>();
+  const collections = new Map<string, { ydoc: Y.Doc; version: string }>();
   const requests: SentRequest[] = [];
-  const server = { requests, refusal: undefined as string | undefined, join, boardsOf, shapesOf, change };
+  const server = { requests, refusal: undefined as string | undefined, join, collections, boardsOf, shapesOf, change };
 
   function boardsOf(account: string) {
     const boards = accounts.get(account) ?? new Map<string, CloudBoard>();
@@ -47,13 +48,24 @@ export function createSyncServer() {
     board.version = randomUUID();
   }
 
+  function answerCollections(route: Route, account: string) {
+    const kept = collections.get(account) ?? { ydoc: new Y.Doc(), version: '' };
+    const sent = route.request().postDataBuffer();
+    if (sent) {
+      Y.applyUpdate(kept.ydoc, new Uint8Array(sent));
+      kept.version = randomUUID();
+      collections.set(account, kept);
+    }
+    return route.fulfill({ body: toBody(kept.version, Y.encodeStateAsUpdate(kept.ydoc)) });
+  }
+
   function answer(route: Route, account: string, boardId: string | undefined) {
     const boards = boardsOf(account);
     if (!boardId) {
       const rows = [...boards].map(([id, { ydoc, version, isDeleted }]) => (
         { id, name: isDeleted ? '' : ydoc.getMap('meta').get('name'), version, isDeleted }
       ));
-      return route.fulfill({ json: { boards: rows } });
+      return route.fulfill({ json: { boards: rows, collectionsVersion: collections.get(account)?.version } });
     }
     const refuse = (status: number, reason: string) => route.fulfill({ status, json: { reason } });
     const method = route.request().method();
@@ -101,6 +113,7 @@ export function createSyncServer() {
         if (device.isOffline) return route.abort('internetdisconnected');
         if (account !== device.account) return route.fulfill({ status: 401, json: { reason: 'signed-out' } });
         await device.beforeAnswer();
+        if (route.request().url().endsWith('/collections')) return answerCollections(route, account);
         return answer(route, account, boardId);
       });
       return page;

@@ -4,10 +4,11 @@ import { and, count, eq, sql } from 'drizzle-orm';
 import * as Y from 'yjs';
 import type { Person, SignedIn } from '../allowance';
 import { connectSyncDatabase } from '../db/client';
-import { boards } from '../db/sync-schema';
+import { boards, collections } from '../db/sync-schema';
 import { Refusal } from '../refusal';
 
 export const MAX_BOARD_BYTES = 4_000_000;
+export const MAX_COLLECTIONS_BYTES = 1_000_000;
 const MAX_BOARDS_AND_MARKERS = 5000;
 const MAX_OWNER_BYTES = 1_000_000_000;
 const MAX_NAME_LENGTH = 200;
@@ -22,12 +23,15 @@ export interface BoardChange {
   vector: Uint8Array;
 }
 
+type DocChange = Omit<BoardChange, 'docId'>;
 type Board = typeof boards.$inferSelect;
 type Transaction = Parameters<Parameters<ReturnType<typeof connectSyncDatabase>['transaction']>[0]>[0];
 
+const NOTHING_KNOWN = Y.encodeStateVector(new Y.Doc());
+
 const isBoard = ({ userId }: SignedIn, id: string) => and(eq(boards.ownerId, userId), eq(boards.id, id));
 
-function mergeNow(stored: Uint8Array | null | undefined, { update, vector }: BoardChange) {
+function mergeNow(stored: Uint8Array | null | undefined, { update, vector }: DocChange) {
   const ydoc = new Y.Doc();
   try {
     if (stored) Y.applyUpdate(ydoc, stored);
@@ -47,7 +51,7 @@ function mergeNow(stored: Uint8Array | null | undefined, { update, vector }: Boa
 }
 
 // A small crafted update can keep Yjs busy for minutes. Only vm can stop it.
-function merge(stored: Uint8Array | null | undefined, change: BoardChange): ReturnType<typeof mergeNow> {
+function merge(stored: Uint8Array | null | undefined, change: DocChange): ReturnType<typeof mergeNow> {
   try {
     return runInNewContext('merge()', { merge: () => mergeNow(stored, change) }, { timeout: MERGE_TIMEOUT_MS });
   } catch (error) {
@@ -73,20 +77,25 @@ const isBusy = (error: unknown) => {
 const lockOwner = (transaction: Transaction, { userId }: SignedIn) =>
   transaction.execute(sql`select pg_advisory_xact_lock(hashtextextended(${userId}, 0))`);
 
-type Change<Result> = (transaction: Transaction, board?: Board) => Promise<Result>;
-
-async function changeBoard<Result>(person: SignedIn, id: string, change: Change<Result>): Promise<Result> {
+async function inTurn<Result>(person: SignedIn, work: (transaction: Transaction) => Promise<Result>): Promise<Result> {
   try {
     return await connectSyncDatabase().transaction(async (transaction) => {
       await transaction.execute(sql`set local lock_timeout = '2s'`);
       await lockOwner(transaction, person);
-      const [board] = await transaction.select().from(boards).where(isBoard(person, id));
-      return change(transaction, board);
+      return work(transaction);
     });
   } catch (error) {
     throw isBusy(error) ? new Refusal('busy') : error;
   }
 }
+
+type Change<Result> = (transaction: Transaction, board?: Board) => Promise<Result>;
+
+const changeBoard = <Result>(person: SignedIn, id: string, change: Change<Result>): Promise<Result> =>
+  inTurn(person, async (transaction) => {
+    const [board] = await transaction.select().from(boards).where(isBoard(person, id));
+    return change(transaction, board);
+  });
 
 export const exchangeBoard = (person: Pro, id: string, change: BoardChange) =>
   changeBoard(person, id, async (transaction, board) => {
@@ -138,3 +147,28 @@ export async function readBoard(person: SignedIn, id: string) {
   if (!board.doc) throw new Refusal('deleted');
   return { docId: board.docId, doc: board.doc };
 }
+
+export async function readCollections({ userId }: SignedIn, database = connectSyncDatabase()) {
+  const [stored] = await database.select().from(collections).where(eq(collections.ownerId, userId));
+  return stored;
+}
+
+export async function readCollectionsVersion({ userId }: SignedIn): Promise<string | undefined> {
+  const [stored] = await connectSyncDatabase().select({ version: collections.version }).from(collections).where(eq(collections.ownerId, userId));
+  return stored?.version;
+}
+
+export const mergeCollections = (person: Pro, update: Uint8Array) =>
+  inTurn(person, async (transaction) => {
+    const [stored] = await transaction.select().from(collections).where(eq(collections.ownerId, person.userId));
+    const { doc } = merge(stored?.doc, { update, vector: NOTHING_KNOWN });
+    if (stored && Buffer.compare(stored.doc, doc) === 0) return stored;
+    if (doc.byteLength > MAX_COLLECTIONS_BYTES) throw new Refusal('too-big');
+
+    const saved = { doc, version: randomUUID(), updatedAt: new Date() };
+    await transaction
+      .insert(collections)
+      .values({ ownerId: person.userId, ...saved })
+      .onConflictDoUpdate({ target: collections.ownerId, set: saved });
+    return saved;
+  });

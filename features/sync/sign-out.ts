@@ -1,4 +1,4 @@
-import { readMarks, removeSentBoard, saveUnsavedEdits, useBoardStore } from '@thinkix/storage';
+import { readMarks, removeSentBoard, removeSentCollections, saveUnsavedEdits, useBoardStore } from '@thinkix/storage';
 import { toast } from '@thinkix/ui';
 import { signOut, useAccountStore } from '@/features/account/account-store';
 import { whileClosed } from './open-boards';
@@ -25,6 +25,7 @@ async function removeSyncedBoards(accountId: string): Promise<number> {
   for (const boardId of syncedIds) {
     if (!(await whileClosed(boardId, () => removeSentBoard(boardId)))) keptIds.push(boardId);
   }
+  await removeSentCollections(accountId);
   await useBoardStore.getState().refreshBoards();
   return keptIds.length;
 }

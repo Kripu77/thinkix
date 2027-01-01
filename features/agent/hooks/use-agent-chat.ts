@@ -132,6 +132,7 @@ export function useAgentChat() {
   const replyRef = useRef(new AbortController());
   const [isPreparing, setIsPreparing] = useState(false);
   const openReplyIdRef = useRef<string>(undefined);
+  const questionIdRef = useRef<string>(undefined);
   const releaseChatRef = useRef<() => void>(undefined);
   const settleSendRef = useRef<(isSent: boolean) => void>(undefined);
   const storedReplyRef = useRef<{ toolRuns: Record<string, ToolRun | null>; response?: Response }>({ toolRuns: {} });
@@ -328,7 +329,7 @@ export function useAgentChat() {
         currentBoardUpdatedAt: activeBoard?.updatedAt,
         boards: boardsRef.current,
         connectors: createConnectors(readyConnectors),
-        collections: { read: readCollections, change },
+        collections: { read: readCollections, change: (words, apply) => change(words, apply, questionIdRef.current) },
         isShared: new URLSearchParams(window.location.search).has('room'),
         onBoardSwitch: handleBoardSwitch,
         onBoardCreate: handleBoardCreate,
@@ -387,6 +388,7 @@ export function useAgentChat() {
     }
     if (!isStored) throw new DOMException('The chat moved on in another tab', 'AbortError');
     openReplyIdRef.current = replyId;
+    questionIdRef.current = latest.findLast(({ role }) => role === 'user')?.id;
     storedReplyRef.current = { toolRuns: {} };
     return { body: { messages: dropSummarised(latest), replyId } };
   }, []);

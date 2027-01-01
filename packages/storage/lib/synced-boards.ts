@@ -164,11 +164,11 @@ async function bringRowUpToDate(boardId: string): Promise<void> {
 }
 
 export const forgetAccount = (accountId: string) =>
-  db.transaction('rw', TABLES, async () => {
+  db.transaction('rw', [...TABLES, db.collections], async () => {
     const boardIds = await db.syncMarks.where({ accountId }).primaryKeys();
     for (const boardId of boardIds) await bringRowUpToDate(boardId);
     await db.boards.where('id').anyOf(boardIds).modify({ ownerId: accountId });
-    await Promise.all([db.syncMarks.bulkDelete(boardIds), db.syncDocs.bulkDelete(boardIds), stopSyncing()]);
+    await Promise.all([db.syncMarks.bulkDelete(boardIds), db.syncDocs.bulkDelete(boardIds), db.collections.delete(accountId), stopSyncing()]);
   });
 
 export interface LocalSync {
