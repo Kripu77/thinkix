@@ -455,7 +455,7 @@ test('a board the server cannot complete is sent whole once, then waits until it
   await draw(first.page, 'star', [500, 200]);
   await expect.poll(() => server.requests.length - before, SLOW).toBe(2);
   await openBoardsPage(first.page);
-  await expect(first.page.getByText('Not synced')).toBeVisible();
+  await expect(first.page.locator('[data-card]').getByText('Not synced')).toBeVisible();
   expect(server.requests.length - before).toBe(2);
   await leaveBoardsPage(first.page);
 
