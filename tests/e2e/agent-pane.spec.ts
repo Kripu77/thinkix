@@ -457,7 +457,7 @@ test('deletes a board only when the person clicks Delete, one board for each cli
   await page.getByTestId('agent-prompt-textarea').fill('Delete them');
   await page.keyboard.press('Enter');
   await expect(card).toContainText('Delete the board “Plan”?');
-  await expect(card).toContainText('cannot be undone');
+  await expect(card).toContainText('permanently deleted');
   expect(outputs).toHaveLength(4);
   expect(outputs[3]).toContain('Nothing in this command was run');
 
