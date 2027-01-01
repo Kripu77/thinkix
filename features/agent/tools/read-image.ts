@@ -1,10 +1,10 @@
 import type { PlaitBoard } from '@plait/core';
+import { encodePhoto } from '@thinkix/file-utils';
 import { getBoardThemeMode, getGridColors } from '@thinkix/shared';
 import { getGridConfig } from '@/features/board/grid';
 import { loadBitmap, readFileAsURL } from '@/features/board/plugins/add-image-interactions';
 
 const LONGEST_SIDE = 2000;
-const QUALITY = 0.8;
 
 export async function shrinkImage(url: string, background: string): Promise<Blob> {
   const image = await loadBitmap(url);
@@ -18,12 +18,7 @@ export async function shrinkImage(url: string, background: string): Promise<Blob
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
 
-  const encode = (type: string) => new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, QUALITY));
-  const webp = await encode('image/webp');
-  // Safari cannot write WebP and gives a PNG, which is far bigger for a photo.
-  const blob = webp?.type === 'image/webp' ? webp : await encode('image/jpeg');
-  if (!blob) throw new Error('The image could not be converted');
-  return blob;
+  return encodePhoto(canvas);
 }
 
 export async function readImage(board: PlaitBoard, url: string): Promise<string> {

@@ -10,4 +10,5 @@ export {
   serializeBoard,
 } from './board-file';
 export { downloadBoards } from './board-copies';
-export { exportAsJpg, exportAsPng, exportAsSvg } from './board-export';
+export { drawBoardPicture, exportAsJpg, exportAsPng, exportAsSvg } from './board-export';
+export { encodePhoto } from './encode-photo';
