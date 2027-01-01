@@ -8,8 +8,10 @@ import { withDraw } from '@plait/draw';
 import { withMind } from '@plait/mind';
 import { cn } from '@thinkix/ui';
 import { ReleaseElements } from './ReleaseElements';
+import { addEmojiRenderer } from '@/features/board/plugins/add-emoji-renderer';
 import { addImageRenderer } from '@/features/board/plugins/add-image-renderer';
 import { addTextRenderer } from '@/features/board/plugins/add-text-renderer';
+import { withScribble } from '@/features/board/plugins/scribble';
 import { withStickyNote } from '@/features/board/plugins/with-sticky-note';
 import { THINKIX_MIND_THEME_COLORS } from '@thinkix/board-tools/elements/mind-theme';
 import { withFrameElement } from '@/features/frames/plugin/with-frame-element';
@@ -23,6 +25,8 @@ export const PREVIEW_PLUGINS: PlaitPlugin[] = [
   withText,
   addTextRenderer,
   addImageRenderer,
+  addEmojiRenderer,
+  withScribble,
   withStickyNote,
   withFrameElement,
 ];

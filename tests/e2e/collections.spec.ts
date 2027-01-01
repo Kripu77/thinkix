@@ -180,6 +180,18 @@ test('a picture grows to where its drawing is on the board', async ({ page }) =>
   expect(Math.abs(width - 360)).toBeLessThan(3);
 });
 
+test('boards with pen strokes or mind map emojis get a picture', async ({ page }) => {
+  await openBoard(page);
+  await pickTool(page, 'Freehand');
+  await drag(page, [200, 400], [500, 600]);
+  const topic = { children: [{ text: 'Trip' }] };
+  const mindMap = { id: 'mind', type: 'mindmap', isRoot: true, points: [[0, 0]], width: 60, height: 24, data: { topic, emojis: [{ name: '🌍' }] }, children: [] };
+  await putRows(page, 'boards', [{ id: 'mind', name: 'Mind', elements: [mindMap], viewport: { zoom: 1 }, createdAt: 1, updatedAt: 1 }]);
+  await page.reload();
+  const countDrawn = async () => (await readTable<{ blob?: Blob }>(page, 'pictures')).filter(({ blob }) => blob).length;
+  await expect.poll(countDrawn, { timeout: 15_000 }).toBe(2);
+});
+
 test('a board from a template shows the whole template, in the collection it was made in', async ({ page }) => {
   await openWithBoards(page, []);
   await page.getByRole('button', { name: 'New collection' }).click();
