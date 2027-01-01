@@ -1,4 +1,5 @@
-import type { PlaitElement, Point } from '@plait/core';
+import { NODE_TO_INDEX, type PlaitElement, type Point } from '@plait/core';
+import { createScribbleElement } from '@thinkix/board-tools/elements/scribble';
 import rough from 'roughjs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { stretchArrowheads } from '@/features/board/plugins/handdrawn-mode/arrowheads';
@@ -7,6 +8,29 @@ import { getSoftPath } from '@/features/board/plugins/handdrawn-mode/soft-corner
 
 const createSvg = () => document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 const readNumbers = (path: string) => path.match(/-?\d+(\.\d+)?/g)!.map(Number);
+
+it('draws ink where the pen went, so a growing stroke holds still', () => {
+  const points = Array.from({ length: 80 }, (_, x): Point => [x * 4, Math.sin(x / 9) * 50]);
+  const plain = rough.svg(createSvg(), { options: { roughness: 0 } });
+  const options = { stroke: '#000000', strokeWidth: 2 };
+  const previous = setCurrentDrawingElement(createScribbleElement(points));
+  const ink = createRoughSVGProxy(plain).curve(points, options);
+  setCurrentDrawingElement(previous);
+  expect(ink.innerHTML).toBe(plain.curve(points, options).innerHTML);
+});
+
+it('holds the wobble of a shape still until it is on the board', () => {
+  const draw = (id: string, isOnBoard: boolean) => {
+    const element = { id, type: 'geometry', points: [[0, 0], [90, 90]] } as PlaitElement;
+    if (isOnBoard) NODE_TO_INDEX.set(element, 0);
+    const previous = setCurrentDrawingElement(element);
+    const shape = createRoughSVGProxy(rough.svg(createSvg())).rectangle(0, 0, 90, 90, { stroke: '#000000' });
+    setCurrentDrawingElement(previous);
+    return shape.innerHTML;
+  };
+  expect(draw('first move', false)).toBe(draw('second move', false));
+  expect(draw('one', true)).not.toBe(draw('two', true));
+});
 
 describe('soft corners', () => {
   const geometry = (shape: string, points: Point[]) => ({ id: 'a', type: 'geometry', shape, points }) as PlaitElement;

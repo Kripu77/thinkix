@@ -1,7 +1,8 @@
 import type { RoughSVG } from 'roughjs/bin/svg';
 import type { Options } from 'roughjs/bin/core';
 import { PRIMARY_COLOR } from '@plait/common';
-import { RectangleClient, distanceBetweenPointAndPoint, type PlaitElement, type Point } from '@plait/core';
+import { NODE_TO_INDEX, RectangleClient, distanceBetweenPointAndPoint, type PlaitElement, type Point } from '@plait/core';
+import { ScribbleElement } from '@thinkix/board-tools/elements/scribble';
 import { getSoftPath } from './soft-corners';
 
 const ROUGH_DRAW_METHODS = new Set([
@@ -46,6 +47,11 @@ export function seedFromId(id: string): number {
   return Math.abs(hash) || 1;
 }
 
+// Plait gives a shape a new id on every move until it is let go.
+function getSeed(element: PlaitElement | null): number {
+  return element && NODE_TO_INDEX.has(element) ? seedFromId(element.id) : 1;
+}
+
 function getRoughness({ type, points }: PlaitElement): number {
   if (!points?.length) return ROUGHNESS;
   const { width, height } = RectangleClient.getRectangleByPoints(points);
@@ -80,7 +86,7 @@ function getSketchOptions({ stroke, strokeWidth = 2, strokeLineDash, disableMult
     strokeWidth: isBroken ? strokeWidth + 0.5 : strokeWidth,
     fillWeight: strokeWidth / 2,
     hachureGap: strokeWidth * 4,
-    seed: currentDrawingElement ? seedFromId(currentDrawingElement.id) : 1,
+    seed: getSeed(currentDrawingElement),
     ...(disableMultiStroke && { roughness: ROUGHNESS / 2, fillShapeRoughnessGain: -ROUGHNESS / 2 }),
     ...(stroke && { stroke }),
   };
@@ -96,7 +102,7 @@ export function createRoughSVGProxy(original: RoughSVG): RoughSVG {
       return (...args: unknown[]) => {
         const last = args.at(-1);
         const hasOptions = typeof last === 'object' && last !== null && !Array.isArray(last);
-        if (isInterfaceDrawing(last)) return value.apply(target, args);
+        if (isInterfaceDrawing(last) || ScribbleElement.isScribble(currentDrawingElement)) return value.apply(target, args);
         const options = (hasOptions ? last : {}) as Partial<Options>;
         const shape = hasOptions ? args.slice(0, -1) : args;
         const sketchOptions = { ...options, ...getSketchOptions(options) };
