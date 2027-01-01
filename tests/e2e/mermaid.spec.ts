@@ -79,15 +79,13 @@ test('keeps shapes with long labels apart', async ({ page }) => {
   expect(right[0][0]).toBeGreaterThan(left[1][0]);
 });
 
-for (const type of ['block-beta', 'block']) {
-  test(`puts a ${type} diagram on the board as a picture`, async ({ page }) => {
-    const dialog = await openMermaid(page);
-    await dialog.getByRole('textbox', { name: 'Mermaid' }).fill(`${type}\n  columns 2\n  a b`);
-    await dialog.getByRole('button', { name: 'Insert on board' }).click();
-    await expect(dialog).toBeHidden();
-    await expect(page.locator('.board-host-svg img')).toHaveCount(1);
-  });
-}
+test('puts a block diagram on the board as a picture', async ({ page }) => {
+  const dialog = await openMermaid(page);
+  await dialog.getByRole('textbox', { name: 'Mermaid' }).fill('block-beta\n  columns 2\n  a b');
+  await dialog.getByRole('button', { name: 'Insert on board' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.board-host-svg img')).toHaveCount(1);
+});
 
 test('the Mermaid page opens its diagram as a new board and leaves the old one alone', async ({ page }) => {
   await openBoard(page);

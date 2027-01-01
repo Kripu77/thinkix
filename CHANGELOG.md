@@ -33,6 +33,7 @@ All notable changes to Thinkix will be documented in this file.
 - Escape lets go of what you have selected.
 - New pen strokes are 3px wide, so handwriting stands out from shape outlines.
 - Hand-drawn style is calmer: curves no longer shake, ovals fit their size, closed lines keep their fill, arrowheads are longer, and boxes and diamonds have softer corners.
+- Mermaid labels stay on one line, and a block diagram comes in as a picture.
 
 ## 0.1.0-alpha
 
