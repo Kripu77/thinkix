@@ -1,10 +1,11 @@
 import type { PlaitElement, PlaitGroup, Point } from '@plait/core';
 import { StrokeStyle } from '@plait/common';
-import { BasicShapes } from '@plait/draw';
+import { BasicShapes, FlowchartSymbols } from '@plait/draw';
 import { lineEnd } from './graph';
 import { FILLS, HAIRLINE, group, line, shape, textBlock } from '@thinkix/board-tools/elements/builders';
 import { centerOf, measureShape, readLabel, readPath, toHexColor } from './measure';
 import type { RenderedDiagram } from './render';
+import { TEXT_MARGIN } from './fit';
 import type { MermaidToBoardResult } from './index';
 
 const NUMBER_BADGE_SIZE = 22;
@@ -105,14 +106,15 @@ export function convertSequence({ svg }: RenderedDiagram): MermaidToBoardResult 
       const label = readLabel(svg, element);
       if (!label) continue;
       const [x, y] = centerOf(label.rect);
+      const width = Math.max(NUMBER_BADGE_SIZE, label.rect.width + TEXT_MARGIN);
       const rect = {
-        x: x - NUMBER_BADGE_SIZE / 2,
+        x: x - width / 2,
         y: y - NUMBER_BADGE_SIZE / 2,
-        width: NUMBER_BADGE_SIZE,
+        width,
         height: NUMBER_BADGE_SIZE,
       };
       const leaves = label.leaves.map((leaf) => ({ ...leaf, 'font-size': '12' }));
-      badges.push(shape(BasicShapes.ellipse, rect, {}, { ...label, leaves }));
+      badges.push(shape(FlowchartSymbols.terminal, rect, {}, { ...label, leaves }));
     } else if (element.matches('text.text, text.loopText, text.labelText')) {
       pushText(element);
     }

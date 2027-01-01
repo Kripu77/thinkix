@@ -300,6 +300,7 @@
     "@plait/common@0.92.3": "patches/@plait%2Fcommon@0.92.3.patch",
     "@plait/draw@0.92.3": "patches/@plait%2Fdraw@0.92.3.patch",
     "@plait/core@0.92.3": "patches/@plait%2Fcore@0.92.3.patch",
+    "mermaid@11.13.0": "patches/mermaid@11.13.0.patch",
     "@plait/mind@0.92.3": "patches/@plait%2Fmind@0.92.3.patch",
   },
   "packages": {

@@ -1,4 +1,4 @@
-import type { PlaitElement, PlaitGroup, Point, RectangleClient } from '@plait/core';
+import { RectangleClient, type PlaitElement, type PlaitGroup, type Point } from '@plait/core';
 import { StrokeStyle } from '@plait/common';
 import {
   ArrowLineMarkerType,
@@ -11,6 +11,7 @@ import {
 import { FILLS, HAIRLINE, INK, OUTLINE, attach, group, line, positionOnLine, richText, shape, textBlock, type Label } from '@thinkix/board-tools/elements/builders';
 import { centerOf, measureShape, readLabel, readPath, toHexColor } from './measure';
 import type { GraphData, GraphEdge, GraphNode, RenderedDiagram } from './render';
+import { growToFit } from './fit';
 import type { MermaidToBoardResult } from './index';
 
 const SHAPES: Record<string, GeometryShapes> = {
@@ -202,13 +203,14 @@ function readEdgePath(svg: SVGSVGElement, edge: GraphEdge): { points: Point[]; c
   return { points: [...pieces[0].slice(0, -1), ...pieces[1].slice(0, -1), ...pieces[2]], curved: true };
 }
 
-export function convertGraph({ svg, type }: RenderedDiagram, graph: GraphData): MermaidToBoardResult {
+export function convertGraph({ svg, type }: RenderedDiagram, graph: GraphData): MermaidToBoardResult & { growth: number } {
   const warnings: string[] = [];
   const clusters: PlaitElement[] = [];
   const nodes: PlaitElement[] = [];
   const edges: PlaitElement[] = [];
   const groups = new Map<string, PlaitGroup>();
   const nodeGroups: PlaitGroup[] = [];
+  const growths: number[] = [];
   const anchors = new Map<string, PlaitGeometry>();
   const parentOf = new Map(graph.nodes.map((node) => [node.id, node.parentId]));
 
@@ -244,13 +246,15 @@ export function convertGraph({ svg, type }: RenderedDiagram, graph: GraphData): 
       continue;
     }
     const parent = groups.get(node.parentId ?? '');
-    const { anchor, parts } = convertNode(svg, element, node, type);
+    const { anchor, parts, drawnRect } = convertNode(svg, element, node, type);
     if (parts.length === 1) {
       if (parent) anchor.groupId = parent.id;
     } else {
       nodeGroups.push(group(parts, parent));
     }
-    anchors.set(node.id, anchor);
+    // Mermaid's arrows end on the shape it drew, before it grew.
+    anchors.set(node.id, { ...anchor, points: RectangleClient.getPoints(drawnRect) });
+    growths.push(RectangleClient.getRectangleByPoints(anchor.points).width - drawnRect.width);
     nodes.push(...parts);
   }
 
@@ -276,6 +280,7 @@ export function convertGraph({ svg, type }: RenderedDiagram, graph: GraphData): 
   return {
     elements: [...clusters, ...edges.filter(isLine), ...nodes, ...edges.filter((e) => !isLine(e)), ...terminals, ...groups.values(), ...nodeGroups],
     warnings,
+    growth: Math.max(0, ...growths),
   };
 }
 
@@ -288,10 +293,10 @@ function convertNode(
   element: SVGGraphicsElement,
   node: GraphNode,
   diagramType: string,
-): { anchor: PlaitGeometry; parts: PlaitElement[] } {
+): { anchor: PlaitGeometry; parts: PlaitElement[]; drawnRect: RectangleClient } {
   const styles = parseStyles(node.cssCompiledStyles, node.cssStyles);
   const outline = element.querySelector<SVGGraphicsElement>(':scope > :not(.label, title)') ?? element;
-  const rect = measureShape(svg, outline);
+  const drawnRect = measureShape(svg, outline);
   const dividers = [...element.querySelectorAll<SVGGraphicsElement>('.divider')];
   const labels = [...element.querySelectorAll('.label')].flatMap((label) => {
     const read = tint(readLabel(svg, label), styles);
@@ -310,15 +315,16 @@ function convertNode(
 
   if (labels.length <= 1 && dividers.length === 0) {
     if (!RINGED_SHAPES.has(kind)) {
-      const anchor = shape(boardShape, rect, options, labels[0]);
-      return { anchor, parts: [anchor] };
+      const anchor = shape(boardShape, growToFit(boardShape, drawnRect, labels[0]), options, labels[0]);
+      return { anchor, parts: [anchor], drawnRect };
     }
-    const anchor = shape(boardShape, rect, options);
-    const inner = shape(boardShape, inset(rect, 4), kind === 'stateEnd' ? { ...options, fill: INK } : options, labels[0]);
-    return { anchor, parts: [anchor, inner] };
+    const innerRect = growToFit(boardShape, inset(drawnRect, 4), labels[0]);
+    const anchor = shape(boardShape, inset(innerRect, -4), options);
+    const inner = shape(boardShape, innerRect, kind === 'stateEnd' ? { ...options, fill: INK } : options, labels[0]);
+    return { anchor, parts: [anchor, inner], drawnRect };
   }
 
-  const anchor = shape(boardShape, rect, options);
+  const anchor = shape(boardShape, drawnRect, options);
   const rows = [...element.querySelectorAll<SVGGraphicsElement>('.row-rect-odd, .row-rect-even')].slice(1);
   const rules = [
     ...dividers.map((divider) => measureShape(svg, divider)),
@@ -329,7 +335,7 @@ function convertNode(
       ...(options.strokeColor ? { strokeColor: options.strokeColor } : {}),
     }),
   );
-  return { anchor, parts: [anchor, ...rules, ...labels.map(textBlock)] };
+  return { anchor, parts: [anchor, ...rules, ...labels.map(textBlock)], drawnRect };
 }
 
 function convertEdge(
