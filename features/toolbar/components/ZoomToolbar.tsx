@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import { BoardTransforms, MAX_ZOOM, MIN_ZOOM, type PlaitBoard } from '@plait/core';
-import { MinusIcon, PlusIcon } from '@phosphor-icons/react';
+import { CornersOutIcon, MinusIcon, NumberCircleOneIcon, PlusIcon } from '@phosphor-icons/react';
 import { Button } from '@thinkix/ui';
 import {
   DropdownMenu,
@@ -85,9 +85,11 @@ export function ZoomToolbar() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" side="top">
           <DropdownMenuItem onClick={handleFitToScreen}>
+            <CornersOutIcon />
             Fit to screen
           </DropdownMenuItem>
           <DropdownMenuItem onClick={handleResetZoom}>
+            <NumberCircleOneIcon />
             100%
           </DropdownMenuItem>
         </DropdownMenuContent>

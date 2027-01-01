@@ -1,7 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { SignInIcon, UserCircleIcon } from '@phosphor-icons/react';
+import {
+  CurrencyCircleDollarIcon,
+  HeartIcon,
+  IdentificationCardIcon,
+  PlugIcon,
+  SignInIcon,
+  SignOutIcon,
+  UserCircleIcon,
+} from '@phosphor-icons/react';
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -51,30 +59,37 @@ export function AccountMenuItems() {
       >
         <DropdownMenuItem asChild>
           <Link href={`/plan${location.search}`} prefetch={false}>
+            <IdentificationCardIcon />
             Plan and usage
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href={`/pricing${location.search}`} prefetch={false}>
+            <CurrencyCircleDollarIcon />
             Pricing
           </Link>
         </DropdownMenuItem>
         {hasConnectors && (
           <DropdownMenuItem asChild>
             <Link href={`/connectors${location.search}`} prefetch={false}>
+              <PlugIcon />
               Connectors
             </Link>
           </DropdownMenuItem>
         )}
         <DropdownMenuItem asChild>
           <a href={SPONSORS_URL} rel="noreferrer" target="_blank">
+            <HeartIcon />
             Support Thinkix
           </a>
         </DropdownMenuItem>
         {session.status === 'signed-in' && (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={startSignOut}>Sign out</DropdownMenuItem>
+            <DropdownMenuItem onSelect={startSignOut}>
+              <SignOutIcon />
+              Sign out
+            </DropdownMenuItem>
           </>
         )}
       </MenuSection>
