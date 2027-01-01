@@ -12,6 +12,7 @@ All notable changes to Thinkix will be documented in this file.
 - Diagrams that draw line by line while the assistant is still writing
 - The assistant can rearrange a layout and ask you a question. It can also work on only the part you select.
 - The assistant can look at an image on the board when you ask about it.
+- Files for the assistant: pictures, PDF, Word and text. Drop them on the chat, paste a picture or use the paperclip.
 - Voice input for the assistant, in browsers that support it
 - Assistant replies that continue after a page reload
 - A phone layout
