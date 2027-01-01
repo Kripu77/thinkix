@@ -105,7 +105,7 @@ async function saveContent(
 export async function saveUnsavedEdits(): Promise<void> {
   for (const { roomId, ...edit } of await readUnsavedEdits()) {
     if (await db.boards.get(edit.id)) await saveContent(edit, roomId, edit.updatedAt);
-    await forgetUnsavedEdit(edit.id);
+    await forgetUnsavedEdit(edit.id, edit.updatedAt);
   }
 }
 
