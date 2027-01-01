@@ -475,7 +475,7 @@ test('renaming a board keeps its undo steps', async ({ browser }) => {
   await renameBoard(first.page, 'My Board', 'Trip');
   await expect.poll(() => namesOn(first.page)).toEqual(['Trip']);
   await first.page.waitForTimeout(500);
-  await first.page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await first.page.getByTestId('undo-button').click();
   await expect.poll(() => elementCount(first.page)).toBe(1);
 });
 

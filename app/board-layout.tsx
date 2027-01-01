@@ -167,7 +167,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
       </div>
       {currentBoard && <AgentsDialog onShare={onShare} roomId={roomId} />}
       {currentBoard && <PictureMaker />}
-      <Toaster isRaised={isPicking} />
+      <Toaster isAtTop={isCompact && isLibraryOpen} isRaised={isPicking} />
     </div>
   );
 }
