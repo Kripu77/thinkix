@@ -68,7 +68,8 @@ import { useCommandKeys } from './use-command-keys';
 import { useCommands, type ImageFormat, type Page } from './use-commands';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
 import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-elements';
-import { redrawBoard } from '@/features/board/utils';
+import { isHanddrawn, turnOnHanddrawn } from '@/features/board/plugins/handdrawn-mode';
+import { redrawBoard, showImportChanges } from '@/features/board/utils';
 import posthog from 'posthog-js';
 
 interface AppMenuProps {
@@ -134,13 +135,15 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
 
   const handleOpenFile = () =>
     runTask('Failed to open file', async () => {
-      const file = await loadBoardFromFile(board);
+      const file = await loadBoardFromFile(board, isHanddrawn(board));
       if (!file) return;
       const theme = file.theme ?? board.theme;
       await createBoard(file.name, {
         elements: syncElementsForBoardTheme(file.elements, getBoardThemeMode(theme)),
         theme,
       });
+      if (file.isSketchy) turnOnHanddrawn();
+      showImportChanges(file.changes);
       posthog.capture('board_file_opened', { element_count: file.elements.length });
     });
 

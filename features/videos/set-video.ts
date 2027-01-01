@@ -1,12 +1,10 @@
 import { CoreTransforms, Transforms, PlaitBoard, idCreator, type PlaitElement, type Point } from '@plait/core';
 import { MindElement, MindTransforms, createMindElement, type ImageData } from '@plait/mind';
-import { getWords, VIDEO_SIZE } from '@thinkix/plait-utils';
+import { getPicture, getWords, VIDEO_SIZE } from '@thinkix/plait-utils';
 import type { Video } from '@thinkix/shared';
 import { isPlaceholder } from '@/features/board/plugins/with-text-normalization';
 
 const { width: WIDTH, height: HEIGHT } = VIDEO_SIZE;
-
-const getPicture = (video: Video) => ({ url: `/api/video-picture/${video.id}`, video });
 
 export function createVideoChild(video: Video, title: string): MindElement {
   const child = createMindElement({ children: [{ text: title }] }, {});

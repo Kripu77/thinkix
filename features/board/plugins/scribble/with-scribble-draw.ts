@@ -6,8 +6,7 @@ import {
 } from '@plait/core';
 import { isDrawingMode } from '@plait/common';
 import { toBoardPoint } from '@thinkix/plait-utils';
-import { createScribbleElement } from './helpers';
-import { INK_POINTER } from '@thinkix/board-tools/elements/scribble';
+import { INK_POINTER, createScribbleElement } from '@thinkix/board-tools/elements/scribble';
 import { ScribbleRenderer } from './scribble-renderer';
 import { StrokeProcessor } from './stroke-processor';
 

@@ -152,9 +152,13 @@ export function BoardProvider({ children }: BoardProviderProps) {
       }
     };
  
+    const handleHanddrawnOn = () => setState((prev) => ({ ...prev, handdrawn: true }));
+
     window.addEventListener(CUSTOM_EVENTS.TOOL_CHANGE, handleToolChange as EventListener);
+    window.addEventListener(CUSTOM_EVENTS.HANDDRAWN_ON, handleHanddrawnOn);
     return () => {
       window.removeEventListener(CUSTOM_EVENTS.TOOL_CHANGE, handleToolChange as EventListener);
+      window.removeEventListener(CUSTOM_EVENTS.HANDDRAWN_ON, handleHanddrawnOn);
     };
   }, []);
  

@@ -57,10 +57,11 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/storage`, `packages/storage` | Autosave and the Dexie board store. Each joined room has its own local board. Comments wait here until a room has them. |
 | `packages/ai` | System prompt, tool schemas, web search. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
-| `packages/file-utils` | Opens and saves `.thinkix` files, and exports SVG, PNG and JPG. |
-| `packages/board-tools` | Draws, reads and changes a board: the layout, the commands and the text that describes a board. |
+| `packages/file-utils` | Opens and saves `.thinkix` files, opens Excalidraw ones, and exports SVG, PNG and JPG. |
+| `packages/board-tools` | Draws, reads and changes a board: the layout, the commands, the element builders and the text that describes a board. |
 | `packages/plait-utils` | Helpers on a Plait board: what a frame is, its members and order; text marks; Markdown to a mind map. |
 | `packages/thinkix-dsl` | The language the assistant draws in: streaming parser and the guide the model reads. No dependencies. Its layout is in `features/agent/drawing`. |
+| `packages/excalidraw-to-thinkix` | Reads an Excalidraw drawing, returns Plait elements and a list of what had to change. Loads on first use, through `readBoardFile`. |
 | `packages/mermaid-to-thinkix` | Renders with Mermaid, reads the laid-out SVG, returns Plait elements. |
 | `packages/shared` | Types and theme logic, no JSX. |
 | `packages/ui` | The only home for control styles. Feature code should not override them. |

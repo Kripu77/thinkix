@@ -1,5 +1,5 @@
 diff --git a/fesm2022/plait-common.mjs b/fesm2022/plait-common.mjs
-index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3e8e2b564bd69b2f97c78d8561e81edcd7b47724 100644
+index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..4be338a5381ff65a2d4075a61899c14aad6dd9fb 100644
 --- a/fesm2022/plait-common.mjs
 +++ b/fesm2022/plait-common.mjs
 @@ -1,4 +1,4 @@
@@ -51,7 +51,57 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3e8e2b564bd69b2f97c78d8561e81edc
              options.afterResize && options.afterResize(resizeRef);
              removeResizing(board, options.key);
              startPoint = null;
-@@ -2083,24 +2094,27 @@ const getCanvasForBoard = (board) => {
+@@ -1895,21 +1906,11 @@ function withGroup(board) {
+     board.insertFragment = (clipboardData, targetPoint, operationType) => {
+         let elements = [];
+         if (clipboardData?.elements?.length) {
+-            elements = new Array(clipboardData?.elements?.length);
+-            const groups = getHighestSelectedGroups(board, clipboardData?.elements);
+-            const selectedIsolatedElements = getSelectedIsolatedElements(board, clipboardData?.elements);
+-            selectedIsolatedElements.forEach((item) => {
+-                const index = clipboardData.elements.map((element) => element.id).indexOf(item.id);
+-                elements.splice(index, 1, !item.groupId ? item : updateGroupId(item, undefined));
++            const newIds = new Map(clipboardData.elements.filter((item) => PlaitGroupElement.isGroup(item)).map(({ id }) => [id, idCreator()]));
++            elements = clipboardData.elements.map((item) => {
++                const element = item.groupId ? updateGroupId(item, newIds.get(item.groupId)) : item;
++                return newIds.has(item.id) ? { ...element, id: newIds.get(item.id) } : element;
+             });
+-            if (groups.length) {
+-                groups.forEach((item) => {
+-                    const index = clipboardData.elements.map((element) => element.id).indexOf(item.id);
+-                    const newGroup = { ...updateGroupId(item, undefined), id: idCreator() };
+-                    elements.splice(index, 1, newGroup);
+-                    updateElementsGroupId(item, clipboardData.elements, newGroup.id, elements);
+-                });
+-            }
+             clipboardData.elements = elements;
+         }
+         insertFragment(clipboardData, targetPoint, operationType);
+@@ -1973,23 +1974,6 @@ const updateGroupId = (element, groupId) => {
+         groupId: groupId
+     };
+ };
+-const updateElementsGroupId = (group, clipboardDataElements, newGroupId, elements) => {
+-    const elementsInGroup = clipboardDataElements.filter((item) => item.groupId === group.id);
+-    if (elementsInGroup.length) {
+-        elementsInGroup.forEach((item) => {
+-            const index = clipboardDataElements.map((item) => item.id).indexOf(item.id);
+-            if (PlaitGroupElement.isGroup(item)) {
+-                const newGroup = { ...updateGroupId(item, newGroupId), id: idCreator() };
+-                elements.splice(index, 1, newGroup);
+-                updateElementsGroupId(item, clipboardDataElements, newGroup.id, elements);
+-            }
+-            else {
+-                elements.splice(index, 1, updateGroupId(item, newGroupId));
+-            }
+-        });
+-    }
+-    return elements;
+-};
+ const getRemoveGroups = (board) => {
+     const selectedGroups = board.getRelatedFragment([]);
+     const removeGroups = [...selectedGroups];
+@@ -2083,24 +2067,27 @@ const getCanvasForBoard = (board) => {
      return document.createElement('canvas');
  };
  const getElementSize = (board, element, options, containerMaxWidth = 10000) => {
@@ -87,7 +137,7 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3e8e2b564bd69b2f97c78d8561e81edc
      const textEntries = Node.texts(element);
      const lines = [[]];
      for (const textEntry of textEntries) {
-@@ -2124,9 +2138,9 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+@@ -2124,9 +2111,9 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
      let finalHeight = 0;
      lines.forEach((lineTexts, index) => {
          let lineWidth = 0;
@@ -98,7 +148,7 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3e8e2b564bd69b2f97c78d8561e81edc
          const lineText = [[]];
          lineTexts.forEach((text, index) => {
              const isLast = index === lineTexts.length - 1;
-@@ -2136,17 +2150,22 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+@@ -2136,17 +2123,22 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
                      maxLineHeight = lineHeight;
                  }
              }
@@ -127,7 +177,7 @@ index 2fc61d42d4c0ed46ba6cfad427394b8a30409f46..3e8e2b564bd69b2f97c78d8561e81edc
                      lineText.push([]);
                      lineText[lineText.length - 1].push(char);
                  }
-@@ -2154,13 +2173,17 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
+@@ -2154,13 +2146,17 @@ function measureElement(board, element, options, containerMaxWidth = 10000) {
                      lineText[lineText.length - 1].push(char);
                      lineWidth += width;
                  }

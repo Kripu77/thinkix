@@ -22,7 +22,7 @@ const board = {
 function openFile(contents: unknown) {
   const text = typeof contents === 'string' ? contents : JSON.stringify(contents);
   vi.mocked(fileOpen).mockResolvedValue(new File([text], 'board.thinkix') as never);
-  return loadBoardFromFile(board);
+  return loadBoardFromFile(board, false);
 }
 
 const boardFile = (overrides = {}) => ({
@@ -103,9 +103,9 @@ describe('loadBoardFromFile', () => {
 
   it('treats only a cancelled picker as a cancel', async () => {
     vi.mocked(fileOpen).mockRejectedValueOnce(new DOMException('', 'AbortError'));
-    await expect(loadBoardFromFile(board)).resolves.toBeNull();
+    await expect(loadBoardFromFile(board, false)).resolves.toBeNull();
     vi.mocked(fileOpen).mockRejectedValueOnce(new DOMException('', 'NotReadableError'));
-    await expect(loadBoardFromFile(board)).rejects.toThrow();
+    await expect(loadBoardFromFile(board, false)).rejects.toThrow();
   });
 });
 

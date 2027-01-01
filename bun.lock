@@ -111,7 +111,6 @@
       "version": "0.0.1",
       "dependencies": {
         "@thinkix/collaboration": "workspace:*",
-        "@thinkix/mermaid-to-thinkix": "workspace:*",
         "@thinkix/plait-utils": "workspace:*",
         "@thinkix/shared": "workspace:*",
         "elkjs": "0.12.2",
@@ -157,10 +156,33 @@
         "zustand": "^5.0.0",
       },
     },
+    "packages/excalidraw-to-thinkix": {
+      "name": "@thinkix/excalidraw-to-thinkix",
+      "version": "0.1.0",
+      "dependencies": {
+        "@thinkix/board-tools": "workspace:*",
+        "@thinkix/plait-utils": "workspace:*",
+        "@thinkix/shared": "workspace:*",
+        "fractional-indexing": "4.0.0",
+        "zod": "^4.3.6",
+      },
+      "devDependencies": {
+        "@plait/common": "^0.92.3",
+        "@plait/core": "^0.92.3",
+        "@plait/draw": "^0.92.3",
+        "typescript": "^5.9.3",
+      },
+      "peerDependencies": {
+        "@plait/common": "^0.92.0",
+        "@plait/core": "^0.92.0",
+        "@plait/draw": "^0.92.0",
+      },
+    },
     "packages/file-utils": {
       "name": "@thinkix/file-utils",
       "version": "0.0.1",
       "dependencies": {
+        "@thinkix/excalidraw-to-thinkix": "workspace:*",
         "@thinkix/plait-utils": "workspace:*",
         "@thinkix/shared": "workspace:*",
         "browser-fs-access": "^0.38.0",
@@ -171,6 +193,7 @@
         "typescript": "^5",
       },
       "peerDependencies": {
+        "@plait/common": "^0.92.0",
         "@plait/core": "^0.92.1",
       },
     },
@@ -178,6 +201,7 @@
       "name": "@thinkix/mermaid-to-thinkix",
       "version": "0.1.0",
       "dependencies": {
+        "@thinkix/board-tools": "workspace:*",
         "@thinkix/shared": "workspace:*",
         "mermaid": "^11.12.2",
       },
@@ -968,6 +992,8 @@
     "@thinkix/board-tools": ["@thinkix/board-tools@workspace:packages/board-tools"],
 
     "@thinkix/collaboration": ["@thinkix/collaboration@workspace:packages/collaboration"],
+
+    "@thinkix/excalidraw-to-thinkix": ["@thinkix/excalidraw-to-thinkix@workspace:packages/excalidraw-to-thinkix"],
 
     "@thinkix/file-utils": ["@thinkix/file-utils@workspace:packages/file-utils"],
 
@@ -2676,6 +2702,8 @@
     "@testing-library/dom/aria-query": ["aria-query@5.3.0", "", { "dependencies": { "dequal": "^2.0.3" } }, "sha512-b0P0sZPKtyu8HkeRAfCq0IfURZK+SuwMjY1UXGBU27wpAiTwQAIlq56IbIO+ytk/JjS1fMR14ee5WBBfKi5J6A=="],
 
     "@testing-library/dom/dom-accessibility-api": ["dom-accessibility-api@0.5.16", "", {}, "sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg=="],
+
+    "@thinkix/excalidraw-to-thinkix/zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
 
     "@typescript-eslint/eslint-plugin/ignore": ["ignore@7.0.5", "", {}, "sha512-Hs59xBNfUIunMFgWAbGX5cq6893IbWg4KnrjbYwX3tx0ztorVgTDA6B2sxf8ejHJ4wz8BqGUMYlnzNBer5NvGg=="],
 

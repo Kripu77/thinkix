@@ -1,8 +1,7 @@
 import {
-  ClipboardData,
   PlaitBoard,
   PlaitElement,
-  Point,
+  PlaitOptionsBoard,
   RectangleClient,
   WritableClipboardContext,
   WritableClipboardOperationType,
@@ -10,16 +9,14 @@ import {
   addOrCreateClipboardContext,
   getSelectedElements,
 } from '@plait/core';
-import {
-  buildClipboardData,
-  insertClipboardData,
-} from '@plait/common';
-import { ScribbleElement } from './scribble';
+import { buildClipboardData } from '@plait/common';
+import { WithDrawPluginKey, type WithDrawOptions } from '@plait/draw';
+import { SCRIBBLE_ELEMENT_TYPE, ScribbleElement } from './scribble';
 
 const getSelectedScribbles = (board: PlaitBoard) => getSelectedElements(board).filter(ScribbleElement.isScribble);
 
 export const withScribbleClipboard = (board: PlaitBoard) => {
-  const { getDeletedFragment, buildFragment, insertFragment } = board;
+  const { getDeletedFragment, buildFragment } = board;
 
   board.getDeletedFragment = (data: PlaitElement[]) => {
     const selectedScribbles = getSelectedScribbles(board);
@@ -38,37 +35,23 @@ export const withScribbleClipboard = (board: PlaitBoard) => {
     const scribbles = originData?.length
       ? originData.filter(ScribbleElement.isScribble)
       : getSelectedScribbles(board);
-    if (scribbles.length) {
-      const elements = buildClipboardData(
-        board,
-        scribbles,
-        rectangle ? [rectangle.x, rectangle.y] : [0, 0]
-      );
-      clipboardContext = addOrCreateClipboardContext(clipboardContext, {
-        text: '',
-        type: WritableClipboardType.elements,
-        elements,
-      });
-    }
-    return buildFragment(
-      clipboardContext,
-      rectangle,
-      operationType,
-      originData
-    );
+    const context = buildFragment(clipboardContext, rectangle, operationType, originData);
+    if (!scribbles.length) return context;
+
+    const { elements, ...copied } = addOrCreateClipboardContext(context, {
+      text: '',
+      type: WritableClipboardType.elements,
+      elements: buildClipboardData(board, scribbles, rectangle ? [rectangle.x, rectangle.y] : [0, 0]),
+    });
+    const order = new Map(board.children.map(({ id }, index) => [id, index]));
+    const getPlace = ({ id }: PlaitElement) => order.get(id) ?? -1;
+    return { ...copied, elements: elements?.toSorted((a, b) => getPlace(a) - getPlace(b)) };
   };
 
-  board.insertFragment = (
-    clipboardData: ClipboardData | null,
-    targetPoint: Point,
-    operationType?: WritableClipboardOperationType
-  ) => {
-    insertFragment(clipboardData, targetPoint, operationType);
-    const scribbleElements = clipboardData?.elements?.filter(ScribbleElement.isScribble);
-    if (scribbleElements?.length) {
-      insertClipboardData(board, scribbleElements, targetPoint);
-    }
-  };
+  // Plait then pastes strokes in their place between the shapes.
+  (board as PlaitOptionsBoard).setPluginOptions<WithDrawOptions>(WithDrawPluginKey, {
+    customGeometryTypes: [SCRIBBLE_ELEMENT_TYPE],
+  });
 
   return board;
 };

@@ -8,8 +8,8 @@ import {
   type GeometryStyleOptions,
   type PlaitGeometry,
 } from '@plait/draw';
-import { FILLS, HAIRLINE, INK, OUTLINE, attach, group, line, positionOnLine, richText, shape, textBlock } from './elements';
-import { centerOf, measureShape, readLabel, readPath, toHexColor, type Label } from './measure';
+import { FILLS, HAIRLINE, INK, OUTLINE, attach, group, line, positionOnLine, richText, shape, textBlock, type Label } from '@thinkix/board-tools/elements/builders';
+import { centerOf, measureShape, readLabel, readPath, toHexColor } from './measure';
 import type { GraphData, GraphEdge, GraphNode, RenderedDiagram } from './render';
 import type { MermaidToBoardResult } from './index';
 

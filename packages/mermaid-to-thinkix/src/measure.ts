@@ -1,12 +1,8 @@
 import type { Point, RectangleClient } from '@plait/core';
 import type { CustomText } from '@plait/common';
+import type { Label } from '@thinkix/board-tools/elements/builders';
 
 const CURVE_SAMPLE_SPACING = 28;
-
-export interface Label {
-  rect: RectangleClient;
-  leaves: CustomText[];
-}
 
 export function centerOf(rect: RectangleClient): Point {
   return [rect.x + rect.width / 2, rect.y + rect.height / 2];

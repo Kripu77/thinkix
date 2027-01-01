@@ -7,7 +7,7 @@ import {
   createGeometryElement,
   type PlaitGeometry,
 } from '@plait/draw';
-import { FILLS, HAIRLINE, attach, line, positionOnLine, richText, shape } from '@thinkix/mermaid-to-thinkix/elements';
+import { FILLS, HAIRLINE, attach, line, positionOnLine, richText, shape } from '../elements/builders';
 import type { Block, FlowEdge, FlowNode, GraphBlock, Topic } from 'thinkix-dsl';
 import { FRAME_TYPE, createRootTopic, createTopic, withLink, type Link } from '@thinkix/plait-utils';
 import { createStickyNoteElement, estimateStickySize } from '../elements/sticky-note';
