@@ -76,14 +76,18 @@ export function Card({ board, home, tags, isCurrent, isLifted, problem, layoutId
     >
       <button
         aria-label={isRenaming ? name : undefined}
-        className="block w-full rounded-xl text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+        className="group/open block w-full text-left outline-none"
         data-open={id}
         onClick={open}
         type="button"
         {...listeners}
       >
         <m.span aria-hidden className="absolute inset-x-0 top-0 aspect-16/10 rounded-xl shadow-float" transition={SOFT} variants={DEEPEN} />
-        <m.span className="relative block" transition={SOFT} variants={LIFT}>
+        <m.span
+          className="relative block rounded-xl group-focus-visible/open:ring-2 group-focus-visible/open:ring-ring group-focus-visible/open:ring-offset-4 group-focus-visible/open:ring-offset-background"
+          transition={SOFT}
+          variants={LIFT}
+        >
           <m.span
             className={cn(
               'block aspect-16/10 overflow-hidden rounded-xl shadow-rest',
