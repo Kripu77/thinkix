@@ -9,10 +9,10 @@ export type ChatSummary = Omit<Chat, 'messages' | 'openReply'>;
 const TITLE_LENGTH = 100;
 
 function createTitle(messages: Chat['messages']): string {
-  for (const part of messages.flatMap(({ parts }) => parts)) {
-    if (part.type === 'text' && part.text.trim()) return part.text.trim().slice(0, TITLE_LENGTH);
-  }
-  return 'New chat';
+  const [{ parts }] = messages;
+  const text = parts.find((part) => part.type === 'text')?.text.trim();
+  const fileName = parts.find((part) => part.type === 'file')?.filename;
+  return (text || fileName || 'New chat').slice(0, TITLE_LENGTH);
 }
 
 export function useChats(): ChatSummary[] | null | undefined {
@@ -49,8 +49,10 @@ function updateChat<Result>(
   });
 }
 
-const putChat = (chat: ChatContent, openReply?: OpenReply) =>
-  db.chats.put({ ...chat, openReply, title: createTitle(chat.messages), updatedAt: Date.now() });
+const putChat = async (chat: ChatContent, openReply?: OpenReply) => {
+  if (chat.messages.length === 0) return db.chats.delete(chat.id);
+  return db.chats.put({ ...chat, openReply, title: createTitle(chat.messages), updatedAt: Date.now() });
+};
 
 export async function saveChat(chat: ChatContent, replyId?: string): Promise<boolean> {
   try {

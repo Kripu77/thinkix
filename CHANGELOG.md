@@ -12,6 +12,7 @@ All notable changes to Thinkix will be documented in this file.
 - Diagrams that draw line by line while the assistant is still writing
 - The assistant can rearrange a layout and ask you a question. It can also work on only the part you select.
 - The assistant can look at an image on the board when you ask about it.
+- Files for the assistant: pictures, PDF, Word and text. Drop them on the chat, paste a picture or use the paperclip.
 - Voice input for the assistant, in browsers that support it
 - Assistant replies that continue after a page reload
 - A phone layout
@@ -21,6 +22,7 @@ All notable changes to Thinkix will be documented in this file.
 - A copy of every board in one download
 - Links on shapes, notes, text and mind map nodes, with the site's icon in front of your words. Paste an address, or press Alt+K.
 - YouTube videos that play on the board. Paste an address on a mind map node or the bare board, and keep working while it plays. Drag the node's edge to make it bigger.
+- Pages that explain Thinkix, connect an agent, and turn Mermaid into a new board
 - Excalidraw drawings, fully editable. Open one from the menu, drop it on the board, or copy in Excalidraw and paste here. A message tells you if anything had to change.
 
 ### Changed

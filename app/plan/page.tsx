@@ -6,7 +6,7 @@ import { CloudSync, SyncCard } from '@/features/sync';
 import { PlanPage } from '@/features/usage/PlanPage';
 import { SitePage } from '../site-page';
 
-export const metadata: Metadata = { title: 'Plan and usage · Thinkix' };
+export const metadata: Metadata = { title: 'Plan and usage · Thinkix', robots: { index: false } };
 
 export default function Plan() {
   return (

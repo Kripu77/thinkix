@@ -35,6 +35,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `app/api/collaboration/auth` | Liveblocks tokens, one room per token. |
 | `app/api/link-preview` | Opens a linked page once, for its title and icon. Only through `guarded-fetch`, and the address is never logged. |
 | `app/api/video-picture` | Passes on a video's picture from YouTube. The picture is never saved in a board. |
+| `app/public-pages.ts` | The pages search engines may list: the sitemap, the footer and the home page’s links read it. `app/guide-page.tsx` lays out the ones that explain Thinkix. A page for one person, and any address with `?room=`, answers noindex instead. |
 | `features/board` | `BoardCanvas`, the Plait plugins, grid, insertion helpers. |
 | `features/agent` | Assistant pane and the board commands Claude calls (`tools/commands`). |
 | `features/collaboration` | Room, invite and status UI. `useRoomSession`: the `?room=` parameter alone decides whether a tab collaborates. |
@@ -46,7 +47,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/videos` | YouTube pictures and the one player. The player sits in its own layer over the board and is never moved in the page, or the video starts again. `useClearOfPlayer` keeps bars and menus off it. |
 | `features/templates` | The gallery. `templates.json` lists the templates and `boards/` holds one file per version. |
 | `features/toolbar` | Board, zoom and selection toolbars, and the main menu. |
-| `features/dialogs` | Mermaid and Markdown import. |
+| `features/dialogs` | Mermaid and Markdown import, and the Mermaid page’s editor, which only ever makes a new board. |
 | `features/account` | Sign-in dialog, the account's menu items and account deletion. |
 | `features/usage` | The usage meter, and the plan and pricing pages. |
 | `features/connectors` | The connectors page. `catalog.ts` lists the apps and the tools we allow: what is not on it does not exist. An app stays hidden while its settings are missing. On the live site only GitHub needs any. The others need none: their client id is the address of `app/api/connectors/client`. On your computer they need `CONNECTOR_LINEAR_LOCAL_ID` and so on, and Jira and Confluence share `CONNECTOR_ATLASSIAN_LOCAL_ID`. `{@id}` in a drawing and `[name](@id)` in a reply link to what was read: `features/agent/sources.ts` looks the id up in the chat’s own answers, and an id nobody read gets no link. The board may import only `ready-connectors.tsx`, `connection-store.ts` and `PlugButton.tsx`; the rest loads on first use. After changing a tool, run `bun scripts/check-connector-tools.ts github <account>`. |
@@ -76,6 +77,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
   1. Everyone: tools and system prompt, one cache for all plans. Every plan sends the same tools. If a plan ever leaves one out, the server refuses it instead of hiding it.
   2. This person: a second system block, built on the server from the account and only for Pro. It holds their name. Memory will go here as it was when the chat started. Anything newer goes on the next message.
   3. The newest message: local time, city, board and selection.
+- **An attached file is text or a shrunk picture before it leaves the browser.** `packages/ai/src/attachments.ts` holds the limits and the schema for both sides. The server refuses links, because the AI SDK would follow them. Text always goes as `text/plain`, because the Anthropic provider throws on `text/markdown`.
 - **A chat keeps its model.** Once there is a second model, a chat stays on the one it started with, because caches and thinking belong to one model.
 - **A tool call acts once.** A reply is read again from its start after a reload, so `onToolCall` claims each call in the saved chat before it acts. A drawing is the exception: its ids come from the call, so it finds the shapes it already put down.
 - **An agent's access is checked on every call**, from the consent and board rows and not only the token, so Disconnect works at once. Its id in a room starts with `agent_`, and it never counts as a person.

@@ -21,6 +21,7 @@ interface PromptInputMessage {
 
 interface PromptInputContextValue {
   text: string;
+  canSend: boolean;
   setText: (value: string) => void;
   clear: () => void;
 }
@@ -37,15 +38,21 @@ export function usePromptInputContext() {
 
 type PromptInputProps = Omit<HTMLAttributes<HTMLFormElement>, 'onSubmit'> & {
   draftKey?: string;
+  files?: FileUIPart[];
+  isReading?: boolean;
   onSubmit: (
     message: PromptInputMessage,
     event: FormEvent<HTMLFormElement>,
   ) => boolean | void | Promise<boolean | void>;
 };
 
+const NO_FILES: FileUIPart[] = [];
+
 export const PromptInput = ({
   className,
   draftKey,
+  files = NO_FILES,
+  isReading = false,
   onSubmit,
   children,
   ...props
@@ -56,13 +63,16 @@ export const PromptInput = ({
     if (draftKey) sessionStorage.setItem(draftKey, text);
   }, [draftKey, text]);
 
+  const canSend = !isReading && (text.trim() !== '' || files.length > 0);
+
   const contextValue = useMemo(
     () => ({
       text,
+      canSend,
       setText,
       clear: () => setText(''),
     }),
-    [text],
+    [text, canSend],
   );
 
   return (
@@ -71,29 +81,16 @@ export const PromptInput = ({
         className={cn('space-y-3', className)}
         onSubmit={async (event) => {
           event.preventDefault();
-          const submittedText = text;
-          const trimmedText = text.trim();
-          if (!trimmedText) {
-            return;
-          }
+          if (!canSend) return;
 
+          const giveBack = () => setText((typed) => [text, typed].filter(Boolean).join('\n'));
           setText('');
 
           try {
-            const shouldClear = await onSubmit(
-              { text: submittedText, files: [] },
-              event,
-            );
-
-            if (shouldClear === false) {
-              setText((currentText) =>
-                currentText.length === 0 ? submittedText : currentText,
-              );
-            }
+            const isSent = await onSubmit({ text, files }, event);
+            if (isSent === false) giveBack();
           } catch (error) {
-            setText((currentText) =>
-              currentText.length === 0 ? submittedText : currentText,
-            );
+            giveBack();
             throw error;
           }
         }}
@@ -159,7 +156,7 @@ export const PromptInputSubmit = ({
   sendTestId,
   stopTestId,
 }: PromptInputSubmitProps) => {
-  const { text } = usePromptInputContext();
+  const { canSend } = usePromptInputContext();
   const isGenerating = status === 'submitted' || status === 'streaming';
 
   if (isGenerating) {
@@ -182,7 +179,7 @@ export const PromptInputSubmit = ({
     <Button
       className={className}
       data-testid={sendTestId}
-      disabled={disabled || !text.trim()}
+      disabled={disabled || !canSend}
       aria-label="Send"
       size="icon-sm"
       type="submit"

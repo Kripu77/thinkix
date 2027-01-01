@@ -1,6 +1,5 @@
-import { Suspense } from 'react';
 import { Button } from '@thinkix/ui/components/ui/button';
-import { BoardLink } from '@/features/usage/BoardLink';
+import { RoomLink } from '@/features/usage/RoomLink';
 import { SponsorStrip } from '@/features/usage/SponsorStrip';
 import { PlanCards } from './PlanCards';
 
@@ -34,11 +33,9 @@ export function ProPricingPage({ modelName }: { modelName: string }) {
 
       <PlanCards
         openBoard={
-          <Suspense>
-            <Button asChild size="lg" variant="outline">
-              <BoardLink>Open a board</BoardLink>
-            </Button>
-          </Suspense>
+          <Button asChild size="lg" variant="outline">
+            <RoomLink>Open a board</RoomLink>
+          </Button>
         }
       />
 
