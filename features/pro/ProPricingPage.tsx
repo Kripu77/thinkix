@@ -1,6 +1,7 @@
 import { Button } from '@thinkix/ui/components/ui/button';
 import { RoomLink } from '@/features/usage/RoomLink';
 import { SponsorStrip } from '@/features/usage/SponsorStrip';
+import { InkUnderline } from './InkUnderline';
 import { PlanCards } from './PlanCards';
 
 const QUESTIONS = [
@@ -22,9 +23,7 @@ export function ProPricingPage({ modelName }: { modelName: string }) {
           Free in your browser.{' '}
           <span className="relative inline-block">
             Pro
-            <svg aria-hidden className="absolute -inset-x-1 -bottom-2 h-3 w-[calc(100%+8px)] fill-none stroke-spark" preserveAspectRatio="none" viewBox="0 0 100 14">
-              <path d="M3 8.5C22 4 58 2.6 96 5.2 70 5.6 44 7.4 24 11.2" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6" vectorEffect="non-scaling-stroke" />
-            </svg>
+            <InkUnderline />
           </span>{' '}
           when you need more.
         </h1>
