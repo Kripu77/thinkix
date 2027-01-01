@@ -22,6 +22,7 @@ const ARROW = /\s+(<-->|<->|-->|->|--)\s+/;
 const LABEL_START = /:(?=\s|$)/;
 const ATTRIBUTES = /^(.*?)\s*\{([a-z ,]+)\}$/;
 const SOURCE = /\s*\{@([^{}]*)\}/;
+const JOINED_SOURCE = /\{([a-z ,]+) @/;
 const DETAIL = /\s+\|\s+/;
 const BULLET = /^[-*]\s+/;
 
@@ -77,7 +78,7 @@ export class DrawingParser {
   }
 
   private readLine(raw: string) {
-    const line = raw.replaceAll('\t', '  ').trimEnd();
+    const line = raw.replaceAll('\t', '  ').replace(JOINED_SOURCE, '{$1} {@').trimEnd();
     const text = line.trimStart();
     if (!text || text.startsWith('```') || ++this.lineCount > MAX_LINES) return;
 

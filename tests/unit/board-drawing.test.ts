@@ -131,6 +131,11 @@ describe('the board language', () => {
     expect(edges).toHaveLength(1);
   });
 
+  it('reads a source written in the same braces as the style', () => {
+    const [node] = parseFlow('a: Orders | By day {chart blue @https://a.com/x}').nodes.values();
+    expect(node).toMatchObject({ label: 'Orders', detail: 'By day', color: 'blue', icon: 'chart', source: 'https://a.com/x' });
+  });
+
   it('never lets groups contain each other', () => {
     const { nodes } = parseFlow('group a: A\n  group b: B\n    group a: Again\n    x: X');
     expect(nodes.get('a')?.parentId).toBeUndefined();
