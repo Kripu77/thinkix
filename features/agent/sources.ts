@@ -3,6 +3,7 @@ import type { UseConnectorInput, UseConnectorOutput } from '@thinkix/ai';
 import type { WebSearchToolOutput } from '@thinkix/ai/tools';
 import { readAddress } from '@thinkix/plait-utils';
 import { ADDRESSES, findAppOf } from '@/features/connectors/addresses';
+import type { ConnectorId } from '@/features/connectors/catalog';
 import { isUse } from './connector-parts';
 
 export const SOURCE_TAG = 'source-chip';
@@ -12,20 +13,24 @@ const CODE = /```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`/;
 const CITED = /\[((?:[^\][\n]|\[[^\][\n]*\])+)\]\((@?)((?:[^()\n]|\([^()\n]*\))+)\)/;
 const CODE_OR_CITED = new RegExp(`${CODE.source}|${CITED.source}`, 'g');
 
-function readAnswers(messages: UIMessage[], app = ''): string {
-  const uses = messages.flatMap(({ parts }) => parts.filter(isToolUIPart).filter(isUse));
-  const answers = uses.flatMap((part) => {
-    const { tool = '', input } = (part.input ?? {}) as Partial<UseConnectorInput>;
-    const { text, isError } = (part.output ?? {}) as Partial<UseConnectorOutput>;
-    return text && !isError && tool.startsWith(app) ? [JSON.stringify(input), text] : [];
-  });
-  return answers.join('\n');
+interface Answer {
+  input: string;
+  text: string;
 }
 
-function readFoundPages(messages: UIMessage[]): string {
+function readAnswers(messages: UIMessage[], app: ConnectorId): Answer[] {
+  const uses = messages.flatMap(({ parts }) => parts.filter(isToolUIPart).filter(isUse));
+  return uses.flatMap((part) => {
+    const { tool = '', input } = (part.input ?? {}) as Partial<UseConnectorInput>;
+    const { text, isError } = (part.output ?? {}) as Partial<UseConnectorOutput>;
+    return text && !isError && tool.startsWith(`${app}/`) ? [{ input: JSON.stringify(input), text }] : [];
+  });
+}
+
+function readFoundPages(messages: UIMessage[]): string[] {
   const searches = messages.flatMap(({ parts }) => parts.filter(({ type }) => type === 'tool-web_search').filter(isToolUIPart));
   const pages = searches.flatMap(({ output }) => (output as Partial<WebSearchToolOutput> | undefined)?.results ?? []);
-  return pages.map(({ url }) => url).join('\n');
+  return pages.map(({ url }) => url);
 }
 
 const escapeSigns = (text: string) => text.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
@@ -43,21 +48,23 @@ function readWords(address: string, pattern: string): string[] {
   }
 }
 
-function isBuiltFromAnswers(address: string, messages: UIMessage[]): boolean {
-  const app = findAppOf(address);
-  const { unsent = [] } = app ? ADDRESSES[app] : {};
-  const answers = readAnswers(messages, `${app}/`);
-  return unsent.some((pattern) => {
+function isBuiltFrom(answers: Answer[], address: string, patterns: string[]): boolean {
+  const read = answers.map(({ input, text }) => `${input}\n${text}`).join('\n');
+  return patterns.some((pattern) => {
     const words = readWords(address, pattern);
-    return words.length > 0 && words.every((word) => hasWord(answers, word));
+    return words.length > 0 && words.every((word) => hasWord(read, word));
   });
 }
 
 export function findSource(reference: string, messages: UIMessage[]): string | undefined {
   const address = readAddress(reference.replaceAll(' ', '%20'));
   if (!address) return undefined;
-  const isSent = hasAddress(`${readAnswers(messages)}\n${readFoundPages(messages)}`, reference);
-  return isSent || isBuiltFromAnswers(address, messages) ? address : undefined;
+  const app = findAppOf(address);
+  const answers = app ? readAnswers(messages, app) : [];
+  // The assistant writes the inputs, so they never prove a whole address.
+  const sent = [...answers.map(({ text }) => text), ...readFoundPages(messages)];
+  const isRead = sent.some((text) => hasAddress(text, reference)) || (app && isBuiltFrom(answers, address, ADDRESSES[app].unsent ?? []));
+  return isRead ? address : undefined;
 }
 
 const escapeHtml = (text: string) => text.replace(/[&"<>|]/g, (sign) => `&#${sign.charCodeAt(0)};`);

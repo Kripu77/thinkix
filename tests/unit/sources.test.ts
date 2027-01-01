@@ -30,6 +30,7 @@ const messages = [
     role: 'assistant',
     parts: [
       answer('notion/notion-list-pages', `{"results":[{"type":"page","url":"${PAGE}","title":"K8s \\"Architecture\\""}]}`),
+      answer('notion/notion-search', 'Nothing found', { query: 'https://app.notion.com/p/made-up?told=secret' }),
       answer('linear/ListIssues', 'issues:\n -\n  id: 1b36\n  title: Fix the login\n  identifier: KRI-6\n -\n  identifier: KRI-70'),
       answer('linear/RetrieveEntities', 'url: https://linear.app/kks/issue/KRI-5/probe\nidentifier: KRI-5'),
       answer('github/list_issues', '{"issues":[{"labels":[],"number":2,"title":"Broken menu","user":{"login":"a"}}]}', REPO),
@@ -57,7 +58,6 @@ it.each([
   `${GITHUB}/blob/HEAD/app/(auth)/[id]/page.tsx`,
   'https://sam.atlassian.net/wiki/spaces/A/pages/12',
   'https://sam.atlassian.net/browse/KAN-4',
-  'https://menus.example/tea',
   'https://tea.example/made?by=hand',
   KANBAN,
 ])('links %s, which was read', (address) => {
@@ -80,6 +80,8 @@ it.each([
   'https://sam.atlassian.net/browse/KAN-40',
   'https://other.atlassian.net/browse/KAN-4',
   'https://evil.example/x.atlassian.net/browse/KAN-4',
+  'https://menus.example/tea',
+  'https://app.notion.com/p/made-up?told=secret',
   'https://tea.example/made',
   'javascript:alert(1)',
   'KRI-6',
