@@ -1,16 +1,10 @@
 'use client';
 
-import { useState } from 'react';
 import { useBoard } from '@plait-board/react-board';
 import posthog from 'posthog-js';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@thinkix/ui';
-import { useMermaidElements } from '@/features/board/hooks/use-mermaid-elements';
 import { insertElementsSafely } from '@/features/board/utils';
-import { getBoardThemeMode } from '@thinkix/shared';
 import { ImportDialog } from './ImportDialog';
-import { MERMAID_EXAMPLES, type MermaidExample } from './mermaid-examples';
-
-const TYPING_PAUSE_MS = 250;
+import { useMermaidImport } from './use-mermaid-import';
 
 interface MermaidToBoardDialogProps {
   open: boolean;
@@ -19,25 +13,15 @@ interface MermaidToBoardDialogProps {
 
 export function MermaidToBoardDialog({ open, onOpenChange }: MermaidToBoardDialogProps) {
   const board = useBoard();
-  const [example, setExample] = useState<MermaidExample>('flowchart');
-  const [text, setText] = useState<string>(MERMAID_EXAMPLES.flowchart.source);
-  const { elements, warnings, error, isPending } = useMermaidElements(
-    open ? text : '',
-    getBoardThemeMode(board.theme),
-    TYPING_PAUSE_MS,
-  );
-
-  const handleExampleChange = (value: MermaidExample) => {
-    setExample(value);
-    setText(MERMAID_EXAMPLES[value].source);
-  };
+  const mermaid = useMermaidImport(board.theme, open);
+  const { elements, source } = mermaid;
 
   const handleInsert = () => {
     insertElementsSafely(board, elements);
     posthog.capture('mermaid_to_board_inserted', {
       element_count: elements.length,
-      diagram_length: text.trim().length,
-      diagram_type: text.trim().split(/\s/, 1)[0],
+      diagram_length: source.trim().length,
+      diagram_type: source.trim().split(/\s/, 1)[0],
     });
     onOpenChange(false);
   };
@@ -60,28 +44,7 @@ export function MermaidToBoardDialog({ open, onOpenChange }: MermaidToBoardDialo
           </a>
         </>
       }
-      sourceLabel="Mermaid"
-      source={text}
-      onSourceChange={setText}
-      toolbar={
-        <Select value={example} onValueChange={handleExampleChange}>
-          <SelectTrigger className="h-7 w-auto gap-1 border-none text-xs shadow-none" aria-label="Example diagram">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {Object.entries(MERMAID_EXAMPLES).map(([key, { label }]) => (
-              <SelectItem key={key} value={key}>
-                {label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      }
-      elements={elements}
-      theme={board.theme}
-      status={warnings.join(' ')}
-      error={error}
-      isPending={isPending}
+      {...mermaid}
       onInsert={handleInsert}
     />
   );

@@ -1,10 +1,12 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   CheckIcon,
   ExportIcon,
   FolderOpenIcon,
+  InfoIcon,
   LayoutIcon,
   ListIcon,
   MagnifyingGlassIcon,
@@ -351,6 +353,12 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
             </DropdownMenuItem>
           )}
           <AccountMenuItems />
+          <DropdownMenuItem asChild>
+            <Link href={`/about${location.search}`} prefetch={false}>
+              <InfoIcon />
+              About Thinkix
+            </Link>
+          </DropdownMenuItem>
 
           {!isCompact && (
             <>
