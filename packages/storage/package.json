@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@thinkix/collaboration": "workspace:*",
+    "@thinkix/collections": "workspace:*",
     "@thinkix/shared": "workspace:*",
     "dexie": "^4.3.0",
     "dexie-react-hooks": "^4.4.0",

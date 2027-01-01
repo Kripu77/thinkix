@@ -21,7 +21,7 @@ export type SyncMark = SyncMarkDto;
 
 const ACCOUNT_KEY = 'syncAccount';
 const DECLINED_KEY = 'syncDeclined';
-const TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.syncDocs];
+const TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.syncDocs, db.pictures];
 
 const canvases = new Map<string, { docId?: string; doc: BoardDoc }>();
 

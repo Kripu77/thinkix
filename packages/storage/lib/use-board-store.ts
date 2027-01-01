@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { ThemeColorMode, type PlaitElement, type PlaitTheme } from '@plait/core';
+import type { PlaitElement, PlaitTheme } from '@plait/core';
 import {
   addBoardIfNone,
   addSecondCopy,
@@ -12,13 +12,16 @@ import {
   findRooms,
   getRoomDatabaseName,
   listBoards,
+  readEditTime,
   rememberDeletedRooms,
   removeBoardRows,
   roomKey,
+  toBoard,
   type Board,
   type BoardMetadata,
 } from './board-rows';
 import { db, type BoardDto } from './db';
+import { isStorageFull, makeRoomForBoards } from './pictures';
 import { isSameContent, markSaved, readSyncAccount, recordSave } from './synced-boards';
 import { forgetUnsavedEdit, readUnsavedEdits } from './unsaved-edits';
 
@@ -60,14 +63,12 @@ interface BoardActions {
 
 type BoardStore = BoardState & BoardActions;
 
-const BOARD_TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.syncDocs];
-
-const readEditTime = ({ editedAt, updatedAt }: BoardDto) => editedAt ?? updatedAt;
+const BOARD_TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.syncDocs, db.pictures];
 
 const applyChanges = (stored: BoardDto, changes: Partial<BoardDto> & { updatedAt: number }): BoardDto => ({
   ...stored,
   ...changes,
-  editedAt: changes.elements ? changes.updatedAt : readEditTime(stored),
+  editedAt: changes.elements || changes.theme ? changes.updatedAt : readEditTime(stored),
 });
 
 async function keepBoth(stored: BoardDto, { elements = [], theme, viewport }: Omit<BoardContent, 'id'>): Promise<void> {
@@ -113,7 +114,7 @@ async function openStoredBoard(id: string): Promise<Board | null> {
   const boardDto = await db.boards.get(id);
   if (!boardDto) return null;
 
-  const board = mapBoardDtoToBoard(boardDto);
+  const board = toBoard(boardDto);
   await db.metadata.put({ key: 'activeBoardId', value: id });
   useBoardStore.setState({ currentBoard: board });
   return board;
@@ -127,16 +128,8 @@ const updateRow = (id: string, changes: Partial<BoardDto> & { updatedAt: number 
     await recordSave(stored, changes);
   });
 
-function mapBoardDtoToBoard(boardDto: BoardDto): Board {
-  return {
-    ...boardDto,
-    elements: boardDto.elements as PlaitElement[],
-    theme: boardDto.theme ?? { themeColorMode: ThemeColorMode.default },
-  };
-}
-
 export async function loadBoards(): Promise<Board[]> {
-  return (await db.boards.toArray()).map(mapBoardDtoToBoard);
+  return (await db.boards.toArray()).map(toBoard);
 }
 
 const addToList = (boards: BoardMetadata[], { id, name, createdAt, updatedAt }: BoardDto) => [
@@ -180,7 +173,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
       set({
         boards,
-        currentBoard: mapBoardDtoToBoard(activeBoard),
+        currentBoard: toBoard(activeBoard),
         isLoading: false,
       });
     } catch (error) {
@@ -277,7 +270,11 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     set({ saveStatus: 'saving' });
     try {
       const changes = { viewport, ...(elements && { elements }), ...(theme && { theme }), updatedAt: Date.now() };
-      await saveContent({ id, ...changes }, editedInRoomId ?? openRoomId, retriedEditAt);
+      const save = () => saveContent({ id, ...changes }, editedInRoomId ?? openRoomId, retriedEditAt);
+      await save().catch(async (error) => {
+        if (!isStorageFull(error) || !(await makeRoomForBoards())) throw error;
+        await save();
+      });
       set((state) => ({ saveStatus: 'saved', ...applyBoardChanges(state, id, changes) }));
       if (retriedEditAt) await get().refreshBoards();
       return true;
