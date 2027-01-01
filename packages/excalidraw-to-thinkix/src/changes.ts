@@ -2,6 +2,7 @@ const CHANGES = {
   fill: ['scribbled fill is now solid', 'scribbled fills are now solid'],
   arrowhead: ['arrowhead is now a plain one', 'arrowheads are now plain ones'],
   corner: ['rounded diamond now has sharp corners', 'rounded diamonds now have sharp corners'],
+  soft: ['sharp diamond now has soft corners', 'sharp diamonds now have soft corners'],
   centred: ['text at the top or bottom of its shape is now in the middle', 'texts at the top or bottom of their shapes are now in the middle'],
   smaller: ['text is now smaller', 'texts are now smaller'],
   font: ['text is now in a plainer font', 'texts are now in a plainer font'],

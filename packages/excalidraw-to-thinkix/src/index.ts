@@ -53,7 +53,6 @@ function createBox(item: BoxItem, label: TextItem | undefined, measure: Measure,
     return { ...note, text, fill: getFill(item), angle: item.angle };
   }
 
-  if (item.type === 'diamond' && item.roundness) changes.add('corner');
   const text = label ? createShapeText(label, item, measure, changes) : '';
   const style = { ...getStroke(item), fill: getFill(item) };
   return {
@@ -151,6 +150,7 @@ export async function convertExcalidraw(data: unknown, measure: Measure): Promis
 
   const isLabel = (item: Item) => item.type === 'text' && labels.get(item.containerId ?? '') === item;
   const visible = items.filter((item) => !isLabel(item));
+  const isSketchy = isMostlySketchy(items);
   const sharedGroupIds = getSharedGroupIds(visible);
   const drawn: { item: Item; shape: PlaitElement | null }[] = [];
   for (const item of visible) drawn.push({ item, shape: await createShape(item) });
@@ -168,6 +168,9 @@ export async function convertExcalidraw(data: unknown, measure: Measure): Promis
   const isFrameBound = ({ startBinding, endBinding }: LineItem) =>
     [startBinding, endBinding].some((binding) => binding && frames.has(binding.elementId));
   changes.add('loose', items.filter((item) => isLine(item) && isFrameBound(item)).length);
+  const diamonds = items.filter(({ type }) => type === 'diamond') as BoxItem[];
+  const isSoft = ({ roundness }: BoxItem) => Boolean(roundness);
+  changes.add(isSketchy ? 'soft' : 'corner', diamonds.filter((item) => isSoft(item) !== isSketchy).length);
   changes.add('clipped', countClipped(elements, [...frames.values()]));
   changes.add('font', items.filter(losesFont).length);
   changes.add('broken', brokenCount + items.filter(isFrameItem).length - frames.size);
@@ -176,6 +179,6 @@ export async function convertExcalidraw(data: unknown, measure: Measure): Promis
   return {
     elements: [...frames.values(), ...elements, ...groups.values()],
     changes: changes.list(),
-    isSketchy: isMostlySketchy(items),
+    isSketchy,
   };
 }

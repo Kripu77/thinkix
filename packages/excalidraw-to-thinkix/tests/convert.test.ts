@@ -141,6 +141,14 @@ it('is sketchy when most of its shapes and lines are', async () => {
   expect(await isSketchy({ ...label, containerId: null })).toBe(false);
 });
 
+it('names the diamonds whose corners look different', async () => {
+  const listChanges = async (...items: object[]) => (await convertItems(...items)).changes;
+  const sharp = { ...box, type: 'diamond' };
+  const rounded = { ...sharp, id: 'rounded', roundness: { type: 2 } };
+  expect(await listChanges(sharp, rounded)).toEqual(['1 sharp diamond now has soft corners']);
+  expect(await listChanges({ ...sharp, roughness: 0 }, { ...rounded, roughness: 0 })).toEqual(['1 rounded diamond now has sharp corners']);
+});
+
 it('leaves out deleted items and names what it could not bring along', async () => {
   const picture = { ...box, id: 'picture', type: 'image', fileId: 'far' };
   const data = {
