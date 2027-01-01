@@ -134,6 +134,19 @@ async function openOnSecondDevice(server: ReturnType<typeof createSyncServer>, b
   return second;
 }
 
+test('welcomes someone to Pro before asking to sync', async ({ browser }) => {
+  const { device } = await startAsGuest(browser);
+  device.account = 'sam';
+  await device.page.goto('/?pro=paid');
+  const welcome = device.page.getByRole('dialog', { name: 'Welcome to Pro' });
+  const offer = device.page.getByRole('dialog', { name: 'Sync the boards in this browser?' });
+  await expect(welcome).toBeVisible();
+  await expect(offer).toHaveCount(0);
+  await welcome.getByRole('link', { name: 'Start drawing' }).click();
+  await expect(offer).toBeVisible();
+  await expect(welcome).toHaveCount(0);
+});
+
 test('two devices that drew offline both end with everything', async ({ browser }) => {
   const { server, first, boardId } = await startWithBoard(browser);
   const second = await openOnSecondDevice(server, browser);

@@ -13,6 +13,7 @@ import {
   takeResult,
   useProStore,
 } from './pro-store';
+import { ProWelcome } from './ProWelcome';
 import { UpgradeDialog } from './UpgradeDialog';
 
 const CHECK_EVERY_MS = 2_000;
@@ -32,9 +33,11 @@ async function isProConfirmed(checksLeft: number): Promise<boolean> {
 async function waitForPro(): Promise<void> {
   toast.loading('Setting up Pro', { ...TOAST, description: 'Waiting for Stripe to confirm your payment.' });
   if (await isProConfirmed(MAX_CHECKS)) {
-    useProStore.setState({ hasJustPaid: true });
+    const isMessageWaiting = Boolean(sessionStorage.getItem(SEND_LATER_KEY));
+    useProStore.setState({ hasJustPaid: true, isWelcomeOpen: !isMessageWaiting });
+    if (isMessageWaiting) toast.success('Pro is on', { ...TOAST, description: undefined });
+    else toast.dismiss(TOAST.id);
     await readAgentConfig();
-    toast.success('Pro is on', { ...TOAST, description: undefined });
     return;
   }
   toast('Stripe has not confirmed your payment yet', {
@@ -66,5 +69,12 @@ export function ProSetup() {
     if (isProOpen && (status === 'signed-in' || status === 'guest')) continuePurchase(status === 'guest');
   }, [isProOpen, status]);
 
-  return isProOpen && <UpgradeDialog />;
+  return (
+    isProOpen && (
+      <>
+        <UpgradeDialog />
+        <ProWelcome />
+      </>
+    )
+  );
 }

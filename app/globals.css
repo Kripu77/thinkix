@@ -402,6 +402,16 @@
   }
 }
 
+@keyframes ink-drawn {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+.ink-drawn {
+  animation: ink-drawn 450ms var(--ease-out) 350ms backwards;
+}
+
 @keyframes shimmer {
   from {
     background-position: 100% 0;

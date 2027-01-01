@@ -11,11 +11,13 @@ export const SEND_LATER_KEY = 'thinkix-send-when-pro';
 // One id per choice, so a double click opens the same payment page.
 const startCheckout = (billing: Billing) => ({ checkoutId: crypto.randomUUID() as string, billing });
 
-export const useProStore = create(() => ({ isUpgradeOpen: false, hasJustPaid: false, ...startCheckout('monthly') }));
+export const useProStore = create(() => ({ isUpgradeOpen: false, hasJustPaid: false, isWelcomeOpen: false, ...startCheckout('monthly') }));
 
 export const chooseBilling = (billing: Billing) => useProStore.setState(startCheckout(billing));
 
 export const closeUpgrade = () => useProStore.setState({ isUpgradeOpen: false });
+
+export const closeWelcome = () => useProStore.setState({ isWelcomeOpen: false });
 
 const REASONS = {
   upgrade: 'Pro belongs to an account, so sign in first.',
