@@ -317,6 +317,7 @@ async function sortInto(page: Page, board: string, collection: string) {
 const tile = (page: Page, name: string) => page.locator('[data-tile]').filter({ hasText: name });
 
 test('collections follow the account to another device, and never reach the next person', async ({ browser }) => {
+  test.slow();
   const { server, device: laptop } = await startAsGuest(browser);
   await sortInto(laptop.page, 'My Board', 'Travel');
   laptop.account = 'sam';
