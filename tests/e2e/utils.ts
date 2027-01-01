@@ -78,22 +78,38 @@ export function elementCount(page: Page) {
   return page.locator('[data-board="true"]').getAttribute('data-element-count').then(Number);
 }
 
-export function savedBoards(page: Page): Promise<SavedBoard[]> {
-  return page.evaluate(
-    () =>
+export const readTable = <Row>(page: Page, table: string): Promise<Row[]> =>
+  page.evaluate(
+    (name) =>
       new Promise<never>((resolve, reject) => {
         const opening = indexedDB.open('thinkix-storage-v2');
         opening.onerror = () => reject(opening.error);
         opening.onsuccess = () => {
-          const reading = opening.result.transaction('boards').objectStore('boards').getAll();
+          const reading = opening.result.transaction(name).objectStore(name).getAll();
           reading.onsuccess = () => {
             opening.result.close();
             resolve(reading.result as never);
           };
         };
       }),
+    table,
   );
-}
+
+export const savedBoards = (page: Page) => readTable<SavedBoard>(page, 'boards');
+
+export const putRows = (page: Page, table: string, rows: object[]) =>
+  page.evaluate(
+    ([name, added]) =>
+      new Promise<void>((resolve) => {
+        const opening = indexedDB.open('thinkix-storage-v2');
+        opening.onsuccess = () => {
+          const writing = opening.result.transaction(name, 'readwrite');
+          added.forEach((row) => writing.objectStore(name).put(row));
+          writing.oncomplete = () => resolve(opening.result.close());
+        };
+      }),
+    [table, rows] as const,
+  );
 
 interface Corners {
   left: number;
@@ -136,3 +152,39 @@ export const paste = (page: Page, text: string) =>
     clipboardData.setData('text/plain', pasted);
     document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
   }, text);
+
+export const openBoardMenu = (page: Page) => page.getByTestId('board-switcher').click();
+
+export async function switchBoard(page: Page, name: string) {
+  await openBoardMenu(page);
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
+
+export async function addBoard(page: Page, name: string) {
+  await openBoardMenu(page);
+  await page.getByRole('menuitem', { name: 'New board' }).click();
+  await page.getByRole('textbox', { name: 'Board name' }).fill(name);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('board-switcher')).toHaveText(name);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+}
+
+export async function openBoardsPage(page: Page) {
+  await openBoardMenu(page);
+  await page.getByRole('menuitem', { name: /^All boards/ }).click();
+}
+
+export async function pickFromCard(page: Page, name: string, choice: string) {
+  await page.getByRole('button', { name: `More for ${name}`, exact: true }).click();
+  await page.getByRole('menuitem', { name: choice }).click();
+}
+
+export const leaveBoardsPage = (page: Page) => page.getByRole('button', { name: 'Back to the board' }).click();
+
+export async function renameBoard(page: Page, name: string, next: string) {
+  await openBoardsPage(page);
+  await pickFromCard(page, name, 'Rename');
+  await page.getByRole('textbox', { name: `Rename ${name}` }).fill(next);
+  await page.keyboard.press('Enter');
+  await leaveBoardsPage(page);
+}

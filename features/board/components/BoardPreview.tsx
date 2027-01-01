@@ -8,26 +8,30 @@ import { withDraw } from '@plait/draw';
 import { withMind } from '@plait/mind';
 import { cn } from '@thinkix/ui';
 import { ReleaseElements } from './ReleaseElements';
+import { addEmojiRenderer } from '@/features/board/plugins/add-emoji-renderer';
 import { addImageRenderer } from '@/features/board/plugins/add-image-renderer';
 import { addTextRenderer } from '@/features/board/plugins/add-text-renderer';
+import { withScribble } from '@/features/board/plugins/scribble';
 import { withStickyNote } from '@/features/board/plugins/with-sticky-note';
 import { THINKIX_MIND_THEME_COLORS } from '@thinkix/board-tools/elements/mind-theme';
 import { withFrameElement } from '@/features/frames/plugin/with-frame-element';
 import { ZoomToolbar } from '@/features/toolbar/components/ZoomToolbar';
 import '@/app/styles/plait-react-board.css';
 
-const PLUGINS: PlaitPlugin[] = [
+export const PREVIEW_PLUGINS: PlaitPlugin[] = [
   withDraw,
   withMind,
   withGroup,
   withText,
   addTextRenderer,
   addImageRenderer,
+  addEmojiRenderer,
+  withScribble,
   withStickyNote,
   withFrameElement,
 ];
 
-const OPTIONS = {
+export const PREVIEW_OPTIONS = {
   readonly: true,
   hideScrollbar: false,
   disabledScrollOnNonFocus: false,
@@ -56,7 +60,7 @@ interface BoardPreviewProps {
 
 export function BoardPreview({ elements, theme, isInPage, ref }: BoardPreviewProps) {
   return (
-    <Wrapper key={theme?.themeColorMode} value={elements} options={OPTIONS} plugins={PLUGINS} theme={theme}>
+    <Wrapper key={theme?.themeColorMode} value={elements} options={PREVIEW_OPTIONS} plugins={PREVIEW_PLUGINS} theme={theme}>
       <Board className={cn('h-full w-full [&_.frame-name]:hidden', isInPage && '[&:not(.focused)_.viewport-container]:overflow-hidden!')} />
       <div className="absolute bottom-3 left-3">
         <ZoomToolbar />

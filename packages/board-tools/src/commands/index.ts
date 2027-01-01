@@ -2,7 +2,7 @@ import { arrange } from './arrange';
 import type { CommandSpec } from './command';
 import { cat, cp, grep, ls, rm, touch } from './elements';
 import { frame } from './frame';
-import { echo, mv, withFolders } from './folders';
+import { echo, mv, withEditing, withFolders, withRemoving } from './folders';
 import { patch } from './patch';
 
 const LIST_HELP = `${ls.help}
@@ -20,11 +20,11 @@ export const boardCommands = {
   ls: withFolders({ ...ls, help: LIST_HELP }, 'list'),
   cat: withFolders({ ...cat, help: READ_HELP }, 'read'),
   touch,
-  rm,
+  rm: withRemoving(rm),
   cp: withFolders({ ...cp, help: COPY_HELP }, 'copy'),
   mv,
   echo,
-  patch,
+  patch: withEditing(patch),
   arrange,
   frame,
   grep: withFolders(grep, 'search'),

@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { ThemeColorMode, type PlaitElement, type PlaitTheme } from '@plait/core';
+import type { PlaitTheme } from '@plait/core';
 import {
   addBoardIfNone,
   addSecondCopy,
@@ -12,13 +12,16 @@ import {
   findRooms,
   getRoomDatabaseName,
   listBoards,
+  readEditTime,
   rememberDeletedRooms,
   removeBoardRows,
   roomKey,
+  toBoard,
   type Board,
   type BoardMetadata,
 } from './board-rows';
 import { db, type BoardDto } from './db';
+import { makeRoomFor } from './make-room';
 import { isSameContent, markSaved, readSyncAccount, recordSave } from './synced-boards';
 import { forgetUnsavedEdit, readUnsavedEdits } from './unsaved-edits';
 
@@ -60,14 +63,12 @@ interface BoardActions {
 
 type BoardStore = BoardState & BoardActions;
 
-const BOARD_TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.syncDocs];
-
-const readEditTime = ({ editedAt, updatedAt }: BoardDto) => editedAt ?? updatedAt;
+const BOARD_TABLES = [db.boards, db.metadata, db.comments, db.syncMarks, db.syncDocs, db.pictures];
 
 const applyChanges = (stored: BoardDto, changes: Partial<BoardDto> & { updatedAt: number }): BoardDto => ({
   ...stored,
   ...changes,
-  editedAt: changes.elements ? changes.updatedAt : readEditTime(stored),
+  editedAt: changes.elements || changes.theme ? changes.updatedAt : readEditTime(stored),
 });
 
 async function keepBoth(stored: BoardDto, { elements = [], theme, viewport }: Omit<BoardContent, 'id'>): Promise<void> {
@@ -81,24 +82,26 @@ async function saveContent(
   roomId: string | undefined,
   retriedEditAt?: number,
 ): Promise<void> {
-  const isSaved = await db.transaction('rw', BOARD_TABLES, async () => {
-    const [stored, rooms] = await Promise.all([db.boards.get(id), findRooms(id)]);
-    if (!stored) throw new Error('The board no longer exists');
+  const isSaved = await makeRoomFor(() =>
+    db.transaction('rw', BOARD_TABLES, async () => {
+      const [stored, rooms] = await Promise.all([db.boards.get(id), findRooms(id)]);
+      if (!stored) throw new Error('The board no longer exists');
 
-    const openKey = roomId && roomKey(roomId);
-    if (openKey && !rooms.some(({ key, isDetached }) => key === openKey && !isDetached)) return false;
+      const openKey = roomId && roomKey(roomId);
+      if (openKey && !rooms.some(({ key, isDetached }) => key === openKey && !isDetached)) return false;
 
-    if (retriedEditAt && readEditTime(stored) >= retriedEditAt) {
-      await keepBoth(stored, content);
-      return false;
-    }
+      if (retriedEditAt && readEditTime(stored) >= retriedEditAt) {
+        await keepBoth(stored, content);
+        return false;
+      }
 
-    await db.boards.put(applyChanges(stored, content));
-    await recordSave(stored, content);
-    const isEdited = rooms.length > 0 && content.elements && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
-    if (isEdited) await detachRooms(id, openKey);
-    return true;
-  });
+      await db.boards.put(applyChanges(stored, content));
+      await recordSave(stored, content);
+      const isEdited = rooms.length > 0 && content.elements && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
+      if (isEdited) await detachRooms(id, openKey);
+      return true;
+    }),
+  );
   if (isSaved && content.elements) markSaved(id, content.elements, content.theme);
 }
 
@@ -113,30 +116,24 @@ async function openStoredBoard(id: string): Promise<Board | null> {
   const boardDto = await db.boards.get(id);
   if (!boardDto) return null;
 
-  const board = mapBoardDtoToBoard(boardDto);
+  const board = toBoard(boardDto);
   await db.metadata.put({ key: 'activeBoardId', value: id });
   useBoardStore.setState({ currentBoard: board });
   return board;
 }
 
 const updateRow = (id: string, changes: Partial<BoardDto> & { updatedAt: number }) =>
-  db.transaction('rw', BOARD_TABLES, async () => {
-    const stored = await db.boards.get(id);
-    if (!stored) return;
-    await db.boards.put(applyChanges(stored, changes));
-    await recordSave(stored, changes);
-  });
-
-function mapBoardDtoToBoard(boardDto: BoardDto): Board {
-  return {
-    ...boardDto,
-    elements: boardDto.elements as PlaitElement[],
-    theme: boardDto.theme ?? { themeColorMode: ThemeColorMode.default },
-  };
-}
+  makeRoomFor(() =>
+    db.transaction('rw', BOARD_TABLES, async () => {
+      const stored = await db.boards.get(id);
+      if (!stored) return;
+      await db.boards.put(applyChanges(stored, changes));
+      await recordSave(stored, changes);
+    }),
+  );
 
 export async function loadBoards(): Promise<Board[]> {
-  return (await db.boards.toArray()).map(mapBoardDtoToBoard);
+  return (await db.boards.toArray()).map(toBoard);
 }
 
 const addToList = (boards: BoardMetadata[], { id, name, createdAt, updatedAt }: BoardDto) => [
@@ -180,7 +177,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
       set({
         boards,
-        currentBoard: mapBoardDtoToBoard(activeBoard),
+        currentBoard: toBoard(activeBoard),
         isLoading: false,
       });
     } catch (error) {
@@ -191,8 +188,12 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
   createBoard: async (name, content) => {
     const newBoard = { ...createEmptyBoard(name), ...content };
-    await db.boards.add(newBoard);
-    await db.metadata.put({ key: 'activeBoardId', value: newBoard.id });
+    await makeRoomFor(() =>
+      db.transaction('rw', db.boards, db.metadata, async () => {
+        await db.boards.add(newBoard);
+        await db.metadata.put({ key: 'activeBoardId', value: newBoard.id });
+      }),
+    );
 
     set((state) => ({
       boards: addToList(state.boards, newBoard),
@@ -219,19 +220,21 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   setOpenRoom: (openRoom) => set({ openRoom }),
 
   openRoomBoard: async (roomId, name = 'Shared board') => {
-    const { roomBoard, isUnfilled } = await db.transaction('rw', db.boards, db.metadata, async () => {
-      const link = await db.metadata.get(roomKey(roomId));
-      const linked = link && !link.isDetached && (await db.boards.get(link.value));
-      if (linked) {
-        await db.metadata.update(link.key, { openedAt: Date.now() });
-        return { roomBoard: linked, isUnfilled: link.isUnfilled === true };
-      }
+    const { roomBoard, isUnfilled } = await makeRoomFor(() =>
+      db.transaction('rw', db.boards, db.metadata, async () => {
+        const link = await db.metadata.get(roomKey(roomId));
+        const linked = link && !link.isDetached && (await db.boards.get(link.value));
+        if (linked) {
+          await db.metadata.update(link.key, { openedAt: Date.now() });
+          return { roomBoard: linked, isUnfilled: link.isUnfilled === true };
+        }
 
-      const newBoard = createEmptyBoard(await createFreeName(name));
-      await db.boards.add(newBoard);
-      await db.metadata.put({ key: roomKey(roomId), value: newBoard.id, isJoined: true, openedAt: Date.now() });
-      return { roomBoard: newBoard, isUnfilled: false };
-    });
+        const newBoard = createEmptyBoard(await createFreeName(name));
+        await db.boards.add(newBoard);
+        await db.metadata.put({ key: roomKey(roomId), value: newBoard.id, isJoined: true, openedAt: Date.now() });
+        return { roomBoard: newBoard, isUnfilled: false };
+      }),
+    );
 
     if (!get().boards.some(({ id }) => id === roomBoard.id)) {
       set((state) => ({ boards: addToList(state.boards, roomBoard) }));

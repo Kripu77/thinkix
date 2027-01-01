@@ -2,6 +2,7 @@
 
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CHAT_SUMMARY_INDEX, db, type ChatDto, type OpenReply, type ToolRun } from './db';
+import { makeRoomFor } from './make-room';
 
 export type Chat = ChatDto;
 export type ChatSummary = Omit<Chat, 'messages' | 'openReply'>;
@@ -51,7 +52,7 @@ function updateChat<Result>(
 
 const putChat = async (chat: ChatContent, openReply?: OpenReply) => {
   if (chat.messages.length === 0) return db.chats.delete(chat.id);
-  return db.chats.put({ ...chat, openReply, title: createTitle(chat.messages), updatedAt: Date.now() });
+  return makeRoomFor(() => db.chats.put({ ...chat, openReply, title: createTitle(chat.messages), updatedAt: Date.now() }));
 };
 
 export async function saveChat(chat: ChatContent, replyId?: string): Promise<boolean> {

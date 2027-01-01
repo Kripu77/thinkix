@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 import templates from '../../features/templates/templates.json' with { type: 'json' };
 import { openPro } from './helpers/open-pro';
 import { createSharedRoom } from './helpers/shared-room';
-import { drag, elementCount, MOD, openAppMenu, openBoard, pickTool, savedBoards } from './utils';
+import { MOD, drag, elementCount, openAppMenu, openBoard, openBoardMenu, pickTool, savedBoards } from './utils';
 
 const BOARDS = 'features/templates/boards';
 
@@ -147,14 +147,12 @@ test('adds a template beside the work with one undo, and makes a new board witho
   await page.keyboard.press(`${MOD}+z`);
   await expect.poll(() => elementCount(page)).toBe(1);
 
-  await page.getByRole('button', { name: 'My Board' }).click();
-  await page.getByRole('button', { name: 'New from template' }).click();
-  await option(page, 'Team retro').click();
-  await gallery(page).getByRole('button', { name: 'Create board' }).click();
-  await expect(page.getByRole('button', { name: 'Team retro' })).toBeVisible();
+  await openBoardMenu(page);
+  await page.getByRole('menuitem', { name: 'New board' }).click();
+  await page.getByRole('button', { name: 'Team retro' }).click();
+  await expect(page.getByTestId('board-switcher')).toHaveText('Team retro');
   await expect.poll(() => elementCount(page)).toBe(46);
   await expectWholeBoardInView(page);
-  await page.mouse.click(100, 400);
   await page.keyboard.press(`${MOD}+a`);
   const mainBar = (await page.getByTestId('board-toolbar').boundingBox())!;
   const barTop = async () => (await page.getByTestId('selection-toolbar').boundingBox())?.y;
@@ -335,12 +333,12 @@ test.describe('on a phone', () => {
     await expect(page.getByTestId('app-menu-button')).toBeFocused();
     expect(await elementCount(page)).toBe(113);
 
-    await page.getByRole('button', { name: 'My Board' }).tap();
-    await page.getByRole('button', { name: 'New from template' }).tap();
-    await option(page, 'Customer journey').tap();
-    await gallery(page).getByRole('radio', { name: 'Full' }).tap();
-    await gallery(page).getByRole('button', { name: 'Create board' }).tap();
-    await expect(page.getByRole('button', { name: 'Customer journey' })).toBeVisible();
+    await page.getByTestId('board-switcher').tap();
+    await page.getByRole('menuitem', { name: 'New board' }).tap();
+    await page.getByRole('button', { name: 'All templates' }).tap();
+    await page.getByRole('radio', { name: 'Full' }).tap();
+    await page.getByRole('button', { name: 'Customer journey' }).tap();
+    await expect(page.getByTestId('board-switcher')).toHaveText('Customer journey');
     await expect.poll(() => elementCount(page)).toBe(113);
     await expectWholeBoardInView(page);
   });

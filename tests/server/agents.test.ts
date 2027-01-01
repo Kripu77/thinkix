@@ -346,7 +346,7 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
       expect(await call('run', { board: 'Salaries', command: 'rm a' })).toMatchObject({ isError: false });
       expect(idsOf(await board.read())).toEqual(['b']);
       expect(await call('run', { command: 'mv "/Salaries/" "/Pay 2027/"' })).toMatchObject({ isError: false });
-      expect((await call('run', { command: 'mv "Pay 2027" /' })).text).toContain('needs a name');
+      expect((await call('run', { command: 'mv "Pay 2027" //' })).text).toContain('needs a name');
       expect((await board.read()).name).toBe('Pay 2027');
 
       const asked = { boardId: board.id };
@@ -392,6 +392,26 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
       }
       expect((await readLastChange(createRequest('/api/agents/last-change', { boardId: kept.id }, cookie))).status).toBe(404);
       expect(idsOf(await kept.read())).toEqual(['a']);
+    });
+
+    it('sorts private boards into collections and tags, and leaves shared ones alone', async () => {
+      const { cookie, token } = await logIn();
+      const person = await goPro();
+      const rome = await sync(person, [], 'Rome');
+      await share(cookie, [shape('a')], 'Open plan');
+      const { call } = await connect(token);
+      const command = 'mkdir collections/Travel && mv Rome collections/Travel/ && patch collections/Travel icon=plane color=red && patch /Rome/ tags=+client';
+      expect(await call('run', { command })).toMatchObject({ isError: false });
+      expect((await call('read', { command: 'ls /' })).text).toMatch(/Rome.*collection: Travel \| tags: client/);
+      expect((await call('read', { command: 'ls collections/' })).text).toMatch(/Travel \| icon=airplane-tilt color=red \| 1 board/);
+      expect(await call('run', { command: 'mv "Open plan" collections/Travel/' })).toMatchObject({ isError: true });
+      expect(await call('run', { board: rome.id, command: 'rm collections/Travel && touch sticky "Hi"' })).toMatchObject({ isError: true });
+      expect((await call('read', { command: 'ls collections/Travel' })).text).toContain('Rome');
+      expect(await call('run', { board: rome.id, command: 'touch sticky "tags/labels for the shop"' })).toMatchObject({ isError: false });
+
+      await connectDatabase().update(plans).set({ state: 'ended' }).where(eq(plans.userId, person.userId));
+      expect((await call('run', { command: 'rm collections/Travel' })).text).toContain('only while the person has Pro');
+      expect((await call('read', { command: 'ls collections/' })).text).not.toContain('Travel');
     });
 
     it('makes a private board for someone who already syncs', async () => {

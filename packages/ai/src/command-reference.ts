@@ -8,7 +8,7 @@ Canvas workspace model:
 - / is the board workspace root
 - /BoardName/ is a board path
 - ls reads the current board in reading order. What a box holds is indented under it, row:"…" names the row a thing is lined up in, and arrows come last
-- ls / lists available boards
+- ls / lists available boards, each with its collection and tags
 
 Board commands:
 - run(command="ls /")
@@ -16,6 +16,12 @@ Board commands:
 - run(command="mkdir hello")
 - run(command="rmdir hello") waits until the person agrees or keeps the board. One board per call, never in a chain.
 - run(command="pwd")
+
+Collections and tags, which sort the person's boards:
+- Make, move, tag, rename or remove only when the person asks you to organise. Never do it on the side, and never suggest it as a next step for a drawing.
+- run(command="ls collections/") and run(command="ls tags/") show what there is. Use what fits before you make a new one.
+- run(command="mv board-id-1 board-id-2 collections/Travel/") moves all boards for one collection in one command, so one Undo takes it back.
+- While a board is shared they are out of reach, like other boards.
 
 Element inspection and editing:
 - run(command="ls")

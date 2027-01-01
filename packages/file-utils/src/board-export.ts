@@ -1,4 +1,12 @@
-import { PlaitBoard, PlaitElement, getSelectedElements, getViewBox, toSvgData } from '@plait/core';
+import {
+  PlaitBoard,
+  PlaitElement,
+  depthFirstRecursion,
+  getRectangleByElements,
+  getSelectedElements,
+  getViewBox,
+  toSvgData,
+} from '@plait/core';
 import { getFontEmbedCSS } from 'html-to-image';
 import {
   DEFAULT_BOARD_BACKGROUND,
@@ -11,6 +19,8 @@ import {
 import { getMembers } from '@thinkix/plait-utils';
 import { sanitizeFileName } from './board-file';
 import { download } from './filesystem';
+import { encodePhoto } from './encode-photo';
+import { CARD_WIDTH, chooseFrame, isTouching } from './picture-frame';
 
 const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
 const EXPORT_PADDING = 20;
@@ -18,6 +28,11 @@ const EXPORT_SCALE = 4;
 const MAX_CANVAS_SIDE = 16_384;
 const MAX_CANVAS_AREA = 67_108_864;
 const EMPTY_BOARD_FRAME: GridFrame = { x: 0, y: 0, width: 1200, height: 800 };
+
+interface Crop {
+  frame: GridFrame;
+  elements: PlaitElement[];
+}
 
 interface BoardWithGrid extends PlaitBoard {
   getGridConfig?: () => BoardBackground;
@@ -46,11 +61,15 @@ function getSelectedWithContents(board: PlaitBoard): PlaitElement[] {
   return [...new Set([...selected, ...getMembers(board.children, selected)])];
 }
 
-async function renderElements(board: PlaitBoard): Promise<string> {
+async function renderSelection(board: PlaitBoard): Promise<string> {
   const elements = getSelectedWithContents(board);
   await assertImagesLoad(
     elements.length > 0 ? elements.map(PlaitElement.getElementG) : [PlaitBoard.getHost(board)],
   );
+  return renderElements(board, elements);
+}
+
+function renderElements(board: PlaitBoard, elements: PlaitElement[]): Promise<string> {
   return toSvgData(board, {
     elements: elements.length > 0 ? elements : undefined,
     padding: EXPORT_PADDING,
@@ -71,13 +90,14 @@ function embedFonts(svg: Element): Promise<string> {
   return getFontEmbedCSS(texts);
 }
 
-async function renderBoardSvg(board: PlaitBoard, includeBackground: boolean) {
+async function renderBoardSvg(board: PlaitBoard, includeBackground: boolean, crop?: Crop) {
   const isEmpty = board.children.length === 0;
-  const source = isEmpty ? '<svg xmlns="http://www.w3.org/2000/svg"/>' : await renderElements(board);
+  const render = () => (crop ? renderElements(board, crop.elements) : renderSelection(board));
+  const source = isEmpty ? '<svg xmlns="http://www.w3.org/2000/svg"/>' : await render();
   const svg = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement;
 
   const [x, y, width, height] = (svg.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number);
-  const frame = isEmpty ? getEmptyBoardFrame(board) : { x, y, width, height };
+  const frame = crop?.frame ?? (isEmpty ? getEmptyBoardFrame(board) : { x, y, width, height });
   svg.setAttribute('viewBox', `${frame.x} ${frame.y} ${frame.width} ${frame.height}`);
   svg.setAttribute('width', `${frame.width}`);
   svg.setAttribute('height', `${frame.height}`);
@@ -109,13 +129,23 @@ function loadImage(src: string): Promise<HTMLImageElement> {
   });
 }
 
+function drawOnCanvas(image: HTMLImageElement, width: number, height: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.floor(width));
+  canvas.height = Math.max(1, Math.floor(height));
+  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+const toImage = (markup: string) => loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`);
+
 async function rasterize(
   board: PlaitBoard,
   includeBackground: boolean,
   mimeType: 'image/png' | 'image/jpeg',
 ): Promise<Blob> {
   const { markup, frame } = await renderBoardSvg(board, includeBackground);
-  const image = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`);
+  const image = await toImage(markup);
   const scale = Math.min(
     EXPORT_SCALE,
     MAX_CANVAS_SIDE / frame.width,
@@ -123,11 +153,7 @@ async function rasterize(
     Math.sqrt(MAX_CANVAS_AREA / (frame.width * frame.height)),
   );
 
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.floor(frame.width * scale));
-  canvas.height = Math.max(1, Math.floor(frame.height * scale));
-  canvas.getContext('2d')?.drawImage(image, 0, 0, canvas.width, canvas.height);
-
+  const canvas = drawOnCanvas(image, frame.width * scale, frame.height * scale);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, mimeType));
   if (!blob?.size) throw new Error('The board is too large to export as an image. Try SVG instead.');
   return blob;
@@ -151,4 +177,27 @@ export async function exportAsPng(
 
 export async function exportAsJpg(board: PlaitBoard, name = 'board'): Promise<void> {
   download(await rasterize(board, true, 'image/jpeg'), `${sanitizeFileName(name)}.jpg`);
+}
+
+function getWithBranches(board: PlaitBoard, elements: PlaitElement[]): PlaitElement[] {
+  const found: PlaitElement[] = [];
+  for (const element of elements) {
+    depthFirstRecursion(element, (node) => found.push(node), (node) => board.isRecursion(node));
+  }
+  return found;
+}
+
+const getAreas = (board: PlaitBoard) => board.children.map((element) => ({ element, area: getRectangleByElements(board, [element], true) }));
+
+export const findPictureFrame = (board: PlaitBoard, lastView: GridFrame) =>
+  chooseFrame(getAreas(board).map(({ area }) => area), lastView);
+
+export async function drawBoardPicture(board: PlaitBoard, lastView: GridFrame) {
+  const shapes = getAreas(board);
+  const frame = chooseFrame(shapes.map(({ area }) => area), lastView);
+  const elements = shapes.filter(({ area }) => isTouching(area, frame)).map(({ element }) => element);
+  const { markup } = await renderBoardSvg(board, true, { frame, elements: getWithBranches(board, elements) });
+  const width = 2 * CARD_WIDTH;
+  const blob = await encodePhoto(drawOnCanvas(await toImage(markup), width, (width * frame.height) / frame.width));
+  return { blob, frame, paper: getBackground(board).color };
 }

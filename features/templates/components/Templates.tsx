@@ -24,7 +24,7 @@ function StartFromTemplate({ isGalleryOpen }: { isGalleryOpen: boolean }) {
         <p className="text-sm text-muted-foreground">Pick a tool to draw, or</p>
         <Button
           className={cn(THEME.surface.floating, 'pointer-events-auto h-11 px-4 hover:bg-accent')}
-          onClick={(event) => void openTemplates('insert', event.currentTarget)}
+          onClick={(event) => void openTemplates(event.currentTarget)}
           variant="ghost"
           {...TEMPLATE_PRELOAD}
         >

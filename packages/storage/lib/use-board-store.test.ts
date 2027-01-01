@@ -41,6 +41,7 @@ const { mockDb } = vi.hoisted(() => {
       syncMarks: createTable<SyncMarkDto>('boardId'),
       syncDocs: createTable<SyncDocDto>('boardId'),
       comments: { where: () => ({ delete: async () => 0 }) },
+      pictures: { delete: async () => {} },
       transaction: (_mode: string, ...tablesAndRun: unknown[]) => {
         const result = queue.then(tablesAndRun.at(-1) as () => Promise<unknown>);
         queue = result.catch(() => {});

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { stopSyncing, useBoardStore, watchBoardNames } from '@thinkix/storage';
+import { watchUnsentCollections } from '@thinkix/storage/collections';
 import { confirmSession, useSession, type Session } from '@/features/account/account-store';
 import { syncBoards } from '../sync-boards';
 import { useSyncStore } from '../sync-store';
@@ -12,14 +13,19 @@ import { SyncOffer } from './SyncOffer';
 const SEND_DELAY = 3_000;
 const LIMIT_RESET = 61_000;
 const AGENT_CHECK = 10_000;
+const ASK_AGAIN = 1_000;
 
 const isSomeoneElse = (session: Session, accountId: string) =>
   session.status === 'guest' || (session.status === 'signed-in' && session.id !== accountId);
 
 // This tab may not know yet that they signed in from another one.
-async function stopUnlessOwnerIsBack(accountId: string): Promise<void> {
+async function stopUnlessOwnerIsBack(accountId: string, signal: AbortSignal): Promise<void> {
   const session = await confirmSession();
-  if (session && isSomeoneElse(session, accountId)) await stopSyncing();
+  if (signal.aborted) return;
+  if (session && isSomeoneElse(session, accountId)) return stopSyncing();
+  if (session) return;
+  await new Promise((resolve) => setTimeout(resolve, ASK_AGAIN));
+  if (!signal.aborted) return stopUnlessOwnerIsBack(accountId, signal);
 }
 
 function keepBoardListFresh(): () => void {
@@ -30,7 +36,7 @@ function keepBoardListFresh(): () => void {
   });
 }
 
-function startSending(): () => void {
+function startSending(accountId: string): () => void {
   const stopping = new AbortController();
   const { signal } = stopping;
   const timers: ReturnType<typeof setTimeout>[] = [];
@@ -48,11 +54,11 @@ function startSending(): () => void {
   const syncAll = () => void sync({ isFull: true });
   const isHidden = () => document.visibilityState === 'hidden';
 
+  const sendSoon = () => (isHidden() ? send() : setTimer(send, SEND_DELAY));
   const stopWatching = useBoardStore.subscribe(({ boards }, before) => {
-    if (boards === before.boards) return;
-    if (isHidden()) send();
-    else setTimer(send, SEND_DELAY);
+    if (boards !== before.boards) sendSoon();
   });
+  const stopWatchingCollections = watchUnsentCollections(accountId, sendSoon);
   const handleVisibility = () => (isHidden() ? send() : syncAll());
   document.addEventListener('visibilitychange', handleVisibility, { signal });
   window.addEventListener('online', syncAll, { signal });
@@ -62,6 +68,7 @@ function startSending(): () => void {
     stopping.abort();
     clearTimer();
     stopWatching();
+    stopWatchingCollections();
   };
 }
 
@@ -85,14 +92,17 @@ export function CloudSync() {
   const hasOwnerLeft = syncAccount !== undefined && isSomeoneElse(session, syncAccount);
 
   useEffect(() => {
-    if (hasOwnerLeft) void stopUnlessOwnerIsBack(syncAccount);
+    if (!hasOwnerLeft) return;
+    const leaving = new AbortController();
+    void stopUnlessOwnerIsBack(syncAccount, leaving.signal);
+    return () => leaving.abort();
   }, [hasOwnerLeft, syncAccount]);
 
   useEffect(() => (isOn && !isLoading ? keepBoardListFresh() : undefined), [isLoading, isOn]);
 
   useEffect(() => useSyncStore.setState({ isOn }), [isOn]);
 
-  useEffect(() => (isOn ? startSending() : undefined), [isOn, isPro, boardId]);
+  useEffect(() => (isOn && syncAccount ? startSending(syncAccount) : undefined), [isOn, isPro, boardId, syncAccount]);
 
   useEffect(() => {
     if (!isWatching) return;

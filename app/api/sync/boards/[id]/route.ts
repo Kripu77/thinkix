@@ -1,8 +1,7 @@
 import * as decoding from 'lib0/decoding';
-import * as encoding from 'lib0/encoding';
 import { z } from 'zod';
 import { Refusal } from '../../../refusal';
-import { answer, requirePro } from '../../answer';
+import { answer, requirePro, sendBytes } from '../../answer';
 import { deleteBoard, exchangeBoard, MAX_BOARD_BYTES, readBoard, type BoardChange } from '../../store';
 
 type Context = { params: Promise<{ id: string }> };
@@ -29,13 +28,6 @@ async function readChange(request: Request): Promise<BoardChange> {
   } catch {
     throw new Refusal('invalid');
   }
-}
-
-function sendBytes(text: string, ...parts: Uint8Array[]): Response {
-  const encoder = encoding.createEncoder();
-  encoding.writeVarString(encoder, text);
-  for (const part of parts) encoding.writeVarUint8Array(encoder, part);
-  return new Response(encoding.toUint8Array(encoder) as BodyInit, { headers: { 'Content-Type': 'application/octet-stream' } });
 }
 
 export const GET = (request: Request, context: Context) =>

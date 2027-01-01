@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { openBoard } from './utils';
+import { openBoard, openBoardMenu } from './utils';
 
 const KEY = 'phc_test';
 const CONFIG = { [KEY]: { config: { sessionRecording: { endpoint: '/s/' } }, siteApps: [] } };
@@ -19,7 +19,7 @@ test('never records a visit, even when PostHog is set to', async ({ page }) => {
   });
 
   await openBoard(page);
-  await page.getByRole('button', { name: 'My Board' }).click();
+  await openBoardMenu(page);
   await expect.poll(() => paths.some((path) => path.endsWith('/e/')), { timeout: 15_000 }).toBe(true);
   expect(paths.filter((path) => /recorder|\/s\/$/.test(path))).toEqual([]);
 });

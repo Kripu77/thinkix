@@ -15,6 +15,7 @@ export {
   useChats,
 } from './chats';
 export type { Chat, ChatSummary } from './chats';
+export { readBoardPage, useListVersion, type BoardCursor } from './board-pages';
 export { deleteOwnTemplate, restoreOwnTemplate, saveOwnTemplate, useOwnTemplates } from './templates';
 export type { OwnTemplate } from './templates';
 export {
@@ -48,6 +49,7 @@ export {
   saveProblem,
   startSyncing,
   stopSyncing,
+  useBoardNames,
   useLocalSync,
   useSyncDocId,
   watchBoardNames,

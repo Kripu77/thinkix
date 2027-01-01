@@ -81,11 +81,11 @@ export function TemplateList({ own, version, onSelect, ref }: TemplateListProps)
   );
 }
 
-export function TemplatePreview({ elements, isPending, previewRef, retry, template, theme }: TemplateChoice) {
+export function TemplatePreview({ elements, isPending, retry, template, theme }: TemplateChoice) {
   if (elements) {
     return (
       <div className="relative h-full" onMouseDown={(event) => event.preventDefault()}>
-        <BoardPreview elements={elements} ref={previewRef} theme={theme} />
+        <BoardPreview elements={elements} theme={theme} />
       </div>
     );
   }

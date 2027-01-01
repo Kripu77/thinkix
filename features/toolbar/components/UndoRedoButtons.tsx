@@ -4,6 +4,7 @@ import { ArrowUUpLeftIcon, ArrowUUpRightIcon } from '@phosphor-icons/react';
 import { useBoard } from '@plait-board/react-board';
 import { HintButton } from '@thinkix/ui';
 import { useUndoRedo } from '@thinkix/collaboration';
+import { useLibrary } from '@/features/collections';
 import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
 import { isField, isShortcut } from '@/features/board/utils/keyboard';
 import { useIsInTalk } from '@/features/present';
@@ -13,6 +14,7 @@ import { keepBoardFocus } from './keep-board-focus';
 
 export function UndoRedoButtons() {
   const isInTalk = useIsInTalk();
+  const isCovered = useLibrary(({ isOpen, panel }) => isOpen || panel !== undefined);
   const board = useBoard();
   const { canUndo, canRedo, undoStackSize, redoStackSize, isCollaborationMode, undo, redo } = useUndoRedo(board);
 
@@ -37,7 +39,7 @@ export function UndoRedoButtons() {
         redo();
       }
     },
-    { isOff: isInTalk },
+    { isOff: isInTalk || isCovered },
   );
 
   const buttons = [

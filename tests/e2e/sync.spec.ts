@@ -1,7 +1,21 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { createSharedRoom } from './helpers/shared-room';
 import { createSyncServer } from './helpers/sync-server';
-import { drag, elementCount, openAppMenu, openBoard, pickTool, savedBoards } from './utils';
+import {
+  addBoard,
+  drag,
+  elementCount,
+  leaveBoardsPage,
+  openAppMenu,
+  openBoard,
+  openBoardsPage,
+  pickFromCard,
+  pickTool,
+  readTable,
+  renameBoard,
+  savedBoards,
+  switchBoard,
+} from './utils';
 
 const SLOW = { timeout: 15_000 };
 
@@ -20,27 +34,17 @@ async function accept(page: Page) {
   await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 
-async function rename(page: Page, name: string, next: string) {
-  await page.getByRole('button', { name, exact: true }).click();
-  await page.getByRole('button', { name: `Rename ${name}` }).click();
-  await page.getByRole('textbox', { name: `Rename ${name}` }).fill(next);
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('Escape');
-}
-
-async function deleteOpenBoard(page: Page, name: string) {
-  await page.getByRole('button', { name, exact: true }).click();
-  await page.getByRole('button', { name: `Delete ${name}` }).click();
-  await expect(page.getByRole('dialog')).toContainText('every device you sync');
+async function deleteBoard(page: Page, name: string) {
+  await openBoardsPage(page);
+  await pickFromCard(page, name, 'Delete');
+  await expect(page.getByRole('alertdialog')).toContainText('every device you sync');
   await page.getByRole('button', { name: 'Delete board' }).click();
+  await leaveBoardsPage(page);
 }
 
-async function addBoard(page: Page, name: string, openName = 'My Board') {
-  await page.getByRole('button', { name: openName, exact: true }).click();
-  await page.getByRole('button', { name: 'New board' }).click();
-  await page.getByRole('textbox', { name: 'Board name' }).fill(name);
-  await page.getByRole('button', { name: 'Create board' }).click();
-  await expect.poll(() => elementCount(page)).toBe(0);
+async function openFromCloud(page: Page, name: string) {
+  await openBoardsPage(page);
+  await page.locator('[data-card]').filter({ hasText: `${name}On another device` }).getByRole('button', { name, exact: true }).click();
 }
 
 async function startAsGuest(browser: Browser) {
@@ -83,22 +87,6 @@ async function leaveRoom(page: Page) {
   await expect(page).not.toHaveURL(/room=/);
 }
 
-const readTable = <Row>(page: Page, table: string): Promise<Row[]> =>
-  page.evaluate(
-    (name) =>
-      new Promise<never>((resolve) => {
-        const opening = indexedDB.open('thinkix-storage-v2');
-        opening.onsuccess = () => {
-          const reading = opening.result.transaction(name).objectStore(name).getAll();
-          reading.onsuccess = () => {
-            opening.result.close();
-            resolve(reading.result as never);
-          };
-        };
-      }),
-    table,
-  );
-
 const changeRow = (page: Page, table: string, boardId: string, changes: object) =>
   page.evaluate(
     (change) =>
@@ -128,8 +116,7 @@ async function openOnSecondDevice(server: ReturnType<typeof createSyncServer>, b
   const second = await server.join(browser);
   await second.page.goto('/');
   await accept(second.page);
-  await second.page.getByRole('button', { name: 'My Board', exact: true }).click();
-  await second.page.getByRole('button', { name: 'My Board On another device' }).click();
+  await openFromCloud(second.page, 'My Board');
   await expect.poll(() => elementCount(second.page)).toBe(1);
   return second;
 }
@@ -140,7 +127,7 @@ test('two devices that drew offline both end with everything', async ({ browser 
 
   first.isOffline = second.isOffline = true;
   await draw(first.page, 'ellipse', [500, 200]);
-  await rename(first.page, 'My Board', 'Trip');
+  await renameBoard(first.page, 'My Board', 'Trip');
   await draw(second.page, 'diamond', [500, 400]);
   await expect.poll(() => unsentCount(first.page)).toBe(1);
   await expect.poll(() => unsentCount(second.page)).toBe(1);
@@ -239,8 +226,7 @@ test('a board deleted on one device stays on another that has unsent work', asyn
   await draw(first.page, 'star', [300, 200]);
   await expect.poll(() => server.boardsOf('sam').size, SLOW).toBe(2);
   const second = await openOnSecondDevice(server, browser);
-  await second.page.getByRole('button', { name: 'My Board', exact: true }).click();
-  await second.page.getByRole('button', { name: 'Trip On another device' }).click();
+  await openFromCloud(second.page, 'Trip');
   await expect.poll(() => shapesOn(second.page, 'Trip')).toEqual(['star']);
   await expect.poll(() => unsentCount(second.page)).toBe(0);
 
@@ -248,7 +234,7 @@ test('a board deleted on one device stays on another that has unsent work', asyn
   await draw(second.page, 'ellipse', [500, 200]);
   await expect.poll(() => unsentCount(second.page)).toBe(1);
   await second.page.close();
-  await deleteOpenBoard(first.page, 'Trip');
+  await deleteBoard(first.page, 'Trip');
   await expect.poll(() => server.requests.some(({ method }) => method === 'DELETE'), SLOW).toBe(true);
   second.isOffline = false;
   const page = await second.openTab();
@@ -296,8 +282,7 @@ test('nothing of one account goes to the next person who signs in', async ({ bro
 
   const [{ elements }] = (await savedBoards(first.page)).filter(({ name }) => name === 'My Board');
   await changeRow(first.page, 'boards', boardId, { elements: elements.slice(0, 1), updatedAt: 1 });
-  await first.page.getByRole('button', { name: 'Kim’s', exact: true }).click();
-  await first.page.getByRole('button', { name: /^My Board/ }).click();
+  await switchBoard(first.page, 'My Board');
   await expect.poll(() => namesOn(first.page)).toEqual(['Kim’s', 'My Board', 'My Board 2']);
   await damageDoc(first.page, boardId);
   await draw(first.page, 'diamond', [500, 400]);
@@ -305,6 +290,60 @@ test('nothing of one account goes to the next person who signs in', async ({ bro
   await goOnline(first.page);
   await first.page.waitForTimeout(1_000);
   expect(server.boardsOf('kim').size).toBe(1);
+});
+
+async function sortInto(page: Page, board: string, collection: string) {
+  await openBoardsPage(page);
+  await pickFromCard(page, board, 'Collection');
+  await page.keyboard.type(collection);
+  await page.keyboard.press('Enter');
+  await expect(page.getByText(`Moved “${board}” to ${collection}`)).toBeVisible();
+  await leaveBoardsPage(page);
+}
+
+const tile = (page: Page, name: string) => page.locator('[data-tile]').filter({ hasText: name });
+
+test('collections follow the account to another device, and never reach the next person', async ({ browser }) => {
+  const { server, device: laptop } = await startAsGuest(browser);
+  await sortInto(laptop.page, 'My Board', 'Travel');
+  laptop.account = 'sam';
+  await laptop.page.reload();
+  await accept(laptop.page);
+  await expect.poll(() => server.collections.has('sam')).toBe(true);
+
+  const phone = await server.join(browser);
+  await phone.page.goto('/');
+  await accept(phone.page);
+  await openBoardsPage(phone.page);
+  await expect(tile(phone.page, 'Travel')).toContainText('1');
+  await leaveBoardsPage(phone.page);
+
+  phone.isOffline = true;
+  await addBoard(phone.page, 'Porto');
+  await sortInto(phone.page, 'Porto', 'Work');
+  await addBoard(laptop.page, 'Oslo');
+  await sortInto(laptop.page, 'Oslo', 'Home');
+  phone.isOffline = false;
+  await goOnline(phone.page);
+  await expect.poll(() => server.collections.get('sam')!.ydoc.getMap('collections').size, SLOW).toBe(3);
+  await goOnline(laptop.page);
+  await openBoardsPage(laptop.page);
+  for (const name of ['Travel', 'Work', 'Home']) await expect(tile(laptop.page, name)).toBeVisible();
+
+  laptop.account = 'kim';
+  const asked: string[] = [];
+  await laptop.page.route('**/api/auth/get-session', (route) => (asked.push(route.request().url()) === 2 ? route.abort() : route.fallback()));
+  await laptop.page.reload();
+  await expect(laptop.page.locator('[data-card]').first()).toBeVisible();
+  await expect(tile(laptop.page, 'Travel')).toHaveCount(0);
+  await leaveBoardsPage(laptop.page);
+  await addBoard(laptop.page, 'Kim’s');
+  await sortInto(laptop.page, 'Kim’s', 'Mine');
+  await draw(laptop.page, 'cloud', [300, 200]);
+  await expect.poll(() => shapesOn(laptop.page, 'Kim’s')).toEqual(['cloud']);
+  await laptop.page.reload();
+  await accept(laptop.page);
+  await expect.poll(() => server.collections.get('kim')?.ydoc.getMap('collections').size, SLOW).toBe(1);
 });
 
 test('the owner is asked before work done while signed out reaches the account', async ({ browser }) => {
@@ -400,10 +439,10 @@ test('a board the server cannot complete is sent whole once, then waits until it
   const before = server.requests.length;
   await draw(first.page, 'star', [500, 200]);
   await expect.poll(() => server.requests.length - before, SLOW).toBe(2);
-  await first.page.getByRole('button', { name: 'My Board', exact: true }).click();
-  await expect(first.page.getByText('Not synced')).toBeVisible();
+  await openBoardsPage(first.page);
+  await expect(first.page.locator('[data-card]').getByText('Not synced')).toBeVisible();
   expect(server.requests.length - before).toBe(2);
-  await first.page.keyboard.press('Escape');
+  await leaveBoardsPage(first.page);
 
   const postsOf = (isWanted: (id?: string) => boolean) =>
     server.requests.filter(({ method, boardId: id }) => method === 'POST' && isWanted(id)).length;
@@ -422,7 +461,7 @@ test('one board that cannot be read does not hold back the others', async ({ bro
   await addBoard(first.page, 'Trip');
   await draw(first.page, 'star', [300, 200]);
   await expect.poll(() => shapesOn(first.page, 'Trip')).toEqual(['star']);
-  await addBoard(first.page, 'Work', 'Trip');
+  await addBoard(first.page, 'Work');
   await draw(first.page, 'star', [300, 200]);
   await expect.poll(() => unsentCount(first.page), SLOW).toBe(2);
   const [damaged, other] = (await readTable<{ boardId: string }>(first.page, 'syncMarks')).map((mark) => mark.boardId).filter((id) => id !== boardId);
@@ -472,10 +511,10 @@ test('renaming a board keeps its undo steps', async ({ browser }) => {
   const { first } = await startWithBoard(browser);
   await draw(first.page, 'star', [500, 200]);
   await expect.poll(() => unsentCount(first.page)).toBe(1);
-  await rename(first.page, 'My Board', 'Trip');
+  await renameBoard(first.page, 'My Board', 'Trip');
   await expect.poll(() => namesOn(first.page)).toEqual(['Trip']);
   await first.page.waitForTimeout(500);
-  await first.page.getByRole('button', { name: 'Undo', exact: true }).click();
+  await first.page.getByTestId('undo-button').click();
   await expect.poll(() => elementCount(first.page)).toBe(1);
 });
 
@@ -575,8 +614,7 @@ test('drawing on another board while a room is still closing is kept', async ({ 
     await new Promise((resolve) => setTimeout(resolve, 3_000));
     await route.continue();
   });
-  await first.page.getByRole('button', { name: 'Trip', exact: true }).click();
-  await first.page.getByRole('button', { name: /^My Board/ }).click();
+  await switchBoard(first.page, 'My Board');
   await expect(first.page.getByRole('button', { name: 'My Board', exact: true })).toBeVisible();
   await draw(first.page, 'ellipse', [500, 400]);
   await expect(first.page).not.toHaveURL(/room=/);

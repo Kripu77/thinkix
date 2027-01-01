@@ -9,7 +9,9 @@ import { user } from '@/app/api/db/auth-schema';
 import { connectDatabase } from '@/app/api/db/client';
 import { boards } from '@/app/api/db/sync-schema';
 import { DELETE, GET, POST } from '@/app/api/sync/boards/[id]/route';
+import { GET as GET_COLLECTIONS, POST as POST_COLLECTIONS } from '@/app/api/sync/collections/route';
 import { GET as LIST } from '@/app/api/sync/route';
+import { CollectionsDoc } from '@thinkix/collections';
 
 const { session } = vi.hoisted(() => ({ session: { person: {} as Person } }));
 vi.mock('@/app/api/auth/auth', () => ({ isSignInReady: () => true, readPerson: async () => session.person }));
@@ -89,6 +91,13 @@ async function readShapes(): Promise<unknown> {
 
 const list = async () => (await (await call(LIST)).json()).boards;
 
+async function syncCollections(doc: CollectionsDoc): Promise<void> {
+  const answer = await call(POST_COLLECTIONS, { body: doc.encode() });
+  const decoder = decoding.createDecoder(new Uint8Array(await answer.arrayBuffer()));
+  decoding.readVarString(decoder);
+  doc.receive(decoding.readVarUint8Array(decoder));
+}
+
 describe.skipIf(!process.env.TEST_DATABASE_URL)('board sync', () => {
   beforeAll(() => {
     vi.stubEnv('DATABASE_URL', process.env.TEST_DATABASE_URL);
@@ -117,6 +126,31 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('board sync', () => {
     expect(laptop.getMap('elements').toJSON()).toEqual({ note: 'laptop', pin: 'phone' });
     expect(phone.getMap('elements').toJSON()).toEqual({ note: 'laptop', pin: 'phone' });
     expect(await list()).toEqual([expect.objectContaining({ id: getBoardId(), name: 'Trip', isDeleted: false })]);
+  });
+
+  it('keeps collections from two devices, for their owner only', async () => {
+    const [laptop, phone] = [new CollectionsDoc(), new CollectionsDoc()];
+    laptop.addCollection({ name: 'Travel' });
+    phone.addTag({ name: 'client' });
+    await Promise.all([syncCollections(laptop), syncCollections(phone)]);
+    await syncCollections(laptop);
+    expect(laptop.read()).toMatchObject({ collections: [{ name: 'Travel' }], tags: [{ name: 'client' }] });
+    const version = async () => (await (await call(LIST)).json()).collectionsVersion;
+    const before = await version();
+    await syncCollections(laptop);
+    expect(await version()).toBe(before);
+
+    const broken = await call(POST_COLLECTIONS, { body: new Uint8Array([1, 2, 3]) });
+    const huge = await call(POST_COLLECTIONS, { body: new Uint8Array(1_000_001) });
+    expect([broken.status, huge.status]).toEqual([400, 413]);
+
+    const owner = session.person as Pro;
+    session.person = { plan: 'free', id: owner.userId, userId: owner.userId, since: new Date() };
+    expect((await call(POST_COLLECTIONS, { body: phone.encode() })).status).toBe(403);
+    expect((await call(GET_COLLECTIONS)).status).toBe(200);
+    session.person = await join();
+    expect((await call(GET_COLLECTIONS)).status).toBe(404);
+    expect(await version()).toBeUndefined();
   });
 
   it('keeps both of two saves that arrive together', async () => {

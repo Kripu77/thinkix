@@ -33,6 +33,14 @@ export function createEmptyBoard(name: string): Board {
   };
 }
 
+export const readEditTime = ({ editedAt, updatedAt }: BoardDto) => editedAt ?? updatedAt;
+
+export const toBoard = (row: BoardDto): Board => ({
+  ...row,
+  elements: row.elements as PlaitElement[],
+  theme: row.theme ?? { themeColorMode: ThemeColorMode.default },
+});
+
 export async function addBoardIfNone(): Promise<void> {
   if ((await db.boards.count()) === 0) await db.boards.add(createEmptyBoard('My Board'));
 }
@@ -116,6 +124,7 @@ export async function removeBoardRows(boardId: string): Promise<MetadataDto[]> {
     db.comments.where({ boardId }).delete(),
     db.syncMarks.delete(boardId),
     db.syncDocs.delete(boardId),
+    db.pictures.delete(boardId),
   ]);
   await addBoardIfNone();
   return rooms;

@@ -503,31 +503,26 @@ test('sharing moves into the menu when the assistant leaves no room for its butt
 test.describe('on a touch screen', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
 
-  test('a board can be renamed and deleted, by tap or from the keyboard', async ({ page }) => {
+  test('a board can be made, renamed and deleted by tap', async ({ page }) => {
     const longName = 'x'.repeat(60);
     const names = async () => (await savedBoards(page)).map(({ name }) => name).sort();
-    const openSwitcher = () => page.getByRole('button', { name: /My Board|Trip/ }).tap();
 
-    await openSwitcher();
-    await page.getByText('New board').tap();
+    await page.getByTestId('board-switcher').tap();
+    await page.getByRole('menuitem', { name: 'New board' }).tap();
     await page.getByRole('dialog').getByRole('textbox').fill('Trip');
     await page.keyboard.press('Enter');
     await expect.poll(names).toEqual(['My Board', 'Trip']);
 
-    await openSwitcher();
-    const rename = page.getByRole('button', { name: 'Rename Trip' });
-    await expect(rename).toHaveCSS('opacity', '1');
-    await expect(async () => {
-      await page.keyboard.press('Tab');
-      await expect(rename).toBeFocused({ timeout: 100 });
-    }).toPass({ timeout: 5000 });
-    await page.keyboard.press('Enter');
-    await page.keyboard.press(`${MOD}+a`);
-    await page.keyboard.type(longName);
+    await page.getByTestId('board-switcher').tap();
+    await page.getByRole('menuitem', { name: /^All boards/ }).tap();
+    await page.getByRole('button', { name: 'More for Trip' }).tap();
+    await page.getByRole('menuitem', { name: 'Rename' }).tap();
+    await page.getByRole('textbox', { name: 'Rename Trip' }).fill(longName);
     await page.keyboard.press('Enter');
     await expect.poll(names).toEqual(['My Board', longName]);
 
-    await page.getByRole('button', { name: `Delete ${longName}` }).tap();
+    await page.getByRole('button', { name: `More for ${longName}` }).tap();
+    await page.getByRole('menuitem', { name: 'Delete' }).tap();
     await page.getByRole('button', { name: 'Delete board' }).tap();
     await expect.poll(names).toEqual(['My Board']);
   });

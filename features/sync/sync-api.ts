@@ -32,7 +32,13 @@ async function call(accountId: string, path: string, method = 'GET', body?: Uint
 
 const readBytes = async (response: Response) => decoding.createDecoder(new Uint8Array(await response.arrayBuffer()));
 
-export async function listCloudBoards(accountId: string): Promise<{ boards: CloudBoard[]; hasAgents: boolean }> {
+interface Cloud {
+  boards: CloudBoard[];
+  hasAgents: boolean;
+  collectionsVersion?: string;
+}
+
+export async function listCloudBoards(accountId: string): Promise<Cloud> {
   return (await call(accountId, '')).json();
 }
 
@@ -59,3 +65,13 @@ export async function postBoard(
 }
 
 export const deleteCloudBoard = (accountId: string, boardId: string) => call(accountId, `/boards/${boardId}`, 'DELETE');
+
+async function readCollectionsAnswer(response: Response) {
+  const decoder = await readBytes(response);
+  return { version: decoding.readVarString(decoder), doc: decoding.readVarUint8Array(decoder) };
+}
+
+export const readCloudCollections = async (accountId: string) => readCollectionsAnswer(await call(accountId, '/collections'));
+
+export const postCollections = async (accountId: string, doc: Uint8Array) =>
+  readCollectionsAnswer(await call(accountId, '/collections', 'POST', doc));

@@ -14,13 +14,13 @@ import {
   CollaborativeAppMenu,
   RoomContent,
 } from '@/features/collaboration';
+import { BoardSwitcher, useLibrary, useLibraryParts } from '@/features/collections';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { AgentsDialog } from '@/features/connected-agents';
 import { withFrames } from '@/features/frames/plugin/with-frames';
 import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
-import { BoardSwitcher, useBoardStore } from '@/features/storage';
-import { openBoard } from '@/features/sync/open-board';
+import { useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
 import { withVideoSize } from '@/features/videos/with-video-size';
 import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
@@ -48,6 +48,7 @@ const PresentButton = dynamic(() => import('@/features/present').then((mod) => m
 const LinkCard = dynamic(() => import('@/features/links/LinkCard').then((mod) => mod.LinkCard), { ssr: false });
 const VideoPlayer = dynamic(() => import('@/features/videos/VideoPlayer').then((mod) => mod.VideoPlayer), { ssr: false });
 const PresentMode = dynamic(() => import('@/features/present').then((mod) => mod.PresentMode), { ssr: false });
+const PictureMaker = dynamic(() => import('@/features/pictures/PictureMaker').then((mod) => mod.PictureMaker), { ssr: false });
 const AgentPane = dynamic(() => import('@/features/agent').then((mod) => mod.AgentPane), { ssr: false });
 
 interface BoardLayoutProps {
@@ -61,7 +62,11 @@ interface BoardLayoutProps {
 export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: BoardLayoutProps) {
   const { isOpen: isAgentOpen, toggle: toggleAgent } = useAgentStore();
   const [agentWidth, setAgentWidth] = useState(DEFAULT_AGENT_WIDTH);
-  const { boards, currentBoard, createBoard, deleteBoard, renameBoard } = useBoardStore();
+  const currentBoard = useBoardStore((state) => state.currentBoard);
+  const { Library } = useLibraryParts();
+  const isLibraryOpen = useLibrary((state) => state.isOpen);
+  const isPicking = useLibrary((state) => state.pickedIds.length > 0);
+  const panelKind = useLibrary(({ panel }) => panel?.kind);
   const isInTalk = useIsInTalk();
   const isCompact = useIsCompact();
   const showsComments = useShowsComments();
@@ -87,14 +92,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
       <BoardLayoutSlots
         topLeft={
           <>
-            <BoardSwitcher
-              boards={boards}
-              currentBoardId={currentBoard?.id ?? null}
-              onCreateBoard={createBoard}
-              onSelectBoard={openBoard}
-              onDeleteBoard={deleteBoard}
-              onRenameBoard={renameBoard}
-            />
+            <BoardSwitcher />
             {roomId ? (
               <CollaborativeAppMenu boardName={currentBoard?.name} onDisableCollaboration={onLeave} roomId={roomId} />
             ) : (
@@ -146,16 +144,19 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
       style={{ '--agent-width': `${agentWidth}px`, '--agent-sheet': 'max(40dvh, 18rem)' } as CSSProperties}
     >
       <main className="@container relative isolate h-full" ref={areaRef}>
-        <RoomContent onLeave={onLeave} roomId={openRoomId}>
-          <BoardCanvas boardData={currentBoard} plugins={FEATURE_PLUGINS}>
-            <BoardComments isShown={showsComments} />
-            {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
-            <LinkCard />
-            <VideoPlayer />
-            <PresentMode />
-            {bars}
-          </BoardCanvas>
-        </RoomContent>
+        <div className="contents" inert={isLibraryOpen}>
+          <RoomContent onLeave={onLeave} roomId={openRoomId}>
+            <BoardCanvas boardData={currentBoard} plugins={FEATURE_PLUGINS}>
+              <BoardComments isShown={showsComments} />
+              {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
+              <LinkCard />
+              <VideoPlayer />
+              <PresentMode />
+              {bars}
+            </BoardCanvas>
+          </RoomContent>
+        </div>
+        {Library ? <Library /> : isLibraryOpen && <div className="absolute inset-0 z-60 bg-muted dark:bg-background" />}
       </main>
       <div className={fade} inert={isInTalk}>
         <AgentPane
@@ -166,7 +167,8 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
         />
       </div>
       {currentBoard && <AgentsDialog onShare={onShare} roomId={roomId} />}
-      <Toaster />
+      {currentBoard && <PictureMaker />}
+      <Toaster isAtTop={panelKind !== undefined && (isCompact || panelKind !== 'new-board')} isRaised={isPicking} />
     </div>
   );
 }

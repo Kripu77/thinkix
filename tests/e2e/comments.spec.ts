@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { fakeLiveblocks, openRoom, texts } from './helpers/liveblocks';
-import { MOD, coverWithKeyboard, drag, openBoard, pickTool } from './utils';
+import { MOD, addBoard, coverWithKeyboard, drag, openBoard, openBoardsPage, pickFromCard, pickTool } from './utils';
 
 const pin = (page: Page) => page.getByTestId('comment-pin');
 const panel = (page: Page) => page.getByRole('complementary', { name: 'Comments' });
@@ -288,17 +288,13 @@ test('a private board has comments of its own, which go when it is deleted', asy
   await expect(pin(page)).toHaveCount(0);
   await expect(barButton(page)).toHaveAccessibleName('Comments');
 
-  await page.getByRole('button', { name: 'My Board' }).click();
-  await page.getByRole('button', { name: 'New board' }).click();
-  await page.getByRole('textbox', { name: 'Board name' }).fill('Other');
-  await page.getByRole('button', { name: 'Create board' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await addBoard(page, 'Other');
   await page.keyboard.press('c');
   await panel(page).getByRole('radio', { name: 'Resolved' }).click();
   await expect(panel(page)).toContainText('No resolved comments.');
   expect(await waitingCount(page)).toBe(1);
-  await page.getByRole('button', { name: 'Other' }).click();
-  await page.getByRole('button', { name: 'Delete My Board' }).click();
+  await openBoardsPage(page);
+  await pickFromCard(page, 'My Board', 'Delete');
   await page.getByRole('button', { name: 'Delete board' }).click();
   await expect.poll(() => waitingCount(page)).toBe(0);
 });

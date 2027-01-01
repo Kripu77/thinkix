@@ -4,11 +4,22 @@ export function formatBoardPath(name: string): string {
   return `/${name}/`;
 }
 
-export function listBoards({ boards, currentBoardId }: CommandContext): CommandResult {
-  const lines = boards.map(
-    ({ id, name, kind }) =>
-      `${formatBoardPath(name)} (${kind ? `${kind}, ` : ''}id: ${id})${id === currentBoardId ? ' [current]' : ''}`,
-  );
+export async function describeBoards(ctx: CommandContext, boards: BoardDirectory[]): Promise<string[]> {
+  const state = ctx.isShared ? undefined : await ctx.collections?.read();
+  return boards.map(({ id, name, kind }) => {
+    const collection = state?.collections.find((entry) => entry.id === state.collectionOf.get(id));
+    const ownTags = state?.tags.filter((tag) => state.tagsOf.get(id)?.includes(tag.id)).map((tag) => tag.name) ?? [];
+    return [
+      `${formatBoardPath(name)} (${kind ? `${kind}, ` : ''}id: ${id})${id === ctx.currentBoardId ? ' [current]' : ''}`,
+      ...(collection ? [`collection: ${collection.name}`] : []),
+      ...(ownTags.length > 0 ? [`tags: ${ownTags.join(', ')}`] : []),
+    ].join(' | ');
+  });
+}
+
+export async function listBoards(ctx: CommandContext): Promise<CommandResult> {
+  const { boards } = ctx;
+  const lines = await describeBoards(ctx, boards);
 
   return succeed(lines.join('\n') || '/ (no boards)', {
     summary: boards.length > 0 ? `Found ${pluralize(boards.length, 'board')}` : 'No boards yet',

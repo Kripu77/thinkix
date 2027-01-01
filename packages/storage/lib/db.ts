@@ -81,6 +81,24 @@ export interface SyncDocDto {
   doc: Uint8Array;
 }
 
+export interface CollectionsDto {
+  ownerId: string;
+  accountId?: string;
+  docId: string;
+  doc: Uint8Array;
+  version?: string;
+  unsentId?: string;
+}
+
+export interface PictureDto {
+  boardId: string;
+  takenFrom: number;
+  editedAt: number;
+  blob?: Blob;
+  frame?: { x: number; y: number; width: number; height: number };
+  paper?: string;
+}
+
 export const CHAT_SUMMARY_INDEX = '[updatedAt+title+id+boardId]';
 export const BOARD_LIST_INDEX = '[updatedAt+id+name+createdAt]';
 
@@ -92,6 +110,8 @@ export class ThinkixDB extends Dexie {
   templates!: Table<TemplateDto, string>;
   syncMarks!: Table<SyncMarkDto, string>;
   syncDocs!: Table<SyncDocDto, string>;
+  collections!: Table<CollectionsDto, string>;
+  pictures!: Table<PictureDto, string>;
 
   constructor() {
     super('thinkix-storage-v2');
@@ -104,6 +124,7 @@ export class ThinkixDB extends Dexie {
     this.version(4).stores({ templates: 'id, updatedAt' });
     this.version(5).stores({ syncMarks: 'boardId, accountId', syncDocs: 'boardId' });
     this.version(6).stores({ boards: `id, name, updatedAt, [id+ownerId], ${BOARD_LIST_INDEX}` });
+    this.version(7).stores({ collections: 'ownerId', pictures: 'boardId, [boardId+takenFrom]' });
   }
 }
 

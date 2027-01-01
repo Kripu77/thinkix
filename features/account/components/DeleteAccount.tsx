@@ -31,6 +31,7 @@ export function DeleteAccount() {
       setIsOpen(false);
       if (result === 'deleted') {
         toast('Your account is deleted');
+        await import('@thinkix/storage/collections').then(({ keepCollectionsOf }) => keepCollectionsOf(session.id)).catch(console.error);
         await import('@thinkix/storage').then(({ forgetAccount }) => forgetAccount(session.id)).catch(console.error);
       } else {
         toast('Sign in again to delete your account', {

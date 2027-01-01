@@ -47,6 +47,7 @@
   --radius-lg: 10px;
   --radius-xl: 12px;
 
+  --shadow-rest: 0 0 0 1px var(--edge), 0 1px 2px var(--shade);
   --shadow-float: 0 0 0 1px var(--edge), 0 1px 1px var(--shade), 0 2px 4px var(--shade), 0 8px 20px -6px var(--shade);
   --shadow-menu: 0 0 0 1px var(--edge), 0 2px 4px var(--shade), 0 12px 28px -6px var(--shade);
   --shadow-dialog: 0 0 0 1px var(--edge), 0 8px 16px var(--shade), 0 32px 64px -12px var(--shade);
@@ -54,6 +55,7 @@
 
 @theme {
   --ease-settle: cubic-bezier(0.3, 0.4, 0.3, 1);
+  --ease-soft: linear(0, 0.076, 0.228, 0.391, 0.538, 0.658, 0.752, 0.823, 0.875, 0.913, 0.94, 0.959, 0.972, 0.981, 0.988, 0.992, 0.995, 0.997, 0.998, 0.999, 1);
   --default-transition-timing-function: var(--ease-out);
 
   --text-2xs: 11px;
@@ -111,6 +113,14 @@
   --edge: rgb(17 19 27 / 11%);
   --shade: rgb(17 19 27 / 8%);
   --overlay: rgb(17 19 27 / 32%);
+  --collection-blue: #2f6fed;
+  --collection-teal: #0b8f8c;
+  --collection-green: #2d8a3e;
+  --collection-amber: #b87900;
+  --collection-orange: #d4570f;
+  --collection-red: #d13438;
+  --collection-pink: #c93a86;
+  --collection-violet: #7a4fe0;
 }
 
 .dark {
@@ -138,6 +148,14 @@
   --edge: rgb(255 255 255 / 10%);
   --shade: rgb(0 0 0 / 40%);
   --overlay: rgb(0 0 0 / 60%);
+  --collection-blue: #6ea0ff;
+  --collection-teal: #3cc7c0;
+  --collection-green: #63c974;
+  --collection-amber: #f0b63a;
+  --collection-orange: #ff8f52;
+  --collection-red: #ff7a7a;
+  --collection-pink: #f37ab8;
+  --collection-violet: #a98bff;
 }
 
 :root[data-board-theme='soft'] {
@@ -232,6 +250,17 @@
   --spark: #d2552b;
   --spark-alt: #0a8f8a;
   --spark-glow: #ef9f1c;
+}
+
+@utility hover-soft {
+  transition-duration: 680ms;
+  transition-timing-function: var(--ease-soft);
+}
+
+@utility soft-buttons {
+  & [data-slot='button']:not(:active) {
+    @apply hover-soft;
+  }
 }
 
 @utility motion-popup {
