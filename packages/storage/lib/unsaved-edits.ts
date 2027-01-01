@@ -27,8 +27,9 @@ db.on('ready', () => {
 }, true);
 
 export const readUnsavedEdits = () => db.edits.toArray();
-export const forgetUnsavedEdit = (boardId: string, keptAt = Infinity) =>
-  db.edits.where({ id: boardId }).filter(({ updatedAt }) => updatedAt <= keptAt).delete();
+export const forgetUnsavedEdit = async (boardId: string, keptAt = Infinity) => {
+  await db.edits.where({ id: boardId }).filter(({ updatedAt }) => updatedAt <= keptAt).delete();
+};
 
 // Dexie commits too late for a page that is closing.
 export function keepUnsavedEdit(edit: UnsavedEdit): void {

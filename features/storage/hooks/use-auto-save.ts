@@ -80,7 +80,7 @@ export function useAutoSave({ board, enabled = true }: UseAutoSaveOptions) {
         lastEdit.hasFailed = !isSaved;
         if (isSaved) void askToKeepBoards();
         if (isSaved && lastEdit.keptAt && !hasNewContent && saving.size === 0) {
-          void forgetUnsavedEdit(boardId, lastEdit.keptAt);
+          void forgetUnsavedEdit(boardId, lastEdit.keptAt).catch((error) => console.error('A saved edit is still kept:', error));
           lastEdit.keptAt = 0;
         }
         return isSaved;
