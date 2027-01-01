@@ -50,15 +50,7 @@ export function Card({ board, home, tags, isCurrent, isLifted, problem, layoutId
     if (typed) void renameBoard(id, typed);
   };
   const words = (
-    <span className="mt-2.5 flex h-5 items-center gap-1.5 px-0.5 text-sm font-medium">
-      {home && (
-        <>
-          <span className="sr-only">In {home.name}:</span>
-          <BareGlyph {...home} className="size-3.5" />
-        </>
-      )}
-      <span className="truncate">{name}</span>
-    </span>
+    <span className="mt-2.5 block h-5 truncate px-0.5 text-sm font-medium">{name}</span>
   );
 
   return (
@@ -75,6 +67,7 @@ export function Card({ board, home, tags, isCurrent, isLifted, problem, layoutId
       whileHover="lit"
     >
       <button
+        aria-describedby={`about-${id}`}
         aria-label={isRenaming ? name : undefined}
         className="group/open block w-full text-left outline-none"
         data-open={id}
@@ -107,7 +100,14 @@ export function Card({ board, home, tags, isCurrent, isLifted, problem, layoutId
           <Typing initialName={name} label={`Rename ${name}`} maxLength={MAX_BOARD_NAME} onDone={finishRenaming} />
         </span>
       )}
-      <span className="flex h-4.5 items-center gap-2.5 overflow-hidden px-0.5 text-xs whitespace-nowrap text-muted-foreground">
+      <span className="flex h-4.5 items-center gap-2.5 overflow-hidden px-0.5 text-xs whitespace-nowrap text-muted-foreground" id={`about-${id}`}>
+        {home && (
+          <span className="flex max-w-1/2 shrink-0 items-center gap-1" title={home.name}>
+            <BareGlyph {...home} className="size-3.5" />
+            <span className="sr-only">In</span>
+            <span className="truncate">{home.name}</span>
+          </span>
+        )}
         {isCurrent ? <span className="font-medium text-foreground">Open now</span> : <span>{updatedAt ? sayTime(updatedAt) : 'On another device'}</span>}
         {problem && <span title={problem}>Not synced</span>}
         {tags.map((tag) => (
