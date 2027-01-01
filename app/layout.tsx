@@ -3,6 +3,7 @@ import { Geist, JetBrains_Mono, Shantell_Sans } from "next/font/google";
 import { AgentsOpenProvider } from "@/features/connected-agents/agents-open";
 import { ReadyConnectorsProvider } from "@/features/connectors/ready-connectors";
 import { ProOpenProvider } from "@/features/pro/pro-open";
+import { SITE_URL } from "@/shared/constants/links";
 import { readMcpAddress } from "./api/auth/agent-login";
 import { listReadyApps } from "./api/connectors/apps";
 import { isMcpReady } from "./api/mcp/is-mcp-ready";
@@ -15,6 +16,8 @@ const jetBrainsMono = JetBrains_Mono({ variable: "--font-jetbrains-mono", subset
 const shantellSans = Shantell_Sans({ variable: "--font-shantell-sans", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "./" },
   title: "Thinkix",
   description: "An infinite canvas for diagrams, mind maps and sketches, with an assistant that draws.",
 };

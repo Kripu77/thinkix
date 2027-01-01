@@ -1,70 +1,40 @@
-'use client';
+import type { Metadata } from 'next';
+import { SITE_URL } from '@/shared/constants/links';
+import { HomeBoard } from './home-board';
+import { listPublicPages } from './public-pages';
 
-import { Suspense, useEffect, useLayoutEffect, useState } from 'react';
-import { getBoardThemeMode } from '@thinkix/shared';
-import { TooltipProvider } from '@thinkix/ui';
-import { BoardProvider, useBoardState } from '@/features/board/hooks/use-board-state';
-import { CollaborativeBoard, ShareDialog, showShareProblem, useRoomSession } from '@/features/collaboration';
-import { useBoardStore } from '@/features/storage';
-import { CloudSync } from '@/features/sync';
-import { countCommentsToShare } from '@thinkix/storage';
-import { BoardLayout } from './board-layout';
-import { LoadingScreen } from './loading-screen';
-import { setPageTheme } from './page-theme';
+export const metadata: Metadata = {
+  title: 'Thinkix: open source AI whiteboard for diagrams',
+  description:
+    'Draw diagrams, mind maps and sketches on an infinite board, or ask the assistant to draw them. Free, and no account needed.',
+};
 
-function BoardApp() {
-  const { initialize, currentBoard, isLoading } = useBoardStore();
-  const { roomId, openRoomId, startRoom, leaveRoom } = useRoomSession();
-  const { board } = useBoardState();
-  const [isShareOpen, setIsShareOpen] = useState(false);
-  const [commentCount, setCommentCount] = useState(0);
-  const [area, setArea] = useState<HTMLElement | null>(null);
-  const themeMode = getBoardThemeMode(currentBoard?.theme);
-
-  useEffect(() => {
-    void initialize();
-  }, [initialize]);
-
-  useLayoutEffect(() => {
-    if (!isLoading) setPageTheme(themeMode);
-  }, [isLoading, themeMode]);
-
-  const share = async () => {
-    const count = currentBoard && (await countCommentsToShare(currentBoard.id).catch(() => null));
-    if (count === null) {
-      showShareProblem('Your browser couldn’t read its comments to tell you how many others would see. Try again.');
-      return;
-    }
-    setCommentCount(count);
-    if (count > 0) setIsShareOpen(true);
-    else await startRoom();
-  };
-
-  const isJoining = roomId !== null && !openRoomId && !board;
-  if (isLoading || isJoining) return <LoadingScreen />;
-
-  return (
-    <CollaborativeBoard area={area} roomId={openRoomId}>
-      <BoardLayout areaRef={setArea} onLeave={leaveRoom} onShare={share} openRoomId={openRoomId} roomId={roomId} />
-      <ShareDialog
-        commentCount={commentCount}
-        isOpen={isShareOpen}
-        onOpenChange={setIsShareOpen}
-        onShare={startRoom}
-      />
-      <CloudSync />
-    </CollaborativeBoard>
-  );
-}
+const SITE_NAME = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Thinkix',
+  url: `${SITE_URL}/`,
+});
 
 export default function HomePage() {
   return (
-    <TooltipProvider delayDuration={300} disableHoverableContent>
-      <BoardProvider>
-        <Suspense fallback={<LoadingScreen />}>
-          <BoardApp />
-        </Suspense>
-      </BoardProvider>
-    </TooltipProvider>
+    <>
+      <script dangerouslySetInnerHTML={{ __html: SITE_NAME }} type="application/ld+json" />
+      <noscript>
+        <div className="mx-auto grid max-w-2xl gap-4 p-6">
+          <h1 className="text-2xl font-semibold tracking-tight">Thinkix is an open source AI whiteboard</h1>
+          <p>You draw diagrams, mind maps and sketches on an infinite board, alone or with other people.</p>
+          <p>The assistant draws on the same board when you describe what you need.</p>
+          <nav className="flex gap-4 underline">
+            {listPublicPages().map(({ path, name }) => (
+              <a href={path} key={path}>
+                {name}
+              </a>
+            ))}
+          </nav>
+        </div>
+      </noscript>
+      <HomeBoard />
+    </>
   );
 }
