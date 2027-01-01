@@ -98,7 +98,7 @@ export const CATALOG: Connector[] = [
     heldBy: 'GitHub’s own page asks for both. Thinkix holds the assistant to your choice.',
     afterDisconnect: 'GitHub is told to end the login too.',
     place: { title: 'Repositories' },
-    source: 'owner/repo#12',
+    source: 'owner/repo#12 for an issue or pull request, owner/repo/src/login.ts for a file or folder',
     tools: [
       {
         name: 'search_repositories',
@@ -451,7 +451,7 @@ export const CATALOG: Connector[] = [
     heldBy: 'Atlassian itself holds the assistant to this.',
     afterDisconnect: 'Atlassian is told to end the login too.',
     place: { title: 'Site', text: 'The one you choose on Atlassian’s page' },
-    source: 'the full web address from the answer',
+    source: 'KAN-4',
     tools: [
       {
         name: 'searchJiraIssuesUsingJql',

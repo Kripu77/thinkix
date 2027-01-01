@@ -5,11 +5,14 @@ export const describeDraw = (opening: string) => `${opening}
 
 ${LANGUAGE_GUIDE}`;
 
-const SOURCES = `Sources: a drawing of anything read from a connected app always says where it came from. Put {@id} at the very end of the line, after any other braces. cat connectors/<app> shows what the id looks like.
-- Boxes that are items there, like issues or pages: on each of them, as in
+const SOURCES = `Sources: a drawing of anything read from a connected app or found on the web always says where it came from. Put {@id} at the very end of the line, after any other braces. cat connectors/<app> shows what the id looks like. The id of a web page is its full address.
+- Boxes that are items there, like issues, pages or files: on each of them, as in
   menu: Menu closes too early {orange} {@owner/repo#12}
+  login: Checks the password {@owner/repo/src/login.ts}
 - A drawing of what one page, issue or file says: once, on its # title or centre topic, as in
   # Login plan {@7814191c}
+- A drawing that joins several pages, like a web search: each page on the boxes it backs up, as in
+  - Sprints last a month or less {@https://scrumguides.org/scrum-guide.html}
 - Your reply after it: each item it names, and the page it came from, as in
   I’d start with [Menu closes too early](@owner/repo#12).`;
 
@@ -94,7 +97,7 @@ Chaining:
 
 const web_search = {
   description:
-    'Search the public web for fresh or external information. Use this only when current facts, outside knowledge, or explicit research are needed. Prefer concise queries and summarize findings with source titles or URLs.',
+    'Search the public web for fresh or external information. Use this only when current facts, outside knowledge, or explicit research are needed. Prefer concise queries.',
   parameters: z.object({
     query: z.string().describe('The search query.'),
     numResults: z

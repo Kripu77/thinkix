@@ -1,5 +1,6 @@
 import { isToolUIPart, type UIMessage } from 'ai';
 import type { UseConnectorInput, UseConnectorOutput } from '@thinkix/ai';
+import type { WebSearchToolOutput } from '@thinkix/ai/tools';
 import type { Link } from '@thinkix/plait-utils';
 import type { ConnectorId } from '@/features/connectors/catalog';
 import { isUse } from './connector-parts';
@@ -25,7 +26,8 @@ export const findAppOf = (url: string) => SITES.find(([, site]) => site.test(url
 
 const NOTION_ID = /^[0-9a-f]{8,32}$/;
 const NOTION_PAGE = /https:\/\/app\.notion\.com\/p\/([0-9a-f]{32})/g;
-const LINEAR_ID = /^[A-Z0-9]+-\d+$/;
+const ISSUE_KEY = /^[A-Z0-9]+-\d+$/;
+const ATLASSIAN_SITE = /"(?:https:\/\/)?([\w-]+\.atlassian\.net)\/?"/g;
 const GITHUB_ID = /^([\w.-]+\/[\w.-]+)(?:#(\d+)|\/(.+))?$/;
 const WRITTEN_TAG = new RegExp(`<(?=/?${SOURCE_TAG})`, 'gi');
 const CODE = /```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`/;
@@ -62,12 +64,31 @@ function findPage(id: string, messages: UIMessage[]): Link | undefined {
   return pages.size === 1 ? { url, title: readTitle(text, new RegExp(`"url":\\s*"${url}`)) } : undefined;
 }
 
-function findIssue(id: string, messages: UIMessage[]): Link | undefined {
+function findOnLinear(id: string, messages: UIMessage[]): Link | undefined {
   const text = readAnswers(messages, 'linear').map((answer) => answer.text).join('\n');
   if (!new RegExp(`\\b${id}\\b`).test(text)) return undefined;
   const [url] = new RegExp(`https://linear\\.app/[\\w-]+/issue/${id}\\b`).exec(text) ?? [`https://linear.app/issue/${id}`];
   const title = new RegExp(`title: (.+)\\n\\s*identifier: ${id}\\b`).exec(text)?.[1];
   return { url, title: title ?? id };
+}
+
+function findOnJira(key: string, messages: UIMessage[]): Link | undefined {
+  const answers = readAnswers(messages, 'jira');
+  if (!answers.some(({ text }) => new RegExp(`\\b${key}\\b`).test(text))) return undefined;
+  const all = [...answers, ...readAnswers(messages, 'confluence')];
+  const named = all.flatMap(({ input, text }) => [...`"${input.cloudId}" ${text}`.matchAll(ATLASSIAN_SITE)]);
+  const sites = new Set(named.map(([, site]) => site));
+  const [site] = sites;
+  return sites.size === 1 ? { url: `https://${site}/browse/${key}`, title: key } : undefined;
+}
+
+function findOnWeb(address: string, messages: UIMessage[]): Link | undefined {
+  const href = URL.parse(address)?.href;
+  if (!href?.startsWith('http')) return undefined;
+  const searches = messages.flatMap(({ parts }) => parts.filter(({ type }) => type === 'tool-web_search').filter(isToolUIPart));
+  const pages = searches.flatMap(({ output }) => (output as Partial<WebSearchToolOutput> | undefined)?.results ?? []);
+  const page = pages.find(({ url }) => URL.parse(url)?.href === href);
+  return page && { url: href, title: page.title };
 }
 
 function findOnGitHub(id: string, messages: UIMessage[]): Link | undefined {
@@ -114,10 +135,12 @@ function findAddress(url: string, messages: UIMessage[]): Link | undefined {
 }
 
 export function findSource(reference: string, messages: UIMessage[]): Link | undefined {
+  const page = findOnWeb(reference, messages);
+  if (page) return page;
   const id = readId(reference);
   const pageId = id.replaceAll('-', '');
   if (NOTION_ID.test(pageId)) return findPage(pageId, messages);
-  if (LINEAR_ID.test(id)) return findIssue(id, messages);
+  if (ISSUE_KEY.test(id)) return findOnLinear(id, messages) ?? findOnJira(id, messages);
   return findOnGitHub(id, messages) ?? findAddress(reference, messages);
 }
 

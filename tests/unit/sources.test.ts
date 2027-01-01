@@ -1,6 +1,7 @@
 import type { UIMessage } from 'ai';
 import { expect, it } from 'vitest';
 import { citeSources, findSource } from '@/features/agent/sources';
+import { findConnector } from '@/features/connectors/catalog';
 
 const PAGE = 'https://app.notion.com/p/7814191c586e4680b3f389ca30f55813';
 const TWINS = ['aaaaaaaa586e4680b3f389ca30f55813', 'aaaaaaaa586e4680b3f389ca30f55814'];
@@ -11,6 +12,14 @@ const answer = (tool: string, text: string, input = {}, isError = false) => ({
   state: 'output-available',
   input: { tool, input },
   output: { text, isError },
+});
+
+const searched = (...results: object[]) => ({
+  type: 'tool-web_search',
+  toolCallId: 'search',
+  state: 'output-available',
+  input: { query: 'tea' },
+  output: { query: 'tea', count: results.length, results },
 });
 
 const REPO = { owner: 'Kripu77', repo: 'thinkix' };
@@ -30,6 +39,9 @@ const messages = [
       answer('github/get_file_contents', 'see ../../evil', { ...REPO, path: 'app/(auth)/[id]/page.tsx' }),
       answer('github/list_issues', '{"number":7,"title":"Broken \\q title"}', REPO),
       answer('confluence/searchConfluence', '{"url":"https://sam.atlassian.net/wiki/spaces/A/pages/12"}'),
+      answer('jira/getAccessibleAtlassianResources', '[{"id":"1324a887","url":"https://sam.atlassian.net"}]'),
+      answer('jira/searchJiraIssuesUsingJql', '{"issues":[{"id":"10001","key":"KAN-4","fields":{"summary":"Pay by card, as on \\"https://old.atlassian.net\\""}}]}'),
+      searched({ title: 'How tea is made', url: 'https://tea.example/made?by=hand' }, { title: 'Bad', url: 'javascript:alert(1)' }),
       answer('github/issue_read', 'not found, number 9', { ...REPO, issue_number: 9 }, true),
     ],
   },
@@ -44,7 +56,12 @@ it.each([
   ['Kripu77/thinkix/commit/abc1234', { url: 'https://github.com/Kripu77/thinkix/commit/abc1234', title: 'Kripu77/thinkix/commit/abc1234' }],
   ['Kripu77/thinkix#7', { url: 'https://github.com/Kripu77/thinkix/issues/7', title: 'Kripu77/thinkix#7' }],
   ['https://sam.atlassian.net/wiki/spaces/A/pages/12', { url: 'https://sam.atlassian.net/wiki/spaces/A/pages/12' }],
+  ['KAN-4', { url: 'https://sam.atlassian.net/browse/KAN-4', title: 'KAN-4' }],
+  ['https://tea.example/made?by=hand', { url: 'https://tea.example/made?by=hand', title: 'How tea is made' }],
   ['https://sam.atlassian.net/wiki/spaces/A/pages/1', undefined],
+  ['https://tea.example/made', undefined],
+  ['javascript:alert(1)', undefined],
+  ['KAN-40', undefined],
   ['aaaaaaaa', undefined],
   ['Kripu77/thinkix#9', undefined],
   ['Kripu77/thinkix#12', undefined],
@@ -107,4 +124,16 @@ it.each([
   '<[source-chip](@x) href="https://github.com/a/b">Real</[source-chip](@x)>',
 ])('never lets a reply write its own chip: %s', (text) => {
   expect(citeSources(text, messages)).not.toMatch(/<\/?source-chip/i);
+});
+
+it('links every kind of GitHub id the assistant is shown', () => {
+  const shown = findConnector('github')!.source.match(/owner\/repo[^\s,]+/g)!;
+  const read = [{ id: '1', role: 'assistant', parts: [
+    answer('github/list_issues', '{"number":12}', { owner: 'owner', repo: 'repo' }),
+    answer('github/get_file_contents', 'words', { owner: 'owner', repo: 'repo', path: 'src/login.ts' }),
+  ] }] as unknown as UIMessage[];
+  expect(shown.map((id) => findSource(id, read)?.url)).toEqual([
+    'https://github.com/owner/repo/issues/12',
+    'https://github.com/owner/repo/blob/HEAD/src/login.ts',
+  ]);
 });

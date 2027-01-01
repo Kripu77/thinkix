@@ -6,6 +6,7 @@ import { createSharedRoom } from './helpers/shared-room';
 import { openBoard } from './utils';
 
 const QUESTION = 'Draw my open issues';
+const GUIDE = 'https://menus.example/guide';
 const PHONE = { width: 390, height: 780 };
 const PIECES = {
   list: 'The assistant can use',
@@ -268,20 +269,26 @@ test('shows where a drawing and a reply came from', async ({ page }) => {
   await signIn(page, [GITHUB]);
   await answerWith(page, [
     LIST_ISSUES,
-    call('draw', { drawing: 'flow\n  a: Menu closes {@Kripu77/thinkix#84}\n  b: Made up {@Kripu77/thinkix#999}' }),
-    say('Start with [the menu](@Kripu77/thinkix#84), not [this](@Kripu77/thinkix#999).'),
+    step(
+      { type: 'tool-input-available', input: { query: 'menus' }, toolCallId: 'search', toolName: 'web_search' },
+      { type: 'tool-output-available', toolCallId: 'search', output: { query: 'menus', count: 1, results: [{ title: 'Menus', url: GUIDE, summary: '' }] } },
+      createCall('draw', { drawing: `flow\n  a: Menu closes {@Kripu77/thinkix#84}\n  b: Made up {@Kripu77/thinkix#999}\n  c: Good menus {@${GUIDE}}` }),
+    ),
+    say(`Start with [the menu](@Kripu77/thinkix#84), not [this](@Kripu77/thinkix#999). See [the guide](@${GUIDE}).`),
   ]);
   await openBoard(page);
   await askAssistant(page);
 
   const address = 'https://github.com/Kripu77/thinkix/issues/84';
   const messages = page.getByTestId('agent-message-list');
-  await expect(messages.getByRole('link')).toHaveText(['the menu']);
-  await expect(messages.getByRole('link')).toHaveAttribute('href', address);
+  const chips = messages.locator('p').getByRole('link');
+  await expect(chips).toHaveText(['the menu', 'the guide']);
+  await expect(chips.first()).toHaveAttribute('href', address);
+  await expect(chips.last()).toHaveAttribute('href', GUIDE);
   await expect(messages).toContainText('not this.');
 
-  const mark = page.locator('[data-link]');
-  await expect(mark).toHaveCount(1);
+  await expect(page.locator('[data-link]')).toHaveCount(2);
+  const mark = page.locator('[data-link]').first();
   await expect(mark).toHaveCSS('background-image', /^url\("data:image\/png/);
   await page.getByTestId('agent-toggle').click();
   await mark.click();

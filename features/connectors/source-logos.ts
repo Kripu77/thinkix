@@ -18,8 +18,9 @@ export async function addLogos(references: string[], find: (reference: string) =
   const links = new Map<string, Link>();
   for (const reference of references) {
     const link = find(reference);
-    const app = link && findAppOf(link.url);
-    if (app) links.set(reference, { ...link, src: await readLogo(app) });
+    if (!link) continue;
+    const app = findAppOf(link.url);
+    links.set(reference, { ...link, src: app && (await readLogo(app)) });
   }
   return links;
 }

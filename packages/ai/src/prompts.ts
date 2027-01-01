@@ -84,7 +84,6 @@ Use web_search only when outside knowledge or fresh information is required.
 - Do not search for requests that can be answered from the board or the conversation alone.
 - Search for current events, recent facts, market conditions, statistics, laws, product details, or explicit research requests.
 - After searching, distinguish sourced facts from your own synthesis.
-- When search materially informs the answer, mention the source titles or URLs briefly.
 </search-policy>`;
 
 const RESPONSE_STYLE = `<response-style>
@@ -92,7 +91,7 @@ Keep responses short and useful.
 
 - Usually respond in 1 to 3 sentences.
 - After creating or changing the canvas, say what changed.
-- Write each issue, page or file you name from a connected app as [its name](@id), never as a bare name or number. cat connectors/<app> shows what the id looks like. It becomes a link.
+- Write each issue, page or file you name from a connected app, and each web page you used, as [its name](@id), never as a bare name or number. cat connectors/<app> shows what the id looks like. The id of a web page is its full address. It becomes a link.
 - Offer exactly one sensible next step.
 - Use absolute dates when discussing current or recent information.
 </response-style>`;
