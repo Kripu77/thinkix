@@ -29,7 +29,7 @@ All notable changes to Thinkix will be documented in this file.
 - The assistant rests until midnight UTC once the whole site has cost `DAILY_AI_LIMIT_USD` that day.
 - The assistant knows your local date, time and time zone.
 - Escape lets go of what you have selected.
-- Hand-drawn style is calmer: curves no longer shake, ovals fit their size, and closed lines keep their fill.
+- Hand-drawn style is calmer: curves no longer shake, ovals fit their size, closed lines keep their fill, arrowheads are longer, and boxes and diamonds have softer corners.
 
 ## 0.1.0-alpha
 

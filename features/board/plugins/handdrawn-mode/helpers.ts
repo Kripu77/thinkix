@@ -2,6 +2,7 @@ import type { RoughSVG } from 'roughjs/bin/svg';
 import type { Options } from 'roughjs/bin/core';
 import { PRIMARY_COLOR } from '@plait/common';
 import { RectangleClient, distanceBetweenPointAndPoint, type PlaitElement, type Point } from '@plait/core';
+import { getSoftPath } from './soft-corners';
 
 const ROUGH_DRAW_METHODS = new Set([
   'line',
@@ -52,28 +53,35 @@ function getRoughness({ type, points }: PlaitElement): number {
   return isThin || Math.max(width, height) < SMALL_LENGTH ? ROUGHNESS / 2 : ROUGHNESS;
 }
 
+export function getLength(points: Point[]): number {
+  return points.slice(1).reduce((total, point, index) => total + distanceBetweenPointAndPoint(...points[index], ...point), 0);
+}
+
 // Every point of a curve gets its own wobble, and Plait sends dozens.
 function thinCurve(points: Point[]): Point[] {
+  const step = Math.min(CURVE_STEP, getLength(points) / 10);
   const end = points[points.length - 1];
   const kept = [points[0]];
   for (const point of points) {
     const neighbours = [kept[kept.length - 1], end];
-    if (neighbours.every((near) => distanceBetweenPointAndPoint(...near, ...point) >= CURVE_STEP)) kept.push(point);
+    if (neighbours.every((near) => distanceBetweenPointAndPoint(...near, ...point) >= step)) kept.push(point);
   }
   return [...kept, end];
 }
 
-function getSketchOptions({ stroke, strokeWidth = 2, strokeLineDash }: Partial<Options>): Partial<Options> {
+function getSketchOptions({ stroke, strokeWidth = 2, strokeLineDash, disableMultiStroke }: Partial<Options>): Partial<Options> {
   const isBroken = Boolean(strokeLineDash?.length);
+  const roughness = currentDrawingElement ? getRoughness(currentDrawingElement) : ROUGHNESS;
   return {
-    roughness: currentDrawingElement ? getRoughness(currentDrawingElement) : ROUGHNESS,
+    roughness,
     curveFitting: 1,
     preserveVertices: true,
-    disableMultiStroke: isBroken,
+    disableMultiStroke: isBroken || disableMultiStroke,
     strokeWidth: isBroken ? strokeWidth + 0.5 : strokeWidth,
     fillWeight: strokeWidth / 2,
     hachureGap: strokeWidth * 4,
     seed: currentDrawingElement ? seedFromId(currentDrawingElement.id) : 1,
+    ...(disableMultiStroke && { roughness: ROUGHNESS / 2, fillShapeRoughnessGain: -ROUGHNESS / 2 }),
     ...(stroke && { stroke }),
   };
 }
@@ -91,8 +99,11 @@ export function createRoughSVGProxy(original: RoughSVG): RoughSVG {
         if (isInterfaceDrawing(last)) return value.apply(target, args);
         const options = (hasOptions ? last : {}) as Partial<Options>;
         const shape = hasOptions ? args.slice(0, -1) : args;
+        const sketchOptions = { ...options, ...getSketchOptions(options) };
+        const softPath = currentDrawingElement && getSoftPath(currentDrawingElement, options.strokeWidth ?? 0);
+        if (softPath) return target.path(softPath, sketchOptions);
         if (prop === 'curve') shape[0] = thinCurve(shape[0] as Point[]);
-        return value.apply(target, [...shape, { ...options, ...getSketchOptions(options) }]);
+        return value.apply(target, [...shape, sketchOptions]);
       };
     },
   });
@@ -110,6 +121,7 @@ export function sketchPlainPaths(g: SVGGElement, roughSVG: RoughSVG): void {
       strokeWidth: Number(path.getAttribute('stroke-width') ?? 1),
       fill: path.getAttribute('fill') ?? undefined,
       fillStyle: 'solid',
+      disableMultiStroke: d.endsWith('Z'),
       ...(dash && { strokeLineDash: dash.split(/[\s,]+/).map(Number) }),
     });
 

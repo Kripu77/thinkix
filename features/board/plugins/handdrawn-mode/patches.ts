@@ -1,7 +1,8 @@
 import { PlaitBoard, type PlaitElement } from '@plait/core';
 import { Generator } from '@plait/common';
-import { PlaitDrawElement } from '@plait/draw';
+import { PlaitDrawElement, getArrowLinePoints } from '@plait/draw';
 import type { RoughSVG } from 'roughjs/bin/svg';
+import { stretchArrowheads } from './arrowheads';
 import { getStoredHanddrawn, isHanddrawn, markHanddrawn } from './state';
 import {
   createRoughSVGProxy,
@@ -35,8 +36,10 @@ function patchPlaitDrawing(): void {
     const previousElement = setCurrentDrawingElement(element);
     try {
       processDrawing.call(this, element, parentG, data);
-      const isLine = PlaitDrawElement.isArrowLine(element) || PlaitDrawElement.isVectorLine(element);
-      if (this.g && isLine && isHanddrawn(this.board)) sketchPlainPaths(this.g, PlaitBoard.getRoughSVG(this.board));
+      if (!this.g || !isHanddrawn(this.board)) return;
+      const isArrow = PlaitDrawElement.isArrowLine(element);
+      if (isArrow) stretchArrowheads(this.g, element, getArrowLinePoints(this.board, element));
+      if (isArrow || PlaitDrawElement.isVectorLine(element)) sketchPlainPaths(this.g, PlaitBoard.getRoughSVG(this.board));
     } finally {
       setCurrentDrawingElement(previousElement);
     }
