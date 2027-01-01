@@ -56,6 +56,20 @@ describe('CollectionsDoc', () => {
     expect(doc.change(() => doc.removeCollection(travel), 'next').isNewStep).toBe(false);
   });
 
+  it('takes back one step only, also when another device already undid it', () => {
+    const phone = new CollectionsDoc();
+    const travel = phone.addCollection({ name: 'Travel' });
+    const work = phone.addCollection({ name: 'Work' });
+    phone.moveBoards(['rome'], travel);
+    const laptop = copyOf(phone);
+    laptop.moveBoards(['rome'], work);
+    phone.receive(laptop.encode());
+    expect(phone.undo()).toBe(false);
+    expect(phone.read().collections).toHaveLength(2);
+    phone.undo();
+    expect(phone.read().collections).toHaveLength(1);
+  });
+
   it('takes back one change at a time, and leaves what another device did', () => {
     const phone = new CollectionsDoc();
     const travel = phone.addCollection({ name: 'Travel' });

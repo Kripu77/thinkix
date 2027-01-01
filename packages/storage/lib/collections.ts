@@ -43,23 +43,25 @@ export function useCollections(): CollectionsState | undefined {
   return useLiveQuery(readCollections);
 }
 
-const edit = <Result>(apply: (doc: CollectionsDoc) => Result) =>
-  makeRoomFor(() =>
-    db
-      .transaction('rw', TABLES, async () => {
+async function edit<Result>(apply: (doc: CollectionsDoc) => Result): Promise<Result> {
+  const applied = new Map<CollectionsDoc, Result>();
+  try {
+    return await makeRoomFor(() =>
+      db.transaction('rw', TABLES, async () => {
         const ownerId = await readOwner();
         const row = (await db.collections.get(ownerId)) ?? startRow(ownerId);
         const doc = openDoc(row);
-        const result = apply(doc);
+        if (!applied.has(doc)) applied.set(doc, apply(doc));
         await db.collections.put({ ...row, doc: doc.encode(), unsentId: crypto.randomUUID() });
-        return result;
-      })
-      // A full disk shows only at the end, when the open document has the change.
-      .catch((error) => {
-        docs.clear();
-        throw error;
+        return applied.get(doc)!;
       }),
-  );
+    );
+  } catch (error) {
+    // The open documents have the change that was not saved.
+    docs.clear();
+    throw error;
+  }
+}
 
 export const changeCollections = <Result>(apply: (doc: CollectionsDoc) => Result, group?: string) =>
   edit((doc) => doc.change(() => apply(doc), group));
@@ -81,13 +83,15 @@ export const giveCollectionsTo = (accountId: string) =>
   );
 
 export const keepCollectionsOf = (accountId: string) =>
-  db.transaction('rw', db.collections, async () => {
-    const [own, local] = await db.collections.bulkGet([accountId, LOCAL_OWNER]);
-    if (!own) return;
-    const doc = local ? mergeDocs(own.doc, local.doc) : own.doc;
-    await db.collections.put({ ownerId: LOCAL_OWNER, accountId, docId: crypto.randomUUID(), doc });
-    await db.collections.delete(accountId);
-  });
+  makeRoomFor(() =>
+    db.transaction('rw', db.collections, async () => {
+      const [own, local] = await db.collections.bulkGet([accountId, LOCAL_OWNER]);
+      if (!own) return;
+      const doc = local ? mergeDocs(own.doc, local.doc) : own.doc;
+      await db.collections.put({ ownerId: LOCAL_OWNER, accountId, docId: crypto.randomUUID(), doc });
+      await db.collections.delete(accountId);
+    }),
+  );
 
 export const readCollectionsToSend = (accountId: string) => db.collections.get(accountId);
 

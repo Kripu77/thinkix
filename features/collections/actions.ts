@@ -74,7 +74,7 @@ export async function deleteBoard(id: string): Promise<void> {
   try {
     await useBoardStore.getState().deleteBoard(id);
     posthog.capture('board_deleted', { board_id: id });
-    addToHistory(async () => toast('A deleted board cannot come back', { id: TOAST_ID, action: undefined }));
+    addToHistory(async () => 'A deleted board cannot come back');
     toast('Deleted the board', { id: TOAST_ID, action: undefined });
   } catch {
     toast.error('The board was not deleted', { id: TOAST_ID, action: undefined });

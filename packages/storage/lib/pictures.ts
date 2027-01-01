@@ -6,6 +6,8 @@ import { db } from './db';
 import { isStorageFull, makeRoomFor } from './make-room';
 import { readSyncedDrawing } from './synced-boards';
 
+export { isStorageFull };
+
 export type BoardToDraw = Board & { editedAt: number; syncedVersion?: string };
 
 const readSyncedVersion = async (id: string) => (await db.syncMarks.get(id))?.version;
@@ -39,6 +41,6 @@ export const savePicture = ({ id, updatedAt, editedAt, syncedVersion }: BoardToD
       const isCurrent = (await readSyncedVersion(id)) === syncedVersion;
       await db.pictures.put({ boardId: id, takenFrom: isCurrent ? updatedAt : 0, editedAt: isCurrent ? editedAt : 0, blob });
     }),
-  );
+  ).catch((error) => console.error('A board picture was not saved:', error));
 
 export const usePicture = (boardId: string) => useLiveQuery(async () => ({ blob: (await db.pictures.get(boardId))?.blob }), [boardId]);

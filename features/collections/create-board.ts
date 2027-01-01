@@ -1,6 +1,6 @@
 import type { PlaitElement, PlaitTheme } from '@plait/core';
 import { useBoardStore } from '@thinkix/storage';
-import { changeCollections, undoCollections } from '@thinkix/storage/collections';
+import { changeCollections } from '@thinkix/storage/collections';
 import { toast } from '@thinkix/ui';
 import posthog from 'posthog-js';
 import { loadBoard } from '@/features/templates/load-board';
@@ -28,7 +28,7 @@ interface NewBoardWish {
 const moveNewBoard = (id: string, collectionId: string) => {
   toast.dismiss(TOAST_ID);
   return changeCollections((doc) => doc.moveBoards([id], collectionId))
-    .then(() => addToHistory(undoCollections))
+    .then(() => addToHistory())
     .catch(() => toast.error(`The board is not in its ${ONE}`, { description: 'Free up some space on this device, then move it there.' }));
 };
 

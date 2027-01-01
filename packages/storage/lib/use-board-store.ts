@@ -188,8 +188,12 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
 
   createBoard: async (name, content) => {
     const newBoard = { ...createEmptyBoard(name), ...content };
-    await makeRoomFor(() => db.boards.add(newBoard));
-    await db.metadata.put({ key: 'activeBoardId', value: newBoard.id });
+    await makeRoomFor(() =>
+      db.transaction('rw', db.boards, db.metadata, async () => {
+        await db.boards.add(newBoard);
+        await db.metadata.put({ key: 'activeBoardId', value: newBoard.id });
+      }),
+    );
 
     set((state) => ({
       boards: addToList(state.boards, newBoard),

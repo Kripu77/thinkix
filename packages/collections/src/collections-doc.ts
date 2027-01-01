@@ -71,7 +71,12 @@ export class CollectionsDoc {
 
   undo(): boolean {
     this.group = undefined;
-    return this.undoManager.undo() !== null;
+    const { undoStack } = this.undoManager;
+    // Yjs goes on to older steps when the last one has nothing left to undo.
+    const older = undoStack.splice(0, undoStack.length - 1);
+    const hasUndone = this.undoManager.undo() !== null;
+    undoStack.unshift(...older);
+    return hasUndone;
   }
 
   // Another device may have written anything here.

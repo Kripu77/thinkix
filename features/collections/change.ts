@@ -6,25 +6,54 @@ export const TOAST_ID = 'collections';
 const TOAST_MS = 7000;
 export const sayNotSaved = () =>
   toast.error('That was not saved', { id: TOAST_ID, description: 'Free up some space on this device, then try again.', action: undefined });
-const history: (() => Promise<unknown>)[] = [];
+type Undo = () => Promise<unknown>;
+const history: Undo[] = [];
 
-export const undoLast = async () => {
-  toast.dismiss(TOAST_ID);
-  await history.pop()?.().catch(sayNotSaved);
-};
+const undoStep: Undo = async () => ((await undoCollections()) ? undefined : 'That was already changed on another device or tab');
 
-export const addToHistory = (undo: () => Promise<unknown>) => void history.push(undo);
+function giveUp(): void {
+  history.length = 0;
+  sayNotSaved();
+}
+
+export async function undoLast(): Promise<void> {
+  const undo = history.pop();
+  if (!undo) return;
+  try {
+    const words = await undo();
+    if (typeof words === 'string') toast(words, { id: TOAST_ID, action: undefined });
+    else toast.dismiss(TOAST_ID);
+  } catch {
+    giveUp();
+  }
+}
+
+export const addToHistory = (undo: Undo = undoStep) => void history.push(undo);
 
 export const offerUndo = (words: string) =>
-  toast(words, { id: TOAST_ID, duration: TOAST_MS, description: undefined, action: { label: 'Undo', onClick: undoLast } });
+  toast(words, {
+    id: TOAST_ID,
+    duration: TOAST_MS,
+    description: undefined,
+    action: {
+      label: 'Undo',
+      onClick: (event) => {
+        event.preventDefault();
+        void undoLast();
+      },
+    },
+  });
+
+// What the person did in between splits what one reply changed.
+const splitGroup = (group: string) => `${group}/${history.filter((undo) => undo !== undoStep).length}`;
 
 export async function change<Result>(words: string, apply: (doc: CollectionsDoc) => Result, group?: string): Promise<Result | undefined> {
   try {
-    const { result, isNewStep, isMerged } = await changeCollections(apply, group);
-    if (isNewStep) addToHistory(undoCollections);
+    const { result, isNewStep, isMerged } = await changeCollections(apply, group && splitGroup(group));
+    if (isNewStep) addToHistory();
     if (isNewStep || isMerged) offerUndo(isMerged ? 'Organised your boards' : words);
     return result;
   } catch {
-    sayNotSaved();
+    giveUp();
   }
 }

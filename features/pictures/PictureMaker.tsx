@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { readBoardToDraw, savePicture, useOldPictures, type BoardToDraw } from '@thinkix/storage/pictures';
+import { isStorageFull, readBoardToDraw, savePicture, useOldPictures, type BoardToDraw } from '@thinkix/storage/pictures';
 import { usePictureStore } from './picture-store';
 import { QUIET_MS, waitForIdle } from './wait-for-idle';
 
@@ -17,7 +17,7 @@ export function PictureMaker() {
 
   useEffect(() => {
     const nextId = oldIds?.find((id) => shownIds.has(id)) ?? oldIds?.[0];
-    if (!nextId || toDraw) return;
+    if (!nextId || toDraw || isStorageFull()) return;
     const stop = new AbortController();
     const readNext = async () => {
       await waitForIdle(stop.signal);
