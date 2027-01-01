@@ -1,9 +1,10 @@
-import { act } from '@testing-library/react';
+import { act, cleanup } from '@testing-library/react';
 import { Transforms, addSelectedElement, clearSelectedElement, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { getLink, getText, getVideo, getWords } from '@thinkix/plait-utils';
 import { expect, it, vi } from 'vitest';
 import { addLinkPaste } from '@/features/board/plugins/add-link-paste';
 import { readPreview } from '@/features/links/read-preview';
+import { insertVideo } from '@/features/videos/set-video';
 import { withVideoSize } from '@/features/videos/with-video-size';
 import { renderBoard } from './render-board';
 
@@ -87,4 +88,14 @@ it('never lets a video get smaller than YouTube allows, but other pictures may',
     for (const width of [400, 100]) await act(async () => Transforms.setNode(board, { points: [[0, 0], [width, width / 2]] }, [index]));
   }
   expect(board.children.map(({ points }) => points![1][0])).toEqual([400, 100]);
+});
+
+it('leaves a board alone when it closes before Plait selects the new video', async () => {
+  const board = await renderBoard([], PLUGINS);
+  insertVideo(board, VIDEO, [0, 0]);
+  await Promise.resolve();
+  const afterChange = vi.spyOn(board, 'afterChange');
+  cleanup();
+  await new Promise((resolve) => setTimeout(resolve));
+  expect(afterChange).not.toHaveBeenCalled();
 });

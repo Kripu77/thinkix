@@ -1,5 +1,5 @@
 diff --git a/fesm2022/plait-core.mjs b/fesm2022/plait-core.mjs
-index d717fe84484507e6f30e4d618374d035f9a86252..e891f3aefb8259bcf25dcb524b8627ba4e5fd3a5 100644
+index d717fe84484507e6f30e4d618374d035f9a86252..38336e349ee67c3488a3b5331d247a239aaa17cb 100644
 --- a/fesm2022/plait-core.mjs
 +++ b/fesm2022/plait-core.mjs
 @@ -1822,7 +1822,7 @@ const createDebugGenerator = (debugKey) => {
@@ -20,6 +20,15 @@ index d717fe84484507e6f30e4d618374d035f9a86252..e891f3aefb8259bcf25dcb524b8627ba
  };
  
  const FOREIGN_OBJECT_EXPRESSION = `foreignObject[class^='foreign-object']`;
+@@ -3983,7 +3983,7 @@ const SelectionTransforms = {
+ };
+ function addSelectionWithTemporaryElements(board, elements) {
+     const timeoutId = setTimeout(() => {
+-        setSelection(board, { anchor: [0, 0], focus: [0, 0] });
++        if (PlaitBoard.isAlive(board)) setSelection(board, { anchor: [0, 0], focus: [0, 0] });
+     }, 0);
+     let ref = getTemporaryRef(board);
+     if (ref) {
 @@ -4157,7 +4157,7 @@ function radiansToDegrees(r) {
  function rotateElements(board, elements, angle) {
      const selectionRectangle = getRectangleByElements(board, elements, false);
