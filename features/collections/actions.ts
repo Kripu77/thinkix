@@ -5,7 +5,7 @@ import { toast } from '@thinkix/ui';
 import posthog from 'posthog-js';
 import { openBoard } from '@/features/sync/open-board';
 import { useSyncStore } from '@/features/sync/sync-store';
-import { change, sayNotSaved, TOAST_ID } from './change';
+import { change, offerUndo, sayNotSaved, TOAST_ID } from './change';
 import { clearPicked, setLibrary, useLibrary } from './store';
 import { countBoards } from './words';
 
@@ -63,7 +63,7 @@ export async function renameBoard(id: string, name: string): Promise<void> {
   try {
     await save(id, name);
     posthog.capture('board_renamed', { board_id: id });
-    toast(`Renamed to ${name}`, { id: TOAST_ID, action: { label: 'Undo', onClick: () => void save(id, before).catch(sayNotSaved) } });
+    offerUndo(`Renamed to ${name}`, () => save(id, before));
   } catch {
     sayNotSaved();
   }

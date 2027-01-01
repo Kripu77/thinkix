@@ -107,7 +107,7 @@ export function MoveFinder({ boardIds, ...place }: PanelPlace & { boardIds: stri
       key: 'new',
       name: `New ${ONE}`,
       mark: <span className={PLAIN_MARK}><PlusIcon /></span>,
-      run: () => setLibrary({ making: { place: 'tile', boardIds } }),
+      run: () => setLibrary({ query: '', tagIds: [], making: { place: 'tile', boardIds } }),
     },
   ];
   return <Finder getOptions={getOptions} label={`Move ${sayWhich(boardIds)}`} placeholder={`Find or make a ${ONE}`} {...place} />;

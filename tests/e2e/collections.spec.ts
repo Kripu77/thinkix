@@ -93,6 +93,13 @@ test('a board can be made, moved, tagged, found and opened without a mouse', asy
   await page.keyboard.press('Escape');
   await expect(card(page, 'Lisbon')).toContainText('client');
 
+  await page.keyboard.press('F2');
+  await page.keyboard.type('Porto');
+  await page.keyboard.press('Enter');
+  await expect(card(page, 'Porto').locator('[data-open]')).toBeFocused();
+  await page.keyboard.press('z');
+  await expect(card(page, 'Lisbon').locator('[data-open]')).toBeFocused();
+
   await page.keyboard.press('Space');
   await expect(page.getByRole('checkbox', { name: 'Select Lisbon' })).toBeChecked();
   await page.keyboard.press('Escape');
@@ -103,6 +110,22 @@ test('a board can be made, moved, tagged, found and opened without a mouse', asy
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   await expect(switcher(page)).toHaveText('My Board');
+});
+
+test('taking a move back never takes back the drawing underneath', async ({ page }) => {
+  await openBoard(page);
+  await pickTool(page, 'rectangle');
+  await drag(page, [400, 250], [600, 400]);
+  await expect.poll(() => elementCount(page)).toBe(1);
+  await openBoardsPage(page);
+  await hasLanded(page);
+  await page.keyboard.press('m');
+  await page.keyboard.type('Travel');
+  await page.keyboard.press('Enter');
+  await expect(tile(page, 'Travel')).toContainText('1');
+  await page.keyboard.press('ControlOrMeta+z');
+  await expect(tile(page, 'Travel')).toHaveCount(0);
+  expect(await elementCount(page)).toBe(1);
 });
 
 test('a board from a template shows the whole template, in the collection it was made in', async ({ page }) => {

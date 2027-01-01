@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState, type Ref } from 'react';
 import { MAX_NAME_LENGTH } from '@thinkix/collections';
 import { cn, usesTouch } from '@thinkix/ui';
 
 interface TypingProps {
+  ref?: Ref<HTMLInputElement>;
   label: string;
   initialName?: string;
   maxLength?: number;
@@ -12,9 +13,17 @@ interface TypingProps {
   onDone: (name?: string) => void;
 }
 
-export function Typing({ label, initialName = '', maxLength = MAX_NAME_LENGTH, className, findProblem, onChange, onDone }: TypingProps) {
+export function Typing({ ref, label, initialName = '', maxLength = MAX_NAME_LENGTH, className, findProblem, onChange, onDone }: TypingProps) {
   const [name, setName] = useState(initialName);
   const [problem, setProblem] = useState<string>();
+  const [focusedBefore] = useState(() => document.activeElement);
+
+  useEffect(
+    () => () => {
+      if (document.activeElement === document.body && focusedBefore instanceof HTMLElement) focusedBefore.focus({ preventScroll: true });
+    },
+    [focusedBefore],
+  );
 
   const finish = (typed: string, wasEntered = false) => {
     const trimmed = typed.trim();
@@ -41,10 +50,15 @@ export function Typing({ label, initialName = '', maxLength = MAX_NAME_LENGTH, c
         onFocus={({ target }) => !usesTouch() && target.select()}
         onKeyDown={(event) => {
           event.stopPropagation();
-          if (event.key === 'Enter' && !event.nativeEvent.isComposing) finish(name, true);
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
+            // Or the same key press also presses the card that gets focus back.
+            event.preventDefault();
+            finish(name, true);
+          }
           if (event.key === 'Escape') onDone();
         }}
         placeholder={label}
+        ref={ref}
         value={name}
       />
       {problem && (

@@ -12,12 +12,12 @@ import { Swatches } from './Swatches';
 export function TagEditor({ tagId, onClose, ...place }: PanelPlace & { tagId: string }) {
   const { tags } = useSavedCollections();
   const tag = tags.find(({ id }) => id === tagId);
-  const [name, setName] = useState(tag?.name ?? '');
+  const [name, setName] = useState<string>();
   if (!tag) return null;
 
   const close = () => {
     onClose();
-    const typed = name.trim();
+    const typed = name?.trim();
     if (typed && typed !== tag.name && !findTaken(tags, typed, tagId)) void editTag(tag, { name: typed });
   };
   const remove = () => {
@@ -37,7 +37,7 @@ export function TagEditor({ tagId, onClose, ...place }: PanelPlace & { tagId: st
           onChange={({ target }) => setName(target.value)}
           onFocus={({ target }) => target.select()}
           onKeyDown={({ key }) => key === 'Enter' && close()}
-          value={name}
+          value={name ?? tag.name}
         />
       </label>
       <Swatches color={tag.color} onPick={(color) => void editTag(tag, { color })} />

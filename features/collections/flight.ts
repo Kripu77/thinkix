@@ -48,7 +48,7 @@ function flyToPage(boardId: string): void {
 }
 
 function flyToBoard(flight: Flight, open: () => Promise<unknown>): void {
-  setLibrary({ ...NONE_PICKED, panel: undefined, flight: { ...flight, isToBoard: true } });
+  setLibrary({ ...NONE_PICKED, panel: undefined, making: undefined, flight: { ...flight, isToBoard: true } });
   fly(BOARD, async () => {
     await open();
     if (!useLibrary.getState().flight?.isToBoard) return;

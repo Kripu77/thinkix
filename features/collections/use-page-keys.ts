@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useWindowKeys } from '@/features/board/hooks/use-window-keys';
-import { isField } from '@/features/board/utils/keyboard';
+import { isField, isShortcut } from '@/features/board/utils/keyboard';
 import { undoLast } from './change';
 import { closeLibrary, openLibrary } from './flight';
 import { clearPicked, clearSearch, openPanel, setLibrary, showView, useLibrary } from './store';
@@ -20,6 +20,10 @@ const findAll = (selector: string) => [...document.querySelectorAll<HTMLElement>
 
 function moveFocus(key: string): boolean {
   const focused = document.activeElement as HTMLElement | null;
+  if (focused?.matches('body, [data-library-page]')) {
+    (findAll(CARD)[0] ?? findAll(TILE)[0])?.focus();
+    return true;
+  }
   const kind = [CARD, TILE].find((selector) => focused?.matches(selector));
   if (!focused || !kind) return false;
   const beyond = (kind === TILE && key === 'ArrowDown' && findAll(CARD)[0]) || (kind === CARD && key === 'ArrowUp' && findAll(TILE)[0]);
@@ -47,6 +51,7 @@ export function usePageKeys({ isDragging, pick, readAllIds }: PageKeysOptions): 
     if (event.key === 'Escape') return goBack();
     if (isSearching || event.altKey) return;
     if (event.metaKey || event.ctrlKey) {
+      if (isShortcut('mod+z', event)) void undoLast();
       if (event.key !== 'a') return;
       event.preventDefault();
       void readAllIds().then((pickedIds) => setLibrary({ pickedIds }));

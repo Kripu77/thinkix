@@ -7,7 +7,7 @@ import { useBoardStore } from '@thinkix/storage';
 import type { Collection, Tag } from '@thinkix/collections';
 import { cn, useIsCompact } from '@thinkix/ui';
 import { LongList, type LongListHandle } from '@thinkix/ui/components/ui/long-list';
-import { moveBoards, tagBoards } from '../actions';
+import { findBoardName, moveBoards, tagBoards } from '../actions';
 import { findShot, landOnCard, share } from '../flight';
 import { setLibrary, togglePicked, useLibrary } from '../store';
 import { useFindProblem, useBoardsByCollection, useCollectionPages, useSavedCollections, useShownBoards, type ListedBoard } from '../use-boards';
@@ -27,6 +27,21 @@ import { NewTile, readFan, Tile, toLeafId } from './Tile';
 const HOLD_MS = 380;
 const DRAG_START = 5;
 const TILES_END = 60;
+
+const ANNOUNCEMENTS = {
+  onDragStart: ({ active }: Pick<DragStartEvent, 'active'>) => `Moving ${findBoardName(String(active.id))}`,
+  onDragOver: () => undefined,
+  onDragEnd: () => undefined,
+  onDragCancel: () => 'Put back',
+};
+
+// Letting go of the mouse after Esc would still click the card.
+function ignoreNextClick(): void {
+  const listening = new AbortController();
+  const options = { capture: true, signal: listening.signal };
+  window.addEventListener('pointerdown', () => listening.abort(), options);
+  window.addEventListener('click', (event) => event.detail > 0 && event.stopPropagation(), options);
+}
 
 const findUnderPointer: CollisionDetection = ({ pointerCoordinates, droppableContainers }) => {
   if (!pointerCoordinates) return [];
@@ -171,8 +186,12 @@ export function BoardsPage() {
     >
       <PageHead />
       <DndContext
+        accessibility={{ announcements: ANNOUNCEMENTS }}
         collisionDetection={findUnderPointer}
-        onDragCancel={() => drop({ over: null })}
+        onDragCancel={() => {
+          ignoreNextClick();
+          drop({ over: null });
+        }}
         onDragEnd={drop}
         onDragMove={lift}
         onDragStart={hold}

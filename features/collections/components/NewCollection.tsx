@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { pickNextColor, suggestIcon, type Collection } from '@thinkix/collections';
 import { addCollection, editCollection, findTaken } from '../actions';
 import { openPanel, setLibrary, type Look, type NewCollection } from '../store';
@@ -26,6 +26,7 @@ interface NewCollectionFieldProps {
 
 export function NewCollectionField({ making, collections, children }: NewCollectionFieldProps) {
   const [typed, setTyped] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
   const look = { icon: making.icon ?? suggestIcon(typed), color: making.color ?? pickNextColor(collections) };
   const finish = (name?: string) => {
     setLibrary({ making: undefined });
@@ -36,11 +37,11 @@ export function NewCollectionField({ making, collections, children }: NewCollect
       aria-label="Change icon and colour"
       className="relative z-10 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
       data-keeps-typing
-      onClick={({ currentTarget }) => openPanel({ kind: 'look', opener: currentTarget, look })}
+      onClick={({ currentTarget }) => openPanel({ kind: 'look', opener: inputRef.current!, point: currentTarget.getBoundingClientRect(), look })}
       type="button"
     >
       <Glyph {...look} />
     </button>
   );
-  return children(look, glyph, <Typing findProblem={(name) => sayTaken(collections, name)} label="Name it" onChange={setTyped} onDone={finish} />);
+  return children(look, glyph, <Typing findProblem={(name) => sayTaken(collections, name)} label="Name it" onChange={setTyped} onDone={finish} ref={inputRef} />);
 }

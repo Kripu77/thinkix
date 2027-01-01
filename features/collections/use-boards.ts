@@ -24,11 +24,13 @@ const toWords = (text: string) => text.toLowerCase().split(/\s+/).filter(Boolean
 function createFilter({ collections, tags, collectionOf, tagsOf }: CollectionsState, view: string | undefined, query: string, tagIds: string[]) {
   const words = toWords(query);
   const names = new Map([...collections, ...tags].map(({ id, name }) => [id, name]));
+  const wantedView = names.has(view ?? '') ? view : undefined;
+  const wantedTagIds = tagIds.filter((id) => names.has(id));
   return ({ id, name }: ListedBoard) => {
     const collectionId = collectionOf.get(id);
     const ownTags = tagsOf.get(id) ?? [];
-    if (words.length === 0 && view && collectionId !== view) return false;
-    if (!tagIds.every((tagId) => ownTags.includes(tagId))) return false;
+    if (words.length === 0 && wantedView && collectionId !== wantedView) return false;
+    if (!wantedTagIds.every((tagId) => ownTags.includes(tagId))) return false;
     const text = [name, names.get(collectionId ?? ''), ...ownTags.map((tagId) => names.get(tagId))].join(' ').toLowerCase();
     return words.every((word) => text.includes(word));
   };

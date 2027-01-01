@@ -6,6 +6,7 @@ import posthog from 'posthog-js';
 import { loadBoard } from '@/features/templates/load-board';
 import { TOAST_ID } from './change';
 import { growNewBoard, readBox } from './flight';
+import { useLibrary, type Panel } from './store';
 import { ONE } from './words';
 
 export interface Start {
@@ -29,10 +30,13 @@ const moveNewBoard = (id: string, collectionId: string) => {
   return changeCollections((doc) => doc.moveBoards([id], collectionId)).catch(() => toast.error(`The board is not in its ${ONE}`, { description: 'Free up some space on this device, then move it there.' }));
 };
 
-const run = { isMaking: false };
+const run: { panel?: Panel } = {};
+const readPanel = () => useLibrary.getState().panel;
 
 async function make({ start, name, collectionId, sheet, theme }: NewBoardWish): Promise<void> {
+  const panel = readPanel();
   const elements = start.file ? await loadBoard(start.file).catch(() => null) : (start.elements as PlaitElement[] | undefined);
+  if (readPanel() !== panel) return;
   if (elements === null) {
     toast.error('This template did not load', { description: 'Check your connection, then try again.' });
     return;
@@ -52,9 +56,9 @@ async function make({ start, name, collectionId, sheet, theme }: NewBoardWish): 
 }
 
 export async function createNewBoard(wish: NewBoardWish): Promise<void> {
-  if (run.isMaking) return;
-  run.isMaking = true;
-  await make(wish).finally(() => {
-    run.isMaking = false;
-  });
+  const panel = readPanel();
+  if (run.panel === panel) return;
+  run.panel = panel;
+  await make(wish);
+  if (run.panel === panel) run.panel = undefined;
 }
