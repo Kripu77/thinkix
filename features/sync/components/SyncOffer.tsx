@@ -12,6 +12,7 @@ import {
   DialogTitle,
   toast,
 } from '@thinkix/ui';
+import { useProStore } from '@/features/pro/pro-store';
 import { canSync } from '../open-boards';
 import { prepareOffer } from '../prepare-offer';
 import { useSyncStore, type Offer } from '../sync-store';
@@ -53,6 +54,7 @@ function OfferText({ offer: { boardCount, cloudCount, unsentNames }, email }: { 
 export function SyncOffer() {
   const { account, isPro, isOn, local } = useSyncing();
   const offer = useSyncStore((state) => state.offer);
+  const isWelcomeOpen = useProStore((state) => state.isWelcomeOpen);
   const accountId = account?.id;
   const isWaiting = isPro && canSync() && local !== undefined && !isOn && local.declinedId !== accountId;
 
@@ -69,7 +71,7 @@ export function SyncOffer() {
     };
   }, [accountId, isWaiting]);
 
-  if (!account || !offer) return null;
+  if (!account || !offer || isWelcomeOpen) return null;
   const accept = () => void startSyncing(account.id).then(closeOffer, failToSave);
   const decline = () => void declineSyncing(account.id).then(closeOffer, failToSave);
 

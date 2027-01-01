@@ -48,6 +48,7 @@ test('sends the waiting message once Stripe has confirmed the payment', async ({
   await showPlan(page, { isPro: true });
   await expect(page.getByText('Pro is on')).toBeVisible();
   await expect.poll(() => sent.slice(1)).toEqual([expect.stringContaining(WAITING)]);
+  await expect(page.getByRole('dialog', { name: 'Welcome to Pro' })).toHaveCount(0);
 });
 
 test('lets someone who paid but was signed out sign in, instead of selling Pro again', async ({ page }) => {
@@ -59,8 +60,12 @@ test('lets someone who paid but was signed out sign in, instead of selling Pro a
   await expect(page.getByRole('dialog', { name: 'Sign in to Thinkix' })).toBeVisible();
   await page.unroute(SESSION, answerAsGuest);
   await page.reload();
-  await expect(page.getByText('Pro is on')).toBeVisible();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const welcome = page.getByRole('dialog', { name: 'Welcome to Pro' });
+  await expect(welcome).toContainText('2,600 messages a month');
+  await expect(page.getByText('Setting up Pro')).toHaveCount(0);
+  await welcome.getByRole('link', { name: 'Start drawing' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(welcome).toHaveCount(0);
 });
 
 test('shows nothing of Pro from a link while Pro is closed', async ({ page }) => {
