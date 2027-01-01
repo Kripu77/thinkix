@@ -34,7 +34,7 @@ import { focusAndRevealElements } from '@/features/board/utils';
 import type { AssistantUsage, BoardContext, AskOutput, UseConnectorInput } from '@thinkix/ai';
 import { MAX_REQUEST_BYTES } from '@thinkix/ai/attachments';
 import { USAGE_HEADER } from '@thinkix/ai/models';
-import { listForAssistant } from '@/features/connectors/connection-store';
+import { listForAssistant, waitForConnections } from '@/features/connectors/connection-store';
 import { useReadyConnectors } from '@/features/connectors/ready-connectors';
 import { readAgentConfig, useAgentStore } from '../agent-store';
 import { dropSummarised } from '../compaction';
@@ -129,7 +129,7 @@ export function useAgentChat() {
   const { waitingCards, createAsk } = useWaitingCards();
   const connectorRunsRef = useRef<Promise<void>[]>([]);
   const replyRef = useRef(new AbortController());
-  const [isResuming, setIsResuming] = useState(false);
+  const [isPreparing, setIsPreparing] = useState(false);
   const openReplyIdRef = useRef<string>(undefined);
   const releaseChatRef = useRef<() => void>(undefined);
   const settleSendRef = useRef<(isSent: boolean) => void>(undefined);
@@ -468,7 +468,7 @@ export function useAgentChat() {
 
   const resumeReply = async (shown?: UIMessage[]) => {
     const { signal } = replyRef.current;
-    setIsResuming(true);
+    setIsPreparing(true);
     try {
       if (shown) await new Promise((resolve) => window.setTimeout(resolve, RETRY_MS));
       releaseChatRef.current ??= await holdChat(chat.id, signal);
@@ -489,7 +489,7 @@ export function useAgentChat() {
     } catch (err) {
       if (!signal.aborted) throw err;
     } finally {
-      if (!signal.aborted) setIsResuming(false);
+      if (!signal.aborted) setIsPreparing(false);
     }
   };
 
@@ -577,7 +577,7 @@ export function useAgentChat() {
     openReplyIdRef.current = undefined;
     settleSendRef.current = undefined;
     connectorRunsRef.current = [];
-    setIsResuming(false);
+    setIsPreparing(false);
     void stop();
     releaseChat();
     void dropReply(chat.id)
@@ -608,6 +608,13 @@ export function useAgentChat() {
   const sendPrompt = useCallback(
     async (text: string, files: FileUIPart[]) => {
       setNotice(null);
+      if (readyConnectors.length > 0) {
+        const { signal } = replyRef.current;
+        setIsPreparing(true);
+        await waitForConnections(signal);
+        if (signal.aborted) return false;
+        setIsPreparing(false);
+      }
       const { askedIds, city, clearAsked } = useAgentStore.getState();
       const activeBoard = currentBoardRef.current;
       const context: BoardContext = {
@@ -638,7 +645,7 @@ export function useAgentChat() {
       void sendMessage(message);
       return isSent;
     },
-    [sendMessage, takeChat],
+    [readyConnectors, sendMessage, takeChat],
   );
 
   const answerQuestions = useCallback(
@@ -658,9 +665,9 @@ export function useAgentChat() {
     messages,
     sendPrompt,
     answerQuestions,
-    status: isResuming ? 'submitted' : status,
+    status: isPreparing ? 'submitted' : status,
     showNotice: setNotice,
-    problem: isResuming ? null : notice ?? error?.message ?? (isPaused ? PAUSED : null),
+    problem: isPreparing ? null : notice ?? error?.message ?? (isPaused ? PAUSED : null),
     stop: stopReply,
     waitingCards,
     startChat,
