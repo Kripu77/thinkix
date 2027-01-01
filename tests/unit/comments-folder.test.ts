@@ -52,8 +52,8 @@ const run = (command: string, currentBoardId = 'board-1') =>
     currentBoardId,
     currentBoardName: 'Plan',
     boards: [
-      { id: 'board-1', name: 'Plan', elementCount: 1 },
-      { id: 'board-2', name: 'Other', elementCount: 0 },
+      { id: 'board-1', name: 'Plan' },
+      { id: 'board-2', name: 'Other' },
     ],
   });
 

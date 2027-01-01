@@ -6,8 +6,8 @@ export function formatBoardPath(name: string): string {
 
 export function listBoards({ boards, currentBoardId }: CommandContext): CommandResult {
   const lines = boards.map(
-    ({ id, name, elementCount, kind = `${elementCount} elements` }) =>
-      `${formatBoardPath(name)} (${kind}, id: ${id})${id === currentBoardId ? ' [current]' : ''}`,
+    ({ id, name, kind }) =>
+      `${formatBoardPath(name)} (${kind ? `${kind}, ` : ''}id: ${id})${id === currentBoardId ? ' [current]' : ''}`,
   );
 
   return succeed(lines.join('\n') || '/ (no boards)', {

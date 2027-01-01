@@ -24,7 +24,6 @@ import {
   saveChat,
   useBoardStore,
   type Board,
-  type BoardMetadata,
   type Chat,
   type ToolRun,
 } from '@thinkix/storage';
@@ -325,11 +324,7 @@ export function useAgentChat() {
         currentBoardName: activeBoard?.name ?? '',
         currentBoardCreatedAt: activeBoard?.createdAt,
         currentBoardUpdatedAt: activeBoard?.updatedAt,
-        boards: boardsRef.current.map((board: BoardMetadata) => ({
-          id: board.id,
-          name: board.name,
-          elementCount: board.elementCount,
-        })),
+        boards: boardsRef.current,
         connectors: createConnectors(readyConnectors),
         isShared: new URLSearchParams(window.location.search).has('room'),
         onBoardSwitch: handleBoardSwitch,

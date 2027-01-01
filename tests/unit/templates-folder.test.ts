@@ -115,7 +115,7 @@ describe('templates folder', () => {
 
   it('still opens a board called templates', async () => {
     const onBoardSwitch = vi.fn(async () => null);
-    await run('cd board-2', { boards: [{ id: 'board-2', name: 'templates', elementCount: 0 }], onBoardSwitch });
+    await run('cd board-2', { boards: [{ id: 'board-2', name: 'templates' }], onBoardSwitch });
     expect(onBoardSwitch).toHaveBeenCalledWith('board-2');
   });
 });

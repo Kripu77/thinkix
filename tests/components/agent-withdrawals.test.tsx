@@ -15,7 +15,7 @@ it('takes a deleted board away from agents, and tries again after a failure', as
   const fetchMock = vi.fn<typeof fetch>(async () => Response.json({ removedIds: ['room-plan'] }));
   vi.stubGlobal('fetch', fetchMock);
   vi.spyOn(console, 'error').mockImplementation(() => {});
-  const board = { name: 'Plan', elementCount: 0, createdAt: 0, updatedAt: 0 };
+  const board = { name: 'Plan', createdAt: 0, updatedAt: 0 };
   useBoardStore.setState({ boards: [{ ...board, id: 'plan' }, { ...board, id: 'other' }] });
   useAccountStore.setState({ hasAskedForSession: true, session: { status: 'signed-in', id: 'me', name: 'Sam', email: 'sam@example.com' } });
 
