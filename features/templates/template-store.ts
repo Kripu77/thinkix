@@ -2,13 +2,11 @@ import type { ComponentType } from 'react';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
 
-type Purpose = 'insert' | 'create';
 export type Version = 'simple' | 'full';
 
 interface TemplateStore {
   Gallery: ComponentType | null;
   isOpen: boolean;
-  purpose: Purpose;
   opener: HTMLElement | null;
   chosenId?: string;
   version: Version;
@@ -28,7 +26,6 @@ function ignoreHeldKey(): void {
 export const useTemplateStore = create<TemplateStore>((set) => ({
   Gallery: null,
   isOpen: false,
-  purpose: 'insert',
   opener: null,
   version: 'simple',
   close: () => {
@@ -52,10 +49,10 @@ function preloadTemplates(): void {
 
 export const TEMPLATE_PRELOAD = { onPointerEnter: preloadTemplates, onFocus: preloadTemplates };
 
-export async function openTemplates(purpose: Purpose, opener: HTMLElement | null): Promise<void> {
+export async function openTemplates(opener: HTMLElement | null): Promise<void> {
   try {
     const Gallery = await loadGallery();
-    useTemplateStore.setState({ Gallery, isOpen: true, purpose, opener, chosenId: undefined, version: 'simple' });
+    useTemplateStore.setState({ Gallery, isOpen: true, opener, chosenId: undefined, version: 'simple' });
   } catch {
     toast.error('Templates did not load', { description: 'Check your connection, then reload the page.' });
   }

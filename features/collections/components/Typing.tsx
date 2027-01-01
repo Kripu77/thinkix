@@ -1,0 +1,58 @@
+import { useState } from 'react';
+import { MAX_NAME_LENGTH } from '@thinkix/collections';
+import { cn } from '@thinkix/ui';
+import { usesTouch } from '@thinkix/ui';
+
+interface TypingProps {
+  label: string;
+  initialName?: string;
+  maxLength?: number;
+  className?: string;
+  findProblem?: (name: string) => string | undefined;
+  onChange?: (name: string) => void;
+  onDone: (name?: string) => void;
+}
+
+export function Typing({ label, initialName = '', maxLength = MAX_NAME_LENGTH, className, findProblem, onChange, onDone }: TypingProps) {
+  const [name, setName] = useState(initialName);
+  const [problem, setProblem] = useState<string>();
+
+  const finish = (typed: string, wasEntered = false) => {
+    const trimmed = typed.trim();
+    const found = trimmed ? findProblem?.(trimmed) : undefined;
+    if (found && wasEntered) setProblem(found);
+    else onDone(found || trimmed === initialName ? undefined : trimmed || undefined);
+  };
+
+  return (
+    <>
+      <input
+        aria-invalid={problem !== undefined}
+        aria-label={label}
+        autoComplete="off"
+        autoFocus
+        className={cn('relative z-10 min-w-0 flex-1 bg-transparent font-medium outline-none placeholder:text-muted-foreground', className)}
+        maxLength={maxLength}
+        onBlur={({ relatedTarget }) => !relatedTarget?.closest('[data-keeps-typing]') && finish(name)}
+        onChange={({ target }) => {
+          setProblem(undefined);
+          setName(target.value);
+          onChange?.(target.value);
+        }}
+        onFocus={({ target }) => !usesTouch() && target.select()}
+        onKeyDown={(event) => {
+          event.stopPropagation();
+          if (event.key === 'Enter' && !event.nativeEvent.isComposing) finish(name, true);
+          if (event.key === 'Escape') onDone();
+        }}
+        placeholder={label}
+        value={name}
+      />
+      {problem && (
+        <span className="absolute top-full left-3 z-10 mt-1 text-xs whitespace-nowrap text-destructive" role="alert">
+          {problem}
+        </span>
+      )}
+    </>
+  );
+}

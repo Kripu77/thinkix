@@ -14,6 +14,7 @@ import {
   PaletteIcon,
   PlayIcon,
   PlugIcon,
+  PlusIcon,
   PresentationIcon,
   ScribbleIcon,
   SlideshowIcon,
@@ -26,6 +27,7 @@ import {
 import { useBoard } from '@plait-board/react-board';
 import { getElementOfFocusedImage } from '@plait/common';
 import { Transforms, getSelectedElements } from '@plait/core';
+import { COLLECTION_WORDS } from '@thinkix/collections';
 import { useOptionalYjsCollaboration } from '@thinkix/collaboration';
 import { applyTextMark, canHoldLink, getLink, getVideo } from '@thinkix/plait-utils';
 import { BOARD_THEME_OPTIONS, getBoardThemeMode, type BoardThemeMode } from '@thinkix/shared';
@@ -33,6 +35,7 @@ import { LogoMark } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { toggleCursors, useCursorVisibility } from '@/features/collaboration/cursor-store';
+import { openBoardsPage, openNewBoard } from '@/features/collections';
 import { useCommentMemory, useCommentMode, useCommentStore } from '@/features/comments';
 import { useReadyConnectors } from '@/features/connectors/ready-connectors';
 import { MermaidIcon } from '@/features/dialogs';
@@ -140,7 +143,9 @@ export function useCommands(menu: MenuActions): Command[] {
     isPlayerNext && { id: 'enter-video', group: 'Actions', label: 'Move into the video', icon: <PlayIcon />, keys: COMMAND_KEYS.openLink, keywords: 'youtube controls', run: enterPlayer },
     video && !isPlayerNext && { id: 'play-video', group: 'Actions', label: 'Play the video', icon: <PlayIcon />, keys: COMMAND_KEYS.openLink, keywords: 'youtube watch', run: () => playVideo(video) },
     link && { id: 'open-link', group: 'Actions', label: 'Open the link', icon: <ArrowSquareOutIcon />, keys: COMMAND_KEYS.openLink, keywords: 'url website', run: () => openAddress(link.url) },
-    { id: 'boards', group: 'Actions', label: 'Switch board…', icon: <SquaresFourIcon />, keys: COMMAND_KEYS.boards, run: () => menu.openPage('Boards') },
+    { id: 'boards', group: 'Actions', label: 'All boards', icon: <SquaresFourIcon />, keys: COMMAND_KEYS.boards, keywords: `${COLLECTION_WORDS.many} tags folders`, run: () => void openBoardsPage() },
+    { id: 'switch-board', group: 'Actions', label: 'Switch board…', icon: <SquaresFourIcon />, run: () => menu.openPage('Boards') },
+    { id: 'new-board', group: 'Actions', label: 'New board', icon: <PlusIcon />, keywords: 'create template', run: () => void openNewBoard(document.querySelector('[data-testid=board-switcher]')!) },
     { id: 'templates', group: 'Actions', label: 'Templates', icon: <LayoutIcon />, keys: COMMAND_KEYS.templates, keywords: 'gallery example', run: menu.openTemplates },
     hasConnectors && { id: 'connectors', group: 'Actions', label: 'Connectors', icon: <PlugIcon />, keys: COMMAND_KEYS.connectors, keywords: 'github apps account', run: () => router.push(`/connectors${location.search}`) },
     menu.startSharing && { id: 'share', group: 'Actions', label: 'Start collaborating', icon: <UsersIcon />, keys: COMMAND_KEYS.share, keywords: 'share invite', run: menu.startSharing },

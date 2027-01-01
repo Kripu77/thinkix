@@ -1,17 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useBoard } from '@plait-board/react-board';
-import { PlaitBoard, type PlaitElement } from '@plait/core';
+import type { PlaitElement } from '@plait/core';
 import posthog from 'posthog-js';
 import { deleteOwnTemplate, restoreOwnTemplate, useOwnTemplates, type OwnTemplate } from '@thinkix/storage';
 import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-elements';
 import { getBoardThemeMode } from '@thinkix/shared';
 import { toast } from '@thinkix/ui';
-import {
-  getFittedViewport,
-  insertElementsSafely,
-} from '@/features/board/utils';
+import { insertElementsSafely } from '@/features/board/utils';
 import { useIsProOpen } from '@/features/pro/pro-open';
-import { useBoardStore } from '@/features/storage';
 import { getBoardFile, TEMPLATES, type Template } from './list';
 import { loadBoard } from './load-board';
 import { useTemplateStore, type Version } from './template-store';
@@ -47,8 +43,7 @@ const toTemplate = ({ id, name }: OwnTemplate): Template => (
 
 export function useTemplateChoice({ isPaused = false } = {}) {
   const board = useBoard();
-  const previewRef = useRef<PlaitBoard>(null);
-  const { purpose, close, chosenId: id = TEMPLATES[0].id, version } = useTemplateStore();
+  const { close, chosenId: id = TEMPLATES[0].id, version } = useTemplateStore();
 
   const [deleted, setDeleted] = useState<OwnTemplate>();
   const isProOpen = useIsProOpen();
@@ -67,27 +62,13 @@ export function useTemplateChoice({ isPaused = false } = {}) {
     useTemplateStore.setState({ chosenId });
   };
 
-  const create = (name: string, copied: PlaitElement[]) => {
-    const drawn = previewRef.current;
-    const container = PlaitBoard.getBoardContainer(board).getBoundingClientRect();
-    const view = drawn && { viewport: getFittedViewport(drawn, container) };
-    return useBoardStore
-      .getState()
-      .createBoard(name, { elements: structuredClone(copied), theme: board.theme, ...view })
-      .catch((error: unknown) => {
-        posthog.captureException(error);
-        toast.error('The board was not created', { description: 'This browser could not save it.' });
-      });
-  };
-
   const canApply = elements !== undefined && !deleted;
 
   const applyTemplate = () => {
     if (deleted || !template || !elements || !useTemplateStore.getState().isOpen) return;
     close();
-    if (purpose === 'create') void create(template.name, elements);
-    else insertElementsSafely(board, elements);
-    posthog.capture('template_used', { template: file ?? 'own', purpose });
+    insertElementsSafely(board, elements);
+    posthog.capture('template_used', { template: file ?? 'own', purpose: 'insert' });
   };
 
   const deleteOwn = async (own: OwnTemplate) => {
@@ -121,13 +102,10 @@ export function useTemplateChoice({ isPaused = false } = {}) {
     version,
     setVersion: (next: Version) => useTemplateStore.setState({ version: next }),
     elements,
-    previewRef,
     isPending,
     retry,
     theme: board.theme,
     about: deleted ? `Deleted “${deleted.name}”` : about,
-    title: purpose === 'create' ? 'New from template' : 'Templates',
-    actionLabel: purpose === 'create' ? 'Create board' : 'Insert on board',
     canApply,
     applyTemplate,
   };

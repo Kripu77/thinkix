@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, renderHook, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { createBoard, Transforms, type PlaitBoard, type PlaitElement } from '@plait/core';
 import { SyncBusProvider, useSyncBus, type BoardElement } from '@thinkix/collaboration';
 import { holdCamera } from '@/features/board/utils/camera';
-import { BoardSwitcher, useAutoSave, useBoardStore } from '@/features/storage';
+import { BoardSwitcher } from '@/features/collections';
+import { useAutoSave, useBoardStore } from '@/features/storage';
 import type { Board } from '@thinkix/storage';
 
 vi.mock('posthog-js', () => ({ default: { capture: vi.fn() } }));
@@ -197,59 +197,8 @@ describe('useAutoSave in a room', () => {
   });
 });
 
-describe('BoardSwitcher', () => {
-  const boards = ['Alpha', 'Beta'].map((name) => ({
-    id: name,
-    name,
-    createdAt: 0,
-    updatedAt: 0,
-  }));
-
-  async function openMenu() {
-    const handlers = {
-      onCreateBoard: vi.fn(),
-      onSelectBoard: vi.fn(),
-      onDeleteBoard: vi.fn(),
-      onRenameBoard: vi.fn(),
-    };
-    render(<BoardSwitcher boards={boards} currentBoardId="Alpha" {...handlers} />);
-    const user = userEvent.setup();
-    await user.click(screen.getByRole('button', { name: /Alpha/ }));
-    return { user, ...handlers };
-  }
-
-  it('deletes a board only after confirmation', async () => {
-    const { user, onDeleteBoard } = await openMenu();
-    await user.click(screen.getByRole('button', { name: 'Delete Beta' }));
-    expect(onDeleteBoard).not.toHaveBeenCalled();
-    await user.click(screen.getByRole('button', { name: 'Delete board' }));
-    expect(onDeleteBoard).toHaveBeenCalledExactlyOnceWith('Beta');
-  });
-
-  it.each([
-    ['commits once on Enter', '{Enter}', [['Beta', 'Alphabet']]],
-    ['discards on Escape', '{Escape}', []],
-  ])('renaming %s', async (_, key, renames) => {
-    const { user, onRenameBoard } = await openMenu();
-    await user.click(screen.getByRole('button', { name: 'Rename Beta' }));
-    const input = screen.getByRole('textbox', { name: 'Rename Beta' });
-    await user.clear(input);
-    await user.type(input, `Alphabet${key}`);
-    expect(onRenameBoard.mock.calls).toEqual(renames);
-  });
-
-  it('shows that the board could not be saved', () => {
-    useBoardStore.setState({ saveStatus: 'error' });
-    render(
-      <BoardSwitcher
-        boards={boards}
-        currentBoardId="Alpha"
-        onCreateBoard={vi.fn()}
-        onSelectBoard={vi.fn()}
-        onDeleteBoard={vi.fn()}
-        onRenameBoard={vi.fn()}
-      />,
-    );
-    expect(screen.getByRole('alert')).toHaveTextContent('Not saved');
-  });
+it('the board button says when the board could not be saved', () => {
+  useBoardStore.setState({ saveStatus: 'error' });
+  render(<BoardSwitcher />);
+  expect(screen.getByRole('alert')).toHaveTextContent('Not saved');
 });

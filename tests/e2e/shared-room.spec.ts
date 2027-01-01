@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { createSharedRoom } from './helpers/shared-room';
-import { drag, elementCount, openBoard, pickTool, savedBoards } from './utils';
+import { addBoard, drag, elementCount, openBoard, pickTool, savedBoards, switchBoard } from './utils';
 
 async function draw(page: Page, shape: string, [x, y]: [number, number]) {
   await pickTool(page, shape);
@@ -32,11 +32,7 @@ test('two people draw on one board, and neither’s other boards join in', async
   await draw(host, 'triangle', [300, 400]);
   await expect.poll(() => elementCount(guest)).toBe(3);
 
-  await host.getByRole('button', { name: 'My Board' }).click();
-  await host.getByRole('button', { name: 'New board' }).click();
-  await host.getByRole('textbox', { name: 'Board name' }).fill('Private');
-  await host.getByRole('button', { name: 'Create board' }).click();
-  await expect(host.getByRole('dialog')).toHaveCount(0);
+  await addBoard(host, 'Private');
   await expect(host).not.toHaveURL(/room=/);
   await expect.poll(() => elementCount(host)).toBe(0);
   await draw(host, 'star', [300, 200]);
@@ -51,8 +47,7 @@ test('two people draw on one board, and neither’s other boards join in', async
     ['Shared board', 'rectangle', 'diamond', 'triangle', 'hexagon'],
   ]);
   await expect(host.locator('.element-host > g')).toHaveCount(1);
-  await host.getByRole('button', { name: 'Private' }).click();
-  await host.getByRole('button', { name: 'My Board', exact: true }).click();
+  await switchBoard(host, 'My Board');
   await expect(host.locator('.element-host > g')).toHaveCount(3);
 });
 

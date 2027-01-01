@@ -14,13 +14,13 @@ import {
   CollaborativeAppMenu,
   RoomContent,
 } from '@/features/collaboration';
+import { BoardSwitcher, useLibrary, useLibraryParts } from '@/features/collections';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { AgentsDialog } from '@/features/connected-agents';
 import { withFrames } from '@/features/frames/plugin/with-frames';
 import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
-import { BoardSwitcher, useBoardStore } from '@/features/storage';
-import { openBoard } from '@/features/sync/open-board';
+import { useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
 import { withVideoSize } from '@/features/videos/with-video-size';
 import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
@@ -62,7 +62,10 @@ interface BoardLayoutProps {
 export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: BoardLayoutProps) {
   const { isOpen: isAgentOpen, toggle: toggleAgent } = useAgentStore();
   const [agentWidth, setAgentWidth] = useState(DEFAULT_AGENT_WIDTH);
-  const { boards, currentBoard, createBoard, deleteBoard, renameBoard } = useBoardStore();
+  const currentBoard = useBoardStore((state) => state.currentBoard);
+  const { Library } = useLibraryParts();
+  const isLibraryOpen = useLibrary((state) => state.isOpen);
+  const isPicking = useLibrary((state) => state.pickedIds.length > 0);
   const isInTalk = useIsInTalk();
   const isCompact = useIsCompact();
   const showsComments = useShowsComments();
@@ -88,14 +91,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
       <BoardLayoutSlots
         topLeft={
           <>
-            <BoardSwitcher
-              boards={boards}
-              currentBoardId={currentBoard?.id ?? null}
-              onCreateBoard={createBoard}
-              onSelectBoard={openBoard}
-              onDeleteBoard={deleteBoard}
-              onRenameBoard={renameBoard}
-            />
+            <BoardSwitcher />
             {roomId ? (
               <CollaborativeAppMenu boardName={currentBoard?.name} onDisableCollaboration={onLeave} roomId={roomId} />
             ) : (
@@ -147,16 +143,19 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
       style={{ '--agent-width': `${agentWidth}px`, '--agent-sheet': 'max(40dvh, 18rem)' } as CSSProperties}
     >
       <main className="@container relative isolate h-full" ref={areaRef}>
-        <RoomContent onLeave={onLeave} roomId={openRoomId}>
-          <BoardCanvas boardData={currentBoard} plugins={FEATURE_PLUGINS}>
-            <BoardComments isShown={showsComments} />
-            {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
-            <LinkCard />
-            <VideoPlayer />
-            <PresentMode />
-            {bars}
-          </BoardCanvas>
-        </RoomContent>
+        <div className="contents" inert={isLibraryOpen}>
+          <RoomContent onLeave={onLeave} roomId={openRoomId}>
+            <BoardCanvas boardData={currentBoard} plugins={FEATURE_PLUGINS}>
+              <BoardComments isShown={showsComments} />
+              {!roomId && currentBoard && <PrivateComments boardId={currentBoard.id} key={currentBoard.id} />}
+              <LinkCard />
+              <VideoPlayer />
+              <PresentMode />
+              {bars}
+            </BoardCanvas>
+          </RoomContent>
+        </div>
+        {Library && <Library />}
       </main>
       <div className={fade} inert={isInTalk}>
         <AgentPane
@@ -168,7 +167,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
       </div>
       {currentBoard && <AgentsDialog onShare={onShare} roomId={roomId} />}
       {currentBoard && <PictureMaker />}
-      <Toaster />
+      <Toaster isRaised={isPicking} />
     </div>
   );
 }

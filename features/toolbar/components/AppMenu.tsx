@@ -64,6 +64,7 @@ import { AccountMenuItems } from '@/features/account/components/AccountMenuItems
 import { openAgents, useAreAgentsOpen } from '@/features/connected-agents';
 import { useIsProOpen } from '@/features/pro/pro-open';
 import { ProSetup } from '@/features/pro/ProSetup';
+import { useLibrary } from '@/features/collections';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { COMMAND_KEYS, THEME } from '@/shared/constants';
 import { CommandPalette, type PaletteView } from './CommandPalette';
@@ -115,7 +116,7 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
   const [isBusy, setIsBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleTemplates = () => void openTemplates('insert', menuButtonRef.current);
+  const handleTemplates = () => void openTemplates(menuButtonRef.current);
 
   const persistCurrentBoard = async () => {
     if (currentBoard) await saveCanvas(currentBoard.id, board);
@@ -215,7 +216,8 @@ export function AppMenu({ boardName, onEnableCollaboration, collaboration }: App
     changeNickname: collaboration && (() => setIsNicknameDialogOpen(true)),
     stopSharing: collaboration?.onLeave,
   });
-  useCommandKeys(commands);
+  const isLibraryOpen = useLibrary((state) => state.isOpen);
+  useCommandKeys(isLibraryOpen ? commands.filter(({ id }) => id === 'ask') : commands);
 
   const currentThemeMode = getBoardThemeMode(board.theme);
   const clearBoardItem = (

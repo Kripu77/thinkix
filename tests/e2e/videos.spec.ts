@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { createSharedRoom } from './helpers/shared-room';
-import { MOD, drag, drawFrames, openAppMenu, openBoard, paste, pickTool } from './utils';
+import { MOD, addBoard, drag, drawFrames, openAppMenu, openBoard, paste, pickTool } from './utils';
 
 const URL = 'https://youtu.be/YE7VzlLtp-4';
 const PLAYER_PAGE = '<body>Playing<script>onclick = () => { document.title = "clicked" }</script></body>';
@@ -120,10 +120,7 @@ test('the keyboard plays, stops and moves in, and a deleted video or another boa
 
   await playButton(page).click();
   await expect(player(page)).toBeVisible();
-  await page.getByRole('button', { name: 'My Board' }).click();
-  await page.getByRole('button', { name: 'New board' }).click();
-  await page.getByRole('button', { name: 'Create board' }).click();
-  await expect(page.getByRole('button', { name: 'Board 2' })).toBeVisible();
+  await addBoard(page, 'Other');
   await expect(player(page)).toHaveCount(0);
 });
 

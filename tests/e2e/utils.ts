@@ -136,3 +136,39 @@ export const paste = (page: Page, text: string) =>
     clipboardData.setData('text/plain', pasted);
     document.activeElement!.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
   }, text);
+
+export const openBoardMenu = (page: Page) => page.getByTestId('board-switcher').click();
+
+export async function switchBoard(page: Page, name: string) {
+  await openBoardMenu(page);
+  await page.getByRole('menuitem', { name, exact: true }).click();
+}
+
+export async function addBoard(page: Page, name: string) {
+  await openBoardMenu(page);
+  await page.getByRole('menuitem', { name: 'New board' }).click();
+  await page.getByRole('textbox', { name: 'Board name' }).fill(name);
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('board-switcher')).toHaveText(name);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+}
+
+export async function openBoardsPage(page: Page) {
+  await openBoardMenu(page);
+  await page.getByRole('menuitem', { name: /^All boards/ }).click();
+}
+
+export async function pickFromCard(page: Page, name: string, choice: string) {
+  await page.getByRole('button', { name: `More for ${name}`, exact: true }).click();
+  await page.getByRole('menuitem', { name: choice }).click();
+}
+
+export const leaveBoardsPage = (page: Page) => page.getByRole('button', { name: 'Back to the board' }).click();
+
+export async function renameBoard(page: Page, name: string, next: string) {
+  await openBoardsPage(page);
+  await pickFromCard(page, name, 'Rename');
+  await page.getByRole('textbox', { name: `Rename ${name}` }).fill(next);
+  await page.keyboard.press('Enter');
+  await leaveBoardsPage(page);
+}

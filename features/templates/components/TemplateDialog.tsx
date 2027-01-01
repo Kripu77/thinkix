@@ -10,7 +10,7 @@ import { TemplateList, TemplateOptions, TemplatePreview } from './TemplateParts'
 export function TemplateDialog() {
   const { isOpen, close } = useTemplateStore();
   const choice = useTemplateChoice();
-  const { about, actionLabel, applyTemplate, canApply, choose, id, isPending, own, title, version } = choice;
+  const { about, applyTemplate, canApply, choose, id, isPending, own, version } = choice;
 
   const handleKeyDown = (event: KeyboardEvent) => {
     // Safari marks the Enter that accepted a word only by its 229.
@@ -29,7 +29,7 @@ export function TemplateDialog() {
         const opener = getReturnFocus();
         if (opener) opener.focus();
       }}
-      title={title}
+      title="Templates"
       description="Start from a finished board and change what you need."
       columns="md:grid-cols-[16rem_1fr]"
       preview={<TemplatePreview {...choice} />}
@@ -38,7 +38,7 @@ export function TemplateDialog() {
       options={<TemplateOptions {...choice} />}
       action={
         <Button size="sm" onClick={applyTemplate} disabled={!canApply}>
-          {actionLabel}
+          Insert on board
           <Kbd isOnFill keys="enter" />
         </Button>
       }
