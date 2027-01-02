@@ -166,7 +166,7 @@
   },
   "packages/board-tools/src/commands/patch.ts": {
     "no-restricted-syntax": {
-      "count": 3
+      "count": 2
     }
   },
   "packages/board-tools/src/connection-graph.ts": {

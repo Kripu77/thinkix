@@ -3,6 +3,7 @@ import { BasicShapes } from '@plait/draw';
 import { ICONS } from 'thinkix-dsl';
 import { readAddress } from '@thinkix/plait-utils';
 import { isStickyColorName } from '../elements/sticky-note';
+import { findNewParent, moveTopic } from '../elements/topics';
 import { isPlainColor, STICKY_COLORS } from '@thinkix/shared';
 import { getShapeKind, SHAPE_NAMES, TINTS } from '../drawing/shapes';
 import { describeElements } from '../describe';
@@ -28,6 +29,7 @@ const PROPERTIES = `Properties:
   shape=<name>          — ${SHAPE_NAMES.join(', ')}
   icon=<name>           — add or swap the icon, with a name from the drawing guide, or none to remove it
   from=<id>, to=<id>    — join an arrow to another box
+  parent=<id>           — move a mind map topic, with all below it, under another topic
   fill=<hex>            — update fill color (hex)
   stroke=<hex>          — update stroke/border color (hex)
   color=<name>          — colour of a note or shape (yellow, blue, green, pink, purple, orange)
@@ -142,7 +144,7 @@ Examples:
     const changes: string[] = [];
     const warnings: string[] = [];
     let updates: Properties = {};
-    let position: Point | undefined;
+    const move: { position?: Point; parentId?: string } = {};
 
     for (const assignment of assignments) {
       const [key] = assignment.split('=', 1);
@@ -166,7 +168,14 @@ Examples:
           warnings.push('[warning] at does not apply: this moves with what it is attached to');
           continue;
         }
-        position = [Number(x), Number(y)];
+        move.position = [Number(x), Number(y)];
+      } else if (key === 'parent') {
+        const parent = findNewParent(board, match, value);
+        if ('warning' in parent) {
+          warnings.push(`[warning] ${parent.warning}`);
+          continue;
+        }
+        move.parentId = parent.element.id;
       } else if (classId && COLOR_PROPERTIES.includes(key)) {
         classStyles[key] = value;
       } else {
@@ -186,7 +195,8 @@ Examples:
 
     const before = board.children;
     if (Object.keys(updates).length > 0) Transforms.setNode(board, updates, match.path);
-    if (position) moveTo(board, { ...match.element, ...updates }, position);
+    if (move.position) moveTo(board, { ...match.element, ...updates }, move.position);
+    if (move.parentId) moveTopic(board, match.element.id, move.parentId);
 
     let linkedCount = 0;
     if (Object.keys(classStyles).length > 0) {

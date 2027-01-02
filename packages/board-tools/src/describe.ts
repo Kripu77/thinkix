@@ -8,6 +8,7 @@ const MAX_NAME_LENGTH = 48;
 const MAX_TITLES = 3;
 
 const NOUNS: Record<string, string> = {
+  mind_child: 'topic',
   mind: 'mind map',
   sticky: 'note',
   text: 'label',
@@ -20,7 +21,7 @@ const NOUNS: Record<string, string> = {
 const listWords = new Intl.ListFormat('en');
 
 function countElements(elements: PlaitElement[]): string[] {
-  const byNoun = Map.groupBy(elements, (element) => NOUNS[getElementCategory(element)] ?? 'item');
+  const byNoun = Map.groupBy(elements, (element) => NOUNS[element.type ?? ''] ?? NOUNS[getElementCategory(element)] ?? 'item');
   return [...byNoun].map(([noun, group]) => pluralize(group.length, noun));
 }
 

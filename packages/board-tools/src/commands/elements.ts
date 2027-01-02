@@ -8,7 +8,9 @@ import {
 } from '@plait/core';
 import { BasicShapes, createGeometryElement } from '@plait/draw';
 import { getBoardInkColors, getBoardThemeMode, DEFAULT_STICKY_COLOR } from '@thinkix/shared';
+import { MAX_LINES } from 'thinkix-dsl';
 import { withBoundArrows } from '../elements/bound-arrows';
+import { addTopics, isTopic, removeElement } from '../elements/topics';
 import { createStickyNoteElement, estimateStickySize, isStickyColorName } from '../elements/sticky-note';
 import { describeBoard, describeElements } from '../describe';
 import { findElement, walkElements, type ElementMatch } from '../element-tree';
@@ -141,20 +143,42 @@ function createPrimitive(
   return element;
 }
 
+function touchTopic([reference, ...words]: string[], { board, view }: CommandContext): CommandResult {
+  if (!reference) return fail('touch topic: say which topic it goes under: touch topic <parent-id> "Text"');
+  const parent = findElement(board.children, reference);
+  if (!parent) return fail(`touch topic: ${reference}: No such element`);
+  if (!isTopic(board, parent.element)) return fail(`touch topic: ${reference} is not a topic of a mind map`);
+
+  const outline = words.join(' ');
+  if (outline.split('\n').length > MAX_LINES) return fail(`touch topic: add at most ${MAX_LINES} topics at a time`);
+  const added = addTopics(board, outline, parent);
+  if (added.length === 0) return fail('touch topic: the topic needs some text');
+  view?.reveal(board, added);
+  const details = added.map((topic) => serializeElement(topic, 'full', board.children));
+  return succeed([`Added under ${JSON.stringify(getElementText(parent.element))}:`, ...details].join('\n'), {
+    summary: `Added ${describeElements(added)}`,
+    persistBoard: true,
+  });
+}
+
 export const touch: CommandSpec = {
   help: `touch — create an element
 Usage: touch <type> [text]
-Types: shape, sticky, text
+  touch topic <parent-id> <text>    add a topic to a mind map, under the topic with that id
+Types: shape, sticky, text, topic
 Examples:
   touch shape "My Box"
   touch sticky "Reminder"
   touch sticky "Reminder" color:blue
-  touch text "Label"`,
+  touch text "Label"
+  touch topic abc123 "Party"
+  touch topic abc123 "Party\\n  Music\\n  Food"    one topic per line, two spaces deeper for each level`,
   minArgs: 1,
   needsBoard: true,
   run([type, ...args], ctx) {
+    if (type === 'topic') return touchTopic(args, ctx);
     const element = createPrimitive(type, args, ctx);
-    if (!element) return fail(`touch: unknown type '${type}'. Use: shape, sticky, text`);
+    if (!element) return fail(`touch: unknown type '${type}'. Use: shape, sticky, text, topic`);
 
     Transforms.insertNode(ctx.board, element, [ctx.board.children.length]);
     ctx.view?.focus(ctx.board, RectangleClient.getRectangleByPoints(element.points ?? []));
@@ -180,7 +204,7 @@ Examples:
 
     const targetIds = new Set(withBoundArrows(board, removed).map(({ id }) => id));
     const targets = [...walkElements(board.children)].filter(({ element }) => targetIds.has(element.id));
-    for (const { path } of targets.reverse()) Transforms.removeNode(board, path);
+    for (const { path } of targets.reverse()) removeElement(board, path);
 
     return reportWithErrors(
       [`Removed ${pluralize(targetIds.size, 'element')}`, ...details],
