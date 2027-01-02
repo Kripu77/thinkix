@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { randomBytes, randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { eq } from 'drizzle-orm';
 import { NextRequest } from 'next/server';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -153,6 +154,8 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('apps that hold their own login'
     expect(url.searchParams.get('client_id')).toBe('https://www.thinkix.app/api/connectors/client');
     expect(hosted).toMatchObject({ client_id: url.searchParams.get('client_id'), token_endpoint_auth_method: 'none' });
     expect(hosted.redirect_uris).toEqual([url.searchParams.get('redirect_uri')]);
+    expect(hosted.logo_uri).toBe('https://www.thinkix.app/logo.png');
+    expect(existsSync(`public${new URL(hosted.logo_uri).pathname}`)).toBe(true);
   });
 
   it('asks Linear only for what the person chose', async () => {
