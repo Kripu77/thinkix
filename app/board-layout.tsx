@@ -8,12 +8,7 @@ import { useAccountStore, useSession } from '@/features/account/account-store';
 import { openUpgrade } from '@/features/pro/pro-store';
 import { useAgentStore } from '@/features/agent/agent-store';
 import { BoardLayoutSlots } from '@/features/board';
-import {
-  CollaborateButton,
-  CollaborationStatusBar,
-  CollaborativeAppMenu,
-  RoomContent,
-} from '@/features/collaboration';
+import { CollaborateButton, CollaborativeAppMenu, RoomContent } from '@/features/collaboration';
 import { BoardSwitcher, useLibrary, useLibraryParts } from '@/features/collections';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { AgentsDialog } from '@/features/connected-agents';
@@ -49,6 +44,10 @@ const LinkCard = dynamic(() => import('@/features/links/LinkCard').then((mod) =>
 const VideoPlayer = dynamic(() => import('@/features/videos/VideoPlayer').then((mod) => mod.VideoPlayer), { ssr: false });
 const PresentMode = dynamic(() => import('@/features/present').then((mod) => mod.PresentMode), { ssr: false });
 const PictureMaker = dynamic(() => import('@/features/pictures/PictureMaker').then((mod) => mod.PictureMaker), { ssr: false });
+const CollaborationStatusBar = dynamic(
+  () => import('@/features/collaboration/components/collaboration-status-bar').then((mod) => mod.CollaborationStatusBar),
+  { ssr: false },
+);
 const AgentPane = dynamic(() => import('@/features/agent').then((mod) => mod.AgentPane), { ssr: false });
 
 interface BoardLayoutProps {
