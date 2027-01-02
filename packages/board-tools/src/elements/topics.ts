@@ -51,10 +51,18 @@ export function findNewParent(board: PlaitBoard, { element, path }: ElementMatch
   return isInside ? { warning: 'parent: a topic cannot go under itself' } : parent;
 }
 
+export function removeElement(board: PlaitBoard, path: number[]): void {
+  const [rootIndex, branchIndex] = path;
+  const { rightNodeCount } = board.children[rootIndex];
+  Transforms.removeNode(board, path);
+  const wasOnRight = path.length === 2 && branchIndex < rightNodeCount;
+  if (wasOnRight) Transforms.setNode(board, { rightNodeCount: rightNodeCount - 1 }, [rootIndex]);
+}
+
 export function moveTopic(board: PlaitBoard, id: string, parentId: string): void {
   const { element, path } = findElement(board.children, id)!;
   const topic = { ...element };
   delete topic.offset;
-  Transforms.removeNode(board, path);
+  removeElement(board, path);
   insertTopics(board, [topic], findElement(board.children, parentId)!);
 }

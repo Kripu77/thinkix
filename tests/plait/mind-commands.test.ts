@@ -68,6 +68,18 @@ it.each<[string, string, Tree[], string]>([
   expect(board.children).toEqual(original);
 });
 
+it.each([
+  ['rm marketing', 0],
+  ['patch marketing parent=beta', 0],
+  ['rm product', 1],
+  ['patch press parent=product', 1],
+])('keeps the other branches on their side after %s', async (command, rightNodeCount) => {
+  const [map] = createMap();
+  const board = await renderBoard([{ ...map, layout: 'standard', rightNodeCount: 1 }], [withTextShown]);
+  await run(board, command);
+  expect(board.children[0].rightNodeCount).toBe(rightNodeCount);
+});
+
 it('opens a closed branch, and gives a new topic the look of its branch', async () => {
   const board = await openMap();
   await run(board, 'patch beta fontSize=24');

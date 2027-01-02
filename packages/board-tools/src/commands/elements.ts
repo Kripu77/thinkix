@@ -10,7 +10,7 @@ import { BasicShapes, createGeometryElement } from '@plait/draw';
 import { getBoardInkColors, getBoardThemeMode, DEFAULT_STICKY_COLOR } from '@thinkix/shared';
 import { MAX_LINES } from 'thinkix-dsl';
 import { withBoundArrows } from '../elements/bound-arrows';
-import { addTopics, isTopic } from '../elements/topics';
+import { addTopics, isTopic, removeElement } from '../elements/topics';
 import { createStickyNoteElement, estimateStickySize, isStickyColorName } from '../elements/sticky-note';
 import { describeBoard, describeElements } from '../describe';
 import { findElement, walkElements, type ElementMatch } from '../element-tree';
@@ -204,7 +204,7 @@ Examples:
 
     const targetIds = new Set(withBoundArrows(board, removed).map(({ id }) => id));
     const targets = [...walkElements(board.children)].filter(({ element }) => targetIds.has(element.id));
-    for (const { path } of targets.reverse()) Transforms.removeNode(board, path);
+    for (const { path } of targets.reverse()) removeElement(board, path);
 
     return reportWithErrors(
       [`Removed ${pluralize(targetIds.size, 'element')}`, ...details],
