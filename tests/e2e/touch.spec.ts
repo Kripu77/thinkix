@@ -52,3 +52,16 @@ test('a finger drags a shape by its outline, picks it from beside the line and r
   await touch(...glide([772, 482], [812, 522]));
   await expect.poll(() => shapePoints(page)).toEqual([[left + 60, top + 70], [right + 100, bottom + 110]]);
 });
+
+test('a tap picks a shape while the name of a frame is being typed', async ({ page }) => {
+  await openBoard(page);
+  await pickTool(page, 'rectangle');
+  await drag(page, [300, 480], [420, 560]);
+  await page.mouse.click(900, 600);
+  await pickTool(page, 'Frame');
+  await drag(page, [500, 250], [820, 430]);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe('INPUT');
+
+  await page.touchscreen.tap(360, 560);
+  await expect(page.getByRole('button', { name: 'Delete', exact: true })).toBeVisible();
+});

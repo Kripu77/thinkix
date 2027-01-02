@@ -1,6 +1,6 @@
-import { expect as baseExpect, test as base, type Page } from '@playwright/test';
+import { expect as baseExpect, type Page } from '@playwright/test';
 import type { UIMessage, UIMessageChunk } from 'ai';
-import { PAUSE, startReplyServer, type Script } from './helpers/reply-server';
+import { PAUSE, say, step, test, type WriteStep } from './helpers/reply-server';
 import { createSharedRoom } from './helpers/shared-room';
 import { elementCount, openBoard, savedBoards } from './utils';
 
@@ -8,18 +8,6 @@ const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
 
 const expect = baseExpect.configure({ timeout: 15_000 });
 
-type ReplyServer = Awaited<ReturnType<typeof startReplyServer>>;
-type WriteStep = Parameters<typeof startReplyServer>[1];
-
-const step = (finishReason: 'stop' | 'tool-calls', ...chunks: Script): Script => [
-  { type: 'start' },
-  { type: 'start-step' },
-  ...chunks,
-  { type: 'finish-step' },
-  { type: 'finish', finishReason },
-];
-const say = (delta: string) =>
-  step('stop', { type: 'text-start', id: 't' }, { type: 'text-delta', id: 't', delta }, { type: 'text-end', id: 't' });
 const run = (command: string): UIMessageChunk => ({
   type: 'tool-input-available', toolCallId: `call-${command.split(' ')[0]}`, toolName: 'run', input: { command },
 });
@@ -38,18 +26,6 @@ const end: UIMessageChunk = {
   type: 'tool-input-available', toolCallId: 'draw', toolName: 'draw', input: { drawing: LINES.join('') },
 };
 const findShape = (messages: UIMessage[]) => /shape:[\w-]+/.exec(JSON.stringify(messages))![0];
-
-const test = base.extend<{ serve: (writeStep: WriteStep) => Promise<ReplyServer> }>({
-  serve: async ({ context }, provide) => {
-    const servers: ReplyServer[] = [];
-    await provide(async (writeStep) => {
-      const server = await startReplyServer(context, writeStep);
-      servers.push(server);
-      return server;
-    });
-    servers.forEach((server) => server.close());
-  },
-});
 
 const chat = (page: Page) => page.getByTestId('agent-message-list');
 

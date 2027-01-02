@@ -1,10 +1,13 @@
 import { createServer, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import type { BrowserContext } from '@playwright/test';
+import { test as base, type BrowserContext } from '@playwright/test';
 import type { UIMessage, UIMessageChunk } from 'ai';
 
 export const PAUSE = 'pause';
 export type Script = (UIMessageChunk | typeof PAUSE)[];
+
+type ReplyServer = Awaited<ReturnType<typeof startReplyServer>>;
+export type WriteStep = Parameters<typeof startReplyServer>[1];
 
 interface Reply {
   sent: string[];
@@ -83,3 +86,26 @@ export async function startReplyServer(
     },
   };
 }
+
+export const step = (finishReason: 'stop' | 'tool-calls', ...chunks: Script): Script => [
+  { type: 'start' },
+  { type: 'start-step' },
+  ...chunks,
+  { type: 'finish-step' },
+  { type: 'finish', finishReason },
+];
+export const say = (delta: string) =>
+  step('stop', { type: 'text-start', id: 't' }, { type: 'text-delta', id: 't', delta }, { type: 'text-end', id: 't' });
+
+export const test = base.extend<{ serve: (writeStep: WriteStep) => Promise<ReplyServer> }>({
+  serve: async ({ context }, provide) => {
+    const servers: ReplyServer[] = [];
+    await provide(async (writeStep) => {
+      const server = await startReplyServer(context, writeStep);
+      servers.push(server);
+      return server;
+    });
+    servers.forEach((server) => server.close());
+  },
+});
+
