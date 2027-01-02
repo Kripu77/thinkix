@@ -70,6 +70,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `packages/ui` | The only home for control styles. Feature code should not override them. |
 | `shared/constants` | Tools, icons, and the `THEME` class strings for floating bars. |
 | `scripts/demo` | Records the README GIF with `bun run demo`. Never runs in CI. |
+| `docs/self-hosting.md` | How to run Thinkix on your own server. Write every new setting down here and in `.env.example`, in the change that adds it. The README names none. |
 
 ## Rules that are easy to break
 

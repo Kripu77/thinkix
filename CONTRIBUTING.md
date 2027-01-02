@@ -10,18 +10,14 @@ Thanks for contributing. Thinkix is an AI-native whiteboard, and we want the rep
 
 ## Local Setup
 
-1. Install [Bun](https://bun.sh).
+1. Install [Bun](https://bun.sh) and [Node.js](https://nodejs.org) 22.13 or later.
 2. Install dependencies:
 
    ```bash
    bun install
    ```
 
-3. Copy the environment template if you need server-backed AI, collaboration, analytics, or web search:
-
-   ```bash
-   cp .env.example .env.local
-   ```
+3. If you need the assistant, shared boards, sign-in or connected apps, set them up with [docs/self-hosting.md](docs/self-hosting.md).
 
 4. Start the app:
 
@@ -41,6 +37,22 @@ bun run typecheck
 bun run test:run
 bun run test:e2e
 ```
+
+[AGENTS.md](AGENTS.md) says where things live and which rules are easy to break.
+
+## Recording the Demo
+
+The GIF in the README is recorded from the real app, so record it again when the app looks different. You need:
+
+- [ffmpeg](https://ffmpeg.org)
+- Playwright's Chromium: `bunx playwright install chromium`
+- The app running with `LIVEBLOCKS_SECRET_KEY` set
+
+```bash
+bun run demo
+```
+
+It writes over `.github/assets/thinkix-demo.gif`, and saves a video in `test-results/`. Set `DEMO_URL` if the app is not on port 3000.
 
 ## Working on the Agent
 
