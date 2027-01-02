@@ -3,7 +3,7 @@
 import { getLineHeightByFontSize } from '@plait/common';
 import type { PlaitTextBoard, TextProps, CustomText, ParagraphElement } from '@plait/common';
 import { PlaitHistoryBoard, getSelectedElements, type PlaitBoard } from '@plait/core';
-import type { Element as SlateElement, Descendant, Path } from 'slate';
+import type { Element as SlateElement, Descendant } from 'slate';
 import { createEditor, Editor, Transforms, Range } from 'slate';
 import { withHistory } from 'slate-history';
 import {
@@ -44,17 +44,6 @@ function haveSameWords({ children }: SlateElement, other: SlateElement): boolean
     children.length === other.children.length &&
     children.every((leaf, index) => getLeafWords(leaf) === getLeafWords(other.children[index]))
   );
-}
-
-function restyle(editor: Editor, from: SlateElement, to: SlateElement): void {
-  const setStyle = (at: Path, before: object, after: object) => {
-    const cleared = Object.fromEntries(Object.keys(before).map((key) => [key, null]));
-    Transforms.setNodes(editor, { ...cleared, ...after }, { at });
-  };
-  Editor.withoutNormalizing(editor, () => {
-    setStyle([0], from, to);
-    from.children.forEach((leaf, index) => setStyle([0, index], leaf, to.children[index]));
-  });
 }
 
 const renderLeaf = (props: RenderLeafProps) => <Leaf {...props} />;
@@ -155,15 +144,13 @@ const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
       return;
     }
     rememberLink(editor, normalizedText);
-    const shownText = editor.children[0] as SlateElement;
-    if (haveSameWords(shownText, normalizedText)) {
-      restyle(editor, shownText, normalizedText);
-    } else {
-      const isWriting = editor.selection !== null;
+    const { selection } = editor;
+    const isRestyled = haveSameWords(editor.children[0] as SlateElement, normalizedText);
+    Editor.withoutNormalizing(editor, () => {
       Transforms.removeNodes(editor, { at: [0] });
       Transforms.insertNodes(editor, normalizedText, { at: [0] });
-      if (isWriting) Transforms.select(editor, Editor.end(editor, [0]));
-    }
+      if (selection) Transforms.select(editor, isRestyled ? selection : Editor.end(editor, [0]));
+    });
     boardText.current = editor.children[0] as SlateElement;
   }, [text, editor]);
 

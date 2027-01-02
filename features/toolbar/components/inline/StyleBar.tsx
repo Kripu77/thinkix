@@ -55,7 +55,13 @@ export function StyleBar() {
   const changeLook = (look: Look) => change((element) => fitLook(board, element, look));
   const returnToWords = () => {
     const editor = getEditingTextEditor(board) as ReactEditor | undefined;
-    if (editor) ReactEditor.focus(editor);
+    if (!editor) return;
+    try {
+      ReactEditor.focus(editor);
+    } catch {
+      // Slate throws until React has drawn the restyled words.
+      requestAnimationFrame(returnToWords);
+    }
   };
   const changeText = (text: TextStyle) => changeLook({ text });
 

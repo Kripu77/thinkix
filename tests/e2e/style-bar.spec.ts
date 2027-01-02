@@ -156,10 +156,14 @@ test('the bar leaves the caret and the picked letters where they are', async ({ 
   for (const key of Array<string>(5).fill('ArrowLeft')) await page.keyboard.press(key);
   await pick(page, 'Orange');
   await page.keyboard.type('my ');
-  for (const key of Array<string>(5).fill('Shift+ArrowRight')) await page.keyboard.press(key);
+  const readSelection = () => page.evaluate(() => getSelection()!.toString());
+  await expect(async () => {
+    await page.keyboard.press('Shift+ArrowRight');
+    expect(await readSelection()).toBe('world');
+  }).toPass();
   await page.waitForTimeout(200);
   await pick(page, 'Code');
-  await expect.poll(() => page.evaluate(() => getSelection()!.toString())).toBe('world');
+  await expect.poll(readSelection).toBe('world');
 
   await bar(page).getByRole('button', { name: 'Text style' }).click();
   const thumb = (await page.getByRole('slider').boundingBox())!;
@@ -203,10 +207,31 @@ test('on a shared board a colour reaches the others and leaves their next look a
   await guest.goto(host.url());
   await expect.poll(() => elementCount(guest)).toBe(1);
 
+  await host.mouse.dblclick(375, 300);
+  await expectTyping(host);
+  await host.keyboard.type('Hi');
   await pick(host, 'Green');
+  await host.keyboard.press('Escape');
+  await bar(host).getByRole('button', { name: 'Text style' }).click();
+  const bold = host.getByRole('button', { name: 'Bold' });
+  await bold.click();
+  await host.getByLabel('Text colour').getByRole('radio').first().click();
+  await bold.click();
+  await host.keyboard.press('Escape');
+  await pick(host, 'Code');
+  const words = (page: Page) => page.locator('[data-slate-leaf]', { hasText: 'Hi' });
+  await expect(words(guest)).toHaveCSS('font-family', /JetBrains Mono/);
   await expect(guest.locator(`.element-host [stroke="${GREEN}"]`).first()).toBeVisible();
+
+  await host.keyboard.press(`${MOD}+z`);
+  await host.keyboard.press(`${MOD}+z`);
+  await expect(words(guest).locator('strong')).toBeVisible();
+  await host.keyboard.press(`${MOD}+Shift+z`);
+  await expect(words(guest).locator('strong')).toHaveCount(0);
+
   await pickTool(guest, 'rectangle');
   await expect(bar(guest).getByRole('radio', { name: 'Plain' })).toBeChecked();
+  await expect(bar(guest).getByRole('radio', { name: 'Normal' })).toBeChecked();
 });
 
 test('the keyboard reaches every choice and draws nothing by accident', async ({ page }) => {
