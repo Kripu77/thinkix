@@ -14,7 +14,6 @@ export function useHandedExample() {
     if (!example || !board) return;
     const drawing = new BoardDrawing(board, crypto.randomUUID());
     const end = (quietReply?: string) => useAgentStore.setState({ handedExample: undefined, work: undefined, quietReply });
-    useAgentStore.setState({ work: { isExample: true, stop: () => end() } });
     drawing
       .finish(example)
       .then((output) => output && end(DONE))

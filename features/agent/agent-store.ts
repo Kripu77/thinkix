@@ -25,6 +25,7 @@ interface AgentStore {
   refusal?: { reason: string | null };
   quietReply?: string;
   handOver: (line: string) => void;
+  playExample: (example: string) => void;
   toggle: () => void;
   close: () => void;
   askAbout: (ids: string[]) => void;
@@ -40,17 +41,27 @@ export const useAgentStore = create<AgentStore>((set) => ({
   isWorkInBox: false,
   handOver: (handedLine) =>
     set({ handedLine, refusal: undefined, work: { stop: () => set({ handedLine: undefined, work: undefined }) } }),
+  playExample: (handedExample) =>
+    set({
+      handedExample,
+      refusal: undefined,
+      work: { isExample: true, stop: () => set({ handedExample: undefined, work: undefined }) },
+    }),
   toggle: () => set(({ isOpen }) => ({ isOpen: !isOpen, speech: 'off', quietReply: undefined })),
   close: () => set({ isOpen: false, speech: 'off', quietReply: undefined }),
   askAbout: (askedIds) => set({ isOpen: true, askedIds, quietReply: undefined }),
   clearAsked: () => set({ askedIds: [] }),
 }));
 
+export function endLine(): void {
+  useAgentStore.setState(({ work }) => ({ handedLine: undefined, work: work?.isExample ? work : undefined }));
+}
+
 export function forgetLongChat(): void {
   useAgentStore.setState(({ usage }) => ({ usage: usage && { ...usage, isLongChat: false } }));
 }
 
-export async function readAgentConfig(signal?: AbortSignal): Promise<void> {
+export async function readAgentConfig(signal?: AbortSignal): Promise<boolean> {
   useAgentStore.setState({ city: undefined });
   try {
     const response = await fetch('/api/agent', { cache: 'no-store', signal });
@@ -60,6 +71,8 @@ export async function readAgentConfig(signal?: AbortSignal): Promise<void> {
       ...status,
       usage: usage && { ...usage, isLongChat: known?.isLongChat },
     }));
+    return Boolean(status.isConfigured);
   } catch {
+    return false;
   }
 }

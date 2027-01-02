@@ -6,7 +6,8 @@ import { citeSources } from '../sources';
 
 interface HandedLine {
   canSend: boolean;
-  isWaiting: boolean;
+  hasCard: boolean;
+  hasQuestion: boolean;
   isOver: boolean;
   messages: UIMessage[];
   problem: string | null;
@@ -23,16 +24,18 @@ function readLastWords(messages: UIMessage[]): string | undefined {
   return words && citeSources(words, messages);
 }
 
-export function useHandedLine({ canSend, isWaiting, isOver, messages, problem, send, stop }: HandedLine) {
+export function useHandedLine({ canSend, hasCard, hasQuestion, isOver, messages, problem, send, stop }: HandedLine) {
   const { handedLine, work } = useAgentStore();
   const { board } = useBoardState();
   const [isSent, setIsSent] = useState<boolean>();
   const isAnswering = work !== undefined && !work.isExample && !handedLine;
 
   const take = useEffectEvent(async (line: string) => {
-    useAgentStore.setState({ handedLine: undefined, work: { stop } });
+    const ownWork = { stop };
+    useAgentStore.setState({ handedLine: undefined, work: ownWork });
     setIsSent(undefined);
-    setIsSent(await send(line));
+    const answer = await send(line);
+    if (useAgentStore.getState().work === ownWork) setIsSent(answer);
   });
 
   useEffect(() => {
@@ -40,22 +43,17 @@ export function useHandedLine({ canSend, isWaiting, isOver, messages, problem, s
   }, [handedLine, canSend]);
 
   const settle = useEffectEvent(() => {
-    const { isOpen } = useAgentStore.getState();
     const hasDrawn = Boolean(board?.children.length);
-    const sayQuietly = (quietReply: string) => useAgentStore.setState({ work: undefined, quietReply: isOpen ? undefined : quietReply });
+    const end = (outcome: Partial<ReturnType<typeof useAgentStore.getState>>) => useAgentStore.setState({ work: undefined, ...outcome });
 
-    if (isWaiting) return useAgentStore.setState({ work: undefined, isOpen: true });
-    if (isSent === false) {
-      useAgentStore.setState({ work: undefined, refusal: { reason: problem } });
-      if (hasDrawn && problem) sayQuietly(problem);
-      return;
-    }
+    if (hasCard || (hasQuestion && isSent)) return end({ isOpen: true });
+    if (isSent === false) return end({ refusal: { reason: problem }, quietReply: (hasDrawn && problem) || undefined });
     if (!isSent || !isOver) return;
-    if (!hasDrawn) return useAgentStore.setState({ work: undefined, isOpen: true });
-    sayQuietly(problem ?? readLastWords(messages) ?? DONE);
+    if (!hasDrawn) return end({ isOpen: true });
+    end({ quietReply: problem ?? readLastWords(messages) ?? DONE });
   });
 
   useEffect(() => {
     if (isAnswering) settle();
-  }, [isAnswering, isWaiting, isSent, isOver]);
+  }, [isAnswering, hasCard, hasQuestion, isSent, isOver]);
 }

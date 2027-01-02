@@ -290,7 +290,8 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
   useHandedExample();
   useHandedLine({
     canSend: isBoardReady,
-    isWaiting: Boolean(waiting),
+    hasCard: waitingCards.length > 0,
+    hasQuestion: openQuestions.length > 0,
     isOver: isReplyOver,
     messages,
     problem,
