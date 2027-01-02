@@ -6,6 +6,7 @@ All notable changes to Thinkix will be documented in this file.
 
 ### Added
 
+- A first visit that draws: type one line or press an example, and the empty board draws itself
 - 21 templates in six groups. Eight have a Simple and a Full version, and the assistant can start from any of them.
 - Frames, and a present mode that shows them in order. It has a laser, and people on a shared board can follow it.
 - Comments, on shared boards and on boards you have not shared

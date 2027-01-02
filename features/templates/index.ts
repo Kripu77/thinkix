@@ -1,2 +1,2 @@
-export { Templates } from './components/Templates';
-export { openTemplates, TEMPLATE_PRELOAD } from './template-store';
+export { StartFromTemplate, Templates } from './components/Templates';
+export { openTemplates, TEMPLATE_PRELOAD, useTemplateStore } from './template-store';

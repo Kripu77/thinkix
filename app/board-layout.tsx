@@ -13,6 +13,7 @@ import { CollaborateButton, CollaborativeAppMenu, RoomContent } from '@/features
 import { BoardSwitcher, useLibrary, useLibraryParts } from '@/features/collections';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { AgentsDialog } from '@/features/connected-agents';
+import { EmptyBoard } from '@/features/first-visit';
 import { withFrames } from '@/features/frames/plugin/with-frames';
 import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
@@ -86,7 +87,8 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
     >
       <SelectionToolbar />
       <GridToolbar />
-      <Templates isShared={roomId !== null} />
+      <Templates />
+      {!roomId && <EmptyBoard />}
       <FrameList />
       <BoardLayoutSlots
         topLeft={
