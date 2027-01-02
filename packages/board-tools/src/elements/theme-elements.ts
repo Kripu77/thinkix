@@ -91,6 +91,16 @@ function normalizeColorToken(color: string): string {
   return `#${[rgb.r, rgb.g, rgb.b].map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
 }
 
+export function isDefaultInk(color: string): boolean {
+  const ink = normalizeColorToken(color);
+  return [LIGHT_BOARD_INK, DARK_BOARD_INK].some(({ stroke, text }) => ink === stroke || ink === text);
+}
+
+export function isDefaultFill(color: string): boolean {
+  const fill = normalizeColorToken(color);
+  return isThinkixMindRootFill(fill) || KNOWN_FILLS.some(({ surface }) => surface === fill);
+}
+
 function relativeLuminance(channel: number): number {
   const c = channel / 255;
   return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);

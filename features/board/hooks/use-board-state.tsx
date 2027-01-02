@@ -16,17 +16,21 @@ import { DrawTransforms } from '@plait/draw';
 import {
   TOOL_TO_POINTER,
   DRAWING_TOOLS,
+  putsThingsDown,
   DEFAULT_TOOL,
   MOBILE_BREAKPOINT,
   CUSTOM_EVENTS,
 } from '@/shared/constants';
+import { getNextArrowShape } from '@thinkix/board-tools/elements/last-look';
 import type { BoardState, BoardContextValue, DrawingTool } from '@thinkix/shared';
 import type { SaveStatus } from '@thinkix/storage';
 import { useCommentStore } from '@/features/comments/comment-store';
 import { readFileAsURL } from '../plugins/add-image-interactions';
 import { LaserPointer } from '../utils';
+import { letGoOfSelection } from '../utils/selection';
 import { getStoredHanddrawn, storeHanddrawn } from '../plugins/handdrawn-mode';
 import { setIsPenMode } from '../plugins/add-pen-mode';
+import { focusBoard } from '../plugins/with-board-focus';
 import posthog from 'posthog-js';
  
 type BoardContextValueTyped = BoardContextValue<PlaitBoard>;
@@ -97,6 +101,10 @@ export function BoardProvider({ children }: BoardProviderProps) {
       posthog.capture('tool_selected', { tool });
  
       stopLaser();
+      if (putsThingsDown(tool)) {
+        letGoOfSelection(currentBoard);
+        queueMicrotask(() => focusBoard(currentBoard));
+      }
  
       if (tool === 'image') {
         selectImage(currentBoard, 400, async ({ url: temporaryUrl, ...size }) => {
@@ -109,7 +117,7 @@ export function BoardProvider({ children }: BoardProviderProps) {
         return;
       }
  
-      BoardTransforms.updatePointerType(currentBoard, TOOL_TO_POINTER[tool]);
+      BoardTransforms.updatePointerType(currentBoard, tool === 'arrow' ? getNextArrowShape() : TOOL_TO_POINTER[tool]);
       const isDrawing = DRAWING_TOOLS.has(tool) || tool === 'eraser' || tool === 'stickyNote';
       setCreationMode(currentBoard, isDrawing ? BoardCreationMode.drawing : BoardCreationMode.dnd);
 

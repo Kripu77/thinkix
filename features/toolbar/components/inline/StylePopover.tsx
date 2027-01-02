@@ -1,46 +1,43 @@
-import type { PlaitElement } from '@plait/core';
-import { PropertyTransforms, type StrokeStyle } from '@plait/common';
-import { getMemorizeKey } from '@plait/draw';
-import { useBoard } from '@plait-board/react-board';
+import type { StrokeStyle } from '@plait/common';
+import { CaretDownIcon } from '@phosphor-icons/react';
+import type { Look } from '@thinkix/board-tools/elements/last-look';
 import type { ElementColors } from '@thinkix/shared';
-import { isNoColor, Slider, ToggleGroup, ToggleGroupItem } from '@thinkix/ui';
+import { isNoColor, Slider } from '@thinkix/ui';
 import posthog from 'posthog-js';
 import { FILL_STYLE_OPTIONS, STROKE_STYLE_OPTIONS } from '@/shared/constants/inline-toolbar';
 import { ColorSwatches, getSwatchStyle } from './ColorSwatches';
 import { InlinePopover } from './InlinePopover';
-import { hasClosedShape, hasStrokeProperty } from './utils';
+import { OptionGroup } from './OptionGroup';
 
 interface StylePopoverProps {
   colors: ElementColors;
   hasFill: boolean;
+  onChange: (look: Look) => void;
 }
 
-export function StylePopover({ colors, hasFill }: StylePopoverProps) {
-  const board = useBoard();
+export function StylePopover({ colors, hasFill, onChange }: StylePopoverProps) {
   const { fill, fillStyle, stroke, strokeStyle, strokeWidth } = colors;
-  const filled = { getMemorizeKey, match: (element: PlaitElement) => hasClosedShape(board, [element]) };
-  const outlined = { getMemorizeKey, match: (element: PlaitElement) => hasStrokeProperty(board, [element]) };
 
   const changeFill = (color: string) => {
     const newFill = isNoColor(color) ? null : color;
-    PropertyTransforms.setFillColor(board, newFill, filled);
+    onChange({ fill: newFill });
     posthog.capture('fill_color_changed', { color: newFill });
   };
   const changeFillStyle = (newStyle: string) => {
-    PropertyTransforms.setProperty(board, { fillStyle: newStyle }, filled);
+    onChange({ fillStyle: newStyle });
     posthog.capture('fill_style_changed', { fillStyle: newStyle });
   };
   const changeStroke = (color: string) => {
     const strokeColor = isNoColor(color) ? null : color;
-    PropertyTransforms.setStrokeColor(board, strokeColor, outlined);
+    onChange({ strokeColor });
     posthog.capture('stroke_color_changed', { color: strokeColor });
   };
   const changeStrokeWidth = (width: number) => {
-    PropertyTransforms.setStrokeWidth(board, width, outlined);
+    onChange({ strokeWidth: width });
     posthog.capture('stroke_width_changed', { width });
   };
-  const changeStrokeStyle = (style: string) => {
-    PropertyTransforms.setStrokeStyle(board, style as StrokeStyle, outlined);
+  const changeStrokeStyle = (style: StrokeStyle) => {
+    onChange({ strokeStyle: style });
     posthog.capture('stroke_style_changed', { style });
   };
 
@@ -48,27 +45,30 @@ export function StylePopover({ colors, hasFill }: StylePopoverProps) {
     <InlinePopover
       label="Style"
       trigger={
-        hasFill ? (
-          <span
-            className="size-4.5 rounded-sm border-2 border-edge ring-1 ring-edge"
-            style={{ ...getSwatchStyle(fill), borderColor: stroke || undefined }}
-          />
-        ) : (
-          <span className="h-1.5 w-4.5 rounded-full ring-1 ring-edge" style={getSwatchStyle(stroke)} />
-        )
+        <>
+          {hasFill ? (
+            <span
+              className="size-4.5 rounded-sm border-2 border-edge ring-1 ring-edge"
+              style={{ ...(fill && getSwatchStyle(fill)), borderColor: stroke || undefined }}
+            />
+          ) : (
+            <span className="h-1.5 w-4.5 rounded-full ring-1 ring-edge" style={getSwatchStyle(stroke)} />
+          )}
+          <CaretDownIcon className="size-3 text-muted-foreground" />
+        </>
       }
     >
       {hasFill && (
         <>
           <ColorSwatches label="Fill" onChange={changeFill} value={fill} />
           <div className="my-2 border-b pb-2">
-            <StyleOptions label="Fill pattern" onChange={changeFillStyle} options={FILL_STYLE_OPTIONS} value={fillStyle} />
+            <OptionGroup label="Fill pattern" onChange={changeFillStyle} options={FILL_STYLE_OPTIONS} value={fillStyle} />
           </div>
         </>
       )}
       <ColorSwatches label={hasFill ? 'Outline' : 'Line'} onChange={changeStroke} value={stroke} />
       <div className="mt-2 flex items-center gap-3">
-        <StyleOptions label="Line style" onChange={changeStrokeStyle} options={STROKE_STYLE_OPTIONS} value={strokeStyle} />
+        <OptionGroup label="Line style" onChange={changeStrokeStyle} options={STROKE_STYLE_OPTIONS} value={strokeStyle} />
         <Slider
           aria-label="Line width"
           className="flex-1"
@@ -80,24 +80,5 @@ export function StylePopover({ colors, hasFill }: StylePopoverProps) {
         <span className="w-7 text-right text-xs tabular-nums">{strokeWidth || 2}px</span>
       </div>
     </InlinePopover>
-  );
-}
-
-interface StyleOptionsProps {
-  label: string;
-  options: typeof FILL_STYLE_OPTIONS | typeof STROKE_STYLE_OPTIONS;
-  value: string;
-  onChange: (value: string) => void;
-}
-
-function StyleOptions({ label, options, value, onChange }: StyleOptionsProps) {
-  return (
-    <ToggleGroup aria-label={label} className="flex gap-1" onValueChange={onChange} value={value}>
-      {options.map(({ value: option, label: name, icon: Icon }) => (
-        <ToggleGroupItem aria-label={name} key={option} title={name} value={option}>
-          <Icon className="size-4.5" />
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
   );
 }

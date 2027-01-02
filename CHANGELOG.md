@@ -24,13 +24,14 @@ All notable changes to Thinkix will be documented in this file.
 - YouTube videos that play on the board. Paste an address on a mind map node or the bare board, and keep working while it plays. Drag the node's edge to make it bigger.
 - Pages that explain Thinkix, connect an agent, and turn Mermaid into a new board
 - Excalidraw drawings, fully editable. Open one from the menu, drop it on the board, or copy in Excalidraw and paste here. A message tells you if anything had to change.
+- A style bar under the tools for colours, fonts and lines. It shows how the next thing will look, or changes what you have selected.
 
 ### Changed
 
 - The assistant runs on Claude Haiku 5.5 with the server's key.
 - The assistant rests until midnight UTC once the whole site has cost `DAILY_AI_LIMIT_USD` that day.
 - The assistant knows your local date, time and time zone.
-- Escape lets go of what you have selected.
+- Escape lets go of what you have selected, and so does picking a drawing tool.
 - New pen strokes are 3px wide, so handwriting stands out from shape outlines.
 - Hand-drawn style is calmer: curves no longer shake, ovals fit their size, closed lines keep their fill, arrowheads are longer, and boxes and diamonds have softer corners.
 - Mermaid labels stay on one line, and a block diagram comes in as a picture.

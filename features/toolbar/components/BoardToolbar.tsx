@@ -29,6 +29,7 @@ import {
   THEME,
 } from '@/shared/constants';
 import { keepBoardFocus } from './keep-board-focus';
+import { StyleBar } from './inline/StyleBar';
 import { SelectionActions } from './SelectionActions';
 import { ToolbarButton } from './ToolbarButton';
 import { UndoRedoButtons } from './UndoRedoButtons';
@@ -89,13 +90,14 @@ export function BoardToolbar() {
           <div className={THEME.toolbar.separator} />
           <UndoRedoButtons />
         </div>
+        <StyleBar />
         <MoreTools isOpen={isMoreOpen} onOpenChange={setIsMoreOpen} tools={MORE_TOOLS} />
       </div>
     );
   }
 
   return (
-      <div className="pointer-events-auto min-w-0" data-moves-with-pane>
+      <div className="pointer-events-auto relative min-w-0" data-moves-with-pane>
         <div className={cn(THEME.toolbar.container, 'no-scrollbar max-w-full overflow-x-auto')} data-testid="board-toolbar">
           {BASIC_TOOLS.map(renderTool)}
 
@@ -169,6 +171,7 @@ export function BoardToolbar() {
             </>
           )}
         </div>
+        <StyleBar />
       </div>
   );
 }

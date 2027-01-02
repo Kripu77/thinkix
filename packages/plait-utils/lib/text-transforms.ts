@@ -15,6 +15,7 @@ interface RichText extends BaseText {
 }
 
 export type TextMark = 'bold' | 'italic' | 'underlined' | 'strike';
+export type TextStyle = Partial<Record<TextMark, true | null> & Record<'color' | 'font-family' | 'font-size', string | null>>;
 
 function isRichText(node: unknown): node is RichText {
   return (
@@ -27,19 +28,18 @@ function isRichText(node: unknown): node is RichText {
 
 export const isIconLeaf = (node: unknown): node is RichText => isRichText(node) && node['font-family'] === ICON_FONT;
 
-function withLeafProperty(
-  text: SlateElement,
-  key: TextMark | 'color' | 'font-family' | 'font-size',
-  value: string | true | null,
-): SlateElement {
-  const fitsIcons = key === 'color' || key === 'font-size';
+function withLeafStyle(text: SlateElement, style: TextStyle): SlateElement {
   return {
     ...text,
     children: text.children.map((child) => {
-      if (!isRichText(child) || (isIconLeaf(child) && !fitsIcons)) return child;
-      const leaf = { ...child, [key]: value };
-      if (value === null) delete leaf[key];
-      return leaf;
+      if (!isRichText(child)) return child;
+      const leaf: Record<string, unknown> = { ...child };
+      for (const [key, value] of Object.entries(style)) {
+        const fits = !isIconLeaf(child) || key === 'color' || key === 'font-size';
+        if (fits && value === null) delete leaf[key];
+        else if (fits) leaf[key] = value;
+      }
+      return leaf as unknown as RichText;
     }),
   };
 }
@@ -82,32 +82,12 @@ export function applyTextMark(
   elements: PlaitElement[] = getSelectedElements(board)
 ): void {
   applyTextChange(board, elements, (text) =>
-    withLeafProperty(text, mark, getMarkValue(text, mark) ? null : true)
+    withLeafStyle(text, { [mark]: getMarkValue(text, mark) ? null : true })
   );
 }
 
-export function applyTextColor(
-  board: PlaitBoard,
-  color: string | null,
-  elements: PlaitElement[] = getSelectedElements(board)
-): void {
-  applyTextChange(board, elements, (text) => withLeafProperty(text, 'color', color));
-}
-
-export function applyFontFamily(
-  board: PlaitBoard,
-  fontFamily: string,
-  elements: PlaitElement[] = getSelectedElements(board)
-): void {
-  applyTextChange(board, elements, (text) => withLeafProperty(text, 'font-family', fontFamily));
-}
-
-export function applyFontSize(
-  board: PlaitBoard,
-  fontSize: string,
-  elements: PlaitElement[] = getSelectedElements(board)
-): void {
-  applyTextChange(board, elements, (text) => withLeafProperty(text, 'font-size', fontSize));
+export function applyTextStyle(board: PlaitBoard, style: TextStyle, elements: PlaitElement[]): void {
+  applyTextChange(board, elements, (text) => withLeafStyle(text, style));
 }
 
 export function getTextMarks(element: PlaitElement, board?: PlaitBoard): TextMarks {

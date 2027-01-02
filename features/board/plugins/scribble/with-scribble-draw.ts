@@ -6,6 +6,7 @@ import {
 } from '@plait/core';
 import { isDrawingMode } from '@plait/common';
 import { toBoardPoint } from '@thinkix/plait-utils';
+import { withLastLook } from '@thinkix/board-tools/elements/last-look';
 import { INK_POINTER, createScribbleElement } from '@thinkix/board-tools/elements/scribble';
 import { ScribbleRenderer } from './scribble-renderer';
 import { StrokeProcessor } from './stroke-processor';
@@ -33,7 +34,7 @@ export const withScribbleDraw = (board: PlaitBoard) => {
   const finishDrawing = () => {
     if (currentPath.length > 1) {
       const points = shouldCloseLoop ? [...currentPath, currentPath[0]] : currentPath;
-      Transforms.insertNode(board, createScribbleElement(points), [board.children.length]);
+      Transforms.insertNode(board, withLastLook(createScribbleElement(points)), [board.children.length]);
     }
     pathRenderer.destroy();
     processor.reset();
@@ -68,7 +69,7 @@ export const withScribbleDraw = (board: PlaitBoard) => {
     shouldCloseLoop = distanceBetweenPointAndPoint(startX, startY, event.x, event.y) < CLOSE_LOOP_DISTANCE;
     if (addPoint(event)) {
       pathRenderer.destroy();
-      pathRenderer.processDrawing(createScribbleElement(currentPath), PlaitBoard.getElementTopHost(board));
+      pathRenderer.processDrawing(withLastLook(createScribbleElement(currentPath)), PlaitBoard.getElementTopHost(board));
     }
   };
 

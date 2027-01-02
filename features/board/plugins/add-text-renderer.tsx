@@ -38,6 +38,14 @@ export function normalizeTextValue(text: SlateElement | undefined): SlateElement
   return text && isUnchanged ? text : { ...text, children };
 }
 
+function haveSameWords({ children }: SlateElement, other: SlateElement): boolean {
+  const getLeafWords = (leaf?: Descendant) => leaf && 'text' in leaf && leaf.text;
+  return (
+    children.length === other.children.length &&
+    children.every((leaf, index) => getLeafWords(leaf) === getLeafWords(other.children[index]))
+  );
+}
+
 const renderLeaf = (props: RenderLeafProps) => <Leaf {...props} />;
 const renderElement = (props: RenderElementProps) => <Element {...props} />;
 
@@ -135,12 +143,15 @@ const TextComponent: React.FC<TextProps & { board: PlaitBoard }> = (props) => {
     if (normalizedText === editor.children[0]) {
       return;
     }
-    boardText.current = normalizedText;
     rememberLink(editor, normalizedText);
-    const isWriting = editor.selection !== null;
-    Transforms.removeNodes(editor, { at: [0] });
-    Transforms.insertNodes(editor, normalizedText, { at: [0] });
-    if (isWriting) Transforms.select(editor, Editor.end(editor, [0]));
+    const { selection } = editor;
+    const isRestyled = haveSameWords(editor.children[0] as SlateElement, normalizedText);
+    Editor.withoutNormalizing(editor, () => {
+      Transforms.removeNodes(editor, { at: [0] });
+      Transforms.insertNodes(editor, normalizedText, { at: [0] });
+      if (selection) Transforms.select(editor, isRestyled ? selection : Editor.end(editor, [0]));
+    });
+    boardText.current = editor.children[0] as SlateElement;
   }, [text, editor]);
 
   useEffect(() => {

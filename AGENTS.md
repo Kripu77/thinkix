@@ -48,7 +48,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/collections` | The Boards page over the live board, the board menu, the New board pop-up, and collections and tags. It loads on first use. The word “Collections” is only in `packages/collections/src/words.ts`. |
 | `features/pictures` | The small picture of each board. It is drawn while nobody draws, kept in this browser only, and the first thing to go when storage is full. |
 | `features/templates` | The gallery. `templates.json` lists the templates and `boards/` holds one file per version. After changing one, run `bun scripts/draw-template-pictures.ts` for its small picture. |
-| `features/toolbar` | Board, zoom and selection toolbars, and the main menu. |
+| `features/toolbar` | Board, zoom and selection toolbars, the style bar, and the main menu. `StyleBar` changes the selection, or the look of the next thing when a drawing tool is picked. |
 | `features/dialogs` | Mermaid and Markdown import, and the Mermaid page’s editor, which only ever makes a new board. |
 | `features/account` | Sign-in dialog, the account's menu items and account deletion. |
 | `features/usage` | The usage meter, and the plan and pricing pages. |
@@ -61,7 +61,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `packages/collections` | One small Yjs document per person: collections, tags and which board is where. Icons and colours are saved by name. It is never part of a board, so people on a shared board never see it. |
 | `packages/collaboration` | Yjs document, presence, remote cursors. |
 | `packages/file-utils` | Opens and saves `.thinkix` files, opens Excalidraw ones, and exports SVG, PNG and JPG. |
-| `packages/board-tools` | Draws, reads and changes a board: the layout, the commands, the element builders and the text that describes a board. |
+| `packages/board-tools` | Draws, reads and changes a board: the layout, the commands, the element builders and the text that describes a board. `elements/last-look.ts` keeps how the next thing will look, in Plait’s own memory. No colour is saved as no key, so it follows the theme. |
 | `packages/plait-utils` | Helpers on a Plait board: what a frame is, its members and order; text marks; Markdown to a mind map. |
 | `packages/thinkix-dsl` | The language the assistant draws in: streaming parser and the guide the model reads. No dependencies. Its layout is in `features/agent/drawing`. |
 | `packages/excalidraw-to-thinkix` | Reads an Excalidraw drawing, returns Plait elements and a list of what had to change. Loads on first use, through `readBoardFile`. |

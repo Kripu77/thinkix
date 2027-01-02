@@ -78,6 +78,8 @@ export const DRAWING_TOOLS: Set<DrawingTool> = new Set([
   'frame',
 ]);
 
+export const putsThingsDown = (tool: DrawingTool) => DRAWING_TOOLS.has(tool) || tool === 'text' || tool === 'stickyNote';
+
 export const DEFAULT_TOOL: DrawingTool = 'select';
 
 export const BASIC_TOOLS: ToolConfig[] = [
