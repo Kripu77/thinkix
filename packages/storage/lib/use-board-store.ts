@@ -3,16 +3,18 @@
 import { create } from 'zustand';
 import type { PlaitTheme } from '@plait/core';
 import {
-  addBoardIfNone,
+  addFirstBoard,
   addSecondCopy,
   createEmptyBoard,
   createFreeName,
   deleteRoomDatabases,
   detachRooms,
   findRooms,
+  forgetNeverDrawn,
   getRoomDatabaseName,
   listBoards,
   readEditTime,
+  readNeverDrawnId,
   rememberDeletedRooms,
   removeBoardRows,
   roomKey,
@@ -40,6 +42,7 @@ interface BoardState {
   currentBoard: Board | null;
   isLoading: boolean;
   saveStatus: SaveStatus;
+  neverDrawnId?: string;
   openRoom: (RoomBoard & { roomId: string }) | null;
   saveOpenCanvas?: () => Promise<boolean>;
 }
@@ -97,6 +100,7 @@ async function saveContent(
 
       await db.boards.put(applyChanges(stored, content));
       await recordSave(stored, content);
+      if (content.elements?.length && id === (await readNeverDrawnId())) await forgetNeverDrawn();
       const isEdited = rooms.length > 0 && content.elements && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
       if (isEdited) await detachRooms(id, openKey);
       return true;
@@ -165,19 +169,20 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
   initialize: async () => {
     try {
       await saveUnsavedEdits().catch((error) => console.error('An unsaved edit is still waiting:', error));
-      const { boards, activeBoard } = await db.transaction('rw', db.boards, db.metadata, async () => {
-        await addBoardIfNone();
+      const { boards, activeBoard, neverDrawnId } = await db.transaction('rw', db.boards, db.metadata, async () => {
+        await addFirstBoard();
         const activeId = (await db.metadata.get('activeBoardId'))?.value ?? '';
         const active = (await db.boards.get(activeId)) ?? (await db.boards.toCollection().first())!;
         if (active.id !== activeId) {
           await db.metadata.put({ key: 'activeBoardId', value: active.id });
         }
-        return { boards: await listBoards(), activeBoard: active };
+        return { boards: await listBoards(), activeBoard: active, neverDrawnId: await readNeverDrawnId() };
       });
 
       set({
         boards,
         currentBoard: toBoard(activeBoard),
+        neverDrawnId,
         isLoading: false,
       });
     } catch (error) {
@@ -192,10 +197,12 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
       db.transaction('rw', db.boards, db.metadata, async () => {
         await db.boards.add(newBoard);
         await db.metadata.put({ key: 'activeBoardId', value: newBoard.id });
+        await forgetNeverDrawn();
       }),
     );
 
     set((state) => ({
+      neverDrawnId: undefined,
       boards: addToList(state.boards, newBoard),
       currentBoard: newBoard,
     }));
@@ -281,7 +288,11 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     try {
       const changes = { viewport, ...(elements && { elements }), ...(theme && { theme }), updatedAt: Date.now() };
       await saveContent({ id, ...changes }, editedInRoomId ?? openRoomId, retriedEditAt);
-      set((state) => ({ saveStatus: 'saved', ...applyBoardChanges(state, id, changes) }));
+      set((state) => ({
+        saveStatus: 'saved',
+        neverDrawnId: elements?.length && id === state.neverDrawnId ? undefined : state.neverDrawnId,
+        ...applyBoardChanges(state, id, changes),
+      }));
       if (retriedEditAt) await get().refreshBoards();
       return true;
     } catch (error) {

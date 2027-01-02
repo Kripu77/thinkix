@@ -8,6 +8,7 @@ export {
   dropReply,
   endReply,
   finishToolRun,
+  hasChats,
   loadChat,
   openReply,
   restoreChat,

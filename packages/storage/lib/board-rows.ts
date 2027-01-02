@@ -41,9 +41,21 @@ export const toBoard = (row: BoardDto): Board => ({
   theme: row.theme ?? { themeColorMode: ThemeColorMode.default },
 });
 
+const NEVER_DRAWN_KEY = 'neverDrawnBoardId';
+
 export async function addBoardIfNone(): Promise<void> {
   if ((await db.boards.count()) === 0) await db.boards.add(createEmptyBoard('My Board'));
 }
+
+export async function addFirstBoard(): Promise<void> {
+  if ((await db.boards.count()) > 0) return;
+  const id = await db.boards.add(createEmptyBoard('My Board'));
+  await db.metadata.put({ key: NEVER_DRAWN_KEY, value: id });
+}
+
+export const readNeverDrawnId = async () => (await db.metadata.get(NEVER_DRAWN_KEY))?.value;
+
+export const forgetNeverDrawn = () => db.metadata.delete(NEVER_DRAWN_KEY);
 
 export async function listBoards(): Promise<BoardMetadata[]> {
   const keys = (await db.boards.orderBy(BOARD_LIST_INDEX).keys()) as unknown as [number, string, string, number][];
@@ -125,6 +137,7 @@ export async function removeBoardRows(boardId: string): Promise<MetadataDto[]> {
     db.syncMarks.delete(boardId),
     db.syncDocs.delete(boardId),
     db.pictures.delete(boardId),
+    forgetNeverDrawn(),
   ]);
   await addBoardIfNone();
   return rooms;

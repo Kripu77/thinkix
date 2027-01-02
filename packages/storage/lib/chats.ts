@@ -29,6 +29,8 @@ export function useChats(): ChatSummary[] | null | undefined {
   });
 }
 
+export const hasChats = async () => (await db.chats.count()) > 0;
+
 export async function loadChat(id: string): Promise<Chat | undefined> {
   try {
     return await db.chats.get(id);
