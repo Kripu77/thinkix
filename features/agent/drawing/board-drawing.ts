@@ -18,6 +18,7 @@ import { syncElementsForBoardTheme } from '@thinkix/board-tools/elements/theme-e
 import { getSafeInsertPosition } from '@thinkix/board-tools/placement';
 import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 import { animateElements, focusBounds, loadBoardFonts } from '@/features/board/utils';
+import { getGlide, hasLeft, type Glide } from '@/features/board/utils/camera';
 import { DrawingField } from './drawing-field';
 import { runElk } from './elk';
 
@@ -64,6 +65,7 @@ export class BoardDrawing {
   private field?: DrawingField;
   private isFollowing = true;
   private view?: RectangleClient;
+  private glide?: Glide;
 
   constructor(
     readonly board: PlaitBoard,
@@ -76,7 +78,7 @@ export class BoardDrawing {
 
     const area = { x: this.origin[0], y: this.origin[1], ...EMPTY_AREA };
     this.field = new DrawingField(board, area);
-    this.view = focusBounds(board, area, FOLLOW_MS, 1);
+    this.focus(area);
     const container = PlaitBoard.getBoardContainer(board);
     container.addEventListener('wheel', this.stopFollowing, { passive: true });
     container.addEventListener('pointerdown', this.stopFollowing);
@@ -93,7 +95,7 @@ export class BoardDrawing {
     try {
       await this.start();
       if (this.isStopped) return undefined;
-      this.returnToStart();
+      if (this.view) this.focus(getRectangleByElements(this.board, this.getElements(), true));
     } finally {
       this.stop();
     }
@@ -176,30 +178,23 @@ export class BoardDrawing {
       const wider = RectangleClient.getBoundingRectangle([part, other]);
       if (this.isReadable(wider)) part = wider;
     }
-    this.view = focusBounds(this.board, part, FOLLOW_MS, 1);
+    this.focus(part);
     return true;
   }
 
-  private returnToStart() {
-    if (!this.view || !this.isFollowing) return;
-    const whole = getRectangleByElements(this.board, this.getElements(), true);
-    if (this.isReadable(whole)) return;
-    const limit = this.getReadableSize();
-    const width = Math.min(whole.width, limit.width);
-    const height = Math.min(whole.height, limit.height);
-    const root = this.placed.find(({ element }) => element.type === 'mindmap')?.element.points?.[0];
-    const y = root ? root[1] - height / 2 : whole.y;
-    this.view = focusBounds(this.board, { x: whole.x, y, width, height }, FOLLOW_MS, 1);
-  }
-
-  private getReadableSize() {
-    const { width, height } = PlaitBoard.getBoardContainer(this.board).getBoundingClientRect();
-    return { width: width / READABLE_ZOOM - VIEW_MARGIN * 2, height: height / READABLE_ZOOM - VIEW_MARGIN * 2 };
+  private focus(area: RectangleClient) {
+    if (this.glide && hasLeft(this.board, this.glide)) this.stopFollowing();
+    if (!this.isFollowing) return;
+    this.view = focusBounds(this.board, area, FOLLOW_MS, 1);
+    this.glide = getGlide(this.board);
   }
 
   private isReadable({ width, height }: RectangleClient): boolean {
-    const limit = this.getReadableSize();
-    return width <= limit.width && height <= limit.height;
+    const container = PlaitBoard.getBoardContainer(this.board).getBoundingClientRect();
+    return (
+      width <= container.width / READABLE_ZOOM - VIEW_MARGIN * 2 &&
+      height <= container.height / READABLE_ZOOM - VIEW_MARGIN * 2
+    );
   }
 
   private async layOut() {
@@ -252,7 +247,7 @@ export class BoardDrawing {
   private followTopic(element: PlaitElement) {
     if (!this.view || !this.isFollowing) return;
     const rect = getRectangleByElements(this.board, [element], false);
-    if (!contains(this.view, rect)) this.view = focusBounds(this.board, rect, FOLLOW_MS, 1);
+    if (!contains(this.view, rect)) this.focus(rect);
   }
 
   private removeReplaced(keys: Set<string>) {
@@ -311,7 +306,7 @@ export class BoardDrawing {
         ? RectangleClient.getBoundingRectangle([area, getRectangleByElements(this.board, mounted, true)])
         : area;
       this.field?.follow(bounds, rects, landed, this.getArrowLabels());
-      if (this.isFollowing && this.isReadable(bounds)) this.view = focusBounds(this.board, bounds, FOLLOW_MS, 1);
+      if (this.isReadable(bounds)) this.focus(bounds);
     });
   }
 }

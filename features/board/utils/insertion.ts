@@ -13,12 +13,11 @@ import {
 import { createLogger } from '@thinkix/shared';
 import { withBoundArrows } from '@thinkix/board-tools/elements/bound-arrows';
 import { getSafeInsertPosition, insertCopies } from '@thinkix/board-tools/placement';
-import { centerCamera, fitCamera, getHeldCamera, glideTo, prefersStill } from './camera';
+import { centerCamera, fitCamera, getHeldCamera, glideTo, prefersStill, type Camera } from './camera';
 
 const logger = createLogger('utils:insertion');
 
 const FOCUS_PADDING = 96;
-const MIN_FOCUS_ZOOM = 0.18;
 const SCREEN_EDGE = 16;
 const TOOLBAR_HEIGHT = 72;
 
@@ -135,12 +134,15 @@ export function animateEdit(board: PlaitBoard, before: PlaitElement[], edited?: 
   });
 }
 
+function fitBetweenBars(bounds: RectangleClient, container: Pick<DOMRect, 'width' | 'height'>, maxZoom: number): Camera {
+  const clear = { width: container.width - SCREEN_EDGE * 2, height: container.height - TOOLBAR_HEIGHT * 2 };
+  const { zoom } = fitCamera(bounds, clear, { maxZoom });
+  return centerCamera(RectangleClient.getCenterPoint(bounds), container, zoom);
+}
+
 export function getFittedViewport(drawn: PlaitBoard, container: Pick<DOMRect, 'width' | 'height'>): Viewport {
   const bounds = getElementsRectangle(drawn, drawn.children);
-  if (!bounds) return { zoom: 1 };
-  const clear = { width: container.width - SCREEN_EDGE * 2, height: container.height - TOOLBAR_HEIGHT * 2 };
-  const { zoom } = fitCamera(bounds, clear, { minZoom: MIN_FOCUS_ZOOM, maxZoom: 1 });
-  return centerCamera(RectangleClient.getCenterPoint(bounds), container, zoom);
+  return bounds ? fitBetweenBars(bounds, container, 1) : { zoom: 1 };
 }
 
 export function focusBounds(
@@ -153,10 +155,7 @@ export function focusBounds(
   const container = PlaitBoardStatic.getBoardContainer(board).getBoundingClientRect();
   const sizes = [bounds.width, bounds.height, container.width, container.height];
   if (!sizes.every((size) => Number.isFinite(size) && size > 0)) return undefined;
-  const target = fitCamera(RectangleClient.inflate(bounds, FOCUS_PADDING * 2), container, {
-    minZoom: MIN_FOCUS_ZOOM,
-    maxZoom: Math.min(maxZoom, 1),
-  });
+  const target = fitBetweenBars(RectangleClient.inflate(bounds, FOCUS_PADDING * 2), container, Math.min(maxZoom, 1));
   glideTo(board, target, duration);
   const { origination: [x, y], zoom } = target;
   return { x, y, width: container.width / zoom, height: container.height / zoom };

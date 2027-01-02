@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react';
-import { getViewportOrigination } from '@plait/core';
+import { BoardTransforms, getViewportOrigination } from '@plait/core';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { glideTo, stopGlide } from '@/features/board/utils/camera';
 import { focusBounds } from '@/features/board/utils/insertion';
@@ -43,6 +43,15 @@ it('goes only to the newest place when a second glide starts', async () => {
   glideTo(board, NEAR, 50);
   await wait(1000);
   expect(board.viewport.zoom).toBe(NEAR.zoom);
+});
+
+it('gives way when someone zooms on the way', async () => {
+  const board = await renderBoard();
+  glideTo(board, FAR);
+  await wait(100);
+  await act(async () => BoardTransforms.updateZoom(board, 0.4));
+  await wait(1000);
+  expect(board.viewport.zoom).toBe(0.4);
 });
 
 it('jumps at once when the person asked for less motion', async () => {
