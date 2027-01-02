@@ -8,9 +8,11 @@ import { DECISIONS, RIDE_SHARING } from '../../../tests/__utils__/drawings';
 import { boardCommands } from '../src/commands';
 import type { CommandSpec } from '../src/commands/command';
 import { refuseWithReason } from '../src/commands/folders';
+import { drawAtOnce } from '../src/drawing/draw';
 import { layoutDrawing } from '../src/drawing/layout';
 import { getSafeInsertPosition } from '../src/placement';
 import { executeRun } from '../src/run-tool';
+import { getElementText } from '../src/serializer';
 import { createServerBoard } from '../src/server/board';
 import { runElk } from '../src/server/elk';
 import { measureText } from '../src/server/measure-text';
@@ -103,6 +105,20 @@ it('sees the new size of a mind map after an edit', async () => {
   getSafeInsertPosition(board);
   await run(board, `patch ${board.children[0].id} text="A far longer title than the one that was here before"`);
   expect(getSafeInsertPosition(board)).toEqual(getSafeInsertPosition(createServerBoard(structuredClone(board.children))));
+});
+
+it('lays a mind map out again when a topic is added or moved', async () => {
+  const board = createServerBoard([]);
+  await drawAtOnce(board, 'mind Launch\n  - First\n  - Second\n  - Third', 'call', runElk);
+  const [first, second, third] = board.children[0].children!;
+  await run(board, `touch topic ${first.id} "Party\n  Music" && patch ${third.id} parent=${second.id}`);
+
+  const [{ children: [party] = [] }, { children: [moved] = [] }] = board.children[0].children!;
+  const [partyRect, movedRect] = [party, moved].map((topic) => board.getRectangle(topic)!);
+  expect(getElementText(party.children![0])).toBe('Music');
+  expect(moved.id).toBe(third.id);
+  expect(partyRect.y + partyRect.height).toBeLessThan(movedRect.y);
+  expect(movedRect.x).toBeGreaterThan(board.getRectangle(board.children[0].children![1])!.x);
 });
 
 it('measures a very long word without holding up the server', async () => {

@@ -66,9 +66,10 @@ Element operations:
   cat <id>        read element details
   cat --image <id...>  see the picture in an image, or in a mind map box with one. Only when the message is about what it shows
   touch <type> [text] create a simple shape, sticky, or text element
+  touch topic <parent-id> <text>    add a topic to a mind map, under any topic in it
   rm <id...>      delete elements
   cp <id>         duplicate an element
-  patch <id> key=value    change it in place: text, at=x,y, size=WxH, shape, icon, from and to of an arrow, fill, stroke, color, textColor, fontSize, bold, italic
+  patch <id> key=value    change it in place: text, at=x,y, size=WxH, shape, icon, from and to of an arrow, parent of a mind map topic, fill, stroke, color, textColor, fontSize, bold, italic
   grep <pattern>  search elements by text
   select <id...>  highlight elements
   frame <name> <id...>  put elements in a named frame, after the frames there are
