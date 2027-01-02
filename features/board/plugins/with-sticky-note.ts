@@ -4,13 +4,15 @@ import {
   PlaitPointerType,
   RectangleClient,
   Transforms,
+  addSelectedElement,
+  clearSelectedElement,
   type PlaitPlugin,
   type Point,
 } from '@plait/core';
 import { editText, type PlaitGeometry } from '@plait/draw';
 import { toBoardPoint } from '@thinkix/plait-utils';
 import { STICKY_NOTE_POINTER } from '@/shared/constants';
-import { DEFAULT_STICKY_COLOR, STICKY_COLORS } from '@thinkix/shared';
+import { withLastLook } from '@thinkix/board-tools/elements/last-look';
 import { STICKY_SIZE, createStickyNoteElement, isStickyNote } from '@thinkix/board-tools/elements/sticky-note';
 import { StickyNoteComponent, drawStickyPaper } from './sticky-note-component';
 
@@ -72,7 +74,7 @@ export const withStickyNote: PlaitPlugin = (board: PlaitBoard) => {
 
     const point = toPoint(event);
     const points = computeStickyNotePoints(startPoint ?? point, point, board.viewport.zoom);
-    const { fill } = STICKY_COLORS[DEFAULT_STICKY_COLOR];
+    const { fill } = withLastLook(createStickyNoteElement({ points }));
     clearPreview();
     preview = drawStickyPaper(RectangleClient.getRectangleByPoints(points), fill, 'preview');
     preview.setAttribute('opacity', '0.7');
@@ -91,8 +93,10 @@ export const withStickyNote: PlaitPlugin = (board: PlaitBoard) => {
 
     const points = computeStickyNotePoints(startPoint, toPoint(event), board.viewport.zoom);
     endCreation();
-    const element = createStickyNoteElement({ points });
+    const element = withLastLook(createStickyNoteElement({ points }));
     Transforms.insertNode(board, element, [board.children.length]);
+    clearSelectedElement(board);
+    addSelectedElement(board, element);
     BoardTransforms.updatePointerType(board, PlaitPointerType.selection);
     requestAnimationFrame(() => {
       const created = board.children.find(({ id }) => id === element.id);

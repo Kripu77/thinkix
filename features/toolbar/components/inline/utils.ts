@@ -3,7 +3,6 @@ import { StrokeStyle } from '@plait/common';
 import {
   PlaitDrawElement,
   isClosedDrawElement,
-  isDrawElementsIncludeText,
   isClosedCustomGeometry,
   getStrokeColorByElement,
   getStrokeStyleByElement,
@@ -14,9 +13,10 @@ import {
   getFillByElement as getFillByMindElement,
   getDefaultFontSizeForMindElement,
 } from '@plait/mind';
-import { getTextMarks } from '@thinkix/plait-utils';
-import type { ElementColors, StrokeFillProperties } from '@thinkix/shared';
+import { getText, getTextMarks } from '@thinkix/plait-utils';
+import { HANDDRAWN_FONT, PLAIN_FONT, type ElementColors, type StrokeFillProperties } from '@thinkix/shared';
 import { ScribbleElement } from '@thinkix/board-tools/elements/scribble';
+import { isHanddrawn } from '@/features/board/plugins/handdrawn-mode';
 
 const DEFAULT_FONT_SIZE = 14;
 
@@ -47,7 +47,7 @@ function getColors(board: PlaitBoard, element: PlaitElement): ElementColors {
       italic,
       underlined,
       strike,
-      fontFamily,
+      fontFamily: fontFamily ?? (isHanddrawn(board) ? HANDDRAWN_FONT : PLAIN_FONT),
       fontSize: String(fontSize || (isMind ? getDefaultFontSizeForMindElement(element) : DEFAULT_FONT_SIZE)),
     },
   };
@@ -108,22 +108,4 @@ export function hasStrokeProperty(board: PlaitBoard, elements: PlaitElement[]): 
   });
 }
 
-export function isArrowLineOnly(elements: PlaitElement[]): boolean {
-  return elements.length > 0 && elements.every((el) => PlaitDrawElement.isArrowLine(el));
-}
-
-export function hasTextProperty(board: PlaitBoard, elements: PlaitElement[]): boolean {
-  return elements.some((el) => {
-    if (MindElement.isMindElement(board, el)) return true;
-
-    if (PlaitDrawElement.isDrawElement(el)) {
-      if (PlaitDrawElement.isText(el)) return true;
-      if (PlaitDrawElement.isShapeElement(el) && !PlaitDrawElement.isImage(el)) {
-        return true;
-      }
-      return isDrawElementsIncludeText([el]);
-    }
-
-    return false;
-  });
-}
+export const hasText = (board: PlaitBoard, element: PlaitElement) => Boolean(getText(element, board)?.children);
