@@ -21,6 +21,7 @@ import { BoardToolbar } from '@/features/toolbar/components/BoardToolbar';
 import { UndoRedoButtons } from '@/features/toolbar/components/UndoRedoButtons';
 import { ZoomToolbar } from '@/features/toolbar/components/ZoomToolbar';
 import { SelectionToolbar } from '@/features/toolbar/components/inline';
+import { StyleBar } from '@/features/toolbar/components/inline/StyleBar';
 
 vi.mock('@/features/board/hooks/use-board-state', () => ({ useBoardState: vi.fn() }));
 vi.mock('@plait/core', async (importOriginal) => ({
@@ -33,6 +34,8 @@ vi.mock('@plait/core', async (importOriginal) => ({
   duplicateElements: vi.fn(),
   isDragging: vi.fn(() => false),
 }));
+
+const COLORS = ['Plain', 'Yellow', 'Blue', 'Green', 'Pink', 'Purple', 'Orange'];
 
 const rectangle = (fields = {}) =>
   ({
@@ -127,32 +130,27 @@ describe('SelectionToolbar', () => {
   const arrow = drawn('arrow-line', { shape: 'straight', source: {}, target: {}, texts: [] });
   const picture = drawn('image', { url: 'data:,' });
 
-  it.each([
-    ['mind node', [{ id: 'a', type: 'mind_child', fill: '#fff', strokeColor: '#000', data: { topic: { children: [{ text: 'Hi' }] } }, children: [] }], ['Link', 'Style', 'Text']],
-    ['shape', [rectangle()], ['Link', 'Style', 'Text']],
-    ['sticky note', [rectangle({ isStickyNote: true, fill: '#FFD700' })], ['Link', 'Style', 'Text']],
-    ['text label', [text], ['Link', 'Text']],
-    ['arrow', [arrow], ['Style', 'Line']],
-    ['scribble', [drawn('scribble')], ['Style']],
-    ['frame', [drawn('frame', { name: 'Frame 1', order: 'a0' })], ['Present from here', 'Frame options']],
-    ['picture', [picture], []],
-    ['shape and picture', [rectangle(), picture], ['Style', 'Text']],
-    ['text label and arrow', [text, arrow], ['Style', 'Text']],
-  ])('shows only what a %s can use', (_kind, elements, expected) => {
-    select(...(elements as PlaitElement[]));
-    render(<SelectionToolbar />, { wrapper: TooltipProvider });
-    const [, , ...names] = screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'));
-    expect(names).toEqual(expected);
-  });
+  const fonts = ['Normal', 'Hand-drawn', 'Code', 'Text style'];
+  const ends = ['Arrowhead at the start', 'Arrowhead at the end'];
 
-  it('shows the new values when the selection or the element changes', async () => {
-    select(rectangle());
-    const { rerender } = render(<SelectionToolbar />, { wrapper: TooltipProvider });
-    await userEvent.click(screen.getByRole('button', { name: 'Text' }));
-    expect(screen.getByText('24')).toBeInTheDocument();
-    select(rectangle({ text: { children: [{ text: 'Hi', 'font-size': '48' }] } }));
-    rerender(<SelectionToolbar />);
-    expect(screen.getByText('48')).toBeInTheDocument();
+  it.each([
+    ['mind node', [{ id: 'a', type: 'mind_child', fill: '#fff', strokeColor: '#000', data: { topic: { children: [{ text: 'Hi' }] } }, children: [] }], ['Link'], ['Style', ...fonts]],
+    ['shape', [rectangle()], ['Link'], ['Style', ...fonts]],
+    ['sticky note', [rectangle({ isStickyNote: true, fill: '#FFD700' })], ['Link'], ['Style', ...fonts]],
+    ['text label', [text], ['Link'], fonts],
+    ['arrow', [arrow], [], ['Style', 'Straight', 'Curved', 'Elbow', ...ends]],
+    ['scribble', [drawn('scribble')], [], ['Style', 'Thin', 'Medium', 'Thick']],
+    ['frame', [drawn('frame', { name: 'Frame 1', order: 'a0' })], ['Present from here', 'Frame options'], []],
+    ['picture', [picture], [], []],
+    ['shape and picture', [rectangle(), picture], [], ['Style', ...fonts]],
+    ['text label and arrow', [text, arrow], [], ['Style', ...fonts]],
+  ])('shows only what a %s can use', (_kind, elements, onSelection, onStyleBar) => {
+    select(...(elements as PlaitElement[]));
+    render(<><SelectionToolbar /><StyleBar /></>, { wrapper: TooltipProvider });
+    const getNames = (testId: string) =>
+      [...(screen.queryByTestId(testId)?.querySelectorAll('button') ?? [])].map((button) => button.getAttribute('aria-label'));
+    expect(getNames('selection-toolbar').slice(2)).toEqual(onSelection);
+    expect(getNames('style-bar').filter((name) => !COLORS.includes(name!))).toEqual(onStyleBar);
   });
 
   it('comes back after a drag that ends outside the board', () => {

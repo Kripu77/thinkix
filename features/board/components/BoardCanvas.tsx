@@ -35,7 +35,7 @@ import { withTouch } from '../plugins/with-touch';
 import { withGrid } from '../grid';
 import { useBoardState } from '../hooks/use-board-state';
 import { useTypingInView } from '../hooks/use-typing-in-view';
-import { DRAWING_TOOLS } from '@/shared/constants';
+import { putsThingsDown } from '@/shared/constants';
 import { ReleaseElements } from './ReleaseElements';
 import { useCommentMode } from '@/features/comments';
 import { useAutoSave, useSyncedCanvas } from '@/features/storage';
@@ -210,7 +210,7 @@ function BoardCanvasInner({
     const tool = state.activeTool;
     if (tool === 'eraser') return 'eraser-cursor';
     if (tool === 'hand') return 'pan-cursor';
-    if (DRAWING_TOOLS.has(tool) || tool === 'text' || tool === 'stickyNote') return 'crosshair-cursor';
+    if (putsThingsDown(tool)) return 'crosshair-cursor';
     return '';
   };
 

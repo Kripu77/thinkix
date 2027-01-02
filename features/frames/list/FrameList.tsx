@@ -17,8 +17,7 @@ export function FrameList() {
     <div
       className={cn(
         'pointer-events-none absolute inset-y-18 left-4 z-40 flex w-58 flex-col',
-        '@max-2xl:top-auto @max-2xl:right-4 @max-2xl:w-auto',
-        !state.isMobile && '@max-2xl:bottom-31',
+        '@max-[1200px]:top-31 @max-2xl:top-auto @max-2xl:right-4 @max-2xl:bottom-31 @max-2xl:w-auto',
         state.isPencilMode && '@2xl:pt-12',
         isCommenting && '@max-2xl:hidden',
         'origin-[14rem_-2rem] ease-settle transition-[scale,opacity] [transition-duration:200ms,80ms] @max-[1200px]:origin-[14rem_calc(100%+2rem)]',

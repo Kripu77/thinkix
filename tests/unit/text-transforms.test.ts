@@ -1,9 +1,8 @@
 import { beforeEach, describe, it, expect, vi } from 'vitest';
 import { createBoard, PlaitBoard, type PlaitElement } from '@plait/core';
 import {
-  applyFontSize,
-  applyTextColor,
   applyTextMark,
+  applyTextStyle,
   getTextMarks,
 } from '@thinkix/plait-utils';
 
@@ -41,17 +40,17 @@ describe('text transforms', () => {
     ],
     [
       'sets the color',
-      (board) => applyTextColor(board, '#ff0000', board.children),
+      (board) => applyTextStyle(board, { color: '#ff0000' }, board.children),
       leaves.map((leaf) => ({ ...leaf, color: '#ff0000' })),
     ],
     [
       'clears the color',
-      (board) => applyTextColor(board, null, board.children),
+      (board) => applyTextStyle(board, { color: null }, board.children),
       [{ text: 'Hello ', bold: true }, { text: 'World' }],
     ],
     [
       'sets the font size',
-      (board) => applyFontSize(board, '24', board.children),
+      (board) => applyTextStyle(board, { 'font-size': '24' }, board.children),
       leaves.map((leaf) => ({ ...leaf, 'font-size': '24' })),
     ],
   ])('%s on shapes and mind topics', (_, apply, expected) => {

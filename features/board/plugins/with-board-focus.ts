@@ -1,6 +1,7 @@
 import { isKeyHotkey } from 'is-hotkey';
 import { isResizing } from '@plait/common';
-import { PlaitHistoryBoard, deleteTemporaryElements, getTemporaryRef, type PlaitBoard } from '@plait/core';
+import { PlaitBoard, PlaitHistoryBoard, PlaitPointerType, deleteTemporaryElements, getTemporaryRef } from '@plait/core';
+import { isForControl } from '../utils/keyboard';
 
 export function dropPendingSelection(board: PlaitBoard): void {
   clearTimeout(getTemporaryRef(board)?.timeoutId);
@@ -16,7 +17,14 @@ export function blurBoard(board: PlaitBoard): void {
 }
 
 export function withBoardFocus(board: PlaitBoard): PlaitBoard {
-  const { pointerMove, pointerUp, keyDown, deleteFragment } = board;
+  const { pointerDown, pointerMove, pointerUp, keyDown, deleteFragment } = board;
+  board.pointerDown = (event) => {
+    const isDrawing = !PlaitBoard.isInPointer(board, [PlaitPointerType.selection, PlaitPointerType.hand]);
+    // A mouse let go over a toolbar would lose the drawing.
+    if (isDrawing && event.pointerType === 'mouse') PlaitBoard.getHost(board).setPointerCapture(event.pointerId);
+    pointerDown(event);
+  };
+
   board.pointerUp = (event) => {
     pointerUp(event);
     focusBoard(board);
@@ -29,7 +37,7 @@ export function withBoardFocus(board: PlaitBoard): PlaitBoard {
   };
 
   board.keyDown = (event) => {
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || isForControl(event)) return;
     if (isKeyHotkey(['mod+z', 'mod+shift+z'], event)) event.preventDefault();
     keyDown(event);
   };

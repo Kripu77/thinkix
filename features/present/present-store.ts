@@ -2,17 +2,16 @@ import {
   PlaitBoard,
   SELECTION_RECTANGLE_BOUNDING_CLASS_NAME,
   Transforms,
-  clearSelectedElement,
   getElementById,
   getSelectedElements,
   type PlaitElement,
 } from '@plait/core';
-import { getTextManages } from '@plait/common';
 import { useOptionalYjsCollaboration, type Presenting } from '@thinkix/collaboration';
 import { sortFrames } from '@thinkix/plait-utils';
 import { toast } from '@thinkix/ui';
 import { create } from 'zustand';
 import { getHeldCamera, glideTo, holdCamera, releaseCamera, type Camera } from '@/features/board/utils/camera';
+import { letGoOfSelection } from '@/features/board/utils/selection';
 import { useCommentMemory, useCommentStore } from '@/features/comments';
 import { surroundOnTheWay } from './surround-store';
 
@@ -61,9 +60,7 @@ export function enterTalk(board: PlaitBoard): Camera {
   useCommentStore.getState().stopCommenting();
   usePresentStore.setState({ showsComments: false });
   toast.dismiss();
-  getSelectedElements(board).flatMap(getTextManages).forEach((text) => text.exitCallback?.());
-  clearSelectedElement(board);
-  Transforms.setSelection(board, null);
+  letGoOfSelection(board);
   PlaitBoard.getActiveHost(board).querySelector(`.${SELECTION_RECTANGLE_BOUNDING_CLASS_NAME}`)?.remove();
   return home;
 }

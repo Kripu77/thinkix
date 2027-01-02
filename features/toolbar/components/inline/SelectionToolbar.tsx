@@ -10,15 +10,7 @@ import {
   isSelectionMoving,
   PlaitBoard,
   RectangleClient,
-  Transforms,
 } from '@plait/core';
-import {
-  PlaitDrawElement,
-  PlaitArrowLine,
-  ArrowLineMarkerType,
-  ArrowLineShape,
-  DrawTransforms,
-} from '@plait/draw';
 import { canHoldLink, getVideo, isFrame, toClientPoint } from '@thinkix/plait-utils';
 import { cn, Button, HeldContent, HintButton, LogoMark, useIsCompact } from '@thinkix/ui';
 import { useFloating, flip, offset, shift, useMergeRefs, type MiddlewareState } from '@floating-ui/react';
@@ -31,26 +23,17 @@ import { useClearOfPlayer } from '@/features/videos/use-clear-of-player';
 import { stopVideo, useVideoStore } from '@/features/videos/video-store';
 import { THEME } from '@/shared/constants';
 import { SelectionActions } from '../SelectionActions';
-import { ArrowDropdown } from './ArrowDropdown';
 import { FrameActions } from './FrameActions';
 import { LinkPopover } from './LinkPopover';
-import { StylePopover } from './StylePopover';
-import { TextPopover } from './TextPopover';
-import {
-  getElementColors,
-  hasClosedShape,
-  hasStrokeProperty,
-  isArrowLineOnly,
-  hasTextProperty,
-} from './utils';
 
 const HIDDEN_RECTANGLE = { x: 0, y: 0, width: 0, height: 0 };
 
-const CLEAR_SPACE = { top: 72, right: 8, bottom: 8, left: 8 };
+const CLEAR_SPACE = { top: 124, right: 8, bottom: 8, left: 8 };
 
+const COMPACT_CLEAR_SPACE = { top: 60, right: 8, bottom: 120, left: 8 };
 const getCompactSpace = ({ elements }: MiddlewareState) => ({
   boundary: elements.floating.offsetParent ?? undefined,
-  padding: { top: 60, right: 8, bottom: 68, left: 8 },
+  padding: COMPACT_CLEAR_SPACE,
 });
 
 export function SelectionToolbar() {
@@ -92,7 +75,7 @@ export function SelectionToolbar() {
 
   const player = useVideoStore((store) => store.player);
   const playingId = useVideoStore((store) => store.playing?.elementId);
-  const floatingRef = useMergeRefs([refs.setFloating, useClearOfPlayer()]);
+  const floatingRef = useMergeRefs([refs.setFloating, useClearOfPlayer(isCompact ? COMPACT_CLEAR_SPACE : CLEAR_SPACE)]);
 
   const selectedElements = getSelectedElements(board);
   const showToolbar =
@@ -102,7 +85,6 @@ export function SelectionToolbar() {
     !isSelectionMoving(board) &&
     !movingOrDragging &&
     !PlaitBoard.hasBeenTextEditing(board);
-  const colors = showToolbar ? getElementColors(board, selectedElements) : null;
   const { x, y, width, height } = showToolbar
     ? getRectangleByElements(board, selectedElements, false)
     : HIDDEN_RECTANGLE;
@@ -125,35 +107,9 @@ export function SelectionToolbar() {
     });
   }, [board, board.viewport, showToolbar, x, y, width, height, nameHeight, player, refs]);
 
-  const handleArrowMarkerChange = (end: 'source' | 'target', marker: ArrowLineMarkerType) => {
-    const elements = getSelectedElements(board);
-    elements.forEach((element) => {
-      if (PlaitDrawElement.isArrowLine(element)) {
-        const path = PlaitBoard.findPath(board, element);
-        if (path) {
-          const arrowLine = element as PlaitArrowLine;
-          const currentHandle = arrowLine[end] || { marker: ArrowLineMarkerType.none };
-          Transforms.setNode(board, {
-            [end]: {
-              ...currentHandle,
-              marker,
-            },
-          }, path);
-        }
-      }
-    });
-  };
-
-  const handleArrowLineShapeChange = (shape: ArrowLineShape) => {
-    DrawTransforms.setArrowLineShape(board, { shape });
-  };
-
   const picked = selectedElements.length === 1 ? selectedElements[0] : undefined;
-  const hasFill = hasClosedShape(board, selectedElements);
-  const hasStyle = hasFill || hasStrokeProperty(board, selectedElements);
-  const hasText = hasTextProperty(board, selectedElements);
 
-  const controls = colors && (
+  const controls = showToolbar && (
     <>
       <Button
         variant="ghost"
@@ -180,18 +136,6 @@ export function SelectionToolbar() {
         </HintButton>
       )}
       <FrameActions elements={selectedElements} />
-      {(hasStyle || hasText) && <div className={cn(THEME.toolbar.separator, 'compact:hidden')} />}
-      {hasStyle && <StylePopover colors={colors} hasFill={hasFill} />}
-      {isArrowLineOnly(selectedElements) && (
-        <ArrowDropdown
-          lineShape={colors.arrowLineShape}
-          onLineShapeChange={handleArrowLineShapeChange}
-          sourceMarker={colors.sourceMarker}
-          targetMarker={colors.targetMarker}
-          onMarkerChange={handleArrowMarkerChange}
-        />
-      )}
-      {hasText && <TextPopover colors={colors} />}
       {isCompact && <SelectionActions />}
     </>
   );

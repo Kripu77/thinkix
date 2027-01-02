@@ -46,7 +46,7 @@ import { usePresentAction } from '@/features/present';
 import { useBoardStore } from '@/features/storage';
 import { openBoard } from '@/features/sync/open-board';
 import { ALL_TOOLS, COMMAND_KEYS, DEFAULT_TOOL, SHAPE_DROPDOWN_ICON, SHAPE_TOOL_CONFIGS, TEXT_MARKS } from '@/shared/constants';
-import { hasTextProperty } from './inline/utils';
+import { hasText } from './inline/utils';
 
 export const MAIN_GROUPS = ['Actions', 'Tools', 'View', 'File'] as const;
 export const PAGES = ['Shapes', 'Boards', 'Image formats', 'Themes'] as const;
@@ -121,7 +121,7 @@ export function useCommands(menu: MenuActions): Command[] {
     { id: 'ask', group: 'Actions', label: 'Ask Thinkix', icon: <LogoMark />, keys: COMMAND_KEYS.ask, keywords: 'ai chat', worksWhileTyping: true, run: toggleAgent },
     { id: 'comment', group: 'Actions', label: 'Comment', icon: <ChatCircleIcon />, keys: COMMAND_KEYS.comment, run: toggleCommenting },
     { id: 'present', group: 'Actions', label: present.isReady ? present.hint : present.label, icon: <PresentationIcon />, keys: COMMAND_KEYS.present, keywords: 'slides talk frames', run: present.run },
-    ...(hasTextProperty(board, selected) ? TEXT_MARKS : []).map(({ mark, label, icon: Icon, keys }): Command => ({
+    ...(selected.some((element) => hasText(board, element)) ? TEXT_MARKS : []).map(({ mark, label, icon: Icon, keys }): Command => ({
       id: mark,
       group: 'Actions',
       label,

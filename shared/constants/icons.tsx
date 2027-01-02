@@ -27,6 +27,10 @@ export const RoundedRectangleIcon = createIcon(<rect x="40" y="40" width="176" h
 
 export const TrapezoidIcon = createIcon(<path d="M80 56h96l56 144H24z" />);
 
+export const ThinLineIcon = createIcon(<path d="M56 128h144" strokeWidth="20" />);
+export const MediumLineIcon = createIcon(<path d="M56 128h144" strokeWidth="36" />);
+export const ThickLineIcon = createIcon(<path d="M56 128h144" strokeWidth="64" />);
+
 export function SolidLineIcon({ className }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

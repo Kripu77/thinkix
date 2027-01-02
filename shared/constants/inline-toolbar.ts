@@ -3,6 +3,9 @@ import {
   SolidLineIcon,
   DashedLineIcon,
   DottedLineIcon,
+  ThinLineIcon,
+  MediumLineIcon,
+  ThickLineIcon,
   SolidFillIcon,
   HachureFillIcon,
   ZigzagFillIcon,
@@ -39,6 +42,12 @@ export const STROKE_STYLE_OPTIONS = [
   { value: StrokeStyle.solid, label: 'Solid', icon: SolidLineIcon },
   { value: StrokeStyle.dashed, label: 'Dashed', icon: DashedLineIcon },
   { value: StrokeStyle.dotted, label: 'Dotted', icon: DottedLineIcon },
+] as const;
+
+export const PEN_WIDTH_OPTIONS = [
+  { value: '3', label: 'Thin', icon: ThinLineIcon },
+  { value: '6', label: 'Medium', icon: MediumLineIcon },
+  { value: '12', label: 'Thick', icon: ThickLineIcon },
 ] as const;
 
 export const LINE_SHAPE_OPTIONS = [
