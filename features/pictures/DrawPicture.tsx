@@ -63,9 +63,9 @@ const Drawing = ({ toDraw, onDone }: DrawPictureProps) => (
       theme={toDraw.theme}
       value={syncElementsForBoardTheme(toDraw.elements, getBoardThemeMode(toDraw.theme))}
     >
+      <ReleaseElements />
       <Board />
       <TakePicture onDone={onDone} toDraw={toDraw} />
-      <ReleaseElements />
     </Wrapper>
   </div>
 );

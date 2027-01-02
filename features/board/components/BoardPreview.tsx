@@ -61,12 +61,12 @@ interface BoardPreviewProps {
 export function BoardPreview({ elements, theme, isInPage, ref }: BoardPreviewProps) {
   return (
     <Wrapper key={theme?.themeColorMode} value={elements} options={PREVIEW_OPTIONS} plugins={PREVIEW_PLUGINS} theme={theme}>
+      <ReleaseElements />
       <Board className={cn('h-full w-full [&_.frame-name]:hidden', isInPage && '[&:not(.focused)_.viewport-container]:overflow-hidden!')} />
       <div className="absolute bottom-3 left-3">
         <ZoomToolbar />
       </div>
       <FitToFrame ref={ref} />
-      <ReleaseElements />
     </Wrapper>
   );
 }
