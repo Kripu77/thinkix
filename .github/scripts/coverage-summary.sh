@@ -13,10 +13,10 @@ if [[ ! -f "$COVERAGE_FILE" ]]; then
   exit 0
 fi
 
-LINES=$(jq -r '.lines.percentage // 0' "$COVERAGE_FILE")
-FUNCTIONS=$(jq -r '.functions.percentage // 0' "$COVERAGE_FILE")
-BRANCHES=$(jq -r '.branches.percentage // 0' "$COVERAGE_FILE")
-STATEMENTS=$(jq -r '.statements.percentage // 0' "$COVERAGE_FILE")
+LINES=$(jq -r '.total.lines.pct // 0' "$COVERAGE_FILE")
+FUNCTIONS=$(jq -r '.total.functions.pct // 0' "$COVERAGE_FILE")
+BRANCHES=$(jq -r '.total.branches.pct // 0' "$COVERAGE_FILE")
+STATEMENTS=$(jq -r '.total.statements.pct // 0' "$COVERAGE_FILE")
 
 AVG=$(awk "BEGIN {printf \"%.1f\", ($LINES + $FUNCTIONS + $BRANCHES + $STATEMENTS) / 4}")
 
