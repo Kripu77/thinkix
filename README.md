@@ -84,7 +84,7 @@ While you present, `←` and `→` move between frames, `G` lists them and `Esc`
 
 ## Run it yourself
 
-You need [Bun](https://bun.sh).
+You need [Bun](https://bun.sh) and [Node.js](https://nodejs.org) 22.13 or later.
 
 ```bash
 bun install

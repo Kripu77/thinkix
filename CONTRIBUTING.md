@@ -10,7 +10,7 @@ Thanks for contributing. Thinkix is an AI-native whiteboard, and we want the rep
 
 ## Local Setup
 
-1. Install [Bun](https://bun.sh).
+1. Install [Bun](https://bun.sh) and [Node.js](https://nodejs.org) 22.13 or later.
 2. Install dependencies:
 
    ```bash
