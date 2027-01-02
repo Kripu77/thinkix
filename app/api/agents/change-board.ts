@@ -45,7 +45,8 @@ async function saveTo(place: Place, doc: BoardDoc, write: () => void): Promise<v
 }
 
 function checkSize(before: BoardElement[], after: BoardElement[]): void {
-  if (after.length > MAX_ELEMENTS && after.length > before.length) {
+  const [countBefore, countAfter] = [before, after].map((elements) => [...walkElements(elements)].length);
+  if (countAfter > MAX_ELEMENTS && countAfter > countBefore) {
     throw new AgentRefusal(`A board can hold ${MAX_ELEMENTS} elements, and this would go past that. Nothing was saved.`);
   }
   const kept = new Set([...walkElements(after)].map(({ element }) => element.id));
