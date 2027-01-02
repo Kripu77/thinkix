@@ -229,6 +229,7 @@ function BoardCanvasInner({
         viewport={boardData?.viewport}
         onChange={handleChange}
       >
+        <ReleaseElements />
         <div
           data-board="true"
           data-element-count={elements.length}
@@ -241,7 +242,6 @@ function BoardCanvasInner({
             afterInit={setBoard}
           />
         </div>
-        <ReleaseElements />
         <RemoteSyncHandler onElementsChange={setElements} />
         <HanddrawnSync enabled={state.handdrawn} />
         <PencilModeIndicator />
