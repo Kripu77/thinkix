@@ -2,7 +2,7 @@ import { useCallback, useRef } from 'react';
 import { useVideoStore } from './video-store';
 
 const GAP = 8;
-const TOP_BAR = 72;
+const BARS = { top: 72, bottom: 0 };
 
 type Move = [x: number, y: number];
 
@@ -29,12 +29,12 @@ function measureUnmoved(box: HTMLElement): DOMRect {
   return new DOMRect(shown.x - x, shown.y - y, shown.width, shown.height);
 }
 
-function getFreeArea(player: HTMLElement): DOMRect {
+function getFreeArea(player: HTMLElement, { top, bottom }: typeof BARS): DOMRect {
   const { x, y, width, height } = player.closest('main')!.getBoundingClientRect();
-  return new DOMRect(x, y + TOP_BAR, width, height - TOP_BAR);
+  return new DOMRect(x, y + top, width, height - top - bottom);
 }
 
-export function useClearOfPlayer() {
+export function useClearOfPlayer(bars = BARS) {
   const player = useVideoStore((store) => store.player);
   const nextFrame = useRef(0);
 
@@ -43,7 +43,7 @@ export function useClearOfPlayer() {
       if (!content || !player) return;
       const box = content.closest<HTMLElement>('[data-radix-popper-content-wrapper]') ?? content;
       const keepClear = () => {
-        const [x, y] = getMoveAway(measureUnmoved(box), player.getBoundingClientRect(), getFreeArea(player));
+        const [x, y] = getMoveAway(measureUnmoved(box), player.getBoundingClientRect(), getFreeArea(player, bars));
         box.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
         nextFrame.current = requestAnimationFrame(keepClear);
       };
@@ -53,6 +53,6 @@ export function useClearOfPlayer() {
         box.style.translate = '';
       };
     },
-    [player],
+    [player, bars],
   );
 }
