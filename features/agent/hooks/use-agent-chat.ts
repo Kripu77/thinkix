@@ -49,7 +49,11 @@ import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 
 async function fetchReply(...request: Parameters<typeof fetch>): Promise<Response> {
   const response = await fetch(...request);
-  useAgentStore.setState({ needsSignIn: response.status === 401 });
+  const waitSeconds = Number(response.headers.get('Retry-After'));
+  useAgentStore.setState({
+    needsSignIn: response.status === 401,
+    backAt: waitSeconds ? Date.now() + waitSeconds * 1000 : undefined,
+  });
   const header = response.headers.get(USAGE_HEADER);
   if (header) {
     const usage: AssistantUsage = JSON.parse(header);
@@ -116,6 +120,9 @@ function hasReachedStepLimit(messages: UIMessage[]): boolean {
 }
 
 const willContinue = (messages: UIMessage[]) => wantsAnotherStep(messages) && !hasReachedStepLimit(messages);
+
+const isRunningTool = (message: UIMessage | undefined) =>
+  message?.parts.some((part) => isToolUIPart(part) && !part.state.startsWith('output')) ?? false;
 
 const isTooBig = (messages: UIMessage[]) =>
   new Blob([JSON.stringify({ messages: dropSummarised(messages) })]).size > MAX_REQUEST_BYTES;
@@ -352,6 +359,8 @@ export function useAgentChat() {
     const release = releaseChatRef.current;
     openReplyIdRef.current = undefined;
     releaseChatRef.current = undefined;
+    settleSendRef.current?.(true);
+    settleSendRef.current = undefined;
     try {
       const boardId = currentBoardRef.current?.id ?? '';
       if (replyId) await endReply({ id: chat.id, boardId, messages: latest }, replyId);
@@ -570,7 +579,7 @@ export function useAgentChat() {
   }, []);
 
   const stopReply = useCallback(() => {
-    useAgentStore.setState({ speech: 'off' });
+    useAgentStore.setState({ speech: 'off', handedLine: undefined, work: undefined });
     replyRef.current.abort();
     replyRef.current = new AbortController();
     openReplyIdRef.current = undefined;
@@ -659,9 +668,12 @@ export function useAgentChat() {
 
   const isPaused = status === 'ready' && wantsAnotherStep(messages) && hasReachedStepLimit(messages);
 
+  const hasSettled = status === 'ready' && !isRunningTool(messages.at(-1)) && !willContinue(messages);
+
   return {
     chatId: chat.id,
     messages,
+    isReplyOver: !isPreparing && (status === 'error' || hasSettled),
     sendPrompt,
     answerQuestions,
     status: isPreparing ? 'submitted' : status,

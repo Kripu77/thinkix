@@ -34,6 +34,8 @@ import { isCompaction } from '../compaction';
 import { isRepeated } from '../connector-parts';
 import { citeSources } from '../sources';
 import { useAgentChat } from '../hooks/use-agent-chat';
+import { useHandedExample } from '../hooks/use-handed-example';
+import { useHandedLine } from '../hooks/use-handed-line';
 import { usePaneMorph } from '../hooks/use-pane-morph';
 import { AgentQuestions } from './AgentQuestions';
 import { AgentToolRenderer } from './AgentToolRenderer';
@@ -41,6 +43,7 @@ import { AttachButton } from './AttachButton';
 import { AttachmentCard } from './AttachmentCard';
 import { ChatHistory } from './ChatHistory';
 import { CompactionPart } from './CompactionPart';
+import { QuietReply } from './QuietReply';
 import { RemoveButton } from './RemoveButton';
 import { SheetHandle } from './SheetHandle';
 import { SpeechInput } from './SpeechInput';
@@ -189,6 +192,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
   const {
     chatId,
     messages,
+    isReplyOver,
     sendPrompt,
     answerQuestions,
     waitingCards,
@@ -282,6 +286,17 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     showBoard();
     return sendPrompt(text, files);
   };
+
+  useHandedExample();
+  useHandedLine({
+    canSend: isBoardReady,
+    isWaiting: Boolean(waiting),
+    isOver: isReplyOver,
+    messages,
+    problem,
+    send: submitPrompt,
+    stop,
+  });
 
   const submitWithFiles = async (text: string, files: FileUIPart[]) => {
     clear();
@@ -529,6 +544,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
           </div>
         </PromptInput>
       </div>
+      <QuietReply />
     </aside>
   );
 }

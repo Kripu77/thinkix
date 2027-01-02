@@ -3,10 +3,11 @@
 import { useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
-import { LogoMark, Toaster, cn, useIsCompact } from '@thinkix/ui';
+import { Toaster, cn, useIsCompact } from '@thinkix/ui';
 import { useAccountStore, useSession } from '@/features/account/account-store';
 import { openUpgrade } from '@/features/pro/pro-store';
 import { useAgentStore } from '@/features/agent/agent-store';
+import { AskButton } from '@/features/agent/components/AskButton';
 import { BoardLayoutSlots } from '@/features/board';
 import { CollaborateButton, CollaborativeAppMenu, RoomContent } from '@/features/collaboration';
 import { BoardSwitcher, useLibrary, useLibraryParts } from '@/features/collections';
@@ -18,8 +19,7 @@ import { useIsInTalk, useShowsComments } from '@/features/present/present-store'
 import { useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
 import { withVideoSize } from '@/features/videos/with-video-size';
-import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
-import { COMMAND_KEYS, THEME } from '@/shared/constants';
+import { THEME } from '@/shared/constants';
 import { LoadingScreen } from './loading-screen';
 
 const DEFAULT_AGENT_WIDTH = 384;
@@ -59,7 +59,7 @@ interface BoardLayoutProps {
 }
 
 export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: BoardLayoutProps) {
-  const { isOpen: isAgentOpen, toggle: toggleAgent } = useAgentStore();
+  const isAgentOpen = useAgentStore((state) => state.isOpen);
   const [agentWidth, setAgentWidth] = useState(DEFAULT_AGENT_WIDTH);
   const currentBoard = useBoardStore((state) => state.currentBoard);
   const { Library } = useLibraryParts();
@@ -113,17 +113,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
         }
         topRight={
           <div className={cn(THEME.toolbar.container, 'compact:p-0 max-[359px]:[&_button]:min-w-9')} data-testid="top-right-bar">
-            <ToolbarButton
-              className="w-auto min-w-9 px-2"
-              data-testid="agent-toggle"
-              isActive={isAgentOpen}
-              label="Ask Thinkix"
-              onClick={toggleAgent}
-              shortcut={COMMAND_KEYS.ask}
-            >
-              <LogoMark />
-              {!roomId && <span className="@max-[1200px]:hidden">Ask</span>}
-            </ToolbarButton>
+            <AskButton isShared={roomId !== null} />
             <CommentButton />
             {roomId ? (
               <CollaborationStatusBar roomId={roomId} onDisableCollaboration={onLeave} />

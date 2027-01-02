@@ -1,6 +1,13 @@
 import type { AssistantUsage } from '@thinkix/ai';
 import { create } from 'zustand';
 
+export const ASK_BUTTON_ID = 'ask-thinkix';
+
+interface Work {
+  isExample?: true;
+  stop: () => void;
+}
+
 interface AgentStore {
   isOpen: boolean;
   isConfigured: boolean;
@@ -10,6 +17,14 @@ interface AgentStore {
   model?: { name: string };
   usage?: AssistantUsage;
   city?: string;
+  backAt?: number;
+  handedLine?: string;
+  handedExample?: string;
+  work?: Work;
+  isWorkInBox: boolean;
+  refusal?: { reason: string | null };
+  quietReply?: string;
+  handOver: (line: string) => void;
   toggle: () => void;
   close: () => void;
   askAbout: (ids: string[]) => void;
@@ -22,9 +37,12 @@ export const useAgentStore = create<AgentStore>((set) => ({
   needsSignIn: false,
   askedIds: [],
   speech: 'off',
-  toggle: () => set(({ isOpen }) => ({ isOpen: !isOpen, speech: 'off' })),
-  close: () => set({ isOpen: false, speech: 'off' }),
-  askAbout: (askedIds) => set({ isOpen: true, askedIds }),
+  isWorkInBox: false,
+  handOver: (handedLine) =>
+    set({ handedLine, refusal: undefined, work: { stop: () => set({ handedLine: undefined, work: undefined }) } }),
+  toggle: () => set(({ isOpen }) => ({ isOpen: !isOpen, speech: 'off', quietReply: undefined })),
+  close: () => set({ isOpen: false, speech: 'off', quietReply: undefined }),
+  askAbout: (askedIds) => set({ isOpen: true, askedIds, quietReply: undefined }),
   clearAsked: () => set({ askedIds: [] }),
 }));
 
