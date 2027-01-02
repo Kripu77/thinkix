@@ -84,3 +84,11 @@ test('keeps boards and chats saved before private boards had comments', async ({
   await page.getByRole('button', { name: 'Past chats' }).click();
   await expect(page.getByText('Draw the login flow')).toBeVisible();
 });
+
+test('does not greet someone as new when their board from before is empty', async ({ page }) => {
+  await page.route('**/api/agent', (route) => route.fulfill({ json: { isConfigured: true } }));
+  await seed(page, { ...saved, boards: saved.boards.map((board) => ({ ...board, elements: [] })) });
+  await openBoard(page);
+  await expect(page.getByRole('button', { name: 'Start from a template', exact: true })).toBeVisible();
+  await expect(page.getByTestId('first-visit')).toHaveCount(0);
+});
