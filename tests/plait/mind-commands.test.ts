@@ -88,6 +88,7 @@ it.each([
   ['touch topic gone Party', 'No such element'],
   ['touch topic box Party', 'not a topic'],
   ['touch topic beta "  "', 'needs some text'],
+  [`touch topic beta "${'x\\n'.repeat(400)}"`, 'at most 400'],
 ])('refuses %s and changes nothing', async (command, reason) => {
   const board = await openMap();
   const before = board.children;

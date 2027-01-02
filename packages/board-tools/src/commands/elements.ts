@@ -8,6 +8,7 @@ import {
 } from '@plait/core';
 import { BasicShapes, createGeometryElement } from '@plait/draw';
 import { getBoardInkColors, getBoardThemeMode, DEFAULT_STICKY_COLOR } from '@thinkix/shared';
+import { MAX_LINES } from 'thinkix-dsl';
 import { withBoundArrows } from '../elements/bound-arrows';
 import { addTopics, isTopic } from '../elements/topics';
 import { createStickyNoteElement, estimateStickySize, isStickyColorName } from '../elements/sticky-note';
@@ -148,7 +149,9 @@ function touchTopic([reference, ...words]: string[], { board, view }: CommandCon
   if (!parent) return fail(`touch topic: ${reference}: No such element`);
   if (!isTopic(board, parent.element)) return fail(`touch topic: ${reference} is not a topic of a mind map`);
 
-  const added = addTopics(board, words.join(' '), parent);
+  const outline = words.join(' ');
+  if (outline.split('\n').length > MAX_LINES) return fail(`touch topic: add at most ${MAX_LINES} topics at a time`);
+  const added = addTopics(board, outline, parent);
   if (added.length === 0) return fail('touch topic: the topic needs some text');
   view?.reveal(board, added);
   const details = added.map((topic) => serializeElement(topic, 'full', board.children));
