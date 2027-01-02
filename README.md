@@ -208,8 +208,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). To report a security problem, see [SECUR
 
 Thinkix is free and open source. [Sponsors](https://github.com/sponsors/Kripu77) help pay for hosting and the assistant everyone uses for free. They get a Supporter badge next to their name.
 
-GitHub sends each sponsorship to `/api/webhooks/github` once and never again. If one is missed, run `bun scripts/rebuild-sponsors.ts` to read the whole list again, and don't press Redeliver on the old event.
-
 ## License
 
 [MIT](LICENSE)
