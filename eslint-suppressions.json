@@ -289,11 +289,6 @@
       "count": 1
     }
   },
-  "scripts/coverage-summary.ts": {
-    "no-restricted-syntax": {
-      "count": 4
-    }
-  },
   "scripts/demo/record.ts": {
     "no-restricted-syntax": {
       "count": 1
