@@ -1,8 +1,8 @@
 import { getFirstTextManage } from '@plait/common';
-import { getHitElementByPoint, PlaitBoard } from '@plait/core';
+import { getHitElementByPoint, PlaitBoard, Transforms } from '@plait/core';
 import { BasicShapes, DrawTransforms, editText, type PlaitGeometry } from '@plait/draw';
 import { toBoardPoint } from '@thinkix/plait-utils';
-import { Transforms } from 'slate';
+import { Transforms as SlateTransforms } from 'slate';
 
 export function withTextTyping(board: PlaitBoard): PlaitBoard {
   const { dblClick, globalPointerUp } = board;
@@ -15,7 +15,7 @@ export function withTextTyping(board: PlaitBoard): PlaitBoard {
       // On touch screens Plait puts the caret last, so typing would follow "Text".
       setTimeout(() => {
         const editor = getFirstTextManage(created)?.editor;
-        if (editor) Transforms.select(editor, [0]);
+        if (editor) SlateTransforms.select(editor, [0]);
       });
     });
   };
@@ -31,7 +31,12 @@ export function withTextTyping(board: PlaitBoard): PlaitBoard {
     const point = toBoardPoint(board, event.x, event.y);
     const isTaken = Boolean(getHitElementByPoint(board, point));
     dblClick(event);
-    if (isTaken || PlaitBoard.hasBeenTextEditing(board)) return;
+    if (PlaitBoard.hasBeenTextEditing(board)) {
+      const edited = getHitElementByPoint(board, point, undefined, false);
+      if (edited) Transforms.addSelectionWithTemporaryElements(board, [edited]);
+      return;
+    }
+    if (isTaken) return;
     const countBefore = board.children.length;
     DrawTransforms.insertText(board, point, 'Text');
     editCreatedText(countBefore);
