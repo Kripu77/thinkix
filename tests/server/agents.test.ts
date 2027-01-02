@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BoardElement } from '@thinkix/collaboration';
 import { BoardDoc } from '@thinkix/collaboration/board-doc';
+import { createRootTopic, createTopic } from '@thinkix/plait-utils';
 import { readAgentRequest } from '@/features/account/agent-request';
 import { GET as authGet, POST as authPost } from '@/app/api/auth/[...all]/route';
 import { GET as wellKnown } from '@/app/.well-known/[...path]/route';
@@ -583,6 +584,19 @@ describe.skipIf(!process.env.TEST_DATABASE_URL)('agents', () => {
     expect(JSON.stringify(logged.mock.calls)).not.toContain('secret-value');
     logged.mockRestore();
     expect(idsOf(doc)).toHaveLength(51);
+  });
+
+  it('counts the topics of a mind map towards the size of a board', async () => {
+    const { cookie, token } = await logIn();
+    const topics = Array.from({ length: 4999 }, (_, index) => ({ ...createTopic('x'), id: `t${index}`, children: [] }));
+    const { doc } = await share(cookie, [{ ...createRootTopic('Map'), id: 'map', points: [[0, 0]], children: topics } as BoardElement]);
+    const { call } = await connect(token);
+
+    const refused = await call('run', { board: 'Plan', command: 'touch topic map Party' });
+    expect(refused).toMatchObject({ isError: true, text: expect.stringContaining('can hold 5000 elements') });
+    expect(doc.read()[0].children).toHaveLength(4999);
+    expect((await call('run', { board: 'Plan', command: 'rm t0' })).isError).toBeFalsy();
+    expect(doc.read()[0].children).toHaveLength(4998);
   });
 
   it('allows 20 changes a minute', async () => {
