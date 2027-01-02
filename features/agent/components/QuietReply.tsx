@@ -1,7 +1,10 @@
 import { XIcon } from '@phosphor-icons/react';
 import { Button, Popover, PopoverAnchor, PopoverContent } from '@thinkix/ui';
+import { useBoardState } from '@/features/board/hooks/use-board-state';
 import { ASK_BUTTON_ID, useAgentStore } from '../agent-store';
 import { MessageResponse } from './ai-elements/message';
+
+const STARTER = 'Change this drawing: ';
 
 const askBar = {
   current: {
@@ -10,7 +13,9 @@ const askBar = {
 };
 
 export function QuietReply() {
-  const { isOpen, quietReply, toggle } = useAgentStore();
+  const { isOpen, quietReply, askAbout } = useAgentStore();
+  const { board } = useBoardState();
+  const askForChange = () => askAbout(board?.children.map(({ id }) => id) ?? [], STARTER);
   const dismiss = () => useAgentStore.setState({ quietReply: undefined });
 
   if (!quietReply || isOpen) return null;
@@ -33,7 +38,7 @@ export function QuietReply() {
             <XIcon />
           </Button>
         </div>
-        <Button className="mt-2.5" onClick={toggle}>
+        <Button className="mt-2.5" onClick={askForChange}>
           Ask for a change
         </Button>
       </PopoverContent>

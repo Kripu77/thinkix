@@ -61,6 +61,7 @@ import {
   PromptInput,
   PromptInputSubmit,
   PromptInputTextarea,
+  usePromptInputContext,
 } from './ai-elements/prompt-input';
 import { Reasoning } from './ai-elements/reasoning';
 
@@ -138,6 +139,19 @@ interface MessagePartProps {
   onShowDrawing: (toolCallId: string) => void;
   onAnswer?: (toolCallId: string, answers: string[][]) => void;
   messages: UIMessage[];
+}
+
+function StarterText() {
+  const { text, setText } = usePromptInputContext();
+  const starter = useAgentStore((state) => state.starter);
+
+  useEffect(() => {
+    if (!starter) return;
+    if (!text.trim()) setText(starter);
+    useAgentStore.setState({ starter: undefined });
+  }, [starter, text, setText]);
+
+  return null;
 }
 
 function SelectionNote({ count, onClear }: { count: number; onClear?: () => void }) {
@@ -479,7 +493,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
               Sign in
             </Button>
           )}
-          {messages.length === 0 && isConfigured && !hasNoneLeft && attached.length === 0 && (
+          {messages.length === 0 && isConfigured && !hasNoneLeft && attached.length === 0 && askedIds.length === 0 && (
             <ul aria-label="Suggestions" className="grid grid-cols-2 gap-2 pb-1 max-sm:order-last max-sm:pb-0">
               {SUGGESTIONS.map(({ Icon, label, prompt }) => (
                 <li key={label}>
@@ -516,6 +530,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
               ))}
             </ul>
           )}
+          <StarterText />
           <PromptInputTextarea
             ref={promptRef}
             aria-label="Message Thinkix"

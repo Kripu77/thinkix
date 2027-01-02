@@ -50,6 +50,10 @@ test('draws a typed line with the chat closed, says the reply once, and never co
   await expect(ask(page)).toHaveText('Drawing');
   await expect(page.getByTestId('ask-stop')).toBeVisible();
   await expectChatClosed(page);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const lastTool = await page.getByRole('button', { name: 'Canvas mode' }).boundingBox();
+  const askBar = await page.getByTestId('top-right-bar').boundingBox();
+  expect(askBar!.y).toBeGreaterThan(lastTool!.y + lastTool!.height);
   server.release();
 
   await expect(quietReply(page)).toContainText('Here are two steps.');
@@ -91,6 +95,14 @@ test('gives a refused line back with the time it works again, and an example sti
   await expect(page.locator('.board-host-svg')).toContainText('Deposit saved?');
   expect(posts).toHaveLength(1);
   expect(await readTable(page, 'chats')).toEqual([]);
+  await quietReply(page).getByRole('button', { name: 'Ask for a change' }).click();
+  await page.keyboard.type('add a budget step');
+  await expect(chat(page).getByTestId('agent-prompt-textarea')).toHaveValue('Change this drawing: add a budget step');
+  await expect(chat(page)).toContainText('from the board');
+  await expect(chat(page).getByRole('list', { name: 'Suggestions' })).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => posts.length).toBe(2);
+  expect(posts[1]).toContain('Deposit saved?');
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(() => elementCount(page)).toBe(0);
 });

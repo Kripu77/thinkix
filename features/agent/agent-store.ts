@@ -26,11 +26,12 @@ interface AgentStore {
   isWorkInBox: boolean;
   refusal?: { reason: string | null };
   quietReply?: string;
+  starter?: string;
   handOver: (line: string) => void;
   playExample: (example: string) => void;
   toggle: () => void;
   close: () => void;
-  askAbout: (ids: string[]) => void;
+  askAbout: (ids: string[], starter?: string) => void;
   clearAsked: () => void;
 }
 
@@ -52,7 +53,7 @@ export const useAgentStore = create<AgentStore>((set) => ({
     }),
   toggle: () => set(({ isOpen }) => ({ isOpen: !isOpen, speech: 'off', quietReply: undefined })),
   close: () => set({ isOpen: false, speech: 'off', quietReply: undefined }),
-  askAbout: (askedIds) => set({ isOpen: true, askedIds, quietReply: undefined }),
+  askAbout: (askedIds, starter) => set({ isOpen: true, askedIds, starter, quietReply: undefined }),
   clearAsked: () => set({ askedIds: [] }),
 }));
 
