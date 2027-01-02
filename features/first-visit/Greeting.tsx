@@ -1,34 +1,35 @@
 'use client';
 
 import { useEffect, useEffectEvent, useState } from 'react';
-import { hasChats } from '@thinkix/storage';
-import { confirmSession } from '@/features/account/account-store';
-import { readAgentConfig, useAgentStore } from '@/features/agent/agent-store';
+import { isNewBrowser } from '@thinkix/storage';
+import { confirmSession, useSession } from '@/features/account/account-store';
+import { readAgentConfig } from '@/features/agent/agent-store';
 import { FirstVisit, type FirstVisitProps } from './FirstVisit';
 
+const LONGEST_WAIT_MS = 5000;
+
 async function isNewPerson(): Promise<boolean> {
-  const [session, hasSavedChats] = await Promise.all([confirmSession(), hasChats(), readAgentConfig()]);
+  const [session, isNew, isConfigured] = await Promise.all([confirmSession(), isNewBrowser(), readAgentConfig()]);
   const isSignedOut = session?.status === 'guest' || session?.status === 'off';
-  return isSignedOut && !hasSavedChats && useAgentStore.getState().isConfigured;
+  return isSignedOut && isNew && isConfigured;
 }
+
+const giveUp = () => new Promise<boolean>((resolve) => setTimeout(resolve, LONGEST_WAIT_MS, false));
 
 export function Greeting(props: FirstVisitProps) {
   const [isNew, setIsNew] = useState(false);
-  const leave = useEffectEvent(props.onLeave);
+  const isSignedIn = useSession().status === 'signed-in';
+  const greet = useEffectEvent((isNewcomer: boolean) => (isNewcomer ? setIsNew(true) : props.onLeave()));
 
   useEffect(() => {
-    const check = { isCurrent: true };
-    void isNewPerson()
+    void Promise.race([isNewPerson(), giveUp()])
       .catch(() => false)
-      .then((answer) => {
-        if (!check.isCurrent) return;
-        if (answer) setIsNew(true);
-        else leave();
-      });
-    return () => {
-      check.isCurrent = false;
-    };
+      .then((isNewcomer) => greet(isNewcomer));
   }, []);
+
+  useEffect(() => {
+    if (isSignedIn) greet(false);
+  }, [isSignedIn]);
 
   return isNew && <FirstVisit {...props} />;
 }

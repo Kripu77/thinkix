@@ -3,9 +3,11 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent, type MouseEvent } from 'react';
 import { ArrowUpIcon, GitForkIcon, TreeStructureIcon, TrendUpIcon } from '@phosphor-icons/react';
 import { useBoard } from '@plait-board/react-board';
-import { Button, Textarea, cn, toast } from '@thinkix/ui';
+import { Button, Textarea, cn, toast, useIsCompact } from '@thinkix/ui';
 import { useAgentStore } from '@/features/agent/agent-store';
+import { blurBoard } from '@/features/board/plugins/with-board-focus';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
+import { isUsedUp } from '@/features/usage/describe-usage';
 import { THEME } from '@/shared/constants';
 import { describeRefusal } from './describe-refusal';
 import type { ExampleId } from './examples';
@@ -22,14 +24,6 @@ const EXAMPLES: { id: ExampleId; name: string; Icon: typeof GitForkIcon }[] = [
 const loadExamples = () => import('./examples');
 const preloadExamples = () => void loadExamples().catch(() => undefined);
 
-function useWorkInBox(isShown: boolean) {
-  useEffect(() => {
-    if (!isShown) return;
-    useAgentStore.setState({ isWorkInBox: true });
-    return () => useAgentStore.setState({ isWorkInBox: false });
-  }, [isShown]);
-}
-
 export interface FirstVisitProps {
   hasTool: boolean;
   onLeave: () => void;
@@ -37,7 +31,8 @@ export interface FirstVisitProps {
 
 export function FirstVisit({ hasTool, onLeave }: FirstVisitProps) {
   const board = useBoard();
-  const { work, refusal, backAt, usage, isOpen: isChatOpen, handOver } = useAgentStore();
+  const isCompact = useIsCompact();
+  const { work, refusal, backAt, usage, isOpen: isChatOpen, handOver, playExample } = useAgentStore();
   const boxRef = useRef<HTMLFormElement>(null);
   const wordsRef = useRef<HTMLTextAreaElement>(null);
   const [words, setWords] = useState('');
@@ -45,15 +40,19 @@ export function FirstVisit({ hasTool, onLeave }: FirstVisitProps) {
   const hasDrawn = board.children.length > 0;
   const isThinking = work !== undefined && !work.isExample;
   const isShown = !hasTool && !hasLeft;
-  const problem = refusal && !isThinking && describeRefusal(refusal.reason, backAt ?? usage?.resetsAt);
+  const resetsAt = usage && isUsedUp(usage) ? usage.resetsAt : undefined;
+  const problem = refusal && !isThinking && describeRefusal(refusal.reason, backAt ?? resetsAt);
 
-  useWorkInBox(isShown);
+  useEffect(() => {
+    useAgentStore.setState({ isWorkInBox: isShown });
+    return () => useAgentStore.setState({ isWorkInBox: false });
+  }, [isShown]);
 
   useLayoutEffect(() => {
     if (!hasDrawn) return;
-    const box = boxRef.current;
-    const isGoingToAsk = box && useAgentStore.getState().work;
-    void (isGoingToAsk ? tuckIntoAsk(box) : Promise.resolve()).then(() => setHasLeft(true));
+    const leaveBox = () => setHasLeft(true);
+    if (boxRef.current && useAgentStore.getState().work) void tuckIntoAsk(boxRef.current).then(leaveBox);
+    else leaveBox();
   }, [hasDrawn]);
 
   useEffect(() => {
@@ -74,6 +73,8 @@ export function FirstVisit({ hasTool, onLeave }: FirstVisitProps) {
   };
 
   const stop = ({ detail }: MouseEvent) => {
+    const isSecondClickOnSend = detail > 1;
+    if (isSecondClickOnSend) return;
     work?.stop();
     const isFromKeyboard = detail === 0;
     if (isFromKeyboard) wordsRef.current?.focus();
@@ -88,8 +89,9 @@ export function FirstVisit({ hasTool, onLeave }: FirstVisitProps) {
 
   const play = async (id: ExampleId) => {
     try {
-      const { readExample } = await loadExamples();
-      if (!useAgentStore.getState().work) useAgentStore.setState({ handedExample: readExample(id), refusal: undefined });
+      const { DRAWINGS } = await loadExamples();
+      const drawing = isCompact ? DRAWINGS[id].replace(/^flow right/, 'flow down') : DRAWINGS[id];
+      if (!useAgentStore.getState().work) playExample(drawing);
     } catch {
       toast.error('The example did not load', { description: 'Check your connection, then try again.' });
     }
@@ -99,7 +101,7 @@ export function FirstVisit({ hasTool, onLeave }: FirstVisitProps) {
   return (
     <form
       className={cn(
-        'absolute inset-x-0 bottom-[50dvh] mx-auto grid w-[min(35rem,calc(100vw-2rem))] max-w-full translate-y-1/2 justify-items-center',
+        'absolute inset-x-0 bottom-[50dvh] mx-auto grid w-[min(35rem,calc(100%-2rem))] translate-y-1/2 justify-items-center',
         'compact:top-[calc(7rem-100dvh)] compact:bottom-auto compact:translate-y-0',
         isChatOpen && 'compact:invisible',
       )}
@@ -123,6 +125,7 @@ export function FirstVisit({ hasTool, onLeave }: FirstVisitProps) {
             setWords(event.target.value);
             useAgentStore.setState({ refusal: undefined });
           }}
+          onFocus={() => blurBoard(board)}
           onKeyDown={handleKeyDown}
           placeholder="Describe it and Thinkix draws it"
           readOnly={isThinking}
@@ -138,11 +141,12 @@ export function FirstVisit({ hasTool, onLeave }: FirstVisitProps) {
         ) : (
           <Button
             aria-label="Draw it"
-            className="size-9 rounded-lg disabled:bg-accent disabled:text-muted-foreground disabled:opacity-100"
+            className="size-9 rounded-lg"
             disabled={!words.trim()}
             key="send"
             size="icon"
             type="submit"
+            variant={words.trim() ? 'default' : 'secondary'}
           >
             <ArrowUpIcon />
           </Button>

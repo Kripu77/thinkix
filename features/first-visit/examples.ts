@@ -1,8 +1,6 @@
 export type ExampleId = 'ride' | 'home' | 'launch';
 
-const PHONE_WIDTH = '(width < 40rem)';
-
-const EXAMPLES: Record<ExampleId, string> = {
+export const DRAWINGS: Record<ExampleId, string> = {
   ride: `flow right
   rider: Rider app {phone}
   driver: Driver app {truck}
@@ -51,6 +49,3 @@ const EXAMPLES: Record<ExampleId, string> = {
     - Call five users
     - Fix the top three things`,
 };
-
-export const readExample = (id: ExampleId) =>
-  matchMedia(PHONE_WIDTH).matches ? EXAMPLES[id].replace(/^flow right/, 'flow down') : EXAMPLES[id];

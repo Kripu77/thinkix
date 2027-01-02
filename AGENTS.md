@@ -40,7 +40,7 @@ Never run `bun test`: it starts Bun's own runner, which this project does not co
 | `features/agent` | Assistant pane and the board commands Claude calls (`tools/commands`). |
 | `features/collaboration` | Room, invite and status UI. `useRoomSession`: the `?room=` parameter alone decides whether a tab collaborates. |
 | `features/connected-agents` | The “Connect an agent” dialog, the consent page, `/open/<id>`, connected agents and the notice with Undo. `features/agent` is our own assistant. |
-| `features/first-visit` | The empty middle of a board: today’s line, or the box for someone new. `neverDrawnBoardId` in the browser’s own storage marks a browser that never drew, and a browser from before the box has no mark. The box only hands a line or an example to `agent-store`. The chat sends, draws and answers. |
+| `features/first-visit` | The empty middle of a board: “Start from a template”, or the box for someone new. `neverDrawnBoardId` in the browser’s own storage marks a browser that never drew, and a browser from before the box has no mark. The box only hands a line or an example to `agent-store`. The chat sends, draws and answers. |
 | `features/frames` | The frame plugin, its actions, and the frame list. |
 | `features/present` | Present mode: the talk's state, bar and camera moves. |
 | `features/comments` | Pins, threads and the comment list, on shared and unshared boards. |

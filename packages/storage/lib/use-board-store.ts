@@ -100,7 +100,6 @@ async function saveContent(
 
       await db.boards.put(applyChanges(stored, content));
       await recordSave(stored, content);
-      if (content.elements?.length && id === (await readNeverDrawnId())) await forgetNeverDrawn();
       const isEdited = rooms.length > 0 && content.elements && JSON.stringify(stored.elements) !== JSON.stringify(content.elements);
       if (isEdited) await detachRooms(id, openKey);
       return true;
@@ -202,7 +201,6 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     );
 
     set((state) => ({
-      neverDrawnId: undefined,
       boards: addToList(state.boards, newBoard),
       currentBoard: newBoard,
     }));
@@ -288,11 +286,7 @@ export const useBoardStore = create<BoardStore>()((set, get) => ({
     try {
       const changes = { viewport, ...(elements && { elements }), ...(theme && { theme }), updatedAt: Date.now() };
       await saveContent({ id, ...changes }, editedInRoomId ?? openRoomId, retriedEditAt);
-      set((state) => ({
-        saveStatus: 'saved',
-        neverDrawnId: elements?.length && id === state.neverDrawnId ? undefined : state.neverDrawnId,
-        ...applyBoardChanges(state, id, changes),
-      }));
+      set((state) => ({ saveStatus: 'saved', ...applyBoardChanges(state, id, changes) }));
       if (retriedEditAt) await get().refreshBoards();
       return true;
     } catch (error) {

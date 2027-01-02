@@ -1,4 +1,4 @@
-export { forgetDeletedRooms, sortOwnRooms } from './board-rows';
+export { forgetDeletedRooms, forgetNeverDrawn, isNewBrowser, sortOwnRooms } from './board-rows';
 export { getRoomDatabaseName, loadBoards, saveUnsavedEdits, useBoardStore } from './use-board-store';
 export { forgetUnsavedEdit, keepUnsavedEdit } from './unsaved-edits';
 export type { Board, BoardMetadata, SaveStatus } from './use-board-store';
@@ -8,7 +8,6 @@ export {
   dropReply,
   endReply,
   finishToolRun,
-  hasChats,
   loadChat,
   openReply,
   restoreChat,
