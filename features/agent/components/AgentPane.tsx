@@ -34,6 +34,8 @@ import { isCompaction } from '../compaction';
 import { isRepeated } from '../connector-parts';
 import { citeSources } from '../sources';
 import { useAgentChat } from '../hooks/use-agent-chat';
+import { useHandedExample } from '../hooks/use-handed-example';
+import { useHandedLine } from '../hooks/use-handed-line';
 import { usePaneMorph } from '../hooks/use-pane-morph';
 import { AgentQuestions } from './AgentQuestions';
 import { AgentToolRenderer } from './AgentToolRenderer';
@@ -41,6 +43,7 @@ import { AttachButton } from './AttachButton';
 import { AttachmentCard } from './AttachmentCard';
 import { ChatHistory } from './ChatHistory';
 import { CompactionPart } from './CompactionPart';
+import { QuietReply } from './QuietReply';
 import { RemoveButton } from './RemoveButton';
 import { SheetHandle } from './SheetHandle';
 import { SpeechInput } from './SpeechInput';
@@ -58,6 +61,7 @@ import {
   PromptInput,
   PromptInputSubmit,
   PromptInputTextarea,
+  usePromptInputContext,
 } from './ai-elements/prompt-input';
 import { Reasoning } from './ai-elements/reasoning';
 
@@ -137,6 +141,19 @@ interface MessagePartProps {
   messages: UIMessage[];
 }
 
+function StarterText() {
+  const { text, setText } = usePromptInputContext();
+  const starter = useAgentStore((state) => state.starter);
+
+  useEffect(() => {
+    if (!starter) return;
+    if (!text.trim()) setText(starter);
+    useAgentStore.setState({ starter: undefined });
+  }, [starter, text, setText]);
+
+  return null;
+}
+
 function SelectionNote({ count, onClear }: { count: number; onClear?: () => void }) {
   return (
     <span className="inline-flex w-fit items-center gap-1.5 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
@@ -189,6 +206,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
   const {
     chatId,
     messages,
+    isReplyOver,
     sendPrompt,
     answerQuestions,
     waitingCards,
@@ -222,7 +240,9 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
 
   useEffect(() => {
     if (!open) return;
-    if (!usesTouch()) promptRef.current?.focus({ preventScroll: true });
+    const { isTypingElsewhere } = useAgentStore.getState();
+    useAgentStore.setState({ isTypingElsewhere: false });
+    if (!usesTouch() && !isTypingElsewhere) promptRef.current?.focus({ preventScroll: true });
     const controller = new AbortController();
     void readAgentConfig(controller.signal);
     return () => controller.abort();
@@ -282,6 +302,18 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
     showBoard();
     return sendPrompt(text, files);
   };
+
+  useHandedExample();
+  useHandedLine({
+    canSend: isBoardReady,
+    hasCard: waitingCards.length > 0,
+    hasQuestion: openQuestions.length > 0,
+    isOver: isReplyOver,
+    messages,
+    problem,
+    send: submitPrompt,
+    stop,
+  });
 
   const submitWithFiles = async (text: string, files: FileUIPart[]) => {
     clear();
@@ -461,7 +493,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
               Sign in
             </Button>
           )}
-          {messages.length === 0 && isConfigured && !hasNoneLeft && attached.length === 0 && (
+          {messages.length === 0 && isConfigured && !hasNoneLeft && attached.length === 0 && askedIds.length === 0 && (
             <ul aria-label="Suggestions" className="grid grid-cols-2 gap-2 pb-1 max-sm:order-last max-sm:pb-0">
               {SUGGESTIONS.map(({ Icon, label, prompt }) => (
                 <li key={label}>
@@ -498,6 +530,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
               ))}
             </ul>
           )}
+          <StarterText />
           <PromptInputTextarea
             ref={promptRef}
             aria-label="Message Thinkix"
@@ -529,6 +562,7 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
           </div>
         </PromptInput>
       </div>
+      <QuietReply />
     </aside>
   );
 }

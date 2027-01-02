@@ -36,7 +36,7 @@ import { MAX_REQUEST_BYTES } from '@thinkix/ai/attachments';
 import { USAGE_HEADER } from '@thinkix/ai/models';
 import { listForAssistant, waitForConnections } from '@/features/connectors/connection-store';
 import { useReadyConnectors } from '@/features/connectors/ready-connectors';
-import { readAgentConfig, useAgentStore } from '../agent-store';
+import { endLine, readAgentConfig, useAgentStore } from '../agent-store';
 import { dropSummarised } from '../compaction';
 import { describeLocalTime } from '../local-time';
 import { getReplyStart, hasBegun, holdChat, readReplyAgain, RETRY_MS, stopReplyOnServer } from '../open-reply';
@@ -49,7 +49,11 @@ import type { RunToolOutput } from '@thinkix/board-tools/result-types';
 
 async function fetchReply(...request: Parameters<typeof fetch>): Promise<Response> {
   const response = await fetch(...request);
-  useAgentStore.setState({ needsSignIn: response.status === 401 });
+  const waitSeconds = Number(response.headers.get('Retry-After'));
+  useAgentStore.setState({
+    needsSignIn: response.status === 401,
+    backAt: waitSeconds ? Date.now() + waitSeconds * 1000 : undefined,
+  });
   const header = response.headers.get(USAGE_HEADER);
   if (header) {
     const usage: AssistantUsage = JSON.parse(header);
@@ -130,6 +134,7 @@ export function useAgentChat() {
   const connectorRunsRef = useRef<Promise<void>[]>([]);
   const replyRef = useRef(new AbortController());
   const [isPreparing, setIsPreparing] = useState(false);
+  const [hasFinished, setHasFinished] = useState(false);
   const openReplyIdRef = useRef<string>(undefined);
   const questionIdRef = useRef<string>(undefined);
   const releaseChatRef = useRef<() => void>(undefined);
@@ -352,6 +357,9 @@ export function useAgentChat() {
     const release = releaseChatRef.current;
     openReplyIdRef.current = undefined;
     releaseChatRef.current = undefined;
+    setHasFinished(true);
+    settleSendRef.current?.(true);
+    settleSendRef.current = undefined;
     try {
       const boardId = currentBoardRef.current?.id ?? '';
       if (replyId) await endReply({ id: chat.id, boardId, messages: latest }, replyId);
@@ -375,6 +383,7 @@ export function useAgentChat() {
 
   const prepareRequest = useCallback(async (id: string, latest: UIMessage[]) => {
     if (storedReplyRef.current.response) return { body: {} };
+    const { signal } = replyRef.current;
     const previousId = openReplyIdRef.current;
     const replyId = crypto.randomUUID();
     let isStored: boolean;
@@ -385,7 +394,8 @@ export function useAgentChat() {
       if (previousId) throw error;
       return { body: { messages: dropSummarised(latest) } };
     }
-    if (!isStored) throw new DOMException('The chat moved on in another tab', 'AbortError');
+    if (!isStored && !signal.aborted) endLine();
+    if (!isStored || signal.aborted) throw new DOMException('The chat moved on', 'AbortError');
     openReplyIdRef.current = replyId;
     questionIdRef.current = latest.findLast(({ role }) => role === 'user')?.id;
     storedReplyRef.current = { toolRuns: {} };
@@ -439,7 +449,7 @@ export function useAgentChat() {
     let run: ToolRun;
     try {
       const claim = replyId ? await claimToolRun(chat.id, replyId, toolCallId) : 'new';
-      if (claim === 'lost') return;
+      if (claim === 'lost') return endLine();
       if (typeof claim === 'object') {
         run = claim;
       } else if (claim === 'started' && toolName !== 'draw') {
@@ -458,7 +468,8 @@ export function useAgentChat() {
     if (replyId) {
       const boardId = currentBoardRef.current?.id ?? '';
       const isOpen = await finishToolRun(chat.id, replyId, toolCallId, run, boardId).catch(() => true);
-      if (!isOpen || signal.aborted) return;
+      if (signal.aborted) return;
+      if (!isOpen) return endLine();
     }
     const tool = toolName as never;
     if ('errorText' in run) addToolOutput({ tool, toolCallId, state: 'output-error', errorText: run.errorText });
@@ -571,6 +582,7 @@ export function useAgentChat() {
 
   const stopReply = useCallback(() => {
     useAgentStore.setState({ speech: 'off' });
+    endLine();
     replyRef.current.abort();
     replyRef.current = new AbortController();
     openReplyIdRef.current = undefined;
@@ -606,9 +618,10 @@ export function useAgentChat() {
 
   const sendPrompt = useCallback(
     async (text: string, files: FileUIPart[]) => {
+      const { signal } = replyRef.current;
+      setHasFinished(false);
       setNotice(null);
       if (readyConnectors.length > 0) {
-        const { signal } = replyRef.current;
         setIsPreparing(true);
         await waitForConnections(signal);
         if (signal.aborted) return false;
@@ -637,6 +650,10 @@ export function useAgentChat() {
         return false;
       }
       if (!(await takeChat())) return false;
+      if (signal.aborted) {
+        releaseChat();
+        return false;
+      }
       clearAsked();
 
       const { promise: isSent, resolve } = Promise.withResolvers<boolean>();
@@ -644,7 +661,7 @@ export function useAgentChat() {
       void sendMessage(message);
       return isSent;
     },
-    [readyConnectors, sendMessage, takeChat],
+    [readyConnectors, releaseChat, sendMessage, takeChat],
   );
 
   const answerQuestions = useCallback(
@@ -662,6 +679,7 @@ export function useAgentChat() {
   return {
     chatId: chat.id,
     messages,
+    isReplyOver: hasFinished && !isPreparing,
     sendPrompt,
     answerQuestions,
     status: isPreparing ? 'submitted' : status,

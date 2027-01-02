@@ -41,8 +41,23 @@ export const toBoard = (row: BoardDto): Board => ({
   theme: row.theme ?? { themeColorMode: ThemeColorMode.default },
 });
 
-export async function addBoardIfNone(): Promise<void> {
-  if ((await db.boards.count()) === 0) await db.boards.add(createEmptyBoard('My Board'));
+const NEVER_DRAWN_KEY = 'neverDrawnBoardId';
+
+export async function addBoardIfNone(): Promise<string | undefined> {
+  return (await db.boards.count()) === 0 ? db.boards.add(createEmptyBoard('My Board')) : undefined;
+}
+
+export async function addFirstBoard(): Promise<void> {
+  const id = await addBoardIfNone();
+  if (id) await db.metadata.put({ key: NEVER_DRAWN_KEY, value: id });
+}
+
+export const readNeverDrawnId = async () => (await db.metadata.get(NEVER_DRAWN_KEY))?.value;
+
+export const forgetNeverDrawn = () => db.metadata.delete(NEVER_DRAWN_KEY);
+
+export async function isNewBrowser(): Promise<boolean> {
+  return (await readNeverDrawnId()) !== undefined && (await db.chats.count()) === 0;
 }
 
 export async function listBoards(): Promise<BoardMetadata[]> {
@@ -125,6 +140,7 @@ export async function removeBoardRows(boardId: string): Promise<MetadataDto[]> {
     db.syncMarks.delete(boardId),
     db.syncDocs.delete(boardId),
     db.pictures.delete(boardId),
+    forgetNeverDrawn(),
   ]);
   await addBoardIfNone();
   return rooms;

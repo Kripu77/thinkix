@@ -5,7 +5,7 @@ import { USAGE_HEADER } from '@thinkix/ai/models';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
 import { fakeLiveblocks, openRoom } from './helpers/liveblocks';
-import { coverWithKeyboard, drag, elementCount, getView, openBoard, pickTool, savedBoards } from './utils';
+import { coverWithKeyboard, drag, elementCount, expectView, getView, openBoard, pickTool, savedBoards } from './utils';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
 
@@ -763,7 +763,7 @@ test('leaves the view alone once someone zooms while it draws', async ({ page })
   const view = await getView(page);
   await expect(page.getByTestId('agent-message-list')).toContainText('Drawn.', { timeout: 15_000 });
   await expect(page.getByTestId('drawing-field')).toHaveCount(0);
-  expect(await getView(page)).toEqual(view);
+  await expectView(page, view);
 });
 
 test.describe('on a phone', () => {

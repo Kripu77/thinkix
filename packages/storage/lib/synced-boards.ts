@@ -8,6 +8,7 @@ import {
   addSecondCopy,
   deleteRoomDatabases,
   detachRooms,
+  forgetNeverDrawn,
   readNames,
   readOwners,
   rememberDeletedRooms,
@@ -304,6 +305,7 @@ export const saveCloudBoard = (accountId: string, boardId: string, { docId, doc 
       await detachRooms(boardId);
       await db.syncDocs.put({ boardId, doc });
       await db.syncMarks.put({ boardId, accountId, docId, rowUpdatedAt: now });
+      await forgetNeverDrawn();
     }),
   );
 

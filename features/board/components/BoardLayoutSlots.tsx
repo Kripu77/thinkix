@@ -22,7 +22,7 @@ export function BoardLayoutSlots({ topLeft, topCenter, topRight, bottomLeft }: B
         {topCenter}
         <div className="flex flex-1 justify-end compact:flex-none">
           <div
-            className="pointer-events-auto flex items-center gap-2 @max-2xl:absolute @max-2xl:top-27 @max-2xl:right-0 compact:static"
+            className="pointer-events-auto flex items-center gap-2 @max-[52rem]:absolute @max-[52rem]:top-27 @max-[52rem]:right-0 compact:static"
             data-moves-with-pane
           >
             {topRight}

@@ -27,7 +27,10 @@ export function withBoardFocus(board: PlaitBoard): PlaitBoard {
 
   board.pointerUp = (event) => {
     pointerUp(event);
-    focusBoard(board);
+    // A tap moves the focus only after this.
+    const pressed = event.pointerType === 'mouse' ? document.activeElement : event.target;
+    if (pressed instanceof Element && pressed.matches('input, textarea')) blurBoard(board);
+    else focusBoard(board);
   };
 
   board.pointerMove = (event) => {

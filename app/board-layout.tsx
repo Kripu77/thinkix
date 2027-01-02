@@ -3,28 +3,24 @@
 import { useState, type CSSProperties, type Ref } from 'react';
 import dynamic from 'next/dynamic';
 import { createPortal } from 'react-dom';
-import { LogoMark, Toaster, cn, useIsCompact } from '@thinkix/ui';
+import { Toaster, cn, useIsCompact } from '@thinkix/ui';
 import { useAccountStore, useSession } from '@/features/account/account-store';
 import { openUpgrade } from '@/features/pro/pro-store';
 import { useAgentStore } from '@/features/agent/agent-store';
+import { AskButton } from '@/features/agent/components/AskButton';
 import { BoardLayoutSlots } from '@/features/board';
-import {
-  CollaborateButton,
-  CollaborationStatusBar,
-  CollaborativeAppMenu,
-  RoomContent,
-} from '@/features/collaboration';
+import { CollaborateButton, CollaborativeAppMenu, RoomContent } from '@/features/collaboration';
 import { BoardSwitcher, useLibrary, useLibraryParts } from '@/features/collections';
 import { BoardComments, CommentButton, PrivateComments } from '@/features/comments';
 import { AgentsDialog } from '@/features/connected-agents';
+import { EmptyBoard } from '@/features/first-visit';
 import { withFrames } from '@/features/frames/plugin/with-frames';
 import { getFadeClass } from '@/features/present/Fade';
 import { useIsInTalk, useShowsComments } from '@/features/present/present-store';
 import { useBoardStore } from '@/features/storage';
 import { Templates } from '@/features/templates';
 import { withVideoSize } from '@/features/videos/with-video-size';
-import { ToolbarButton } from '@/features/toolbar/components/ToolbarButton';
-import { COMMAND_KEYS, THEME } from '@/shared/constants';
+import { THEME } from '@/shared/constants';
 import { LoadingScreen } from './loading-screen';
 
 const DEFAULT_AGENT_WIDTH = 384;
@@ -49,6 +45,10 @@ const LinkCard = dynamic(() => import('@/features/links/LinkCard').then((mod) =>
 const VideoPlayer = dynamic(() => import('@/features/videos/VideoPlayer').then((mod) => mod.VideoPlayer), { ssr: false });
 const PresentMode = dynamic(() => import('@/features/present').then((mod) => mod.PresentMode), { ssr: false });
 const PictureMaker = dynamic(() => import('@/features/pictures/PictureMaker').then((mod) => mod.PictureMaker), { ssr: false });
+const CollaborationStatusBar = dynamic(
+  () => import('@/features/collaboration/components/collaboration-status-bar').then((mod) => mod.CollaborationStatusBar),
+  { ssr: false },
+);
 const AgentPane = dynamic(() => import('@/features/agent').then((mod) => mod.AgentPane), { ssr: false });
 
 interface BoardLayoutProps {
@@ -60,7 +60,7 @@ interface BoardLayoutProps {
 }
 
 export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: BoardLayoutProps) {
-  const { isOpen: isAgentOpen, toggle: toggleAgent } = useAgentStore();
+  const isAgentOpen = useAgentStore((state) => state.isOpen);
   const [agentWidth, setAgentWidth] = useState(DEFAULT_AGENT_WIDTH);
   const currentBoard = useBoardStore((state) => state.currentBoard);
   const { Library } = useLibraryParts();
@@ -87,7 +87,8 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
     >
       <SelectionToolbar />
       <GridToolbar />
-      <Templates isShared={roomId !== null} />
+      <Templates />
+      {!roomId && <EmptyBoard />}
       <FrameList />
       <BoardLayoutSlots
         topLeft={
@@ -114,17 +115,7 @@ export function BoardLayout({ roomId, openRoomId, onShare, onLeave, areaRef }: B
         }
         topRight={
           <div className={cn(THEME.toolbar.container, 'compact:p-0 max-[359px]:[&_button]:min-w-9')} data-testid="top-right-bar">
-            <ToolbarButton
-              className="w-auto min-w-9 px-2"
-              data-testid="agent-toggle"
-              isActive={isAgentOpen}
-              label="Ask Thinkix"
-              onClick={toggleAgent}
-              shortcut={COMMAND_KEYS.ask}
-            >
-              <LogoMark />
-              {!roomId && <span className="@max-[1200px]:hidden">Ask</span>}
-            </ToolbarButton>
+            <AskButton isShared={roomId !== null} />
             <CommentButton />
             {roomId ? (
               <CollaborationStatusBar roomId={roomId} onDisableCollaboration={onLeave} />
