@@ -226,7 +226,9 @@ export function AgentPane({ width = DEFAULT_AGENT_WIDTH, onWidthChange, onSignIn
 
   useEffect(() => {
     if (!open) return;
-    if (!usesTouch()) promptRef.current?.focus({ preventScroll: true });
+    const { isTypingElsewhere } = useAgentStore.getState();
+    useAgentStore.setState({ isTypingElsewhere: false });
+    if (!usesTouch() && !isTypingElsewhere) promptRef.current?.focus({ preventScroll: true });
     const controller = new AbortController();
     void readAgentConfig(controller.signal);
     return () => controller.abort();

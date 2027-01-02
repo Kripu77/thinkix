@@ -2,6 +2,7 @@ import type { AssistantUsage } from '@thinkix/ai';
 import { create } from 'zustand';
 
 export const ASK_BUTTON_ID = 'ask-thinkix';
+export const FIRST_LINE_ID = 'first-line';
 
 interface Work {
   isExample?: true;
@@ -10,6 +11,7 @@ interface Work {
 
 interface AgentStore {
   isOpen: boolean;
+  isTypingElsewhere: boolean;
   isConfigured: boolean;
   needsSignIn: boolean;
   askedIds: string[];
@@ -34,6 +36,7 @@ interface AgentStore {
 
 export const useAgentStore = create<AgentStore>((set) => ({
   isOpen: false,
+  isTypingElsewhere: false,
   isConfigured: true,
   needsSignIn: false,
   askedIds: [],

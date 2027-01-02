@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type Keyb
 import { ArrowUpIcon, GitForkIcon, TreeStructureIcon, TrendUpIcon } from '@phosphor-icons/react';
 import { useBoard } from '@plait-board/react-board';
 import { Button, Textarea, cn, toast, useIsCompact } from '@thinkix/ui';
-import { useAgentStore } from '@/features/agent/agent-store';
+import { FIRST_LINE_ID, useAgentStore } from '@/features/agent/agent-store';
 import { blurBoard } from '@/features/board/plugins/with-board-focus';
 import { openTemplates, TEMPLATE_PRELOAD } from '@/features/templates';
 import { isUsedUp } from '@/features/usage/describe-usage';
@@ -121,6 +121,7 @@ export function FirstVisit({ hasTool, onLeave }: FirstVisitProps) {
           aria-label={QUESTION}
           className={cn('max-h-33 flex-1 self-center wrap-anywhere [field-sizing:content] py-1.75 text-[16px]/5.5', isThinking && 'text-muted-foreground')}
           enterKeyHint="send"
+          id={FIRST_LINE_ID}
           onChange={(event) => {
             setWords(event.target.value);
             useAgentStore.setState({ refusal: undefined });
