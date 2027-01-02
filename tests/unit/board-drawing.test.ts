@@ -112,9 +112,37 @@ describe('the board language', () => {
     ['Just a name', 'Just a name', 'Just a name'],
     ['a:', 'a', 'a'],
     ['a: Done {pill mauve}', 'a', 'Done'],
+    ['a: GET /users/{user}', 'a', 'GET /users/{user}'],
+    ['a: GET /{user}/cards {nobody}', 'a', 'GET /{user}/cards {nobody}'],
   ])('keeps the text of %s', (line, id, label) => {
     expect([...parseFlow(line).nodes.values()]).toMatchObject([{ id, label }]);
     expect(parseFlow(line).edges).toEqual([]);
+  });
+
+  it.each([
+    'a: Title {orange database user} | small text',
+    'a: {database} Title {user} | small text {orange}',
+    'a: Title | small {orange, user} text {database}',
+    'a: Title{orange} | small text {database user @https://a.com/x}',
+    'a {orange}: Title {database} | small text {user}',
+  ])('reads the marks of %s', (line) => {
+    const parser = new DrawingParser();
+    const text = `flow\n${line}\n`;
+    for (const end of [...text].keys()) parser.read(text.slice(0, end + 1));
+    const [{ nodes }] = parser.blocks as [GraphBlock];
+    expect([...nodes.values()]).toMatchObject([
+      { id: 'a', label: 'Title', detail: 'small text', color: 'orange', shape: 'database', icon: 'user' },
+    ]);
+  });
+
+  it('prints no marks from arrows, fields, topics and notes', () => {
+    const [flow, mind, notes] = parse(
+      'flow\n  a {orange} -> b: Yes {green} please\n  a: A\n    - id {key} uuid\nmind Plan {chart} now\nnotes\n  - Ship {yellow} soon',
+    );
+    expect(flow).toMatchObject({ edges: [{ from: 'a', to: 'b', label: 'Yes please' }] });
+    expect((flow as GraphBlock).nodes.get('a')).toMatchObject({ label: 'A', color: 'orange', fields: ['id uuid'] });
+    expect(mind).toMatchObject({ topics: [{ text: 'Plan now' }] });
+    expect(notes).toMatchObject({ notes: [{ text: 'Ship soon', color: 'yellow' }] });
   });
 
   it('splits a chain of arrows, and ignores code fences', () => {

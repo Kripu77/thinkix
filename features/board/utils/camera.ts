@@ -40,7 +40,16 @@ interface GlideOptions {
   onEnd?: () => void;
 }
 
-const glides = new WeakMap<PlaitBoard, AbortController>();
+export interface Glide {
+  controller: AbortController;
+  zoom: number;
+}
+
+const glides = new WeakMap<PlaitBoard, Glide>();
+
+export const getGlide = (board: PlaitBoard) => glides.get(board);
+
+export const hasLeft = (board: PlaitBoard, glide: Glide) => getGlide(board) !== glide || board.viewport.zoom !== glide.zoom;
 
 export const prefersStill = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -86,7 +95,7 @@ function getCameraBetween(from: Camera, to: Camera, progress: number, { width, h
   return { origination: [getOrigin(0, width), getOrigin(1, height)], zoom };
 }
 
-export const stopGlide = (board: PlaitBoard) => glides.get(board)?.abort();
+export const stopGlide = (board: PlaitBoard) => getGlide(board)?.controller.abort();
 
 export function moveTo(board: PlaitBoard, { origination, zoom }: Camera): void {
   stopGlide(board);
@@ -100,6 +109,9 @@ export function glideTo(
   { pullBack = 0, onStep, onEnd }: GlideOptions = {},
 ): void {
   stopGlide(board);
+  const controller = new AbortController();
+  const glide = { controller, zoom: board.viewport.zoom };
+  glides.set(board, glide);
 
   const start = getCamera(board);
   const isThere =
@@ -109,15 +121,14 @@ export function glideTo(
 
   if (isThere || prefersStill()) {
     moveTo(board, target);
+    glide.zoom = target.zoom;
     onStep?.(1);
     onEnd?.();
     return;
   }
 
-  const glide = new AbortController();
-  const { signal } = glide;
-  const stop = () => glide.abort();
-  glides.set(board, glide);
+  const { signal } = controller;
+  const stop = () => controller.abort();
 
   const container = PlaitBoard.getBoardContainer(board);
   const size = container.getBoundingClientRect();
@@ -128,9 +139,11 @@ export function glideTo(
   const ease = pullBack ? easeInOut : easeOut;
   const startTime = performance.now();
   const tick = (now: number) => {
+    if (hasLeft(board, glide)) stop();
     if (signal.aborted) return;
     const time = Math.min(1, Math.max(0, (now - startTime) / duration));
     if (time === 1) {
+      glide.zoom = target.zoom;
       onStep?.(1);
       moveTo(board, target);
       return;
@@ -138,6 +151,7 @@ export function glideTo(
     const progress = ease(time);
     const camera = getCameraBetween(start, target, progress, size, pullBack * Math.sin(Math.PI * time));
     BoardTransforms.updateViewport(board, camera.origination, camera.zoom);
+    glide.zoom = camera.zoom;
     onStep?.(progress);
     requestAnimationFrame(tick);
   };

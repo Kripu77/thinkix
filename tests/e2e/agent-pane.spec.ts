@@ -5,7 +5,7 @@ import { USAGE_HEADER } from '@thinkix/ai/models';
 import type { UIMessageChunk } from 'ai';
 import { fulfillUIMessageStream } from './helpers/agent-stream';
 import { fakeLiveblocks, openRoom } from './helpers/liveblocks';
-import { coverWithKeyboard, drag, elementCount, openBoard, pickTool, savedBoards } from './utils';
+import { coverWithKeyboard, drag, elementCount, getView, openBoard, pickTool, savedBoards } from './utils';
 
 const SHORTCUT = process.platform === 'darwin' ? 'Meta+KeyJ' : 'Control+KeyJ';
 
@@ -733,6 +733,39 @@ test('starts the controls and the canvas where they were when it opens', async (
   expect(after).toEqual(before);
 });
 
+const steps = ['Order', 'Pay', 'Check', 'Pack', 'Send', 'Track', 'Deliver', 'Review'];
+const WIDE = `flow right\n${steps.map((step) => `  ${step}: ${step} the parcel`).join('\n')}\n  ${steps.join(' -> ')}: then`;
+const TALL = WIDE.replace('right', 'down');
+
+const expectAllInView = (page: Page) =>
+  expect.poll(() => page.evaluate(() => {
+    const board = document.querySelector('.plait-board-container')!.getBoundingClientRect();
+    const shapes = [...document.querySelectorAll('[data-board] foreignObject')].map((shape) => shape.getBoundingClientRect());
+    const isClear = ({ left, top, right, bottom }: DOMRect) =>
+      left >= board.left && right <= board.right && top >= board.top + 64 && bottom <= board.bottom - 64;
+    return shapes.length > 0 && shapes.every(isClear);
+  })).toBe(true);
+
+for (const [name, drawing] of [['wide', WIDE], ['tall', TALL]]) {
+  test(`shows all of a ${name} drawing beside the chat once it is finished`, async ({ page }) => {
+    await openPane(page, (route, turn) => fulfillUIMessageStream(route, turn === 1 ? draw(drawing) : say('Drawn.')));
+    await send(page, 'Draw it');
+    await expect(page.getByTestId('agent-message-list')).toContainText('Drawn.', { timeout: 15_000 });
+    await expectAllInView(page);
+  });
+}
+
+test('leaves the view alone once someone zooms while it draws', async ({ page }) => {
+  await openPane(page, (route, turn) => fulfillUIMessageStream(route, turn === 1 ? draw(WIDE) : say('Drawn.')));
+  await send(page, 'Draw it');
+  await expect.poll(() => elementCount(page)).toBeGreaterThan(1);
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  const view = await getView(page);
+  await expect(page.getByTestId('agent-message-list')).toContainText('Drawn.', { timeout: 15_000 });
+  await expect(page.getByTestId('drawing-field')).toHaveCount(0);
+  expect(await getView(page)).toEqual(view);
+});
+
 test.describe('on a phone', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 360, height: 640 } });
 
@@ -740,7 +773,7 @@ test.describe('on a phone', () => {
     await page.route('**/api/agent', (route) =>
       route.request().method() === 'GET'
         ? route.fulfill({ json: { isConfigured: true } })
-        : fulfillUIMessageStream(route, draw(DRAWING)),
+        : fulfillUIMessageStream(route, draw(WIDE)),
     );
     await openBoard(page);
     await page.getByTestId('agent-toggle').tap();
@@ -754,13 +787,9 @@ test.describe('on a phone', () => {
     await send.tap();
     await expect(page.getByTestId('agent-prompt-textarea')).not.toBeFocused();
     await coverWithKeyboard(page, 0);
-    const shape = page.locator('[data-board] foreignObject').filter({ hasText: 'Done' });
-    await expect
-      .poll(async () => {
-        const [drawn, sheet] = await Promise.all([shape.boundingBox(), page.getByTestId('agent-pane').boundingBox()]);
-        return sheet!.y - drawn!.y - drawn!.height;
-      })
-      .toBeGreaterThan(0);
+    await expect(page.locator('[data-board] foreignObject').filter({ hasText: 'Review the parcel' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByTestId('drawing-field')).toHaveCount(0);
+    await expectAllInView(page);
   });
 });
 
